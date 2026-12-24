@@ -16,19 +16,48 @@ export type { Season }
 // Alias so callers can import ALL_DAYS from here instead of hours.
 export { DAY_KEYS as ALL_DAYS }
 
-/** A minyan's `days` can be a real weekday, or one of three pseudo-days a
+/** A minyan's `days` can be a real weekday, or one of five pseudo-days a
  *  shul posts a separate schedule for: Rosh Chodesh (a Jewish calendar
  *  event, not a weekday), Yom Tov (a full Jewish holiday day — Rosh
  *  Hashana, Yom Kippur, the first/last days of Sukkot and Pesach, Shmini
  *  Atzeret, Simchat Torah, Shavuot — not Erev Yom Tov or Chol HaMoed, which
  *  keep the regular weekday schedule), and a secular Holiday (July 4th,
- *  Thanksgiving, etc.). Kept distinct from the plain `DayKey` used for
+ *  Thanksgiving, etc.), and a Fast day (the minor fasts Hebcal lists:
+ *  Tzom Gedaliah, Asara B'Tevet, Ta'anit Esther, Shiva Asar B'Tammuz; not
+ *  Tisha B'Av, which shuls post as its own schedule, or Ta'anit Bechorot,
+ *  Dec 19). Kept distinct from the plain `DayKey` used for
  *  hours-of-operation, which only ever means a real weekday. */
-export type MinyanDayKey = DayKey | 'rosh_chodesh' | 'yom_tov' | 'holiday'
+export type MinyanDayKey = DayKey | 'rosh_chodesh' | 'yom_tov' | 'holiday' | 'fast_day'
 
 /** Every selectable "day" for a minyan, in display/sort order — real weekdays
- *  first, then the three pseudo-days. */
-export const ALL_MINYAN_DAYS: MinyanDayKey[] = [...DAY_KEYS, 'rosh_chodesh', 'yom_tov', 'holiday']
+ *  first, then the pseudo-days. */
+export const ALL_MINYAN_DAYS: MinyanDayKey[] = [...DAY_KEYS, 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
+
+/** The pseudo-days whose times stand in for the weekday's: on Rosh
+ *  Chodesh, a public holiday or a fast day, a shul's time for it is its
+ *  time for that tefillah, not one more beside the weekday's (Mekor's
+ *  Thanksgiving Shacharis is its Sunday 8:30, not that and Thursday's
+ *  6:45). Yom Tov isn't here: its rows already stand alone (resolveDay). */
+export const STANDS_IN_DAYS: readonly MinyanDayKey[] = ['rosh_chodesh', 'holiday', 'fast_day']
+
+/** The days a shul's usual times are kept by, in order: the weekdays,
+ *  then those whose times stand in for theirs. A source's "Rosh Chodesh
+ *  6:20" is a usual time like its "Monday 6:30" (Dec 19), and so is its
+ *  "Shabbos & Holidays 9:00" (Yom Tov; West Hempstead, Dec 20). */
+export const USUAL_DAY_KEYS: readonly MinyanDayKey[] = [...DAY_KEYS, 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
+export const isUsualDayKey = (d: unknown): d is MinyanDayKey => (USUAL_DAY_KEYS as readonly unknown[]).includes(d)
+
+/** Whether a row a date's keys match steps aside for another row of the
+ *  same tefillah held for that date's special day (STANDS_IN_DAYS). Only a
+ *  row matched by its weekday alone steps aside: one tagged for the day
+ *  itself, or a schedule's (a week's, a dated one), stays. `others` are the rows that
+ *  could be held that date (in season). */
+export function stepsAsideOn(row: Pick<Minyan, 'tefillah' | 'days'> & { schedule?: string }, others: readonly Pick<Minyan, 'tefillah' | 'days'>[], keys: readonly MinyanDayKey[]): boolean {
+  const special = keys.filter((k) => STANDS_IN_DAYS.includes(k))
+  if (!special.length || row.schedule) return false
+  if (row.days.some((d) => special.includes(d) || String(d).startsWith('date:'))) return false
+  return others.some((o) => o !== row && o.tefillah === row.tefillah && o.days.some((d) => special.includes(d)))
+}
 
 function isRealDay(d: MinyanDayKey): d is DayKey {
   return (DAY_KEYS as string[]).includes(d)
@@ -37,31 +66,110 @@ function isRealDay(d: MinyanDayKey): d is DayKey {
 export type Tefillah =
   | 'shacharis'
   | 'kabbalas_shabbos'
+  | 'kabbalas_shabbos_maariv'
+  | 'mincha_kabbalas_shabbos'
+  | 'mincha_kabbalas_shabbos_maariv'
   | 'shabbos_mussaf'
   | 'mincha'
   | 'maariv'
   | 'mincha_maariv'
+  | 'mussaf'
+  | 'selichos'
+  | 'kol_nidre'
+  | 'neilah'
+  | 'shofar'
+  | 'megillah'
   | 'other'
 
 /** Canonical tefillah display order. */
 export const TEFILLAH_ORDER: Tefillah[] = [
+  // The holiday services (Dec 21) sit where the day has them.
+  'selichos',
   'shacharis',
   'kabbalas_shabbos',
+  // "Kabbalat Shabbat & Ma'ariv", where the shul's line names both (the
+  // user, Dec 23: "Name both").
+  'kabbalas_shabbos_maariv',
+  // Friday's "Mincha and Kabbalat Shabbat", named as the shul's line
+  // names it (Dec 18).
+  'mincha_kabbalas_shabbos',
+  // And all three where the line names all three (the user, Dec 23:
+  // "name all three").
+  'mincha_kabbalas_shabbos_maariv',
+  'shofar',
+  'mussaf',
   'shabbos_mussaf',
   'mincha',
+  'neilah',
   // Mincha/Maariv before a later Maariv: the order of the day (Nov 23).
   'mincha_maariv',
+  'kol_nidre',
   'maariv',
+  'megillah',
   'other',
 ]
+
+/** The services a holiday has and a usual week doesn't, people look up by
+ *  name (Dec 21): only a holiday's schedule offers them. */
+export const HOLIDAY_TEFILLOS: readonly Tefillah[] = ['selichos', 'shofar', 'mussaf', 'neilah', 'kol_nidre', 'megillah']
+
+/** What a shul's usual week offers: no holiday services, and no Shabbos
+ *  Mussaf (left out since Jul 30; a row that has one keeps it). */
+export const USUAL_TEFILLOS: readonly Tefillah[] = TEFILLAH_ORDER.filter((t) => !HOLIDAY_TEFILLOS.includes(t) && t !== 'shabbos_mussaf')
+
+/** A time's name and the note under it: an "other" time is called what
+ *  its note says ("Yizkor"), never "Other" (Dec 21). */
+export function minyanName(m: { tefillah: Tefillah; notes?: string }): { name: string; note: string | undefined } {
+  const note = m.notes?.trim() || undefined
+  return m.tefillah === 'other' && note ? { name: note, note: undefined } : { name: TEFILLAH_LABELS[m.tefillah], note }
+}
+
+/** A minyan whose note says it's Sephardi ("Sephardic Minyan, In the
+ *  Chapel"), for a grey Sephardi tag on its row, as Online has (Dec 21).
+ *  Not "Sfard" or "Sephard" alone: that is the Chassidic nusach. Not when
+ *  the note is already the minyan's name (an "other" time). */
+export function isSephardi(m: { tefillah: Tefillah; notes?: string }): boolean {
+  return m.tefillah !== 'other' && /sephardi|sefardi|sefaradi|mizrach/i.test(m.notes ?? '')
+}
+
+/** Words that say a minyan isn't held every week: "twice a month", "two
+ *  hybrid Friday night services per month", "every other Shabbos", "the
+ *  first Friday of the month". */
+export const NOT_EVERY_WEEK =
+  /\b(?:some weeks|once (?:a|per|each|every) month|twice (?:a|per|each|every) month|(?:two|three|2|3)\b[^.;]{0,40}\b(?:a|per|each|every) month|monthly|bi-?weekly|every other (?:week|shabbat|shabbos|friday|saturday|sunday)|alternat(?:e|ing) (?:weeks?|shabbat\w*|shabbos\w*|fridays?|saturdays?)|(?:first|second|third|fourth|last|1st|2nd|3rd|4th) (?:shabbat|shabbos|friday|saturday|sunday)s?(?: nights?| mornings?| evenings?)? of (?:the|each|every)(?: english| hebrew)? month)\b/i
+
+/** The grey mark on a minyan that isn't held every week. */
+export const SOME_WEEKS_MARK = 'Some weeks'
+
+/** A minyan whose note says it isn't held every week (the user, Dec 22:
+ *  "a tag for minyanim that aren't all the time", like the ones for
+ *  Sephardi and online). Until then the reader left such a service out,
+ *  so a shul that says "twice a month" and keeps no calendar showed
+ *  nothing for a service it holds. It is shown on its weekday with a grey
+ *  Some weeks mark, as a sign-up minyan is shown though it may not run:
+ *  the guide can't know which weeks. Read from the note, as isSephardi
+ *  is, so the note a person types marks it too. A dated time from the
+ *  shul's calendar is that date's and carries no such note. */
+export function isSomeWeeks(m: { notes?: string }): boolean {
+  return NOT_EVERY_WEEK.test(m.notes ?? '')
+}
 
 export const TEFILLAH_LABELS: Record<Tefillah, string> = {
   shacharis: 'Shacharis',
   kabbalas_shabbos: 'Kabbalas Shabbos',
+  kabbalas_shabbos_maariv: 'Kabbalas Shabbos & Maariv',
+  mincha_kabbalas_shabbos: 'Mincha & Kabbalas Shabbos',
+  mincha_kabbalas_shabbos_maariv: 'Mincha, Kabbalas Shabbos & Maariv',
   shabbos_mussaf: 'Shabbos Mussaf',
   mincha: 'Mincha',
   maariv: 'Maariv',
   mincha_maariv: 'Mincha & Maariv',
+  mussaf: 'Mussaf',
+  selichos: 'Selichos',
+  kol_nidre: 'Kol Nidre',
+  neilah: 'Neilah',
+  shofar: 'Shofar',
+  megillah: 'Megillah',
   other: 'Other',
 }
 
@@ -75,7 +183,7 @@ const DAY_SHORT: Record<DayKey, string> = {
   sat: 'Sat',
 }
 
-const DAY_FULL: Record<MinyanDayKey, string> = {
+export const DAY_FULL: Record<MinyanDayKey, string> = {
   sun: 'Sunday',
   mon: 'Monday',
   tue: 'Tuesday',
@@ -86,6 +194,7 @@ const DAY_FULL: Record<MinyanDayKey, string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Holiday',
+  fast_day: 'Fast days',
 }
 
 /** The relative (sunset/candle-lighting/havdalah) mode only makes sense for
@@ -93,7 +202,7 @@ const DAY_FULL: Record<MinyanDayKey, string> = {
  *  etc. are always clock times in practice. Kabbalas Shabbos is the one
  *  Friday-only exception: shuls commonly set it relative to candle-lighting
  *  or sunset rather than a fixed clock time, same as Mincha/Maariv. */
-export const RELATIVE_ELIGIBLE: Tefillah[] = ['kabbalas_shabbos', 'mincha', 'maariv', 'mincha_maariv']
+export const RELATIVE_ELIGIBLE: Tefillah[] = ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv', 'mincha', 'maariv', 'mincha_maariv']
 
 /** A zman a minyan can be defined relative to, instead of a fixed clock time. */
 export type ZmanAnchor = 'sunset' | 'candle_lighting' | 'havdalah'
@@ -307,7 +416,7 @@ export function fridayIsShabbos({ tefillah, time, anchor }: { tefillah?: Tefilla
   return parseTimeToMinutes(time) >= FRIDAY_SHABBOS_FROM
 }
 
-const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos']
+const COMBINED: readonly Tefillah[] = ['mincha_maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv']
 const EVENING: readonly Tefillah[] = ['mincha', 'maariv', ...COMBINED]
 
 /** One minyan, whatever a source calls it: Friday's "Mincha / Kabbalat

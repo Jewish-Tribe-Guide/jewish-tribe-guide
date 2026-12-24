@@ -319,7 +319,7 @@ test.describe('URLs', () => {
     await expect(link).toHaveAttribute('href', `/${community}/privacy`)
   })
 
-  test('the privacy policy is linked from the footer', { tag: '@desktop' }, async ({ page }) => {
+  test('the privacy policy is linked from the side column', { tag: '@desktop' }, async ({ page }) => {
     // Desktop-only by design — a phone here is an app shell with a bottom tab
     // bar, and a document footer under one reads as a website. Mobile reaches
     // the policy through PrivacyNote instead (see the test above), which is
@@ -328,8 +328,7 @@ test.describe('URLs', () => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}`)
     await ready(page)
-    await page.getByRole('link', { name: 'Privacy' }).scrollIntoViewIfNeeded()
-    await page.getByRole('link', { name: 'Privacy' }).click()
+    await page.locator('[data-side-column]').getByRole('link', { name: 'Privacy' }).click()
 
     await expect(page).toHaveURL(`/${community}/privacy`)
     // By level, not by name. This asserted `name: 'Privacy Policy'` until an

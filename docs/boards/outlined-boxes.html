@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outlined boxes (Dec 12)</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,360px));gap:18px;align-items:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sw div{font-size:13px;color:#334155;text-align:center}
+.sw i{display:block;width:72px;height:44px;border-radius:8px;border:1px solid #94a3b8;margin-bottom:4px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:24px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Outlined boxes</h1>
+<p>Three looks for the Food list and a listing: today&rsquo;s raised cards, outlined boxes, and lines. An outlined box has the page&rsquo;s own colour inside, no shadow, and a thin line around it. So it reads as a piece of the page marked off, not a card laid on top. This is the "outlined card" style in Google&rsquo;s Material Design, and close to what GitHub, Vercel and Linear use.</p>
+<p>All three columns also carry the labels in normal case (OK&rsquo;d) and the listing&rsquo;s action circles all grey, Directions included (suggested, not decided). Nothing else differs between columns. Dark is the neutral black from the dark-neutral board.</p>
+<h2>Food list, light</h2><p>In light the difference is small: the list page is already white, so today&rsquo;s cards are white boxes with a thin border and a faint shadow. Outlined only drops the shadow.</p><div class="trio"><div><div class="lab">Today <span>raised cards</span></div><img src="outlined-boxes/cat-light-today.jpg" alt="Food list, light, today"></div><div><div class="lab">Outlined <span>the page, with a line around each piece</span></div><img src="outlined-boxes/cat-light-outlined.jpg" alt="Food list, light, outlined"></div><div><div class="lab">Lines <span>no boxes</span></div><img src="outlined-boxes/cat-light-lines.jpg" alt="Food list, light, lines"></div></div><h2>Food list, dark</h2><p>In dark it shows more. Today each row is a grey slab on black. Outlined, the rows are black with a grey line around them.</p><div class="trio"><div><div class="lab">Today <span>raised cards</span></div><img src="outlined-boxes/cat-dark-today.jpg" alt="Food list, dark, today"></div><div><div class="lab">Outlined <span>the page, with a line around each piece</span></div><img src="outlined-boxes/cat-dark-outlined.jpg" alt="Food list, dark, outlined"></div><div><div class="lab">Lines <span>no boxes</span></div><img src="outlined-boxes/cat-dark-lines.jpg" alt="Food list, dark, lines"></div></div><h2>A listing, light</h2><p>Today the sections are white cards on a pale grey page. Outlined, they are the page colour with a line around each. Lines drops the boxes for a rule above each section.</p><div class="trio"><div><div class="lab">Today <span>raised cards</span></div><img src="outlined-boxes/listing-light-today.jpg" alt="A listing, light, today"></div><div><div class="lab">Outlined <span>the page, with a line around each piece</span></div><img src="outlined-boxes/listing-light-outlined.jpg" alt="A listing, light, outlined"></div><div><div class="lab">Lines <span>no boxes</span></div><img src="outlined-boxes/listing-light-lines.jpg" alt="A listing, light, lines"></div></div><h2>A listing, dark</h2><div class="trio"><div><div class="lab">Today <span>raised cards</span></div><img src="outlined-boxes/listing-dark-today.jpg" alt="A listing, dark, today"></div><div><div class="lab">Outlined <span>the page, with a line around each piece</span></div><img src="outlined-boxes/listing-dark-outlined.jpg" alt="A listing, dark, outlined"></div><div><div class="lab">Lines <span>no boxes</span></div><img src="outlined-boxes/listing-dark-lines.jpg" alt="A listing, dark, lines"></div></div>
+<h2>How it would fit the dev switch</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>Cards</b> becomes the outlined look, on the Food list and on a listing.</li>
+<li><b>List</b> stays lines, and a listing follows it too, so whoever you ask sees one look across both screens.</li>
+<li>The live site keeps showing Cards (so outlined) until you pick.</li>
+</ul>
+<h2>What this changes from earlier decisions</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>Cards lose their shadow and fill.</b> Dec 11 made Cards the live look; this changes how Cards look, not which one is live.</li>
+<li><b>A listing&rsquo;s sections follow the Cards/List switch.</b> Today only the category page does.</li>
+<li><b>Directions is grey like the other circles.</b> Blue is left on the active tab, the search and real links.</li>
+</ul>
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Search first, scrolling reaches an answer, answer not list: unchanged. Only the boxes&rsquo; edges change.</li>
+<li>Visible trust: "Checked with Google, Aug 28" and every Edit stay where they are.</li>
+<li>Contributing is cheap, time-aware, honest with sparse data, pages and sheets: unchanged.</li>
+<li>Admin-editable, multi-community, one screen for every category: the change is to the shared row and listing screens, so every category gets it.</li>
+</ul>
+Not on this board: the home, the busy top, rows&rsquo; third line and "Restaurant", which you&rsquo;re holding off on. "Main Dishers" is a typo in the category&rsquo;s title, a data fix.
+</div>
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

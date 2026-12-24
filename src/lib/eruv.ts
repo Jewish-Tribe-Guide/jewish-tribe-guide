@@ -84,8 +84,21 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 /** The first date written out in English in `text`: "Oct 2nd 2026",
  *  "August 28, 2026". YYYY-MM-DD, or null. */
 export function firstDate(text: string): string | null {
-  const m = text.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b/i)
-  if (!m) return null
+  return datesIn(text)[0]?.date ?? null
+}
+
+/** Every date written out in `text`, in order, with where it starts. A
+ *  Shabbos written as two days ("December 18-19, 2026") is its first. */
+function datesIn(text: string): { date: string; index: number }[] {
+  const out: { date: string; index: number }[] = []
+  for (const m of text.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:\s*[-–]\s*\d{1,2})?,?\s+(\d{4})\b/gi)) {
+    const date = dateOf(m)
+    if (date) out.push({ date, index: m.index ?? 0 })
+  }
+  return out
+}
+
+function dateOf(m: RegExpMatchArray): string | null {
   const month = MONTHS.indexOf(m[1].toLowerCase()) + 1
   const day = Number(m[2])
   if (day < 1 || day > 31) return null
@@ -106,10 +119,38 @@ export type StatusReading = { status: EruvStatus; words: string | null; postedOn
 export function readStatus(text: string): StatusReading {
   const found = [...text.matchAll(/(?:\bthe\s+(?:[\w’'-]+\s+){0,3})?\beruv\s+is\s+(?:currently\s+|now\s+)?(up|down)\b[!.]?/gi)].filter((m) => !supposes(text.slice(0, m.index)))
   const statuses = new Set(found.map((m) => m[1].toLowerCase() as 'up' | 'down'))
-  if (statuses.size !== 1) return { status: 'unknown', words: found[0]?.[0].trim() ?? null, postedOn: null }
   const first = found[0]
-  const after = text.slice((first.index ?? 0) + first[0].length, (first.index ?? 0) + first[0].length + 240)
-  return { status: [...statuses][0], words: first[0].trim(), postedOn: firstDate(after) }
+  if (!first) return { status: 'unknown', words: null, postedOn: null }
+  const said = first[1].toLowerCase() as 'up' | 'down'
+  // A page that keeps its past weeks (a list of weekly posts, newest
+  // first: Los Angeles, Berkeley and Highland Park post this way, Dec
+  // 23) says its status once a week, each with its own date. The newest
+  // is the status; an older week that was down doesn't make it unclear.
+  if (found.length > 1) {
+    const dates = found.map((m, i) => ownDate(text, m, found[i - 1], found[i + 1]))
+    const newest = dates[0] && dates.slice(1).every((d) => d && d < dates[0]!)
+    if (newest) return { status: said, words: first[0].trim(), postedOn: dates[0] }
+    if (statuses.size !== 1) return { status: 'unknown', words: first[0].trim(), postedOn: null }
+    // Agreeing sentences that aren't dated weeks: one page saying it twice.
+    return { status: said, words: first[0].trim(), postedOn: firstDate(after(text, first, 240)) ?? dates[0] }
+  }
+  return { status: said, words: first[0].trim(), postedOn: firstDate(after(text, first, 240)) }
+}
+
+const after = (text: string, m: RegExpMatchArray, most: number) => text.slice((m.index ?? 0) + m[0].length, (m.index ?? 0) + m[0].length + most)
+
+/** One weekly post's own date: written right after its sentence ("The
+ *  eruv is UP for December 18-19, 2026"), or else the last one above it
+ *  and below the post before ("December 18, 2026 : 10:04 am … The Eruv is
+ *  UP"). Never a date from the far side of another post's sentence. */
+function ownDate(text: string, m: RegExpMatchArray, prev: RegExpMatchArray | undefined, next: RegExpMatchArray | undefined): string | null {
+  const end = (m.index ?? 0) + m[0].length
+  // Right after means joined to it ("… is UP for December 18"): the next
+  // post's heading starts a few words on.
+  const right = datesIn(text.slice(end, Math.min(end + 60, next?.index ?? text.length)))[0]
+  if (right && right.index <= 10) return right.date
+  const from = Math.max(prev ? (prev.index ?? 0) + prev[0].length : 0, (m.index ?? 0) - 300)
+  return datesIn(text.slice(from, m.index ?? 0)).at(-1)?.date ?? null
 }
 
 /** Whether the sentence a status is in, up to it, only supposes it:
@@ -170,7 +211,15 @@ export function isStale(eruv: Pick<Eruv, 'statusUrl' | 'statusCheckedAt' | 'stat
 // ── What a visitor sees ─────────────────────────────────────────────────────
 
 export type EruvTone = 'green' | 'amber' | 'red' | 'grey'
-export type EruvView = { tone: EruvTone; label: string; checked: string | null }
+/** `from` is who says so, for the line under the status everywhere but
+ *  the eruv's own page ("From the eruv’s website"); `checked` adds where
+ *  and when, for that page (the user, Dec 16: the answer and its source,
+ *  the time a tap away). */
+export type EruvView = { tone: EruvTone; label: string; from: string | null; checked: string | null }
+
+const FROM_SITE = 'From the eruv’s website'
+const FROM_EMAIL = 'From the eruv’s email'
+const FROM_VISITOR = 'From a visitor, approved by an admin'
 
 /** The Sunday (YYYY-MM-DD) that starts the week `date` is in. */
 export function weekStart(date: string, weekday: number): string {
@@ -224,41 +273,33 @@ export function eruvView(eruv: Eruv, now: Date, tz: string, candlesToday: number
   if (said && localParts(new Date(said.at), tz).date >= weekStart(date, weekday)) {
     const until = site ? `until ${site} posts again` : 'until the eruv posts again'
     const checked = `From a visitor, ${timeOf(said.at, now, tz)}, approved by an admin · ${until}`
-    return said.status === 'down' ? { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', checked } : { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', checked }
+    const from = FROM_VISITOR
+    return said.status === 'down' ? { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', from, checked } : { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', from, checked }
   }
   if (!eruv.statusUrl && eruv.statusEmailed) return emailedView(eruv, now, tz)
-  if (!eruv.statusUrl) return { tone: 'grey', label: 'No status online', checked: null }
+  if (!eruv.statusUrl) return { tone: 'grey', label: 'No status online', from: null, checked: null }
   const failedSince = eruv.statusErrorAt && (!eruv.statusCheckedAt || Date.parse(eruv.statusErrorAt) > Date.parse(eruv.statusCheckedAt))
-  if (!eruv.statusCheckedAt || failedSince) return { tone: 'amber', label: 'Couldn’t read their status', checked: eruv.statusErrorAt ? checkedLine(eruv.statusErrorAt) : null }
+  if (!eruv.statusCheckedAt || failedSince) return { tone: 'amber', label: 'Couldn’t read their status', from: null, checked: eruv.statusErrorAt ? checkedLine(eruv.statusErrorAt) : null }
   const checked = readLine(eruv.statusCheckedAt)
-  if (eruv.status === 'down') return { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', checked }
-  if (eruv.status !== 'up') return { tone: 'amber', label: 'Couldn’t read their status', checked }
+  const from = FROM_SITE
+  if (eruv.status === 'down') return { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', from, checked }
+  if (eruv.status !== 'up') return { tone: 'amber', label: 'Couldn’t read their status', from: null, checked }
   if (eruv.statusDated && (!eruv.statusPostedOn || eruv.statusPostedOn < weekStart(date, weekday))) {
     const lastWeek = !!eruv.statusPostedOn && eruv.statusPostedOn >= weekStart(date, weekday + 7)
-    if (lastWeek && !shabbosSide) return { tone: 'grey', label: 'Up last Shabbos', checked }
-    return { tone: 'amber', label: 'Not posted yet this week', checked }
+    if (lastWeek && !shabbosSide) return { tone: 'grey', label: 'Up last Shabbos', from, checked }
+    return { tone: 'amber', label: 'Not posted yet this week', from, checked }
   }
-  return { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', checked }
+  return { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', from, checked }
 }
 
-/** A row's last line under its status (board P3, Nov 30): when, not where.
- *  "Checked 1:26 PM", or the day when it's older ("Checked Thu"); a
- *  visitor's word says so, "From a visitor · Thu", since that changes how
- *  far you'd rely on it. Where it was read, and how often, are the opened
- *  listing's (eruvView). Null when nothing was read: "No status online". */
+/** A row's line beside its status: nothing but the answer (the user, Dec
+ *  16: the answer and its source, the time a tap away; a row's dates sit on
+ *  the place), except a visitor's word, which says so since that changes
+ *  how far you'd rely on it. */
 export function eruvRowLine(eruv: Eruv, now: Date, tz: string): string | null {
   const { date, weekday } = localParts(now, tz)
-  const when = (iso: string) => {
-    const at = new Date(iso)
-    if (localParts(at, tz).date === date) return new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(at)
-    return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(at)
-  }
   const said = eruv.statusSaid
-  if (said && localParts(new Date(said.at), tz).date >= weekStart(date, weekday)) return `From a visitor · ${when(said.at)}`
-  if (!eruv.statusUrl && !eruv.statusEmailed) return null
-  const failedSince = eruv.statusErrorAt && (!eruv.statusCheckedAt || Date.parse(eruv.statusErrorAt) > Date.parse(eruv.statusCheckedAt))
-  const last = failedSince ? eruv.statusErrorAt : eruv.statusCheckedAt
-  return last ? `Checked ${when(last)}` : null
+  return said && localParts(new Date(said.at), tz).date >= weekStart(date, weekday) ? 'From a visitor' : null
 }
 
 /** An eruv whose status comes by email: its last email, for the week it
@@ -268,16 +309,17 @@ function emailedView(eruv: Eruv, now: Date, tz: string): EruvView {
   const shabbosSide = weekday === 5 || weekday === 6
   const fromLine = (iso: string) => `From the eruv’s email, ${timeOf(iso, now, tz)}`
   const failedSince = eruv.statusErrorAt && (!eruv.statusCheckedAt || Date.parse(eruv.statusErrorAt) > Date.parse(eruv.statusCheckedAt))
-  if (failedSince) return { tone: 'amber', label: 'Couldn’t read their status', checked: fromLine(eruv.statusErrorAt!) }
-  const notPosted: EruvView = { tone: 'amber', label: 'Not posted yet this week', checked: eruv.statusCheckedAt ? fromLine(eruv.statusCheckedAt) : null }
+  if (failedSince) return { tone: 'amber', label: 'Couldn’t read their status', from: null, checked: fromLine(eruv.statusErrorAt!) }
+  const notPosted: EruvView = { tone: 'amber', label: 'Not posted yet this week', from: eruv.statusCheckedAt ? FROM_EMAIL : null, checked: eruv.statusCheckedAt ? fromLine(eruv.statusCheckedAt) : null }
   if (!eruv.statusCheckedAt || (eruv.status !== 'up' && eruv.status !== 'down')) return notPosted
   const checked = fromLine(eruv.statusCheckedAt)
+  const from = FROM_EMAIL
   const sentOn = eruv.statusPostedOn ?? localParts(new Date(eruv.statusCheckedAt), tz).date
   if (sentOn >= weekStart(date, weekday)) {
-    return eruv.status === 'down' ? { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', checked } : { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', checked }
+    return eruv.status === 'down' ? { tone: 'red', label: shabbosSide ? 'Down this Shabbos' : 'Down', from, checked } : { tone: 'green', label: shabbosSide ? 'Up for this Shabbos' : 'Up', from, checked }
   }
   const lastWeek = sentOn >= weekStart(date, weekday + 7)
-  if (lastWeek && !shabbosSide) return { tone: 'grey', label: eruv.status === 'down' ? 'Down last Shabbos' : 'Up last Shabbos', checked }
+  if (lastWeek && !shabbosSide) return { tone: 'grey', label: eruv.status === 'down' ? 'Down last Shabbos' : 'Up last Shabbos', from, checked }
   return notPosted
 }
 

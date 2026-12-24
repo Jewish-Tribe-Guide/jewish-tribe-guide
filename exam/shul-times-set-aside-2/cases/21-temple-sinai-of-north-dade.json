@@ -1,0 +1,142 @@
+{
+ "id": "21-temple-sinai-of-north-dade",
+ "place": "Temple Sinai of North Dade",
+ "url": "https://www.tsnd.org/",
+ "capturedAt": 1798005458618,
+ "communityName": "Temple Sinai of North Dade",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-sinai-of-north-dade",
+  "category": "synagogue",
+  "name": "Temple Sinai of North Dade",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.tsnd.org/",
+  "text": "Manage Consent\nTo provide the best experiences, we use technologies like cookies to store and/or access device information. Consenting to these technologies will allow us to process data such as browsing behavior or unique IDs on this site. Not consenting or withdrawing consent, may adversely affect certain features and functions.\nFunctional\nFunctional\nAlways active\nThe technical storage or access is strictly necessary for the legitimate purpose of enabling the use of a specific service explicitly requested by the subscriber or user, or for the sole purpose of carrying out the transmission of a communication over an electronic communications network.\nPreferences\nPreferences\nThe technical storage or access is necessary for the legitimate purpose of storing preferences that are not requested by the subscriber or user.\nStatistics\nStatistics\nThe technical storage or access that is used exclusively for statistical purposes.\nThe technical storage or access that is used exclusively for anonymous statistical purposes. Without a subpoena, voluntary compliance on the part of your Internet Service Provider, or additional records from a third party, information stored or retrieved for this purpose alone cannot usually be used to identify you.\nMarketing\nMarketing\nThe technical storage or access is required to create user profiles to send advertising, or to track the user on a website or across several websites for similar marketing purposes.\nManage options\nManage services\nManage {vendor_count} vendors\nRead more about these purposes\nAccept\nDeny\nView preferences\nSave preferences\nView preferences\nPrivacy Policy\n{title}\nSupport Temple Sinai | Click here to donate >\nMember Login\nSearch for:\nClick here\nFacebook-f\nYoutube\nInstagram\nClick here\nTemple Sinai of\nNorth Dade\nwelcome to our family\nJoin Us\nWATCH US LIVE\nKabbalat Shabbat Service:\nFridays at 6:15 p.m.\nSaturday Torah Study:\nSaturdays at 9:00 a.m.\nSaturday Shabbat Service:\nSaturdays at 10:30 a.m.\nUpcoming Events\njoin us in community\nDec\n25\n06:15 pm\n-\n07:15 pm\nReJEWvenate Shabbat\nDec\n25\n06:15 pm\n-\n06:15 pm\nRejewvenate Shabbat\nDec\n25\n06:15 pm\n-\n07:15 pm\nShabbat Evening Services\nView More Events\nGet Involved\nlearn and engage\nGan Sinai\nGan Sinai\nJewish, child-centered, play-based, and family-focused early learning program in a nature-rich environment. Serving children 18 months through Kindergarten.\nLearn More\nLearning Lab\nLearning Lab\nAn innovative Jewish micro-school dedicated to providing 1st-3rd grade students with a personalized, multi-age educational experience.\nLearn More\nClub Sinai\nClub Sinai\nProviding premium after school care and experiential Jewish education 2, 3, 4 or 5 days a week from 2pm-6pm to kindergarten through 5th graders.\nLearn More\nSun Sinai\nSun Sinai\nThe Sunday School program for K-7th graders. We meet each Sunday from 10am-12pm and for special celebrations throughout the school year.\nLearn More\nCamp Sinai\nCamp Sinai\nCaring counselors and awesome summer fun, in the safe and nurturing environment that your children know and love. For 18 months through 1st graders.\nLearn More\nTeens\nTeens\nOur teen engagement opportunities support personal growth, build lifelong friendships, and encourage teens to discover who they are and what matters to them.\nLearn More\nAdult Engagement\nAdult Engagement\nAll are welcome to our lifelong learning programs. The more minds there are around the table, the more exciting our learning experiences are.\nLearn More\nSisterhood Circle\nSisterhood Circle\nThe Sisterhood Circle provides a strong sense of community for its women, creating an environment of friendship, leadership, and intellectual and spiritual growth.\nLearn More\nLivestreamed Services\nWatch Us Live\nClick the link below to watch shabbat services live or view past livestreams.\nWatch Us Live\nWatch Past Services (https://www.youtube.com/@tsndmiami/streams)\n(https://www.youtube.com/@tsndmiami/streams)\nClergy and staff\nleading our congregation\nAlan E. Litwak\nSenior Rabbi\nNorman Cohen Falah\nCANTOR\nRABBI DAVID PASKIN​\nDIRECTOR OF YOUTH EDUCATION\nSUSAN WARECH\nDIRECTOR OF ADMINISTRATION\n70 years and growing...\na rich history\nJewish Life & Learning\nIn 1956, a few families came together and dreamed about a congregation of educated, spiritual Jews; an educational, spiritual, and social program that would support their Judaism; beautiful buildings in which to gather; and the staff to lead them at an uncompromising level of excellence and service.\nMore About Us\nOur blog\nfind inspiration\nCulture\nDecember 1, 2026\n8 Nights, 8 Traditions: Making Chanukah Special at Home\nEight nights, eight ways to celebrate. From a dreidel tournament and a latke night to a family giving night, here are Chanukah traditions to make each night of the holiday special at home.\nRead More\nCulture\nNovember 30, 2026\nChanukah 2026: A Family Guide to the Festival of Lights\nChanukah 2026 begins at sundown on Friday, December 4. Here’s a family guide to the story, the eight nights, how to light the menorah, and the blessings, plus how to celebrate with Temple Sinai.\nRead More\nCulture\nNovember 10, 2026\nTzedakah: Why Giving Is at the Heart of Jewish Life\nTzedakah is often translated as “charity,” but it really means justice. Here’s what Jewish giving is all about, from Maimonides’ ladder to tzedakah boxes, and how families can give together this season.\nRead More\nCulture\nNovember 3, 2026\nShiva, Kaddish, and Yahrzeit: A Guide to Jewish Mourning Customs\nWhen someone we love dies, Jewish tradition offers a path through grief. Here’s a gentle guide to the funeral, shiva, Kaddish, and yahrzeit, and how to support a friend who is mourning.\nRead More\nCulture\nOctober 27, 2026\nChoosing a Jewish Preschool in North Miami Beach: What Parents Should Look For\nTouring preschools this year? Here’s a friendly guide to what matters most in a Jewish preschool, from learning through play to Shabbat, nature, and family partnership.\nRead More\nCulture\nOctober 20, 2026\nYour First Visit to Temple Sinai: What to Expect at Shabbat Services\nNew to Temple Sinai, or to synagogue life? Here’s a friendly guide to your first Shabbat visit: when to come, what happens during services, simple customs, and how to bring the whole family.\nRead More\nContact\n(000) 000-0000\nname@example.org\nFacebook-f\nInstagram\nYoutube\nLocation\nTemple Sinai\n18801 NE 22nd Ave\nMiami FL, 33180\nStay Connected\nSign up with your email address to receive updates from Temple Sinai.\nName\nE-Mail\nSubmit\nPlease do not fill in this field.\n© 2026 ALL RIGHTS RESERVED - TEMPLE SINAI OF NORTH DADE\nShulCloud Login\nManage consent\nNotifications"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 10:30 AM",
+   "Kabbalas Shabbos Fri 6:15 PM",
+   "Kabbalas Shabbos Fri Dec 25 6:15 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 10:30 AM",
+   "Kabbalas Shabbos Fri 6:15 PM",
+   "Kabbalas Shabbos Fri Dec 25 6:15 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

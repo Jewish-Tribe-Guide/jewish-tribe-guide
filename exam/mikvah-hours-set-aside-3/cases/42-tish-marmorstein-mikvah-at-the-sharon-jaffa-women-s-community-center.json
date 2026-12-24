@@ -1,0 +1,198 @@
+{
+ "id": "42-tish-marmorstein-mikvah-at-the-sharon-jaffa-women-s-community-center",
+ "place": "Tish Marmorstein Mikvah at the Sharon Jaffa Women’s Community Center",
+ "url": "https://www.kbirva.com/mikvah-website",
+ "capturedAt": 1798035228360,
+ "communityName": "Tish Marmorstein Mikvah at the Sharon Jaffa Women’s Community Center",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-tish-marmorstein-mikvah-at-the-sharon-jaffa-women-s-community-center",
+  "category": "mikvah",
+  "name": "Tish Marmorstein Mikvah at the Sharon Jaffa Women’s Community Center",
+  "address": "6606 Patterson Avenue, Richmond, VA 23226",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.mikvahrsvp.com/home",
+  "text": "KBI Tish Marmorstein ע׳ה Mikvah at the Sharon Jaffa Women's Community Center\nMake Reservation\nSunday: Joan Cantor - (000) 000-0000\nMonday: Deena Klestzick- (000) 000-0000\nTuesday: Devora Aronowitz- (000) 000-0000\nWednesday: Noa Klestzick - (000) 000-0000\nThursday: Yael Mizrachi – (000) 000-0000\nFriday: Thea Winston- (000) 000-0000\nMotzei Shabbos: Sarah Rakofsky- (000) 000-0000\nCentrally located to our synagogue\nWheelchair Accessible\nModern Amenities\nSleek Design\nOnline Reservation System\nSeparate Keilim Mikvah on premises Sun–Fri 7:30am–4:30pm\nMikvah Location\n6606 Patterson Avenue\nRichmond, VA 23226 US\nParking is located on Patterson Avenue or in the back through the driveway\n(000) 000-0000\nname@example.org\nView Hours Contact Us\nPowered By MikvahRSVP.com"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Hours, Sun–Fri: 7:30 AM–4:30 PM",
+   "Women’s Notes: Sunday: Joan Cantor - (000) 000-0000 Monday: Deena Klestzick- (000) 000-0000 Tuesday: Devora Aronowitz- (000) 000-0000 Wednes…",
+   "Keilim Notes: Parking is located on Patterson Avenue or in the back through the driveway"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Hours, Sun–Fri: 7:30 AM–4:30 PM",
+   "Women’s Notes: Sunday: Joan Cantor - (000) 000-0000 Monday: Deena Klestzick- (000) 000-0000 Tuesday: Devora Aronowitz- (000) 000-0000 Wednes…",
+   "Keilim Notes: Parking is located on Patterson Avenue or in the back through the driveway"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

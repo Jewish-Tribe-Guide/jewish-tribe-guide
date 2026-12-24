@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { knownParams } from '@/lib/knownCommunity'
 import { notFound } from 'next/navigation'
 import ChangesScreen from './ChangesScreen'
 import { ChangesProvider } from '@/lib/changesContext'
@@ -13,7 +14,7 @@ import { routes } from '@/lib/routes'
 // What changed in the guide (step 7a): places added, edited or taken out, by
 // day (see whatChanged.ts).
 export async function generateMetadata(props: PageProps<'/[community]/changes'>): Promise<Metadata> {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   return {
     title: 'What changed',
     alternates: { canonical: `${siteUrl()}${routes.changes(community)}` },
@@ -27,7 +28,7 @@ export const instant = false
 export default async function ChangesPage(props: PageProps<'/[community]/changes'>) {
   // Here while the admin has it on a tab or a header link (the user, Nov
   // 15); that's the one switch for it (Nov 21).
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   if (!changesLinked(await getSiteSettings(community))) notFound()
   const [rows, nights] = await Promise.all([
     listChangeLog(community).catch((err) => {

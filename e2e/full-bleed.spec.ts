@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { categoryWithListings, defaultCommunity, ready, settled } from './helpers'
 
-// The full-width bands (a category's photo, the computer home's hero and map)
+// The full-width bands (a category's photo; the computer home's hero and map until board D4)
 // are as wide as the page, not as wide as the window. `100vw` counts the
 // scrollbar, which takes room on Windows and Linux, so bands sized by it
 // overhung the page by the scrollbar's width: 7.5px of photo cut off on the
@@ -24,7 +24,9 @@ test.describe('full-width bands are the page’s width, scrollbar and all', { ta
     // Added once the page is up, so the bands must also follow a scrollbar
     // arriving after the first draw.
     await page.addStyleTag({
-      content: '::-webkit-scrollbar{width:15px;height:15px}::-webkit-scrollbar-thumb{background:#999}',
+      // A short page (the computer home, a small category) has no
+      // scrollbar since the footer went (board D4, Dec 16): made tall here.
+      content: '::-webkit-scrollbar{width:15px;height:15px}::-webkit-scrollbar-thumb{background:#999} body{min-height:200vh}',
     })
     await page.waitForFunction(() => innerWidth > document.documentElement.clientWidth)
     await settled(page)
@@ -44,6 +46,9 @@ test.describe('full-width bands are the page’s width, scrollbar and all', { ta
             const cls = typeof el.className === 'string' ? el.className.slice(0, 80) : ''
             return `<${el.tagName.toLowerCase()} class="${cls}"> ${Math.round(r.left)}–${Math.round(r.right)}`
           }),
+        // Since board D4 (Dec 16) the computer's side column is the page's
+        // left edge: a band starts where it ends.
+        start: document.querySelector('[data-side-column]')?.getBoundingClientRect().right ?? 0,
         bands: selectors.map((sel) => {
           const r = document.querySelector(sel)?.getBoundingClientRect()
           return { sel, left: r?.left ?? null, right: r?.right ?? null }
@@ -55,7 +60,7 @@ test.describe('full-width bands are the page’s width, scrollbar and all', { ta
     expect(m.content, `the page is wider than the window (past its edge: ${m.over.join('; ') || 'nothing'})`).toBe(m.page)
     for (const b of m.bands) {
       expect(b.left, `${b.sel} isn't on the page`).not.toBeNull()
-      expect(Math.abs(b.left!), `${b.sel} starts off the page's left edge`).toBeLessThanOrEqual(0.5)
+      expect(Math.abs(b.left! - m.start), `${b.sel} doesn't start at the side column's edge`).toBeLessThanOrEqual(0.5)
       expect(Math.abs(b.right! - m.page), `${b.sel} doesn't end at the page's right edge`).toBeLessThanOrEqual(0.5)
     }
   }
@@ -64,12 +69,14 @@ test.describe('full-width bands are the page’s width, scrollbar and all', { ta
     const community = await defaultCommunity(page)
     const { category } = await categoryWithListings(request, community)
     await page.goto(`/${community}/${category.id}`)
-    await expectFits(page, ['[data-testid=category-hero]'])
+    // No band since board P5 (Dec 16): the page alone.
+    await expectFits(page, [])
   })
 
+  // No band on the computer home since board D4 (Dec 16): the page alone.
   test('the home', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}`)
-    await expectFits(page, ['[data-testid=desktop-hero]'])
+    await expectFits(page, [])
   })
 })

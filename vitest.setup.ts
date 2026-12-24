@@ -6,6 +6,7 @@ import { installMockGeolocation } from './src/test/geolocationMock'
 import { installMockIntersectionObserver } from './src/test/intersectionObserverMock'
 import { afterEach, beforeAll, vi } from 'vitest'
 import { forgetConfirmed } from './src/lib/confirmedHere'
+import { dropPendingMoves } from './src/components/admin/moveQueue'
 import { configure } from '@testing-library/dom'
 
 // findBy*/waitFor wait 1s by default. CI runs the suite under coverage, where
@@ -36,6 +37,10 @@ beforeAll(async () => {
 // which in a test file is every test in it: one test's Yes would show the
 // next one's listing as confirmed.
 afterEach(() => forgetConfirmed())
+
+// The same for history moves still queued: a test's router never lands
+// one, so it waits out its limit and lands in the next test (moveQueue.ts).
+afterEach(() => dropPendingMoves())
 
 // jsdom 30's own window.localStorage isn't reliably wired up through
 // vitest's jsdom environment on this toolchain (Node 26 also defines its own

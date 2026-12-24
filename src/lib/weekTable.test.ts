@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Minyan } from './davening'
-import { clockMinutes, noteText, ruleLinesToday, shabbosList, timeText, weekdayTable, weekGrid } from './weekTable'
+import { clockMinutes, noteText, ruleLinesToday, shabbosList, timeText, weekdayTable } from './weekTable'
 
 let n = 0
 const m = (over: Partial<Minyan>): Minyan => ({ id: `m${n++}`, tefillah: 'shacharis', days: [], time: '', ...over })
@@ -33,9 +33,9 @@ describe('the usual weekday times, as one table', () => {
     expect(t.columns).toEqual(['shacharis', 'mincha_maariv'])
     expect(t.rows.map((r) => [r.label, ...r.cells])).toEqual([
       ['Sun', '7:30, 8:30 AM', '10 min before sunset'],
-      ['Mon, Thu', '6:45, 8 AM', '10 min before sunset'],
-      ['Tue, Wed', '7, 8 AM', '10 min before sunset'],
-      ['Fri', '7, 8 AM', '—'],
+      ['Mon, Thu', '6:45, 8:00 AM', '10 min before sunset'],
+      ['Tue, Wed', '7:00, 8:00 AM', '10 min before sunset'],
+      ['Fri', '7:00, 8:00 AM', '—'],
     ])
     expect(t.rules.map((r) => r.text)).toEqual(['10 min before sunset'])
   })
@@ -45,7 +45,7 @@ describe('the usual weekday times, as one table', () => {
   it('gives a rule’s time today only on a day it is used', () => {
     const t = weekdayTable(lowerMerion, 'summer')!
     const anchors = { sunsetIso: '2026-11-20T16:42:00-05:00' }
-    expect(ruleLinesToday(t.rules, 'mon', anchors)).toEqual(['10 min before sunset: 4:32 PM today.'])
+    expect(ruleLinesToday(t.rules, 'mon', anchors)).toEqual(['10 min before sunset: 4:30 PM today.'])
     expect(ruleLinesToday(t.rules, 'fri', anchors)).toEqual([])
     expect(ruleLinesToday(t.rules, 'sat', anchors)).toEqual([])
   })
@@ -98,10 +98,10 @@ describe('the usual weekday times, as one table', () => {
       null,
     )!
     expect(t.rows.map((r) => [r.label, r.parts])).toEqual([
-      ['Sun, Wed, Thu', [[{ text: '8 PM' }]]],
-      ['Mon, Tue', [[{ text: '8 PM' }, { text: '9:45 PM', signUp: true }]]],
+      ['Sun, Wed, Thu', [[{ text: '8:00 PM' }]]],
+      ['Mon, Tue', [[{ text: '8:00 PM' }, { text: '9:45 PM', signUp: true }]]],
     ])
-    expect(t.rows[1].cells).toEqual(['8 PM, 9:45 PM'])
+    expect(t.rows[1].cells).toEqual(['8:00 PM, 9:45 PM'])
     expect(t.signUps.map((x) => x.time)).toEqual(['9:45pm'])
   })
 
@@ -116,64 +116,21 @@ describe('the usual weekday table, a row a day', () => {
     const t = weekdayTable(lowerMerion, 'summer', undefined, { perDay: true })!
     expect(t.rows.map((r) => [r.label, ...r.cells])).toEqual([
       ['Sun', '7:30, 8:30 AM', '10 min before sunset'],
-      ['Mon', '6:45, 8 AM', '10 min before sunset'],
-      ['Tue', '7, 8 AM', '10 min before sunset'],
-      ['Wed', '7, 8 AM', '10 min before sunset'],
-      ['Thu', '6:45, 8 AM', '10 min before sunset'],
-      ['Fri', '7, 8 AM', '—'],
+      ['Mon', '6:45, 8:00 AM', '10 min before sunset'],
+      ['Tue', '7:00, 8:00 AM', '10 min before sunset'],
+      ['Wed', '7:00, 8:00 AM', '10 min before sunset'],
+      ['Thu', '6:45, 8:00 AM', '10 min before sunset'],
+      ['Fri', '7:00, 8:00 AM', '—'],
     ])
   })
 })
 
 // Nov 19 (board 5e): this week's weekdays, a row a date.
-describe('this week’s grid', () => {
-  const day = (date: string, rows: Minyan[], occasion?: string) => ({ date, rows, occasion })
-
-  it('a row a date, a column a tefillah, times run together as the usual table does', () => {
-    const g = weekGrid([
-      day('2026-11-16', [m({ time: '7:00am' }), m({ time: '8:00am' }), m({ tefillah: 'maariv', time: '7:45pm' })]),
-      day('2026-11-17', [m({ time: '6:45am' }), m({ time: '1:00pm' })]),
-      day('2026-11-18', []),
-    ])!
-    expect(g.columns).toEqual(['shacharis', 'maariv'])
-    expect(g.rows.map((r) => [r.date, ...r.cells.map((c) => c.map((x) => x.text).join(', '))])).toEqual([
-      ['2026-11-16', '7, 8 AM', '7:45 PM'],
-      ['2026-11-17', '6:45 AM, 1 PM', ''],
-    ])
-  })
-
-  // The user, Nov 23, on Rodeph Shalom's week: one Thursday Shacharis and
-  // five rows of dashes. Only the days with a minyan.
-  it('a day with no minyan has no row', () => {
-    const g = weekGrid([day('2026-11-22', []), day('2026-11-23', []), day('2026-11-26', [m({ time: '8:10am' })], 'Thanksgiving'), day('2026-11-27', [])])!
-    expect(g.rows.map((r) => r.date)).toEqual(['2026-11-26'])
-  })
-
-  it('marks a note once, however many days carry it, and keeps a day’s name', () => {
-    const g = weekGrid([
-      day('2026-11-26', [m({ time: '8:00am', notes: 'Followed by breakfast' })], 'Thanksgiving'),
-      day('2026-11-27', [m({ time: '8:00am', notes: 'followed by breakfast' }), m({ time: '9:00am' })]),
-    ])!
-    expect(g.rows[0].occasion).toBe('Thanksgiving')
-    expect(g.rows[1].cells[0]).toEqual([{ text: '8 AM', mark: '†' }, { text: '9 AM' }])
-    expect(g.notes).toEqual([{ mark: '†', text: 'Followed by breakfast' }])
-  })
-
-  it('a sign-up time keeps its own AM or PM, to carry its mark', () => {
-    const g = weekGrid([day('2026-11-16', [m({ time: '7:00am', signUp: { link: 'https://chat.whatsapp.com/x' } }), m({ time: '8:00am' })])])!
-    expect(g.rows[0].cells[0]).toEqual([{ text: '7 AM', signUp: true }, { text: '8 AM' }])
-  })
-
-  it('nothing at all: no grid', () => {
-    expect(weekGrid([day('2026-11-16', [])])).toBeNull()
-  })
-})
-
 describe('the usual Shabbos times, in the order Shabbos happens', () => {
   it('Friday night, Shabbos morning, afternoon; rules as rules; this season’s, the other one line (Mekor Habracha)', () => {
     const s = shabbosList(mekor, 'summer')!
     expect(s.lines.map((l) => [l.part, l.tefillah, l.when])).toEqual([
-      ['friday', 'mincha_maariv', 'at candle lighting, never after 7 PM'],
+      ['friday', 'mincha_maariv', 'at candle lighting, never after 7:00 PM'],
       ['morning', 'shacharis', '9:15 AM'],
       ['afternoon', 'mincha_maariv', '30 min before sunset'],
     ])
@@ -191,27 +148,27 @@ describe('the usual Shabbos times, in the order Shabbos happens', () => {
     ]
     const s = shabbosList(sonsOfIsrael, 'winter')!
     expect(s.lines.map((l) => l.when)).toEqual(['5 min before candle lighting'])
-    expect(s.otherSeason).toBe('In summer, Friday: Mincha 7 PM instead of 5 min before candle lighting; also Mincha 1 PM.')
-    expect(shabbosList(sonsOfIsrael, 'summer')!.otherSeason).toBe('In winter, Friday: Mincha 5 min before candle lighting instead of 7 PM.')
+    expect(s.otherSeason).toBe('In summer, Friday: Mincha 7:00 PM instead of 5 min before candle lighting; also Mincha 1:00 PM.')
+    expect(shabbosList(sonsOfIsrael, 'summer')!.otherSeason).toBe('In winter, Friday: Mincha 5 min before candle lighting instead of 7:00 PM.')
   })
 
   it('Friday’s Shacharis stays with the weekdays; Motzei Shabbos is its own part', () => {
     const s = shabbosList([m({ days: ['fri', 'sat'], time: '7:00am' }), m({ tefillah: 'maariv', days: ['sat'], anchor: 'havdalah', offsetMinutes: 0, time: 'At Havdalah' })], null)!
     expect(s.lines.map((l) => [l.part, l.when])).toEqual([
-      ['morning', '7 AM'],
+      ['morning', '7:00 AM'],
       ['motzei', 'at havdalah'],
     ])
   })
 
   it('Yom Tov times aren’t the usual Shabbos’s: the dated Yom Tov schedule has them (Oct 10)', () => {
     const s = shabbosList([m({ days: ['sat', 'yom_tov'], time: '9:00am' }), m({ tefillah: 'mincha', days: ['yom_tov'], time: '6:30pm' })], null)!
-    expect(s.lines.map((l) => [l.part, l.tefillah, l.when])).toEqual([['morning', 'shacharis', '9 AM']])
+    expect(s.lines.map((l) => [l.part, l.tefillah, l.when])).toEqual([['morning', 'shacharis', '9:00 AM']])
   })
 
   it('"Ends at" notes read "Until" (Rodeph Shalom)', () => {
     const s = shabbosList([m({ days: ['sat'], time: '10:45am', notes: 'Ends at 12:15pm' }), m({ tefillah: 'kabbalas_shabbos', days: ['fri'], time: '6:00pm', notes: 'Ends at 7:30pm ' })], null)!
     expect(s.lines.map((l) => [l.part, l.when, l.note])).toEqual([
-      ['friday', '6 PM', 'Until 7:30 PM'],
+      ['friday', '6:00 PM', 'Until 7:30 PM'],
       ['morning', '10:45 AM', 'Until 12:15 PM'],
     ])
   })
@@ -226,9 +183,14 @@ describe('times written one way', () => {
     expect(['7:15am', '7:15 AM', '19:30', '7 am', '12:20pm', '12am'].map(clockMinutes)).toEqual([435, 435, 1170, 420, 740, 0])
     expect(clockMinutes('Call to Confirm')).toBeNull()
     expect(clockMinutes('7')).toBeNull()
+    // A calendar's short form (Dec 23): a clock, where it has its minutes.
+    expect(clockMinutes('6:15p')).toBe(18 * 60 + 15)
+    expect(clockMinutes('9:30a')).toBe(9 * 60 + 30)
+    expect(clockMinutes('12:05a')).toBe(5)
+    expect(clockMinutes('7p')).toBeNull()
   })
   it('a zman rule with its bounds', () => {
-    expect(timeText({ time: '', anchor: 'candle_lighting', offsetMinutes: 0, notBefore: '5:00 PM', notAfter: '7:00 PM' })).toBe('at candle lighting, between 5 PM and 7 PM')
+    expect(timeText({ time: '', anchor: 'candle_lighting', offsetMinutes: 0, notBefore: '5:00 PM', notAfter: '7:00 PM' })).toBe('at candle lighting, between 5:00 PM and 7:00 PM')
     expect(timeText({ time: '', anchor: 'sunset', offsetMinutes: 20 })).toBe('20 min after sunset')
   })
   it('notes', () => {

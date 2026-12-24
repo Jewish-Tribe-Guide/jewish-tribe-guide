@@ -1,0 +1,194 @@
+{
+ "id": "21-the-city-mikvah-mei-daniel",
+ "place": "The City Mikvah - Mei Daniel",
+ "url": "https://www.jewishbucktown.com/article.asp?aid=5973226",
+ "capturedAt": 1798005529838,
+ "communityName": "The City Mikvah - Mei Daniel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-city-mikvah-mei-daniel",
+  "category": "mikvah",
+  "name": "The City Mikvah - Mei Daniel",
+  "address": "1630 N Milwaukee Ave, Chicago, IL 60647",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishbucktown.com/templates/articlecco_cdo/aid/5973226/jewish/Appointments.htm",
+  "text": "Home\n|\nAbout\nHistory\nMikvah Facts\nVideo\nGrand Opening Event\n|\nAppointments\n|\nDonate\n|\nPhotos\nב\"ה\nAppointments\nMikvah Mei Daniel - The City Mikvah is open by appointment only .\nTo make an appointment to immerse in the Mikvah please call Rebbetzin Sara: (000) 000-0000 .\nWe will call you back to set up a time.\nFor general questions please click here to email Rebbetzin Sara Moscowitz.\n« Back to Jewish Bucktown\nSite by\nClick Consulting\nPrint Options:\nPrint without images\nPrint\nBucktown Wicker Park Chabad Jewish Center\n1630 North Milwaukee Avenue\nChicago, IL 60647-5412\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Mikvah Mei Daniel - The City Mikvah is open by appointment only . To make an appointment to immerse in the Mikvah pleas…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Mikvah Mei Daniel - The City Mikvah is open by appointment only . To make an appointment to immerse in the Mikvah pleas…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

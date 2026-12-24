@@ -1,0 +1,182 @@
+{
+ "id": "18-temple-emanuel-of-beverly-hills",
+ "place": "Temple Emanuel of Beverly Hills",
+ "url": "https://tebh.org/",
+ "capturedAt": 1798035434220,
+ "communityName": "Temple Emanuel of Beverly Hills",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-emanuel-of-beverly-hills",
+  "category": "synagogue",
+  "name": "Temple Emanuel of Beverly Hills",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://tebh.org/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-23 (Wed) 4:00 PM–6:30 PM: B'nai Mitzvah Tutoring\n2026-12-24 (Thu) 12:30 PM–1:30 PM: Tune in Torah\n2026-12-24 (Thu) 5:00 PM–8:00 PM: Latkes & Lo Mein Open Mic Night\n2026-12-25 (Fri): Christmas\n2026-12-25 (Fri) 6:15 PM–7:30 PM: Shabbat @ Home\n2026-12-26 (Sat): Kwanzaa\n2026-12-26 (Sat) 10:00 AM–12:00 PM: Shabbat Morning @Home\n2026-12-27 (Sun) 9:30 AM–11:00 AM: Rashi Class\n2026-12-30 (Wed) 4:00 PM–6:30 PM: B'nai Mitzvah Tutoring\n2026-12-31 (Thu) 12:30 PM–1:30 PM: Tune in Torah\n\nLoading calendar…\nContact Us\nTemple Topics\nBlog\nWatch Live\nStaff Login\nWatch Us Live\nTo Life | L'Chayim\nBecome a Member\nOur Schools\nUpcoming Services\nFriday, 25 Dec @ 6:15 pm — Shabbat @ Home\nSaturday, 26 Dec @ 10:00 am — Shabbat Morning @Home\nFriday, 1 Jan @ 6:15 pm — Shabbat @ Home\nSaturday, 2 Jan @ 10:00 am — Shabbat Morning @ Home\nJoin Our\nFamily\nOur community creates a lasting imprint ­on your heart, spirit, and mind through music that resonates, wisdom that inspires, and community initiatives sparked by the many different voices in our congregation.\nWe aspire to be a Mezuzah on the many doors that open to a more meaningful Jewish life. We encourage you to explore your own Jewish path within the embrace of our nurturing, inclusive, intergenerational community.\nVisit us and let your spirit be uplifted by our friendly and supportive temple family!\nBAR & BAT\nMITZVAH\nB’nai Mitzvah\nRevolution\nYOUNG\nPROFESSIONALS\nYoPro\n20’s & 30’s\nBoomers\n& Beyond\nChaiVillageLA\nand 50’s Plus Programs\nCommunity\nEngagement\nSocial Justice\nInitiatives\nJoining Temple Emanuel has been one of the best things I have done for my family. I could've never imagined in my wildest dreams the degree and the multitude of ways that joining this temple has enriched our lives. We are a secular family and when we joined the temple my kids had very little jewish education. They never felt like an outsider, and in fact, the staff, educators, directors and rabbis made sure that they felt safe, welcome, and appreciated in every possible way.\n— Ladan S.\nWe are so proud of Mia! Her ability to lead the service, read Hebrew, deliver her speech and compose herself so maturely was very impressive!\nShe couldn’t have done this without everyone’s help at Temple Emanuel!\n— Lori Fienberg (on her daughter's Bat Mitzvah at Temple Emanuel)\nWithout Hebrew Club at Temple Emanuel, Phillip would not have been ready for his special day. When Phillip remembers becoming a Bar Mitzvah, he will remember much more than his party.\n— Jennifer Turkat\nOur friends and family are still raving about the fantastic, warm, spiritual and lively service TEBH puts on!\n— Adam Stoll (on the occasion of his daughter's Bat Mitzvah)\nAs members of Temple Emanuel for more than forty years we, our children and grandchildren, always feel a very special comfort level in the services.\n— Abby Levy\nWe came to your services and absolutely loved them! Your temple was so warm and welcoming, we felt a community so far from home.\n— Laura W. from New York\nTemple Emanuel is a living, breathing, physical tabernacle that brings me to my community and my community to me, all in the presence of God.\n— Farhad Novian\nTemple Emanuel is my comfort zone. It’s my safe place. It gives me that emotional lift that is needed at times.\n— Judie Fenton\nTemple Emanuel has provided our family a warm and inviting home. it is the place we come to pray, play softball, lose at poker, and learn at religious school.\n— Jeff Wolf\nI was looking for my Jewish community in Los Angeles and I found it in Temple Emanuel.\n— Scott Stone\nSign Up for Our Newsletter\nTemple Emanuel\n300 N Clark Drive, Beverly Hills 90211 [email protected] (000) 000-0000 Accessibility Privacy Cookie Policy Cookie Settings\nContact Us\nManage Consent\nTo provide the best experiences, we use technologies like cookies to store and/or access device information. Consenting to these technologies will allow us to process data such as browsing behavior or unique IDs on this site. Not consenting or withdrawing consent, may adversely affect certain features and functions.\nFunctional\nFunctional\nAlways active\nThe technical storage or access is strictly necessary for the legitimate purpose of enabling the use of a specific service explicitly requested by the subscriber or user, or for the sole purpose of carrying out the transmission of a communication over an electronic communications network.\nPreferences\nPreferences\nThe technical storage or access is necessary for the legitimate purpose of storing preferences that are not requested by the subscriber or user.\nStatistics\nStatistics\nThe technical storage or access that is used exclusively for statistical purposes.\nThe technical storage or access that is used exclusively for anonymous statistical purposes. Without a subpoena, voluntary compliance on the part of your Internet Service Provider, or additional records from a third party, information stored or retrieved for this purpose alone cannot usually be used to identify you.\nMarketing\nMarketing\nThe technical storage or access is required to create user profiles to send advertising, or to track the user on a website or across several websites for similar marketing purposes.\nManage options\nManage services\nManage {vendor_count} vendors\nRead more about these purposes\nAccept\nDeny\nView preferences\nSave preferences\nView preferences\n{title}\n{title}\n{title}\nManage consent\nCLOSE\nLet’s Connect\nWhether you’re exploring Adult Membership, Young Professional Membership, or Pillar Membership, we’re here to answer your questions and help you find the right fit.\nComments This field is for validation purposes and should be left unchanged.\nName (Required)\nFirst\nLast\nEmail (Required)\nEnter Email\nConfirm Email\nPhone\nHow can we help you today? (Required) I have a question about Adult Membership I have a question about Young Professional Membership I have a question about Pillar Membership I'm not sure which membership is right for me I'd like to schedule a conversation Other\nI'm interested in learning more about:\nPillar giving levels\nPillar benefits\nRecognition opportunities\nMaking a multi-year commitment\nSpeaking with a member of the leadership team\nWhat interests you? (Check all that apply)\nWorship & Shabbat Services\nAdult Learning\nSocial Events\nVolunteer Opportunities\nFamily Center (Young Families)\nEarly Childhood Center (Preschool)\nReligious School (K-12)\nSisterhood\nMen's Club\nChaiVillageLA (Active Older Adults)\nYoung Professional Community\nPillar Membership\nLegacy Giving\nTell us a little more. We'd love to learn more about what you're looking for or answer any questions you have.\nStart the Conversation\nΔ\nCLOSE\nYoung Professional Membership\nYoung Professional Membership is available to adults age\n35 and under .\nMembership options include\n$800 for an individual,\n$1,500 for a two-adult household, or\n$2,500 for couples planning to have their wedding officiated by Temple Emanuel clergy during their membership.\nYoung Professional members receive the same core membership benefits as Adult Membership.\nPlease note:\nReligious School:\nFamilies enrolling in Religious School follow the Religious School membership structure.\nCLOSE\nPlease sign up for Temple Emanuel's email newsletter. Enter your name and email address below. You will receive an email to confirm your signup.\nFirst Name *\nLast Name *\nEmail Address *\nSign Up\nΔ\nCLOSE",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-23 (Wed) 4:00 PM–6:30 PM: B'nai Mitzvah Tutoring",
+     "2026-12-24 (Thu) 12:30 PM–1:30 PM: Tune in Torah",
+     "2026-12-24 (Thu) 5:00 PM–8:00 PM: Latkes & Lo Mein Open Mic Night",
+     "2026-12-25 (Fri): Christmas",
+     "2026-12-25 (Fri) 6:15 PM–7:30 PM: Shabbat @ Home",
+     "2026-12-26 (Sat): Kwanzaa",
+     "2026-12-26 (Sat) 10:00 AM–12:00 PM: Shabbat Morning @Home"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 9:30 AM–11:00 AM: Rashi Class",
+     "2026-12-30 (Wed) 4:00 PM–6:30 PM: B'nai Mitzvah Tutoring",
+     "2026-12-31 (Thu) 12:30 PM–1:30 PM: Tune in Torah"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": []
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Dec 26 10:00 AM (until 12:00 PM)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Kabbalas Shabbos Fri Dec 25 6:15 PM (Shabbat @ Home)\nKabbalas Shabbos Fri Jan 1 6:15 PM\nShacharis Sat Jan 2 10:00 AM"
+  ],
+  "byClaude": [
+   "Shacharis Sat Dec 26 10:00 AM (until 12:00 PM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

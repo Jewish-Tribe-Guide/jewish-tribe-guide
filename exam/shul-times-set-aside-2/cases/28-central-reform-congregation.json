@@ -1,0 +1,142 @@
+{
+ "id": "28-central-reform-congregation",
+ "place": "Central Reform Congregation",
+ "url": "https://www.centralreform.org/crc-category/services-prayer/",
+ "capturedAt": 1798005458618,
+ "communityName": "Central Reform Congregation",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-central-reform-congregation",
+  "category": "synagogue",
+  "name": "Central Reform Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.centralreform.org/crc-category/services-prayer/",
+  "text": "Skip to content\ncentral reform congregation\nA Jewish Presence in the City of St. Louis\ncentral reform congregation\nA Jewish Presence in the City of St. Louis\nServices & Prayer\n25 December 2026\nKabbalat Shabbat Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n26 December 2026\nShabbat Morning Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n01 January 2027\nKabbalat Shabbat Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n02 January 2027\nShabbat Family Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n02 January 2027\nShabbat Morning Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n08 January 2027\nFirst Friday Open Play + Tot Shabbat\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n08 January 2027\nKabbalat Shabbat Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n09 January 2027\nShabbat Family Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n09 January 2027\nShabbat Morning Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n15 January 2027\nKabbalat Shabbat Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n15 January 2027\nShir Shabbat Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\n16 January 2027\nShabbat Family Service\nCentral Reform Congregation, 5020 waterman blvd.\nView Detail\nNo event found!\nLoad More\nContact\nPhone: (000) 000-0000\nAddress:\n5020 Waterman Blvd\nSt. Louis, MO 63108\nEmail:\nname@example.org\nShabbat at CRC\nKabbalat Shabbat\nFriday, 6:15 PM\nTorah Study\nSaturday, 9:00 AM\nFamily Service\nSaturday, 9:30 AM\nShabbat Service\nSaturday, 10:00 AM\nLike and Follow!\nFacebook\nYouTube\nInstagram\nTikTok\nJoin the CRC Online Oneg!\nOpen, Inclusive & Affirming\nGIVE TODAY\nCopyright © 2026 central reform congregation"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:30 AM (Family Service)",
+   "Shacharis Sat 10:00 AM",
+   "Kabbalas Shabbos Fri 6:15 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:30 AM (Family Service)",
+   "Shacharis Sat 10:00 AM",
+   "Kabbalas Shabbos Fri 6:15 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

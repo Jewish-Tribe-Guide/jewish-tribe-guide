@@ -1,0 +1,138 @@
+{
+ "id": "06-jewish-reconstructionist-congregation",
+ "place": "Jewish Reconstructionist Congregation",
+ "url": "https://jrctogether.org/experience-ritual/tuesday-minyan/",
+ "capturedAt": 1798005458618,
+ "communityName": "Jewish Reconstructionist Congregation",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-jewish-reconstructionist-congregation",
+  "category": "synagogue",
+  "name": "Jewish Reconstructionist Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://jrctogether.org/experience-ritual/tuesday-minyan/",
+  "text": "Member Login\nCalendar\nJobs @ JRC\nSelect Page\nTuesday Minyan\nThe weekday minyan meets every Tuesday at 5:00PM and lasts twenty minutes, led by our beloved Cantor Friedland. It began several years ago so that members who were saying kaddish daily could have one weekday to recite it in our sanctuary with their JRC family. We are here for you if you have just lost a loved one and will be saying kaddish through the year, if you are observing a yahrtzeit (the yearly anniversary of a death), or if you just want a place to take a deep breath and say “thank you” for the day and connect with other JRC members.\nCome join us!\nFacebook\nInstagram\n© 2025 Jewish Reconstructionist Congregation. All Rights Reserved. | 303 Dodge Avenue, Evanston, IL 60202 | (000) 000-0000 | Visit | Rent Our Space"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Other Tue 5:00 PM (lasts twenty minutes, led by our beloved Cantor Friedland)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Other Tue 5:00 PM (lasts twenty minutes, led by our beloved Cantor Friedland)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

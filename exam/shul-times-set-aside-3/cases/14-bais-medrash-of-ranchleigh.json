@@ -1,0 +1,140 @@
+{
+ "id": "14-bais-medrash-of-ranchleigh",
+ "place": "Bais Medrash of Ranchleigh",
+ "url": "https://www.bmr613.org/",
+ "capturedAt": 1798035181561,
+ "communityName": "Bais Medrash of Ranchleigh",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bais-medrash-of-ranchleigh",
+  "category": "synagogue",
+  "name": "Bais Medrash of Ranchleigh",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bmr613.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nContact Us\nDonate\nAudio Libraries\nAbout BMR\nHome\nClick here to access the Zichron Yaakov Eliyahu website, which contains the shiurim and sefarim of Rabbi Naiman, along with other information about ZYE.\nThis year's Kuntress, a collection of Divrei Torah of the members of the Bais Medrash of Ranchleigh:\nKuntresses from previous years and information about other sefarim from Rabbi Naiman\nBMR News & Notes\nLegal Holiday Shiur Audio\nClick here for the audio of the shiur in practical Halacha entitled \"Shmiras Hanefesh: The Halachos Supernatural Dangers\"\nDavening Schedule Note:\nThe Monday—Thursday Minchah/Maariv is finished for the season.\nSundays only: Minchah/Maariv (see newsletter for time)\nMonday—Thursday: Maariv only 8:45\n13 Teves 5787\nThis week's Torah portion is Parshas Vayechi\nShabbos, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:30pm\nNewsletter & Schedules\nL atest BMR Newsletter\nFall/Winter 5787\nWeekly Schedule\nToday's Zmanim\nAlos Hashachar\n6:12am\nEarliest Tallis\n6:39am\nNetz (Sunrise)\n7:24am\nLatest Shema\n9:44am\nZman Tefillah\n10:32am\nChatzos (Midday)\n12:06pm\nMincha Gedola\n12:29pm\nMincha Ketana\n2:50pm\nPlag HaMincha\n3:49pm\nShkiah (Sunset)\n4:48pm\nTzais Hakochavim\n5:33pm\nMore >>\nBais Medrash of Ranchleigh Inc. · 6618 Deancroft Road, Baltimore, MD 21209 · A registered 501(c)(3) nonprofit · EIN 52-2254316\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Maariv Mon–Thu 8:45 PM",
+   "Mincha & Maariv Sun see newsletter for time"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Maariv Mon–Thu 8:45 PM",
+   "Mincha & Maariv Sun see newsletter for time"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

@@ -54,14 +54,20 @@ describe('buildPin', () => {
   // Item 68 (Nov 22): by the category's kind, the key the map hands it.
   it('draws the icon its glyph key names, not its address', () => {
     buildPin(point({ filterId: 'medical' }), false, 'hospital')
-    expect(made[0]).toMatchObject({ glyphText: 'H' })
+    buildPin(point({ filterId: 'medical' }), false)
+    expect(svgOf(made[0].glyphSrc)).not.toBe(svgOf(made[1].glyphSrc))
+    expect(svgOf(made[0].glyphSrc)).toBe(svgOf((buildPin(point({ filterId: '__hospitals__' }), false), made[2].glyphSrc)))
   })
 
-  it('draws a hospital’s "H" as text in white', () => {
+  // The hospital was a text "H", the one icon not drawn in lines; it reads
+  // as a letter beside the rest (Dec 13, the matched set). Now a line icon
+  // like every other, so a pin never carries text.
+  it('draws a hospital as a white line icon, not an "H"', () => {
     buildPin(point({ filterId: '__hospitals__' }), false)
 
-    expect(made[0]).toMatchObject({ glyphText: 'H', glyphColor: '#ffffff' })
-    expect(made[0].glyphSrc).toBeUndefined()
+    expect(made[0].glyphText).toBeUndefined()
+    expect(svgOf(made[0].glyphSrc)).toContain('stroke="#ffffff"')
+    expect(svgOf(made[0].glyphSrc)).not.toContain('<text')
   })
 
   it('wraps the picked place’s pin, bigger, with its halo', () => {

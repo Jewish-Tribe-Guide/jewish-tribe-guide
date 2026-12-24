@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState } from 'react'
 import type { DirectoryResource } from '@/types'
-import { parseTimeToMinutes, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type Tefillah } from '@/lib/davening'
+import { DAY_FULL, isUsualDayKey, parseTimeToMinutes, USUAL_DAY_KEYS, RELATIVE_ELIGIBLE, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type Tefillah } from '@/lib/davening'
 import { DAY_KEYS, dayLabel, type DayKey } from '@/lib/hours'
 import { dateText } from '@/lib/schedules'
 import { changesAnything, compareTimes, datesBetween, readAnything, seasonFromNotes, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
@@ -53,6 +53,7 @@ const dayName = (d: DayKey) => (d === 'sat' ? 'Shabbos' : dayLabel(d))
 /** "Friday", "Shabbos · Oct 10", "Thanksgiving · Thu Nov 26". */
 function dayHeading(day: string, kind: TimesUpdate['kind'], occasion?: string): string {
   if (isWeekday(day)) return dayName(day)
+  if (isUsualDayKey(day)) return DAY_FULL[day]
   const wd = new Date(`${day}T12:00:00Z`).getUTCDay()
   if (kind === 'week') return `${dayName(DAY_KEYS[wd])} · ${dateText(day)}`
   return `${occasion ? `${occasion} · ` : ''}${dateText(day, { weekday: true })}`
@@ -210,7 +211,7 @@ export default function UpdateTimesBox({
               setAddFirst(true)
               setStep('result')
             }}
-            className="cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline"
+            className="cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline"
           >
             Or add one time ›
           </button>
@@ -311,7 +312,7 @@ function TimesResult({
   const aLink = source !== null && 'text' in source && /https?:\/\/|www\./i.test(source.text)
 
   // Days in order: the week's dates, or Sunday to Shabbos then one-offs.
-  const days = week && u.from && u.to ? datesBetween(u.from, u.to) : [...DAY_KEYS, ...[...new Set(rows.map((r) => r.day).filter((d) => !isWeekday(d)))].sort()]
+  const days = week && u.from && u.to ? datesBetween(u.from, u.to) : [...USUAL_DAY_KEYS, ...[...new Set(rows.map((r) => r.day).filter((d) => !isUsualDayKey(d)))].sort()]
   // A week holds what was read: a usual time it left out isn't in it.
   const byDay = days.map((day) => ({ day, rows: rows.filter((r) => r.day === day && !(week && r.status === 'kept')) })).filter((d) => d.rows.length > 0)
 
@@ -327,7 +328,7 @@ function TimesResult({
         <div className="rounded-[10px] bg-slate-100 px-3 py-2 text-[0.84375rem]">
           <button type="button" onClick={() => setShowSource((v) => !v)} aria-expanded={showSource} className="flex w-full cursor-pointer justify-between text-left">
             <span className="text-slate-700">From the message you pasted</span>
-            <b className="text-primary">{showSource ? 'Hide' : 'Show'}</b>
+            <b className="text-ink">{showSource ? 'Hide' : 'Show'}</b>
           </button>
           {showSource && <p className="mt-1.5 text-[0.78125rem] leading-relaxed whitespace-pre-line text-slate-700">{source.text}</p>}
         </div>
@@ -346,7 +347,7 @@ function TimesResult({
           <p className="mt-0.5 text-[0.84375rem] leading-snug text-slate-700">
             {aLink ? 'A link isn’t opened here. Paste the times themselves, or add a photo of them.' : 'Paste the times themselves, or add a photo of them.'}
           </p>
-          <button type="button" onClick={onAgain} className="mt-1.5 cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={onAgain} className="mt-1.5 cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline">
             Try again
           </button>
         </div>
@@ -359,7 +360,7 @@ function TimesResult({
 
       {byDay.map(({ day, rows: dayRows }) => (
         <div key={day} className="mt-3" data-testid="result-day">
-          <p className="text-[0.78125rem] font-extrabold tracking-wide text-muted uppercase">{dayHeading(day, u.kind, dayRows.find((r) => r.occasion)?.occasion)}</p>
+          <p className="text-[0.8125rem] font-semibold text-muted">{dayHeading(day, u.kind, dayRows.find((r) => r.occasion)?.occasion)}</p>
           {dayRows.map((r) =>
             editing === r.id ? (
               <RowEditor
@@ -396,7 +397,7 @@ function TimesResult({
           onCancel={() => setEditing(null)}
         />
       ) : (
-        <button type="button" onClick={() => setEditing('new')} className="mt-3 cursor-pointer text-[0.90625rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => setEditing('new')} className="mt-3 cursor-pointer text-[0.90625rem] font-bold text-ink hover:underline">
           + Add a time
         </button>
       )}
@@ -459,7 +460,7 @@ function ResultRow({ row: r, week, onEdit, onPatch }: { row: UpdateRow; week: bo
         <span className="text-[0.9375rem] text-muted line-through">
           {label} · {shownTime(r.time)}
         </span>
-        <button type="button" onClick={() => onPatch({ keep: true })} className="cursor-pointer text-[0.84375rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => onPatch({ keep: true })} className="cursor-pointer text-[0.84375rem] font-bold text-ink hover:underline">
           Keep
         </button>
       </div>
@@ -487,7 +488,7 @@ function ResultRow({ row: r, week, onEdit, onPatch }: { row: UpdateRow; week: bo
         </button>
       )}
       {week && r.status === 'changed' && r.rowId && (
-        <button type="button" onClick={() => onPatch({ everyWeek: !r.everyWeek })} aria-pressed={!!r.everyWeek} className="mt-0.5 block cursor-pointer text-left text-[0.8125rem] font-bold text-primary hover:underline">
+        <button type="button" onClick={() => onPatch({ everyWeek: !r.everyWeek })} aria-pressed={!!r.everyWeek} className="mt-0.5 block cursor-pointer text-left text-[0.8125rem] font-bold text-ink hover:underline">
           {r.everyWeek ? '✓ Their usual time from now on · undo' : 'Their usual time now? Change it every week'}
         </button>
       )}

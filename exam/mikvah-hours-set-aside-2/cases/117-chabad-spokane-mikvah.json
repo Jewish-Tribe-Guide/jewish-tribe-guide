@@ -1,0 +1,194 @@
+{
+ "id": "117-chabad-spokane-mikvah",
+ "place": "Chabad Spokane Mikvah",
+ "url": "https://www.jewishspokane.com/1785007",
+ "capturedAt": 1798005529838,
+ "communityName": "Chabad Spokane Mikvah",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-chabad-spokane-mikvah",
+  "category": "mikvah",
+  "name": "Chabad Spokane Mikvah",
+  "address": "4116 East 37th Avenue, Spokane, wa. 99223",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishspokane.com/templates/articlecco_cdo/aid/1785007/jewish/The-Spokane-Mikvah.htm",
+  "text": "Printed from JewishSpokane.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Chabad of Spokane News\nView all subscriptions »\nContact\nHome\nAbout\nChabad of Spokane County\nSocial Services\nIn the News\nPhotos\nPlanned Giving\nHospital Visitation\nRetirement Home Visitation\nPrison Chaplaincy\nFunerals / Jewish Burial Society\nKoshering Services\nCounseling\nFairchild Air Base\nA Jewish Welcome\nChabad Center Supplements\nWith Passover meal, Jews Celebrate Freedom\nChanukah 5787\nPurim in Africa 5786\nHolocaust survivor - Helga Melmed Speech\nPurim 5785\nChanukah 5785\nSuccot 5784\nChanukah 5784\nSukkot in Eastern WA 5784\nChanukah 2022\nEsther Basch\nPurim in Mexico 2022\nChanukah 2021\nLag BaOmer 2021\nChanukah 2020\nSukkot 2020\nTisha BeAv 2020\nPurim in Italy 2020\nSukkot 2019\nSukkot 2016 and Chanukah 2016\nPurim in the West 2016\nSukkot 2015 and Chanukah 2015\nPurim in Paris 2015 and Lag B'Omer 2015\nRiverfront Park Menorah Lighting 2014\nChanukah 2014 - 15' Lego Menorah\nSukkot 2014\nRabbi Shais Taub June 2014\nLag B'Omer 2014\nPurim in Hawaii 2014\nBalloon Menorah Chanukah Party 2013\nMenorah Lighting at Riverfront Park 2013\nWhy Giving Matters\nWays To Give\nGratitude\nResources\nContact\nAbout Us\nJLI - First Lesson Free - Sign up\nUpcoming Events\nKosher Co-op\nBeef Poulty Order Form\nKosher in Spokane\nShabbat Request Form\nVisiting Spokane\nTorah in Depth\nOne on One Torah Study\nHebrew Classes\nJnet\nJLI - First Lesson Free - Sign up\nAdult Education\nDonate\nAbout\nSearch\nContact\nב\"ה\nThe Spokane Mikvah\nWelcome to the Spokane Mikvah! We are so thrilled to announce the opening of the Spokane Mikvah. Open to all Jewish Women.\nThe Fundamental, time-honored mitzvah of Mikvah is vital to the strength of the Jewish family, and therefore to Jewish continuity.\nIf you would like to talk more about mikvah please contact me anytime via phone at (000) 000-0000 or via email name@example.org . It would be my pleasure to make a private appointment with you to go over the details of why, how and when the Mikvah is used.\nSincerely,\nSarah Hahn\nMikvah Tour\nInsights & Articles\nThe Spokane Mikvah\nMikvah Tour\nInsights & Articles\nQuick Links\nContact\nSubscribe\nDonate\nPrograms\nAdult Education\nShabbat Services\nWomen's Programs\nKosher Food\nMikvah\nSocial Services\nPrint Options:\nPrint without images\nPrint\nChabad of Spokane County\n4116 E 37th Avenue\nSpokane, WA 99223-424(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: If you would like to talk more about mikvah please contact me anytime via phone at (000) 000-0000 or via email Sarah@Jewi…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: If you would like to talk more about mikvah please contact me anytime via phone at (000) 000-0000 or via email Sarah@Jewi…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

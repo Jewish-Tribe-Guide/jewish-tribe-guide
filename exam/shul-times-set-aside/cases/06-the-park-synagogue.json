@@ -1,0 +1,140 @@
+{
+ "id": "06-the-park-synagogue",
+ "place": "The Park Synagogue",
+ "url": "https://www.parksynagogue.org/events-bulletin",
+ "capturedAt": 1797975369919,
+ "communityName": "The Park Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-park-synagogue",
+  "category": "synagogue",
+  "name": "The Park Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.parksynagogue.org/events",
+  "text": "0\nFriday & Saturday Shabbat Services are in Person ONLY this weekend - 12/25 & 12/26\nSkip to Content\nDonate\nOpen Menu\nClose Menu\nDonate\nOpen Menu\nClose Menu\nUpcoming events.\nJan\n16\nSeudah & Cinema\nSaturday, January 16, 2027\n5:00 PM\n9:30 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nJoin us for our annual Seudah & Cinema event, sponsored by Gesher! We’ll begin the evening with Mincha and Havdalah with Gadi, followed by dinner and a screening of School Ties.\nView Event →\nJan\n23\nMatzah Ball\nSaturday, January 23, 2027\n6:00 PM\n8:00 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nPlease RSVP to name@example.org\nView Event →\nFeb\n20\nSAVE THE DATE: Trivia Night\nSaturday, February 20, 2027\n6:00 PM\n8:00 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nSave the date for our annual Trivia Night, sponsored by all of Park’s social groups! More information will be included in the January Bulletin.\nIf you’re interested in volunteering to help plan Trivia Night, please reach out to Sasha at name@example.org .\nPlease contact Sasha with any questions at name@example.org or (000) 000-0000 x155.\nView Event →\nMar\n7\nThe Story of a Hidden Child: Helen Marks\nSunday, March 7, 2027\n10:30 AM\n1:00 PM\nGoogle Calendar\nICS\nThe Women of Park invite the community to a special program featuring congregant Helen Marks, who survived the Holocaust as a hidden child after being separated from her parents during the Nazi occupation of Belgium. Drawing on her remarkable personal experiences, Helen will share a powerful firsthand account of survival, resilience, and remembrance. Following the program, guests are invited to stay for lunch and conversation.\nView Event →\nApr\n4\nCVLT presents: Come From Away\nSunday, April 4, 2027\n12:30 PM\n4:00 PM\nChagrin Valley Theatre\n(map)\nGoogle Calendar\nICS\nSave the date for Gesher’s annual trip to the Chagrin Valley Little Theatre to see Come From Away. This acclaimed, award-winning musical tells the remarkable true story of the small town of Gander, Newfoundland, whose residents opened their homes and hearts to nearly 7,000 stranded airline passengers when air traffic across North America was grounded after September 11, 2001. Filled with warmth, humor, and hope, Come From Away celebrates the power of kindness, community, and human connection in the face of tragedy.\nView Event →\nDec\n17\nDinner with the Rabbi\nThursday, December 17, 2026\n6:00 PM\n8:00 PM\nGoogle Calendar\nICS\nJoin us for a cozy night of food, friends and good conversations, led by Rabbi Avram.\nView Event →\nDec\n15\nWomen of Park Book Group\nTuesday, December 15, 2026\n1:00 PM\n2:00 PM\nGoogle Calendar\nICS\nTheo of Golden by Allen Levi\nTheo of Golden is a novel about giving and receiving, of seeing and being seen. The story is set in the fictional town of Golden, Georgia, and follows a mysterious man named Theo, who arrives without explanation. He purchases pencil portraits of local residents displayed in a coffee shop and returns them to their subjects, prompting a series of encounters that reveal personal stories and relationships within the community. It is a wonderful story about the power of generosity and the importance of connection.\nTo RSVP or for questions, contact Sasha Huston at name@example.org or (000) 000-0000 x155\nView Event →\nDec\n13\nRabbi Skoff’s Class\nSunday, December 13, 2026\n10:45 AM\n11:45 AM\nGoogle Calendar\nICS\nThis is your next step in your Jewish Education! Join Rabbi Skoff for his class! Send your name & email address to name@example.org to receive class updates & news.\nView Event →\nDec\n12\nGenerational Girls’ Night Out: Annie @ Cleveland Playhouse Square\nSaturday, December 12, 2026\n7:00 PM\n11:00 PM\nAllen Theatre\n(map)\nGoogle Calendar\nICS\nJoin the Women of Park and Park Family Connections for a generational girl’s night out to see the timeless musical Annie. Bring your daughters, granddaughters, mothers, grandmothers, aunts, nieces, or friends and enjoy an unforgettable evening together at Playhouse Square. Filled with beloved songs, memorable characters, and an uplifting story of hope and resilience, Annie is a wonderful experience to share across generations.\nView Event →\nDec\n12\nConfirmation Class with Rabbi Ellner\nSaturday, December 12, 2026\n9:30 AM\n10:30 AM\nGoogle Calendar\nICS\nJoin Rabbi Ellner for 10th Grade Confirmation Class!\nView Event →\nDec\n11\nCelebrate at Park: Chanukah Moon\nFriday, December 11, 2026\n6:00 PM\n7:00 PM\nGoogle Calendar\nICS\nCelebrate the LAST NIGHT of Chanukah at Park Synagogue with us!\nView Event →\nDec\n8\nChanukah Lunch & Learn\nTuesday, December 8, 2026\n3:00 PM\n4:00 PM\nGoogle Calendar\nICS\n11:00 am Class with Rabbi Skoff\n12:00 pm Sit down for a delicious lunch and time to visit with everyone. Lunch cost is $25/Park members and $30/Guests, prepaid by November 23 through the Park website, Weekly Wrap, or by sending a check in to Sasha Huston.\nNo walk-ins please.\n1:00 pm Enjoy a festive holiday sing-along with Cantor Pisman, as we celebrate Hanukkah together.\nView Event →\nDec\n6\nRabbi Skoff’s Class\nSunday, December 6, 2026\n10:45 AM\n11:45 AM\nGoogle Calendar\nICS\nThis is your next step in your Jewish Education! Join Rabbi Skoff for his class! Send your name & email address to name@example.org to receive class updates & news.\nView Event →\nDec\n5\nPaint & Nosh\nSaturday, December 5, 2026\n6:00 PM\n9:00 PM\nGoogle Calendar\nICS\nJoin Gesher and Spirit of Park for a festive Chanukah Paint & Nosh! Gather with friends for a fun and creative night as we celebrate the Festival of Lights with painting, delicious food, and great company. We'll begin the evening with Havdalah, led by Rabbi Ellner, before settling in for an enjoyable night of creativity and connection.\nView Event →\nDec\n5\nNewborn Chanukah Shabbat\nSaturday, December 5, 2026\n9:30 AM\n12:00 PM\nGoogle Calendar\nICS\nEach year we honor all Park families who have celebrated the arrival of a child since last Chanukah. Bring grandparents, great-grandparents and the whole family to join us for this fun & festive ceremony! The official \"newborn ceremony\" will take place after 11:15 am.\nContact Eva by November 25th at name@example.org or (000) 000-0000, Ext. 127 for further information.\nView Event →\nDec\n5\nConfirmation Class with Rabbi Ellner\nSaturday, December 5, 2026\n9:30 AM\n10:45 AM\nGoogle Calendar\nICS\nJoin Rabbi Ellner for 10th Grade Confirmation Class!\nView Event →\nDec\n4\nHot & Hearty\nFriday, December 4, 2026\n6:00 PM\n8:00 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nJoin us after Services for the Hot & Hearty!\nView Event →\nNov\n22\nRabbi Skoff’s Class\nSunday, November 22, 2026\n10:45 AM\n11:45 AM\nGoogle Calendar\nICS\nThis is your next step in your Jewish Education! Join Rabbi Skoff for his class! Send your name & email address to name@example.org to receive class updates & news.\nView Event →\nNov\n21\nGrandparents Shabbat\nSaturday, November 21, 2026\n10:00 AM\n1:00 PM\nGoogle Calendar\nICS\nJOIN US ON NOVEMBER 21, 2026 at 10:00 am!\nView Event →\nNov\n20\nCleveland Orchestra Concert\nFriday, November 20, 2026\n8:30 AM\n12:45 PM\nSeverance Music Hall\n(map)\nGoogle Calendar\nICS\nJoin the Park Senior Adults for a morning outing to The Cleveland Orchestra's Rouvali Conducts Strauss concert. Begin the day with coffee and donuts before a pre-concert lecture by Michael Strasser, Professor Emeritus of Musicology at Baldwin Wallace University, and then experience an unforgettable matinee performance of Ein Heldenleben by one of the nation's premier orchestras.\nView Event →\nNov\n14\nWomen's Shabbat\nSaturday, November 14, 2026\n9:30 AM\n1:00 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nWe are honored to welcome Professor Shari Rabin, Professor of Jewish Studies, Religion, and History at Oberlin College, as our Women’s Shabbat guest speaker. An award-winning scholar of American Jewish history, Professor Rabin is the author of Jews on the Frontier: Religion and Mobility in Nineteenth-century America.\nDuring services, Professor Rabin will present “Oberlin and Park Synagogue: An Update and Some Reflections,” discussing Oberlin College’s efforts at ParkArts, a new facility being created in Park’s historic Mendelsohn building, with a special focus on the involvement of the Jewish Studies program.\nIf you’re interested in having a part in the service, or have any questions, please reach out to Sasha at name@example.org or (000) 000-0000 x155.\nView Event →\nNov\n8\nRabbi Skoff’s Class\nSunday, November 8, 2026\n10:45 AM\n11:45 AM\nGoogle Calendar\nICS\nThis is your next step in your Jewish Education! Join Rabbi Skoff for his class! Send your name & email address to name@example.org to receive class updates & news.\nView Event →\nNov\n1\nRabbi Skoff’s Class\nSunday, November 1, 2026\n10:45 AM\n11:45 AM\nGoogle Calendar\nICS\nThis is your next step in your Jewish Education! Join Rabbi Skoff for his class! Send your name & email address to name@example.org to receive class updates & news.\nView Event →\nNov\n1\nto Nov 30\nChanukah Candle Distribution\nSun, Nov 1, 2026\n12:00 AM\nMon, Nov 30, 2026\n12:00 PM\nGoogle Calendar\nICS\nChanukah candles are now available! They will be placed on a table inside the building. Please come anytime on Monday through Thursday from 9:00 am -4:45 pm and on Fridays from 9:00 am-2:30 pm.\nIf you are unable to come to Park, we can mail a box to you. Please contact Mary at name@example.org or by calling (000) 000-0000, ext., 135, and give us your address. One box per household please.\nView Event →\nOct\n30\nHot & Hearty\nFriday, October 30, 2026\n6:00 PM\n8:00 PM\nGoogle Calendar\nICS\nJoin us for this hot & hearty!\nView Event →\nOct\n25\nHollywood on the Cuyahoga\nSunday, October 25, 2026\n1:30 PM\n4:00 PM\nGoogle Calendar\nICS\nJoin Gesher for a fascinating journey through Northeast Ohio’s rich movie-making history at the Cleveland History Center! We will enjoy a guided tour of the special exhibit, “Hollywood on the Cuyahoga: Northeast Ohio and the Movies,” which showcases the region’s remarkable contributions to the film industry and its enduring impact on American entertainment.\nView Event →\nOct\n21\nTour of Andrew Wyeth's “Spectacular Watercolors”\nWednesday, October 21, 2026\n1:00 PM\n2:00 PM\nCleveland Museum of Art\n(map)\nGoogle Calendar\nICS\nREGISTRATION IS CLOSED\nView Event →\nOct\n18\nJourney Center for Safety & Healing\nSunday, October 18, 2026\n2:00 PM\n3:00 PM\nGoogle Calendar\nICS\nJoin us in bringing warmth, comfort, and nourishment to families rebuilding their lives at the Journey Center for Safety & Healing. One Sunday a month, Park volunteers provide a homemade dinner for courageous mothers and resilient children staying at the shelter.\nView Event →\nOct\n18\nRabbi Skoff’s Class\nSunday, October 18, 2026\n10:45 AM\n11:45 PM\nGoogle Calendar\nICS\nThis is your next step in your Jewish Education! Join Rabbi Skoff for his class! Send your name & email address to name@example.org to receive class updates & news.\nView Event →\nOct\n15\nto Nov 18\nDonate to Operation Warm Up\nThu, Oct 15, 2026\n12:00 AM\nWed, Nov 18, 2026\n5:00 PM\nGoogle Calendar\nICS\nBring in gently used or new items to Park Synagogue between October 15 and November 18th! Donation Boxes will be located in the building by the Library Entrance!\nView Event →\nOct\n13\nWomen's Spirtuality\nTuesday, October 13, 2026\n11:00 AM\n12:00 PM\nGoogle Calendar\nICS\nJoin Anne Sportas for a warm and welcoming session of Jewish Women’s Spirituality, open to women of all ages and backgrounds. Whether you're deeply rooted in Jewish learning or just beginning your journey, no prior knowledge is needed—just a curious spirit and an open heart. Come connect, reflect, and explore meaningful Jewish wisdom together in a supportive and inspiring environment.\nView Event →\nOct\n6\nWomen of Park Book Group\nTuesday, October 6, 2026\n1:00 PM\n2:00 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nEnjoy treats and tea before the discussion. Rabbi Buchdahl‘s book is available in our library. We own two copies.\nTo RSVP or for questions, contact Sasha Huston at\nname@example.org or (000) 000-0000 x155\nView Event →\nOct\n3\nErev Simchat Torah\nSaturday, October 3, 2026\n5:30 PM\n6:30 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nJoin us for Erev Simchat Torah! Register for the event.\nView Event →\nSep\n30\nSisters in the Sukkah\nWednesday, September 30, 2026\n7:00 PM\n9:00 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nSisters in the Sukkah is closed.\nView Event →\nSep\n28\nBig Fat Greek Sukkah\nMonday, September 28, 2026\n6:30 PM\n8:30 PM\nPark Synagogue\n(map)\nGoogle Calendar\nICS\nJoin Men's Club for a delicious Greek feast featuring Rabbi Ellner's favorite dishes! Come enjoy good food, good company, and a chance to meet our new Associate Rabbi, Rabbi Ellner.\nView Event →\nContact Us\n27500 Shaker Blvd., Pepper Pike, OH 44124\n(216)371-2244\nPark Synagogue is affiliated with the United Synagogue of Conservative Judaism.\nBusiness Hours\nMonday-Thursday, 8:30 am-5:00 pm\nFriday, 8:30 am -3:00 pm\nSocial Media"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Other Fri Dec 25 Not given (In Person ONLY)",
+   "Other Sat Dec 26 Not given (In Person ONLY)"
+  ],
+  "byClaude": [
+   "Other Fri Dec 25 Not given (In Person ONLY)",
+   "Other Sat Dec 26 Not given (In Person ONLY)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

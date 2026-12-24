@@ -1,0 +1,194 @@
+{
+ "id": "99-mikvah-jovita-cojab",
+ "place": "Mikvah Jovita Cojab",
+ "url": "https://www.jewishbellingham.com/templates/section_cdo/aid/7427378/jewish/Mikvah.htm",
+ "capturedAt": 1798005529838,
+ "communityName": "Mikvah Jovita Cojab",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-jovita-cojab",
+  "category": "mikvah",
+  "name": "Mikvah Jovita Cojab",
+  "address": "90 Morey Ave., Bellingham, WA 98225",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishbellingham.com/templates/section_cdo/aid/7427378/jewish/Mikvah.htm",
+  "text": "Ignite\nTime Remaining:\n9\nDays\n:\n14\nHours\n:\n37\nMinutes\n:\n3\nSeconds\nGOAL $50,000\n$7,277 Total Raised\n14% Complete\nDonate\nPrinted from JewishBellingham.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Chabad Emails\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nRohr Center for Jewish Life-Chabad of Bellingham & WWU\nMeet the Staff\nF.A.Q.'s\nVision & Mission\nMYTH or FACT?\nAbout Us\nUpcoming Events\nThe Shul\nSchedule\nKiddush\nPhotos\nOur Rabbi\nOur Community\nShul Conduct\nChanukah\nPurim\nMisc.\nSynagogue\nAbout Us\nParents\nAleph Champ\nProgram Curricula\nPictures\nCalendar\nHebrew School Registration\nCkids Holiday Frenzy\nThe Levels\nProgram Curricula\nProgram Curricula\nKids Club\nMiscellaneous\nHebrew School\nAbout Us\nShabbat\nPrograms\nJewish Student Interest form\nParents\nPhotos\nGrand Draw 2018\nSponsor-A-Shabbat\nLively Shabbat Dinners\nPita & Parsha\nChallah Baking\nChicken soup for YOUR soul\nBirthright Israel\nBirthday Wishes\nVisiting?\nChicken soup for your child's soul\nSupport\nChallah Baking & WJG\nRandom Chabad WWU\nJewish Vikings\nDonate\nAbout\nSearch\nContact\nHome\n|\nMikvah Payment Form\n|\nDonation - Bellingham Mikvah Project\nב\"ה\nwelcome\nThe tradition of Mikvah and the laws of Family Purity are central to Jewish life. Discover more about the tradition that can become a rich and fulfilling part of your marriage.\nMore...\nMikvah Jovita Cojab\nMikvah Jovita Cojab is located in Bellingham, Washington, along the picturesque coast of the Salish Sea. Situated halfway between Seattle and Vancouver, BC, the women's mikvah opened its doors in 2026, making the mitzvah of\nTaharat Hamishpacha accessible to the growing Jewish communities of Northwest Washington and beyond. Featuring a beautiful spa-like preparation room that reflects the warm beauty of the natural landscape in which it is nestled, and a serene, meticulously designed immersion room, the mikvah offers a peaceful, private, and uplifting experience. Every detail has been thoughtfully chosen to create a welcoming environment where women of all backgrounds can connect with this timeless mitzvah with comfort, dignity, and tranquility.\n» The Mitzvah of Mikvah\nOur mikvah is a sacred space built in accordance with traditional Jewish law (halacha) and serves the needs of the Jewish community. The mikvah is available for Jewish women observing the mitzvah of Taharat Hamishpacha (Family Purity).\nIf you are unsure whether the mikvah is appropriate for your situation, or have any questions, we warmly encourage you to reach out. We are happy to answer questions with sensitivity, respect, and complete confidentiality, and will do our best to help!\n» Hours of Operation\nThe Women's Mikvah is open every evening shortly before\nnightfall (Tzeit HaCochavim) by appointment only. To book an appointment, you can text the private Mikvah number:\n(000) 000-0000 . When possible, we ask that you try to give\n24-48 hours notice so that we can best accommodate your preferred time.\nMikvah Policy\nMikvah use is for purposes of Taharat HaMishpacha only. Vessels CANNOT be toiveled in the Mikvah.\nUpcoming events\nDec. 26, 2026\nShabbat Morning Service\nCommunal Shabbat Morning Service with some new and traditional tunes, as well as some weekly Torah thoughts!\nAlways followed by Kiddush and a L'chaim!\nDec. 26, 2026\nShabbat Morning Service\nCommunal Shabbat Morning Service with some new and traditional tunes, as well as some weekly Torah thoughts!\nAlways followed by Kiddush and a L'chaim!\nDec. 29, 2026\nLikutei Sichot Club: Men's Learning\nLikutei Sichot club offers an opportunity to study Torah from a deeper perspective. Join the crew to examin topics from the Chassidic perspective from the teachings of the Lubavitcher Rebbe. ...\nJan. 02, 2027\nMinyan Shabbat Service\nCommunal Shabbat Morning Service with some new and traditional tunes. With a minyan, we also enjoy the weekly Torah reading.\nAlways followed by Kiddush and a L'chaim!\nPrint Options:\nPrint without images\nPrint\nRohr Center for Jewish Life • 102 Highland Dr. • Bellingham, WA 98225 • (360)393-3845\nPowered by Chabad.org © 1993-2026 Privacy Policy\n(https://wa.me/13605958642)"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The Women's Mikvah is open every evening shortly before nightfall (Tzeit HaCochavim) by appointment only. To book an ap…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The Women's Mikvah is open every evening shortly before nightfall (Tzeit HaCochavim) by appointment only. To book an ap…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

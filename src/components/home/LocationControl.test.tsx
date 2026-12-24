@@ -50,14 +50,14 @@ describe('LocationControl — the header pill', () => {
     expect(screen.queryByText('412')).not.toBeInTheDocument()
   })
 
-  // The user, Dec 11: "we definitely had a blue theme before that feels
-  // gone". The pin was near-black on a phone that morning.
-  it('draws the pin blue, on a phone as on a computer', () => {
+  // Blue from Dec 11 to Dec 12, then plain ink like Tell us beside it
+  // (the user, Dec 12: "One is blue still and one has circle around").
+  it('draws the pin in ink, on a phone as on a computer', () => {
     renderControl(controls({ address: '', coords: null }))
     const pin = screen.getByRole('button', { name: 'Set location' }).querySelector('svg')!
     const cls = pin.getAttribute('class')!.split(' ')
-    expect(cls).toContain('text-primary')
-    expect(cls.filter((c) => /^text-(slate|ink)/.test(c))).toEqual([])
+    expect(cls).toContain('text-ink')
+    expect(cls.filter((c) => /primary|blue/.test(c))).toEqual([])
   })
 
   it('shows the address once it has resolved coords', () => {

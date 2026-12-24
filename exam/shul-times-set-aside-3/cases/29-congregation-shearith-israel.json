@@ -1,0 +1,149 @@
+{
+ "id": "29-congregation-shearith-israel",
+ "place": "Congregation Shearith Israel",
+ "url": "https://www.shearithisrael.com/",
+ "capturedAt": 1798036453904,
+ "communityName": "Congregation Shearith Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-shearith-israel",
+  "category": "synagogue",
+  "name": "Congregation Shearith Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.shearithisrael.com/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCALENDAR | SERVICES + LIVESTREAMING | MAKE A DONATION | ABOUT US | JOIN\nAbout Us\nJoin Shearith Israel\nCalendar\nDonate\nWorship\nDaily Worship & Shabbat Services\nHolidays & Service Times\nLearning\nYouth & Family Education\nB'nai Mitzvah\nAdult Education\nGet Involved\nCSI Green Team\nEquity@CSI\nL'Chaim\nLife & Legacy Project\nMen's Club\nSisterhood\nShearith Israel For Good\nAbout Us\nJoin Shearith Israel\nCalendar\nDonate\nHome\nwelcome to shearith!\nShearith Israel is an egalitarian, Conservative synagogue located in Intown Atlanta. Our congregation is devoted to spiritual and religious enrichment. We are especially passionate about Jewish education and community building!\nAt Shearith Israel, we are ritually traditional and courageously progressive. For more than 100 years, we have served the Atlanta area by providing an energetic environment for pursuing Jewish spirituality, learning, and friendship. Above all else, we strive to be a warm, welcoming community. Our congregation embraces its members and friends, and we would love you to join us for Shabbat or an upcoming event. Shalom!\nWe are proudly supported by our community. To make a donation in honor or memory of a friend or loved one, click here .\nis the war over yet? - with jessica steinberg of the times of israel: sunday, january 10, 7:30 pm\nWhat comes next for Israel? Jessica Steinberg, Arts and Culture Editor for The Times of Israel and a podcast host, brings nearly three decades of reporting on Israeli arts, culture and current events to her talk, \"Is the War Over Yet? A Look at Israel's Current Situation and Possible Scenarios for the Future.\" Hear how Israeli society is living through war while holding onto hope. Join us on Sunday, January 10 at 7:30 pm for this insightful presentation.\nLearn More & Register Here\nyoung family fridays: friday, january 8, 5:30 pm\nOur next child and family-oriented, song-filled, participatory early Friday evening Shabbat prayer experience led by Ori Salzberg is Friday, January 8 at 5:30 pm ! The fun get-together will include songs, community, Kiddush, and Hamotzi. We'll also have pizza bagels, fruit, and veggies.\nRegister Here\nlines, laws & lives: understanding immigration through history & the courts with dr. jeffrey staton - Wednesday, january 13, 7:30 pm\nDr. Jeffrey Staton, Professor of Political Science at Emory, presents an adult education mini-series co-created by Emory@Shearith and Shearith Israel For Good titled \"Lines, Laws & Lives: Understanding Immigration Through History and the Courts.\"\nThe three‑session series, on Wednesdays, November 18, January 13 and March 3 at 7:30 pm , offers a clear, approachable look at how immigration works in the United States: where our laws come from, how people understand their place in the system, and what actually happens when the government tries to remove someone from the country. Each session stands on its own, but together they build a fuller picture of how history, citizenship, and due process shape real people’s lives.\nRegister Here\nour community in pictures\nCelebrate With Us\nServices & Holidays @ Shearith\nGrow With Us\nMachaneh Shai & Learning for ALL Ages!\nFamily Programming\nYoung Family Fridays, Shabbat in the Park & more!\nYouth Programs & Activities\nKadima, CSI USY & more!\nCommunity\nShearith Israel For Good\nSocial Justice & Service @ Shearith\nOur Rabbi\nMeet Rabbi Kaiman\nservices + livestreaming\nShearith Israel is now livestreaming Shabbat morning services on our website as well as our YouTube and Facebook pages .\nAll services are open to the community for in-person attendance. Our Daily Minyan , held morning and evening throughout the week (Sunday - Friday morning), will continue to be held on Zoom as well . For the livestream links, service schedule, and Daily Minyan Zoom link, click the button below.\nShabbat Services Livestream & Daily Minyan Zoom Links\nWeekly Shabbat ALT Service\n13 Tevet 5787\nToday's Calendar\nMorning Minyan : 7:00am\nEvening Services : 7:00pm\nUpcoming Programs & Events\nDec\n25\nMincha, Kabbalat Shabbat & Ma'ariv Services\nFriday, Dec 25 7:30pm\nDec\n29\nMah Jongg\nTuesday, Dec 29 10:00am\nJan\n1\nMincha, Kabbalat Shabbat & Ma'ariv Services\nFriday, Jan 1 7:30pm\nJan\n5\nMah Jongg\nTuesday, Jan 5 10:00am\nJan\n5\nMachaneh Shai\nTuesday, Jan 5 4:30pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 5:17pm\nHavdalah\nMotzei Shabbat, Dec 26, 6:05pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\ncapital campaign\nOur community is bursting at the seams! It's time to shape our synagogue's future together.\nLearn More\nALT SERVICE\nJoin us for our weekly ALT Service (for all-ages) with CSI Spiritual Music Innovator Ori Salzberg on Shabbat mornings at 10:30 am!\nALT Service\npresident's corner\nRead the latest update from our President, Jeff Kirsh, on the launch of the “ University on University ”, a new institute for Jewish and civic learning based at Congregation Shearith Israel.\nView the Message\nstories@csi\nCheck out the latest, select highlights from our community on our Stories@CSI blog.\nStories@CSI\nbylaws\nView our Bylaws and learn about our ongoing revisions process. Click below for details.\nCSI Bylaws\nthe United synagogue of conservative judaism\nShearith Israel is affiliated with USCJ , a network of thriving centers of Jewish practice across North America, Israel, and beyond that celebrate both tradition and contemporary life.\nCONGREGATION SHEARITH ISRAEL\n1180 University Dr NE • Atlanta, GA 30306\nTelephone: (000) 000-0000 • Contact Us\nMembers are invited to join the CSI Member Exchange on Facebook here !\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Maariv Wed Dec 23 7:00 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 7:30 PM"
+  ],
+  "wrong": [
+   "Shacharis Sat Dec 26 10:30 AM (ALT Service; for all-ages)"
+  ],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Maariv Wed Dec 23 7:00 PM",
+   "Mincha & Kabbalas Shabbos Fri Dec 25 7:30 PM",
+   "Shacharis Sat Dec 26 10:30 AM (ALT Service; for all-ages)",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 7:30 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 7:30 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

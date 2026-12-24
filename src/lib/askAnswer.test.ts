@@ -68,12 +68,12 @@ const ask = (input: string, schedule: AnswerSchedule | null = null) =>
   answerFor(searchAsk(listings, categories, input), { schedule })
 
 describe('answerFor — minyan questions', () => {
-  // Oct 16: one that only runs when enough sign up is named with that, so
-  // the answer never sounds surer than the guide is.
-  it('names a minyan that only runs when enough sign up with “check group first”', () => {
+  // Oct 16 named one that only runs when enough sign up with "check group
+  // first"; taken off for now (the user, Dec 14: "clutter").
+  it('names a minyan that only runs when enough sign up as any other, for now', () => {
     const late = { ...slot(mekor, 'maariv', 21, 0), signUp: true }
     const answer = ask('next maariv', { today: [...today.filter((s) => s.minutes !== 21 * 60), late], tomorrow, nowMinutes: 20 * 60 })
-    expect(answer?.text).toBe('Next Maariv: 9:00 PM, Mekor Habracha, check group first.')
+    expect(answer?.text).toBe('Next Maariv: 9:00 PM, Mekor Habracha.')
   })
 
   it('"next minyan at an orthodox shul": the next one at an Orthodox shul only', () => {
@@ -512,6 +512,50 @@ describe('answerFor — "open after 6"', () => {
   it('shows each result’s hours for that time', () => {
     const result = searchAsk([early, late], [food], 'food open at 8am', { now: noon })
     expect(hitHoursNote(result.hits[0], result.query)).toEqual({ text: 'Open 6:00 AM–2:00 PM', known: true })
+  })
+})
+
+describe('answerFor — "open sunday" (Dec 14)', () => {
+  const food = makeCategory({
+    id: 'restaurant',
+    label: 'Food',
+    pluralLabel: 'Food',
+    detailFields: [
+      { key: 't', label: 'Items', type: 'tags' },
+      { key: 'hours', label: 'Hours', type: 'hours' },
+    ],
+  })
+  const weekdays = (open: string, close: string) =>
+    Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri'].map((d) => [d, { open, close }]))
+  // Closed Sundays, but open right now on a Monday: what "open sunday" used
+  // to answer with.
+  const weekday = listing('restaurant', 'w', 'Weekday Dairy', 39.95, { t: ['Dairy'], hours: weekdays('08:00', '20:00') })
+  const sunday = listing('restaurant', 's', 'Sunday Dairy', 39.96, { t: ['Dairy'], hours: { sun: { open: '10:00', close: '15:00' } } })
+  const monday = placeTime(2026, 8, 28, 12, 0)
+  const say = (q: string, places = [weekday, sunday]) => answerFor(searchAsk(places, [food], q, { now: monday }))?.text
+
+  it('answers for the day asked, not for now', () => {
+    expect(say('food open sunday with dairy')).toBe("Sunday Dairy has Dairy, open 10:00 AM–3:00 PM. 1 more isn't open then.")
+    expect(say('food open sunday')).toBe('Sunday Dairy: open 10:00 AM–3:00 PM.')
+  })
+
+  it('says the day when nothing is open on it', () => {
+    expect(say('food open sunday', [weekday])).toBe("Nothing open on Sunday. 1 place matches, but it isn't open then.")
+  })
+
+  it('shows each result’s hours on that day', () => {
+    const result = searchAsk([weekday, sunday], [food], 'food open on sunday', { now: monday })
+    expect(result.hits.map((h) => h.item.name)).toEqual(['Sunday Dairy'])
+    expect(hitHoursNote(result.hits[0], result.query)).toEqual({ text: 'Open 10:00 AM–3:00 PM', known: true })
+  })
+
+  it('reads a time on that day', () => {
+    expect(say('food open after 11am on sunday')).toBe('Sunday Dairy: open 10:00 AM–3:00 PM.')
+    expect(say('food open after 4 on sunday')).toBe("Nothing open after 4:00 PM on Sunday. 2 places match, but none are open then.")
+  })
+
+  it('reads today’s own weekday as today', () => {
+    expect(say('food open monday')).toBe(say('food open today'))
   })
 })
 

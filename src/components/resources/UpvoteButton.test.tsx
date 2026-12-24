@@ -194,7 +194,7 @@ describe('UpvoteButton', () => {
     cleanup()
     render(<UpvoteButton resourceId="r1" count={5} />)
     const after = screen.getByRole('button').className
-    expect(after).toMatch(/\bbg-primary\/10\b/)
+    expect(after).toMatch(/\bbg-ink\b/)
     expect(after).not.toBe(before)
   })
 

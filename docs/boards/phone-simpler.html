@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone: simpler (Dec 12)</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,330px));gap:18px;align-items:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sw div{font-size:13px;color:#334155;text-align:center}
+.sw i{display:block;width:72px;height:44px;border-radius:8px;border:1px solid #94a3b8;margin-bottom:4px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:24px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Phone: simpler</h1>
+<p>The phone's three main screens, today beside a simpler version, in light and dark. The simpler version takes things away: boxes, blue, capitals and extra lines. Nothing new is added. The dark mode drawn here is neutral black, from the dark-neutral board. Each shot is the top of the screen, with the tab bar where a phone shows it.</p>
+
+<h2>Home</h2><p>The header icons are plain. Search comes first, with a filled grey box instead of a blue outline. The trust pill becomes one line under it. The labels are normal case ("Right now", "Explore by Category"). Right now loses its glow, and the box inside it becomes a line.</p><div class="quad"><div><div class="lab">Today <span>light</span></div><img src="phone-simpler/home-light-before.jpg" alt="Home, Today <span>light</span>"></div><div><div class="lab">Simpler <span>light</span></div><img src="phone-simpler/home-light-after.jpg" alt="Home, Simpler <span>light</span>"></div><div><div class="lab">Today <span>dark, neutral black</span></div><img src="phone-simpler/home-dark-before.jpg" alt="Home, Today <span>dark, neutral black</span>"></div><div><div class="lab">Simpler <span>dark, neutral black</span></div><img src="phone-simpler/home-dark-after.jpg" alt="Home, Simpler <span>dark, neutral black</span>"></div></div>
+
+<h2>Food list</h2><p>Rows are lines, not boxed cards. Each row is two lines: the name and place, then the answer (open, distance, kosher, hechsher). "Restaurant" is dropped because the whole page is Food, and so is the description line, which lives in the listing. Filters, Map and Sort are ink, not blue.</p><div class="quad"><div><div class="lab">Today <span>light</span></div><img src="phone-simpler/cat-light-before.jpg" alt="Food list, Today <span>light</span>"></div><div><div class="lab">Simpler <span>light</span></div><img src="phone-simpler/cat-light-after.jpg" alt="Food list, Simpler <span>light</span>"></div><div><div class="lab">Today <span>dark, neutral black</span></div><img src="phone-simpler/cat-dark-before.jpg" alt="Food list, Today <span>dark, neutral black</span>"></div><div><div class="lab">Simpler <span>dark, neutral black</span></div><img src="phone-simpler/cat-dark-after.jpg" alt="Food list, Simpler <span>dark, neutral black</span>"></div></div>
+
+<h2>A listing</h2><p>Blue is left on one thing, Directions. Call, Website, Certification and Share are grey circles. The four boxed sections become sections split by a line. The phone number and website are plain text, and Set as my location and Add their menu are grey. Edit listing becomes an outline instead of a solid blue button. The extra "MAIN DISHES" label under the section title is gone.</p><div class="quad"><div><div class="lab">Today <span>light</span></div><img src="phone-simpler/listing-light-before.jpg" alt="A listing, Today <span>light</span>"></div><div><div class="lab">Simpler <span>light</span></div><img src="phone-simpler/listing-light-after.jpg" alt="A listing, Simpler <span>light</span>"></div><div><div class="lab">Today <span>dark, neutral black</span></div><img src="phone-simpler/listing-dark-before.jpg" alt="A listing, Today <span>dark, neutral black</span>"></div><div><div class="lab">Simpler <span>dark, neutral black</span></div><img src="phone-simpler/listing-dark-after.jpg" alt="A listing, Simpler <span>dark, neutral black</span>"></div></div>
+
+<h2>What this changes from earlier decisions</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>The search's blue outline</b> becomes a filled grey box. It's still first and still the biggest thing on the screen.</li>
+<li><b>The trust pill above the search</b> moves under it as a plain line. It's still on the first screen and still opens the same sheet.</li>
+<li><b>The solid blue Tell us button</b> in the header becomes a plain icon. Adding something is still one tap away.</li>
+<li><b>Rows as boxed cards</b> become rows split by lines. Cards vs. list was left open on Sep 29. This picks lines.</li>
+<li><b>A row's third line</b> (the place's own description, "Vegan Fast Food") moves to the listing only. The rule for a row ("name, the answer, and when it was checked") already left it out.</li>
+<li><b>The listing's boxed sections</b> become sections split by lines.</li>
+</ul>
+
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Search first: yes, and it now sits above the trust line too.</li>
+<li>Scrolling alone reaches an answer, answer not list: unchanged. Rows still lead with open/closed and distance.</li>
+<li>Visible trust: the trust line, "Checked with Google, Aug 28" and the sources all stay. Only their boxes go.</li>
+<li>Contributing is cheap: Tell us, Edit, Add their menu and Edit listing all stay, just quieter.</li>
+<li>Time-aware: Right now is unchanged in what it says.</li>
+<li>Honest with sparse data: no change.</li>
+<li>Admin-editable, multi-community, no one-category code: every change is to the shared screens, so every category gets it. "Restaurant" is dropped by rule: a row doesn't repeat the page's own category.</li>
+<li>Pages for browsing, sheets for moments: no change.</li>
+<li>One blue: blue is left for the main action (Directions), the active tab and the search glass.</li>
+</ul>
+Not on this board: the "Main Dishers" heading is the category's own title in the data, an admin typo, so it's a data fix, not a design one. The "Integration Test" tiles are dev-database leftovers that visitors don't see.
+</div>
+
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

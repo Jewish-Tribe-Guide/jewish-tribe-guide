@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Board T · A computer home in three columns (Dec 16)</title>
+<style>
+body{margin:0;padding:32px;background:#e5e5ea;font:15px/1.45 -apple-system,system-ui,sans-serif;color:#111}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:19px;margin:36px 0 6px}
+p{max-width:980px;margin:6px 0}
+ul{max-width:980px;margin:6px 0;padding-left:20px}
+.card{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 3px #0002;display:inline-block;margin-top:14px}
+.card img{width:1080px;display:block;border-radius:8px}
+</style></head><body>
+<h1>Board T · A computer home in three columns, like Twitter</h1>
+<p>Computer, 1440 × 900, light only. The user's idea (Dec 16): the categories on the left, a light column on the right, a feed in the middle, and search more prominent than Twitter's. The side column is Board D's, as built. The rows are real dev data from Wednesday Dec 16 at about 3:30 PM, with distances from central Philadelphia. "Your places" is made up, since nothing has been saved. Drawn only, not built until you OK it.</p>
+
+<h2>T1 · A feed of changes</h2>
+<p>The middle is what changed, newest first, filled with the live site's real changes. Live had 2 this week and 17 last week, nearly all approved edits. It has had no new places since late October and has no events. Every row says only "Details updated", because the log doesn't record which detail changed. Right now and Your places are on the right.</p>
+<p><b>This goes against two decisions from today</b> in <code>docs/what-the-site-is.md</code>: "What's changed is a New label, not a feed", and "A change shows on the thing it changes". It is drawn to show why: real data makes a list of names that tells a visitor nothing.</p>
+<div class="card"><img src="desktop-home-feed-dec16/T1.jpg"></div>
+
+<h2>T2 · A live middle (recommended)</h2>
+<p>The middle is Right now, opened up: Next minyanim (the minyan board's first rows), Food open now and Grocery open now. Each card has a time or "open until" and a distance on every row. A card's heading opens its full list. The feeling is a scrolling column of cards, as on Twitter, but every card is a live answer, not a post. It is never empty or out of date, because it reads the clock. The right column holds Set location, Tell us and Your places, with each place's live answer. Search is first, across the middle column.</p>
+<div class="card"><img src="desktop-home-feed-dec16/T2.jpg"></div>
+
+<h2>T3 · T2 on a Friday</h2>
+<p>The one "coming up" spot from today's decisions goes at the top of the right column from Thursday evening: candles, Shabbos ending, the eruv. It sits there and doesn't push the middle down. The minyan rows are Wednesday's times, copied in. The eruv's checked time is drawn, not real.</p>
+<div class="card"><img src="desktop-home-feed-dec16/T3.jpg"></div>
+
+<h2>T4 · T2 with the search at the bottom</h2>
+<p>The search is docked at the foot of the middle column, as in the Claude app, for comparison. The Claude app keeps its box at the bottom because answers stack above it. Here a search lands on a page, and the box would cover the last rows of whatever you're reading. On the computer I'd keep it on top (T2). A bottom search on the phone is a separate question.</p>
+<div class="card"><img src="desktop-home-feed-dec16/T4.jpg"></div>
+
+<h2>T5 · A passive middle, in Twitter's colours</h2>
+<p>Drawn after the user said T2 still feels like choosing, and a feed you take in passively could be better. Everything is white, with thin lines between the columns and between posts, light grey boxes on the right, and one blue, as Twitter has it. The middle is a stream of posts the site writes itself from what it holds, newest at the top: the next minyan as one big line, a place of the day, this week's events, a fast coming up, and yesterday's place of the day. Below that it runs out: five posts is about what a day has. Real dev rows: the events are dev's (Thursday's Torah study and book talk, Friday's dinners), and the descriptions are Google's, as stored on each place. Illustrative: the fast's begin and end times, and "Your places".</p>
+<p><b>What drawing it showed.</b> The places' photos are almost all logos, not food or rooms, so a place of the day can't carry a big picture the way a feed post does. Its logo stays small. A passive feed that looks alive would need real photos (Google's, or ones people send). The only fresh posts are events, and live has none. This works only if events are a yes, with a watch filling them every week.</p>
+<div class="card"><img src="desktop-home-feed-dec16/T5.jpg"></div>
+
+<h2>T6 · The frame first, the middle later</h2>
+<p>The user, after T5: settle the sides for the three-column structure, and fill the middle later once we know what it should hold. So T6 is the frame in Twitter's colours, with today's home (Right now and the map) left in the middle as it is. Left: the logo, Home, Map, You and the categories, white, with a thin line beside it. Right, in Twitter's shape: rounded boxes with a thin outline, a big bold heading, rows of a small grey line over a bold one, and a blue "All ..." link at the foot. Coming up holds the calendar (the fast, candles, Shabbos ends); Your places holds saved places with their answer now. How it works, About and Privacy move under the right column, as Twitter has its legal links. Search stays at the top of the middle (Twitter puts it on the right; here it stays the first thing). The fast's times and Your places are illustrative.</p>
+<p>Light</p><div class="card"><img src="desktop-home-feed-dec16/T6-light.jpg"></div>
+<p>Dark</p><div class="card"><img src="desktop-home-feed-dec16/T6-dark.jpg"></div>
+
+<h2>Checked against the models and decisions</h2>
+<ul>
+<li><b>Search box first:</b> T1–T3 yes, at the top of the middle column. T4 no.</li>
+<li><b>Scrolling alone reaches an answer:</b> T2–T4 yes, since the middle is answers. T1 no, since it is names.</li>
+<li><b>Visible trust:</b> T1 dates every row but can't say what changed. T2's rows carry no dates, as the phone's Right now and the minyan board don't (Dec 16: the checked date sits on the place, not the row).</li>
+<li><b>Contributing is cheap:</b> Tell us stays in reach, top right.</li>
+<li><b>Time-aware:</b> T2's cards follow the clock. On Friday the coming-up spot appears (T3).</li>
+<li><b>Honest with sparse data:</b> T1 fails, with two rows this week. T2 shows a card only when it has rows; a community with no shuls gets no minyan card.</li>
+<li><b>Admin-editable, multi-community, no one-category code:</b> T2's cards must come from field types (minyan times, opening hours), as Right now already does, never from category names.</li>
+<li><b>Models:</b> T2 is the Transit board (job 2) and Google Maps' open-now results (jobs 3, 4) on one screen. Your places follows job 20 (a place's live answer, no feed). T1 is job 15's App Store / Instagram model, which today's decision replaced with a New label.</li>
+<li><b>T5:</b> search first, yes. Scrolling reaches an answer, yes (the top post is one). Honest with sparse data: it ends when the day runs out, and a community with no events gets no events post. A place of the day is picked by the site, which goes against nothing decided, but someone must say what it may pick (open now, near, has a description). Events on home goes against nothing decided either, but depends on job 21 (events), still open.</li>
+<li><b>T6:</b> search first, yes. Scrolling reaches an answer, yes (Right now, unchanged). Time-aware: Coming up shows the fast and Shabbos. Honest with sparse data: Your places shows only once someone has saved one, and Coming up only what the calendar has. Admin-editable: the categories on the left are the admin's, as now.</li>
+<li><b>Changes to earlier decisions:</b> T6 drops the counts beside each category on the left, as T1 to T5 do, and moves the This Shabbos box and the footer links from where Board D put them. T5 turns Board D's grey side panel white, on every computer page. T2 makes Right now the whole middle on the computer, where Board D has it as three summary rows. T1 would reverse "a New label, not a feed". The phone is unchanged.</li>
+</ul>
+</body></html>

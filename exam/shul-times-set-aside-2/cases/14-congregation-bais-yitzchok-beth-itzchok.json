@@ -1,0 +1,156 @@
+{
+ "id": "14-congregation-bais-yitzchok-beth-itzchok",
+ "place": "Congregation Bais Yitzchok (Beth Itzchok)",
+ "url": "https://www.baisyitzchok.com/shiurim",
+ "capturedAt": 1798005458618,
+ "communityName": "Congregation Bais Yitzchok (Beth Itzchok)",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-bais-yitzchok-beth-itzchok",
+  "category": "synagogue",
+  "name": "Congregation Bais Yitzchok (Beth Itzchok)",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.baisyitzchok.com/shiurim",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nPhoto Gallery\nHome\nShiurim\nShiurim Schedule\nShiurim Recordings\nJoin E-mail List\nCalendar\nEvents\nCholim\nPhotos\nContact\nAbout Us\nDonate\nHome\nShiurim\nShiurim Schedule\nShiurim Recordings\nJoin E-mail List\nCalendar\nEvents\nCholim\nPhotos\nContact\nAbout Us\nDonate\nHome\nDonate\nPhoto Gallery\nHome\n>\nShiurim\nShiurim\nShiurim\nTalmud Yerushalmi Shiur\nLed by Rabbi Yoseph Liberman\nMaseches Berachos\nAvailable by zoom (please contact us for more information)\nMishna Berurah Chaburah\nLed by Rabbi Yisroel Langer\nMonday-Friday 30 minutes prior to Shacharis\nShabbos Kid's Chaburah\nLed by Rabbi Yisroel Langer\nDuring Kiddush\nHilchos Shabbos\nRabbi Hirsch Shiur\nLed by Rabbi Gershon Seif\nDuring Kiddush\nShabbos Gemara Shiur\nLed by Rabbi Irons\n45 minutes prior to regular Mincha\nMaseches Beitza\nSHIURIM RECORDINGS\n13 Teves 5787\nZmanim\nAlos Hashachar\n5:46am\nEarliest Tallis\n6:20am\nNetz (Sunrise)\n7:16am\nLatest Shema\n9:33am\nZman Tefillah\n10:19am\nChatzos (Midday)\n11:50am\nMincha Gedola\n12:13pm\nMincha Ketana\n2:29pm\nPlag HaMincha\n3:26pm\nShkiah (Sunset)\n4:23pm\nTzais Hakochavim\n5:10pm\nMore >>\nToday's Calendar\nShacharis : 7:25am\nMincha/Maariv : 4:10pm\n2nd Maariv : 9:50pm\nFriday Night\nCandle Lighting : 4:04pm\nMincha : 4:10pm\nShabbos Day\nRabbis Shiur : 8:10am\nShacharis : 8:30am\nRabbi Iron’s Shiur : 3:10pm\nEarly Mincha : 3:35pm\nRegular Mincha : 3:55pm\nMaariv : 5:05pm\nHavdalah : 5:16pm\nMaariv II : 5:25pm\nUpcoming Programs & Events\nDec\n25\nShacharis\nFriday, Dec 25 7:25am\nThis week's Torah portion is Parshas Vayechi\nShabbos, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:04pm\nHavdalah\nMotzei Shabbos, Dec 26, 5:16pm\nShabbos Mevarchim\nShabbos, Jan 2\nView Calendar\nShiurim\nShiurim Schedule\nShiurim Recordings\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 7:25 AM",
+   "Mincha & Maariv Tue Dec 22 4:10 PM",
+   "Maariv Tue Dec 22 9:50 PM (2nd)",
+   "Shacharis Fri Dec 25 7:25 AM",
+   "Mincha Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Mincha Sat Dec 26 3:35 PM (Early Mincha)",
+   "Mincha Sat Dec 26 3:55 PM (Regular Mincha)",
+   "Maariv Sat Dec 26 5:05 PM",
+   "Maariv Sat Dec 26 5:25 PM (II)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 7:25 AM",
+   "Mincha & Maariv Tue Dec 22 4:10 PM",
+   "Maariv Tue Dec 22 9:50 PM (2nd)",
+   "Shacharis Fri Dec 25 7:25 AM",
+   "Mincha Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Mincha Sat Dec 26 3:35 PM (Early Mincha)",
+   "Mincha Sat Dec 26 3:55 PM (Regular Mincha)",
+   "Maariv Sat Dec 26 5:05 PM",
+   "Maariv Sat Dec 26 5:25 PM (II)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

@@ -75,7 +75,7 @@ export default function TellUsItems({
                 <span className="text-[0.9375rem] font-semibold text-slate-500 line-through">{i.name}</span>
                 <span className="text-[0.78125rem] font-bold text-red-700">No longer here</span>
               </div>
-              <button type="button" onClick={() => set(i.name, null)} className="mt-0.5 cursor-pointer text-[0.8125rem] font-bold text-primary">
+              <button type="button" onClick={() => set(i.name, null)} className="mt-0.5 cursor-pointer text-[0.8125rem] font-bold text-ink">
                 Keep it
               </button>
             </li>
@@ -96,7 +96,7 @@ export default function TellUsItems({
                   Change
                 </button>{' '}
                 ·{' '}
-                <button type="button" aria-label={`Remove ${i.name}`} onClick={() => set(i.name, null)} className="cursor-pointer font-bold text-primary">
+                <button type="button" aria-label={`Remove ${i.name}`} onClick={() => set(i.name, null)} className="cursor-pointer font-bold text-ink">
                   Remove
                 </button>
               </p>
@@ -123,7 +123,7 @@ export default function TellUsItems({
           onClose={() => setAdding(false)}
         />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="mt-1 flex min-h-11 w-full cursor-pointer items-center gap-2 border-t border-slate-200 text-left text-[0.9375rem] font-bold text-primary">
+        <button type="button" onClick={() => setAdding(true)} className="mt-1 flex min-h-11 w-full cursor-pointer items-center gap-2 border-t border-slate-200 text-left text-[0.9375rem] font-bold text-ink">
           <PlusIcon className="h-4 w-4" />
           {w.another}
         </button>
@@ -177,7 +177,7 @@ function AddAnother({ words, listed, taken, onAdd, onClose }: { words: { prompt:
           if (e.key === 'Enter' && name.length >= 2 && !alreadyListed(marks, name)) add(name)
           if (e.key === 'Escape') onClose()
         }}
-        className="mt-1.5 h-11 w-full rounded-[10px] border-2 border-slate-300 px-3 text-base text-slate-900 outline-none focus:border-primary"
+        className="mt-1.5 h-11 w-full rounded-[10px] border-2 border-slate-300 px-3 text-base text-slate-900 outline-none focus:border-slate-500"
       />
       {name.length >= 2 && (
         <div className="mt-1.5 overflow-hidden rounded-[10px] border border-slate-200">
@@ -197,14 +197,14 @@ function AddAnother({ words, listed, taken, onAdd, onClose }: { words: { prompt:
         </div>
       )}
       <label className="mt-2 flex min-h-10 cursor-pointer items-center gap-2.5 text-[0.90625rem] text-slate-900">
-        <input type="checkbox" checked={sometimes} onChange={(e) => setSometimes(e.target.checked)} className="h-5 w-5 accent-primary" />
+        <input type="checkbox" checked={sometimes} onChange={(e) => setSometimes(e.target.checked)} className="h-5 w-5 accent-ink" />
         {words.sometimes}
       </label>
       <button
         type="button"
         disabled={name.length < 2 || !!alreadyListed(marks, name)}
         onClick={() => add(name)}
-        className="mt-1 h-11 w-full cursor-pointer rounded-full border-[1.5px] border-primary text-[0.9375rem] font-bold text-primary hover:bg-primary/5 disabled:cursor-default disabled:border-slate-200 disabled:text-slate-400"
+        className="mt-1 h-11 w-full cursor-pointer rounded-full border-[1.5px] border-slate-300 text-[0.9375rem] font-bold text-ink hover:bg-slate-50 disabled:cursor-default disabled:border-slate-200 disabled:text-slate-400"
       >
         Add it
       </button>

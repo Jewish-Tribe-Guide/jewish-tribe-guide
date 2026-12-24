@@ -1,0 +1,200 @@
+{
+ "id": "110-mikvah-yisroel-mei-menachem",
+ "place": "Mikvah Yisroel Mei Menachem",
+ "url": "https://www.chabadofseattle.org/templates/articlecco_cdo/aid/303443/jewish/Mens-Mikvah.htm",
+ "capturedAt": 1798005529838,
+ "communityName": "Mikvah Yisroel Mei Menachem",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-yisroel-mei-menachem",
+  "category": "mikvah",
+  "name": "Mikvah Yisroel Mei Menachem",
+  "address": "6250 43RD AVENUE NORTH EAST, Seattle, WA 98105",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadofseattle.org/templates/articlecco_cdo/aid/303443/jewish/Mens-Mikvah.htm",
+  "text": "Printed from ChabadofSeattle.org\nLanguage: English\nEnglish\nРусский\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Weekly Emails (Entire Database)\nView all subscriptions »\nContact\nHome\nAbout\nDonate\nHi\nMy Profile\nMy Calendar\nMy Subscriptions\nLogout\nChabad Lubavitch of Greater Seattle Regional Office of Chabad-Lubavitch of Washington State\nThe Rebbe\nOur Mission\nOur Story\nChabad Centers in WA\nSeattle Visitor's Information\nFrom The Desk Of Rabbi Levitin\nAbout\nUs\nMikvah\nChabad on WA Campus\nMMSC Day School\nCamp Gan Israel Seattle\nChabad Young Professionals Seattle\nSeattle Judaica\nLulav & Esrog\nSale of Chometz\nMikvah Yisroel Mei Menachem at CSTL (Seattle)\nMikvah Mei Menachem at Chabad of Bellevue\nRiki's Mikva at Chabad of the Central Cascades (Issaquah)\nOur\nCommunity\nWomen\nMikvah Yisroel - Mikvah Mei Menachem\nSpirituality & the Feminine\nRelationships & Marriage\nBirth & Parenting\nVoices & Inspiration\nHome & Health\nMikvah Yisroel Mei Menachem\nMikvah Appointments\nMikvah FAQ\nMikvah\nGlobal Mikvah Directory\nMikvah.org\nMikvah Tour\nMen's Mikvah\nWomen's\nNetwork\nSeattle Russian Jews\nМероприятия\nЛюбавический Ребе\nКалендарь\nНедельная глава Торы\nПраздники\nИстория еврейского народа\nХасидские истории\nБиблиотека\nЦентры Хабада\nЖизнь Ребе\nУчение Ребе\nРебецин Хая-Мушка\nЭссе о Ребе\nВстречи с Ребе\nИстории о Ребе\nМультимедия\nОэль Ребе\nЕврейский календарь\nПересчет дат\nЗажигание свечей\nЕврейский день рождения\nБар/ Бат-Мицва\nГалахическое время\nЙорцайт\nПредстоящие события\nВремя зажигания свечей на вашем сайте\nУправление моими мероприятиями\nДля ежедневного изучения\nНынешняя недельная глава\nВсе главы Торы\nРош-Ашана\nЙом-Кипур\nСуккот\nШмини-Ацерет и Симхат-Тора\nХанука\n10 Тевета (Асара-Бэтевет)\nТу-Бишват\nПурим\nПесах\nСфират-Аомер\nПесах-Шени\nЛаг-Баомер\nШавуот\nТри недели траура\nПятнадцатое Ава\nFeatures\nОсобые годы\nБиографии\nАшкеназы и сефарды: кто есть кто?\nЕвреи в Стране Израиля после Изгнания\nНевероятные евреи\nЕврейство до и после Катастрофы\nИз истории \"Дня Холокоста\"\nОперация \"Исход\"\nИстория Хабада\nХасидские афоризмы\nИстории о Баал-Шем-Тове\nИстории о Межерическом Магиде\nИстории об Алтер Ребе\nИстории о Мителер Ребе\nИстории о Цемах Цедеке\nИстории о Ребе Магараше\nИстории о Ребе Рашабе\nИстории о Ребе Райаце\nИстории о Ребе\nИстории о Ребецин Хае-Мушке\nРазные истории\nТанах\nТания\nАйом-йом\nГероическая борьба (Записки об аресте)\nБеседы о Книге\nУроки Торы\nМемуары ребецин Ханы\nПолная история Хануки\nПробуждение разума\n\"Эйха\" (Плач Иеремии)\nКицур Шулхан Арух\nДедушка\nЧто вам нужно знать о Каббале\nВремя утешать\nПозитивная предубежденность\nНаш народ\nСписок мероприятий\nRussian\nCommunity\nMagazine\nParshah (Weekly Torah)\nJewish Calendar\nJewish Holidays\nCommunity & Family\nMitzvahs & Traditions\nLifecycle Events\nEssentials\nChassidic Thought\nThe Jewish Woman\nJewishKids.org\nAudio Classes\nChabad.org Video\nTexts & Writings\nKnowledge Base\nAsk the Rabbi\nChabad Centers and Synagogue Directory\nTheRebbe.org\nJewish News\nCurrent Issue\nPast Issues\nCurrent Parshah\nParshah Text\nHaftarah Text\nParshah in a Nutshell\nHaftorah in a Nutshell\nAliyot Summary\nParshah in Depth\nFrom the Chassidic Masters\nParshah Columnists\nParshah Videos\nParshah Audio Classes\nFamily Parshah\nComplete Parshah List\nAll Parshah in a Nutshells\nJewish Calendar\nJewish Holidays\nHebrew Months\nTimes\nAccurate Shabbat Candle-Lighting Times\nZmanim - Halachic Times\nAbout the Jewish Calendar\nCalculators\nJewish / Hebrew Date Converter\nJewish Birthday Calculator\nBar/Bat Mitzvah Calculator\nYahrzeit Calculator\nFeatures\nDaily Study\nThe Week in Jewish History\nFind Local Events\nMy Calendar\nManage My Events\nEvent Reminders\nShabbat Time Alerts\nShare My Calendar\nHigh Holidays 2027\nSukkot & Simchat Torah 2027\nChanukah - Hanukkah 2026\nAsarah B'Tevet (Tevet 10) 2026\n15 Shevat 2027\nPurim 2027\nPassover (Pesach) 2027\nPesach Sheni 2027\nLag BaOmer 2027\nShavuot 2027\nSefirat HaOmer\nTisha B’Av and the 3 Weeks 2027\n15th of Av - Tu B’Av 2027\nFeatures\nSpecial Years\nEruv Tavshilin\nParenting\nRelationships\nHealth & Wellness\nJewish Life\nMoney & Personal Finance\nJewish News\nThe Jewish Woman\nKosher Cooking\nJewishKids.org\nChabad Centers and Synagogue Directory\nSpecialty Sites\nThe Jewish Woman\nJewishKids.org\nJewish News\nKosher Cooking\nKosher\nShabbat\nTefillin\nMezuzah\nPrayer in Judaism\nBrachot: Blessings for Food & Other Occasions\nTzedakah: Charity\nMikvah\nTallit and Tzitzit\nThe Synagogue\nHonoring Parents\nKiddush Levana: Sanctification of the Moon\nMore Mitzvahs & Traditions\nWhat to Expect at . . .\nThe 613 Commandments (Mitzvot)\nTen Mitzvahs\nMitzvah Minutes\nJewishWoman.org: Acts of Transformation\nHalachah for Life\nThe Rebbe’s Call to Build Holy Home Libraries\nBirth & Parenting\nThe Hebrew Name\nBris: Circumcision\nPidyon Haben\nBirthday\nThe Upsherin\nJewish Education: Chinuch\nBar Mitzvah\nBat Mitzvah\nThe Jewish Wedding and Marriage\nJewish Divorce: Get\nAging & Retirement\nDeath & Mourning\nMourner's Kaddish\nAn Introduction to Jews and Judaism\nMoshiach 101\nIsrael\nHebrew\nThe Holy Temple\nThe Ten Commandments\nJewish Identity\nMaimonides' 13 Principles of Faith\nRambam Daily Study Program\nIssues\nMitzvah Studies\nBuilding Blocks of Jewish Thought\nJudaism Essentials Audio & Video\nRelated Readings\nKey Jewish Facts\nJewish FAQ's\nChabadThink\nBibliaphilia\nYiddish\nThe Seven Laws of Noah\nThe Torah\nChabadThink\nEssays\nInsights & Readings\nAnthologies\nResearch & Scholarship\nSpirituality & the Feminine\nRelationships & Marriage\nBirth & Parenting\nVoices & Inspiration\nHome & Health\nChildren's Videos\nGames\nHolidays\nFun Stuff\nStory Time\nJewish Music\nFeatures\nTzivos Hashem Club\nSpirituality\nJewish Practice\nIdeas & Beliefs\nLiving\nLifecycles\nParshah\nTorah Study\nHolidays\nHistory\nMayanot Audio Channel\nRelated\nJewish Music (Audio)\nListen to Liturgy\nChabad.org Live Radio\nThe Rebbe\nChabadU\nParshah\nInspiration\nShort Insights\nLectures\nTorah Classes\nYeshiva\nWomen’s Learning\nDocumentary\nConversations\nKosher Food\nIsrael\nHolidays\nDIY\nInside Chabad-Lubavitch\nKids\nJewish Music\nCTeen Channel\nForeign Language\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nSearch\nBrowse by Author\nBrowse by Genre\nGlossary\nChabad.org AI\nQuestion of the Week\nNewest Questions\nAsk Rachel\nGlobal Directory\nEvent Directory\nCampus Directory\nHebrew Schools\nCamp Directory\nBar Mitzvah Services\nFind a Bat Mitzvah Club\nLife & Times\nWisdom & Teachings\nMultimedia\nImpact\nHome\nNews\nInsight & Commentary\nObituaries\nNews Photos\nVideos\nIn the Media\nOnline Jewish Resources\nand Education\nContact\nUs\nDonate\nב\"ה\nWomen's Network\nMikvah Yisroel - Mikvah Mei Menachem\nMen's Mikvah\nMen’s Mikvah Use at Mikvah Yisroel Mei-Menachem\nCongregation Shaarei Tefilah-Lubavitch , located in northeast Seattle, maintains state-of-the-art mikvah facilities for women and men. The mikvah’s are located in the lower level of the shul.\nAddress :\n6250 – 43 rd Ave NE, Seattle, WA 98115\nHours :\n- Monday through Friday 6am - 7am\n- Erev Shabbat and Erev Yom Tov - 2 hours before Sundown until Sundown\n- Shabbat, Sunday and Jewish Holidays - Mornings 8:00am - 9:15am\nCHILDREN UNDER THE AGE OF 16 MUST BE ACCOMPANIED\nACCOMPANIED BY AN ADULT\nDonations:\nDonations can be made online at CSTLSeattle.org\nChecks can be mailed to :\nCSTL – Men’s Mikvah\n6250 – 43 rd Ave NE\nSeattle, WA 98115\nFor more information : Rabbi Avi Herbstman (000) 000-0000\nWomen's Network\nWomen\nMikvah Yisroel - Mikvah Mei Menachem\nMikvah Yisroel Mei Menachem\nMikvah Appointments\nMikvah FAQ\nMikvah\nGlobal Mikvah Directory\nMikvah.org\nMikvah Tour\nMen's Mikvah\nQuick Links\nContact\nSubscribe\nDonate\nChabad Centers in Washington\nDiscover Our Three Mikvahs\nSeattle Visitor Information\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Hours, Sun, Sat: 8:00 AM–9:15 AM",
+   "Men's Hours, Mon–Fri: 6:00 AM–7:00 AM",
+   "Women’s Notes: Congregation Shaarei Tefilah-Lubavitch , located in northeast Seattle, maintains state-of-the-art mikvah facilities for…",
+   "Men's Notes: Congregation Shaarei Tefilah-Lubavitch , located in northeast Seattle, maintains state-of-the-art mikvah facilities for…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Men's Hours, Sun, Sat: 8:00 AM–9:15 AM",
+   "Men's Hours, Mon–Fri: 6:00 AM–7:00 AM",
+   "Women’s Notes: Congregation Shaarei Tefilah-Lubavitch , located in northeast Seattle, maintains state-of-the-art mikvah facilities for…",
+   "Men's Notes: Congregation Shaarei Tefilah-Lubavitch , located in northeast Seattle, maintains state-of-the-art mikvah facilities for…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

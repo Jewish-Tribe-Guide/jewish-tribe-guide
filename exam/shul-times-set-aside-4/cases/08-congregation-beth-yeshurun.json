@@ -1,0 +1,186 @@
+{
+ "id": "08-congregation-beth-yeshurun",
+ "place": "Congregation Beth Yeshurun",
+ "url": "https://www.bethyeshurun.org/cal.php",
+ "capturedAt": 1798061363690,
+ "communityName": "Congregation Beth Yeshurun",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-yeshurun",
+  "category": "synagogue",
+  "name": "Congregation Beth Yeshurun",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethyeshurun.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nJB Greenfield Chapel\nMuseum\nTransitions\nStreaming Video\nWelcome\nClergy\nStaff\nLeadership\nThe Mollie & Louis Kaplan Museum of Judaica\nCemetery\nSisterhood Gift Shop\nThe Message\nLocation\nCareers\nStay Connected\nCommunity\n100 Jewish Men\nFamily Programming\nInclusion\nWomen\nSocial Action\nYES Group\nYoung Adults\nLearning\nAdult Education\nReligious School\nPrayer\nJB Greenfield Chapel\nMuseum Minyan\nShabbat\nLifecycle\nLive Stream\nMembership\nGiving\nDonate Online\nShiva Minyan Fund\nYizkor Book\nCalendar\nJB Greenfield Chapel\nMuseum\nTransitions\nStreaming Video\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Education\nB'nai Mitzvah\nCBY Calendar\nCBY Social\nChag Programming\nChapel\nFamilies & Youth\nInclusion\nIsrael Programs\nJewish Learning Project (JLP)\nMalev Religious School\nMeetings\nMindfulness\nMuseum Minyan\nServices\nSocial Action\nVirtual Community\nWomen of CBY\nYoung Professionals\nYahrzeits\nHebrew Birthdays\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Beth Yeshurun\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n8:00am Chapel Morning Service\n9:00am Adult Learning Opportunities\n5:00pm Chapel Afternoon/Evening Service\nMonday, December 21, 2026:\n21 Tevet 11\n7:00am Chapel Morning Service\n10:00am Dead Sea Scrolls: Docent-Led Tours\n5:00pm Chapel Afternoon/Evening Service\n7:30pm Virtual Torah Study\n22 Tevet 12\n7:00am Chapel Morning Service\n7:45am Wisdom of Torah with Rabbi Brian Strauss\n12:00pm Open Play Mahjong\n5:00pm Chapel Afternoon/Evening Service\n23 Tevet 13\n7:00am Chapel Morning Service\n7:45am Voices of Torah with Rabbi David Mendelson\n5:00pm Chapel Afternoon/Evening Service\n7:00pm Jewish Meditation Group\n24 Tevet 14\n7:00am Chapel Morning Service\n5:00pm Chapel Afternoon/Evening Service\nFriday, December 25, 2026:\n25 Tevet 15\nChristmas Day\n8:00am Chapel Morning Service\n5:00pm Chapel Afternoon Service\n5:12pm Candle Lighting\n5:15pm Fourth Friday Happy Hour!\n6:00pm Shabbat Renewal\n6:00pm Better Together Singles 50+: Festivus\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n8:30am Chapel Shabbat Service\n9:30am Main Sanctuary Service\n9:30am Museum Minyan Shabbat Service\n10:30am Shabbat Shalom for Young Children\n11:30am Parsha Study\n5:00pm Shabbat Afternoon/Havdalah\n5:53pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n8:00am Chapel Morning Service\n5:00pm Chapel Afternoon/Evening Service\nMonday, December 28, 2026:\n28 Tevet 18\n7:00am Chapel Morning Service\n5:00pm Chapel Afternoon/Evening Service\n7:30pm Virtual Torah Study\nTuesday, December 29, 2026:\n29 Tevet 19\n7:00am Chapel Morning Service\n7:45am Wisdom of Torah with Rabbi Brian Strauss\n12:00pm Open Play Mahjong\n5:00pm Chapel Afternoon/Evening Service\nWednesday, December 30, 2026:\n30 Tevet 20\n7:00am Chapel Morning Service\n7:45am Voices of Torah with Rabbi David Mendelson\n5:00pm Chapel Afternoon/Evening Service\n7:00pm Jewish Meditation Group\nThursday, December 31, 2026:\n31 Tevet 21\n7:00am Chapel Morning Service\n5:00pm Chapel Afternoon/Evening Service\n1 Tevet 22\nNew Year's Day\n8:00am Chapel Morning Service\n5:00pm Chapel Afternoon Service\n5:17pm Candle Lighting\n6:00pm Shabbat Renewal\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:30am Main Sanctuary Service\n5:58pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n8:00am\nChapel Morning Service\nJ.B. Greenfield Chapel Shacharit Service\n9:00am\n12:00pm\nAdult Learning Opportunities\nBeth Yeshurun\nOur Adult Learning Opportunities offer a variety of spiritual, intellectual, and stimulating topics for you to choose from. We hope there is something for everyone!\n5:00pm\nChapel Afternoon/Evening Service\nMonday, December 21, 2026 • 11 Tevet 5787\n7:00am\nChapel Morning Service\nJ.B. Greenfield Chapel Shacharit Service\n10:00am\n12:00pm\nDead Sea Scrolls: Docent-Led Tours\nHMNS (5555 Hermann Park Dr., Houston, TX 77030)\nExplore Dead Sea Scrolls: The Exhibition at the Houston Museum of Natural Science with a special docent-led tour! Three tour times available: December 17 at 10 AM or 2 PM, and December 21 at 10 AM. $30 per person. Space is limited to 8 per tour; advance registration required.\n5:00pm\nChapel Afternoon/Evening Service\n7:30pm\nVirtual Torah Study\nJoin our weekly lay-led, 30-minute Monday night Torah study on Zoom. An open, politics-free space to connect as a community and explore the timeless wisdom of Torah together.\n7:00am\nChapel Morning Service\nJ.B. Greenfield Chapel Shacharit Service\n7:45am\nWisdom of Torah with Rabbi Brian Strauss\nJoin Rabbi Brian Strauss on Tuesday mornings for Wisdom of Torah immediately following the 7:00am Chapel service.\n12:00pm\n3:00pm\nOpen Play Mahjong\nZubowski A\nCome play Mahjong with us! Bring your own tiles and cards, and enjoy a fun, casual game with friends.\n5:00pm\nChapel Afternoon/Evening Service\n7:00am\nChapel Morning Service\nJ.B. Greenfield Chapel Shacharit Service\n7:45am\nVoices of Torah with Rabbi David Mendelson\nJoin Rabbi David Mendelson on Wednesday mornings for Voices of Torah immediately following the 7:00am Chapel service.\n5:00pm\nChapel Afternoon/Evening Service\n7:00pm\n8:00pm\nJewish Meditation Group\nZoom\nExplore tools for mindfulness, find a different way to talk to God, and deepen your prayer with meditation and chanting.\n7:00am\nChapel Morning Service\nJ.B. Greenfield Chapel Shacharit Service\n5:00pm\nChapel Afternoon/Evening Service\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nChristmas Day\n8:00am\nChapel Morning Service\nShacharit US Holidays\n5:00pm\nChapel Afternoon Service\nAfternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years)\n5:12pm\nCandle Lighting\n5:15pm\n6:00pm\nFourth Friday Happy Hour!\nSkylight Lobby\nCongregants of all ages, stop in the Skylight Lobby for a schmooze, a drink, and lite bites before Shabbat Renewal!\n6:00pm\nShabbat Renewal\nOur Main Sanctuary Shabbat Service\n6:00pm\n9:00pm\nBetter Together Singles 50+: Festivus\nLocation Provided Upon Registration\nJoin Better Together, a community-wide initiative for Jewish singles over 50, for Festivus for the Rest of Us! Enjoy Chinese food, good company, and a fun holiday tradition!\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n8:30am\nChapel Shabbat Service\nJ.B. Greenfield Chapel Shabbat Services\n9:30am\nMain Sanctuary Service\nMain Sanctuary Shabbat Service\n9:30am\nMuseum Minyan Shabbat Service\nMuseum Minyan is a Lay led, traditional egalitarian service held on Shabbat mornings. Service will be held Reiches Hall.\n10:30am\nShabbat Shalom for Young Children\nShabbat Shalom is a Shabbat morning program for young children under 7 years old. Each Shabbat, the children pray, sing, dance, hear stories, and much more! The program begins at 10:15 am after the Torah is marched through the synagogue, allowing parents to be in the service for Torah service and sermon. The children then rejoin the congregational services for the conclusion.\nParents can drop off/pick up children over 3 or stay and join the fun! Children under 3 should come with a parent. No need to register!\n11:30am\nParsha Study\nParsha Study with Rabbi Horwitz following Chapel Shabbat Service in the Board Room\n5:00pm\nShabbat Afternoon/Havdalah\n5:53pm\nHavdalah\nLast Week\nNext Week\nA vibrant Conservative Jewish community serving Houston, Texas for over 80 years.\nContact Us\n4525 Beechnut Street\nHouston, TX 77096\n(000) 000-0000\nname@example.org\nStay Connected\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Education\nB'nai Mitzvah\nCBY Calendar\nCBY Social\nChag Programming\nChapel\nFamilies & Youth\nInclusion\nIsrael Programs\nJewish Learning Project (JLP)\nMalev Religious School\nMeetings\nMindfulness\nMuseum Minyan\nServices\nSocial Action\nVirtual Community\nWomen of CBY\nYoung Professionals\nLifecycles\nYahrzeits\nHebrew Birthdays\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:30am Main Sanctuary Service\n5:58pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 5:00 PM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha & Maariv Thu Dec 24 5:00 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+   "Mincha Fri Dec 25 5:00 PM (Afternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years))",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary)",
+   "Shacharis Sat Dec 26 9:30 AM (Museum Minyan; Reiches Hall)",
+   "Mincha Sat Dec 26 5:00 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 5:00 PM",
+   "Shacharis Mon Dec 28 7:00 AM",
+   "Mincha & Maariv Mon Dec 28 5:00 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Mincha & Maariv Tue Dec 29 5:00 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Mincha & Maariv Wed Dec 30 5:00 PM",
+   "Shacharis Thu Dec 31 7:00 AM",
+   "Mincha & Maariv Thu Dec 31 5:00 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+   "Mincha Fri Jan 1 5:00 PM (Afternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years))",
+   "Shacharis Sat Jan 2 9:30 AM (Main Sanctuary)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 5:00 PM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha & Maariv Thu Dec 24 5:00 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+   "Mincha Fri Dec 25 5:00 PM (Afternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years))",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary)",
+   "Shacharis Sat Dec 26 9:30 AM (Museum Minyan; Reiches Hall)",
+   "Mincha Sat Dec 26 5:00 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 5:00 PM",
+   "Shacharis Mon Dec 28 7:00 AM",
+   "Mincha & Maariv Mon Dec 28 5:00 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Mincha & Maariv Tue Dec 29 5:00 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Mincha & Maariv Wed Dec 30 5:00 PM",
+   "Shacharis Thu Dec 31 7:00 AM",
+   "Mincha & Maariv Thu Dec 31 5:00 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+   "Mincha Fri Jan 1 5:00 PM (Afternoon services for Winter Holidays (Thanksgiving, Christmas, and New Years))",
+   "Shacharis Sat Jan 2 9:30 AM (Main Sanctuary)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

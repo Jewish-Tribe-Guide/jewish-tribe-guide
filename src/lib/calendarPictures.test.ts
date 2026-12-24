@@ -50,4 +50,11 @@ describe('calendarPictures', () => {
     const html = `<img src="/files/shul_calendar_september_2026.jpg"><img src="/content/0a1b-dec4-9f00/calendar.png">`
     expect(calendarPictures(html, 'https://shul.example/', OCT)).toEqual(['https://shul.example/content/0a1b-dec4-9f00/calendar.png'])
   })
+
+  it('takes a picture called minyanim as the schedule on the shul’s own minyanim page, and nowhere else (Kehillas B’nai Shalom)', () => {
+    const html = '<div class="left"><img src="images/db/minyanim.JPG" width="100%" border="0" alt="minyonim" /></div><img src="images/footer-phone.png">'
+    expect(calendarPictures(html, 'http://www.bensalemoutreach.org/minyonim', OCT)).toEqual(['http://www.bensalemoutreach.org/images/db/minyanim.JPG'])
+    // On a page that isn't about times it is as likely a photo of a minyan.
+    expect(calendarPictures(html, 'http://www.bensalemoutreach.org/gallery', OCT)).toEqual([])
+  })
 })

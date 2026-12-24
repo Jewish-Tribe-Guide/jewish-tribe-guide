@@ -245,3 +245,31 @@ describe('resolveAnchorTime with bounds', () => {
     expect(resolveAnchorTime(rule, at('2026-06-26T20:13:00-04:00'))).toBe('8:13 PM')
   })
 })
+
+// The user, Dec 17: "those 15 minutes before sunsets aren't always exact".
+// Shuls round, and earlier is the safe side.
+describe('resolveAnchorTime rounds a sunset rule earlier to the 5 minutes', () => {
+  const sunset = (sunsetIso: string) => ({ sunsetIso })
+  const before15 = { anchor: 'sunset' as const, offsetMinutes: -15 }
+
+  it('shows 4:20 for 15 before a 4:37 sunset, not 4:22', () => {
+    expect(resolveAnchorTime(before15, sunset('2026-12-17T16:37:00-05:00'))).toBe('4:20 PM')
+  })
+
+  it('leaves a time already on the 5 minutes', () => {
+    expect(resolveAnchorTime(before15, sunset('2026-12-17T16:35:00-05:00'))).toBe('4:20 PM')
+  })
+
+  it('rounds down past the seconds too', () => {
+    expect(resolveAnchorTime(before15, sunset('2026-12-17T16:39:59-05:00'))).toBe('4:20 PM')
+  })
+
+  it('leaves Havdalah exact, so Maariv is never before Shabbos is out', () => {
+    expect(resolveAnchorTime({ anchor: 'havdalah', offsetMinutes: 5 }, { havdalahIso: '2026-12-19T17:23:00-05:00' })).toBe('5:28 PM')
+  })
+
+  it('still holds at a floor above the rounded time', () => {
+    expect(resolveAnchorTime({ ...before15, notBefore: '16:22' }, sunset('2026-12-17T16:37:00-05:00'))).toBe('4:22 PM')
+  })
+})
+

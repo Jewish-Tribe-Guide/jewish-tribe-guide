@@ -23,8 +23,15 @@ const LOOKS = {
   dark: {
     dot: { green: 'bg-green-400', amber: 'bg-amber-400', red: 'bg-red-400', grey: 'bg-slate-400' },
     words: { green: 'text-green-300', amber: 'text-amber-300', red: 'text-red-300', grey: 'text-slate-300' },
-    row: 'mt-3 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.08] px-3 py-2.5 hover:bg-white/[0.13]',
-    placeholder: 'mt-3 h-[46px] rounded-xl bg-white/[0.06]',
+    // The line and what holds its place are one height, two lines of
+    // words: held at one line (46px), the line that came was two (66px:
+    // "Eruvim · 3 up · 1 not posted yet · 1 by phone" wraps on a phone,
+    // and one eruv by name has its source under it), so on a first load
+    // the tiles rose 20px and dropped again (the full run, Dec 23;
+    // layout-shift.spec's Friday). The home's own placeholder already
+    // counted two lines.
+    row: 'mt-3 flex min-h-[66px] items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.08] px-3 py-2.5 hover:bg-white/[0.13]',
+    placeholder: 'mt-3 h-[66px] rounded-xl bg-white/[0.06]',
     name: 'text-white',
     quiet: 'text-slate-300',
     parts: 'text-slate-200',
@@ -63,8 +70,8 @@ export default function FridayEruv({ communitySlug, href, now, look = 'dark' }: 
   const one = nearest ?? (loaded.eruvim.length === 1 ? loaded.eruvim[0] : null)
   if (one) {
     const view = eruvView(one, at, loaded.timezone, loaded.candles)
-    // "Checked 1:25 PM", without the Eruv page's "every 15 minutes …".
-    const checked = view.checked?.split(' · ')[0]
+    // Who says so; when is the eruv's own page's (Dec 16).
+    const checked = view.from
     return (
       <Link href={`${href}?item=${encodeURIComponent(one.id)}`} prefetch={false} data-testid="today-eruv" className={rowClass}>
         <span className="min-w-0 flex-1">
@@ -76,7 +83,7 @@ export default function FridayEruv({ communitySlug, href, now, look = 'dark' }: 
           {view.tone === 'grey' && one.hotline ? (
             <span className={`block text-[0.78125rem] ${L.quiet}`}>Hotline {one.hotline}</span>
           ) : (
-            checked && <span className={`block text-[0.78125rem] tabular-nums ${L.quiet}`}>{checked}</span>
+            checked && <span className={`block text-[0.78125rem] ${L.quiet}`}>{checked}</span>
           )}
         </span>
         <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />

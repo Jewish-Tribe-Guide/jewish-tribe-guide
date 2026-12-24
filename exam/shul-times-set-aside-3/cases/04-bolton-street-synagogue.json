@@ -1,0 +1,138 @@
+{
+ "id": "04-bolton-street-synagogue",
+ "place": "Bolton Street Synagogue",
+ "url": "https://www.boltonstreet.org/",
+ "capturedAt": 1798034653726,
+ "communityName": "Bolton Street Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bolton-street-synagogue",
+  "category": "synagogue",
+  "name": "Bolton Street Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.boltonstreet.org/",
+  "text": "Go\nClose\nCalendar\nMembership\nDonate\nMember Portal\nToggle navigation\nWelcome\nMission, Vision & Values\nOur Rabbi\nOur Staff\nOur Leadership\nMembership\nContact Us\nPray\nShabbat\nPastoral Care\nFestivals & Holidays\nPassover\nHanukkah\nHigh Holy Days\nSchedule High Holy Days 2026/5787\nHigh Holy Day Guest & Non-Member Registration\nBook of Remembrance 2026/5787\nConnect\nUpcoming Events\nConnect\nTikkun Olam\nEnvironmental Stewardship\nFamilies with Young Children\nBOLT – Young Professionals\nLGBTQ Chavurah\nBSS 6T+\nCommittees\nCelebrate\nBris & Baby Naming\nB’nai Mitzvah\nWeddings\nRent Our Space\nLearn\nReligious School\nAdult Education\nBecoming Jewish\nGive\nL’dor V’dor – 40th Anniversary Campaign\nGive\nEtz Chaim Legacy Society\nBSS Apparel Shop\nCalendar\nMembership\nDonate\nMember Portal\n1Block party holding hands\n1Balt improv fundraiser\nBOLT3\nTorah2\nkidsPBandJ\nTeensHavdalah\nBolton Street Synagogue\nBolton Street Synagogue, a member of the Union for Reform Judaism, is an inclusive home for the diverse Baltimore community. Led by Rabbi Andy Gordon, we are known for our openness to inquiry and debate, our culture of Jewish innovation, our commitment to social justice in the city of Baltimore, and our uncommon warmth.\nDiversity and inclusion are core values at Bolton Street Synagogue. We pride ourselves in our embrace of interfaith families, Jews by choice, LGBTQIA+ members, and Jews of Color, all of whom are well-represented and well-loved in the Bolton Street family. Recently, our congregation campaigned actively for racial justice; marched at Baltimore Pride; and partnered with our interfaith allies around justice and equity issues in Baltimore City. At this moment, our leadership is working on “Not Free to Desist,” a more intentional focus on inclusivity for Black Jews and non-Black Jews of Color as well as ensuring a sense of belonging for all who come through our doors.\nUpcoming Events\nShabbat Evening Service & New Year’s Day Oneg\nJanuary 1, 2027, 6:30 PM\nLunch & Learn with Rabbi Andy Gordon\nJanuary 7, 2027, 12:00 AM\nTot Shabbat\nJanuary 8, 2027, 5:30 PM\nFirst Friday Community Potluck\nJanuary 8, 2027, 6:00 PM\nDay at the J\nJanuary 9, 2027, 9:00 AM\n6T+ Film Series: The Searchers\nJanuary 12, 2027, 7:00 PM\nMahjong\nJanuary 13, 2027, 10:00 AM\nMLK Shabbat\nJanuary 15, 2027, 5:45 PM\nMutual Aid Food Drive\nJanuary 16, 2027, 9:00 AM\nMahjong\nJanuary 27, 2027, 6:30 PM\nURJ Shabbat\nJanuary 29, 2027, 6:30 PM\nWelcome\nWe embrace the dignity of all people. We are an accessible, welcoming community where audacious hospitality is a fundamental practice. We look forward to welcoming you!\nLearn More\nInspire\nWe believe in the principle of l’dor v’dor, the passing of Jewish values, wisdom, and traditions from generation to generation by exploring spirituality within the broad framework of Jewish tradition.\nDiscover\nConnect\nWe are deeply committed to the repair of the world through everyday acts, participation in interfaith and community programs, and dedicated advocacy that furthers the cause of justice.\nGet Involved\nCelebrate\nWe celebrate spirituality, Jewish tradition, and Jewish life through Shabbat and holiday services rich in song and prayer. Whether in our beautiful sanctuary or outside the walls of our synagogue, we gather together to celebrate joyful milestones.\nLearn More\nLearn\nWe are committed to rich Jewish education for our children and teens and for our adults. Learning takes place through robust conversations and interactive study of Torah and Jewish history, custom, and practice.\nLearn More\nBolton Street Synagogue\n212 W. Cold Spring Lane, Baltimore, MD 21210\nPhone: (000) 000-0000\nStay Connected\nOffice Hours\nTuesday through Friday, 10am - 4pm\nHome\nWelcome\nPray\nConnect\nCelebrate\nLearn\nCopyright &copy; 2026 Bolton Street Synagogue. All rights reserved. Website designed by Addicott Web ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (New Year’s Day Oneg)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (New Year’s Day Oneg)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

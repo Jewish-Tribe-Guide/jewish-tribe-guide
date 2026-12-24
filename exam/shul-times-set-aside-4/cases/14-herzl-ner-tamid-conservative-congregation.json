@@ -1,0 +1,143 @@
+{
+ "id": "14-herzl-ner-tamid-conservative-congregation",
+ "place": "Herzl-Ner Tamid Conservative Congregation",
+ "url": "https://h-nt.org/daily-service-minyan/",
+ "capturedAt": 1798061601201,
+ "communityName": "Herzl-Ner Tamid Conservative Congregation",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-herzl-ner-tamid-conservative-congregation",
+  "category": "synagogue",
+  "name": "Herzl-Ner Tamid Conservative Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://h-nt.org/daily-service-minyan/",
+  "text": "All You Need\nIn One Single\nTheme.\nLorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat\nSearch for:\nSearch here:\nSearch\nDaily Service (Minyan)\nDaily Minyan\nMorning Minyan offers an opportunity for our members to connect anytime, or in times of need. There are many reasons to come to synagogue. They range from the purely theological (talking to God), ritual (because you are supposed to—it’s a mitzvah!), spiritual (it makes my soul feel better), and social (I like to be part of the HNT community) to maintaining connections to our own departed (I like to talk to my mom once a year). Try it! You’ll like it!\nWe form a minyan in-person in the Gladstein Chapel, and via Zoom at h-nt.org/services, with the full traditional service, including an opportunity for people to say Kaddish.\nMinyan times are:\n7:30 AM Monday – Friday\n8:45 AM Sunday and secular holidays: New Year’s Day, MLK Day, Memorial Day, Independence Day, Labor Day, Thanksgiving Day, the day after Thanksgiving, and Christmas Day\nPlease note: Regular 7:30 AM start time for Presidents Day, Columbus Day, Juneteenth and Veteran’s Day.\nDo a Mitzvah. Make a Minyan. Join the Minyan Mitzvah list.\nDo you live within 10 minutes of Herzl-Ner Tamid? Are you available to be at services soon after 7:30 AM on short notice? Once or twice a month the Herzl-Ner Tamid morning minyan falls short of the necessary 10 post B’nai Mitzvah participants it needs to Make a Minyan which allows those in mourning to fulfill the obligation of reciting the Mourner’s Kaddish. If you’re willing to be on a list to receive texts if the minyan does not have the 10 participants it needs by 7:40 AM, please email your name and cell phone number to name@example.org . We will not use the list until we have at least 5 volunteers in order to minimize the impact.\nMinyanaires Club\nPlease join us for the HNT Minyanaires Club. One Sunday a month, the morning Minyan gets a little more interactive and a little more ruach-y (or spirited), and mixes in some English readings, too. Enjoy a light brunch after the service. Eat, schmooze and get to know other Minyanaires! All who attend will be entered in a monthly Minyanaires Club drawing for fabulous prizes.\nSign up here to sponsor or attend Minyanaires Club, sign up on the links above.\nFor questions about Minyan, please email name@example.org\nTop 10 Excuses Not to Go to Minyan – Debunked!\n1) Someone else will go, so you don’t need me\nWe need you! This includes teens, business people, moms and grandmas, dads and grandpas! If everyone from HNT showed up just once a month, we’d never have to wonder if we will have enough for a Minyan.\n2) Morning Minyan is three hours long\nMinyan is always less than an hour. Monday and Thursday services are a little longer because they include a short Torah service, but we’re still finished in under an hour. On most days services take just 40 minutes.\n3) I’m on the way to the gym in workout clothes\nThere is no dress code. Minyanaires wear everything from shorts and sandals to workout clothes, or business attire when they are on their way to work.\n4) I don’t know how to put on t’fillin\nNot everyone wears t’fillin, and if you want to learn, someone will be happy to show you.\n5) I don’t know anyone there\nThat’s ok! Everyone is welcome. There is a friendly group of regulars and attending Minyan is a great way to meet other HNT members.\n6) I won’t know the prayers or what page everyone is on\nThe more you go, the more you know! In the meantime, anyone there will be happy to help you learn the prayers, and page numbers are announced throughout the service. Many of the prayers are even available online in the HNT media database.\n7) Minyan is only for retired men\nAlthough you will find a few retirees, you will also see women and men of all ages, professions and interests. Kids come and participate, too!\n8) Minyan is for people who have to say kaddish\nMinyan is for people who want to start their day off doing something positive for themselves and others.\n9) I don’t like Baileys Irish Cream\nOur traditional schnapps also include Crown Royale, vodka and grape juice, too. We often celebrate the sweet words of the Torah by having a little nosh as well!\n10) Only very religious people go to Minyan\nMinyan is for everyone!\nContact : Jonathan – Clergy Assistant\nEmail Jonathan\n3700 East Mercer Way, Mercer Island, WA 98040 | (000) 000-0000 | name@example.org | uscj.org\nCOPYRIGHT © 2022 Herzl-Ner Tamid. All Rights Reserved."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:30 AM (In-person in the Gladstein Chapel, and via Zoom)",
+   "Shacharis Fri Jan 1 8:45 AM (In-person in the Gladstein Chapel, and via Zoom)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Shacharis Sun 8:45 AM (\"8:45 AM Sunday and secular holidays\")\nShacharis Fri Dec 25 8:45 AM (Christmas Day is named among the holidays, as New Year's Day is, which was read)"
+  ],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:30 AM (In-person in the Gladstein Chapel, and via Zoom)",
+   "Shacharis Fri Jan 1 8:45 AM (In-person in the Gladstein Chapel, and via Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

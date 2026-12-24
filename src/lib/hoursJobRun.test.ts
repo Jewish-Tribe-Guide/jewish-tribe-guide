@@ -10,6 +10,9 @@ const m = vi.hoisted(() => ({
   runAndRecord: vi.fn(),
 }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: m.runAndRecord }))
+// No browser in a unit test: a page the fetch can't open stays unopened.
+const close = vi.hoisted(() => vi.fn(async () => {}))
+vi.mock('@/lib/renderPage', () => ({ pageRenderer: () => ({ render: null, close }) }))
 
 vi.mock('@/lib/supabase/admin', () => ({
   getAdminClient: () => ({
@@ -84,10 +87,11 @@ describe('searchHoursPages', () => {
   // a section's note, read since Oct 22.
   it('keeps the pages with a clock time or appointments on them, from its home page and its links', async () => {
     expect(await searchHoursPages('http://lmcmikvah.org/', 'America/New_York', reach)).toEqual({
+      // Best first, as the finder ranks them (pageFinder.ts).
       found: [
         { url: 'https://lmcmikvah.org/', link: null },
-        { url: 'https://lmcmikvah.org/appointments-and-membership/', link: 'Appointments and Membership' },
         { url: 'https://lmcmikvah.org/mens-mikvah/', link: 'Men’s Mikvah' },
+        { url: 'https://lmcmikvah.org/appointments-and-membership/', link: 'Appointments and Membership' },
       ],
       unloaded: [],
     })
@@ -98,6 +102,18 @@ describe('searchHoursPages', () => {
     const slow = { ...reach, readPage: vi.fn(async (url: string) => (url.endsWith('mens-mikvah/') ? null : { url, text: PAGES[url], pdf: null })) }
     expect(await searchHoursPages('http://lmcmikvah.org/', 'America/New_York', slow)).toMatchObject({ unloaded: ['https://lmcmikvah.org/mens-mikvah/'] })
   })
+  // Dec 21: the search never drew a page in a browser, so a site that turns
+  // a plain request away (Lower Merion's 406) had no pages found.
+  it('draws a website in a browser when a plain request is turned away', async () => {
+    const refused = { ...reach, fetchHome: vi.fn(async () => ({ error: 'it turned the request away (406)' })) }
+    const render = vi.fn(async (url: string) => (url.includes('lmcmikvah') ? { url: 'https://lmcmikvah.org/', body: HOME } : null))
+    const got = await searchHoursPages('http://lmcmikvah.org/', 'America/New_York', { ...refused, render })
+    expect(got).toMatchObject({ found: expect.arrayContaining([{ url: 'https://lmcmikvah.org/mens-mikvah/', link: 'Men’s Mikvah' }]) })
+    expect(render).toHaveBeenCalledWith('http://lmcmikvah.org/')
+    // And with no browser, it says why the website didn't open.
+    expect(await searchHoursPages('http://lmcmikvah.org/', 'America/New_York', { ...refused, render: null })).toEqual({ error: 'it turned the request away (406)' })
+  })
+
   // Beth Zion-Beth Israel as Oct 21's check of every shul page found it:
   // five pages read, all showing its calendar's week, two of them its High
   // Holy Days pages; and the Rosenbach, a museum, read for its opening hours.
@@ -213,8 +229,9 @@ describe('syncHoursWatches', () => {
   })
 
   // The user, Oct 22: the job's page shows what the search found, rather
-  // than search again each time it's opened.
-  it('keeps why a place was left with no page, and takes it away once it has one', async () => {
+  // than search again each time it's opened. Since Dec 21 a search that
+  // found pages is kept too, with no reason, for when it's due again.
+  it('keeps each place’s search: when, the website, and why it was left with no page', async () => {
     const searched = { id: 's1', url: hoursSearchedUrl('lmc', 'hours'), resourceId: 'lmc', createdBy: HOURS_SEARCHED_CREATOR, active: false }
     m.rows = [row('mei', 'Mikvah Mei Shalva', 'https://philamikvah.org/'), row('none', 'No Website Mikvah', null), row('lmc', 'Lower Merion Community Mikvah', 'http://lmcmikvah.org/')]
     m.listWatches.mockResolvedValue({ watches: [searched], available: true })
@@ -222,9 +239,30 @@ describe('syncHoursWatches', () => {
     await syncHoursWatches(reach)
     expect(m.addWatch).toHaveBeenCalledWith('philly', { kind: 'website', url: hoursSearchedUrl('mei', 'hours'), resourceId: 'mei', label: 'Mikvah Mei Shalva: hours searched', createdBy: HOURS_SEARCHED_CREATOR, active: false })
     const why = Object.fromEntries(m.updateWatch.mock.calls.map(([, id, patch]) => [id, patch.lastError]))
-    expect(why).toEqual({ [hoursSearchedUrl('mei', 'hours')]: 'Its website wouldn’t open: it couldn’t be reached.', [hoursSearchedUrl('none', 'hours')]: 'No website on Google.' })
-    // Lower Merion's search found its pages: what it said before goes.
-    expect(m.removeWatch).toHaveBeenCalledWith('philly', 's1')
+    expect(why).toEqual({ [hoursSearchedUrl('mei', 'hours')]: 'Its website wouldn’t open: it couldn’t be reached.', [hoursSearchedUrl('none', 'hours')]: 'No website on Google.', s1: null })
+    // Lower Merion's search found its pages: kept, with no reason.
+    expect(m.removeWatch).not.toHaveBeenCalled()
+    const site = Object.fromEntries(m.updateWatch.mock.calls.map(([, id, patch]) => [id, patch.pageHash]))
+    expect(site).toEqual({ [hoursSearchedUrl('mei', 'hours')]: 'https://philamikvah.org/', [hoursSearchedUrl('none', 'hours')]: null, s1: 'http://lmcmikvah.org/' })
+  })
+
+  // Dec 21: every place was searched every night. Now only one with a
+  // reason (searchDue): its pages are still read every night.
+  it('searches only the places due, by their kept searches', async () => {
+    const at = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString()
+    const kept = (id: string, website: string | null, lastError: string | null) => ({ id: `s-${id}`, url: hoursSearchedUrl(id, 'hours'), resourceId: id, createdBy: HOURS_SEARCHED_CREATOR, active: false, lastRunAt: at, lastError, pageHash: website })
+    m.rows = [row('lmc', 'Lower Merion Community Mikvah', 'http://lmcmikvah.org/'), row('mei', 'Mikvah Mei Shalva', 'https://philamikvah.org/')]
+    // Searched yesterday, both: neither is due.
+    m.listWatches.mockResolvedValue({ watches: [kept('lmc', 'http://lmcmikvah.org/', null), kept('mei', 'https://philamikvah.org/', 'Read its website: no hours on it.')], available: true })
+    await syncHoursWatches(reach)
+    expect(reach.fetchHome).not.toHaveBeenCalled()
+    expect(m.updateWatch).not.toHaveBeenCalled()
+    // Lower Merion's website changed since: it alone is searched.
+    m.listWatches.mockResolvedValue({ watches: [kept('lmc', 'http://old-lmc.org/', null), kept('mei', 'https://philamikvah.org/', 'Read its website: no hours on it.')], available: true })
+    await syncHoursWatches(reach)
+    const opened = reach.fetchHome.mock.calls.map((c) => c[0])
+    expect(opened[0]).toBe('http://lmcmikvah.org/')
+    expect(opened.some((u) => u.includes('philamikvah'))).toBe(false)
   })
 
   // Shuls (the user, Oct 21): their pages found by what a shul's website
@@ -299,5 +337,17 @@ describe('readOwnSiteNow: a place said to be Not on Google', () => {
     for (const id of ['ck', 'nw', 'ce', 'gone']) expect(await readOwnSiteNow('philly', id)).toBe(false)
     expect(m.addWatch).not.toHaveBeenCalled()
     expect(m.runAndRecord).not.toHaveBeenCalled()
+  })
+})
+
+// One page at two addresses (the Philly dry run, Dec 23). Made-up words.
+describe('one page at two addresses', () => {
+  it('is known by its words being an earlier page’s over again', async () => {
+    const { sameWordsAsEarlier } = await import('./hoursJobRun')
+    const schedule = `Schedule\n${'Shacharis Monday to Friday 7:00 AM\nMincha Sunday to Thursday 10 minutes before sunset\n'.repeat(4)}`
+    const other = `Shabbos\n${'Shacharis 9:30 AM, followed by kiddush in the social hall for everyone\n'.repeat(5)}`
+    expect(sameWordsAsEarlier([schedule, other, `  ${schedule.replace(/\n/g, '\n\n')} `, null])).toEqual([false, false, true, false])
+    // Too few words to tell two pages apart by: never called the same.
+    expect(sameWordsAsEarlier(['Loading...', 'Loading...'])).toEqual([false, false])
   })
 })

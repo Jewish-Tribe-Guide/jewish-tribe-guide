@@ -7,6 +7,9 @@ import { changeableFields, changeLines, DAYS } from '@/lib/fieldChanges'
 import { dayLabel, fmt12, isStructuredHours, type DayKey, type StructuredHours } from '@/lib/hours'
 import { fmt } from '@/lib/submissionDiff'
 import { useCategories } from '@/lib/useCategories'
+import { CategoryGlyph } from '@/lib/categoryIcons'
+import { getCategoryColor } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
 import { comingUp, whenFieldOf } from '@/lib/whenField'
 import { dayInTimezone } from '@/lib/isoDay'
@@ -19,6 +22,7 @@ import type { PlaceRead, ReadItem } from '@/lib/messageReader'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { TELL_US_EXAMPLES } from '@/lib/tellUs'
 import { postName, recordUpdates } from '@/lib/yourUpdates'
+import { sentFromLines } from '@/lib/sentRows'
 import ActionDialog from '@/components/resources/ActionDialog'
 import MobileSheet from '@/components/resources/MobileSheet'
 import UpdateTimesBox from '@/components/resources/UpdateTimesBox'
@@ -41,6 +45,7 @@ import { countAddOpened, countAddSent, countAddWay, type AddWay } from '@/lib/ad
 import { askMessage } from '@/lib/shareAnswer'
 import { useShareLink } from '@/lib/useShareLink'
 import { PREVIEW_READ_ERROR, PREVIEW_SEND_ERROR, useFetchOrPreview } from '@/lib/previewSend'
+import { CHOSEN } from '@/lib/chosen'
 
 // "Saw something? Tell us" (agreed Oct 5, canvas TellSheet, TellAsk,
 // TellResult, TellSent; changes agreed on v83/v84). One box: type it, paste
@@ -110,7 +115,7 @@ function fieldsReadingOf(p: FieldsProposal, picked: string | null): (FieldsReadi
   const c = p.ask?.choices.find((x) => x.listingId === picked)
   return c ? { ...c, listing: c.listing } : null
 }
-const inputClass = 'w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30'
+const inputClass = 'w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 focus:border-slate-500 focus:outline-none'
 
 export default function TellUsSheet({
   isOpen,
@@ -668,7 +673,7 @@ export function TellUsBody({
       if (!res?.ok || !json.ok) throw new Error(json.error ?? 'failed')
       if (json.id) {
         setSentPost(json.id)
-        recordUpdates(community, 'message', [json.id], about?.name ?? postName(text), text.trim() ? 'Post' : 'Photo')
+        recordUpdates(community, 'message', [json.id], about?.name ?? postName(text), text.trim() ? 'Post' : 'Photo', Date.now(), text.trim() ? { text: text.trim() } : undefined)
       }
       track('tell_us_sent_post', { photos: photos.length })
       sentByWay()
@@ -752,6 +757,14 @@ export function TellUsBody({
   // is 2 of 2, the previous place).
   const pos = Math.min(at, Math.max(0, queue.length - 1))
   const cur = queue[pos]
+  /** What a card sends, a line each, for What you sent on You. */
+  const sentLinesOf = (i: number): string[] => {
+    const p = proposals[i]
+    if (p?.kind === 'fields') return fieldsReadingOf(p, picked[i] ?? null)?.lines ?? []
+    if (p?.kind === 'new_place') return p.maybe.find((m) => m.id === picked[i])?.lines ?? []
+    const what = describe(i).what
+    return what ? [what] : []
+  }
   const describeAll = (g: number[]) => ({ name: describe(g[0]).name, what: g.map((i) => describe(i).what).filter(Boolean).join(', ') })
   // Waiting on a choice only the person can make: which branch, or "every
   // Wednesday or just this one?". The card's Send waits with it.
@@ -788,7 +801,7 @@ export function TellUsBody({
       })
       const json = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; ids?: string[] }
       if (!res.ok || !json.ok) throw new Error(json.error ?? 'failed')
-      recordUpdates(community, 'submission', json.ids ?? [], describeAll(g).name, 'Changes')
+      recordUpdates(community, 'submission', json.ids ?? [], describeAll(g).name, 'Changes', Date.now(), sentFromLines(g.flatMap(sentLinesOf)))
       markSent(g)
     } catch (e) {
       setError(e instanceof Error && e.message !== 'failed' ? e.message : 'That didn’t send. Please try again.')
@@ -875,7 +888,7 @@ export function TellUsBody({
     <button
       type="button"
       onClick={() => yourself.run()}
-      className="mx-4 mt-1 flex min-h-11 w-[calc(100%-2rem)] cursor-pointer items-center gap-3 border-t border-[#eef2f6] px-1 py-3.5 text-left text-[1rem] font-bold text-slate-700 hover:text-primary"
+      className="mx-4 mt-1 flex min-h-11 w-[calc(100%-2rem)] cursor-pointer items-center gap-3 border-t border-slate-100 px-1 py-3.5 text-left text-[1rem] font-bold text-slate-700 hover:text-primary"
       data-testid="tell-us-yourself"
     >
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -900,7 +913,7 @@ export function TellUsBody({
     return (
       <div className="flex min-h-[340px] flex-col p-1" data-testid="tell-us-sent">
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 py-8 text-center">
-          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#dcfce7]">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
             <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#166534" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 12l5 5 9-10" />
             </svg>
@@ -920,7 +933,7 @@ export function TellUsBody({
               setSentPost(null)
               setStep('write', WRITE_TITLE)
             }}
-            className="h-12 w-full cursor-pointer rounded-full border border-slate-300 bg-white px-4 text-[1rem] font-bold text-primary hover:bg-blue-50"
+            className="h-12 w-full cursor-pointer rounded-full border border-slate-300 bg-white px-4 text-[1rem] font-bold text-ink hover:bg-slate-50"
           >
             Tell us something else
           </button>
@@ -975,8 +988,8 @@ export function TellUsBody({
       }}
     >
       {writing && dragging > 0 && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl border-[3px] border-dashed border-primary bg-blue-50/90" data-testid="tell-us-drop">
-          <p className="text-[1.0625rem] font-extrabold text-primary">{photos.length >= MAX_PHOTOS ? `Up to ${MAX_PHOTOS} photos` : 'Drop to add the photo'}</p>
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center rounded-xl border-[3px] border-dashed border-slate-400 bg-slate-50/90" data-testid="tell-us-drop">
+          <p className="text-[1.0625rem] font-extrabold text-ink">{photos.length >= MAX_PHOTOS ? `Up to ${MAX_PHOTOS} photos` : 'Drop to add the photo'}</p>
         </div>
       )}
       {/* The photo picker, kept mounted: a "can't use it" screen's "Add a
@@ -1019,14 +1032,14 @@ export function TellUsBody({
             </p>
           )}
           {/* The box (board P2): its bar holds Photo and Send. */}
-          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-[#1d4ed8] bg-white p-4" data-testid="tell-us-box">
+          <div className="flex min-h-[200px] flex-col gap-2.5 rounded-[18px] border-2 border-slate-300 bg-white p-4 focus-within:border-slate-500" data-testid="tell-us-box">
             {/* What it's about, from a listing (board L2), with a way to
                 take it off. */}
             {sendsAsIs && about && (
-              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-[#eff6ff] py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-[#1e3a8a]" data-testid="tell-us-about">
+              <span className="inline-flex max-w-full items-center gap-1.5 self-start rounded-full bg-slate-100 py-1.5 pr-2 pl-3 text-[0.875rem] font-bold text-ink" data-testid="tell-us-about">
                 <PinIcon className="h-[15px] w-[15px]" />
                 <span className="truncate">{about.name}</span>
-                <button type="button" aria-label="Take it off" onClick={() => setAbout(undefined)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-blue-100">
+                <button type="button" aria-label="Take it off" onClick={() => setAbout(undefined)} className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-slate-200">
                   <CloseIcon className="h-3.5 w-3.5" />
                 </button>
               </span>
@@ -1041,7 +1054,7 @@ export function TellUsBody({
               onChange={(e) => setText(e.target.value)}
               rows={4}
               placeholder={placeholder ?? (about ? 'Closed for good, moved, new hours' : `e.g. ${TELL_US_EXAMPLES[example]}`)}
-              className="block w-full flex-1 resize-none border-0 bg-transparent p-0 text-[1.125rem] leading-snug text-[#13243a] placeholder:text-[#64748b] focus:outline-none"
+              className="block w-full flex-1 resize-none border-0 bg-transparent p-0 text-[1.125rem] leading-snug text-ink placeholder:text-slate-500 focus:outline-none"
             />
             {photos.length > 0 && (
               <div className="flex flex-wrap gap-2">
@@ -1077,7 +1090,7 @@ export function TellUsBody({
                 type="button"
                 disabled={photos.length >= MAX_PHOTOS}
                 onClick={() => fileInput.current?.click()}
-                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#f1f5f9] px-3.5 text-[0.9375rem] font-bold text-[#334155] hover:bg-slate-200 disabled:cursor-default disabled:text-slate-400"
+                className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-slate-100 px-3.5 text-[0.9375rem] font-bold text-slate-700 hover:bg-slate-200 disabled:cursor-default disabled:text-slate-400"
               >
                 <CameraIcon className="h-[18px] w-[18px]" />
                 {kind === 'menu' ? 'Photos or PDF' : 'Photo'}
@@ -1088,7 +1101,7 @@ export function TellUsBody({
                   type="button"
                   disabled={!canRead || busy === 'send'}
                   onClick={() => start('send', (token) => void sendPost(token))}
-                  className="ml-auto h-11 cursor-pointer rounded-full bg-[#1d4ed8] px-[22px] text-[1rem] font-extrabold text-white hover:bg-blue-800 disabled:cursor-default disabled:bg-[#cbd5e1]"
+                  className="ml-auto h-11 cursor-pointer rounded-full bg-primary px-[22px] text-[1rem] font-extrabold text-white hover:bg-primary-dark disabled:cursor-default disabled:bg-slate-200 disabled:text-slate-500"
                 >
                   {busy === 'send' ? 'Sending…' : 'Send'}
                 </button>
@@ -1244,9 +1257,14 @@ export function TellUsBody({
               })
               .map((c) => (
                 <li key={c.id}>
-                  {/* The name alone (the user, Dec 10: "no icons… and
-                      maybe no chevrons"): a list of words to tap. */}
-                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center border-t border-[#eef2f6] px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                  {/* The category's own circle, as on the home and the
+                      Map (the user, Dec 13: "I definitely want to bring
+                      back… the icons", board add-icons-dec13); still no
+                      chevrons (Dec 10). */}
+                  <button type="button" onClick={() => pickKind(c)} className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-t border-slate-100 px-4 py-3 text-left text-[1rem] font-bold text-slate-900 hover:bg-slate-50">
+                    <span aria-hidden="true" data-testid="kind-icon" className="category-circle flex h-9 w-9 shrink-0 items-center justify-center rounded-full" style={categoryCircleStyle(getCategoryColor(categories, c.id))}>
+                      <CategoryGlyph categoryId={c.id} icon={c.icon} className="h-5 w-5" />
+                    </span>
                     {c.label}
                   </button>
                 </li>
@@ -1258,9 +1276,17 @@ export function TellUsBody({
                   takeWay('post')
                   setStep('write', WRITE_TITLE)
                 }}
-                className="block min-h-12 w-full cursor-pointer border-t border-[#eef2f6] px-4 py-3 text-left hover:bg-slate-50">
-                <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
-                <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
+                className="flex min-h-12 w-full cursor-pointer items-center gap-3 border-t border-slate-100 px-4 py-3 text-left hover:bg-slate-50">
+                {/* Not a category, so no colour: an outlined circle. */}
+                <span aria-hidden="true" data-testid="kind-icon" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-900 ring-[1.5px] ring-slate-300 ring-inset">
+                  <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                    <path d="M4 5h16v11H8l-4 4V5z" />
+                  </svg>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[1rem] font-bold text-slate-900">Not sure</span>
+                  <span className="block text-[0.8125rem] text-slate-500">Tell us in your own words</span>
+                </span>
               </button>
             </li>
           </ul>
@@ -1341,7 +1367,7 @@ function ContactsPreview({ field, item, children }: { field: CategoryField; item
   return (
     <div className="rounded-2xl bg-slate-100 p-2" data-testid="contacts-preview">
       <FieldsBox item={item} title={field.label} fields={[field]} />
-      <button type="button" aria-expanded={fixing} onClick={() => setFixing((v) => !v)} className="mt-1 cursor-pointer px-2 py-1.5 text-[0.875rem] font-bold text-primary hover:underline">
+      <button type="button" aria-expanded={fixing} onClick={() => setFixing((v) => !v)} className="mt-1 cursor-pointer px-2 py-1.5 text-[0.875rem] font-bold text-ink hover:underline">
         {fixing ? 'Done' : `Change something in ${field.label.toLowerCase()}`}
       </button>
       {fixing && <div className="mt-1 rounded-xl bg-white p-2.5">{children}</div>}
@@ -1439,7 +1465,7 @@ function ResultCard({
                   type="button"
                   aria-pressed={picked === c.listingId}
                   onClick={() => onPick(picked === c.listingId ? null : c.listingId)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? 'border-primary bg-primary text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? `border-ink ${CHOSEN}` : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
                 >
                   {c.label || short(c.listing.address)}
                 </button>
@@ -1493,7 +1519,7 @@ function ResultCard({
                   type="button"
                   aria-pressed={picked === c.listingId}
                   onClick={() => onPick(picked === c.listingId ? null : c.listingId)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? 'border-primary bg-primary text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${picked === c.listingId ? `border-ink ${CHOSEN}` : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
                 >
                   {c.label || short(c.listing.address)}
                 </button>
@@ -1516,7 +1542,7 @@ function ResultCard({
                   type="button"
                   aria-pressed={when === w}
                   onClick={() => onWhen(w)}
-                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${when === w ? 'border-primary bg-primary text-white' : 'border-amber-300 bg-white text-slate-800 hover:bg-amber-100'}`}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-[0.84375rem] ${when === w ? `border-ink ${CHOSEN}` : 'border-amber-300 bg-white text-slate-800 hover:bg-amber-100'}`}
                 >
                   {label}
                 </button>
@@ -1592,7 +1618,7 @@ function ResultCard({
           </>
         ) : (
           <>
-            <p className="text-[0.75rem] font-bold tracking-wide text-emerald-700 uppercase">New to the guide{p.categoryLabel ? ` · ${p.categoryLabel}` : ''}</p>
+            <p className="text-[0.8125rem] font-semibold text-emerald-700">New to the guide{p.categoryLabel ? ` · ${p.categoryLabel}` : ''}</p>
             <p className="mt-0.5 text-[0.9375rem] font-extrabold text-slate-900">
               {p.place.name}
               {p.place.address && <span className="font-normal text-slate-500"> · {p.place.address}</span>}
@@ -1629,7 +1655,7 @@ function ResultCard({
             <button
               type="button"
               onClick={onFill}
-              className="mt-2.5 w-full cursor-pointer rounded-lg border-[1.5px] border-primary px-4 py-2 text-[0.90625rem] font-bold text-primary hover:bg-primary/5"
+              className="mt-2.5 w-full cursor-pointer rounded-lg border-[1.5px] border-slate-300 px-4 py-2 text-[0.90625rem] font-bold text-ink hover:bg-slate-50"
             >
               Find it and fill it in
             </button>
@@ -1710,7 +1736,7 @@ function HoursFix({ label, children }: { label: string; children: React.ReactNod
   return open ? (
     <>{children}</>
   ) : (
-    <button type="button" onClick={() => setOpen(true)} className="cursor-pointer text-[0.84375rem] font-semibold text-primary hover:underline">
+    <button type="button" onClick={() => setOpen(true)} className="cursor-pointer text-[0.84375rem] font-semibold text-ink hover:underline">
       Change the {label.toLowerCase()}
     </button>
   )
@@ -1731,7 +1757,7 @@ function PlaceHead({ name, sub }: { name: string; sub: string }) {
 /** The rest of a listing, one tap away: you came to say one thing. */
 function ChangeSomethingElse({ name, onClick }: { name: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="mt-2.5 cursor-pointer text-left text-[0.875rem] font-bold text-primary hover:underline">
+    <button type="button" onClick={onClick} className="mt-2.5 cursor-pointer text-left text-[0.875rem] font-bold text-ink hover:underline">
       Change something else about {name} ›
     </button>
   )

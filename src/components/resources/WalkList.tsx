@@ -29,14 +29,12 @@ import type { LatLng } from '@/lib/geo'
 import { routesThatHold, type Routed, type WalkRoute } from '@/lib/walkRoutes'
 import { NextMinyans, useNextMinyan } from './nextMinyans'
 import { MinyanRow } from './MinyanimView'
-import { tappedMinyanParam } from './TappedMinyan'
 import { isMinyanim } from '@/lib/davening'
 import { minyanimAhead } from '@/lib/minyanimFilters'
 import { useMinyanSchedule } from '@/lib/useMinyanSchedule'
 import { Card } from './listingParts'
 import { WalkOnMapContext } from './walkOnMap'
 import { pointerHover } from '@/lib/pointerHover'
-import { usualCheckedAt } from '@/lib/usualChecked'
 
 // ── Other categories' places within a walk: a hotel's shuls, a hospital's
 // food, shuls, hotels and mikvah ─────────────────────────────────────────────
@@ -383,7 +381,7 @@ function WalkMinyanim({
           </button>
           {open && (
             <div className="pb-2">
-              <h4 className="mt-1 mb-0.5 text-[0.75rem] font-bold uppercase tracking-wide text-slate-500">
+              <h4 className="mt-1 mb-0.5 text-[0.8125rem] font-semibold text-slate-500">
                 {today.length > 0 ? 'Today' : 'Tomorrow'} · {slots.length}
               </h4>
               <ul>
@@ -394,12 +392,11 @@ function WalkMinyanim({
                       key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`}
                       slot={s}
                       far={walkText(s.shulId)}
-                      kind={shul ? listingKind(shul, target) : ''}
                       posting={(s.shulId && schedule.posting[s.shulId]?.[day.date]) || { kind: 'regular' }}
-                      checkedAt={shul ? usualCheckedAt(shul, schedule.shuls.find((x) => x.id === shul.id)?.minyanim.find((m) => m.id === s.minyanId)) : undefined}
-                      // Opens the shul on this minyan (TappedMinyan).
-                      href={shul ? `${routes.listing(community, target.id, listingSlug(shul))}${s.minyanId ? `?minyan=${encodeURIComponent(tappedMinyanParam(s.minyanId, day.date, s.minutes))}` : ''}` : null}
+                      href={shul ? routes.listing(community, target.id, listingSlug(shul)) : null}
                       onHover={onMap ? onMap.highlight.set : undefined}
+                      kind={shul ? listingKind(shul, target) : ''}
+                      minutesAway={today.length > 0 ? s.minutes - schedule.nowMinutes : null}
                     />
                   )
                 })}
@@ -465,7 +462,7 @@ function ListBody({
           list, nearest first, says it (the user, Oct 15). */}
       {groups.map((g) => (
         <div key={g.label}>
-          <h4 className="mt-3 mb-0.5 text-[0.75rem] font-bold uppercase tracking-wide text-slate-500">
+          <h4 className="mt-3 mb-0.5 text-[0.8125rem] font-semibold text-slate-500">
             {g.label} · {g.rows.length}
           </h4>
           <ul>

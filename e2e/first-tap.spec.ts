@@ -8,9 +8,10 @@ import { categoryWithListings, defaultCommunitySlug, ready } from './helpers'
 // least 300ms (measured on the live site, Nov 16; see preloadable.tsx).
 //
 // Asserted on order, not time, so a slow CI runner can't flake it: in no
-// frame is the sheet on screen without the place in it.
+// frame is the place's page on screen without the place in it. From a list
+// it opens as a page (job 18, Dec 16), so it is the page that is watched.
 
-test('the first tap on a place shows the place with its sheet, never an empty sheet', { tag: '@mobile' }, async ({ page, request }) => {
+test('the first tap on a place shows the place on its page, never an empty page', { tag: '@mobile' }, async ({ page, request }) => {
   const community = await defaultCommunitySlug(request)
   const { category } = await categoryWithListings(request, community)
 
@@ -34,7 +35,7 @@ test('the first tap on a place shows the place with its sheet, never an empty sh
     const w = window as unknown as { __frames: string[] }
     w.__frames = []
     const look = () => {
-      const sheet = [...document.querySelectorAll('[role="dialog"]')].find((d) => {
+      const sheet = [...document.querySelectorAll('[role="dialog"], [data-testid="listing-page"]')].find((d) => {
         const r = d.getBoundingClientRect()
         return r.height > 0 && r.top < innerHeight
       })
@@ -47,10 +48,10 @@ test('the first tap on a place shows the place with its sheet, never an empty sh
   }, name)
 
   await row.click()
-  await expect(page.getByRole('dialog').filter({ hasText: name }).first()).toBeVisible()
+  await expect(page.getByTestId('listing-page').getByRole('heading', { name, exact: true })).toBeVisible()
   await expect.poll(() => page.evaluate(() => (window as unknown as { __frames: string[] }).__frames.length)).toBe(60)
 
   const frames = await page.evaluate(() => (window as unknown as { __frames: string[] }).__frames)
-  expect(frames.length, 'the sheet should have been seen at all').toBeGreaterThan(0)
-  expect(frames.filter((f) => f === 'empty').length, `frames with the sheet up and ${name} not in it`).toBe(0)
+  expect(frames.length, 'the page should have been seen at all').toBeGreaterThan(0)
+  expect(frames.filter((f) => f === 'empty').length, `frames with the page up and ${name} not in it`).toBe(0)
 })

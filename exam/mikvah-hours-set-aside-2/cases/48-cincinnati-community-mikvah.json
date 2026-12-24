@@ -1,0 +1,198 @@
+{
+ "id": "48-cincinnati-community-mikvah",
+ "place": "Cincinnati Community Mikvah",
+ "url": "https://cincinnatimikveh.org/wp/for-men/",
+ "capturedAt": 1798005529838,
+ "communityName": "Cincinnati Community Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-cincinnati-community-mikvah",
+  "category": "mikvah",
+  "name": "Cincinnati Community Mikvah",
+  "address": "2455B Section Rd., Cincinnati, OH 45237",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://cincinnatimikveh.org/wp/for-men/",
+  "text": "Skip to content\nCincinnati Mikveh\nWelcome to the Cincinnati Community Mikveh!\nFor Men\nPackages for Men\nPrepaid electronic cards will be used for admittance to the mikveh facility. Cards should be purchased via our online system: www.cincinnatimikveh.org at least 48 hours in advance and will be mailed directly to you.*\nPrepayment will allow for a specific number of immersions on your card. The card will automatically become invalid once the number of prepaid immersions are used but you may add immersions to your card at any time. To inquire regarding balance of entries available for use on the card, please e-mail the men’s administrator at name@example.org\nPlease note that there is a $10 fee to reactivate cards which are lost or stolen.\nHowever, there is a $25 fee to reactivate cards which are deactivated due to misuse.**\nIf you have trouble using the online system you may contact the men’s administrator Rabbi Kaufman at name@example.org or call his cell at (000) 000-0000\nTowels and liquid soap will be provided.\nWhile Single-Use/Guest Cards can be ordered 48 hours in advance using our online system, these cards can also be purchased, for your immediate convenience, with cash from:\nRabbi Yisroel Kaufman (000) 000-0000\nMembership Packages\nThese cards are valid for 1 year from date of purchase\nBasic Package: $50\nIncludes 7 immersions for the year (eg, for every yom tov). Cost per immersion is $7.14\nBasic Plus Package: $80\nIncludes 12 immersions for the year (eg, for every yom tov + 6). Cost per immersion is $6.66\nHiddur Mitzvah Package: $180\nIncludes 58 immersions for the year (eg, for every Shabbos and yom tov). Cost per immersion is $3.10\nPremium Package: $360\nIncludes 417 immersions (eg, once per day for 6 days a week and twice per day on Fridays). Cost per immersion is $.86\nPremium Monthly Package: $35\nCard expires 1 month after purchase. Includes 35 immersions (eg, once per day for 6 days a week and twice per day on Fridays). Cost per immersion is $1.00\nGold Donor Package: $500\nIncludes 417 immersions (eg, once per day for 6 days a week and twice per day on Fridays), plus 5 free single-use guest cards. (Single-use guest cards have a value of $10 each).\nPlatinum Donor Package: $1,000\nIncludes 417 immersions (eg, once per day for 6 days a week and twice per day on Fridays), plus 10 free single-use guest cards. (Single-use guest cards have a value of $10 each).\nAll immersion package holders will receive BTMS mailings and will be entitled to discounts for BTMS events and speakers.\nWe kindly request that empty cards be deposited in the mailbox attached to the exterior of the Mikveh building.\n* Your card will arrive via regular mail.\n** Allowing others to enter the facility using your card is not allowed. Entry will be closely monitored. A $25 fee will be imposed if inappropriate use of card is reported or observed on video. Thank you in advance for your support as we work to ensure our viability.\nMen’s Package Plans\nBasic Package $50.00 USD\nHiddur Mitzvah Package $180.00 USD\nPremium Package $360.00 USD\nPlatinum Package $1,000.00 USD\nSingle-Use/Guest Card $7.00 USD\nBasic Plus $80.00 USD\nPremium Monthly $35.00 USD\nGold Donor $500.00 USD\nStudent and Children Package Plans\nAnnual Student Package $360.00 USD\nStudent Summer $55.00 USD\nLocal Families Only: Extra Family Member Annual Membership(13+) $180.00 USD\nLocal Families Only: Extra Family Member Annual Membership(<13) $100.00 USD\nMikveh User Name\nMen’s hours:\nMonday – Thursday: 5 am -10 am\nFriday & Erev Yom Tov: 5 am – 11 am (closed for maintenance), 1:30 pm – beginning of mincha\nShabbos, Sunday, Yom Tov: 5 am-11 am\nSearch for:\nProudly powered by WordPress\n|\nTheme: Dyad by WordPress.com ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Hours, Sun, Fri, Sat: 5:00 AM–11:00 AM",
+   "Men's Hours, Mon–Thu: 5:00 AM–10:00 AM",
+   "Men's Notes: Prepaid electronic cards will be used for admittance to the mikveh facility. Cards should be purchased via our online s…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Men's Hours, Sun, Fri, Sat: 5:00 AM–11:00 AM",
+   "Men's Hours, Mon–Thu: 5:00 AM–10:00 AM",
+   "Men's Notes: Prepaid electronic cards will be used for admittance to the mikveh facility. Cards should be purchased via our online s…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

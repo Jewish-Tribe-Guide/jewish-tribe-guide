@@ -2,10 +2,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import CategoryIcon from './CategoryIcon'
+import type { PictureFit } from '@/lib/pictureEdge'
+
+const fit = vi.hoisted(() => ({ value: null as PictureFit | null, asked: [] as (string | null)[] }))
+vi.mock('@/lib/pictureEdge', () => ({
+  usePictureFit: (url: string | null) => {
+    fit.asked.push(url)
+    return fit.value
+  },
+}))
 
 afterEach(() => {
   cleanup()
   vi.unstubAllEnvs()
+  fit.value = null
+  fit.asked = []
 })
 
 const PHOTO = 'https://abcdefg.supabase.co/storage/v1/object/public/site-assets/listing-photo/p.jpeg'
@@ -67,5 +78,79 @@ describe('CategoryIcon with no photo', () => {
     const { container } = render(<CategoryIcon icon="📍" color="#123456" />)
     expect(container.querySelector('svg')).not.toBeNull()
     expect(container.textContent).not.toContain('📍')
+  })
+})
+
+// Dec 12: a wide black logo on Activity sat in a white tile, banded white
+// above and below, because uploads are cropped square with the margin baked
+// in. The margin is trimmed and the tile takes the picture's own edge colour.
+describe('CategoryIcon showing a picture whole', () => {
+  const whole = (p: object = {}) =>
+    render(<CategoryIcon icon="" color="#123456" iconImageUrl={PHOTO} wholePicture shape="square" sizePx={44} {...p} />)
+  const tile = (c: HTMLElement) => c.querySelector('[data-whole-picture]') as HTMLElement
+
+  it('fills the tile with the trimmed picture’s colour and shows only the picture', () => {
+    // Charlie's strip: full width, from 24% to 77% down.
+    fit.value = { box: { x: 0, y: 0.24, w: 1, h: 0.53, ratio: 1 / 0.53 }, fill: 'rgb(0, 0, 0)' }
+    const { container } = whole()
+    expect(tile(container).style.backgroundColor).toBe('rgb(0, 0, 0)')
+    const frame = container.querySelector('[data-trimmed-picture] > span') as HTMLElement
+    expect(parseFloat(frame.style.aspectRatio)).toBeCloseTo(1 / 0.53, 3)
+    const style = img(container).style
+    expect(parseFloat(style.height)).toBeCloseTo(100 / 0.53, 3)
+    expect(parseFloat(style.top)).toBeCloseTo(-(0.24 / 0.53) * 100, 3)
+    expect(style.width).toBe('100%')
+  })
+
+  it('stays white, untrimmed, when the picture gives no fit', () => {
+    const { container } = whole()
+    expect(tile(container).style.backgroundColor).toBe('rgb(255, 255, 255)')
+    expect(container.querySelector('[data-trimmed-picture]')).toBeNull()
+  })
+
+  it('reads the picture it shows, and only for a whole picture', () => {
+    whole()
+    expect(fit.asked.at(-1)).toContain('/render/image/')
+    fit.asked = []
+    render(<CategoryIcon icon="" color="#123456" iconImageUrl={PHOTO} />)
+    expect(fit.asked.every((u) => u === null)).toBe(true)
+  })
+})
+
+// A listing's own big circle (Dec 12, the WhatsApp-style top): initials
+// kept at a row's 13px sat tiny in the middle of a 112px circle.
+describe('initials in proportion', () => {
+  it('a big circle has big initials, a row’s keeps its own', () => {
+    const big = render(<CategoryIcon icon="" color="#123456" initials="KI" sizePx={112} />)
+    expect((big.getByText('KI') as HTMLElement).style.fontSize).toBe('36px')
+    cleanup()
+    const row = render(<CategoryIcon icon="" color="#123456" initials="KI" sizePx={40} />)
+    expect((row.getByText('KI') as HTMLElement).style.fontSize).toBe('')
+  })
+})
+
+// Board category-colour-dec13, 2 (the user, Dec 13): an icon with no picture
+// is the home's circle, a pale and a deep shade of the colour, with no ring;
+// a picture keeps its ring, which is what survives a white logo.
+describe('CategoryIcon’s colour', () => {
+  const circle = (c: HTMLElement) => c.firstElementChild as HTMLElement
+
+  it('draws an icon with no picture in the home’s circle shades, with no ring', () => {
+    const { container } = render(<CategoryIcon icon="" categoryId="restaurant" color="#076c64" />)
+    expect(circle(container)).toHaveClass('category-circle')
+    expect(circle(container).style.getPropertyValue('--circle-pale')).toBe('#a0f1e7')
+    expect(circle(container).style.getPropertyValue('--circle-deep')).toBe('#00504a')
+    expect(circle(container).style.boxShadow).toBe('')
+  })
+
+  it('draws initials in the circle’s deep shade, not a colour of their own', () => {
+    const { getByText } = render(<CategoryIcon icon="" color="#076c64" initials="KI" />)
+    expect((getByText('KI') as HTMLElement).style.color).toBe('')
+  })
+
+  it('keeps the ring round a picture', () => {
+    const { container } = render(<CategoryIcon icon="" color="#076c64" iconImageUrl={PHOTO} />)
+    expect(circle(container)).not.toHaveClass('category-circle')
+    expect(circle(container).style.boxShadow).not.toBe('')
   })
 })

@@ -1,0 +1,34 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home: a splash of colour, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1200px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:22px 0 8px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:270px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1100px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>The phone home with a splash of colour</h1>
+<p>Dec 13: "we just want a splash of color. something that sweetens the page and engages the user visually." Each option blurs the grid's own shades (Food's blue, Grocery's pink, Hotels' lavender, Hospitals' peach, Synagogues' green) into a soft wash, so the colour belongs to the site rather than sitting on top of it. In dark, the deep shades. Nothing else changes, except the search box goes slightly see-through in 1 and 3 so the colour shows around it. Drawn on the dev site, Tuesday 2:10pm.</p>
+<h2>Light</h2>
+<div class="row">
+ <div><div class="lab">Today<small>plain white</small></div><div class="card"><img src="home-splash-dec13/today-light.png"></div></div>
+ <div><div class="lab">1 · a wash at the top<small>behind the greeting and search, fading out above Right now</small></div><div class="card"><img src="home-splash-dec13/top-light.png"></div></div>
+ <div><div class="lab">2 · Right now on a colour card<small>the rest of the page as today</small></div><div class="card"><img src="home-splash-dec13/card-light.png"></div></div>
+ <div><div class="lab">3 · soft colour down the page<small>washes at the corners, the middle left white</small></div><div class="card"><img src="home-splash-dec13/whole-light.png"></div></div>
+</div>
+<h2>Dark</h2>
+<div class="row">
+ <div><div class="lab">Today</div><div class="card"><img src="home-splash-dec13/today-dark.png"></div></div>
+ <div><div class="lab">1 · a wash at the top</div><div class="card"><img src="home-splash-dec13/top-dark.png"></div></div>
+ <div><div class="lab">2 · Right now on a colour card</div><div class="card"><img src="home-splash-dec13/card-dark.png"></div></div>
+ <div><div class="lab">3 · soft colour down the page</div><div class="card"><img src="home-splash-dec13/whole-dark.png"></div></div>
+</div>
+<div class="box"><b>Checked against the decisions</b><ul>
+<li>New: the home has only ever been white (black in dark). The colours are the categories' own, so nothing new joins the palette.</li>
+<li>Less reading: 1 keeps the colour above anything you read; 3 runs it behind words at the edges, faintly; 2 puts Right now's words on colour, where they still read clearly.</li>
+<li>Answer, don't list: 2 makes Right now, the answer, the most noticeable thing on the page. In light its pale icon circles sink into the card a little.</li>
+<li>Admin-editable and multi-community: the wash follows each community's category colours, so another city gets its own mix with no code.</li>
+<li>Speed: a CSS gradient, no picture to download.</li>
+<li>Not part of the design: the round "N" at the bottom left is the dev server's badge, and the dev site's "E2E Test Form" tile is left out.</li>
+</ul></div>
+</main></body></html>

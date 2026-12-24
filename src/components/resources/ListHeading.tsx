@@ -26,6 +26,9 @@ type Props = {
   /** The first group's name, or what closed groups are grouped by ("By
    *  denomination"); none for one ungrouped list. */
   label?: string
+  /** In place of the count, saying there's no list: "Nothing in Food"
+   *  over the categories a search named (board P6). */
+  title?: string
   /** The number beside it: the first group's, or the whole list's. */
   count: number
   /** "14 listings" rather than a bare "14": for the whole list, not a group. */
@@ -54,7 +57,7 @@ type Props = {
   cards?: boolean
 }
 
-export default function ListHeading({ label, count, noun = !label, total, filters, sort, lead, onShowMap, mapHref, units = ['listing', 'listings'], suffix, cards = false }: Props) {
+export default function ListHeading({ label, title, count, noun = !label, total, filters, sort, lead, onShowMap, mapHref, units = ['listing', 'listings'], suffix, cards = false }: Props) {
   const countText = noun ? `${count} ${count === 1 ? units[0] : units[1]}` : String(count)
   // With Map in the row, on a phone the buttons have the line to
   // themselves, so Filters, Map and Sort fit at 360 (measured Nov 17). A
@@ -78,7 +81,9 @@ export default function ListHeading({ label, count, noun = !label, total, filter
       <div className={`flex min-h-9 flex-wrap items-center gap-x-2 lg:gap-x-3 ${makeRoom ? 'lg:justify-between' : 'justify-between'}`}>
         {!lead && (
         <h2 className={`shrink-0 text-[0.9375rem] font-bold text-ink ${headingClass}`}>
-          {label ? (
+          {title ? (
+            title
+          ) : label ? (
             <>
               {label} <span className="font-medium text-slate-500">· {countText}</span>
             </>
@@ -104,7 +109,7 @@ export default function ListHeading({ label, count, noun = !label, total, filter
                 </svg>
                 Filters
                 {filters.active > 0 && (
-                  <span className="ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[0.6875rem] font-bold text-primary">
+                  <span className="ml-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white px-1 text-[0.6875rem] font-bold text-ink">
                     {filters.active}
                   </span>
                 )}
@@ -186,7 +191,7 @@ export function ClosedGroupLine({
       className="flex w-full cursor-pointer items-center gap-3 border-b border-slate-300 px-1 py-3 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className={`block text-[1.03125rem] font-extrabold ${open ? 'text-primary' : 'text-ink'}`}>
+        <span className={`block text-[1.03125rem] font-extrabold text-ink`}>
           {label} <span className="font-medium text-slate-500">· {count}</span>
         </span>
         {/* Open, its rows say it themselves. */}
@@ -202,7 +207,7 @@ export function ClosedGroupLine({
         strokeLinejoin="round"
         // Down while closed, up once open: it opens in place. A chevron
         // pointing right goes to another page (“Minyanim by time”, Oct 6).
-        className={`h-[18px] w-[18px] shrink-0 transition-transform ${open ? '-rotate-90 text-primary' : 'rotate-90 text-slate-500'}`}
+        className={`h-[18px] w-[18px] shrink-0 transition-transform ${open ? '-rotate-90 text-ink' : 'rotate-90 text-slate-500'}`}
       >
         <path d="m9 18 6-6-6-6" />
       </svg>

@@ -23,6 +23,10 @@ export type DayFacts = {
   /** The festival it belongs to: "Sukkos" for Shemini Atzeres and
    *  Simchas Torah too, as a shul's Sukkos schedule covers them. */
   festival: string
+  /** A day the shul davens on times of its own, though it isn't Yom Tov:
+   *  Tisha B'Av. Its usual weekday times aren't that day's (Dec 19: with
+   *  nothing posted, it showed them as an ordinary day's). */
+  ownTimes?: true
 }
 
 /** Hebcal's festival names, as the guide writes them. Order matters:
@@ -44,6 +48,9 @@ const HOSHANA_RABBAH = /Hoshana Rab/i
 /** A Hebcal title read as a day of a festival, or null for anything else
  *  (Rosh Chodesh, Chanukah, a fast, a parsha, "Yom Kippur Katan"). */
 export function readHebcalDay(title: string): DayFacts | null {
+  // "Tish'a B'Av", "Tish'a B'Av (observed)" when Shabbos pushes it to Sunday.
+  const av = title.match(/^(Erev )?Tish.a B.Av\b/)
+  if (av) return av[1] ? { yomTov: false, cholHamoed: false, name: "Erev Tisha B'Av", festival: "Tisha B'Av" } : { yomTov: false, cholHamoed: false, name: "Tisha B'Av", festival: "Tisha B'Av", ownTimes: true }
   const erev = title.startsWith('Erev ')
   const rest = erev ? title.slice(5) : title
   const f = FESTIVALS.find((x) => rest === x.hebcal || rest.startsWith(`${x.hebcal} `))
@@ -75,6 +82,50 @@ export type CalendarDay = DayFacts & { date: string }
  * Chodesh is two items. Erev Rosh Chodesh is not Rosh Chodesh: a minyan
  * tagged Rosh Chodesh means the day itself.
  */
+/** Hebcal's minor fasts that aren't a public fast day's schedule: Ta'anit
+ *  Bechorot is the firstborn's alone. Tisha B'Av (filed "major") and Yom
+ *  Kippur aren't minor fasts. */
+const NOT_A_FAST_DAY = /^Ta.anit Bechorot/
+
+/**
+ * Each date from `from` to `to` (YYYY-MM-DD, inclusive) that is a fast day
+ * a shul's "Fast days" times are for: Tzom Gedaliah, Asara B'Tevet,
+ * Ta'anit Esther, Tzom Tammuz, from a Hebcal date-range response asked
+ * with `mf=on` (`holiday` items with `subcat: "fast"`). Hebcal moves a
+ * fast off Shabbos itself.
+ */
+export function fastDayDates(items: readonly { category: string; title: string; date: string; subcat?: string }[], from: string, to: string): string[] {
+  const dates = new Set<string>()
+  for (const i of items) {
+    if (i.category !== 'holiday' || i.subcat !== 'fast' || NOT_A_FAST_DAY.test(i.title)) continue
+    const date = i.date.slice(0, 10)
+    if (date >= from && date <= to) dates.add(date)
+  }
+  return [...dates].sort()
+}
+
+/** Hebcal's minor fasts, as the guide writes them (Shabbos, Sukkos): short,
+ *  for under a date in a shul's list. */
+const FAST_NAMES: [RegExp, string][] = [
+  [/^Tzom Gedal/i, 'Tzom Gedaliah'],
+  [/^Asara B/i, 'Asarah B’Teves'],
+  [/^Ta.anit Esther/i, 'Taanis Esther'],
+  [/^Tzom Tammuz|^17 (of )?Tamm/i, '17 Tammuz'],
+]
+
+/** Each fast day's name by date, as fastDayDates finds them, in the
+ *  guide's spelling ("Asarah B’Teves"); "Fast day" for one it doesn't
+ *  know. */
+export function fastDayNames(items: readonly { category: string; title: string; date: string; subcat?: string }[], from: string, to: string): Record<string, string> {
+  const names: Record<string, string> = {}
+  for (const i of items) {
+    if (i.category !== 'holiday' || i.subcat !== 'fast' || NOT_A_FAST_DAY.test(i.title)) continue
+    const date = i.date.slice(0, 10)
+    if (date >= from && date <= to) names[date] ??= FAST_NAMES.find(([re]) => re.test(i.title))?.[1] ?? 'Fast day'
+  }
+  return names
+}
+
 export function roshChodeshDates(items: readonly { category: string; title: string; date: string }[], from: string, to: string): string[] {
   const dates = new Set<string>()
   for (const i of items) {

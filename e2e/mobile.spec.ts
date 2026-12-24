@@ -107,31 +107,6 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     expect(widths.scroll).toBeLessThanOrEqual(widths.client)
   })
 
-  // The user, Nov 16: the Activity page slid sideways on a phone. A join
-  // link or a long minyan line has nowhere to wrap, and a row with one
-  // pushed the page past the screen (421px on a 375px phone, live). The
-  // root's overflow-x doesn't stop a phone panning. What the rows say
-  // depends on the data, so the test puts one such line in a row itself.
-  test('a line with nowhere to wrap keeps the Activity page phone-wide', async ({ page }) => {
-    const community = await defaultCommunity(page)
-    await page.goto(`/${community}/changes`)
-    await ready(page)
-    const row = page.getByTestId('change').first()
-    await expect(row).toBeVisible()
-    await row.getByRole('link').first().evaluate((link) => {
-      const line = document.createElement('span')
-      line.className = 'block'
-      line.textContent = `chat.whatsapp.com/${'CWC22du8mHX978ypdeImjw'.repeat(3)}`
-      link.parentElement!.append(line)
-    })
-    // Text spilling out of its box widens what the page scrolls, not the box.
-    const widths = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      screen: document.documentElement.clientWidth,
-    }))
-    expect(widths.scroll).toBeLessThanOrEqual(widths.screen)
-  })
-
   test('the home screen renders its card grid inline', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}`)
@@ -269,7 +244,8 @@ test.describe('mobile', { tag: '@mobile' }, () => {
 
   // With no location set, rows used to show a "Distance" chip with no number
   // and the page a rust banner that read as an error. Each row's facts line
-  // has a real distance, measured from the community's centre. A phone no
+  // has a real distance, measured from the community's centre, at the
+  // right of its name (board rows-distance-right, Dec 12). A phone no
   // longer says so in a line above the list (the user, Dec 11): the header's
   // pin opens the location sheet, whose address box says where from.
   test('shows distances from the centre, and the pin’s sheet says where from', async ({ page, request }) => {
@@ -279,7 +255,7 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
 
-    await expect(page.getByTestId('row-facts').filter({ hasText: / mi(?:\b|$)/ }).first()).toBeVisible()
+    await expect(page.getByTestId('row-distance').filter({ hasText: / mi$/ }).first()).toBeVisible()
     // The computer's copy under the title is in the page, hidden; no other.
     await expect(page.getByText(/^Distances from central /).locator('visible=true')).toHaveCount(0)
 

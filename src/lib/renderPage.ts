@@ -1,5 +1,7 @@
 import { isGuidePage } from './guidePage'
 import { dnsLookup, htmlToText, isOrderingApp, MENU_FETCH_HEADERS, publicUrl, refusal, type Lookup, type Render, type Trouble } from './menuReader'
+import { chromeMajor } from './websiteWatch'
+import { isNoiseFrame } from './framedWords'
 
 // ── Drawing a page as a browser does (the user, Oct 20) ─────────────────────
 // Some places' own sites send an empty page and a program that draws the
@@ -29,6 +31,10 @@ import { dnsLookup, htmlToText, isOrderingApp, MENU_FETCH_HEADERS, publicUrl, re
 
 /** How long one page may take to draw, start to finish. */
 export const RENDER_TIMEOUT_MS = 15_000
+/** How long an embedded box with no words yet is waited for. */
+const FRAME_WAIT_MS = 4_000
+/** At most this much of one embedded box's words is kept. */
+const MAX_FRAME_CHARS = 20_000
 /** How long to let a page settle once it has loaded. */
 const SETTLE_MS = 4_000
 
@@ -72,6 +78,48 @@ async function launch(): Promise<Browser> {
   return chromium.launch({ headless: true })
 }
 
+/** How the drawing browser introduces itself: as the watches' fetches do
+ *  (a browser's agent with the guide's name in it), with a language, and
+ *  with a brand header (sec-ch-ua) that matches the agent. Headless
+ *  Chromium sends no language and calls itself "HeadlessChrome" in that
+ *  header, and ShulCloud's sites answer that 406 (Dec 17: Sons of Israel's
+ *  and Lower Merion's watches had failed every run since Oct 22). The
+ *  agent names the guide, so it is no disguise. */
+export function browserIntroduction(now = Date.now()) {
+  const major = chromeMajor(now)
+  return {
+    userAgent: MENU_FETCH_HEADERS['user-agent'],
+    locale: 'en-US',
+    extraHTTPHeaders: { 'sec-ch-ua': `"Chromium";v="${major}", "Not_A Brand";v="8"` },
+  }
+}
+
+/** Says the same at the browser itself, for every request the page
+ *  makes. A context's headers cover only the first request: on a redirect
+ *  Chromium sends its own brand header again, "HeadlessChrome", and
+ *  ShulCloud's `cal.php`, which moves to `/calendar`, was turned away 406
+ *  at five shuls (the fresh-shuls trial, Dec 18). */
+export async function introducePage(page: import('playwright-core').Page, now = Date.now()): Promise<void> {
+  const major = String(chromeMajor(now))
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Network.setUserAgentOverride', {
+    userAgent: browserIntroduction(now).userAgent,
+    acceptLanguage: 'en-US',
+    userAgentMetadata: {
+      brands: [
+        { brand: 'Chromium', version: major },
+        { brand: 'Not_A Brand', version: '8' },
+      ],
+      fullVersion: `${major}.0.0.0`,
+      platform: 'macOS',
+      platformVersion: '',
+      architecture: '',
+      model: '',
+      mobile: false,
+    },
+  })
+}
+
 /** Why a page couldn't be drawn, from what the browser threw: a timeout,
  *  or its first line, short (the admin reads it in a note). */
 export function drawTrouble(err: unknown): Trouble {
@@ -111,7 +159,7 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       if (!opened) return fail({ why: 'no_browser' })
       step('context', url)
       context = await opened.newContext({
-        userAgent: MENU_FETCH_HEADERS['user-agent'],
+        ...browserIntroduction(),
         serviceWorkers: 'block',
         acceptDownloads: false,
         javaScriptEnabled: true,
@@ -122,6 +170,7 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       })
       await context.routeWebSocket(/.*/, (ws) => ws.close())
       const page = await context.newPage()
+      await introducePage(page)
       step('goto', url)
       const deadline = Date.now() + RENDER_TIMEOUT_MS
       const response = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: RENDER_TIMEOUT_MS })
@@ -139,7 +188,23 @@ export function pageRenderer(opts: { resolve?: Lookup } = {}): { render: Render 
       const title = await page.title()
       step('title', url)
       if (isChallenge(title, html)) return fail({ why: 'person_check' })
-      return { url: finalUrl, body: html }
+      // The words of each box the page embeds (a Wix table, a shul's own
+      // file): a schedule can be in one and not in the page's own words
+      // (framedWords.ts). Their requests went through the same check.
+      // A box that loads its own data (Wix's table) draws after the page
+      // settles: Young Israel of Cherry Hill's was still empty. So a box
+      // with no words yet is waited for, a little, within the page's time.
+      const frameText = (frame: (typeof boxes)[number]) => frame.evaluate(() => document.body?.innerText ?? '').catch(() => '')
+      const boxes = page.frames().filter((frame) => frame !== page.mainFrame() && !isNoiseFrame(frame.url()))
+      const until = Math.min(deadline, Date.now() + FRAME_WAIT_MS)
+      while (Date.now() < until && (await Promise.all(boxes.map(frameText))).some((t) => !t.trim())) await page.waitForTimeout(400)
+      const frames: { url: string; text: string }[] = []
+      for (const frame of boxes) {
+        const text = await frameText(frame)
+        if (text.trim()) frames.push({ url: frame.url(), text: text.slice(0, MAX_FRAME_CHARS) })
+      }
+      step('frames', url)
+      return { url: finalUrl, body: html, ...(frames.length ? { frames } : {}) }
     } catch (err) {
       console.error('[renderPage] couldn’t draw', url, err instanceof Error ? err.message.split('\n')[0] : err)
       return fail(drawTrouble(err))

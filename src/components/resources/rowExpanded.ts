@@ -14,6 +14,7 @@ export function rowExpanded(
     openCardIdsRef,
     isMobile,
     linkedItemId,
+    arriving = false,
     activeCommunity,
     category,
     onParamsChange,
@@ -30,6 +31,9 @@ export function rowExpanded(
     openCardIdsRef: RefObject<Set<string>>
     isMobile: boolean
     linkedItemId: string | null
+    /** The linked listing opening for the first time since the route named
+     *  it: the address is its own, whatever the address bar says yet. */
+    arriving?: boolean
     activeCommunity: { slug: string }
     category: { id: string }
     onParamsChange?: (changes: Record<string, string | null>, opts?: ParamsOpts) => void
@@ -63,7 +67,14 @@ export function rowExpanded(
   else if (stepBack) window.history.back()
   // The listing's own link names it already: `?item=` on top
   // made a reload on a phone the list with a sheet (Nov 18).
-  else if (!(expanded && item.id === linkedItemId && window.location.pathname !== routes.slug(activeCommunity.slug, category.id))) {
+  // `arriving`: come to by a link inside the site (a shul's name in the
+  // minyan board's box), the listing opens when its route renders, and
+  // the address bar may still be the page before's for a moment, as Next
+  // writes it once the navigation lands. Going by the bar alone then
+  // took the listing for one opened from the list, and `?item=` was
+  // written onto the listing's own address (seen as
+  // /philly/synagogue/<shul>?item=<id>; CI, Dec 24, and once here).
+  else if (!(expanded && item.id === linkedItemId && (arriving || window.location.pathname !== routes.slug(activeCommunity.slug, category.id)))) {
     onParamsChange?.(
       // Closed in place, its editor goes from the address
       // with it: left there, the next listing opened under

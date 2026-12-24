@@ -68,3 +68,13 @@ next-env.d.ts
 
 # Copies of a database (scripts/backup.mjs): private rows, never committed
 backups/
+
+# Watch trials (scripts/trial): copies of other people's web pages and the
+# readings of them, kept on this machine only (the repo is public)
+trials/
+
+# The exam (scripts/exam): each run's results. The cases and the accepted
+# run are kept; a run is only something to look at.
+exam/runs/
+exam/kosher-match/
+exam/short-description/

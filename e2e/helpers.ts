@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page, type APIRequestContext } from '@playwright/test'
-import { listingActions } from '../src/lib/listingView'
+import { ACTION_TILES, listingActions } from '../src/lib/listingView'
 import { minyanimPage } from '../src/lib/davening'
 import { statusPages, type CategoryConfig } from '../src/lib/categories'
 import type { DirectoryResource } from '../src/types'
@@ -59,29 +59,6 @@ async function apiGet(request: APIRequestContext, url: string): Promise<Record<s
   const res = await budgetedGet(request, url)
   if (!res.ok()) throw new Error(`GET ${url} returned ${res.status()}`)
   return (await res.json()) as Record<string, unknown>
-}
-
-/** Opens later pages in this tab with the settings given, the way the
- *  admin's Preview does: a draft in sessionStorage, read only when the URL
- *  has ?preview=1. Never a save, so it writes nothing. Load the page with
- *  `?preview=1` after calling this. `withSections` changes the home's
- *  sections the same way. */
-export async function previewSettings(
-  page: Page,
-  community: string,
-  overrides: Record<string, unknown>,
-  withSections: (sections: Record<string, unknown>[]) => Record<string, unknown>[] = (s) => s,
-): Promise<void> {
-  const { settings } = (await apiGet(page.request, `/api/site-settings?community=${community}`)) as { settings: Record<string, unknown> }
-  const { sections: saved } = (await apiGet(page.request, `/api/home-sections?community=${community}`)) as { sections: Record<string, unknown>[] }
-  const sections = withSections(saved)
-  await page.addInitScript((value) => {
-    try {
-      sessionStorage.setItem('jpc:adminPreviewDraft', value)
-    } catch {
-      // about:blank has no storage; the page itself does.
-    }
-  }, JSON.stringify({ settings: { ...settings, ...overrides }, sections }))
 }
 
 /** The community slug the site redirects "/" to. */
@@ -166,13 +143,14 @@ export async function categoryWithListings(
   throw new Error('No listing category has any listings — cannot test a populated directory')
 }
 
-/** A listing whose opened view has four action buttons before Share
- *  (listingActions in src/lib/listingView.ts, which stops at four). For
+/** A listing whose opened view has its full row of action tiles before Save
+ *  and Share (listingActions in src/lib/listingView.ts, which stops at
+ *  ACTION_TILES). For
  *  anything about how that row is laid out at its fullest; a listing with
  *  fewer never spread across the width anyway. Asked of listingActions
  *  itself: counting address, phone and links here went stale once a
  *  delivery listing stopped showing Directions. */
-export async function listingWithFourActions(
+export async function listingWithFullActions(
   request: APIRequestContext,
   community: string,
 ): Promise<{ category: Category; item: { id: string; name: string } }> {
@@ -181,10 +159,10 @@ export async function listingWithFourActions(
     const body = await apiGet(request, `/api/resources?category=${category.id}&community=${community}`)
     if (!body.ok) continue
     for (const item of body.resources as DirectoryResource[]) {
-      if (listingActions(item, category as unknown as CategoryConfig).buttons.length === 4) return { category, item: { id: String(item.id), name: String(item.name) } }
+      if (listingActions(item, category as unknown as CategoryConfig).buttons.length === ACTION_TILES) return { category, item: { id: String(item.id), name: String(item.name) } }
     }
   }
-  throw new Error('No listing has four action buttons')
+  throw new Error(`No listing has ${ACTION_TILES} action tiles`)
 }
 
 /** A listing-kind category that is actually distance-based — `hasAddress` is
@@ -347,13 +325,14 @@ export function categoryAddButton(page: Page): Locator {
   return addButton(page)
 }
 
-/** Tell us: the header's button, on a phone and a computer. Named by
- *  test id as well as by name: the home's Tell us card (board D5 A, Dec 6)
- *  has a button of the same name, which isn't the site's own. */
+/** Tell us: the header's button, on a phone and a computer; on the
+ *  computer's home, which has no header, the one beside its search (board
+ *  D4, Dec 16). Named by test id as well as by name, so a button of the
+ *  same name that isn't the site's own never matches. */
 export function addButton(page: Page) {
   return page
     .getByRole('button', { name: 'Tell us', exact: true })
-    .and(page.getByTestId('header-add'))
+    .and(page.getByTestId('header-add').or(page.getByTestId('home-tell-us')))
     .filter({ visible: true })
 }
 
@@ -406,6 +385,41 @@ export async function ready(page: Page): Promise<void> {
     const ours = [...document.querySelectorAll('header, main, button')].filter((el) => !el.closest('.gm-style'))
     return ours.some((el) => el.matches('header')) && ours.every(owned)
   })
+}
+
+/** The home's search box, to type in. On a phone, tapping it opens the
+ *  search screen (boards S4–S7, Dec 14), whose own box is the one typed in;
+ *  on a computer it is the hero's box. */
+export async function homeSearchBox(page: Page): Promise<Locator> {
+  const phone = page.getByTestId('phone-hero')
+  if (!(await phone.isVisible())) return page.getByTestId('desktop-hero').getByRole('textbox', { name: 'Search resources' })
+  await phone.getByRole('textbox', { name: 'Search resources' }).click()
+  const screen = page.getByTestId('search-screen')
+  await expect(screen).toBeVisible()
+  return screen.getByRole('textbox', { name: 'Search resources' })
+}
+
+/** The map's search box to type in: a computer's own, or on a phone the
+ *  search screen its box opens (board S8, map, Dec 14). */
+export async function mapSearchBox(page: Page): Promise<Locator> {
+  const box = page.getByPlaceholder(/Search name, address/).filter({ visible: true })
+  await box.click()
+  const screen = page.getByTestId('search-screen')
+  if (!(await screen.isVisible().catch(() => false))) {
+    // A phone's screen arrives a moment after the tap.
+    await screen.waitFor({ state: 'visible', timeout: 1500 }).catch(() => {})
+  }
+  return (await screen.isVisible()) ? screen.getByRole('textbox', { name: 'Search resources' }) : box
+}
+
+/** What the home search shows once it has read what's typed: the lines
+ *  under a computer's box, or the phone screen's rows, its lines, or that
+ *  it found nothing. */
+export function homeSearchShown(page: Page): Locator {
+  // The body's own children: Right now's rows, before typing, are in a
+  // section of their own.
+  const typed = page.locator(['search-screen-rows', 'search-screen-minyanim', 'search-screen-minyanim-tomorrow', 'search-screen-minyanim-none', 'search-nothing'].map((id) => `[data-testid="search-screen-body"] > [data-testid="${id}"]`).join(', '))
+  return page.getByTestId('search-lines').or(typed).filter({ visible: true }).first()
 }
 
 /** Waits for every animation on the page that ends to have ended. A

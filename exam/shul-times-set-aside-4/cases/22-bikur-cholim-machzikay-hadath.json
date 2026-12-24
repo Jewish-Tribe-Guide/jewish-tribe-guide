@@ -1,0 +1,144 @@
+{
+ "id": "22-bikur-cholim-machzikay-hadath",
+ "place": "Bikur Cholim Machzikay Hadath",
+ "url": "https://bcmhseattle.org/newsletter/",
+ "capturedAt": 1798062009188,
+ "communityName": "Bikur Cholim Machzikay Hadath",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bikur-cholim-machzikay-hadath",
+  "category": "synagogue",
+  "name": "Bikur Cholim Machzikay Hadath",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://bcmhseattle.org/newsletter/",
+  "text": "(000) 000-0000\nname@example.org\nFacebook\nX\nRSS\nFacebook\nX\nRSS\nDonate\nDonate\nChesed Fund\nMemorial Donations\n2026 Annual Gala Dinner\nHigh Holiday Appeal\nHelp Rebuild the Tahara Building\nPay\nFuneral / Cemetery Payments\nMikvah\n0 Items\nSelect Page\nB”H\nCongregation Bikur Cholim-Machzikay Hadath\nShabbos Parshas Vayigash\n9 Teves 5787, December 19, 2026\nWe are currently updating the Cholim List. Please submit any names of those who are in need of a Refuah Shelemah to name@example.org\nLife Cycle Events:\nMazel Tov to Ben & Dina Saltsman on the marriage of their son Yehoshua to Shani Ryabinsky this past Tuesday.\nMazel Tov to the Tanenbaum and Ehrlich Families on the marriage of their children, Leah Tanenbaum and Ephraim Ehrlich this past Wednesday.\nKiddush sponsored by the community in honor of the marriage of Leah Tanenbaum to Ephraim Ehrlich.\n.\nIf you would like to sponsor in-part or an entire kiddush, please email Rosalyn at name@example.org and copy Dee in the BCMH Office at name@example.org\nErev Shabbos, Fri., Dec. 18\n1:15 pm: Early Mincha\n4:01 pm : Candle Lighting\n4:05 pm : Mincha\nShabbos, Dec. 19\n8:15 am : Amud Yomi\n9:00 am : Shacharis\n10:00 am : Latest Shema\n10:20 am approx .: Drasha by Rabbi Tanenbaum\n3:45 pm : Mincha\nBetween Mincha & Ma’ariv: Shalosh Seudos sponsored by Ephraim Ehrlich’s extended family in honor of the recent marriage of Ephraim to Leah Tanenbaum.\n4:19 pm : Sunset\n4:59 pm : Ma’ariv\n5:04 pm : Conclusion of Shabbos\nWEEKDAY MINYANIM - DEC 20 - 24\nSunday, December 20, Fast of Teves\n6:12 am: Last time to eat (6:12 am is the latest time to begin a meal (bread or Mezonos) – due to the prohibition on eating before Shacharis – but you may drink and continue to eat food until the fast begins at 6:42 am.\n6:42 am: Fast Begins\n8:00 am: Shacharis\n3:45 pm: Mincha\n5:02 pm: Fast Ends\nShacharis:\n7:00 am : Monday – Thursday\nMincha:\n4:05 pm : Monday – Thursday\nEarly Morning Tallis and Tefillin (50 Minutes before Sunrise)\nAlthough one can don tallis and tefillin after daybreak, one should not make a bracha on tallis and tefillin until after the times below\nMon, Dec 21: 7:04 am\nTue, Dec 22: 7:05 am\nWed, Dec 23: 7:05 am\nThu, Dec 24: 7:06 am\nFri, Dec 25: 7:06 am\nNO SEMICHAS CHAVER LEARNING PROGRAM FOR MEN, TONIGHT, THUR., DECEMBER 17TH , 8:00 PM\nClass will resume on December 24th.\nIN PERSON ONLY - NEW ZMAN, NEW TOPIC: “Hafrashas Challah, Terumah & Ma’aser”\nFor more info contact Rabbi Yaakov Tanenbaum at name@example.org\nTHE TUESDAY NIGHT SHAAR HABITACHON SHIUR WILL RESUME IN JANUARY\nNEW TRACTATE-MESECHTA SUCCAH, AMUD HAYOMI SHIUR\nInterested in a daily limud but short on time? Amud HaYomi is learning Mesechta Succah.\nShabbos: 8:15 am, Sunday: 8:20 am, Mon. – Thu.: 6:20 am\nFor more information or to join, contact Rabbi Tanenbaum at name@example.org\nWEEKLY LUNCH-TIME PARSHA CLASS\nJoin Eli Tilson each week as we take a fresh look at the Parsha, helping us better understand its basic meaning and how it connects to our everyday lives. Open to Men and Women. Discussion encouraged.\nZoom meeting info below, though in-person participation is preferred.\nhttps://us05web.zoom.us/j/example1\nMeeting ID: 869 3073 5656 / Passcode: 5sjbGf\nTHE MELECH GENAUER MEN’S CHAVRUSA LEARNING, SUNDAY MORNINGS AT 8:50 AM\nSHIUR TO FOLLOW AT 9:40 AM\nLearning the 5 th Perek of Mesechta Sukkah. Class given by Rabbi Yaakov Tanenbaum. The Learning Program sponsored by the Genauer and Margolese families in Memory of Melech Genauer a'h. For more info, email Rabbi Tanenbaum: name@example.org\nDAF A WEEK AT BCMH, MONDAY & WEDNESDAY NIGHT, DEC. 21 & 23 , 8:00 PM, BEIS MIDRASH\n50 Minutes before Mincha. Complete Maseches Nazir in just over a year. Contact Rabbi Tanenbaum for more info.\nIN MEMORY OF\nBella Kogan , beloved mother by Dora Kogan\nCraig Saran by Joan Diskin Saran\nOlga Tsimmerman , beloved mother-in-law by Dora Kogan\nALIYOS\nBen Saltsman in honor of the marriage of their son Yehoshua to Shani Ryabinsky\nBCMH\nDavid & Cindy Damm in celebration of the marriage of Leah Tanenbaum to Efraim Ehrlich\nBen & Dina Saltsman in celebration of the marriage of Leah Tanenbaum to Efraim Ehrlich\nCHESED FUND\nShlomo Goldberg & Karen Treiger\nCOMMUNITY ANNOUNCEMENTS\nSEATTLE KOLLEL\nIce Skating - Kollel on Ice\nSunday, January 3rd, 12:30 PM - 2:00 PM at Sno King Ice Renton, 12620 164th AVE SE, Renton, WA 98059.\nCost: $15/adult $10/child. All ages welcome! For more information and to register:\nKOLLEL ON ICE -- ICE SKATING | seattle-kollel\nEvery Motzei Shabbos, Avot U'Banim at the Kollel, 6:30 – 7:30 PM\nMore info: (000) 000-0000 or name@example.org\nThe Daf Yomi learning continues with Tractate Arakhin on Zoom beginning November 19th\nPLEASE CONSIDER MAKING DONATION TO BIKUR CHOLIM-MACHZIKAY HADATH\nPlease consider supporting our Shul to mark any special occasions, expressions of appreciation, life-cycle events (births, birthdays, marriages, anniversaries) with a gift, or sponsorship. If you would like to sponsor or donate for other reasons, please contact the Shul office, or go to https://bcmh.shulcloud.com/form/donate . Thank you for supporting our Shul!\nBikur Cholim-Machzikay Hadath Congregation\n5145 South Morgan Street, Seattle, Washington 98118\nTel: (000) 000-0000 / http://www.bcmhseattle.org\nEmail your community events and announcements to name@example.org\nThe deadline for submissions is Tuesday at 5:00 pm\n© Bikur Cholim-Machzikay Hadath Congregation 2016\nTo subscribe or unsubscribe, send an email to name@example.org\nPhone Number\n(000) 000-0000\nShul Location\n5145 S Morgan St, Seattle, WA 98118\nOffice Email\nname@example.org\nFollow\nFollow\nFollow\nBCMH Seattle &copy;2026. All Rights Reserved.\nWebsite by StressLessWeb ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha Wed Dec 23 4:05 PM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha Thu Dec 24 4:05 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha Wed Dec 23 4:05 PM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha Thu Dec 24 4:05 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

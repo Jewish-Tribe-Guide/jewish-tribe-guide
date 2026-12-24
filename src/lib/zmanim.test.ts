@@ -219,7 +219,8 @@ describe('getZmanimData', () => {
 
   describe('days ahead (step 4)', () => {
     it('names each festival day from today through the end of the query, and says how far that is', async () => {
-      // Wednesday 2026-06-24: the query reaches 2026-06-30.
+      // Wednesday 2026-06-24: the query reaches 2026-07-10, 16 days on
+      // (LIST_REACH_DAYS: a shul's list runs on through a festival).
       mockHebcal({
         holidayCalendar: {
           items: [
@@ -235,11 +236,11 @@ describe('getZmanimData', () => {
         ['2026-06-25', 'Hoshana Rabbah', false],
         ['2026-06-26', 'Shemini Atzeres', true],
       ])
-      expect(data.daysThrough).toBe('2026-06-30')
+      expect(data.daysThrough).toBe('2026-07-10')
     })
 
     it('says which days ahead are Rosh Chodesh, asking the calendar for them', async () => {
-      // Wednesday 2026-06-24: the query reaches 2026-06-30.
+      // Wednesday 2026-06-24: the query reaches 2026-07-10.
       const { calls } = mockHebcal({
         holidayCalendar: {
           items: [
@@ -263,12 +264,15 @@ describe('getZmanimData', () => {
       // days further (HOLIDAY_QUERY_PAD_DAYS), to 2026-06-30, so a period
       // starting right at the window's edge still has room to show its own
       // close-out havdalah. See the next test for why that padding matters.
+      // A shul's list reaches further still (LIST_REACH_DAYS, Dec 21): 16
+      // days, to 2026-07-10, so a festival on by its seventh day is named
+      // to its end; the period itself still keys off the window.
       const { calls } = mockHebcal()
       await getZmanimData(PHILADELPHIA)
 
       const holidayUrl = calls.find((c) => c.includes('/hebcal'))!
       expect(holidayUrl).toContain('start=2026-06-23')
-      expect(holidayUrl).toContain('end=2026-06-30')
+      expect(holidayUrl).toContain('end=2026-07-10')
     })
 
     it('is null on an ordinary week with no Yom Tov in the window', async () => {

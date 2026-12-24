@@ -7,7 +7,6 @@ import { routes } from '@/lib/routes'
 import AskTheGroup from '@/components/home/AskTheGroup'
 import { categoryQuestion } from '@/lib/shareAnswer'
 import type { CategoryConfig } from '@/lib/categories'
-import type { ReactNode } from 'react'
 
 // ── A category page's search: asking comes first ─────────────────────────────
 // The one search box on the page, limited to this category and saying so
@@ -45,12 +44,10 @@ type Props = {
   onSubmit?: () => void
   /** The search found nothing here: where to ask instead. */
   foundNothing?: boolean
-  /** The bookmark that saves this search (SaveButton), beside the ✕ while
-   *  something is typed. */
-  save?: ReactNode
-  /** On a computer it sits on the category page's photo (board H4): a
-   *  white pill with a shadow, no blue edge. A phone keeps the edged box. */
-  onPhoto?: boolean
+  /** The box's words, in place of askPlaceholder's: a computer's category
+   *  page says "Search Food", as Slack says "Search #channel" (board P5).
+   *  Not in Minyanim, which keeps its example. */
+  placeholder?: string
   /** Add what was searched for, when nothing here matched (board R2). */
   onAdd?: (query: string) => void
 }
@@ -66,42 +63,34 @@ export function askPlaceholder(category: CategoryConfig): string {
       : `Ask anything about ${plural}`
 }
 
-export default function CategoryAsk({ category, search, onSearch, scope, onSubmit, foundNothing = false, save, onPhoto = false, onAdd }: Props) {
+export default function CategoryAsk({ category, search, onSearch, scope, onSubmit, foundNothing = false, placeholder: wording, onAdd }: Props) {
   const communitySlug = useOptionalCommunitySlug()
-  const categories = useCategories() ?? [category]
   const q = search.trim()
   const onMinyanim = scope === 'minyanim'
-  // Shared, the link's question names this category when it doesn't
-  // already, so it opens answering the same thing (agreed Oct 1).
-  const sharedQ = q ? categoryQuestion(q, category, categories) : ''
-  const askGroup =
-    foundNothing && q && communitySlug
-      ? { nothingClose: true, sharePath: routes.ask(communitySlug, sharedQ), scope: { label: category.pluralLabel }, onAdd: onAdd ? () => onAdd(q) : undefined }
-      : null
   const scopeLabel = onMinyanim ? 'Minyanim' : category.pluralLabel
-  const placeholder = onMinyanim ? 'Ask: mincha tonight' : askPlaceholder(category)
+  const placeholder = onMinyanim ? 'Ask: mincha tonight' : (wording ?? askPlaceholder(category))
 
   return (
     <div className="space-y-3">
       <label
         data-testid="category-ask-box"
-        className={`flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-primary bg-white pl-3 pr-1.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 ${
-          onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:border-0 desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
-        }`}
+        className="flex h-12 items-center gap-2 rounded-xl bg-slate-100 pl-3 pr-1.5"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className={`h-5 w-5 shrink-0 text-primary ${onPhoto ? 'desktop:text-slate-600' : ''}`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-5 w-5 shrink-0 text-slate-600">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
         </svg>
         {/* The search is this category's, and says so where there's
             room. Its ✕ asks the whole guide instead, with whatever has
             been typed. */}
-        <span className={`hidden h-7 shrink-0 items-center gap-1 ${onPhoto ? 'rounded-full' : 'rounded-lg'} bg-primary/10 pl-2.5 pr-1 text-[0.8125rem] font-semibold text-primary sm:flex`}>
+        {/* White with a grey edge and dark words (board P5), so it reads
+            as a chip set in the grey box, as Gmail's "in:inbox" does. */}
+        <span className="hidden h-7 shrink-0 items-center gap-1 rounded-full bg-white pl-2.5 pr-1 text-[0.8125rem] font-semibold text-ink ring-1 ring-slate-300 sm:flex">
           in {scopeLabel}
           <Link
             href={q && communitySlug ? routes.ask(communitySlug, q) : routes.home(communitySlug ?? '')}
             aria-label={`Search everything, not just ${category.pluralLabel}`}
-            className="flex h-6 w-6 items-center justify-center rounded-md hover:bg-primary/15"
+            className="flex h-6 w-6 items-center justify-center rounded-full hover:bg-slate-100"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="h-3.5 w-3.5">
               <path d="M18 6 6 18M6 6l12 12" />
@@ -120,12 +109,6 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
           enterKeyHint="search"
           className="min-w-0 flex-1 bg-transparent text-[0.96875rem] text-ink placeholder:text-slate-400 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
-        {search && save && (
-          <>
-            {save}
-            <span aria-hidden="true" className="h-5 w-px shrink-0 bg-slate-200" />
-          </>
-        )}
         {search && (
           <button
             type="button"
@@ -140,7 +123,31 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
         )}
       </label>
 
-      {askGroup && <AskTheGroup query={q} {...askGroup} />}
+      {/* On a phone, in the middle of what's left above the keyboard, as
+          the home's search screen (SearchNothing) and WhatsApp put it
+          (Dec 15). It sat straight under the box. */}
+      {foundNothing && <CategoryFoundNothing category={category} search={search} onAdd={onAdd} />}
+    </div>
+  )
+}
+
+/** A category's search found nothing: it says so, with where to ask
+ *  (AskTheGroup). Under the search box; or, where the map sits beside the
+ *  list on a computer, in the list's own column, drawn by the page: under
+ *  the box it stretched the bar above both columns and pushed the map
+ *  down the page (the user, Dec 24: "the message pushed the whole map
+ *  down"). */
+export function CategoryFoundNothing({ category, search, onAdd }: Pick<Props, 'category' | 'search' | 'onAdd'>) {
+  const communitySlug = useOptionalCommunitySlug()
+  const categories = useCategories() ?? [category]
+  const q = search.trim()
+  if (!q || !communitySlug) return null
+  // Shared, the link's question names this category when it doesn't
+  // already, so it opens answering the same thing (agreed Oct 1).
+  const sharedQ = categoryQuestion(q, category, categories)
+  return (
+    <div className="flex min-h-[40dvh] flex-col justify-center desktop:block desktop:min-h-0">
+      <AskTheGroup query={q} sharePath={routes.ask(communitySlug, sharedQ)} scope={{ label: category.pluralLabel }} onAdd={onAdd ? () => onAdd(q) : undefined} />
     </div>
   )
 }

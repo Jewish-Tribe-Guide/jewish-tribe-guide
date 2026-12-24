@@ -1,0 +1,138 @@
+{
+ "id": "25-temple-israel-minneapolis",
+ "place": "Temple Israel - Minneapolis",
+ "url": "https://www.templeisrael.com/lifecycle-and-worship",
+ "capturedAt": 1798062221360,
+ "communityName": "Temple Israel - Minneapolis",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-israel-minneapolis",
+  "category": "synagogue",
+  "name": "Temple Israel - Minneapolis",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.templeisrael.com/shabbat",
+  "text": "0\nSkip to Content\nGive Now\nOpen Menu\nClose Menu\nGive Now\nOpen Menu\nClose Menu\nShabbat at Temple Israel\nWelcome to the heart of our community.\nEach week we gather to sing songs ancient and new, celebrate life’s joys, and find solace from sorrow.\nAll are welcome in our sanctuary, as the words of Isaiah proclaim above our doorsteps:\nMy house shall be a house of prayer for all people.\nView fullsize\n5:15 p.m.\nRabbi Elazar said in the name of Rabbi Yosi:\n“Bless Shabbat with delicacies.”\nShabbat begins with Oneg Shabbat at 5:15 p.m.\nHebrew for “shabbat joy,” an Oneg Shabbat is a reception with hors d'oeuvres and community before our service.\nIn other words, it’s a time to socialize and enjoy food together.\n6:00 p.m.\n“More than the Jews have kept Shabbat,\nShabbat has kept the Jews.” -Ahad Ha’am\nAt 6:00 p.m. we make our way into our historic sanctuary for an erev Shabbat service that lasts about an hour.\nAll of our services include joyous singing, a sermon or teaching from our clergy or guests, as well as an opportunity to recite Mourner’s Kaddish, the Jewish blessing for those who have died.\nYou are fully welcome\nNew to Temple?\nNever been to a synagogue?\nDon’t worry!\nKnow that you are fully welcome, and it’s okay if you don’t know the prayers or when to sit and stand. Our clergy will guide you through the service.\nOur services can also be joined remotely. Find the link for the service you wish to attend on our SERVICES + EVENTS calendar .\nHave questions?\nFeel free to contact our front desk at (000) 000-0000 or name@example.org , or ask a rabbi or staff member\nwhen you are at services.\nAccessibility Information\nAt Temple Israel, we are committed to ensuring that our facilities are accessible to everyone. Here are the accessibility features available at our 2323 Fremont Avenue location:\nAccessible Parking : We provide accessible parking spaces on the north side of our building. The surface from these parking spaces to the entrance is level, with no steps or significant inclines, ensuring easy access for all.\nBuilding Access : The path from the parking spaces through the building and into the sanctuary is fully accessible. We have made sure there are no steps or obstacles to navigate, providing a smooth and comfortable experience for all visitors.\nAccessible Restrooms : Accessible restrooms are conveniently located near both the main entrance and the sanctuary, ensuring that everyone has easy access to these facilities.\nHearing Assistance : Our sanctuary is equipped with Listen Technologies’ LR-5200-072 RF receivers, which offer high-performance audio in a compact device.\nIf you have any specific accessibility needs or questions, please feel free to contact us at name@example.org or by calling our main line at (000) 000-0000 . We are here to assist you and ensure your visit is as comfortable and welcoming as possible.\nLooking forward to wishing you a Shabbat Shalom!\nStay Connected!\nTemple Israel\n2323 Fremont Avenue South\nMinneapolis, MN 55405\nname@example.org"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:00 PM (lasts about an hour)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 6:00 PM (lasts about an hour)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

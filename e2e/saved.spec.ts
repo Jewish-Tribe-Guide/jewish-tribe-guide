@@ -127,20 +127,17 @@ test.describe('saved places', () => {
     await expect(pinnedChip).toBeVisible()
   })
 
-  // A search saved from a home line is on You, saying what it finds now,
-  // and opens its page with the words in the box and the bookmark filled.
-  test('a search saved from a home line is on You, and opens its page', async ({ page, request }) => {
+  // A search is no longer saved anywhere (Dec 12), but one saved before
+  // stays on You, saying what it finds now, and opens its page.
+  test('a search saved before is still on You, and opens its page', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     // The largest kind of place: its name is a search, never one place's
     // name (a test fixture's category can be both, and its place line leads).
     const { category } = await largestCategory(request, community)
 
-    await page.goto(`/${community}`)
-    await ready(page)
-    await page.getByRole('textbox', { name: 'Search resources' }).fill(category.pluralLabel)
-    const save = page.getByRole('button', { name: new RegExp(`^Save “.+” in ${category.pluralLabel}$`) }).first()
-    await save.click()
-    await expect(save).toHaveAttribute('aria-pressed', 'true')
+    const href = `/${community}/${category.id}`
+    const saved = { key: href, words: category.pluralLabel.toLowerCase(), kind: 'category', categoryId: category.id, href, filtered: false }
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, value), ['jpc:saved-searches', JSON.stringify([saved])])
 
     await page.goto(`/${community}/you`)
     await ready(page)
@@ -152,9 +149,10 @@ test.describe('saved places', () => {
 
   // Nov 16 (the user, "Desktop You seems weird"): You's search on the photo
   // left 36px under it where the photo has 45, so the Places heading started
-  // inside the photo, half hidden under it. A computer only: a phone has no
-  // photo. Positional, so here rather than in jsdom.
-  test('on a computer, what’s saved starts below the photo, not under it', { tag: '@desktop' }, async ({ page, request }) => {
+  // inside the photo, half hidden under it. The photo went Dec 24 for a
+  // plain title; what's saved still starts below it. A computer only: a
+  // phone has neither. Positional, so here rather than in jsdom.
+  test('on a computer, what’s saved starts below the page’s title, not under it', { tag: '@desktop' }, async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const listing = await mappableListing(request, community)
     await seedPinned(page, { id: listing.id, categoryId: listing.category })
@@ -164,8 +162,8 @@ test.describe('saved places', () => {
     await expect(heading).toBeVisible()
     const photo = await page.getByTestId('category-hero').locator('> div').first().boundingBox()
     const top = (await heading.boundingBox())!.y
-    expect(photo, 'the photo').not.toBeNull()
-    expect(top, 'the Places heading starts below the photo').toBeGreaterThanOrEqual(photo!.y + photo!.height)
+    expect(photo, 'the title').not.toBeNull()
+    expect(top, 'the Places heading starts below the title').toBeGreaterThanOrEqual(photo!.y + photo!.height)
   })
 
   test('the old Pinned page goes to You', async ({ request }) => {

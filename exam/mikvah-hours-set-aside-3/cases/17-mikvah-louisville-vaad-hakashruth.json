@@ -1,0 +1,203 @@
+{
+ "id": "17-mikvah-louisville-vaad-hakashruth",
+ "place": "Mikvah: Louisville Vaad Hakashruth",
+ "url": "https://www.louisvillevaad.org/page3",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah: Louisville Vaad Hakashruth",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-louisville-vaad-hakashruth",
+  "category": "mikvah",
+  "name": "Mikvah: Louisville Vaad Hakashruth",
+  "address": "3700 Dutchmans Lane, Louisville, KY 40205",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.louisvillevaad.org/page3",
+  "text": "top of page\nThe Louisville\nVaad HaKashruth\nWe are dedicated to enriching Jewish Life in Louisville by promoting and supervising community events and working with local businesses that provide/prepare Kosher foods within our community. The Vaad Advantage: Local & Affordable\nUpdated Mikvah Protocols (as of September 14, 2023)\nThe renovation to the Mikvah is almost complete. The only thing yet to do is replace some ceiling mounted light fixtures. We will keep you posted regarding availability and progress.\nVisit the mikvah and see the improvements!!\n____________________________________________________________________________\n​\nMikvah Guidelines\nT he Louisville Community Mikvah welcomes and encourages use by all Jews of any background and/or affiliation. Our mikvah was built with community funds and is currently maintained by the Louisville Vaad HaKashruth through fees from member congregations (presently Adath Jeshurun, Anshei Sfard, Keneseth Israel and Chabad of Kentucky), families, individuals and donations. In order to help cover the ongoing costs of maintaining a clean, safe, and comfortable environment, we ask all mikvah patrons to contribute to the mikvah.\n​\nUPDATED MIKVAH P ROTOCOLS: These policies remain in place until further notice:\nALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hours). Several people are contacted in order to have the Mikvah clean, filled, heated and available at the times requested. Failure to provide adequate notice may create situation where the Mikvah is empty. Filling the Mikvah takes time. The shower in the Mikvah is available for use. Please wipe down and remove all hair and debris after using the shower.\nPLEASE BE CONSIDERATE AND GIVE THE REQUIRED NOTICE.\nWOMEN – Please note that all of our Mikvah Attendants are volunteers, and are performing these duties as an act of Chessed for our community. Please show them the proper Hakaras Hatov and respect. Please be on time for appointments. If you and the attendant schedule an appointment for a specific time, please be on time. Although we are a small community there are times when multiple women are scheduled to use the Mikvah on any given evening. When someone is late, it effects all other users and attendants. Women who wish to use the Vaad’s towels and robes will be charged a fee of $5, and payment is expected at time of use.\nPlease schedule Mikvah use with one of the following Mikvah attendants:\nGoldie Litvin – text or call (000) 000-0000 (only attendant available for Friday night)\nRivkah Lederman – text or call (000) 000-0000\nAriane Barrie-Stern – text or call (000) 000-0000\nSheila Lynch – email name@example.org or call (000) 000-0000\nMEN –use of the Mikvah before Shabbos and Yom Tov is in the afternoon hours from 3-6 pm in the summer, and 1:30 – 4 p.m. in the winter. Advance notice of intended use and time of use is required for men, as it is for women. Please call R. Lederman (000) 000-0000.\nConversions and Tevilas Keilim – The Mikvah is available during the daytime ONLY and only by advance appointment made by contacting Carla Crum, the Vaad’s secretary – name@example.org ; (000) 000-0000. All items immersed must be new and devoid of stickers. People immersing dishes must bring their own towels. The mikvah and its surrounding area including all floors and waiting area must be left clean and dry and void of any boxes, papers, etc.\nDO NOT LEAVE PERSONAL BELONGINGS BEHIND AS THEY WILL BE DISCARDED\n​\nThe Vaad requests that anyone who wants to use the Mikvah give as much advance notice of the need to use the Mikvah, if possible at least 5 days advance notice but no less than 2 days (48 hours) . Failure to give adequate notice may create a situation where the Mikvah will not be available.\n​\nIn case of urgent need for use of the mikvah during the daytime that does not conform to the\nabove guidelines, a person should contact Rabbi Yaakov Lederman at (000) 000-0000.\n​\nNight time use is strictly for women.\n​\nFees: The Mikvah serves several constituencies:\n​\nAll Jewish congregations/organizations in Louisville are encouraged to contribute to the Louisville Community Mikvah. Each member congregation/organization shall pay an annual fee of $1500. This entitles the congregation/organization’s rabbis and its members the use of the Mikvah.\nHouseholds unaffiliated with congregations shall pay an annual fee of $180. Households are defined as a person or group of people occupying a single dwelling.\nIndividuals shall pay a fee of $18.00 for one-time use. Fees must be paid prior to using the Mikvah.\nUtensil/Dish Toveling (Immersion) shall pay a fee of $9.00 per session. There are no fees for members and member congregations/organizations.\nNo one will be prohibited from the use of the Mikvah due to inability to pay.\nAll fees must be collected from patrons that are not currently a member or member congregation/organization by the person providing the service and/or by Rabbi Yaakov Lederman prior to use of the Mikvah. All fees collected shall be placed in the secured mailbox located on the wall in the waiting area.\nRabbi Yaakov Lederman at (000) 000-0000 Email: name@example.org\n&copy; 2026 by Louisville Vaad HaKashruth. Proudly created with Wix.com\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: ALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hou…",
+   "Men's Notes: ALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hou…",
+   "Keilim Notes: ALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hou…"
+  ],
+  "wrong": [
+   "Men's Hours, Fri: 3:00 PM–6:00 PM",
+   "Men's Hours, Fri: 1:30 PM–4:00 PM"
+  ],
+  "byClaude": [
+   "Men's Hours, Fri: 3:00 PM–6:00 PM",
+   "Men's Hours, Fri: 1:30 PM–4:00 PM",
+   "Women’s Notes: ALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hou…",
+   "Men's Notes: ALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hou…",
+   "Keilim Notes: ALL USERS –Anyone wishing to use the Mikvah for any purpose must provide advance notice of at least 2 full days (48 hou…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

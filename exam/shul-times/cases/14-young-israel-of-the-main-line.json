@@ -1,0 +1,147 @@
+{
+ "id": "14-young-israel-of-the-main-line",
+ "place": "Young Israel Of The Main Line",
+ "url": "https://www.yiml.org/services",
+ "capturedAt": 1797969113398,
+ "communityName": "Young Israel Of The Main Line",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-the-main-line",
+  "category": "synagogue",
+  "name": "Young Israel Of The Main Line",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.yiml.org/services",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nAbout Us\nRabbi & Rebbetzin\nShul Board\nCode of Conduct\nContact Us\nSponsor a Kiddush\nCommunity\nKashrus\nLMC Mikvah\nLower Merion Eruv\nServices\nCalendar\nAudio Libraries\nMembership\nVisitors\nHospitality\nDonate\nHome\n>\nServices\nServices\nMinyanim\nAt Young Israel of the Main Line, we strive to provide a powerful davening experience!\nClick here to view the full davening schedule\nWeekday Services\nDaily Minyanim are held at the main YIML Building (273 Montgomery Ave.)\nFriday Night Services\nFriday night services are held at The Mesivta of Greater Philadelphia (314 Levering Mill Rd.) following Candle lighting.\nShabbos Morning Services\nHashkama Minyan 7:45 AM\nLocated at the main YIML Building (273 Montgomery Ave) Kiddush Following Davening\nMain Minyan 8:45 AM\nLocated at the Mesivta (314 Levering Mill Rd) Kiddush Following Davening\nWe invite you to join us!\n12 Teves 5787\nToday's Calendar\nShacharis : 6:50 AM\nMincha/Maariv : 4:25 PM\nLate Maariv : 7:45 PM\nUpcoming Programs & Events\nJan\n1\nSpecial Shabbos with Ari Goldwag\nFriday, Jan 1\nThis week's Torah portion is Parshas Vayechi\nShabbos, Dec 26\nView Calendar\nToday's Zmanim\nAlos Hashachar\n5:52 AM\nEarliest Tallis\n6:25 AM\nNetz (Sunrise)\n7:20 AM\nLatest Shema\n9:39 AM\nZman Tefillah\n10:26 AM\nChatzos (Midday)\n12:00 PM\nMincha Gedola\n12:23 PM\nMincha Ketana\n2:43 PM\nPlag HaMincha\n3:41 PM\nShkiah (Sunset)\n4:39 PM\nTzais Hakochavim\n5:24 PM\nMore >>\nJoin Our Mailing List\nDonate Now\nPay your bill or make a donation >>\nSponsor A Shiur, Drasha or Sefer!\nSponsoring a Shiur, Drasha or Sefer is a wonderful way to honor someone or to commemorate the Yahrzeit of a loved one.\nSponsor >>\nHome |\nAbout Us |\nContact Us |\nCalendar |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 8:45 AM (Main Minyan; Kiddush Following Davening, at the Mesivta (314 Levering Mill Rd))",
+   "Shacharis Sat 7:45 AM (Hashkama Minyan; Kiddush Following Davening)",
+   "Kabbalas Shabbos Fri following Candle lighting (at The Mesivta of Greater Philadelphia (314 Levering Mill Rd.))",
+   "Shacharis Tue Dec 22 6:50 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM",
+   "Maariv Tue Dec 22 7:45 PM (Late Maariv)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 7:45 AM (Hashkama Minyan; Kiddush Following Davening)",
+   "Kabbalas Shabbos Fri following Candle lighting (at The Mesivta of Greater Philadelphia (314 Levering Mill Rd.))",
+   "Shacharis Tue Dec 22 6:50 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM",
+   "Maariv Tue Dec 22 7:45 PM (Late Maariv)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

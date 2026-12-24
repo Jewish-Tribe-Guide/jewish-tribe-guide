@@ -1,0 +1,146 @@
+{
+ "id": "21-congregation-kehillath-israel",
+ "place": "Congregation Kehillath Israel",
+ "url": "https://congki.org/shabbat-services/",
+ "capturedAt": 1797975369919,
+ "communityName": "Congregation Kehillath Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-kehillath-israel",
+  "category": "synagogue",
+  "name": "Congregation Kehillath Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://congki.org/shabbat-services/",
+  "text": "Congregation Kehillath Israel Shabbat at KI From Friday night to Havdalah\nJoin us\nIn person or online\nCome to the sanctuary at 384 Harvard Street in Brookline, or join us from home. We would love to pray, sing and learn with you.\nWatching Saturday morning on YouTube? No login needed. Please bookmark the link so you can join us every week.\nFriday nights · KICKS\n6:00 PM\nJoin on Zoom (https://kehillathisrael-org.zoom.us/j/example1)\nSaturday mornings\n9:00 AM\nWatch on YouTube (https://www.youtube.com/@congregationkehillathisrae503/live)\nSaturday afternoon & evening\nMincha, Ma’ariv & Havdalah\nTimes change weekly\nTimes & links\nFriday night\nShabbat dinners\nShabbat morning\nKiddush\nMincha to Havdalah\nWelcome\nShabbat, together\nShabbat at KI is a traditional egalitarian experience that blends prayer, Torah learning, communal singing and a table full of friends. Whether you come every week or this is your first time, you are welcome here.\nHere is how Shabbat unfolds at KI, from Friday evening through Saturday.\nStart your Shabbat with us\nFriday night\nWelcome Shabbat with song, community and prayer. Candle lighting times are on our calendar .\nKICKS: KI Community Kabbalat Shabbat\nA communal Friday evening service welcoming Shabbat at 6:00 PM . A core group of leaders shares melodies, plans and leads the service, and participants of all ages contribute weekly teachings.\nCan’t be there in person? Stream Friday night services on Zoom (https://kehillathisrael-org.zoom.us/j/example1).\nShabbat Neshama\n“Shabbat of the Soul” is a campus-wide, multigenerational service of song, roots and prayer, in partnership with Mishkan Tefila. It follows a traditional Kabbalat Shabbat and Ma’ariv with nusach, chazzanut and communal singing, using a new prayer booklet in Hebrew, English and transliteration.\nComing up:\nApr 2\nJun 4\nRegister for April 2\nShabbat dinners and special guests\nThroughout the year we gather around the Shabbat table for community dinners, including meals for the Chaggim (holidays), evenings with special guest speakers, 20s and 30s dinners and more. Check the events calendar on our homepage to see what is coming up.\nSee upcoming events\nSaturday at 9:00 AM\nShabbat morning services\nWhether you come every week or this is your first time, move through the service at your own pace, sit or stand as you are comfortable, and never hesitate to ask a neighbor to help you find the place. Times are approximate and vary a little from week to week.\n8:45 AM\nEarly start\nSome congregants begin with Pesukei DeZimrah.\n9:00 AM\nPesukei DeZimrah\nPsalms and songs of praise to open the morning.\n~9:15 AM\nShacharit\nThe main morning service, including the Shema and the Amidah.\n~10:00 AM\nTorah reading\nOur community reads and learns the weekly portion together.\n~10:45 AM\nDvar Torah and Musaf\nA sermon from one of our rabbis or a guest teacher, followed by the additional Shabbat service.\n~11:45 AM\nChildren on the bimah\nChildren join the rabbis for Adon Olam.\nFollowing along\nThe structure of the service\nTap a section to see what it includes.\n1 Pesukei DeZimrah Preliminary service Opening prayers and a series of psalms and verses of praise that warm up the heart for prayer. Page numbers are from the Sacks Siddur.\nDescription Pages\nOpening Prayers 20–33\nRabbis’ Kaddish 34–35\nPsalm 30 322–323\nMourner’s Kaddish 324–325\nVerses of Praise 326–331\nPsalms 19, 34, 90, 91 & 135 332–343\nThe Great Hallel – Psalm 136 342–345\nPsalms 33, 92, 93, Anthology of Praise 344–351\nPsalms 145, 146, 147, 148, 149, 150 352–357\nChronicles, Nehemiah, Exodus 358–359\nSong at the Sea 360–363\n‘Soul of All that Lives’ Poem 362–367\n2 Shacharit Morning service Barchu, the Shema and its blessings, the Amidah, and the Shabbat psalm. Page numbers are from the Sacks Siddur.\nDescription Pages\nFormal Transition into the Core Morning Service 366–369\nHalf Kaddish & Bar’chu 370–371\nFirst Blessing – Creation 372–375\nEl Adon 374–377\nHoliness and Creation 376–381\nSecond Blessing – Love and Torah 380–381\nThe Shema 382–385\nThird Blessing – Truth and Redemption 386–389\nPersonal Amidah 390–403\nRepetition with Kedushah 390–393\nRemaining Repetition of Amidah 394–403\nPsalm for Shabbat 152–155\nMourner’s Kaddish 142–145\n3 Torah service The heart of the morning The Torah is taken from the ark and carried through the sanctuary, and eight readers chant the weekly portion. We then hear the Haftarah and offer prayers for those who are ill, for our congregation, for our country and for Israel, and a Dvar Torah from a rabbi or guest teacher. Page numbers are from the Sacks Siddur; the weekly readings are in Etz Hayim .\nDescription Pages\nTaking out the Torah 404–408\nProcession to Torah Reading Table 408–409\nWeekly Torah Portion In Etz Hayim (red book)\nWeekly Haftarah (Prophetic) Portion In Etz Hayim (red book)\nPrayers for Congregation, Country, and Israel 418–423 and back insert\nPrayer for the New Month 424–425\nAshrei (Psalm 145) 426–428\nProcession: Returning the Torah to the Ark 428–431\nConcluding Prayer before the Ark 432–433\n4 Musaf Additional service The additional Shabbat Amidah, followed by closing songs and Adon Olam. Page numbers are from the Sacks Siddur.\nDescription Pages\nHalf Kaddish 432–433\nAdditional Service Personal Amidah 434–449\nRepetition with Kedushah 434–437\nRemaining Repetition of Amidah 438–449\nEin Keloheynu 450–451\nAleinu 454–457\nMourner’s Kaddish 456–457\nSong of Glory 458–463\nMourner’s Kaddish 462–463\nAdon Olam 464–465\nOur siddur\nKI uses the Authorized Daily Prayer Book, also known as the Sacks Siddur, prized for its clear translation and thoughtful commentary.\nShabbat Kolot\nLooking for a Shabbat morning experience for families with young children? Shabbat Kolot, a joint program of KI and Washington Square Minyan, offers a joyful, family-friendly way to celebrate Shabbat together.\nLearn about Shabbat Kolot\nAfter services\nKiddush\nShabbat morning continues over a shared table. Join us for the Kiddush luncheon after services, where there is a special holiness in gathering to eat, talk and welcome one another.\nSponsor a Kiddush. Sponsoring a Kiddush turns a meal into an act of community, gratitude and generosity. Honor a loved one, celebrate a birth or milestone, commemorate a yahrzeit, or simply express thanks, and help us welcome guests, strengthen our community and give with purpose.\nSponsor a Kiddush\nSaturday afternoon and evening\nMincha, Ma’ariv and Havdalah\nAs Shabbat winds down, join us for Mincha and Ma’ariv, and for Havdalah as we bid Shabbat farewell. Times change weekly, so please check the calendar for the latest times and links.\nClick here for upcoming times and links\nMore ways to pray with us\nFind your place at KI\nShabbat Kolot\nA joint program of KI and Washington Square Minyan that gives families several Shabbat morning experiences to choose from.\nLearn more\nReligious School (KIRS)\nJoyful, hands-on Jewish learning for the children of KI.\nLearn more\nDaily minyan\nJoin us on weekday mornings and evenings, in person or on Zoom.\nJoin on Zoom\nNew to KI?\nWe would love to meet you. Find out about membership and getting involved.\nJoin KI\nWe would love to see you\nQuestions about Shabbat at KI or visiting for the first time? Reach out and we will be happy to help.\n384 Harvard Street, Brookline, MA 02446\n(000) 000-0000 · name@example.org\nWatch on YouTube (https://www.youtube.com/@congregationkehillathisrae503/live)\nView the calendar\nCopyright &copy; 2026 Congregation Kehillath Israel. All Rights Reserved.\nProudly powered by Visual Composer and WordPress\nCONTACT US\n384 Harvard Street\nBrookline, MA 02446\n(000) 000-0000\nOFFICE HOURS\nMonday - Thursday, 9am - 5pm\nFriday, 9am - 4pm\nEmail KI\nSign Up for KI Newsletters\n×"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:00 PM (KICKS)"
+  ],
+  "wrong": [
+   "Shacharis Sat 8:45 AM",
+   "Mincha & Maariv Sat Times change weekly"
+  ],
+  "missed": [
+   "Shacharis Sat 9:00 AM"
+  ],
+  "byClaude": [
+   "Shacharis Sat 8:45 AM",
+   "Kabbalas Shabbos Fri 6:00 PM (KICKS)",
+   "Mincha & Maariv Sat Times change weekly"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

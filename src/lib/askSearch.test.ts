@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import type { DirectoryResource } from '@/types'
-import { foundFor, nearMiss, searchAsk } from './askSearch'
+import { foundFor, namedElsewhere, nearMiss, searchAsk } from './askSearch'
 import { placeTime } from '@/test/placeTime'
 
 // Shaped on real Philly listings: the fields, tags and spellings are the ones
@@ -125,6 +125,27 @@ describe('searchAsk — the questions people actually typed', () => {
   it('shows results while a word is still being typed', () => {
     expect(names('chal')).toContain('ShopRite of Garden State Pavilion')
     expect(names('trader jo')).toEqual(["Trader Joe's"])
+  })
+
+  // Dec 15: "sa" said nothing was found while Say She Ate was the answer,
+  // and "PS" found nothing for P.S. & Co.
+  it('finds a name from its first letters, before a third is typed', () => {
+    const sayShe = listing('restaurant', 'Say She Ate', 39.95, -75.16)
+    const ps = listing('restaurant', 'P.S. & Co.', 39.95, -75.17)
+    const more = [...listings, sayShe, ps]
+    const found = (input: string) => searchAsk(more, categories, input).hits.map((h) => h.item.name)
+    expect(found('sa')).toContain('Say She Ate')
+    expect(found('Say')).toContain('Say She Ate')
+    // Once a space ends it, two letters are a word of their own, as before.
+    expect(found('sa ')).not.toContain('Say She Ate')
+  })
+
+  it('reads a name written with periods as the letters', () => {
+    const ps = listing('restaurant', 'P.S. & Co.', 39.95, -75.17)
+    const found = (input: string) => searchAsk([...listings, ps], categories, input).hits.map((h) => h.item.name)
+    expect(found('ps')).toEqual(['P.S. & Co.'])
+    expect(found('PS ')).toEqual(['P.S. & Co.'])
+    expect(found('p.s.')).toEqual(['P.S. & Co.'])
   })
 
   it('never loses results to a word that is still being typed', () => {
@@ -646,5 +667,37 @@ describe('searchAsk — a sukkah', () => {
     const result = searchAsk([withSukkah], categories, 'sukkah')
     expect(result.categoryIds).toBeNull()
     expect(result.hits.map((h) => h.item.name)).toEqual(['Garden Grill'])
+  })
+})
+
+describe('namedElsewhere — another kind of place, searched on a category page (board P6)', () => {
+  const mikvah = makeCategory({ id: 'mikvah', label: 'Mikvah', pluralLabel: 'Mikvaot' })
+  const all = [...categories, mikvah]
+  const onPage = (input: string, categoryId: string) => {
+    const page = all.find((c) => c.id === categoryId)!
+    const result = searchAsk(listings.filter((l) => l.category === categoryId), [page], input, { categoryId })
+    return namedElsewhere(result, all, categoryId)
+  }
+
+  it('names the category a kind of place belongs to', () => {
+    expect(onPage('mikvah', 'restaurant')).toEqual(['mikvah'])
+    expect(onPage('mikvah near me', 'restaurant')).toEqual(['mikvah'])
+    expect(onPage('shul', 'hotel')).toEqual(['synagogue'])
+  })
+
+  it('is nothing when the search is about this category', () => {
+    expect(onPage('kosher food', 'restaurant')).toEqual([])
+    expect(onPage('shul', 'synagogue')).toEqual([])
+  })
+
+  it('is nothing for a search with more to look for, or no kind of place', () => {
+    expect(onPage('dairy', 'restaurant')).toEqual([])
+    expect(onPage('chalavita', 'restaurant')).toEqual([])
+    expect(onPage('mikvah chalavita', 'restaurant')).toEqual([])
+  })
+
+  it('is nothing when the community has no such category', () => {
+    const result = searchAsk(listings.filter((l) => l.category === 'restaurant'), [restaurant], 'mikvah', { categoryId: 'restaurant' })
+    expect(namedElsewhere(result, categories, 'restaurant')).toEqual([])
   })
 })

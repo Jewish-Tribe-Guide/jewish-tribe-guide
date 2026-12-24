@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { knownParams } from '@/lib/knownCommunity'
 import HomeScreen from './HomeScreen'
 import { ListingsProvider } from '@/lib/listingsContext'
 import { listApprovedResources } from '@/lib/resourceStore'
@@ -17,7 +18,7 @@ import { buildJsonLdScript } from '@/lib/jsonLdScript'
 // unindexed. Every other generateMetadata under [community] needs the same
 // fix — see [slug]/page.tsx, [slug]/[id]/page.tsx, map/page.tsx, all/page.tsx.
 export async function generateMetadata(props: PageProps<'/[community]'>): Promise<Metadata> {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   return { alternates: { canonical: `${siteUrl()}${routes.home(community)}` } }
 }
 
@@ -29,7 +30,7 @@ export const instant = false
 // (useSearchParams et al.), so nothing in this tree suspends and the whole
 // page prerenders for real.
 export default async function HomePage(props: PageProps<'/[community]'>) {
-  const { community } = await props.params
+  const { community } = await knownParams(props.params)
   // The home screen's search covers every place, so this is the one screen
   // that genuinely needs the full set. Loaded here rather than fetched after
   // hydration, so the search works on first paint. null on failure — see

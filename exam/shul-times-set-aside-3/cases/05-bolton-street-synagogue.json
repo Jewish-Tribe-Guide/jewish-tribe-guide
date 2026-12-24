@@ -1,0 +1,253 @@
+{
+ "id": "05-bolton-street-synagogue",
+ "place": "Bolton Street Synagogue",
+ "url": "https://www.boltonstreet.org/calendar/",
+ "capturedAt": 1798034669411,
+ "communityName": "Bolton Street Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bolton-street-synagogue",
+  "category": "synagogue",
+  "name": "Bolton Street Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.boltonstreet.org/calendar/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 9:00 AM–12:00 PM: Religious School\n2026-12-20 (Sun) 10:00 AM–11:30 AM: Annual Gift Wrap Event\n2026-12-20 (Sun) 11:00 AM–12:00 PM: Teen Seminar\n2026-12-20 (Sun) 1:30 PM–2:30 PM: IC4BL Rally\n2026-12-25 (Fri) 6:30 PM–7:30 PM: ZOOM Shabbat Service Only Led by Rabbi Andy Gordon\n2027-01-01 (Fri) 6:30 PM–7:30 PM: Shabbat Service led by Rabbi Gordon\n2027-01-01 (Fri) 7:30 PM–8:30 PM: New Year's Oneg\n\nGo\nClose\nCalendar\nMembership\nDonate\nMember Portal\nToggle navigation\nWelcome\nMission, Vision & Values\nOur Rabbi\nOur Staff\nOur Leadership\nMembership\nContact Us\nPray\nShabbat\nPastoral Care\nFestivals & Holidays\nPassover\nHanukkah\nHigh Holy Days\nSchedule High Holy Days 2026/5787\nHigh Holy Day Guest & Non-Member Registration\nBook of Remembrance 2026/5787\nConnect\nUpcoming Events\nConnect\nTikkun Olam\nEnvironmental Stewardship\nFamilies with Young Children\nBOLT – Young Professionals\nLGBTQ Chavurah\nBSS 6T+\nCommittees\nCelebrate\nBris & Baby Naming\nB’nai Mitzvah\nWeddings\nRent Our Space\nLearn\nReligious School\nAdult Education\nBecoming Jewish\nGive\nL’dor V’dor – 40th Anniversary Campaign\nGive\nEtz Chaim Legacy Society\nBSS Apparel Shop\nCalendar\nMembership\nDonate\nMember Portal\nCalendar\nBolton Street Synagogue\n212 W. Cold Spring Lane, Baltimore, MD 21210\nPhone: (000) 000-0000\nStay Connected\nOffice Hours\nTuesday through Friday, 10am - 4pm\nHome\nWelcome\nPray\nConnect\nCelebrate\nLearn\nCopyright &copy; 2026 Bolton Street Synagogue. All rights reserved. Website designed by Addicott Web .",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-25 (Fri) 6:30 PM–7:30 PM: ZOOM Shabbat Service Only Led by Rabbi Andy Gordon"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2027-01-01 (Fri) 6:30 PM–7:30 PM: Shabbat Service led by Rabbi Gordon",
+     "2027-01-01 (Fri) 7:30 PM–8:30 PM: New Year's Oneg"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-01-01",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Service led by Rabbi Gordon"
+    },
+    {
+     "date": "2027-02-19",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Evening Service led by Rabbi Dan Plotkin and Keith Adams"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Evening Service led by Rabbi Andy Gordon, Rabbi Micah Lapidus, and Melvin Kindall Myles"
+    },
+    {
+     "date": "2027-03-05",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Service led by Rabbi Gordon, Cory Hermann, and our Gimmel/Dalet/Hey Students"
+    },
+    {
+     "date": "2027-02-05",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Service led by Rabbi Gordon, Cory Hermann, and our Gan/Aleph/Bet Classes"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Service Led by Rabbi Andy Gordon and Rabbi Ben Shalva"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "ZOOM Shabbat Service Only Led by Rabbi Andy Gordon"
+    },
+    {
+     "date": "2027-02-27",
+     "time": "10:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service led by Rabbi Andy Gordon and Rabbi Ben Shalva"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "10:30 AM",
+     "end": "12:00 PM",
+     "title": "Shabbat Morning Service & the Bat Mitzvah of Annika Link"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Service Led by Rabbi Andy Gordon, Cantor Michael Mandel, and our BSS Choir"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "6:45 PM",
+     "end": "7:45 PM",
+     "title": "Shabbat Service led by Rabbi Andy Gordon and B Street Band and the Bible Players"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "Shabbat Service led by Cantor Michael Mandel and David Steinhorn"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "6:30 PM",
+     "end": "7:30 PM",
+     "title": "URJ Shabbat Service with Special Guest Rabbi Stacy Rigler"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (until 7:30 PM; Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (until 7:30 PM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (until 7:30 PM; Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (until 7:30 PM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

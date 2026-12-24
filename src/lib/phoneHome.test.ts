@@ -2,54 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { CategoryField } from './categories'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { Eruv } from './eruv'
-import { eruvSummary, openNowRows, rightNowChosen, rightNowDay, rightNowPicks, sourcesRead, sourcesSentence, trustFacts, trustLine } from './phoneHome'
+import { eruvSummary, minyanFace, openNowRow, openNowRows, rightNowChosen, rightNowPicks, lastChecks, sourcesRead, sourcesSentence } from './phoneHome'
 import { placeTime } from '@/test/placeTime'
 
 const NY = 'America/New_York'
 const DAY = 24 * 60 * 60 * 1000
-
-describe('the trust line', () => {
-  const food = makeCategory({ id: 'food' })
-  const shuls = makeCategory({ id: 'shuls' })
-  const now = Date.parse('2026-10-13T16:30:00Z')
-  const synced = (id: string, daysAgo: number | null, category = 'food') =>
-    makeListing({ id, category, googleSyncedAt: daysAgo === null ? undefined : new Date(now - daysAgo * DAY).toISOString() })
-
-  it('counts the places, and those Google checked this week', () => {
-    const facts = trustFacts([synced('a', 0.5), synced('b', 3), synced('c', 9), synced('d', null, 'shuls')], [food, shuls], now)
-    expect(facts).toEqual({ places: 4, googleChecked: 3, checkedThisWeek: 2, dated: 3, checked: [] })
-    expect(trustLine(facts)).toBe('4 places · checked with Google')
-  })
-
-  it('only places in a category the guide shows', () => {
-    expect(trustFacts([synced('a', 1), synced('b', 1, 'hidden')], [food], now).places).toBe(1)
-  })
-
-  // A community that doesn't sync with Google, and one whose nightly check
-  // has stopped: neither may say "every night".
-  it('says nothing about Google where nothing is checked, or nothing this week', () => {
-    expect(trustLine(trustFacts([synced('a', null), synced('b', null)], [food], now))).toBe('2 places')
-    expect(trustLine(trustFacts([synced('a', 12), synced('b', null)], [food], now))).toBe('2 places')
-  })
-
-  // The user, Oct 17. A date is a person's confirmation or Google's update;
-  // a place with neither says "Not confirmed by anyone yet", so the claim
-  // waits for the last one (23 of 155 on the live site, Oct 17).
-  it('“every listing dated” once every place has a date, and not before', () => {
-    const confirmed = (id: string) => makeListing({ id, category: 'food', confirmedAt: new Date(now - 30 * DAY).toISOString() })
-    expect(trustLine(trustFacts([synced('a', 1), confirmed('b')], [food], now))).toBe('2 places · every listing dated')
-    expect(trustLine(trustFacts([synced('a', 1), confirmed('b'), synced('c', null)], [food], now))).toBe('3 places · checked with Google')
-    expect(trustLine(trustFacts([], [food], now))).toBe('0 places')
-  })
-
-  // The server render has no clock: it says what the data says, and the
-  // week is counted once the page knows what day it is.
-  it('before there’s a clock, says Google if anything was ever checked', () => {
-    const facts = trustFacts([synced('a', 12), synced('b', null)], [food], null)
-    expect(facts.checkedThisWeek).toBeNull()
-    expect(trustLine(facts)).toBe('2 places · checked with Google')
-  })
-})
 
 describe('right now, on a weekday: what’s open', () => {
   const hours: CategoryField = { key: 'hours', label: 'Hours', type: 'hours' }
@@ -156,6 +113,43 @@ describe('right now, on a weekday: what’s open', () => {
     expect(openNowRows([place('a', 'grocery', open, { isKosher: 'Kosher Store' })], [stores], lunch)[0].parts).toEqual(['1 kosher store'])
   })
 
+  // Board right-now-photos-dec14 C (the user, Dec 14): the row shows one
+  // real place's picture, the nearest open one that has a picture, with the
+  // rest as "+N" behind it; overnight, the first to open.
+  it('pictures the nearest open place that has a picture; overnight, the first to open', () => {
+    const here = { lat: 39.95, lng: -75.16 }
+    const listings = [
+      place('far', 'food', open, { name: 'Far', photo: 'https://x/far.png', geo: { lat: 40.1, lng: -75.3 } }),
+      place('near', 'food', open, { name: 'Near', photo: 'https://x/near.png', geo: { lat: 39.951, lng: -75.161 } }),
+      place('nearest', 'food', open, { name: 'Nearest, no picture', geo: { lat: 39.95, lng: -75.16 } }),
+      place('shut', 'food', shut, { name: 'Shut', photo: 'https://x/shut.png', geo: { lat: 39.95, lng: -75.16 } }),
+    ]
+    expect(openNowRow(food, listings, lunch, here)?.face).toEqual({ name: 'Near', photo: 'https://x/near.png' })
+    // No location: the first with a picture, in the admin's order.
+    expect(openNowRow(food, listings, lunch)?.face).toEqual({ name: 'Far', photo: 'https://x/far.png' })
+    // None open: the one that opens first, even without a location.
+    const three = placeTime(2026, 9, 13, 3, 0)
+    expect(openNowRow(food, listings, three, here)).toEqual(expect.objectContaining({ open: 0, opens: { at: '6 AM', first: 'Shut' }, face: { name: 'Shut', photo: 'https://x/shut.png' } }))
+    // No picture anywhere: no face, and the row keeps its icon.
+    expect(openNowRow(food, [place('a', 'food', open)], lunch, here)?.face).toBeUndefined()
+  })
+
+  it('pictures the next minyan’s shul; of several at that minute, the nearest with a picture', () => {
+    const here = { lat: 39.95, lng: -75.16 }
+    const shuls = [
+      makeListing({ id: 'far', category: 'shuls', name: 'Far', photo: 'https://x/far.jpg', geo: { lat: 40.1, lng: -75.3 } }),
+      makeListing({ id: 'near', category: 'shuls', name: 'Near', photo: 'https://x/near.jpg', geo: { lat: 39.951, lng: -75.161 } }),
+      makeListing({ id: 'bare', category: 'shuls', name: 'Bare', geo: here }),
+      makeListing({ id: 'other', category: 'shuls', name: 'Not davening then', photo: 'https://x/other.jpg', geo: here }),
+    ]
+    expect(minyanFace(['far'], shuls, here)).toEqual({ name: 'Far', photo: 'https://x/far.jpg' })
+    expect(minyanFace(['far', 'near', 'bare'], shuls, here)).toEqual({ name: 'Near', photo: 'https://x/near.jpg' })
+    expect(minyanFace(['near', 'far'], shuls)).toEqual({ name: 'Near', photo: 'https://x/near.jpg' })
+    // A shul with no picture, or none at all: the row keeps its icon.
+    expect(minyanFace(['bare'], shuls, here)).toBeNull()
+    expect(minyanFace([], shuls, here)).toBeNull()
+  })
+
   it('at most three parts', () => {
     const four: CategoryField = { ...meatDairy, options: ['A', 'B', 'C', 'D'].map((v) => ({ value: v, label: v })) }
     const cat = makeCategory({ id: 'food', detailFields: [hours, four] })
@@ -205,28 +199,6 @@ describe('what Right now can answer, and what the admin chose', () => {
     ])
     expect(rightNowChosen(all, listings, ['deleted', 'hotels', 'grocery']).map((p) => p.category.id)).toEqual(['grocery'])
     expect(rightNowChosen(all, listings, [])).toEqual([])
-  })
-})
-
-describe('the label over Right now', () => {
-  // No Hebrew date (the user, Oct 18: the phone home read as too Jewish for
-  // everyone it serves).
-  it('just the weekday', () => {
-    expect(rightNowDay(Date.parse('2026-10-13T16:30:00Z'), NY, false)).toBe('Tuesday')
-  })
-
-  it('Saturday is Shabbos while it is Shabbos', () => {
-    expect(rightNowDay(Date.parse('2026-10-17T15:00:00Z'), NY, true)).toBe('Shabbos')
-  })
-
-  // The user, Nov 14: after havdalah Right now shows what's open, under
-  // "Shabbos". It's Saturday night.
-  it('Saturday after havdalah is Saturday', () => {
-    expect(rightNowDay(Date.parse('2026-10-18T00:30:00Z'), NY, false)).toBe('Saturday')
-  })
-
-  it('nothing before there’s a clock', () => {
-    expect(rightNowDay(null, NY, false)).toBeNull()
   })
 })
 
@@ -293,7 +265,7 @@ describe('the eruvim, on the Friday card, for someone who hasn’t said where th
 describe('how this guide stays right: what it checked this week', () => {
   const now = Date.parse('2026-10-16T17:30:00Z')
   const ago = (days: number) => new Date(now - days * DAY).toISOString()
-  const facts = { places: 155, googleChecked: 135, checkedThisWeek: 129, dated: 132, checked: [] }
+  const last = { google: ago(0.5), checks: {} }
   const from = (days: number) => ({ from: 'A source', at: ago(days) })
   const shuls = makeCategory({ id: 'shuls' })
   const mikvahs = makeCategory({ id: 'mikvahs', detailFields: [{ key: 'women', label: 'Women', type: 'boolean' }, { key: 'womenHours', label: 'Hours', type: 'hours', audienceKey: 'women' }] })
@@ -310,22 +282,27 @@ describe('how this guide stays right: what it checked this week', () => {
       makeListing({ id: 'h', category: 'hospitals', sectionFrom: { call: from(9) } }),
       makeListing({ id: 'k', category: 'food', sectionFrom: { kosher: from(2) }, itemMenu: { dishes: { Kugel: ago(3) } } }),
     ]
-    expect(trustFacts(listings, cats, now).checked).toEqual(['times', 'mikvah', 'kosher', 'menus'])
-    expect(trustFacts(listings, cats, null).checked).toEqual([])
+    expect(sourcesRead(lastChecks(listings, cats), [], now).checks).toEqual(['times', 'mikvah', 'kosher', 'menus'])
   })
 
-  it('a place dated by a check counts as dated', () => {
-    expect(trustFacts([makeListing({ id: 'k', category: 'food', sectionConfirmed: { kosher: ago(1) }, sectionFrom: { kosher: from(1) } })], cats, now).dated).toBe(1)
+  it('keeps the newest date of each check and of Google, from places in a category the guide shows', () => {
+    const listings = [
+      makeListing({ id: 'a', category: 'shuls', googleSyncedAt: ago(9), sectionFrom: { weekday: from(9) } }),
+      makeListing({ id: 'b', category: 'shuls', googleSyncedAt: ago(2), sectionFrom: { shabbos: from(3) } }),
+      makeListing({ id: 'c', category: 'hidden', googleSyncedAt: ago(0.1), sectionFrom: { weekday: from(0.1) } }),
+    ]
+    expect(lastChecks(listings, cats)).toEqual({ google: ago(2), checks: { times: ago(3) } })
+    expect(lastChecks([], cats)).toEqual({ google: null, checks: {} })
   })
 
   it('names everything checked, no source, then Google', () => {
-    const read = sourcesRead({ ...facts, checked: ['times', 'mikvah', 'kosher', 'menus', 'hospitals'] }, [ago(0.01), null], now)
+    const read = sourcesRead({ ...last, checks: { times: ago(1), mikvah: ago(1), kosher: ago(1), menus: ago(1), hospitals: ago(1) } }, [ago(0.01), null], now)
     expect(read).toEqual({ google: true, checks: ['times', 'mikvah', 'kosher', 'menus', 'hospitals', 'eruv'] })
     expect(sourcesSentence(read)).toBe('Minyan times, mikvah hours, kosher certifications, menus, hospitals and eruv status. Places on Google Maps are checked against Google.')
   })
 
   it('a check that stopped over a week ago claims nothing', () => {
-    const read = sourcesRead(facts, [null, ago(8)], now)
+    const read = sourcesRead({ ...last, checks: { kosher: ago(8) } }, [null, ago(8)], now)
     expect(read).toEqual({ google: true, checks: [] })
     expect(sourcesSentence(read)).toBe('Places on Google Maps are checked against Google.')
   })
@@ -342,7 +319,7 @@ describe('how this guide stays right: what it checked this week', () => {
       { kind: 'kosher' as const, at: ago(6) },
       { kind: 'eruv' as const, at: ago(9) },
     ]
-    const read = sourcesRead({ ...facts, checked: ['menus'] }, [], now, ran)
+    const read = sourcesRead({ ...last, checks: { menus: ago(1) } }, [], now, ran)
     expect(read.checks).toEqual(['times', 'mikvah', 'kosher', 'menus', 'hospitals'])
     expect(sourcesSentence(read)).toBe('Minyan times, mikvah hours, kosher certifications, menus and hospitals. Places on Google Maps are checked against Google.')
   })
@@ -353,13 +330,14 @@ describe('how this guide stays right: what it checked this week', () => {
   })
 
   it('nothing read at all: no sentence, and Google only when it checked this week', () => {
-    expect(sourcesRead({ ...facts, checkedThisWeek: 0 }, [], now).google).toBe(false)
+    expect(sourcesRead({ google: ago(12), checks: {} }, [], now).google).toBe(false)
+    expect(sourcesRead({ google: null, checks: {} }, [], now).google).toBe(false)
     expect(sourcesSentence({ google: false, checks: [] })).toBeNull()
   })
 
   // A phone a few minutes slow sees a check made just now as still to come.
   it('a check a few minutes ahead of the phone’s clock still counts; a day ahead doesn’t', () => {
-    expect(sourcesRead(facts, [new Date(now + 3 * 60_000).toISOString()], now).checks).toEqual(['eruv'])
-    expect(sourcesRead(facts, [new Date(now + DAY).toISOString()], now).checks).toEqual([])
+    expect(sourcesRead(last, [new Date(now + 3 * 60_000).toISOString()], now).checks).toEqual(['eruv'])
+    expect(sourcesRead(last, [new Date(now + DAY).toISOString()], now).checks).toEqual([])
   })
 })

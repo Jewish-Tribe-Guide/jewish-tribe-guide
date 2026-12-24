@@ -1,0 +1,189 @@
+{
+ "id": "05-congregation-emanu-el",
+ "place": "Congregation Emanu El",
+ "url": "https://www.emanuelhouston.org/",
+ "capturedAt": 1798061171546,
+ "communityName": "Congregation Emanu El",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-emanu-el",
+  "category": "synagogue",
+  "name": "Congregation Emanu El",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.emanuelhouston.org/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-25 (Fri) 6:00 PM–7:00 PM: Kabbalat Shabbat\n2026-12-26 (Sat) 9:00 AM–10:00 AM: Mindfulness Meditation\n2026-12-26 (Sat) 9:15 AM–10:15 AM: Shabbat Morning Torah Study\n2026-12-26 (Sat) 10:30 AM–11:30 AM: Shabbat Morning Chapel Service\n\n×\nSearch the Congregation Emanu El Houston Website\nLivestream\nCalendar\nBecker School\nHelfman RS\nMy CEE\nLivestream\nCalendar\nBecker School\nHelfman RS\nMy CEE\nTake a Civil Rights journey to the American South with Rabbi Fixler and Cantor Simmons. You’ll hear from local experts and activists, and explore how Jews took part in the fight for equality.\nTrip Dates: April 29–May 2, 2027\nExplore details & join the journey\nThe Phillip Hall Singers are back!\nJoin us on January 15 as we celebrate the legacy of Martin Luther King, Jr.\nLearn more!\nNew to Emanu El?\nWhether you are exploring Jewish life, looking for a place to worship, visiting with family or friends, or simply curious, you are welcome.\nVisiting somewhere new can feel intimidating. We’re here to help you feel comfortable before you arrive, with answers to your questions, so you can spend less time wondering and more time feeling at home.\nFind service information, directions and parking information, and what to expect before your first visit.\nPlan your visit to Emanu El\n\" alt=\"; ?>\" />\nMeet our JFS Counseling Team\nIn partnership with Alexander Jewish Family Service, Emanu El offers mental health support, healing, community, and connection for congregants in our spiritual home through The Shalva Project.\nOur clinician, Anna Ashburn is a Licensed Clinical Social Worker in Texas.\nOur case manager, Emily Hopshire, serves as a Case Management Specialist with Alexander JFS.\nLearn About The Shalva Project\nShabbat\nThis Week\nFriday Night\nKabbalat Shabbat 6:00 pm\nShabbat Day\nMeditation 9:00 am\nTorah Study 9:15 am\nMorning Service 10:30 am\nLearn More\nNews & Information at Emanu El\nVIEW\nRelated Videos\nView All\nShabbat Worship\nHeld Tightly by the Land\nDec. 18, 2026\nWatch Now\nShabbat Worship\nOur Brother’s Keeper: Interfaith Friendships in Houston\nDec. 11, 2026\nWatch Now\nShabbat Worship\nGratitude Turns Struggle into Strength\nNov. 27, 2026\nWatch Now\nUpcoming Events\nView Calendar\nShabbat Schmooze and Schmear\nJanuary 2, 2027 @ 11:30 am\nSisterhood: History of Rock & Roll\nJanuary 7, 2027 @ 11:30 am\nMotherhood Together\nJanuary 7, 2027 @ 11:30 am\n1500 Sunset Blvd\nHouston, Texas 77005\nPhone: (000) 000-0000\nStay up-to-date on new events and more.\n&copy; 2026 Congregation Emanu El.\nAll Rights Reserved.\nPrivacy Policy\nMember Terms\nGet Directions to Emanu El\nAccessibility at Emanu El",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-25 (Fri) 6:00 PM–7:00 PM: Kabbalat Shabbat",
+     "2026-12-26 (Sat) 9:00 AM–10:00 AM: Mindfulness Meditation",
+     "2026-12-26 (Sat) 9:15 AM–10:15 AM: Shabbat Morning Torah Study",
+     "2026-12-26 (Sat) 10:30 AM–11:30 AM: Shabbat Morning Chapel Service"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": []
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-25",
+     "time": "6:00 PM",
+     "end": "7:00 PM",
+     "url": "https://www.emanuelhouston.org/event/kabbalat-shabbat-9-2025-05-23-2/2026-12-25/",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "10:30 AM",
+     "end": "11:30 AM",
+     "url": "https://www.emanuelhouston.org/event/shabbat-morning-chapel-services-2/2026-12-26/",
+     "title": "Shabbat Morning Chapel Service"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:00 PM)",
+   "Shacharis Sat Dec 26 10:30 AM (until 11:30 AM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:00 PM)",
+   "Shacharis Sat Dec 26 10:30 AM (until 11:30 AM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

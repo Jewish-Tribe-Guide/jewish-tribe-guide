@@ -50,18 +50,22 @@ describe('HeroHeading — desktop headline vs. mobile heroTitle', () => {
 
   // The phone home (the user, Oct 17): no headline and no mission on show.
   // The big line is the page's <h1> for screen readers and search engines,
-  // and the trust line takes the top. (It was the separate heroTitle until
-  // that field left the admin, Nov 4.)
-  it('mobile: the big line is the page heading for screen readers only; no mission; the trust line on top', () => {
-    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} trust={<div data-testid="trust-stub" />} />)
+  // and the greeting takes the top (board H2b, Dec 12; the trust line
+  // before it). (It was the separate heroTitle until that field left the
+  // admin, Nov 4.)
+  it('mobile: the big line is the page heading for screen readers only; no mission; the greeting on top', () => {
+    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} greeting={<div data-testid="greeting-stub" />} />)
 
     const phoneHeading = within(screen.getByTestId('phone-hero')).getByRole('heading', { level: 1 })
     expect(phoneHeading).toHaveTextContent(settings.desktopHeroHeadline)
     expect(phoneHeading).toHaveClass('sr-only')
     expect(screen.queryByText(settings.heroTitle)).not.toBeInTheDocument()
     expect(screen.queryByText(settings.mission)).not.toBeInTheDocument()
-    const hero = screen.getByTestId('phone-hero')
-    expect(hero.firstElementChild?.nextElementSibling).toBe(screen.getByTestId('trust-stub'))
+    // Before the phone's search, and outside the phone-only section: the
+    // computer shows it under its search (board D4, Dec 16).
+    const greeting = screen.getByTestId('greeting-stub').parentElement!
+    expect(greeting.nextElementSibling).toBe(screen.getByTestId('phone-hero'))
+    expect(greeting).toHaveClass('order-1', 'desktop:order-2')
   })
 })
 
@@ -91,67 +95,24 @@ describe('HeroHeading — Phase 3 desktop details', () => {
     expect(screen.queryByText(/stronger Jewish/)).not.toBeInTheDocument()
   })
 
-  // Nov 11, board C: the headline, the search and what to try, centred
-  // over the dimmed photo; Browse Categories and View Map gone (the header
-  // has Categories and Map).
-  it('desktop: centred over the dimmed photo, white type, no Browse or Map buttons', () => {
-    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} searchPrompts={['Challah']} onPickPrompt={vi.fn()} />)
-    const hero = screen.getByTestId('desktop-hero')
-    const column = hero.querySelector('h1')!.parentElement!
-    expect(column.className).toMatch(/\bitems-center\b/)
-    expect(column.className).toMatch(/\btext-center\b/)
-    expect(hero.querySelector('h1')!.className).toMatch(/\btext-white\b/)
-    // 48px, so the line spans about the search box's 720px under it rather
-    // than sitting narrower than the box (Nov 11).
-    expect(hero.querySelector('h1')!.className).toMatch(/\btext-\[3rem\]/)
-    expect(column.className).toMatch(/\bmax-w-\[880px\]/)
-    expect(hero.querySelector('h1')!.nextElementSibling!.className).toMatch(/\bmax-w-\[688px\]/)
-    expect(hero.querySelector('[class*="rgba(15,23,42,0.55)"]')).not.toBeNull()
-    expect(within(hero).queryByRole('button', { name: /Browse Categories|View Map/ })).not.toBeInTheDocument()
-    // The chips read on the dark photo.
-    expect(within(hero).getByRole('button', { name: 'Challah' }).className).toMatch(/\btext-white\b/)
-  })
-})
-
-// The hero's photo panel — desktopHeroImage is admin-editable (Site's Home
-// page). Two things matter here: a real photo is decoration, an empty alt a
-// screen reader passes by (the user, Nov 4: no "Photo description" to fill
-// in; the big line beside it says what the page is), and a deployment with
-// nothing set still renders instead of breaking.
-describe('HeroHeading — the photo panel', () => {
-  const settings = {
-    name: 'Philly Jewish Guide',
-    heroTitle: 'What are you looking for?',
-    mission: 'Your guide to Jewish Philadelphia',
-    searchPlaceholder: 'Search — kosher food, mikvah, shuls, schools…',
-    desktopHeroHeadline: 'Your guide to Jewish Philadelphia',
-    desktopHeroSubhead: '',
-  }
-
-  // A description saved before Nov 4 is still in the row; it isn't read.
-  it('renders the configured photo as decoration, with an empty alt, whatever description was saved', () => {
+  // Board D4 (Dec 16): on the computer, the search with the location and
+  // Tell us pills beside it, on the page. No photo, no headline to see; the
+  // headline is still the page's h1 for a screen reader.
+  it('desktop: the search and its pills, no photo, an h1 only a screen reader hears', () => {
     const { container } = render(
       <HeroHeading
-        settings={{ ...settings, desktopHeroImage: { url: 'https://images.unsplash.com/photo-test', alt: 'A test skyline' } }}
+        settings={{ ...settings, desktopHeroImage: { url: 'https://images.unsplash.com/photo-test', alt: '' } }}
         query=""
         onQueryChange={vi.fn()}
+        actions={<button type="button">Tell us</button>}
       />,
     )
-
-    const img = container.querySelector('img[src*="photo-test"]')!
-    expect(img.getAttribute('alt')).toBe('')
-    expect(screen.queryByAltText('A test skyline')).toBeNull()
-  })
-
-  it('falls back to a plain aria-hidden gradient when no photo is configured', () => {
-    const { container } = render(
-      <HeroHeading settings={{ ...settings, desktopHeroImage: null }} query="" onQueryChange={vi.fn()} />,
-    )
-
-    // No <img> at all: the placeholder is a CSS gradient, not an <img>
-    // with an empty or missing alt (which would be its own violation).
+    const hero = screen.getByTestId('desktop-hero')
+    expect(within(hero).getByRole('textbox')).toBeInTheDocument()
+    expect(within(hero).getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
     expect(container.querySelector('img')).toBeNull()
-    expect(container.querySelector('[data-testid="desktop-hero"] [aria-hidden="true"][class*="bg-gradient"]')).toBeTruthy()
+    expect(hero.querySelector('h1')).toHaveClass('sr-only')
+    expect(hero.querySelector('h1')).toHaveTextContent(settings.desktopHeroHeadline)
   })
 })
 
@@ -355,74 +316,6 @@ describe('HeroHeading — no community-maintained banner', () => {
     render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} />)
     expect(screen.queryByText(/Community-maintained\./)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add a place' })).not.toBeInTheDocument()
-  })
-})
-
-// Questions to tap under the empty box: the first try at search, made one
-// that works (see searchPrompts.ts).
-describe('HeroHeading — example questions', () => {
-  const settings = {
-    name: 'Philly Jewish Guide',
-    heroTitle: 'What are you looking for?',
-    mission: 'Your guide to Jewish Philadelphia',
-    searchPlaceholder: 'Ask a question',
-    desktopHeroHeadline: 'Your guide to Jewish Philadelphia',
-    desktopHeroSubhead: '',
-    desktopHeroImage: null,
-  }
-
-  // A tap goes where Enter would (Landing's onPickPrompt): the box isn't
-  // filled first.
-  it('offers them under an empty box, and a tap picks it', async () => {
-    const user = userEvent.setup()
-    const onQueryChange = vi.fn()
-    const onPickPrompt = vi.fn()
-    render(
-      <HeroHeading settings={settings} query="" onQueryChange={onQueryChange} searchPrompts={['Next Mincha', 'Kosher wine']} onPickPrompt={onPickPrompt} />,
-    )
-    await user.click(screen.getAllByRole('button', { name: 'Kosher wine' })[0])
-    expect(onPickPrompt).toHaveBeenCalledWith('Kosher wine')
-    expect(onQueryChange).not.toHaveBeenCalled()
-  })
-
-  it('shows them on the computer at once, and on the phone only once its box is tapped', () => {
-    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} searchPrompts={['Next Mincha']} />)
-    const phone = screen.getByTestId('phone-hero')
-    expect(screen.getAllByTestId('search-prompts')).toHaveLength(1)
-    expect(within(phone).queryByTestId('search-prompts')).not.toBeInTheDocument()
-  })
-
-  // Board Q1 (Nov 14): at rest the phone has no Try asking row; tapping
-  // into the box brings it, a tap on one keeps the box's focus so it
-  // lands, and leaving the box takes the row away again.
-  it('on the phone: tapping the box brings them, a chip keeps the focus, leaving takes them away', async () => {
-    const user = userEvent.setup()
-    const onPickPrompt = vi.fn()
-    render(
-      <>
-        <HeroHeading settings={settings} query="" onQueryChange={vi.fn()} searchPrompts={['Next Mincha']} onPickPrompt={onPickPrompt} />
-        <button type="button">elsewhere</button>
-      </>,
-    )
-    const phone = screen.getByTestId('phone-hero')
-    const box = within(phone).getByRole('textbox')
-    await user.click(box)
-    const chip = within(within(phone).getByTestId('search-prompts')).getByRole('button', { name: 'Next Mincha' })
-    await user.click(chip)
-    expect(onPickPrompt).toHaveBeenCalledWith('Next Mincha')
-    expect(box).toHaveFocus()
-    await user.click(screen.getByRole('button', { name: 'elsewhere' }))
-    expect(within(phone).queryByTestId('search-prompts')).not.toBeInTheDocument()
-  })
-
-  it('hides them once something is typed: the answer is the point then', () => {
-    render(<HeroHeading settings={settings} query="wine" onQueryChange={vi.fn()} searchPrompts={['Next Mincha']} />)
-    expect(screen.queryByTestId('search-prompts')).not.toBeInTheDocument()
-  })
-
-  it('hides them in the admin preview, where there is nothing to search', () => {
-    render(<HeroHeading settings={settings} query="" onQueryChange={vi.fn()} interactive={false} searchPrompts={['Next Mincha']} />)
-    expect(screen.queryByTestId('search-prompts')).not.toBeInTheDocument()
   })
 })
 

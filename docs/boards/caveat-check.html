@@ -1,0 +1,48 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caveat check (Dec 12)</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,330px));gap:16px;align-items:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sw div{font-size:13px;color:#334155;text-align:center}
+.sw i{display:block;width:72px;height:44px;border-radius:8px;border:1px solid #94a3b8;margin-bottom:4px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:24px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+</style></head><body><main>
+<h1>Caveat check</h1>
+<p>Can &ldquo;Some drinks not certified&rdquo; join the hechsher on the facts line (&ldquo;IKC, <span style="color:#b45309">not all drinks</span>&rdquo;) without the line wrapping? Drawn on the real Food page, Cards, with &ldquo;Restaurant&rdquo; dropped. Counted on all 7 Food places with a caveat.</p>
+<table style="border-collapse:collapse;margin:12px 0 4px;font-size:15px">
+<tr><th style="text-align:left;padding:4px 16px 4px 0">Rows that wrap</th><th style="padding:4px 16px">360 wide</th><th style="padding:4px 16px">390 wide</th></tr>
+<tr><td style="padding:4px 16px 4px 0">Distance in the facts, as today</td><td style="text-align:center">7 of 7</td><td style="text-align:center">7 of 7</td></tr>
+<tr><td style="padding:4px 16px 4px 0">Distance on the right of the name</td><td style="text-align:center">5 of 7</td><td style="text-align:center">1 of 7</td></tr>
+</table>
+<h2>390 wide (most iPhones)</h2><div class="three"><div><div class="lab">Today <span>warning on its own line</span></div><img src="caveat-check/w390-today.jpg" alt="Food at 390 wide today"></div><div><div class="lab">With the hechsher <span>distance in the facts</span></div><img src="caveat-check/w390-facts.jpg" alt="Food at 390 wide, caveat with the hechsher"></div><div><div class="lab">With the hechsher <span>distance on the right</span></div><img src="caveat-check/w390-right.jpg" alt="Food at 390 wide, caveat with the hechsher, distance on the right"></div></div>
+<h2>360 wide (smaller Android phones)</h2><div class="three"><div><div class="lab">Today <span>warning on its own line</span></div><img src="caveat-check/w360-today.jpg" alt="Food at 360 wide today"></div><div><div class="lab">With the hechsher <span>distance in the facts</span></div><img src="caveat-check/w360-facts.jpg" alt="Food at 360 wide, caveat with the hechsher"></div><div><div class="lab">With the hechsher <span>distance on the right</span></div><img src="caveat-check/w360-right.jpg" alt="Food at 360 wide, caveat with the hechsher, distance on the right"></div></div>
+<h2>What it shows</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>With the distance where it is today, it always wraps.</b> Every caveat row is the same height as today, so it gains nothing.</li>
+<li><b>With the distance on the right, it fits on most iPhones</b> (6 of 7) but still wraps on most smaller phones (5 of 7).</li>
+<li><b>Distance on the right costs the name room.</b> &ldquo;Charlie was a sinner.&rdquo; and &ldquo;NY Bagel &amp; Deli Shop&rdquo; wrap onto a second line beside it. Here the neighbourhood still shows, because no location is set.</li>
+<li>The one that wraps even at 390 is Tasty Twisters (&ldquo;Open until 4:30 PM &middot; Parve &middot; Bakery &middot; Keystone-K, not all food&rdquo;).</li>
+</ul>
+<h2>Checked against the decisions</h2>
+<ul class="check" style="margin-top:8px">
+<li>Visible trust: the caveat is in words in every version, never only a symbol, and is never what gets cut off.</li>
+<li>One screen for every category: the caveat comes from the shared kosher fields, the same on any category that has them.</li>
+<li>Answer, don&rsquo;t list; honest with sparse data; time-aware: unchanged.</li>
+</ul>
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

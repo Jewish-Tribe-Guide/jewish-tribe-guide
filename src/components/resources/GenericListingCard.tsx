@@ -1,12 +1,13 @@
 'use client'
 
-import { forwardRef, Suspense, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
+import { forwardRef, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
+import { NewLabel } from '@/components/NewLabel'
 import { itemDateFor, itemDateText } from '@/lib/itemMarks'
-import { isStale } from '@/lib/listingView'
+import { isStale, LISTING_BUTTONS } from '@/lib/listingView'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
@@ -19,13 +20,17 @@ import MobileSheet from './MobileSheet'
 import { useListingOnward } from './listingOnward'
 import type { Onward } from './ListingView'
 import Highlight from './Highlight'
+import { typedParts } from '@/lib/typedParts'
 import type { SearchFound } from '@/lib/askSearch'
 import { useListingActions, type ListingAction } from './useListingActions'
 import SwipeRow, { type SwipeAction } from '@/components/SwipeRow'
 import Chip from './Chip'
-import { initialsOf, listingRowFacts, listingRowNotes, type RowNote } from '@/lib/listingRow'
+import { initialsOf, listingRowFacts, listingRowNotes, type RowFact, type RowNote } from '@/lib/listingRow'
+import { rowChecked } from '@/lib/rowChecked'
+import { whenFieldOf } from '@/lib/whenField'
 import { StatusRowLines } from './EruvStatus'
 import { photoOnCard, thirdLineFields } from '@/lib/cardLines'
+import { WholeNamesLine } from './WholeNamesLine'
 import { FACT_TONE } from './rowFactTone'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { usePinned } from '@/lib/pinnedContext'
@@ -52,7 +57,10 @@ const CARD_ACTION_IDS: ListingAction['id'][] = ['save', 'share']
 
 
 const NOTE_TONE: Record<RowNote['tone'], string> = {
-  caution: 'font-medium text-caution',
+  // The words grey and only the ⚠ orange (board rows-whatsapp-height):
+  // the colour on a row is open or closed's, what people scan for, and
+  // "Closes soon" was the same orange (the user, Dec 12).
+  caution: 'font-medium text-slate-600',
   quiet: 'text-slate-500',
   quote: 'text-slate-500',
 }
@@ -113,16 +121,16 @@ type Props = {
    *  items"; with no item, the field it matched ("Hechsher: OU"). Opened,
    *  the listing names them at the top and marks them in its item list. */
   found?: SearchFound | null
-  /** A category page's row (see listingRow.ts): where the place is, beside
-   *  its name ("Goldie · Rittenhouse"), in place of the address line, and a
-   *  third line only for an exception. Left unset (undefined), as the home
+  /** Set (even to null) for a category page's row: two lines, WhatsApp's,
+   *  with no address line and no badges, and a third only for a warning.
+   *  The area itself is the listing's now (Dec 12). Left unset, as the home
    *  search's mixed results do, the row keeps its address line. */
   place?: string | null
   /** A field the row's group heading already says, left off the row. */
   omitKey?: string | null
   /** The badge fields in the order the row says them (badgeOrderByShare). */
   badgeOrder?: string[] | null
-  /** Whether this category's rows say "Not confirmed by anyone yet" — see
+  /** Whether this category's rows say "Not checked yet" — see
    *  listingRowNote. */
   flagUnconfirmed?: boolean
   /** Likes to show beside the name, when the list is sorted by them: the
@@ -137,9 +145,18 @@ type Props = {
    *  column on desktop, or as the page on a phone that arrived from a link.
    *  The card then opens no sheet of its own. */
   inColumn?: boolean
+  /** What's typed in the search screen's box: those letters of the name in
+   *  grey, as Google's list does (board S8). */
+  typed?: string
 }
 
 export type RowLook = 'cards' | 'list'
+
+/** A list row's colour. It has to be opaque, to cover the swipe actions
+ *  behind it, so on a phone it takes the page's own colour: rows sit on the
+ *  page, as WhatsApp's chat list does, with no band behind them in dark mode
+ *  (the user, Dec 12). On a computer the list is a box, so card colour. */
+export const LIST_ROW_BG = 'bg-surface desktop:bg-white'
 
 export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(function GenericListingCard({
   item,
@@ -159,6 +176,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   likes,
   look = 'cards',
   inColumn = false,
+  typed,
 }, ref) {
   const [expanded, setExpanded] = useState(!!defaultExpanded)
   // Once opened, the sheet keeps its content while it slides closed.
@@ -216,15 +234,6 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const clock = useNow()
   const timezone = useCommunityTimezone()
   const now = clock === null ? null : new Date(clock)
-  // The row's second line: open status, distance, what kind of place, how
-  // many items. See lib/listingRow.ts. No davening line on a shul's row
-  // (the user, Oct 15): shuls list like everything else, and the times are
-  // the Minyanim view's and the opened listing's.
-  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder })
-  const facts = allFacts.filter((f) => !f.ownLine)
-  // A restaurant's dishes, on their own line; not beside what a search
-  // matched here, which names the dish asked for.
-  const itemsLine = found?.items.length ? null : (allFacts.find((f) => f.ownLine)?.text ?? null)
   // A category page's row: see the `place` prop.
   const pageRow = place !== undefined
   useEffect(() => {
@@ -234,7 +243,48 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // status, and its last line when it was checked (board P3), so no note.
   const hasStatus = !!statusFieldOf(category)
   // Other lists show the admin's note their own way (headerTextFields).
-  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed })).filter((n) => pageRow || n.kind === 'exception')
+  // "Checked <date>" under every row of a page of places (board H2, the
+  // user, Dec 24): not a page with a Status field, whose row says when
+  // its status was checked, nor a page of dated things, which aren't
+  // checked but posted. With it, "Not checked yet" is its line's to say,
+  // not a note's.
+  // A page's row has the Checked line in place of the older "Not checked
+  // yet" note, and a place nothing dates says neither.
+  const checkedLine = pageRow && !hasStatus && !whenFieldOf(category)
+  const checked = checkedLine ? rowChecked(item, clock, timezone, category) : null
+  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed: flagUnconfirmed && !checkedLine })).filter((n) => pageRow || n.kind === 'exception')
+  // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
+  // Dec 12): the name with how far it is at the right, then the status
+  // and what the place is in its own words, or a grocery's items. The
+  // same pieces on every row (the user: "I think we want consistency"):
+  // the badges (Meat, the hechsher) and the area are the listing's, never
+  // the row's, whether or not the place has words of its own. Sorted by
+  // most liked (likes given at all), the right is the likes' column on
+  // every row, a place with none leaving it empty, and the distance goes
+  // after the status (the user, Dec 12: a liked place's right said likes
+  // and the next one's said miles). A third line only for a warning, said
+  // in full ("let's have the third line be the full warning if it's
+  // there"). No davening line on a shul's row (the user, Oct 15): the
+  // times are the Minyanim view's and the opened listing's.
+  const byLikes = likes !== undefined
+  const showsLikes = byLikes && likes > 0
+  const allFacts = listingRowFacts(item, category, now, { omitKey, badgeOrder, day: found?.day })
+  const distance = byLikes ? null : (allFacts.find((f) => f.distance)?.text ?? null)
+  // A restaurant's dishes, on their own line; not beside what a search
+  // matched here, which names the dish asked for.
+  const itemsFact = found?.items.length ? null : (allFacts.find((f) => f.ownLine) ?? null)
+  const itemsLine = itemsFact?.text ?? null
+  const words = notes.find((n) => n.kind === 'note')?.text ?? itemsLine
+  const warnings = notes.filter((n) => n.kind === 'exception')
+  // Since Dec 16 the badges are on every row (the user: the hechsher and
+  // Meat, Dairy or Parve are what a row is read for, and most people never
+  // open the place), and a row that says them puts its own words, or its
+  // items, on a line of their own under them: "Open until 10 PM · IKC ·
+  // Dairy", then "Vegan Pizzeria", or "Bagels, cheesesteaks, burgers +4"
+  // where nobody wrote one. A row with no badges keeps its words beside
+  // the status, as before.
+  const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(distance && f.distance))
+  const wordsOwnLine = lineTwo.some((f) => f.badge)
   // Upvotes live in the opened listing now (the sheet on a phone, the dialog
   // on desktop), not on every row: a column of "👍 0" said nothing while a
   // list was being scanned. Popularity still orders the list.
@@ -331,7 +381,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
     // looking mismatched even though their invisible containers matched. A
     // no-op everywhere the card isn't a stretched grid item (mobile's single
     // column, the admin category preview).
-    <div className={look === 'list' ? 'h-full bg-white' : 'h-full border border-slate-200 rounded-lg bg-white shadow-sm'}>
+    <div className={look === 'list' ? `h-full ${LIST_ROW_BG}` : 'h-full border border-slate-200 rounded-lg bg-white shadow-sm'}>
       {/* Not role="button"/tabIndex any more — the row also contains real
           interactive children (UpvoteButton, an external-link <a>, the
           Open/badge Chips), and an ARIA button role can't legally contain
@@ -389,19 +439,19 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
         // its own (group/tip on the cert badges).
         // relative + bg-white so this row paints OVER the swipe actions
         // behind it; without an opaque background they'd show through.
-        contentClassName={`group/row relative h-full w-full ${look === 'list' ? '' : 'rounded-lg'} bg-white px-4 py-3 hover:bg-slate-50 data-pressed:bg-slate-100 [@media(hover:hover)]:active:bg-slate-100 cursor-pointer transition-colors duration-200 ease-out`}
+        contentClassName={`group/row relative h-full w-full ${look === 'list' ? LIST_ROW_BG : 'rounded-lg bg-white'} px-4 py-[9px] hover:bg-slate-50 data-pressed:bg-slate-100 [@media(hover:hover)]:active:bg-slate-100 cursor-pointer transition-colors duration-200 ease-out`}
       >
         {/* relative: the positioning context for the absolutely-placed
             toggle below. */}
         <div className="relative">
-        <div className="flex items-start gap-3">
+        <div className="flex items-center gap-3">
           {/* The place's own photo, or its initials in a rounded square in
               its category's colour. Not the category's icon: down a list of
               one category that's the same picture on every row, and tells
               the places apart not at all. The opened listing and the map
               keep the category's icon, where it says what kind of place
               this is. */}
-          <span className="relative shrink-0 mt-0.5">
+          <span className="relative shrink-0">
             <CategoryIcon
               icon={category.icon}
               categoryId={category.id}
@@ -411,20 +461,24 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               color={color}
               // A step bigger on a computer (board H4, Nov 11), to sit with
               // the home's bigger cards.
-              className="h-10 w-10 text-xl desktop:h-12 desktop:w-12"
+              className="h-13 w-13 text-xl desktop:h-12 desktop:w-12"
             />
             {pinned && <SavedBadge />}
           </span>
 
-          {/* Name, then the facts line, then where it is. Nothing is cut
-              off with "…" (the user, Dec 8): a name too long for the line
-              wraps, and drops the place beside it first (NameAndPlace); the
-              facts line shows only the facts that fit whole. */}
+          {/* WhatsApp's sizes on a phone (board whatsapp-plain-2, part 2;
+              the user, Dec 14: "If bigger name rows follows whatsapp then we
+              can do it"): the name 17px, the lines under it 15px, how far
+              14px as its time is. A computer keeps its own. */}
+          {/* Name, with how far at the right, then the facts line. Nothing
+              is cut off with "…" (the user, Dec 8): a name too long for the
+              line wraps; the facts line shows only the facts that fit
+              whole. */}
           <div className="min-w-0 flex-1">
             <div className="flex items-baseline gap-2">
-            <p className="min-w-0 flex-1 font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
+            <p className="min-w-0 flex-1 text-[1.0625rem] font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="row-name">
               {pageRow ? (
-                <NameAndPlace name={item.name} place={place} />
+                <bdi>{typed ? typedParts(item.name, typed).map((p, i) => (p.typed ? <mark key={i} data-testid="row-name-typed" className="bg-transparent text-muted">{p.text}</mark> : p.text)) : item.name}</bdi>
               ) : onNameClick ? (
                 // A span, not the whole <p>, carries the click/hover — the <p>
                 // is block-level and stretches to fill the row, which would
@@ -439,8 +493,14 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               ) : (
                 item.name
               )}
+              <NewLabel item={item} className="ml-1.5 -translate-y-px" />
             </p>
-            {!!likes && likes > 0 && (
+            {distance && (
+              <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500 desktop:text-[0.8125rem]" data-testid="row-distance">
+                {distance}
+              </span>
+            )}
+            {showsLikes && (
               <span className="flex shrink-0 items-center gap-1 text-[0.8125rem] font-semibold text-slate-500" aria-label={`${likes} like${likes === 1 ? '' : 's'}`}>
                 {/* The canvas's grey outline thumb, not the 👍 emoji: an
                     emoji's own colours shouted over the row's facts. */}
@@ -453,13 +513,13 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
             )}
             </div>
             {hasStatus && <StatusRowLines itemId={item.id} />}
-            {facts.length > 0 && (
+            {(lineTwo.length > 0 || (words && !wordsOwnLine)) && (
               // One line, of whole facts: each fact is a nowrap piece of a
               // wrapping line one line tall, so one that doesn't fit wraps
               // out of sight, its dot with it, and everything after it too.
               // listingRowFacts puts the facts that matter least last.
-              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.84375rem] text-slate-600" data-testid="row-facts">
-                {facts.map((fact, i) => (
+              <p className="flex h-[1lh] flex-wrap overflow-hidden text-[0.9375rem] text-slate-600 desktop:text-[0.875rem]" data-testid="row-facts">
+                {lineTwo.map((fact, i) => (
                   <span key={`${fact.text}:${i}`} className="whitespace-nowrap" data-row-fact>
                     {i > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
                     <span className={FACT_TONE[fact.tone]} title={fact.title}>
@@ -467,24 +527,31 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                     </span>
                   </span>
                 ))}
+                {/* Its own words take what's left of the line, cut with
+                    "…" if they're longer: the opened listing has them whole. */}
+                {words && !wordsOwnLine && (
+                  <span className="min-w-0 flex-[1_1_0%] truncate" data-testid={words === itemsLine ? 'row-items' : 'row-words'} title={words}>
+                    {lineTwo.length > 0 && <span aria-hidden="true" className="px-1 text-slate-400">·</span>}
+                    {words}
+                  </span>
+                )}
               </p>
             )}
-            {itemsLine && (
-              <p className="truncate text-[0.84375rem] text-slate-700" data-testid="row-items">
-                {itemsLine}
+            {words && wordsOwnLine && words === itemsLine && itemsFact?.names ? (
+              <WholeNamesLine names={itemsFact.names.shown} more={itemsFact.names.more} className="text-[0.9375rem] text-slate-600 desktop:text-[0.875rem]" testId="row-items" />
+            ) : words && wordsOwnLine && (
+              <p className="truncate text-[0.9375rem] text-slate-600 desktop:text-[0.875rem]" data-testid={words === itemsLine ? 'row-items' : 'row-words'} title={words}>
+                {words}
               </p>
             )}
             {!pageRow && subtitle && <p className="truncate text-[0.8125rem] text-muted">{subtitle}</p>}
-            {notes.map((note) => (
-              // The place's own description ("Vegan Fast Food") stands out a
-              // little from the lines around it: the opened listing's dark
-              // ink, a touch bigger and heavier, not the grey of where it is.
-              // It says what the place is (the user, Oct 16: "sticks out but
-              // not too much"). A grey note is the quiet kind ("Times not
-              // confirmed by anyone yet").
-              <p key={note.kind} className={`truncate ${note.kind === 'note' ? 'text-[0.875rem] font-medium text-slate-800' : `text-[0.8125rem] ${NOTE_TONE[note.tone]}`}`} title={note.title} data-testid="row-note">
+            {warnings.map((note) => (
+              // The third line: a warning, whole ("Some drinks not
+              // certified"), or the quiet kind ("Times not confirmed by
+              // anyone yet"). A long one wraps rather than being cut.
+              <p key={note.kind} className={`text-[0.9375rem] desktop:text-[0.8125rem] ${NOTE_TONE[note.tone]}`} title={note.title} data-testid="row-note">
                 {note.tone === 'caution' && (
-                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 -translate-y-px">
+                  <svg aria-hidden="true" data-testid="row-note-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 -translate-y-px text-caution">
                     <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
                     <path d="M12 9v4" />
                     <path d="M12 17h.01" />
@@ -493,6 +560,21 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
                 {note.text}
               </p>
             ))}
+            {checked && (
+              // A footnote, as Shtetly's is: the tick and its words one cool
+              // blue-grey (--color-checked), a little smaller than the neutral
+              // grey facts over them, so it neither reads as another line of
+              // facts nor sticks out. The tick was green until Dec 24, when
+              // it fought the green of "Open" on a food row (the user:
+              // "getting in the way of the open color"). The same for a
+              // date however old (rowChecked): no amber, no "Not checked".
+              <p className="flex items-center gap-1 text-[0.8125rem] text-checked desktop:text-[0.78125rem]" data-testid="row-checked">
+                <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
+                {checked.text}
+              </p>
+            )}
             {/* A short note an admin opted into the row ("Sit-down glatt
                 kosher steakhouse"). Two lines at most. Left off phones for a
                 no-address category (WhatsApp groups, Networking), where it
@@ -682,7 +764,7 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
           Always mounted on mobile rather than `expanded &&`, so the sheet
           stays on screen long enough to animate closed. */}
       {isMobile && !inColumn && (
-        <MobileSheet isOpen={expanded} onClose={close} title={item.name} draggable titleHidden surface>
+        <MobileSheet isOpen={expanded} onClose={close} title={item.name} draggable titleHidden surface openTo={LISTING_BUTTONS}>
           {/* Its own boundary (the user's note 10, Oct 10): loading it the
               first time hid the whole page for a moment, and the page took
               coming back for a return to it and cleared the search, so a
@@ -705,42 +787,3 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
     </div>
   )
 })
-
-/** A category page's row name, "Goldie · Rittenhouse". The place shows
- *  only beside the name on its first line; a name that leaves no room
- *  for it wraps without it, never cut off. It starts hidden and is shown
- *  once measured, so the row never grows a line and loses it again. */
-function NameAndPlace({ name, place }: { name: string; place: string | null | undefined }) {
-  const nameRef = useRef<HTMLElement>(null)
-  const placeRef = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => {
-    const nameEl = nameRef.current
-    const placeEl = placeRef.current
-    if (!nameEl || !placeEl) return
-    const fit = () => {
-      placeEl.style.display = 'inline'
-      // Beside the name: the name kept to one line, and the place is on it.
-      const nameRects = nameEl.getClientRects()
-      const besideName = nameRects.length === 1
-        && placeEl.getBoundingClientRect().top < nameRects[0].bottom - 1
-      placeEl.style.display = besideName ? 'inline' : ''
-      placeEl.dataset.shown = besideName ? 'true' : 'false'
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(nameEl.parentElement!)
-    return () => observer.disconnect()
-  }, [name, place])
-  return (
-    // Inline, not flex: the name and its place read as one line of text
-    // (copied, or read out), the way they show.
-    <span>
-      <bdi ref={nameRef}>{name}</bdi>
-      {place && (
-        <span ref={placeRef} className="hidden whitespace-nowrap font-normal text-[0.84375rem] text-slate-500" data-testid="row-place">
-          &nbsp;· {place}
-        </span>
-      )}
-    </span>
-  )
-}

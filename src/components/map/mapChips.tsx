@@ -94,13 +94,13 @@ export function FiltersButton({ filtersOn, setFiltersOpen }: { filtersOn: number
       onClick={() => setFiltersOpen(true)}
       aria-label={filtersOn > 0 ? `Filters, ${filtersOn} on` : 'Filters'}
       data-testid="map-filters-button"
-      className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-primary ${CHIP_SIZE} font-bold shadow-sm transition-colors ${
-        filtersOn > 0 ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-white text-primary hover:bg-primary/5 active:bg-primary/10'
+      className={`flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border ${CHIP_SIZE} font-bold shadow-sm transition-colors ${
+        filtersOn > 0 ? 'border-ink bg-ink text-(--color-white) hover:opacity-90' : 'border-slate-300 bg-white text-ink hover:bg-slate-50'
       }`}
     >
       <SlidersIcon className="h-4 w-4" />
       Filters
-      {filtersOn > 0 && <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[0.6875rem] text-primary">{filtersOn}</span>}
+      {filtersOn > 0 && <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[0.6875rem] text-ink">{filtersOn}</span>}
     </button>
   )
 }

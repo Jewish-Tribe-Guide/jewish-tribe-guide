@@ -3,7 +3,7 @@ import { ui } from './uiConfig'
 import { dayRangesText, placeClock, fmt12, getOpenStatus, hasAnyHours, isStructuredHours, DAY_KEYS, dayLabel, type DayKey, type DayHours } from './hours'
 
 const short = (k: DayKey) => dayLabel(k).slice(0, 3)
-import { haversineMiles, milesText, roundMiles } from './geo'
+import { haversineMiles, milesText } from './geo'
 import { rowBadgeFields, saysTheSame } from './listingRow'
 import { isMinyanim } from './davening'
 import { parseWalkLists } from './walkList'
@@ -90,15 +90,19 @@ export function listingFacts(item: DirectoryResource, category: CategoryConfig):
   })
 }
 
-/** How far, for the kind line: from the visitor when they've set a location,
- *  otherwise from the community's centre, which the list says it measures
- *  from. Nothing for a place in the centre itself: "0.2 mi from central
- *  Philadelphia" is just noise. */
-export function listingDistance(item: DirectoryResource, region: string): string | null {
-  if (item.milesFromAddress != null) return `${milesText(item.milesFromAddress)} away`
-  if (item.milesFromCenter != null && item.milesFromCenter >= 0.5) return `${roundMiles(item.milesFromCenter)} mi from central ${region}`
-  return null
+/** How far, for the top's grey line, said the way a row says it: "0.3 mi",
+ *  always (the user, Dec 12: "either have distance or not"). From the
+ *  visitor when they've set a location, otherwise from the community's
+ *  centre, which the list's heading names; never "from central
+ *  Philadelphia" on the listing itself. */
+export function listingDistance(item: DirectoryResource): string | null {
+  const miles = item.milesFromAddress ?? item.milesFromCenter
+  return miles != null ? milesText(miles) : null
 }
+
+/** What on an opened listing has to show when its sheet opens: the buttons
+ *  (Dec 12), or a group's Join row. */
+export const LISTING_BUTTONS = '[data-testid="listing-actions"],[data-testid="listing-join-row"]'
 
 // ── The main thing ───────────────────────────────────────────────────────────
 
@@ -317,13 +321,19 @@ export type ActionSpec =
   | { kind: 'link'; field: CategoryField; href: string }
   | { kind: 'email'; field: CategoryField; address: string }
 
-/** The buttons under the name, in order: Directions, Call, each link, an
- *  email. Share always comes last, so four of these at most; the rest are
- *  returned as `extra`, for the details. A place's one Join link isn't a
- *  button here: it's the main thing. Set as location isn't one either any
- *  more (Oct 6): it's a row under the address, so a hospital's buttons are
- *  every listing's. A link the admin put in the contact box (linkInDetails:
- *  a hospital's Refuah page) is always among the extra. */
+/** Tiles a listing's own things can have; Save and Share make five. */
+export const ACTION_TILES = 3
+
+/** The tiles under the name, in order: Directions, Call, each link. Save
+ *  and Share always follow, so three of these at most (five tiles in all,
+ *  board whatsapp-plain-2, Dec 12); the rest are returned as `extra`, for
+ *  the details. An email and a certificate are always among the extra: the
+ *  hechsher is on the line under the name, its letter in the contact box.
+ *  A place's one Join link isn't a tile here: it's the main thing. Set as
+ *  location isn't one either (Oct 6): it's a row under the address. A link
+ *  the admin put in the contact box (linkInDetails: a hospital's Refuah
+ *  page) is always among the extra. A page with no address (an eruv) has
+ *  its links as tiles too (Dec 12; they were rows from Nov 30, board S1). */
 export function listingActions(item: DirectoryResource, category: CategoryConfig): { buttons: ActionSpec[]; extra: ActionSpec[] } {
   const all: ActionSpec[] = []
   // A place whose box leads (a delivery) comes to you: no Directions.
@@ -338,14 +348,10 @@ export function listingActions(item: DirectoryResource, category: CategoryConfig
     if (f.audienceKey || f.key === primary || onCard.has(f.key)) continue
     const v = String(item[f.key] ?? '').trim()
     if (!v) continue
-    if (f.type === 'url') (f.linkInDetails ? inDetails : all).push({ kind: 'link', field: f, href: v })
-    else if (f.type === 'text' && EMAIL.test(v)) all.push({ kind: 'email', field: f, address: v })
+    if (f.type === 'url') (f.linkInDetails || isCertificateLink(f) ? inDetails : all).push({ kind: 'link', field: f, href: v })
+    else if (f.type === 'text' && EMAIL.test(v)) inDetails.push({ kind: 'email', field: f, address: v })
   }
-  // No address, no round buttons (board S1, Nov 30): with nowhere to go
-  // or call, a page's links are rows in its contact box. A page with a
-  // link to lead with (a group's Join) shows that instead (primaryLink).
-  if (category.hasAddress === false) return { buttons: [], extra: [...all, ...inDetails] }
-  return { buttons: all.slice(0, 4), extra: [...all.slice(4), ...inDetails] }
+  return { buttons: all.slice(0, ACTION_TILES), extra: [...all.slice(ACTION_TILES), ...inDetails] }
 }
 
 export type LeadBox = { title: string; field: CategoryField; href: string | null; text: CategoryField | null }

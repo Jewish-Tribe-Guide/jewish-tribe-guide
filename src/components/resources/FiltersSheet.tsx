@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock'
 import { useIsMobile } from '@/lib/useIsMobile'
 import MobileSheet from './MobileSheet'
+import { CHOSEN } from './SortMenu'
 import BackIconButton from '@/components/BackIconButton'
 // The same order as the list's own groups, so a denomination sits in the
 // same place in both.
@@ -110,7 +111,7 @@ export default function FiltersSheet(props: Props) {
 /** Clear all, on the Filters title's line. */
 export function ClearAll({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="ml-auto shrink-0 cursor-pointer text-sm font-bold text-primary hover:underline">
+    <button type="button" onClick={onClick} className="ml-auto shrink-0 cursor-pointer text-sm font-bold text-ink hover:underline">
       Clear all
     </button>
   )
@@ -169,7 +170,7 @@ function FiltersBody({
               <button
                 type="button"
                 onClick={() => onAll(it.key)}
-                className="mt-1 flex cursor-pointer items-center gap-1 text-sm font-bold text-primary hover:underline"
+                className="mt-1 flex cursor-pointer items-center gap-1 text-sm font-bold text-ink hover:underline"
               >
                 All {it.counts.length} items
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
@@ -185,15 +186,23 @@ function FiltersBody({
   )
 }
 
+/** Show, with its count, pinned to the sheet's foot so it's there however
+ *  far down the choices go (the user, Dec 12: "The show button is something
+ *  you need to scroll for"). The one blue button in the sheet. */
 function ShowButton({ count, onClose, units = ['listing', 'listings'] }: { count: number; onClose: () => void; units?: [string, string] }) {
   return (
-    <button
-      type="button"
-      onClick={onClose}
-      className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
-    >
-      Show {count} {count === 1 ? units[0] : units[1]}
-    </button>
+    // It reaches over the sheet's bottom padding (--sheet-pb), which on an
+    // iPhone includes the home bar's space: it used to reach 20px, and the
+    // chips scrolled into view under the button (the user, Dec 13).
+    <div data-testid="show-foot" className="sticky bottom-[calc(var(--sheet-pb,1.25rem)*-1)] z-10 -mx-5 mb-[calc(var(--sheet-pb,1.25rem)*-1)] border-t border-slate-200 bg-white px-5 pt-3 pb-(--sheet-pb,1.25rem)">
+      <button
+        type="button"
+        onClick={onClose}
+        className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
+      >
+        Show {count} {count === 1 ? units[0] : units[1]}
+      </button>
+    </div>
   )
 }
 
@@ -211,7 +220,7 @@ function AllItems({ items, onItem, onClose, count, units }: { items: FilterItems
   const rows = [...items.counts].sort((a, b) => a.tag.localeCompare(b.tag)).filter((c) => !wanted || c.tag.toLowerCase().includes(wanted))
   return (
     <div ref={top} className="scroll-mt-4 space-y-3" data-testid="all-items">
-      <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-300 px-3 focus-within:ring-2 focus-within:ring-primary/30">
+      <label className="flex h-11 items-center gap-2 rounded-xl border border-slate-300 px-3 focus-within:border-slate-500">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-4 w-4 shrink-0 text-slate-400">
           <circle cx="11" cy="11" r="8" />
           <path d="m21 21-4.3-4.3" />
@@ -231,7 +240,7 @@ function AllItems({ items, onItem, onClose, count, units }: { items: FilterItems
           return (
             <li key={c.tag}>
               <label className="flex h-11 cursor-pointer items-center gap-3">
-                <input type="checkbox" checked={on} onChange={() => onItem(c.tag)} className="h-5 w-5 shrink-0 cursor-pointer accent-primary" />
+                <input type="checkbox" checked={on} onChange={() => onItem(c.tag)} className="h-5 w-5 shrink-0 cursor-pointer accent-ink" />
                 <span className={`flex-1 text-[0.9375rem] text-ink ${on ? 'font-bold' : ''}`}>{c.tag}</span>
                 <span className="text-[0.84375rem] text-slate-500 tabular-nums">{c.count}</span>
               </label>
@@ -259,13 +268,13 @@ export function SwitchRow({ label, on, onToggle }: { label: string; on: boolean;
         aria-checked={on}
         aria-label={label}
         onClick={onToggle}
-        className={`relative h-[26px] w-11 shrink-0 cursor-pointer rounded-full transition-colors ${on ? 'bg-primary' : 'bg-white ring-2 ring-inset ring-slate-400'}`}
+        className={`relative h-[26px] w-11 shrink-0 cursor-pointer rounded-full transition-colors ${on ? 'bg-ink' : 'bg-white ring-2 ring-inset ring-slate-400'}`}
       >
         {/* Off is an outline with a gray knob, not a gray pill: the flat
             gray read as a switch that doesn't work (a tester, Dec 6). */}
         <span
           aria-hidden="true"
-          className={`absolute top-[3px] h-5 w-5 rounded-full transition-[left] ${on ? 'left-[21px] bg-white shadow' : 'left-[3px] scale-75 bg-slate-500'}`}
+          className={`absolute top-[3px] h-5 w-5 rounded-full transition-[left] ${on ? 'left-[21px] bg-(--color-white) shadow' : 'left-[3px] scale-75 bg-slate-500'}`}
         />
       </button>
     </div>
@@ -273,7 +282,7 @@ export function SwitchRow({ label, on, onToggle }: { label: string; on: boolean;
 }
 
 /** One filter as a switch-looking chip: white with a border when off, filled
- *  blue with a tick when on. Used in the sheet and, for whatever is switched
+ *  with the words' colour and a tick when on (Dec 12: blue was the old on). Used in the sheet and, for whatever is switched
  *  on, under the list heading, where a tap switches it off again. */
 export function FilterChip({
   label,
@@ -298,7 +307,7 @@ export function FilterChip({
       className={[
         'flex h-[34px] shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border text-[0.84375rem] transition-colors',
         on
-          ? 'border-primary bg-primary pl-2.5 pr-3 font-bold text-white'
+          ? `border-ink ${CHOSEN} pl-2.5 pr-3 font-bold`
           : 'border-slate-300 bg-white px-3 font-semibold text-ink hover:bg-slate-50',
       ].join(' ')}
     >
@@ -310,7 +319,7 @@ export function FilterChip({
         <span aria-hidden="true" className="mr-0.5 h-[7px] w-[7px] rounded-full bg-green-600" />
       ) : null}
       {label}
-      {count !== undefined && <span className={`ml-0.5 font-medium ${on ? 'text-white/80' : 'text-slate-500'}`}>{count}</span>}
+      {count !== undefined && <span className={`ml-0.5 font-medium ${on ? 'opacity-75' : 'text-slate-500'}`}>{count}</span>}
     </button>
   )
 }
@@ -372,7 +381,7 @@ export function FiltersDialog({
             </svg>
           </button>
         </div>
-        <div className="overflow-y-auto overscroll-contain px-5 pt-4 pb-5">{children}</div>
+        <div className="overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:1.25rem] pb-(--sheet-pb)">{children}</div>
       </div>
     </div>
   )

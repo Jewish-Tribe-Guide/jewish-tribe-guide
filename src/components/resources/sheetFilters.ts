@@ -151,6 +151,7 @@ export function sheetFilters({
   // sheet: Tefillah first, How far last, as the sketch has them (Oct 15).
   const minyanTefillahSelect = { key: '@tefillah', label: 'Tefillah', values: TEFILLAH_CHOICES.map((c) => c.label), chosen: sheetTefillos, ordered: true }
   const minyanWithinSelect = { key: '@within', label: 'How far', values: WITHIN_CHOICES.map((c) => c.label), chosen: minyanWithin ? [minyanWithin] : [], ordered: true }
+  // No Day: the Minyan view's day tabs go to a day (board F7, Dec 16).
   const onSheetSelect = (key: string, value: string) => {
     if (key === minyanTefillahSelect.key) {
       const word = typedTefillos.get(value)

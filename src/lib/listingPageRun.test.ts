@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import { menuHash } from './menuWatch'
+import { BOX_QUESTION } from './shulPageRead'
 import { LISTING_PAGE_FOUND_CREATOR, LISTING_PAGE_WATCH_NAME, NOTES_READ_FROM } from './listingPageWatch'
 import type { WatchCheck } from './watches'
 import type { TimesUpdate } from './scheduleUpdate'
@@ -13,6 +14,7 @@ const m = vi.hoisted(() => ({
   fetchDatesInfo: vi.fn(),
   otherShulReads: vi.fn(),
   otherShulPages: vi.fn(),
+  otherHoursPages: vi.fn(),
   left: [] as string[],
   readMessage: vi.fn(),
   submitListingUpdate: vi.fn(),
@@ -84,7 +86,7 @@ vi.mock('@/lib/heldElsewhere', () => ({ leaveOutHeldElsewhere: async (times: unk
 // Zmanim and the days' names: none needed, and none fetched.
 vi.mock('@/lib/dateZmanim', () => ({ fetchDatesInfo: m.fetchDatesInfo }))
 // No other page of the shul's has been read, unless a test says.
-vi.mock('@/lib/watchStore', () => ({ otherShulReads: m.otherShulReads, otherShulPages: m.otherShulPages, getReadings: async () => ({}) }))
+vi.mock('@/lib/watchStore', () => ({ otherShulReads: m.otherShulReads, otherShulPages: m.otherShulPages, otherHoursPages: m.otherHoursPages, getReadings: async () => ({}) }))
 vi.mock('@/lib/messageReader', async (orig) => ({ ...(await orig<typeof import('./messageReader')>()), readMessage: m.readMessage }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingUpdate: m.submitListingUpdate, replacePendingSuggestion: m.replacePendingSuggestion }))
 vi.mock('@/lib/email', () => ({}))
@@ -135,8 +137,11 @@ const html = `<html><body><h1>Davening times</h1><p>Sunday Mincha 6:05pm. ${'Our
 const page = { url: URL_, type: 'html', body: html }
 const watch = { communityId: 'philly', url: URL_, resourceId: 's1', pageHash: null as string | null }
 const changed = { ...watch, pageHash: 'old' }
+// The shul here gives a Sunday Mincha and no Friday one, which the watch
+// says (fridayMinchaMissing).
+const NO_FRIDAY = 'Friday Mincha not found.'
 const NOW = Date.parse('2026-10-20T11:00:00Z')
-// Next week is read from Thursday on (calendarWeeks).
+// Next week is read too (calendarWeeks).
 const THU_OCT_22 = Date.parse('2026-10-22T11:00:00Z')
 /** NOW's week's Sunday: a shul's page read this week (readWeek), as
  *  checks before Oct 26 kept it. */
@@ -194,6 +199,7 @@ beforeEach(() => {
   m.fetchDatesInfo.mockResolvedValue({ zmanim: {}, names: {} })
   m.otherShulReads.mockResolvedValue([])
   m.otherShulPages.mockResolvedValue([])
+  m.otherHoursPages.mockResolvedValue([])
 })
 
 describe('runListingPageWatch: a shul’s page of times', () => {
@@ -258,6 +264,62 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     expect(m.readShulWeek).toHaveBeenCalledTimes(2)
   })
 
+  // Dec 19: a month calendar's text runs from the 1st, and cut at 8,000
+  // characters New Rochelle's stopped on the 9th and Plainview's partway
+  // through its month, so this week's days were never read.
+  // Dec 19: given New Rochelle's whole month, the reader stopped on
+  // Wednesday in 4 reads of 4; from this week's Sunday on, it read every
+  // day to next Shabbos.
+  it('a month of dated boxes is read from this week’s Sunday', async () => {
+    const day = (d: number) => `<td><a href="/cal.php?view=day&amp;cal_date=2026-10-${String(d).padStart(2, '0')}">${d}</a><ul><li>7:0${d % 10}am Shacharit on the ${d}th</li></ul></td>`
+    const month = Array.from({ length: 31 }, (_, i) => day(i + 1)).join('')
+    m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body><h2>October 2026</h2><a href="/cal.php?cal_date=2026-09-01">Prev</a><a href="/cal.php?cal_date=2026-11-01">Next</a><table><tr>${month}</tr></table></body></html>` })
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
+    expect(given).toContain('October 2026')
+    expect(given).toContain('Shacharit on the 18th')
+    expect(given).toContain('Shacharit on the 24th')
+    expect(given).not.toContain('Shacharit on the 17th')
+    expect(given).toContain('Sunday, October 18, 2026:')
+  })
+
+  // Dec 19: cut at the feed's two weeks, New Rochelle's month stopped at
+  // Dec 26 though a shul's page is read for six.
+  it('a month of dated boxes is read for both weeks a shul page is', async () => {
+    const day = (iso: string) => `<td><a href="/cal.php?view=day&amp;cal_date=${iso}">${iso.slice(-2)}</a><ul><li>7:00am Shacharit on ${iso}</li></ul></td>`
+    const dates = Array.from({ length: 61 }, (_, i) => new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10))
+    m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body><table><tr>${dates.map(day).join('')}</tr></table></body></html>` })
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
+    expect(given).toContain('Shacharit on 2026-10-31')
+    expect(given).not.toContain('Shacharit on 2026-11-01')
+  })
+
+  // Dec 19: a month page shows one month, so read late in a month its
+  // next week isn't there. Its "Next Month" is read on.
+  it('a month page is read on into the next month, to the weeks a shul page is read for', async () => {
+    const day = (iso: string) => `<td><a href="/cal.php?view=day&amp;cal_date=${iso}">${iso.slice(-2)}</a><ul><li>7:00am Shacharit on ${iso}</li></ul></td>`
+    const days = (from: number, n: number) => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2026, 8, from + i)).toISOString().slice(0, 10))
+    const body = (next: string, from: number, n: number) => `<html><body><a href="/cal.php?month=${next}" class="next_link">Next Month</a><table><tr>${days(from, n).map(day).join('')}</tr></table></body></html>`
+    // This month's boxes end Saturday Oct 24; the next page's run from Oct 25.
+    m.fetchPublic.mockImplementation(async (url: string) => ({ ...page, url, body: url.includes('month=b') ? body('c', 55, 35) : body('b', 27, 28) }))
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = (m.readShulWeek.mock.calls[0][2] as { text: string }).text
+    expect(given).toContain('Shacharit on 2026-10-24')
+    expect(given).toContain('Sunday, October 25, 2026:')
+    expect(given).toContain('Shacharit on 2026-10-31')
+    expect(given).not.toContain('Shacharit on 2026-11-01')
+  })
+
+  it('a long page is read whole, a month calendar’s last days included', async () => {
+    const month = Array.from({ length: 30 }, (_, i) => `<p>${i + 1} December</p><p>7:00am Shacharit. 4:25pm Mincha/Maariv. ${'Daf Yomi with the rabbi after Maariv. '.repeat(10)}</p>`).join('')
+    m.fetchPublic.mockResolvedValue({ ...page, body: `<html><body>${month}<p>31 December</p><p>6:45am Shacharit</p></body></html>` })
+    await runListingPageWatch({ ...watch, createdBy: LISTING_PAGE_FOUND_CREATOR }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    const given = m.readShulWeek.mock.calls[0][2] as { text: string }
+    expect(given.text.length).toBeGreaterThan(12_000)
+    expect(given.text).toContain('6:45am Shacharit')
+  })
+
   it('weeklyReadDue: Friday and Saturday are their own; any other day, the Saturday before', () => {
     expect(['2026-10-25', '2026-10-26', '2026-10-29', '2026-10-30', '2026-10-31'].map(weeklyReadDue)).toEqual(['2026-10-24', '2026-10-24', '2026-10-24', '2026-10-30', '2026-10-31'])
   })
@@ -277,7 +339,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     const out = await runListingPageWatch({ ...watch, pageHash: await hashOfPage(), lastCheck: lastRead(shul, shulCategory) }, undefined, { apiKey: 'k', now: NOW })
     expect(out).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage() })
     expect(m.readShulWeek).not.toHaveBeenCalled()
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'Lower Merion Synagogue', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
   })
 
   // The listing changed since (an approval, a newsletter): whether the page
@@ -312,7 +374,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       ok: true,
       filed: 1,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'differs', read: ['Mincha Sun 6:05 PM'], differences: ['Changed: mincha · Sun · 6:05pm, was 6:15pm'], queue: 'filed', parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY },
+      check: { what: 'times', from: 'page', result: 'differs', read: ['Mincha Sun 6:05 PM'], differences: ['Changed: mincha · Sun · 6:05pm, was 6:15pm'], queue: 'filed', parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY, note: NO_FRIDAY },
     })
     expect(m.readShulWeek).toHaveBeenCalledWith({ name: 'Lower Merion Synagogue' }, 'minyanim', { text: expect.stringContaining('Sunday Mincha 6:05pm') }, 'k', expect.anything())
     expect(m.fetchDatesInfo.mock.calls[0][0]).toEqual({ latitude: PHILLY.mapCenter.lat, longitude: PHILLY.mapCenter.lng, timezone: PHILLY.timezone })
@@ -340,22 +402,22 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     m.readShulWeek.mockResolvedValue({ update: moved, model: 'cheap', elsewhere: ['Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel'] })
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({
       filed: 1,
-      check: { note: 'Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel.' },
+      check: { note: `Left out: Mincha 2:00pm, already on Kahal Kadosh Mikveh Israel. ${NO_FRIDAY}` },
     })
   })
 
   // The user, Oct 23 (it was "the AI reads, it never confirms", Oct 19):
   // "If the website shows it then the website shows it".
-  it('a changed page that agrees with the listing files nothing, and dates it by name', async () => {
+  it('a changed page that agrees with the listing files nothing, and dates it as a check of their website', async () => {
     m.readShulWeek.mockResolvedValue({ update: agrees, model: 'cheap' })
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toEqual({
       ok: true,
       filed: 0,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, readWeek: TODAY },
+      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, readWeek: TODAY, note: NO_FRIDAY },
     })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'Lower Merion Synagogue', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
     expect(m.writes).toEqual([])
   })
 
@@ -524,7 +586,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     // The weekdays and Shabbos, each its own finding (timesParts.ts).
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ ok: true, filed: 2 })
     const notes = m.submitListingUpdate.mock.calls.map(([, , payload, note]) => [payload.source.part.part, note.split('\n\n')[1].split('\n')])
-    expect(notes).toEqual([['weekday', ['Changed: Mincha · Sun, 6:05 PM, was 6:15 PM', 'New: Maariv · Mon, 9 PM']], ['shabbos', ['Changed: Shacharis · Sat, 10 PM, was 10 AM', 'New: Other · Sat, 10 AM']]])
+    expect(notes).toEqual([['weekday', ['Changed: Mincha · Sun, 6:05 PM, was 6:15 PM', 'New: Maariv · Mon, 9:00 PM']], ['shabbos', ['Changed: Shacharis · Sat, 10:00 PM, was 10:00 AM', 'New: Other · Sat, 10:00 AM']]])
   })
 
   // The user, Oct 21: "There are three possible shul times it's changing.
@@ -553,13 +615,18 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     // minutes of the time for Havdalah", and its Teen Mincha/Maariv
     // "concurrent to the main sanctuary's schedule", filed in place of
     // the listing's times from Havdalah and sunset.
-    it('a usual time in words, not a clock or a rule, isn’t filed', async () => {
+    // Since Dec 20 a time in words is filed where the listing has nothing
+    // for that day and tefillah (Hollywood Beach's "Close to sunset"), and
+    // never in place of a time it has.
+    it('a usual time in words, not a clock or a rule, never replaces a time', async () => {
       shabbosRead(
         { ...sat('h', 'within 5 minutes of the time for Havdalah'), tefillah: 'maariv' },
         { ...sat('c', 'concurrent to the main sanctuary’s schedule for Mincha and Maariv'), tefillah: 'mincha_maariv' },
       )
-      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
-      expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
+      expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
+      expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'shabbos'])
+      const [, , filed] = m.submitListingUpdate.mock.calls[1]
+      expect(filed.details.minyanim.map((x: { time: string }) => x.time)).toEqual(['6:15pm', 'within 5 minutes of the time for Havdalah'])
       // Nor does the listing's own minyan come off for it: the page still
       // has its Teen Mincha, in words.
       m.submitListingUpdate.mockClear()
@@ -624,8 +691,12 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       m.getResourceRowById.mockResolvedValue({ ...shul, details: { minyanim: [minyan, mon] } })
       m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/minyan', parts: [{ part: 'weekday', size: 6 }] }])
       const o = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })
-      expect(o).toMatchObject({ filed: 0, check: { note: 'Usual weekday times are left to https://lms.example/minyan.' } })
-      expect(m.submitListingUpdate).not.toHaveBeenCalled()
+      expect(o).toMatchObject({ check: { note: 'Usual weekday times are left to https://lms.example/minyan.' } })
+      // No usual part; only its Sunday Mincha, unlike the usual 6:15pm,
+      // asked as a week (boxAsWeek): Sunday is next week's, read since
+      // the page is read six weeks ahead (Dec 19).
+      expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['week'])
+      expect(m.submitListingUpdate.mock.calls[0][3]).toContain(BOX_QUESTION)
     })
 
     it('a page giving more of a part waiting replaces it, still pending', async () => {
@@ -650,12 +721,15 @@ describe('runListingPageWatch: a shul’s page of times', () => {
         return { ...p, payload: { ...p.payload, source: { ...p.payload.source, note: `From their website, changed Oct 19: ${HOME}` } } }
       }
 
-      it('the home page doesn’t file a usual part another of its pages gives', async () => {
+      // A time unlike the usual on it is asked as a week (boxAsWeek):
+      // next week's, or the usual times now (Dec 19).
+      it('the home page doesn’t file a usual part another of its pages gives, and asks of a time unlike it', async () => {
         m.otherShulPages.mockResolvedValue([{ url: URL_, parts: [{ part: 'shabbos', size: 6 }] }])
         shabbosRead(sat('n', '9:00am'))
         const o = await runListingPageWatch(home, undefined, { apiKey: 'k', now: NOW })
-        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
-        expect(o).toMatchObject({ filed: 1, check: { note: expect.stringContaining(URL_) } })
+        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'week'])
+        expect(m.submitListingUpdate.mock.calls[1][3]).toContain(BOX_QUESTION)
+        expect(o).toMatchObject({ filed: 2, check: { note: expect.stringContaining(URL_) } })
       })
 
       it('it still files a part no other page gives', async () => {
@@ -667,8 +741,8 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       it('of two schedule pages, the one giving more of a part speaks for it', async () => {
         m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/shabbat', parts: [{ part: 'shabbos', size: 6 }] }])
         shabbosRead(sat('n', '9:00am'))
-        expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 1 })
-        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday'])
+        expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ filed: 2 })
+        expect(m.submitListingUpdate.mock.calls.map(([, , p]) => p.source.part.part)).toEqual(['weekday', 'week'])
         m.submitListingUpdate.mockClear()
         m.otherShulPages.mockResolvedValue([{ url: 'https://lms.example/shabbat', parts: [{ part: 'shabbos', size: 1 }] }])
         shabbosRead(sat('n', '9:00am'), { ...sat('o', '5:00pm'), tefillah: 'mincha' })
@@ -728,7 +802,7 @@ describe('runListingPageWatch: "Check now", the full check', () => {
       ok: true,
       filed: 0,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY },
+      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY, note: NO_FRIDAY },
     })
     expect(m.readShulWeek).toHaveBeenCalled()
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
@@ -864,7 +938,7 @@ describe('runListingPageWatch: a mikvah’s page of hours', () => {
     m.readMessage.mockResolvedValue(reading('19:00'))
     expect(await runListingPageWatch({ ...changed, resourceId: 'mk1' }, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ ok: true, filed: 0 })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['mk1'], 'Mikvah Ohel Leah', ['contact'], '2026-10-20T11:00:00.000Z')
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['mk1'], 'their website', ['contact'], '2026-10-20T11:00:00.000Z')
     expect(m.writes).toEqual([])
   })
 })
@@ -917,7 +991,7 @@ describe('runListingPageWatch: a mikvah with women’s, men’s and plain hours'
     const [source, catalog] = m.readMessage.mock.calls[0]
     expect(source.text).toMatch(/Women’s Hours: Sun Closed · Mon–Thu 8:30 PM–10:30 PM · Fri–Sat Closed\nMen’s Hours: Sun 4:30 AM–10:00 AM/)
     expect(source.text).toMatch(/Give every weekly hours the page states, the ones that match the guide too/)
-    expect(source.text).toMatch(/Leave out a day whose time is set by candle lighting/)
+    expect(source.text).toMatch(/Leave out a day whose time is set by sunrise, sunset, candle lighting/)
     expect(catalog.categories[0].fields.map((f: { key: string }) => f.key)).not.toContain('hours')
   })
 
@@ -996,6 +1070,29 @@ describe('runListingPageWatch: a mikvah’s sections, each filed on its own', ()
     expect(source.text).toContain(`Women’s Notes: ${NOTE}`)
     expect(catalog.categories[0].fields.map((f: { key: string }) => f.key)).toContain('women_s_notes')
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
+  })
+
+  // Lower Merion (Dec 21): its home page gives the women's hours and notes;
+  // its appointments and FAQ pages gave the women's notes again in other
+  // words, so each read replaced the home page's. The user: the page that
+  // gives a kind's hours owns that kind's notes.
+  it('a page without a section’s hours leaves its notes to the page that gives them', async () => {
+    m.otherHoursPages.mockResolvedValue([{ url: 'https://lmc.example/', hours: ['women_s_hours'] }])
+    m.readMessage.mockResolvedValue(reading([{ key: 'women_s_notes', value: 'Appointments are highly recommended.' }, men]))
+    expect(await run()).toMatchObject({ ok: true, filed: 1, check: { hoursGiven: ['men_s_hours'], note: expect.stringContaining('Women’s notes left to https://lmc.example/') } })
+    expect(m.submitListingUpdate.mock.calls.map((c) => c[2].source.section.section)).toEqual(['menTevillah'])
+    expect(m.otherHoursPages).toHaveBeenCalledWith(expect.anything(), 'mk', URL_)
+  })
+
+  it('with no page giving that section’s hours, a page’s notes for it still stand; one that gives the hours gives the notes', async () => {
+    m.otherHoursPages.mockResolvedValue([{ url: 'https://lmc.example/men', hours: ['men_s_hours'] }])
+    m.readMessage.mockResolvedValue(reading([{ key: 'women_s_notes', value: 'Appointments are highly recommended.' }]))
+    expect(await run()).toMatchObject({ ok: true, filed: 1, check: { hoursGiven: [] } })
+    m.submitListingUpdate.mockClear()
+    m.otherHoursPages.mockResolvedValue([{ url: 'https://lmc.example/faq', hours: ['women_s_hours'] }])
+    m.readMessage.mockResolvedValue(reading([women, { key: 'women_s_notes', value: 'Call before 9 PM.' }]))
+    expect(await run()).toMatchObject({ ok: true, filed: 1, check: { hoursGiven: ['women_s_hours'] } })
+    expect(m.submitListingUpdate.mock.calls[0][2].details.women_s_notes).toBe('Call before 9 PM.')
   })
 
   it('files a changed note as its section’s', async () => {
@@ -1078,6 +1175,77 @@ describe('runListingPageWatch: a mikvah’s sections, each filed on its own', ()
 
 // The user, Oct 20: a shul with its services on a calendar, not a page of
 // times (Leyv Ha-Ir, Rodeph Shalom). calendarFeed.test.ts reads the formats.
+// Dec 18: Young Israel of St. Louis's site is drawn by a script; a plain
+// fetch gets an empty <div id="react-entrypoint">, and the times only come
+// once it's drawn. It answered 200, so it was never drawn.
+describe('readListingPage: a page drawn by a script', () => {
+  const shell = '<html><head><title>Young Israel of St. Louis</title></head><body><div id="react-entrypoint"></div></body></html>'
+  const drawnPage = `<h1>Davening Schedule</h1><p>Weekdays Shacharit Mondays &amp; Thursdays: 6:30 AM</p><p>Tuesdays, Wednesdays, and Fridays: 6:40 AM</p><p>Mincha/Maariv 20 minutes before sunset</p>${'<p>Shabbat Day Shacharit Hashkama: 7:30 AM, Main Minyan: 9:00 AM</p>'.repeat(3)}`
+
+  it('is drawn in a browser and read as drawn', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: shell }))
+    const render = vi.fn(async (url: string) => ({ url, body: drawnPage }))
+    const got = await readListingPage(URL_, { timezone: 'America/Chicago', render })
+    expect(render).toHaveBeenCalledWith(URL_, undefined)
+    expect(got?.text).toContain('Mondays & Thursdays: 6:30 AM')
+  })
+
+  it('a page with its words already isn’t drawn', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: drawnPage }))
+    const render = vi.fn(async (url: string) => ({ url, body: drawnPage }))
+    await readListingPage(URL_, { timezone: 'America/Chicago', render })
+    expect(render).not.toHaveBeenCalled()
+  })
+
+  it('drawn and still empty, the page as fetched', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: shell }))
+    const got = await readListingPage(URL_, { timezone: 'America/Chicago', render: async (url: string) => ({ url, body: shell }) })
+    expect(got?.text ?? '').not.toContain('6:30')
+  })
+})
+
+// Dec 22: Young Israel of Cherry Hill's /schedule is headings and officers;
+// its minyanim are in a Wix table the page embeds, and its zmanim in
+// another box. The reader gave nothing for a shul whose times are there.
+describe('readListingPage: times in a box the page embeds', () => {
+  const words = '<h1>MINYAN SCHEDULE</h1><p>Monthly Calendar</p><p>LEADERSHIP</p>' + '<p>Rabbi Jonathan Bienenfeld, Rabbi of YI</p>'.repeat(12)
+  const framedPage = `${words}<iframe class="UkML6" title="Table Master" scrolling="no"></iframe>`
+  const table = { url: 'https://wix-visual-data.appspot.com/index?pageId=vlzfv', text: 'Shacharis, Weekday \t6:45 a.m. \nShacharis, Sunday & Legal Holidays \t8:30 a.m. \nMincha/Maariv \t20 minutes before Shkia ' }
+  const zmanim = { url: 'https://www-yicherryhill-com.filesusr.com/html/x.html', text: 'Zmanim for Cherry Hill\nDawn 5:51\nSunrise 7:19\nLatest shema 9:38\nLatest shacharis 10:25\nEarliest mincha 12:29\nSunset 4:38' }
+
+  it('is drawn, and the box’s words are read as the page’s; never its zmanim table', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: framedPage }))
+    const render = vi.fn(async (url: string) => ({ url, body: framedPage, frames: [table, zmanim] }))
+    const got = await readListingPage(URL_, { timezone: 'America/New_York', render, pictures: true })
+    expect(render).toHaveBeenCalledTimes(1)
+    expect(got?.text).toContain('Shacharis, Weekday 6:45 a.m.')
+    expect(got?.text).not.toContain('Latest shacharis')
+  })
+
+  it('isn’t drawn when the page’s own words give its times, or it embeds nothing, or it isn’t read for times', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    const render = vi.fn(async (url: string) => ({ url, body: framedPage, frames: [table] }))
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: `${framedPage}<p>Shacharis 6:45 AM</p><p>Mincha 1:45 PM</p>` }))
+    await readListingPage(URL_, { timezone: 'America/New_York', render, pictures: true })
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: words }))
+    await readListingPage(URL_, { timezone: 'America/New_York', render, pictures: true })
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: framedPage }))
+    await readListingPage(URL_, { timezone: 'America/New_York', render })
+    expect(render).not.toHaveBeenCalled()
+  })
+
+  it('a box with no davening time changes nothing', async () => {
+    const { readListingPage } = await import('./listingPageRun')
+    m.fetchPublic.mockImplementation(async (url: string) => ({ url, type: 'html', body: framedPage }))
+    const got = await readListingPage(URL_, { timezone: 'America/New_York', pictures: true, render: async (url: string) => ({ url, body: framedPage, frames: [{ url: 'https://x.example/f', text: 'Sign up for our weekly newsletter and never miss an event.' }] }) })
+    expect(got?.text ?? '').not.toContain('newsletter')
+  })
+})
+
 describe('readListingPage: a page with a calendar', () => {
   const OCT_20 = Date.parse('2026-10-20T15:00:00Z')
   const feed = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;TZID=America/New_York:20261023T180000\r\nSUMMARY:Shabbat Evening Service\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'
@@ -1132,10 +1300,10 @@ describe('readListingPage: a page with a calendar', () => {
     const monthly = 'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:s\r\nDTSTART;TZID=America/New_York:20140705T100000\r\nRRULE:FREQ=MONTHLY;BYDAY=1SA\r\nSUMMARY:Sabbath Service\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n'
     const words = `<iframe src="https://calendar.google.com/calendar/embed?src=thelittleshul%40gmail.com&amp;ctz=America%2FNew_York"></iframe><p>${'The Little Shul, a small egalitarian congregation in Queen Village. '.repeat(4)}</p>`
     m.fetchPublic.mockImplementation(async (url: string) => (url === URL_ ? { url, type: 'html', body: words } : { url, type: 'html', body: monthly }))
-    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: OCT_20 }))?.calendarEmpty).toEqual({ from: '2026-10-18', to: '2026-10-24', next: { date: '2026-11-07', time: '10:00 AM', title: 'Sabbath Service' } })
+    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: OCT_20 }))?.calendarEmpty).toEqual({ from: '2026-10-18', to: '2026-10-31', next: { date: '2026-11-07', time: '10:00 AM', title: 'Sabbath Service' } })
     m.readShulWeek.mockResolvedValue({ update: { ...moved, rows: [] }, model: 'cheap' })
     expect(await runListingPageWatch(changed, undefined, { apiKey: 'k', now: OCT_20, full: true })).toMatchObject({
-      check: { result: 'nothing', note: 'Their calendar has no services Oct 18 – Oct 24. Next: Sat Nov 7, 10:00 AM, Sabbath Service.' },
+      check: { result: 'nothing', note: 'Their calendar has no services Oct 18 – Oct 31. Next: Sat Nov 7, 10:00 AM, Sabbath Service.' },
     })
   })
 
@@ -1147,8 +1315,8 @@ describe('readListingPage: a page with a calendar', () => {
     const words = `<iframe src="https://calendar.google.com/calendar/embed?src=thelittleshul%40gmail.com"></iframe><p>${'The Little Shul, a small egalitarian congregation in Queen Village. '.repeat(4)}</p>`
     m.fetchPublic.mockImplementation(async (url: string) => (url === URL_ ? { url, type: 'html', body: words } : { url, type: 'html', body: monthly }))
     const SAT_NIGHT = Date.parse('2026-10-25T03:30:00Z')
-    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: SAT_NIGHT }))?.calendarEmpty?.from).toBe('2026-10-18')
-    expect((await readListingPage(URL_, { timezone: 'Asia/Jerusalem', now: SAT_NIGHT }))?.calendarEmpty?.from).toBe('2026-10-25')
+    expect((await readListingPage(URL_, { timezone: 'America/New_York', now: SAT_NIGHT }))?.calendar?.weeks[0].sunday).toBe('2026-10-18')
+    expect((await readListingPage(URL_, { timezone: 'Asia/Jerusalem', now: SAT_NIGHT }))?.calendar?.weeks[0].sunday).toBe('2026-10-25')
   })
 
   it('a page with no calendar and next to no words isn’t readable', async () => {
@@ -1264,13 +1432,16 @@ describe('runListingPageWatch: a shul’s calendar, a week at a time', () => {
     expect((out as { check: WatchCheck }).check.note).toContain('Their newsletter usually gives Shabbos')
   })
 
-  it('its fingerprint stays the same all week, and changes when next week is added on Thursday', async () => {
+  // Next week is read every day since Dec 20, so the fingerprint moves on
+  // Sunday, with the weeks, and not on Thursday.
+  it('its fingerprint stays the same all week, and changes with the week', async () => {
     const { readListingPage } = await import('./listingPageRun')
     const at = async (iso: string) => menuHash((await readListingPage(URL_, { timezone: 'America/New_York', now: Date.parse(iso) }))!)
-    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-21T14:00:00Z')) // Tue, Wed
-    expect(await at('2026-10-21T14:00:00Z')).not.toBe(await at('2026-10-22T14:00:00Z')) // Thu
+    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-22T14:00:00Z')) // Tue, Thu
+    expect(await at('2026-10-22T14:00:00Z')).not.toBe(await at('2026-10-25T14:00:00Z')) // the next Sunday
     const tue = await readListingPage(URL_, { timezone: 'America/New_York', now: Date.parse('2026-10-20T14:00:00Z') })
-    expect(tue?.weeks).toEqual([{ sunday: '2026-10-18', from: '2026-10-20', to: '2026-10-24', lines: ['2026-10-20', '2026-10-22', '2026-10-23', '2026-10-24'].map((d) => expect.stringMatching(new RegExp(`^${d}`))) }])
+    expect(tue?.weeks?.[0]).toEqual({ sunday: '2026-10-18', from: '2026-10-20', to: '2026-10-24', lines: ['2026-10-20', '2026-10-22', '2026-10-23', '2026-10-24'].map((d) => expect.stringMatching(new RegExp(`^${d}`))) })
+    expect(tue?.weeks?.[1]).toMatchObject({ sunday: '2026-10-25', from: '2026-10-25', to: '2026-10-31' })
   })
 
   // The user, Oct 22: the watch "didn't pick up on … zoom link for 8:10
@@ -1412,8 +1583,8 @@ describe('a shul’s month posted as pictures', () => {
   it('its fingerprint changes when a picture is replaced, and from week to week', async () => {
     const { readListingPage } = await import('./listingPageRun')
     const at = async (iso: string) => menuHash((await readListingPage(URL_, { timezone: 'America/New_York', now: Date.parse(iso), pictures: true }))!)
-    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-21T14:00:00Z')) // Tue, Wed
-    expect(await at('2026-10-21T14:00:00Z')).not.toBe(await at('2026-10-22T14:00:00Z')) // Thu: next week added
+    expect(await at('2026-10-20T14:00:00Z')).toBe(await at('2026-10-22T14:00:00Z')) // Tue, Thu
+    expect(await at('2026-10-22T14:00:00Z')).not.toBe(await at('2026-10-25T14:00:00Z')) // the next Sunday
     const before = await at('2026-10-22T14:00:00Z')
     serve('open', pictureHtml('https://images.squarespace-cdn.com/content/v1/mi/Oct.+calendar+2026+v2.png'))
     expect(await at('2026-10-22T14:00:00Z')).not.toBe(before)
@@ -1422,7 +1593,9 @@ describe('a shul’s month posted as pictures', () => {
   it('reads the pictures a week at a time, and files each week as that week’s schedule', async () => {
     const out = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: THU, full: true })
     expect(m.fetchPublic).toHaveBeenCalledWith(`${OCT_PNG}?format=1500w`, expect.objectContaining({ pictures: true }))
-    expect(m.readShulWeek).toHaveBeenCalledTimes(2)
+    // Whole first, to see whether they are a calendar (they give dates);
+    // then each of the two weeks.
+    expect(m.readShulWeek).toHaveBeenCalledTimes(3)
     for (const [, , source, , opts] of m.readShulWeek.mock.calls) {
       expect(source).toEqual({ images: [{ mime: 'image/png', b64: `b64 of ${OCT_PNG}?format=1500w` }] })
       expect(opts).toEqual({ week: { from: expect.any(String), to: expect.any(String) } })
@@ -1434,6 +1607,22 @@ describe('a shul’s month posted as pictures', () => {
     expect(weeks.map((w) => [w.name, w.parts, w.whole, w.minyanim.map((x) => `${x.on[0]} ${x.time}`)])).toEqual([
       ['Times for Oct 25 – Oct 31', ['shabbos'], true, ['2026-10-30 5:45pm', '2026-10-31 9:00am']],
     ])
+  })
+
+  // Dec 22: Kehillas B'nai Shalom's minyanim page is one picture of its
+  // standing schedule. Read a week at a time it came back as this week's
+  // dated days, which would lapse with the week.
+  it('a picture of the standing schedule is read once, whole, as the usual times, never as this week’s', async () => {
+    const standing: TimesUpdate = { kind: 'schedule', complete: true, season: null, title: null, startsOn: null, from: null, to: null, otherSeason: 0, rows: [row('mon', 'shacharis', '7:00am', 'changed', 'sh'), row('thu', 'shacharis', '7:00am', 'changed', 'sh'), row('sat', 'shacharis', '9:00am', 'same', 'sat')] }
+    m.readShulWeek.mockResolvedValue({ update: standing, model: 'cheap' })
+    const out = await runListingPageWatch(changed, undefined, { apiKey: 'k', now: THU, full: true })
+    expect(m.readShulWeek).toHaveBeenCalledTimes(1)
+    expect(m.readShulWeek.mock.calls[0][2]).toEqual({ images: [{ mime: 'image/png', b64: `b64 of ${OCT_PNG}?format=1500w` }] })
+    expect(out).toMatchObject({ ok: true, filed: 1 })
+    const details = m.submitListingUpdate.mock.calls[0][2].details as { minyanim?: { tefillah: string; days: string[]; time: string }[]; minyanim_schedules?: unknown[] }
+    // The usual Shacharis moves to 7:00; no dated week is filed.
+    expect(details.minyanim?.find((x) => x.tefillah === 'shacharis' && x.days.includes('mon'))?.time).toBe('7:00am')
+    expect(details.minyanim_schedules ?? []).toEqual([])
   })
 
   it('pictures that won’t open are said to, and nothing is read', async () => {
@@ -1554,7 +1743,7 @@ describe('runListingPageWatch: a page’s phone and email', () => {
     expect(m.readMessage).not.toHaveBeenCalled()
     expect(out).toMatchObject({ ok: true, filed: 0, pageHash: await hashOf(body), check: { what: 'hours', result: 'nothing', contact: { same: ['phone'], changes: [] } } })
     // Its phone agreed, so its Contact box is dated by it (the user, Nov 5).
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['r1'], 'Chalavita', ['contact'], expect.any(String))
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['r1'], 'their website', ['contact'], expect.any(String))
   })
 
   // The Kosher Grill's page, Nov 5: its phone as listed every night, and
@@ -1566,7 +1755,7 @@ describe('runListingPageWatch: a page’s phone and email', () => {
     m.fetchPublic.mockResolvedValue({ ...page, body })
     const differs = { ...lastCheck, result: 'differs' as const, differences: ['Not on the listing: Deli Sandwiches'], contact: { same: ['phone'], changes: [] } }
     await runListingPageWatch({ ...watch, pageHash: await hashOf(body), lastCheck: differs }, undefined, { apiKey: 'k', now: NOW })
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], shul.name, ['contact'], new Date(NOW).toISOString())
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['contact'], new Date(NOW).toISOString())
   })
   // Oct 25 (the user): every kind of place. A hotel has no hours to read,
   // so its page is read for its phone and email alone, by code.

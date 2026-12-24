@@ -1,0 +1,148 @@
+{
+ "trial": "2026-12-21-kosher-lists",
+ "pages": [
+  {
+   "id": "crc-chicago-guide",
+   "place": "cRc Chicago guide",
+   "url": "https://www.crcweb.org/guide_chicago.php",
+   "capturedAt": null,
+   "right": [],
+   "wrong": []
+  },
+  {
+   "id": "crc-establishments",
+   "place": "cRc establishments",
+   "url": "https://consumer.crckosher.org/kosher-establishments",
+   "capturedAt": null,
+   "right": [],
+   "wrong": [],
+   "missed": "can't see anything here other than cloudflare"
+  },
+  {
+   "id": "kcl",
+   "place": "KCL",
+   "url": "https://www.kclkashrus.org/wp-content/uploads/2025/06/KCL-Establishments-June-2025.pdf",
+   "capturedAt": null,
+   "right": [],
+   "wrong": [],
+   "missed": "can't see page"
+  },
+  {
+   "id": "keystone-k",
+   "place": "Keystone-K",
+   "url": "https://keystone-k.org/establishments/",
+   "capturedAt": null,
+   "right": [],
+   "wrong": []
+  },
+  {
+   "id": "lighthouse-kosher",
+   "place": "Lighthouse Kosher",
+   "url": "https://www.lighthousekosher.org/who-s-in",
+   "capturedAt": null,
+   "right": [],
+   "wrong": [],
+   "missed": "do we want to be adding food products or just restaurants?"
+  },
+  {
+   "id": "mekor-habracha",
+   "place": "Mekor Habracha",
+   "url": "https://www.mekorhabracha.org/center-city",
+   "capturedAt": null,
+   "right": [],
+   "wrong": []
+  },
+  {
+   "id": "ou-restaurants",
+   "place": "OU restaurants",
+   "url": "https://oukosher.org/restaurants/",
+   "capturedAt": null,
+   "right": [],
+   "wrong": [
+    "Greenwich & Delancey - West St. · 50 West St, New York, NY · Meat; no longer OU certified"
+   ],
+   "missed": "why'd we only get 10. Also if it says no long OU certified then it shouldn't make teh list"
+  },
+  {
+   "id": "star-k",
+   "place": "Star-K",
+   "url": "https://www.star-k.org/retail-establishments",
+   "capturedAt": null,
+   "right": [
+    "Kosher Golden Kitchen · Caterer",
+    "Gourmet Gift Baskets.com · P O Box 3421, Santa Clara, CA · Gift Baskets - Retail",
+    "Joseph Slifka Center for Jewish Life at Yale · 80 Wall Street, New Haven, CT · Restaurant/Take Out",
+    "The Crown Market · 2471 Albany Ave., West Hartford, CT · Butcher",
+    "American University The Kosher Nook · Mary Graydon Center; 4400 Massacusetts Avenue, NW, Washington, DC · Restaurant/Take Out",
+    "Rita's #1334 · 9461 Harding Ave., Surfside, FL · ice, Ice Cream & Ices Stand",
+    "Rita's #1356 · 313 Johnson St., Hollywood, FL · ice, Ice Cream & Ices Stand",
+    "Accents Grill dba ERL Food Services · 2839 Smith Avenue, Baltimore, MD · Caterer, Delicatessen, Prepared Foods, Restaurant/Take Out · Meat",
+    "Aventura at the Heights formerly Tudor Heights-Weinberg Park · 7218 Park Heights Avenue, Baltimore, MD · Senior Resident Facility · Ask Mashgiach about Yoshon and Pas Yisroel items.",
+    "Caramels · 700 Reisterstown Road, Baltimore, MD · Pizza Shop, Restaurant/Take Out · Dairy - Cholov Yisroel; Pas Yisroel; Yoshon",
+    "Catering by Shula @ Ateres Elka · 2905 Walnut Avenue, Owings Mills, MD · Caterer",
+    "Chick 'N Dip · 2578 Quarry Lake Drive, Baltimore, MD · Restaurant/Take Out",
+    "Cinnaholic Owings Mills · 10200 Mill Run Circle, Ste 108, Owings Mills, MD · Bakery, Restaurant/Take Out",
+    "Cocoaccinos - Pie 18 ERL Foods · 2831 Smith Ave., Baltimore, MD · Coffee Shop, Restaurant/Take Out, Take Out",
+    "Croustille Cafe French Bakery - Conceptal LLC · 1404A Reisterstown Road, Baltimore, MD · Bakery, Restaurant/Take Out",
+    "David Chu's China Bistro · 7105 Reisterstown Road, Baltimore, MD · Restaurant/Take Out · Meat - Glatt Kosher; Yoshon menu available",
+    "Dunkin' Donuts Fallstaff Drive-Thru · 7002-A Reisterstown Road, Baltimore, MD · Doughnut Shop · All Dairy items are Cholov Stam except for Milk (all types) which are Cholov Yisroel, unless otherwise posted.",
+    "Founders Way Kettle Corn and Boardwalk Kettle Corn · 12141 Priest Company; Suite 2, Crofton, MD · Concession Stand / Kiosk/ Cart",
+    "Goldberg's Kosher Bagels · 1500 Reisterstown Rd., Suite 211, Baltimore, MD · Bagel Shop, Bagels, Restaurant/Take Out · Dairy - Cholov Yisroel; Pareve; Pas Yisroel; Yoshon Available",
+    "Hummus Plus-Yesh · 607B Reisterstown Rd, Baltimore, MD · Caterer, Restaurant/Take Out",
+    "Jewish Union Foundation of Maryland · 307 Reisterstown Rd., Baltimore, MD · Restaurant/Take Out",
+    "Johns Hopkins University dba JHU Fresh Food Cafe · 3510 North Charles Street, Baltimore, MD · Restaurant/Take Out",
+    "Johns Hopkins University dba JHU Hillel · 3109 North Charles Street, Baltimore, MD · Restaurant/Take Out",
+    "King David Nursing and Rehabilitation Center · 4204 Old Mildford Road, Baltimore, MD · Senior Resident Facility",
+    "Kosher Bite/KB Szechuan · 6309 Reisterstown Road, Baltimore, MD · Caterer, Restaurant/Take Out · Meat - Glatt Kosher; Pas Yisroel; Inquire for Yoshon Info.",
+    "Mama Leah's Gourmet Kosher Pizza with Chef Dan's and Sprinkles Ice Cream · 1500 Reisterstown Road; Suite 222, Pikesville, MD · Pizza Shop, Restaurant/Take Out · Dairy - Cholov Yisroel; Pizza is Yoshon and Pas Yisroel (Inquire for other items)",
+    "Mangal Grill Express · Reisterstown Plaza, Baltimore, MD · Restaurant/Take Out",
+    "Market Maven- BKM Holdings LLC Fish Department · 1630 Reisterstown Road, Baltimore, MD · Fish Products, Supermarket (Select Departments)",
+    "Market Maven- BKM Holdings LLC Meat Maven · 1630 Reisterstown Road, Baltimore, MD · Butcher, Supermarket (Select Departments)",
+    "Market Maven- BKM Holdings LLC Produce Department · 1630 Reisterstown Road, Baltimore, MD · Supermarket (Select Departments), Vegetables (Fresh)",
+    "Market Maven- BKM Holdings LLC Appetizing Department · 1630 Reisterstown Road, Baltimore, MD · Supermarket (Select Departments), Take Out",
+    "Market Maven-BKM Holdings LLC Bakery Department · 1630 Reisterstown Road, Baltimore, MD · Bakery, Supermarket (Select Departments)",
+    "Milk and Honey Bistro AND Foods LLC · 1777 Reisterstown Rd.; Suite 120, Baltimore, MD · Caterer, Restaurant/Take Out · Dairy - Cholov Yisroel; Pas Yisroel; Inquire for Yoshon Info.",
+    "O'Fishel · 7000 Rockland Hills Drive, Baltimore, MD · Caterer, Prepared Foods, Take Out · Yoshon available upon request",
+    "Owings Mills Synagogue dba Ateres Elka · 2905 Walnut Ave., Owings Mills, MD · Caterer",
+    "RENLA, LLC dba Kona Ice of Catonsville · 713 White Oaks Ave, Catonsville, MD · Ice Cream & Ices Stand",
+    "Rita's Italian Ice Valley Village #429 · Valley Village Shopping Center; 9103 Reisterstown Road, Owings Mills, MD · ice, Ice Cream & Ices Stand · Dairy-NOT Cholov Yisroel; Some Italian Ice flavors contain only pareve ingredients (may contain traces of Dairy)",
+    "Rita's Italian Ice, Store #370 Waseem 2020-Silver Spring Store · 13621 Georgia Ave., Silver Spring, MD · ice",
+    "Rita's Italian Ices, Store #556 · 224 Reisterstown Road, Baltimore, MD · ice, Ice Cream & Ices Stand · Dairy-NOT Cholov Yisroel; Some Italian Ice flavors contain only pareve ingredients (may contain traces of Dairy)",
+    "Rollmaster's Sushi BKM Holding LLC dba Market Maven · 1630 Reisterstown Road, Baltimore, MD · Fish Products, Supermarket (Select Departments)",
+    "Royal Restaurant and Catering · 7002-A Reisterstown Rd.; Colonial Village Shopping Ctr., Baltimore, MD · Caterer, Restaurant/Take Out · Meat - Glatt Kosher; Pas Yisroel; Yoshon",
+    "Serengeti dba ERL Food Services · 2835 Smith Avenue, Baltimore, MD · Restaurant/Take Out",
+    "Seven Mile Market, Appetizing Department · 201 Reisterstown Road, Baltimore, MD · Bakery, Butcher, Dairy Products, Delicatessen, Fish (Fresh), Fish Spreads/Salads, Meat/Poultry Processor, Prepared Foods, Supermarket (Select Departments) · All packaged products from Bakery, Dairy Department, Fresh Meat, Fish, Deli, Prepared Foods under Star-K when stated on sign/label. Glatt Kosher and Cholov Yisroel; Pas Yisroel; Inquire for Yoshon Info. · Agency: Star-K",
+    "Seven Mile Market, Deli Department · 201 Reisterstown Road, Baltimore, MD · Delicatessen",
+    "The Mason Mensch · 4469 Aquia Creek Lane, Fairfax, VA · Restaurant/Take Out"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "vkm",
+   "place": "VKM",
+   "url": "https://www.koshervaad.com/stores-and-establishmets",
+   "capturedAt": null,
+   "right": [
+    "BAGELS & CO · Amsterdam Ave · Restaurant; bakery · Certified kosher",
+    "Rafaelis palace · Prepared under strict kosher standards",
+    "Mazal Glatt Supermarket · Flushing, New York · Supermarket · Supervised meats; certified kosher",
+    "Caffè Aronne · New York · Artisan coffee company · Ingredients meet kosher standards",
+    "BloomBar Caffe · New York · Café · Kosher",
+    "Shalom's Kingdom · Supermarket · Glatt Kosher; certified",
+    "Sip & Sizzle",
+    "Sushi Fussion · Restaurant chain · Kosher sushi",
+    "Baked by Bracha · Bakery · Pareve; strict kosher supervision",
+    "Haven Sushi & Grill · Restaurant · Kosher",
+    "Kandi Kastle · Candy and gift store",
+    "Berry and Bowl",
+    "Tikvah Meats · Provider of meat · Super Glatt Kosher"
+   ],
+   "wrong": [
+    "BAGELS & CO · York Ave · Restaurant; bakery · Certified kosher",
+    "Pizza Palace Cafe · Forest Hills, New York · Restaurant · Certified kosher; dairy-based options",
+    "Moshe's Falafel · New York · Certified by the organization; kosher supervision"
+   ],
+   "missed": "I don't see these places in this list"
+  }
+ ]
+}

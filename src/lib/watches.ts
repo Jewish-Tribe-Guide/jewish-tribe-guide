@@ -80,6 +80,10 @@ export type WatchCheck = {
   /** A shul's page: the parts of its times it gave (timesParts.ts), for
    *  Shul times' Reads to name it by. */
   parts?: PartGiven[]
+  /** A page read for hours (a mikvah's): the hours fields it gave, so its
+   *  place's other pages leave those sections' notes to it
+   *  (notesFromHoursPage, Dec 21). */
+  hoursGiven?: string[]
   /** A Refuah watch's: the guide's entries it knows came from Refuah, by
    *  field and name (refuahWatch.ts), so only those are ever taken off. */
   refuahHad?: string[]
@@ -97,6 +101,9 @@ export type WatchCheck = {
    *  listing both stay as they were, a page that agreed still agrees, and
    *  the daily run dates the listing again without the AI (Oct 23). */
   listedAs?: string
+  /** A page a search found: how many of its reads running, each a fresh
+   *  one, found nothing on it (stopsAfterNothing in hoursJob.ts). */
+  nothingReads?: number
   /** A shul's page: the AI's readings of it, by the words it was given
    *  (readingMemo.ts), so the same words are read the same way next time.
    *  Kept off the watch as the store hands it out: getReadings. */

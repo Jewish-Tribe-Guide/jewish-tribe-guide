@@ -15,9 +15,11 @@ test.describe('the phone list row sits with the search', { tag: '@mobile' }, () 
 
   async function gaps(page: Page) {
     return page.evaluate(() => {
-      // The search box's own border, not the text field inside it.
+      // The search box's own edge, not the text field inside it: its
+      // border, or since it became a grey fill, its background.
+      const drawn = (e: Element) => parseFloat(getComputedStyle(e).borderBottomWidth) > 0 || getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'
       let box: Element | null = document.querySelector('main input[type=search]')
-      while (box && parseFloat(getComputedStyle(box).borderBottomWidth) === 0) box = box.parentElement
+      while (box && !drawn(box)) box = box.parentElement
       const heading = [...document.querySelectorAll('[data-testid="list-heading"]')].find((h) => (h as HTMLElement).offsetParent !== null)!
       const controls = [...heading.querySelectorAll('button, a')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 20)
       const row = document.querySelector('[data-testid="directory-row"]')!.getBoundingClientRect()

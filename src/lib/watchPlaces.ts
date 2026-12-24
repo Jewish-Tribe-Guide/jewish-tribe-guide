@@ -7,6 +7,8 @@ import { KOSHER_NEW_PLACE_CATEGORY, kosherSection, type KosherPlace, type NewOnL
 import { dishProposal } from './dishProposal'
 import { watchHealth, type Watch } from './watches'
 import { linkBroken, type LinkStanding } from './linkCheck'
+import { datesRanOut } from './shulTimes'
+import { dayInTimezone } from './isoDay'
 import { routes } from './routes'
 import { listingSlug } from './listingSlug'
 
@@ -209,12 +211,24 @@ function dishesSays(p: DishesPlace, now: number): Say {
   return { changes, unchecked, sources }
 }
 
+/** To do's line for a shul whose dated times have all gone by. */
+export const NO_UPCOMING = 'No upcoming dates'
+
+/** Its pages' last reads (each times watch keeps its sources' readings)
+ *  give dates, and the latest has gone by. A day's grace, so it's gone by
+ *  wherever the community is, without knowing where that is. */
+export function timesRanOut(p: Pick<PagesPlace, 'pages'>, now: number) {
+  const reads = p.pages.filter((x) => x.watch.active).flatMap((x) => x.watch.lastCheck?.shulReads ?? [])
+  return datesRanOut(reads, dayInTimezone('UTC', now - 86_400_000))
+}
+
 function pagesSays(p: PagesPlace, job: 'hours' | 'times', now: number): Say {
   const state = { pages: p.pages.map((x) => x.watch), off: p.off, waiting: p.findings?.length, decidedAt: p.decided?.at, newsletters: p.newsletters, stopped: p.stopped?.length }
   const section = hoursSection(state, now)
   const what = job === 'times' ? 'Times' : 'Hours'
-  const unchecked =
+  const broken =
     section === 'to_check' ? [] : hoursDidntLoad(state, now) ? ['Website didn’t load'] : section === 'cant_read' ? [`${what} can’t be read`] : []
+  const unchecked = !broken.length && section !== 'to_check' && job === 'times' && !p.off && timesRanOut(p, now) ? [NO_UPCOMING] : broken
   const sources: WatchSource[] = []
   if (!p.off && p.pages.some((x) => x.watch.active)) sources.push('website')
   if (p.newsletters?.some((w) => w.active)) sources.push('newsletter')
@@ -253,7 +267,7 @@ function kosherSays(p: KosherJob['places'][number]): Say {
 
 // ── A check that's broken, per place (To do's broken checks) ────────────────
 
-const BROKEN = /stopped answering|didn’t load|can’t be read|Not found on Refuah|doesn’t open/
+const BROKEN = /stopped answering|didn’t load|can’t be read|Not found on Refuah|doesn’t open|No upcoming dates/
 
 /** What's gone wrong with each place's checks: not what no job reads, or
  *  what a job hasn't reached yet. */

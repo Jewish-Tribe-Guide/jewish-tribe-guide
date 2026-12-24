@@ -16,7 +16,7 @@ import { senderAddress } from '@/lib/newsletter'
 import { HostInput, WhenInput } from './WhenHostInputs'
 
 const inputClass =
-  'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary'
+  'w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder:text-muted focus:border-slate-500 focus:outline-none'
 
 /** One detail field's input, by type. ListingEditor edits most fields in
  *  their listing-shaped place but uses this for the ones whose editor is the
@@ -178,7 +178,7 @@ export function DetailFieldInput({
                     type="button"
                     aria-pressed={on}
                     onClick={() => onChange(field.invertDisplay ? !yes : yes)}
-                    className={`h-10 flex-1 cursor-pointer rounded-[10px] text-[0.90625rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary ${on ? 'bg-white font-bold text-slate-900 shadow-sm' : 'font-semibold text-muted'}`}
+                    className={`h-10 flex-1 cursor-pointer rounded-[10px] text-[0.90625rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 ${on ? 'bg-white font-bold text-slate-900 shadow-sm' : 'font-semibold text-muted'}`}
                   >
                     {yes ? 'Yes' : 'No'}
                   </button>
@@ -512,7 +512,7 @@ function MultiSelectField({
                 type="checkbox"
                 checked={chosen.includes(opt.value)}
                 onChange={() => toggle(opt.value)}
-                className="accent-primary h-3.5 w-3.5 shrink-0 cursor-pointer"
+                className="accent-ink h-3.5 w-3.5 shrink-0 cursor-pointer"
               />
               {opt.label}
             </label>
@@ -526,7 +526,7 @@ function MultiSelectField({
                 type="checkbox"
                 checked
                 onChange={() => toggle(v)}
-                className="accent-primary h-3.5 w-3.5 shrink-0 cursor-pointer"
+                className="accent-ink h-3.5 w-3.5 shrink-0 cursor-pointer"
               />
               {v}
             </label>
@@ -548,12 +548,12 @@ function MultiSelectField({
                   }}
                   placeholder="Type your own…"
                   autoFocus
-                  className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="min-w-0 flex-1 rounded border border-slate-300 px-2 py-1 text-sm focus:border-slate-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={commitOther}
-                  className="shrink-0 text-xs font-medium text-primary hover:underline cursor-pointer"
+                  className="shrink-0 text-xs font-medium text-ink hover:underline cursor-pointer"
                 >
                   Add
                 </button>

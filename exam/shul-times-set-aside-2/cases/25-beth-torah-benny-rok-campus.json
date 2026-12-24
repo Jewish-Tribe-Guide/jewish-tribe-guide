@@ -1,0 +1,148 @@
+{
+ "id": "25-beth-torah-benny-rok-campus",
+ "place": "Beth Torah Benny Rok Campus",
+ "url": "https://btbrc.org/",
+ "capturedAt": 1798005458618,
+ "communityName": "Beth Torah Benny Rok Campus",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-beth-torah-benny-rok-campus",
+  "category": "synagogue",
+  "name": "Beth Torah Benny Rok Campus",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://btbrc.org/",
+  "text": "Skip to content\n(000) 000-0000\nname@example.org\nMY ACCOUNT\nCALENDAR\nVIDEO LIBRARY\nCONTACT US\nAbout\nBoard of Directors\nCalendar\nContact Us\nDonate\nMembership\nNews\nProfessional Staff\nScholarships\nShop Judaica\nSpiritual Life\nHigh Holy Days 2026\nOctober 8th Torah\nOur Clergy\nOur Sanctuary\nSermons\nSiddurim on Demand\nSymphony Shabbat\nWorship\nLife Cycle\nBar & Bat Mitzvah Program\nConversion\nInterfaith\nPassport to B’nai Mitzvah\nSchools & Camps\nEarly Childhood Academy\nECA – After School Clubs\nECA – Mini Camps\nECA – Mommy and Me\nHebrew School\nSummer Camp\nYouth Groups\nCommunity\nAdult Learning\nCollege Connection\nComedy Night 2027\nComité Latino\nDor – Young Adults\nMen’s Club\nSisterhood\nSocial Action Team\nSpecial Mitzvah Seder\nThe Event 2026\nVolunteer\n×\nSearch\nFacebook\nInstagram\nDonate\nJoin BTBRC\nAbout\nBoard of Directors\nCalendar\nContact Us\nDonate\nMembership\nNews\nProfessional Staff\nScholarships\nShop Judaica\nSpiritual Life\nHigh Holy Days 2026\nOctober 8th Torah\nOur Clergy\nOur Sanctuary\nSermons\nSiddurim on Demand\nSymphony Shabbat\nWorship\nLife Cycle\nBar & Bat Mitzvah Program\nConversion\nInterfaith\nPassport to B’nai Mitzvah\nSchools & Camps\nEarly Childhood Academy\nECA – After School Clubs\nECA – Mini Camps\nECA – Mommy and Me\nHebrew School\nSummer Camp\nYouth Groups\nCommunity\nAdult Learning\nCollege Connection\nComedy Night 2027\nComité Latino\nDor – Young Adults\nMen’s Club\nSisterhood\nSocial Action Team\nSpecial Mitzvah Seder\nThe Event 2026\nVolunteer\n×\nSearch\nFacebook\nInstagram\nDonate\nJoin now!\nSUZY FISCHER\nEARLY CHILDHOOD\nENROLLMENT INCLUDES MEMBERSHIP TO BETH TORAH BENNY ROK CAMPUS\nLEARN MORE\nDISCOVER THE JOY OF JEWISH LEARNING\nJOIN OUR SCHECK FAMILY RELIGIOUS SCHOOL\nFOR CHILDREN IN GRADES K-6\nLEARN MORE\nCOMEDY NIGHT\nLEARN MORE\nMARIO PERGOLINI EN BETH TORAH\nREGÍSTRATE\nSERMONS\nCALENDAR\nYOUR HOME FOR...\nWORSHIP\n• HIGH HOLY DAYS\n• WEEKLY SHABBAT SERVICES\n• SPECIAL FAMILY SHABBAT\n• MORNING & EVENING MINYAN\nLEARNING\n• SUZY FISCHER EARLY CHILDHOOD ACADEMY\n• SCHECK FAMILY RELIGIOUS SCHOOL\n• CHAI CLUB\n• J2M BAR / BAT MITZVAH PROGRAM\n• ADULT EDUCATION\nCONNECTION\nCLERGY INTERACTION in life cycle events (wedding, bar/bat Mitzvah, baby naming, funerals and more)\nCELEBRATION\nFESTIVITIES THROUGHOUT THE YEAR celebrating Jewish holidays as well as many other social gatherings\nCOMMUNITY\n• YOUTH PROGRAMS\n• SOCIAL ACTION VOLUNTEERING\n• SISTERHOOD\n• MEN’S CLUB\n• CAMP SIMCHA\nLEARN MORE ABOUT MEMBERSHIP\nEXPLORE OUR PROGRAMS\nBar & Bat Mitzvah Program (J2M)\nGrades 6-7\nLEARN MORE\nCamp Simcha\n12 months - entering 1st grade\nLEARN MORE\nYouth Groups\nGrades K - 12\nLEARN MORE\nDor Young Adults\nAdult's 20's + 30's + 40's\nLEARN MORE\nAdult Learning\nAdult Education I Cafe Con Torah I Partners in Torah\nLEARN MORE\nSuzy Fischer Early Childhood Academy\n12 months - 5 years\nLEARN MORE\nMommy and Me\n6-18 months\nLEARN MORE\nScheck Family Religious School\nGrades K-5\nAfter school program\nLEARN MORE\nBar & Bat Mitzvah Program (J2M)\nGrades 6-7\nLEARN MORE\nCamp Simcha\n12 months - entering 1st grade\nLEARN MORE\nYouth Groups\nGrades K - 12\nLEARN MORE\nDor Young Adults\nAdult's 20's + 30's + 40's\nLEARN MORE\nAdult Learning\nAdult Education I Cafe Con Torah I Partners in Torah\nLEARN MORE\nSuzy Fischer Early Childhood Academy\n12 months - 5 years\nLEARN MORE\nMommy and Me\n6-18 months\nLEARN MORE\nScheck Family Religious School\nGrades K-5\nAfter school program\nLEARN MORE\nBar & Bat Mitzvah Program (J2M)\nGrades 6-7\nLEARN MORE\nCamp Simcha\n12 months - entering 1st grade\nLEARN MORE\n1\n2\n3\n4\n5\n6\n7\n8\nUPCOMING EVENTS\nJan\n28\nThursday\nAdult Learning\nLanguage Club\n7:00 PM\nMore Info\nJan\n29\nFriday\nEarly Childhood\nJr. K Age Level Shabbat\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM\nMore Info\nJan\n29\nFriday\nMommy & Me\nMúsica & Me\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n11:00 AM\nMore Info\nJan\n29\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nDec\n23\nWednesday\nEarly Childhood\nMini Camp\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n24\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nDec\n25\nFriday\nFederal Holiday\nChristmas – Offices Closed\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n25\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nDec\n26\nSaturday\nShabbat\nShabbat Morning Services\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM - Every Saturday with Rabbi Edwin Farber\nMore Info\nDec\n28\nMonday\nEarly Childhood\nMini Camp\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n29\nTuesday\nEarly Childhood\nMini Camp\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n30\nWednesday\nEarly Childhood\nMini Camp\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n31\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nJan\n01\nFriday\nEarly Childhood\nWinter Break – School Closed\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nJan\n01\nFriday\nFederal Holiday\nNew Years Day – Offices Closed\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nJan\n01\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n02\nSaturday\nShabbat\nShabbat Morning Services\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM - Every Saturday with Rabbi Edwin Farber\nMore Info\nJan\n04\nMonday\nEarly Childhood\nSchool Resumes\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nJan\n04\nMonday\nAdult Learning\nPunto de Encuentro\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n05\nTuesday\nAdult Learning\nUlpan Hebrew Course\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n6:00 PM\nMore Info\nJan\n05\nTuesday\nAdult Learning\nEl desafío de defender lo evidente: Sabrina Ajmechet\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n06\nWednesday\nSisterhood\nSisterhood Board Meeting\nZoom ,\nFL\nUnited States\n+ Google Map\nMore Info\nJan\n07\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nJan\n07\nThursday\nAdult Learning\nLanguage Club\n7:00 PM\nMore Info\nJan\n08\nFriday\nMommy & Me\nMúsica & Me\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n11:00 AM\nMore Info\nJan\n08\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n09\nSaturday\nShabbat\nShabbat Morning Services\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM - Every Saturday with Rabbi Edwin Farber\nMore Info\nJan\n09\nSaturday\nAdult Learning\nCafe con Torah\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n10:00 AM\nMore Info\nJan\n11\nMonday\nAdult Learning\nAdult Education\nSneider Boardroom ,\n7:30 PM\nMore Info\nJan\n12\nTuesday\nAdult Learning\nUlpan Hebrew Course\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n6:00 PM\nMore Info\nJan\n14\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nJan\n14\nThursday\nAdult Learning\nLanguage Club\n7:00 PM\nMore Info\nJan\n14\nThursday\nCommunity Program\nCantor’s Cabaret\nNacron Chapel ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n15\nFriday\nEarly Childhood\nProfessional Development Day – School Closed\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nJan\n15\nFriday\nEarly Childhood\nMini Camp\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nJan\n15\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n16\nSaturday\nShabbat\nShabbat Morning Services\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM - Every Saturday with Rabbi Edwin Farber\nMore Info\nJan\n18\nMonday\nEarly Childhood\nMartin Luther King Jr. Day – School Closed\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nJan\n19\nTuesday\nAdult Learning\nUlpan Hebrew Course\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n6:00 PM\nMore Info\nJan\n21\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nJan\n21\nThursday\nAdult Learning\nLanguage Club\n7:00 PM\nMore Info\nJan\n22\nFriday\nMommy & Me\nMúsica & Me\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n11:00 AM\nMore Info\nJan\n22\nFriday\nYouth\nBe The Heart\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n5:30 PM\nMore Info\nJan\n22\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n22\nFriday\nShabbat\nGospel Shabbat\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n23\nSaturday\nShabbat\nShabbat Morning Services\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM - Every Saturday with Rabbi Edwin Farber\nMore Info\nJan\n23\nSaturday\nCommunity Program\nComedy Night: Alex Edelman\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nJan\n25\nMonday\nAdult Learning\nAdult Education\nSneider Boardroom ,\n7:30 PM\nMore Info\nJan\n26\nTuesday\nAdult Learning\nUlpan Hebrew Course\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n6:00 PM\nMore Info\nJan\n28\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nJan\n28\nThursday\nAdult Learning\nLanguage Club\n7:00 PM\nMore Info\nJan\n29\nFriday\nEarly Childhood\nJr. K Age Level Shabbat\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n9:30 AM\nMore Info\nJan\n29\nFriday\nMommy & Me\nMúsica & Me\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n11:00 AM\nMore Info\nJan\n29\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nDec\n23\nWednesday\nEarly Childhood\nMini Camp\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n24\nThursday\nMorning Minyan (in Person)\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n8;30 AM\nMore Info\nDec\n25\nFriday\nFederal Holiday\nChristmas – Offices Closed\nBeth Torah Benny Rok Campus ,\n20350 NE 26th Ave,\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\nMore Info\nDec\n25\nFriday\nShabbat\nShabbat B’Yachad\nScheck Family Sanctuary ,\n20350 NE 26th Ave\nNorth Miami Beach ,\nFL\n33180\nUnited States\n+ Google Map\n7:00 PM\nMore Info\nUse right and left arrows to see additional events\nSEE FULL CALENDAR\nDates, times, and details subject to change\nFEATURED EVENTS\nSWING INTO SUNDAY AT TOPGOLF\nSUNDAYS, FEBRUARY 7 AT 9:30 AM PM\nSAVE THE DATE\nMARIO PERGOLINI EN BETH TORAH\nMARTES 9 DE FEBRERO A LAS 7:00 PM\nREGÍSTRATE\nOne incredible headliner.\nOne legendary night of laughs.\nPRESHOW COCKTAIL HOUR\nINCLUDED IN YOUR TICKET - Open Bar and Light Bites Before the Laughter!\nPURCHASE TICKETS\nBECOME A SPONSOR\nWORSHIP\nSHABBAT B’YACHAD SERVICES\nEVERY FRIDAY AT 7:00 PM\nYouTube I Facebook\nMORNING SHABBAT SERVICES\nEVERY SATURDAY AT 9:30 AM\nYouTube I Facebook\nMORNING MINYAN\nSUNDAY THRU FRIDAY AT 8:30 AM\n(In person Thursdays in addition to Zoom)\nJOIN ONLINE (https://zoom.us/j/example1)\nEVENING MINYAN\nSUNDAY THRU THURSDAY AT 7:00 PM\nJOIN ONLINE (https://zoom.us/j/example1)\nREAD MORE ABOUT OUR CLERGY\nSYMPHONY SHABBAT\nOUR SPONSORS\nVIEW JOURNAL\nLEARN MORE\nTHE OCTOBER 8th TORAh\nOCTOBER 8TH TORAH\nLEARN MORE\nEXPLORE OUR WORLD\nINSTAGRAM HIGHLIGHTS\nUna noche imperdible con Sabrina Ajmechet diputada\nLaughter is the best medicine 😄 Let’s start 2027\n💙 Behind every extraordinary community is an extra\nMake the phone call. Have the conversation. Share\n🍦 Hebrew, happiness & a whole lot of sweetness! O\n📞 “Shalom, thank you for calling Beth Torah! How m\nLoad More\nFollow on Instagram\nTHEY SAY\nMuy linda ceremonia, desde Argentina.\nAlberto C.\nUNBELIEVABLE!!!! Thank you, thank you, thank you on behalf of my family. Know that you impacted our Jewish community in ways that you may never know.\nRick M.\nIt was AMAZING to be able to have a meaningful holiday experience from home! The RABBI’s Cantors and staff put together the most beautiful virtual services.\nPhyllis S.\nWhat a beautiful and moving service! So happy to be a new member of Beth Torah! Thank you to ALL the clergy who have continued to inspire me throughout this time of pandemic. Shana Tova!\nSammi S.\nI am blown away at what Beth Torah has sent home for the holidays! It’s truly a labor and love and dedication! You managed to bring our shul home to us for the holidays!\nRita W.\nIts a beautiful place where music, love and family is all together. Thank you for every minute of love kindness and company.\nMarcela G.\nGRACIAS BETH TORAH POR DARNOS TANTO. Somos muy felices de pertenecer a la familia de Beth Torah.\nEsther B.\nThank you for this gift, for what it means. It was a great idea on the part of the synagogue to put together such beautiful detailed things to be used and remind us of the coming holidays\nDora K.\nI am very impressed by the gesture and I want to express my gratitude to the Rabbis, Cantor and Synagogue board for their thoughtfulness. It brings sweetness to a bitter year and hope for a new good one.\nNina M.\nMuy linda ceremonia, desde Argentina.\nAlberto C.\nUNBELIEVABLE!!!! Thank you, thank you, thank you on behalf of my family. Know that you impacted our Jewish community in ways that you may never know.\nRick M.\n1\n2\n3\n4\n5\n6\n7\n8\n9\nA SNEAK PEEK AT...\nTHE SHUK\nBTBRC JUDAICA ONLINE STORE\nSusan & Sid Koslovsky\nENTRY SIGN\nLEARN MORE\nEMAIL JILL\nSUPPORT ISRAEL NOW! Help Israeli Farmers and more....\nLearn more\nSubscribe to Receive News and Updates\nBeth Torah Benny Rok Campus is the premiere conservative synagogue in South Florida. We are your home for worship, celebration, connection, community and learning. #WeAreBethTorah\nContact us\nBeth Torah Benny Rok Campus\n20350 NE 26th Ave,\nNorth Miami Beach, FL 33180\n(000) 000-0000\nname@example.org\nCALENDAR\nTHE SHUK\nBTBRC ONLINE STORE\nGo to my account\nFacebook\nInstagram\nYoutube\nHello 👋\nCan we help you?\nOpen chat\ncall"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Thu Dec 24 8;30 AM (In Person)",
+   "Kabbalas Shabbos Fri Dec 25 7:00 PM",
+   "Shacharis Sat Dec 26 9:30 AM (Every Saturday with Rabbi Edwin Farber)",
+   "Shacharis Thu Dec 31 8;30 AM (In Person)",
+   "Kabbalas Shabbos Fri Jan 1 7:00 PM",
+   "Shacharis Sat Jan 2 9:30 AM (Every Saturday with Rabbi Edwin Farber)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Thu Dec 24 8;30 AM (In Person)",
+   "Kabbalas Shabbos Fri Dec 25 7:00 PM",
+   "Shacharis Sat Dec 26 9:30 AM (Every Saturday with Rabbi Edwin Farber)",
+   "Shacharis Thu Dec 31 8;30 AM (In Person)",
+   "Kabbalas Shabbos Fri Jan 1 7:00 PM",
+   "Shacharis Sat Jan 2 9:30 AM (Every Saturday with Rabbi Edwin Farber)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

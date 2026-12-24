@@ -35,10 +35,14 @@ export function PageGlyph({ name, className = 'h-5 w-5' }: { name: PageGlyphName
   )
 }
 
-/** The pale-blue circle an icon sits in. */
+/** The grey circle an icon sits in: decoration, so grey with an ink icon,
+ *  as the header's circles are; blue is for what you press (the user,
+ *  Dec 12: "Grey icons, keep Send"). */
+export const GLYPH_DOT_COLOURS = 'bg-slate-100 text-ink'
+
 export function GlyphDot({ name, large = false }: { name: PageGlyphName; large?: boolean }) {
   return (
-    <span className={`flex flex-none items-center justify-center rounded-full bg-blue-50 text-blue-600 ${large ? 'h-10 w-10' : 'h-9 w-9'}`}>
+    <span className={`flex flex-none items-center justify-center rounded-full ${GLYPH_DOT_COLOURS} ${large ? 'h-10 w-10' : 'h-9 w-9'}`}>
       <PageGlyph name={name} className={large ? 'h-5 w-5' : 'h-[18px] w-[18px]'} />
     </span>
   )

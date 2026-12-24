@@ -1,0 +1,180 @@
+{
+ "id": "17-young-israel-of-brookline",
+ "place": "Young Israel of Brookline",
+ "url": "https://www.yibrookline.org/minyan",
+ "capturedAt": 1797975369919,
+ "communityName": "Young Israel of Brookline",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-brookline",
+  "category": "synagogue",
+  "name": "Young Israel of Brookline",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.yibrookline.org/minyan",
+  "text": "YIB\nWeekly Davening Times\nTo see times for this week, check the home page .\nThis Week's Minyan Schedule (Sun 12/20/26 - Fri 12/25/26)\nEarliest Tallit & Tefillin 6:16 AM\nSunday 7:15 & 8:30 AM\nMonday 6:20 & 7:30 AM\nTuesday 6:30 & 7:30 AM\nWednesday 6:30 & 7:30 AM\nThursday 6:20 & 7:30 AM\nFriday 7:15 & 8:30 AM\nWeekday (Monday through Thursday) Mincha 4:00 Maariv 4:25 PM\n‍ ‍ ‍ ‍ ‍ ‍\n‍ ‍\nLate Maariv: Join the YIB 10PM Maariv WhatsApp Group (https://chat.whatsapp.com/example1).\nNext Shabbat - Parshat Vayechi ‍ ‍\nEarly Candle Lighting 3:20 PM\nFriday Candle Lighting 3:59 PM Friday Mincha 4:05 PM\nShacharit 7:00 & 9:00 AM Sof Zman K'riat Sh'ma 9:28 AM Sof Zman Tefilla 10:14 AM\nMincha 3:40 PM Seuda Shlisheet 4:05 PM Shkia 4:17 PM\nMaariv 4:55 PM Shabbat Concludes 5:00 PM\n‍ ‍\nView fullsize\nbcf - Brookline Community Foundation\nname@example.org\nPowered by Squarespace"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:30 AM",
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Mincha Tue Dec 22 4:00 PM",
+   "Maariv Tue Dec 22 4:25 PM",
+   "Maariv Tue Dec 22 10:00 PM",
+   "Shacharis Wed Dec 23 6:30 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha Wed Dec 23 4:00 PM",
+   "Maariv Wed Dec 23 4:25 PM",
+   "Maariv Wed Dec 23 10:00 PM",
+   "Shacharis Thu Dec 24 6:20 AM",
+   "Shacharis Thu Dec 24 7:30 AM",
+   "Mincha Thu Dec 24 4:00 PM",
+   "Maariv Thu Dec 24 4:25 PM",
+   "Maariv Thu Dec 24 10:00 PM",
+   "Shacharis Fri Dec 25 7:15 AM",
+   "Shacharis Fri Dec 25 8:30 AM",
+   "Mincha Fri Dec 25 4:05 PM",
+   "Shacharis Sat Dec 26 7:00 AM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:40 PM",
+   "Maariv Sat Dec 26 4:55 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:30 AM",
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Mincha Tue Dec 22 4:00 PM",
+   "Maariv Tue Dec 22 4:25 PM",
+   "Maariv Tue Dec 22 10:00 PM",
+   "Shacharis Wed Dec 23 6:30 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha Wed Dec 23 4:00 PM",
+   "Maariv Wed Dec 23 4:25 PM",
+   "Maariv Wed Dec 23 10:00 PM",
+   "Shacharis Thu Dec 24 6:20 AM",
+   "Shacharis Thu Dec 24 7:30 AM",
+   "Mincha Thu Dec 24 4:00 PM",
+   "Maariv Thu Dec 24 4:25 PM",
+   "Maariv Thu Dec 24 10:00 PM",
+   "Shacharis Fri Dec 25 7:15 AM",
+   "Shacharis Fri Dec 25 8:30 AM",
+   "Mincha Fri Dec 25 4:05 PM",
+   "Shacharis Sat Dec 26 7:00 AM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:40 PM",
+   "Maariv Sat Dec 26 4:55 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

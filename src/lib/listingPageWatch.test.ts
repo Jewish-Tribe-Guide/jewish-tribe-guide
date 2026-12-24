@@ -138,6 +138,13 @@ describe('hoursReads', () => {
     expect(out).toEqual([women])
   })
 
+  it('drops hours read with one end only: "Sunrise to Noon" isn’t "closes 12:00 PM" (Denver, Dec 20)', () => {
+    const half = { key: 'men_s_hours', hours: { days: ['sun' as const], open: null, close: '12:00', closed: false, when: 'every_week' as const } }
+    const opens = { key: 'men_s_hours', hours: { days: ['sat' as const], open: '06:00', close: null, closed: false, when: 'every_week' as const } }
+    const closed = { key: 'women_s_hours', hours: { days: ['fri' as const], open: null, close: null, closed: true, when: 'every_week' as const } }
+    expect(hoursReads([fields('m1', [half, opens, closed, women])], 'm1', ['men_s_hours', 'women_s_hours'])).toEqual([closed, women])
+  })
+
   it('takes hours read for no place as this one’s, but not one it asked about', () => {
     expect(hoursReads([fields(null, [women])], 'm1', ['women_s_hours'])).toEqual([women])
     const asked = { ...fields(null, [women]), ask: { question: 'Which?', choices: [] } } as Proposal
@@ -166,7 +173,8 @@ describe('the note and the source', () => {
     expect(s).toEqual({
       readBy: 'ai',
       from: 'Lower Merion Synagogue’s website',
-      named: 'Lower Merion Synagogue',
+      // A check of their website, not the shul confirming (Dec 16).
+      named: 'their website',
       note: 'From their website, changed Oct 20: https://lms.org/times',
       original: 'Shacharis 6:45am',
     })
@@ -217,6 +225,43 @@ describe('what a full read found', () => {
       row('2026-10-25', 'mincha', '6:05 PM', 'new'),
     ]
     expect(timesReadLines(rows)).toEqual(['Shacharis Mon–Fri 7:00 AM', 'Shacharis Sun 8:00 AM', 'Mincha Sun 6:15 PM', 'Mincha Sun Oct 25 6:05 PM'])
+  })
+
+  // Shomrai Emunah, Dec 18: two Shabbos Shacharis at 9:15 read as one.
+  it('gives two minyanim at one time on one day a line each', () => {
+    const rows = [row('sat', 'shacharis', '9:15 AM', 'new'), { ...row('sat', 'shacharis', '9:15 AM', 'new'), id: 'second' }, row('sun', 'shacharis', '9:15 AM', 'new')]
+    expect(timesReadLines(rows)).toEqual(['Shacharis Sun, Sat 9:15 AM', 'Shacharis Sat 9:15 AM'])
+  })
+
+  // Teaneck, Dec 20: a mark the page writes in brackets, "(BM)", came out
+  // "((BM))".
+  it("doesn't bracket a note twice", () => {
+    const rows = [
+      { ...row('mon', 'shacharis', '7:05 AM', 'new'), notes: '(BM)' },
+      { ...row('2026-12-20', 'maariv', '5:05 PM', 'new'), notes: '(S) at the back' },
+    ]
+    expect(timesReadLines(rows)).toEqual(['Shacharis Mon 7:05 AM (BM)', 'Maariv Sun Dec 20 5:05 PM (S) at the back'])
+  })
+
+  // Shomrai Emunah, Dec 19: two Maariv at 5:33 in two rooms read as two
+  // identical lines, so no one could tell them apart.
+  it('says what tells two minyanim at one time apart', () => {
+    const rows = [
+      { ...row('2026-12-19', 'maariv', '5:33 PM', 'new'), notes: 'Belonofsky Sanctuary' },
+      { ...row('2026-12-19', 'maariv', '5:33 PM', 'new'), id: 'second', notes: 'Large Beit Medrash, Sephardi' },
+      { ...row('sat', 'shacharis', '9:15 AM', 'new'), notes: 'Large Social Hall' },
+      { ...row('sat', 'shacharis', '9:15 AM', 'new'), id: 'teen', notes: 'Teen minyan' },
+      { ...row('sun', 'shacharis', '9:15 AM', 'new'), notes: 'Large Social Hall' },
+      // A season said in the notes is said once, as the season.
+      { ...row('fri', 'mincha', '7:00 PM', 'new'), notes: 'Summer only' },
+    ]
+    expect(timesReadLines(rows)).toEqual([
+      'Shacharis Sun, Sat 9:15 AM (Large Social Hall)',
+      'Shacharis Sat 9:15 AM (Teen minyan)',
+      'Mincha Fri 7:00 PM · Summer',
+      'Maariv Sat Dec 19 5:33 PM (Belonofsky Sanctuary)',
+      'Maariv Sat Dec 19 5:33 PM (Large Beit Medrash, Sephardi)',
+    ])
   })
 
   // Seen on Mekor Habracha's page: "6:45am" beside "12:20 PM".
@@ -299,6 +344,19 @@ describe('what a full read found', () => {
     const intro = hoursNowIntro('Mei Shalva', one, ['women_s_hours'], { women_s_notes: ' By appointment. ' }, ['women_s_notes'])
     expect(intro).toContain('Women’s Hours: none listed\nWomen’s Notes: By appointment.')
     expect(intro).toContain('When the guide’s note already says what the page says, give the guide’s note unchanged.')
+  })
+
+  it('tells it a time set by sunrise goes in the notes, a section the mikvah doesn’t offer gets nothing, and a mikvah elsewhere gives nothing (Dec 20, by address Dec 22)', () => {
+    const one = makeCategory({ detailFields: [{ key: 'men_s_hours', label: 'Men’s Hours', type: 'hours' }, { key: 'men_s_notes', label: 'Men’s Notes', type: 'textarea' }] })
+    const intro = hoursNowIntro('Southeast Mikvah', one, ['men_s_hours'], {}, ['men_s_notes'])!
+    expect(intro).toContain('Leave out a day whose time is set by sunrise, sunset, candle lighting or appointment')
+    expect(intro).toContain('times set by sunrise, sunset or candle lighting')
+    expect(intro).toContain('all of them together in one note')
+    expect(intro).toContain('When the page says the mikvah doesn’t offer a section (no keilim, women only), give nothing for that section, not even a note.')
+    expect(intro).toContain('A page about a mikvah at another address gives nothing.')
+    expect(intro).not.toContain('even one run by the same shul')
+    const at = hoursNowIntro('Beth Jacob', one, ['men_s_hours'], { address: '3778 Park Blvd, Oakland' }, ['men_s_notes'])!
+    expect(at).toContain('hours for a mikvah at Beth Jacob’s address (3778 Park Blvd, Oakland) or in its building are Beth Jacob’s')
   })
 
   it('says a note it read in a line, cut short when it’s long', () => {

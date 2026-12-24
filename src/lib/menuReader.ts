@@ -280,10 +280,13 @@ export function unreadMenuNote(menuUrl: string | null, website: string | null, t
   return website ? site(false) : 'No website or menu link to read.'
 }
 
-/** A page that answered with an error: turned away (401, 403, 429, or the
- *  999 some sites give a reader), or broken some other way. */
+/** A page that answered with an error: turned away (401, 403, 429, the
+ *  999 some sites give a reader, or ShulCloud's 406), or broken some other
+ *  way. ShulCloud, whose sites Sons of Israel and Lower Merion are, answers
+ *  every program 406 and a browser in full (Dec 17), so a 406 is drawn in
+ *  one like any other refusal. */
 export function refusal(status: number): Trouble {
-  return [401, 403, 429, 999].includes(status) ? { why: 'refused', status } : { why: 'error', status }
+  return [401, 403, 406, 429, 999].includes(status) ? { why: 'refused', status } : { why: 'error', status }
 }
 
 // ── Reading a page ───────────────────────────────────────────────────────────
@@ -540,7 +543,8 @@ export function isOrderingApp(raw: string): boolean {
 
 /** A page as a browser drew it (renderPage.ts): where it ended up, and its
  *  HTML once its scripts had run. */
-export type Rendered = { url: string; body: string }
+/** `frames`: the words of each box the page embeds, as drawn (framedWords.ts). */
+export type Rendered = { url: string; body: string; frames?: { url: string; text: string }[] }
 
 /** How the reader reaches pages. `render`, when given, draws a page that
  *  came back with almost no words and no menu pictures, as a browser does

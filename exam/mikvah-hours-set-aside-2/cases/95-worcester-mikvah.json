@@ -1,0 +1,194 @@
+{
+ "id": "95-worcester-mikvah",
+ "place": "Worcester Mikvah",
+ "url": "https://www.centralmasschabad.com/article.asp?aid=4829449",
+ "capturedAt": 1798005529838,
+ "communityName": "Worcester Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-worcester-mikvah",
+  "category": "mikvah",
+  "name": "Worcester Mikvah",
+  "address": "4 Huntley Street, Worcester, MA 1602",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.centralmasschabad.com/templates/articlecco_cdo/aid/4829449/jewish/Worcester-Womens-Mikvah.htm",
+  "text": "Printed from CentralMassChabad.com\nContact\nHome\nAbout\nSign In\nCentral Mass Chabad\nThe Gan Preschool Registration\nPhoto Gallery\nNovember'26\nOctober'26\nSeptember'26\nAugust'26\nJuly'26\nThe Gan School\nFamily Meet & Greet\nJLI Courses\nJewish Tot Club\nTea, Talk & Tu B'Shvat\nUpcoming Events\nCalendar\nAbout\nServices\nKiddush Sponsor\nJewish Calendar 5787\nYeshiva Academy\nWorcester Women's Mikvah\nChai Club\nMeet Our Team\nOur Founders\nEducational Philosophy\nAcademic Departments\nJR Chai Club\nCommunity\nAbout Us\nCurriculum\nChabad Hebrew School\nBar/Bat Mitzvah\nPhotos\nTu B'shvat\nRegister - DRAFT PREVIEW (not live)\nOur Staff\nGeneral Outline\nGoals & Outcomes\nEducational Methods\nAleph Champion Program\nHomework\nRegister\nDates & Rates\nGirl Stuff\nParent Scoop\nHebrew School '26\nFirst Day Hebrew School\nPhoto Gallery\nChabad Hebrew School\nDonate\nAbout\nSearch\nContact\nHome\n|\nAbout\n|\nServices\n|\nKiddush Sponsor\n|\nJewish Calendar 5787\n|\nYeshiva Academy\nEducational Philosophy\nAcademic Departments\n|\nWorcester Women's Mikvah\n|\nChai Club\n|\nMeet Our Team\n|\nOur Founders\nב\"ה\nWorcester Women's Mikvah\nMikvah Appointment\nFull Name\nFirst Name\nLast Name\nE-mail\nPhone Number\nArea Code\nPhone Number\nAppointment Date\n1 - January\n2 - February\n3 - March\n4 - April\n5 - May\n6 - June\n7 - July\n8 - August\n9 - September\n10 - October\n11 - November\n12 - December\nMonth\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\nDay\n2075\n2074\n2073\n2072\n2071\n2070\n2069\n2068\n2067\n2066\n2065\n2064\n2063\n2062\n2061\n2060\n2059\n2058\n2057\n2056\n2055\n2054\n2053\n2052\n2051\n2050\n2049\n2048\n2047\n2046\n2045\n2044\n2043\n2042\n2041\n2040\n2039\n2038\n2037\n2036\n2035\n2034\n2033\n2032\n2031\n2030\n2029\n2028\n2027\n2026\n2025\n2024\n2023\n2022\nYear\nFee\n$20\nPayment\nCredit Card\nVisa\nMasterCard\nAmerican Express\nDiscover\nCredit Card Type\nCredit Card Number\nSecurity Code\nName on Card\n1 - January\n2 - February\n3 - March\n4 - April\n5 - May\n6 - June\n7 - July\n8 - August\n9 - September\n10 - October\n11 - November\n12 - December\nExpiration Month\n2026 2027 2028 2029 2030 2031 2032 2033 2034 2035\nExpiration Year\nBilling Address\nStreet Address\nStreet Address Line 2\nCity\nState / Province\nPostal / Zip Code\nPlease Select\nUnited States\nAfghanistan\nAlbania\nAlgeria\nAmerican Samoa\nAndorra\nAngola\nAnguilla\nAntigua and Barbuda\nArgentina\nArmenia\nAruba\nAustralia\nAustria\nAzerbaijan\nThe Bahamas\nBahrain\nBangladesh\nBarbados\nBelarus\nBelgium\nBelize\nBenin\nBermuda\nBhutan\nBolivia\nBosnia and Herzegovina\nBotswana\nBrazil\nBrunei\nBulgaria\nBurkina Faso\nBurundi\nCambodia\nCameroon\nCanada\nCape Verde\nCayman Islands\nCentral African Republic\nChad\nChile\nPeople's Republic of China\nRepublic of China\nChristmas Island\nCocos (Keeling) Islands\nColombia\nComoros\nCongo\nCook Islands\nCosta Rica\nCote d'Ivoire\nCroatia\nCuba\nCyprus\nCzech Republic\nDenmark\nDjibouti\nDominica\nDominican Republic\nEcuador\nEgypt\nEl Salvador\nEquatorial Guinea\nEritrea\nEstonia\nEswatini\nEthiopia\nFalkland Islands\nFaroe Islands\nFiji\nFinland\nFrance\nFrench Polynesia\nGabon\nThe Gambia\nGeorgia\nGermany\nGhana\nGibraltar\nGreece\nGreenland\nGrenada\nGuadeloupe\nGuam\nGuatemala\nGuernsey\nGuinea\nGuinea-Bissau\nGuyana\nHaiti\nHonduras\nHong Kong\nHungary\nIceland\nIndia\nIndonesia\nIran\nIraq\nIreland\nIsrael\nItaly\nJamaica\nJapan\nJersey\nJordan\nKazakhstan\nKenya\nKiribati\nNorth Korea\nSouth Korea\nKosovo\nKuwait\nKyrgyzstan\nLaos\nLatvia\nLebanon\nLesotho\nLiberia\nLibya\nLiechtenstein\nLithuania\nLuxembourg\nMacau\nMacedonia\nMadagascar\nMalawi\nMalaysia\nMaldives\nMali\nMalta\nMarshall Islands\nMartinique\nMauritania\nMauritius\nMayotte\nMexico\nMicronesia\nMoldova\nMonaco\nMongolia\nMontenegro\nMontserrat\nMorocco\nMozambique\nMyanmar\nNamibia\nNauru\nNepal\nNetherlands\nNew Caledonia\nNew Zealand\nNicaragua\nNiger\nNigeria\nNiue\nNorfolk Island\nNorthern Mariana\nNorway\nOman\nPakistan\nPalau\nPanama\nPapua New Guinea\nParaguay\nPeru\nPhilippines\nPitcairn Islands\nPoland\nPortugal\nPuerto Rico\nQatar\nRomania\nRussia\nRwanda\nSaint Barthelemy\nSaint Helena\nSaint Kitts and Nevis\nSaint Lucia\nSaint Martin\nSaint Pierre and Miquelon\nSaint Vincent and the Grenadines\nSamoa\nSan Marino\nSao Tome and Principe\nSaudi Arabia\nSenegal\nSerbia\nSeychelles\nSierra Leone\nSingapore\nSlovakia\nSlovenia\nSolomon Islands\nSomalia\nSomaliland\nSouth Africa\nSouth Ossetia\nSpain\nSri Lanka\nSudan\nSuriname\nSvalbard\nSweden\nSwitzerland\nSyria\nTaiwan\nTajikistan\nTanzania\nThailand\nTimor-Leste\nTogo\nTokelau\nTonga\nTrinidad and Tobago\nTristan da Cunha\nTunisia\nTurkey\nTurkmenistan\nTurks and Caicos Islands\nTuvalu\nUganda\nUkraine\nUnited Arab Emirates\nUnited Kingdom\nUruguay\nUzbekistan\nVanuatu\nVatican City\nVenezuela\nVietnam\nBritish Virgin Islands\nUS Virgin Islands\nWallis and Futuna\nWestern Sahara\nYemen\nZambia\nZimbabwe\nOther\nCountry\nTotal\n$0.00\nSubmit\nShould be Empty:\nThis page uses TLS encryption to keep your data secure.\nUpdates\nUpcoming Events\nDo you have a birthday, family yartzeit, or special occasion? Why not celebrate it with a Kiddush at the Chabad shul! For more details or to reserve a kiddush\nclick here.\nPrint Options:\nPrint without images\nPrint\nCentral Mass Chabad\n22 Newton Avenue\nWorcester, MA 01602-4230\n(000) 000-0000 116\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Mikvah Appointment $20"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Mikvah Appointment $20"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

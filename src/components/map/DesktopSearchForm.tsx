@@ -57,7 +57,7 @@ export default function DesktopSearchForm({
           submitSearch()
         }}
         // 48px tall, Google Maps' own search box (the user, Oct 15).
-        className="flex h-12 items-center rounded-full border border-slate-300 bg-white px-4 shadow-sm focus-within:ring-2 focus-within:ring-primary"
+        className="flex h-12 items-center rounded-full border border-slate-300 bg-white px-4 shadow-sm focus-within:ring-1 focus-within:ring-slate-400"
       >
         {/* A place open in the sidebar: ← back to the results, where the
             magnifier sits (Oct 15, board "A", as Google Maps does). It sits

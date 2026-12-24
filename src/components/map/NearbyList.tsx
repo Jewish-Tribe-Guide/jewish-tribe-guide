@@ -1,12 +1,13 @@
 'use client'
 
+import { NewLabel } from '@/components/NewLabel'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { haversineMiles } from '@/lib/geo'
 import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
 import SwipeRow, { SwipeRowGroup, type SwipeAction } from '@/components/SwipeRow'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { categoryTint } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { PHOTO_FIELD_KEY, type CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
 import { useCategories } from '@/lib/useCategories'
@@ -255,13 +256,14 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
         <span className="min-w-0 flex-1">
           <span className={`block truncate font-semibold ${canViewListing ? 'text-slate-900 group-hover:text-blue-600 transition-colors' : 'text-slate-900'}`} data-testid="nearby-name">
             {p.name}
+            <NewLabel item={p.raw} className="ml-1.5" />
             {place && <span className="text-[0.84375rem] font-normal text-slate-500"> · {place}</span>}
           </span>
           {facts.length > 0 ? (
             <span className="block truncate text-[0.84375rem] text-slate-600" data-testid="nearby-facts">
               {showCategory && p.categoryLabel && (
                 <>
-                  <span className="font-semibold" style={{ color: p.color }} data-testid="nearby-category">
+                  <span className="text-slate-500" data-testid="nearby-category">
                     {p.categoryLabel}
                   </span>
                   <span aria-hidden="true" className="px-1 text-slate-400">·</span>
@@ -277,12 +279,13 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
           ) : (
             // Nothing to say about it (a place with no hours or
             // badges): what kind of place, and where, as before. Its kind
-            // in its pins' colour too in a mixed list, as on a row with
-            // facts: grey here, a hotel with no hours read differently
-            // from one with them (the user, Oct 16).
+            // reads the same as on a row with facts (the user, Oct 16).
+            // Plain grey on both since Dec 12: the icon already carries
+            // the pin's colour, and a coloured word beside "Open" read as
+            // busy (the user: "is tacky").
             <span className="block truncate text-[0.84375rem] text-slate-500" data-testid="nearby-facts">
               {showCategory && p.categoryLabel ? (
-                <span className="font-semibold" style={{ color: p.color }} data-testid="nearby-category">
+                <span className="text-slate-500" data-testid="nearby-category">
                   {p.categoryLabel}
                 </span>
               ) : (
@@ -310,14 +313,15 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
             it, and duplicating it on this second, smaller badge too just
             repeated the same fact twice on one row. */}
         <span
-          className="flex h-7 w-7 items-center justify-center rounded-full text-xs"
-          style={{ backgroundColor: categoryTint(p.color), color: p.color }}
+          className="category-circle flex h-7 w-7 items-center justify-center rounded-full text-xs"
+          style={categoryCircleStyle(p.color)}
           aria-hidden="true"
+          data-testid="nearby-icon"
         >
           <CategoryGlyph categoryId={p.filterId} icon={p.glyph ?? '📍'} className="h-4 w-4" />
         </span>
         {p.miles !== null && (
-          <span className="text-xs font-semibold tabular-nums" style={{ color: p.color }}>
+          <span className="text-xs font-semibold tabular-nums text-slate-500">
             {distanceLabel(p.miles)}
           </span>
         )}

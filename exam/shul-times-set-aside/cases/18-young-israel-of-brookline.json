@@ -1,0 +1,214 @@
+{
+ "id": "18-young-israel-of-brookline",
+ "place": "Young Israel of Brookline",
+ "url": "https://www.yibrookline.org/community-minyanim-2",
+ "capturedAt": 1797975369919,
+ "communityName": "Young Israel of Brookline",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-brookline",
+  "category": "synagogue",
+  "name": "Young Israel of Brookline",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.yibrookline.org/community-minyanim-2",
+  "text": "YIB\nCommunity Minyanim\nYoung Israel of Brookline\n62 Green St\nBrookline, MA 02446\n(000) 000-0000\nRabbi. David Hellman\nCongregation Beth Pinchas (Bostoner)\n1710 Beacon St\nBrookline, MA 02445\n(000) 000-0000\nBostoner Rebbe\nKollel of Greater Boston\n62 Cummings Rd\nBrighton, MA 02135\n(000) 000-0000\nRabbi Naftali Bier\nCongregation Chai Odom\n77 Englewood Avenue\nBrookline, MA 02446\n(000) 000-0000\nRabbi Dovid Moskovitz\nMaimonides Minyan\n34 Philbrick Rd (near Rt. 9)\nBrookline, MA 02445\n(000) 000-0000\nRabbi Yaakov Jaffe\nCong. Kadimah-Toras Moshe\n113 Washington St (near Comm. Ave)\nBrighton, MA 02135\n(000) 000-0000\nRabbi Jason Strauss\nSephardic Community of Greater Boston\n74 Corey Rd\nBrookline, MA 02446\n(000) 000-0000\nRabbi Aharon Hamaoui\nZvhiller Beis Medrash (Downtown)\n15 School St 2nd floor\nBoston, MA 02109\n(000) 000-0000\nRabbi Korff\nLocal SHACHARIT Minyan times:\nName\nSunday\nMonday\nTuesday\nWednesday\nThursday\nFriday\nShabbos\nYoung Israel\n7:15\n6:20\n6:30\n6:30\n6:20\n6:30\n7:00\nYoung Israel\n8:30\n7:30\n7:30\n7:30\n7:30\n7:30\n9:00\nBais Pinchas (Bostoner)\n6:30\n6:10\n6:15\n6:15\n6:10\n6:15\n6:55\nBais Pinchas (Bostoner)\n7:30\n7:00\n7:00\n7:00\n7:00\n7:00\n8:45\nBais Pinchas (Bostoner)\n8:30\n8:00\n8:00\n8:00\n8:00\n8:00\nX\nKadima\n8:30\n7:00\n7:00\n7:00\n7:00\n7:00\n8:45\nKollel\n7:15\n7:15\n7:15\n7:15\n7:15\n7:15\n8:00\nMaimonides\n8:00\n6:30\n6:30\n6:30\n6:30\n6:30\n8:30\nSephardic Community\n7:00\n6:00\n6:00\n6:00\n6:00\n6:00\n8:15\nSephardic Community\n8:00\n7:00\n7:00\n7:00\n7:00\n7:00\nX\nLocal Mincha/Ma'ariv Minyan times:\nWeekday\nMincha\nMa'ariv\nBostoner\n~10 min before sunset\n~25 after sunset\nChai Odom\n~15 min before sunset\n~15 min after sunset\nChai Odom\n8:00PM\nIsrael Book Shop\n2:00PM\nx\nKadima\n~15 min before sunset\nKollel\n2:45PM\n9:45PM\nSephardic\n~20 min before sunset\nImmediately after mincha\nView fullsize\nbcf - Brookline Community Foundation\nname@example.org\nPowered by Squarespace"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon, Thu 6:20 AM (Young Israel)",
+   "Shacharis Tue, Wed, Fri 6:30 AM (Young Israel)",
+   "Shacharis Sat 7:00 AM (Young Israel)",
+   "Shacharis Sun 7:15 AM (Young Israel)",
+   "Shacharis Mon–Fri 7:30 AM (Young Israel)",
+   "Shacharis Sun 8:30 AM (Young Israel)",
+   "Shacharis Sat 9:00 AM (Young Israel)"
+  ],
+  "wrong": [
+   "Shacharis Mon–Fri 6:00 AM (Sephardic Community)",
+   "Shacharis Mon, Thu 6:10 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Tue, Wed, Fri 6:15 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sun 6:30 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Mon–Fri 6:30 AM (Maimonides)",
+   "Shacharis Sat 6:55 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sun–Fri 7:00 AM (Sephardic Community)",
+   "Shacharis Mon–Fri 7:00 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Mon–Fri 7:00 AM (Kadima)",
+   "Shacharis Sun–Fri 7:15 AM (Kollel)",
+   "Shacharis Sun 7:30 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sun 8:00 AM (Maimonides)",
+   "Shacharis Sun 8:00 AM (Sephardic Community)",
+   "Shacharis Mon–Fri 8:00 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sat 8:00 AM (Kollel)",
+   "Shacharis Sat 8:15 AM (Sephardic Community)",
+   "Shacharis Sun 8:30 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sun 8:30 AM (Kadima)",
+   "Shacharis Sat 8:30 AM (Maimonides)",
+   "Shacharis Sat 8:45 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sat 8:45 AM (Kadima)",
+   "Mincha Mon–Thu 2:00 PM (Israel Book Shop)",
+   "Mincha Mon–Thu 2:45 PM (Kollel)",
+   "Mincha Mon–Thu 8:00 PM (Chai Odom)",
+   "Maariv Mon–Thu 9:45 PM (Kollel)",
+   "Mincha Mon–Thu 10 min before Sunset (Bostoner)",
+   "Mincha Mon–Thu 15 min before Sunset (Chai Odom)",
+   "Mincha Mon–Thu 15 min before Sunset (Kadima)",
+   "Mincha Mon–Thu 20 min before Sunset (Sephardic)",
+   "Maariv Mon–Thu 15 min after Sunset (Chai Odom)"
+  ],
+  "missed": [
+   "The page is a table of every minyan in the neighbourhood, eight places. 7 of the 37 lines are Young Israel’s own and right; the other 30 are true of the place named in brackets, and wrong as this shul’s minyanim."
+  ],
+  "byClaude": [
+   "Shacharis Mon–Fri 6:00 AM (Sephardic Community)",
+   "Shacharis Mon, Thu 6:10 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Tue, Wed, Fri 6:15 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Mon, Thu 6:20 AM (Young Israel)",
+   "Shacharis Sun 6:30 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Mon–Fri 6:30 AM (Maimonides)",
+   "Shacharis Tue, Wed, Fri 6:30 AM (Young Israel)",
+   "Shacharis Sat 6:55 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sun–Fri 7:00 AM (Sephardic Community)",
+   "Shacharis Mon–Fri 7:00 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Mon–Fri 7:00 AM (Kadima)",
+   "Shacharis Sat 7:00 AM (Young Israel)",
+   "Shacharis Sun 7:15 AM (Young Israel)",
+   "Shacharis Sun–Fri 7:15 AM (Kollel)",
+   "Shacharis Sun 7:30 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Mon–Fri 7:30 AM (Young Israel)",
+   "Shacharis Sun 8:00 AM (Maimonides)",
+   "Shacharis Sun 8:00 AM (Sephardic Community)",
+   "Shacharis Mon–Fri 8:00 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sat 8:00 AM (Kollel)",
+   "Shacharis Sat 8:15 AM (Sephardic Community)",
+   "Shacharis Sun 8:30 AM (Young Israel)",
+   "Shacharis Sun 8:30 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sun 8:30 AM (Kadima)",
+   "Shacharis Sat 8:30 AM (Maimonides)",
+   "Shacharis Sat 8:45 AM (Bais Pinchas (Bostoner))",
+   "Shacharis Sat 8:45 AM (Kadima)",
+   "Shacharis Sat 9:00 AM (Young Israel)",
+   "Mincha Mon–Thu 2:00 PM (Israel Book Shop)",
+   "Mincha Mon–Thu 2:45 PM (Kollel)",
+   "Mincha Mon–Thu 8:00 PM (Chai Odom)",
+   "Maariv Mon–Thu 9:45 PM (Kollel)",
+   "Mincha Mon–Thu 10 min before Sunset (Bostoner)",
+   "Mincha Mon–Thu 15 min before Sunset (Chai Odom)",
+   "Mincha Mon–Thu 15 min before Sunset (Kadima)",
+   "Mincha Mon–Thu 20 min before Sunset (Sephardic)",
+   "Maariv Mon–Thu 15 min after Sunset (Chai Odom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "id": "20-aventura-turnberry-jewish-center-tauber-academy",
+ "place": "Aventura Turnberry Jewish Center & Tauber Academy",
+ "url": "https://atjchome.org/prayer",
+ "capturedAt": 1798005458618,
+ "communityName": "Aventura Turnberry Jewish Center & Tauber Academy",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-aventura-turnberry-jewish-center-tauber-academy",
+  "category": "synagogue",
+  "name": "Aventura Turnberry Jewish Center & Tauber Academy",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.atjchome.org/prayer",
+  "text": "top of page\nCall Us\n(000) 000-0000\nMail\nDONATE\nLOGIN\nRENEW\nLIVESTREAM ON YOUTUBE\n(https://www.youtube.com/@AventuraTurnberryJewishCenter/streams)\nPraying with us\n​\nDuring these challenging times, we invite you to join us for meaningful prayer services led by our dedicated worship team. All are welcome in-person or online.\nJonathan Berkun\nRabbi\nGuido Cohen\nRabbi\nGeniene Shelley\nWorship Cantor\nRoger Rosenthal\nPrayer Leader\nJack Kahn\nTorah Reader\nShabbat Evening\nThe community is invited to join us for\nMusical Kabbalat Shabbat\nFriday evenings at 7:00 PM\nas we pray, connect,\nand celebrate the beauty\nof Shabbat all guests are welcome.\nOneg Shabbat to Follow.\nServices are also streamed live on our website's homepage and also on Facebook and YouTube.\n​\n​\n​\n​\nShabbat Morning\nJoin us each Saturday morning\nat 9:15 AM in our magnificent Soffer Sanctuary\nwith our inspiring clergy for\ntraditional and egalitarian services.\nKiddush to follow.\nServices are also streamed live on our website's homepage and also on Facebook and YouTube.\n​\n​\nto follow this service online,\nPlease download\n\"Shabbat Morning Prayerbook\"\nWeekday Minyan\nJoin us for our weekday services held Sunday – Friday 8:30 AM\nin our Lebowitz Chapel .\nCan't make it in person, join us on Zoom (https://zoom.us/j/example1)\n​ (https://zoom.us/j/example1)\n​\nKaddish will be recited.\nNo reservations needed.\nBagels, coffee, and juice is served daily on non-fast days.\nT o follow this service online,\nPlease download\n\"Weekday Morning Prayerbook\"\n​\nservice schedule\non demand servces\nAventura Turnberry Jewish Center\nPlay Video\nPlay Video\n02:32:50\nShabbat Morning Service\nPlay Video\nPlay Video\n01:14:20\nMusical Kabbalat Shabbat at ATJC\nShabbat Shalom! Join Rabbi Guido Cohen, Rabbi Jonathan Berkun, Cantor Roger Rosenthal, pianist Adriano Perticone, and flautist Julio Andrade this week as we welcome Shabbat with prayers and songs.\nPlay Video\nPlay Video\n02:48:07\nShabbat Morning Service\nPlay Video\nPlay Video\n19:05\nMusical Kabbalat Shabbat & Hanukkah Under the Stars at ATJC\nPlay Video\nPlay Video\n54:21\nMusical Kabbalat Shabbat & Hanukkah Under the Stars at ATJC - Part 2\nPlay Video\nPlay Video\n02:36:56\nShabbat Morning Service\nPlay Video\nPlay Video\n01:09:22\nMusical Kabbalat Shabbat at ATJC\nShabbat Shalom! Join Rabbi Guido Cohen, Rabbi Jonathan Berkun, Cantor Roger Rosenthal, pianist Adriano Perticone, and flautist Julio Andrade this week as we welcome Shabbat with prayers and songs.\nPlay Video\nPlay Video\n02:39:12\nShabbat Morning Service\nServices on Demand\nCatch up on services you may have missed. Check out our YouTube Channel for all past videos.\nHigh Holy Days 5783 Sermons\nRosh Hashanah 5783 Sermon\n\"Packing & Presence for the New Year”\nRabbi Jonathan Berkun\nKol Nidre 5783 Sermon\n\"A Final Letter to\nMy Loved Ones\"\nRabbi Jonathan Berkun\nYom Kippur 5783 Sermon\n\"It's Ok, to Not be Ok\"\nRabbi Jonathan Berkun\nhh2021 sermons\nBack to Top\nADDRESS:\n20400 NE 30th Avenue\nAventura, FL 33180 ​\nTELEPHONE:\nSynagogue Office, (000) 000-0000 ​\nSchool & Camp Office, (000) 000-0000\nCatering, (000) 000-0000\nEMAIL:\nname@example.org\nname@example.org\nATJC is a proud member of the United Synagogue of Conservative Judaism.\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun–Fri 8:30 AM (in our Lebowitz Chapel. Kaddish will be recited. No reservations needed.)",
+   "Shacharis Sat 9:15 AM (in our magnificent Soffer Sanctuary; traditional and egalitarian services. Kiddush to follow.)",
+   "Kabbalas Shabbos Fri 7:00 PM (Musical. Oneg Shabbat to Follow.)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sun–Fri 8:30 AM (in our Lebowitz Chapel. Kaddish will be recited. No reservations needed.)",
+   "Shacharis Sat 9:15 AM (in our magnificent Soffer Sanctuary; traditional and egalitarian services. Kiddush to follow.)",
+   "Kabbalas Shabbos Fri 7:00 PM (Musical. Oneg Shabbat to Follow.)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

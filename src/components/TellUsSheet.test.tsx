@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { STATUS_AND_MAP } from '@/test/eruvPageFixture'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { requestTellUs } from '@/lib/addHere'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -118,7 +118,7 @@ describe('Saw something? Tell us', () => {
     expect(sent).toHaveTextContent('Someone who keeps the guide will check it.')
     expect(within(sent).queryByRole('textbox')).not.toBeInTheDocument()
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem('jpc:your-updates:philly')!)).toEqual([{ kind: 'message', id: POST_ID, name: 'TJ on Arch always has ground beef', what: 'Post', at: expect.any(Number) }])
+    expect(JSON.parse(localStorage.getItem('jpc:your-updates:philly')!)).toEqual([{ kind: 'message', id: POST_ID, name: 'TJ on Arch always has ground beef', what: 'Post', at: expect.any(Number), sent: { text: 'TJ on Arch always has ground beef' } }])
 
     // Tell us something else: an empty box again.
     fireEvent.click(within(sent).getByRole('button', { name: 'Tell us something else' }))
@@ -575,11 +575,24 @@ describe('Saw something? Tell us', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Add a place yourself' }))
     }
 
-    // Dec 10: "no icons… and maybe no chevrons". Each kind is its name.
-    it('lists each kind by its name alone, with no icon or chevron', () => {
+    // Dec 13 (board add-icons-dec13): each kind beside its own coloured
+    // circle, as on the home; "Not sure" an outlined one; no chevrons (Dec 10).
+    it('lists each kind beside its category circle, with no chevron', () => {
       yourself()
-      for (const row of within(screen.getByTestId('pick-kind')).getAllByRole('button')) expect(row.querySelector('svg')).toBeNull()
-      expect(within(screen.getByTestId('pick-kind')).queryByText('?')).not.toBeInTheDocument()
+      const rows = within(screen.getByTestId('pick-kind')).getAllByRole('button')
+      expect(rows.map((r) => r.textContent)).toEqual(['Grocery', 'Synagogue', 'Not sureTell us in your own words'])
+      for (const row of rows) {
+        const icon = within(row).getByTestId('kind-icon')
+        expect(icon.querySelectorAll('svg')).toHaveLength(1)
+        expect(row.querySelectorAll('svg')).toHaveLength(1)
+      }
+      const [grocery, shul, notSure] = rows.map((r) => within(r).getByTestId('kind-icon'))
+      for (const c of [grocery, shul]) {
+        expect(c).toHaveClass('category-circle')
+        expect(c.style.getPropertyValue('--circle-pale')).not.toBe('')
+      }
+      expect(grocery.style.getPropertyValue('--circle-deep')).not.toBe(shul.style.getPropertyValue('--circle-deep'))
+      expect(notSure).not.toHaveClass('category-circle')
     })
 
     it('picks the kind, finds a place the guide has and opens its edit, Back stepping out to the box', async () => {
@@ -827,6 +840,11 @@ describe('Saw something? Tell us', () => {
     })
 
     it('opens on the page’s form, named for what it was searched for, with no Find the place', async () => {
+      // Its "already in the guide" counts events still to come, so the day
+      // is pinned before the party's (it went red on Dec 15, the day after).
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-05T12:00:00-05:00'))
+      onTestFinished(() => { vi.useRealTimers() })
       vi.mocked(track).mockClear()
       renderWithProviders(<TellUsSheet isOpen onClose={() => {}} add category={events} query="Chanukah party" />, { community: { slug: 'philly' }, content: { categories: [events] } })
       expect(screen.getByRole('dialog', { name: 'Add to Events' })).toBeInTheDocument()
@@ -861,6 +879,10 @@ describe('Saw something? Tell us', () => {
       expect(screen.getByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
       expect(screen.getByLabelText('Your message')).toHaveAttribute('placeholder', 'Closed for good, moved, new hours')
       expect(screen.getByTestId('tell-us-about')).toHaveTextContent('Trader Joe’s')
+      // Blue is for Send alone (the user, Dec 12): the box is outlined grey
+      // and what it's about is a grey chip.
+      expect(screen.getByTestId('tell-us-box').className).not.toMatch(/primary/)
+      expect(screen.getByTestId('tell-us-about').className).not.toMatch(/primary|blue/)
       // Photo and Send are the box's bar; then the other path.
       expect(screen.getByRole('button', { name: 'Photo' })).toBeInTheDocument()
       const go = screen.getByRole('button', { name: 'Send' })

@@ -1,0 +1,143 @@
+{
+ "id": "24-chabad-lubavitch-of-montgomery-county-chabad-garden-school",
+ "place": "Chabad Lubavitch Of Montgomery County Chabad Garden School",
+ "url": "https://www.jewishmc.com/templates/articlecco_cdo/aid/1028351/jewish/Services-Schedule.htm",
+ "capturedAt": 1797969113398,
+ "communityName": "Chabad Lubavitch Of Montgomery County Chabad Garden School",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-lubavitch-of-montgomery-county-chabad-garden-school",
+  "category": "synagogue",
+  "name": "Chabad Lubavitch Of Montgomery County Chabad Garden School",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishmc.com/templates/articlecco_cdo/aid/1028351/jewish/Services-Schedule.htm",
+  "text": "Printed from JewishMC.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to Weekly Email\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nChabad of Montgomery County\nLubavitch of Montgomery County\nAbington Center\nLafayette Hill Center\nFacebook\nMeet the Shluchim and Staff\nLubavitch of Montgomery County\nAbington Center\nLafayette Hill Center\nFacebook\nMeet the Shluchim and Staff\nAbout\nWelcome\nServices Schedule\nShabbat\nMi Sheberach Form\nPartners Circle\nMikvah\nJudaica\nVolunteer Sign Up\nSponsor a Kiddush\nShabbat Chabad\nTot Shabbat\nMezuzah\nTefillin\nMatzah\nSukkah\nJudaica\nSynagogue & Community\nChanukah\nPurim\nPassover\nPesach Sheni 2027\nShavuot\nTisha B’Av and the 3 Weeks 2027\nHigh Holidays\nSukkot\nSufganiyot Sale\nChanukah Menorah Lighting\nPublic Menorah Lighting\nMenorah Car Parade\nChanukah Cooking Night\nDonate\nMegillah Readings\nAdult Purim Party\nPurim in the Stadium\nMatanot Levyonim\nVolunteer for Purim\nPhotos\nSchedule\nPassover Prep\nPassover Class\nCommunity Seder\nFeast of Moshiach\nPassover Partner\nEssays\nAudio & Video\nPesach Sheni with the Rebbe (Videos)\nRecovery and Pesach Sheni\nTake the Pesach Sheni Quiz\nLate Night Learning\nCelebrate Shavuot\nKiddush at the Shul\nShavuot 2026\nWhat Are the Three Weeks?\nGuide\nThe 9th of Av - Tisha B'Av 2027\nHistory\nLearn About the Holy Temple in Depth\nInsights\nMultimedia\nShabbat Chazon\nThe Three Weeks With the Rebbe\nServices\nFamily & Youth Programs\nShofar in the Park\nYizkor Book\nDonate\nGallery\nSimchat Torah Celebration\nGallery\nHolidays\nAdult Education\nLectures\nYouth & Teens\nThe Alan Apt JLI Adult Education Courses\nWomen's Classes\nResources\nRabbi Shaya's Thoughts\nFriday Morning Torah Study\nLetters for Life\nChabad Garden School\nChabad Hebrew School\nCamp Gan Izzy\nCteen\nJBabies\nBat Mitzvah Club\nEducation\nShabbat Chabad\nChabad Kitchen of Kindness\nChabad Mensch Club\nPop-Up Restaurant Night\nJewish Women's Circle\nRCS: NEXT GENesis\nWomen's Torah Study\nJLI: The Missing Piece\nOur Recipe\nVolunteer\nDonate\nContact Us\nFAQ\nPhotos\nPop-Up Brazilian BBQ Night\nJWC Events Registration\nGallery\nRCS Registration\nWomen's Torah Study 5787\nJLI Registration\nEvents\nDonate\nAbout\nSearch\nContact\nב\"ה\nSynagogue & Community\nServices Schedule\n8:00 AM\nShacharit\nSunday mornings\nSHABBAT\nMorning Ser vices ~\nChabad Jewish Education Center 1311 Fort Washington Ave. Fort Washington, PA 19034\nWe offer Shabbat and Holiday Services that are joyous, engaging and uplifting. You'll feel right at home with our warm and friendly atmosphere, with lively singing the continuous explanations and a delicious Kiddush following Services.\n6:30 PM\nKabbalat Shabbat\nSecond Friday Night of the month followed by #ShabbatChabad\n9:30 AM\nShacharit\nShabbat Day\n10:45 AM\nTorah Reading\n12:00 PM\nKiddush\nclick here for Directions\nPrint Options:\nPrint without images\nPrint\nChabad of Montgomery County\n1311 Fort Washington Avenue\nFort Washington, PA 19034-1709\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun 8:00 AM",
+   "Shacharis Sat 9:30 AM"
+  ],
+  "wrong": [],
+  "missed": [
+   "Kabbalas Shabbos Fri 6:30 PM (Second Friday night of the month)"
+  ],
+  "byClaude": [
+   "Shacharis Sun 8:00 AM",
+   "Shacharis Sat 9:30 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

@@ -168,6 +168,12 @@ const plural = (noun: string) => (/(s|sh|ch|x|z)$/.test(noun) ? `${noun}es` : `$
 const article = (noun: string) => (/^[aeiou]/i.test(noun) ? 'an' : 'a')
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+/** A food place's category: its items are dishes. The listing's top and
+ *  its row leave the kind off when the place's own words say what it is. */
+export function isFoodCategory(items: Pick<CategoryField, 'countLabel'> | null | undefined): boolean {
+  return !!items && itemWording(items).noun === 'dish'
+}
+
 export function itemWording(field: Pick<CategoryField, 'countLabel'>): ItemWording {
   const noun = (field.countLabel ?? '').trim().toLowerCase().split(/\s+/).at(-1) || 'item'
   if (noun === 'dish') {

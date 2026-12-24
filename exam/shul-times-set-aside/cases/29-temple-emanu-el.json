@@ -1,0 +1,148 @@
+{
+ "id": "29-temple-emanu-el",
+ "place": "Temple Emanu-El",
+ "url": "https://www.emanuel-mich.org/worship.html",
+ "capturedAt": 1797975369919,
+ "communityName": "Temple Emanu-El",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-emanu-el",
+  "category": "synagogue",
+  "name": "Temple Emanu-El",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.emanuel-mich.org/worship.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nFB\nvimeo\nFB\nvimeo\nHome\nAbout Us\nJoin Us\nOur Clergy & Leadership\nOur History\nOur Magazine\nIn the Media\nLearning\nEarly Childhood Community\nYachad\nAdult Education\nWorship\nShabbat Services\nHigh Holidays\nCommunity\nUpcoming Events\nCommittees\nNew Members\nDonate\nMake a Donation\nHigh Holiday Appeal\nCalendar\nHome\n>\nWorship\nNav Page for Worship\nWeekly Worship\nScroll down to view our livestream for services!\nErev Shabbat Services at 7:00 pm*\n* First Friday of the Month Service is our Family service at 6:00 pm - there is no 7:00 pm service that week\nTot Shabbat Service the second Friday of each month at 6:00 p.m. (Which is then followed by our 7:00 pm service)\nwith Rabbi Zerwekh & Cantor Toubes\nSaturday Morning Torah Text Study at 9:15 am\nwith Rabbi Zerwekh (in-person for bagels and coffee or on Zoom)\nPlease check your Temple emails or contact Temple for the Zoom information\nSaturday Morning Services at 10:30 am\nwith Rabbi Zerwekh & Cantor Toubes\nLive Stream Services\nWhen services become live, you will see the sanctuary and bimah below.\nIf you have any difficulties please refresh your screen\nClick here to check out our catalog of Shabbat services on Vimeo!\n12 Tevet 5787\nUpcoming Events\nAll Events\nThursday\n,\nDec December\n24\n,\n2026\nOffice Closing at Noon\nThursday, Dec 24th (All day)\nMORE INFO\nFriday\n,\nDec December\n25\n,\n2026\nOffice Closed\nFriday, Dec 25th (All day)\nMORE INFO\nFriday\n,\nDec December\n25\n,\n2026\nShabbat service\nFriday, Dec 25th 7:00p to 8:00p\nMORE INFO\nFriday\n,\nDec December\n25\n,\n2026\nChinese Food & Movie\nFriday, Dec 25th 8:00p to 10:00p\nRegister Now\nMORE INFO\nThursday\n,\nDec December\n31\n,\n2026\nOffice Closing at Noon\nThursday, Dec 31st (All day)\nMORE INFO\nFriday\n,\nJan January\n1\n,\n2027\nOffice Closed\nFriday, Jan 1st (All day)\nMORE INFO\nFriday\n,\nJan January\n8\n,\n2027\nFamily Shabbat service\nFriday, Jan 8th 6:00p to 7:00p\nMORE INFO\nSaturday\n,\nJan January\n9\n,\n2027\nShabbat service with Henry Magy B Mitzvah\nShabbat, Jan 9th 10:30a to 12:00p\nMORE INFO\nSunday\n,\nJan January\n10\n,\n2027\nBrotherhood mtg.\nSunday, Jan 10th 9:15a to 10:30a\nMORE INFO\nSunday\n,\nJan January\n10\n,\n2027\nYachad\nSunday, Jan 10th 9:30a to 11:30a\nMORE INFO\n​​​​​​​\nHome |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 10:30 AM"
+  ],
+  "wrong": [
+   "Shacharis Fri Dec 25 7:00p (until 8:00p)"
+  ],
+  "rightElsewhere": [
+   "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
+  ],
+  "missed": [
+   "Kabbalas Shabbos Fri 7:00 PM"
+  ],
+  "byClaude": [
+   "Shacharis Sat 10:30 AM",
+   "Shacharis Fri Dec 25 7:00p (until 8:00p)",
+   "Kabbalas Shabbos Fri Dec 25 7:00p (until 8:00p)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

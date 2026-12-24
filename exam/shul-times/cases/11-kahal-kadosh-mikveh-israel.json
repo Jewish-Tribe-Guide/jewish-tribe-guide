@@ -1,0 +1,732 @@
+{
+ "id": "11-kahal-kadosh-mikveh-israel",
+ "place": "Kahal Kadosh Mikveh Israel",
+ "url": "https://www.mikvehisrael.org/calendar-B4BK6",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "2497de4e-2e6a-4b1f-a703-b3272a224794",
+  "category": "synagogue",
+  "name": "Kahal Kadosh Mikveh Israel",
+  "address": "44 N 4th St, Philadelphia, PA 19106, USA",
+  "website": "http://www.mikvehisrael.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9513028,
+   "lng": -75.1478798
+  },
+  "denomination": "Orthodox",
+  "nusach": "Sephardi (Edot HaMizrach)",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "mon",
+     "thu",
+     "rosh_chodesh"
+    ],
+    "time": "7:15am",
+    "notes": "Free breakfast and parking",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example1"
+    },
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m2",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "2:00pm",
+    "notes": "Free lunch and parking",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example2"
+    },
+    "tefillah": "mincha"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "sat"
+    ],
+    "time": "9:00am",
+    "tefillah": "shacharis"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "a6254ecf-9bc0-4f4f-bcba-160299877dce",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 18 – Oct 24",
+    "minyanim": [
+     {
+      "id": "87d6c094-db12-41c5-8c13-413a1f89fc5e",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "7:15am",
+      "notes": "Free breakfast and parking",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4a589be7-9b98-41ba-94a7-d109f969381e",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "2:00pm",
+      "notes": "Free lunch and parking",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "c06424fa-0971-408d-97a9-4c0c59e3ec04",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "7005453f-0b0a-44b1-a033-d958b22120d7",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-22T21:10:04.071Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "2830689b-b565-4a84-8bfc-0a01cdcf2faf",
+    "to": "2026-10-24",
+    "from": "2026-10-23",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Shabbat Lekh Lekha",
+    "minyanim": [
+     {
+      "id": "5009f051-aa42-4c10-a4c6-430e1f03e769",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "6:00PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "a48f8927-2674-4643-8156-043515f9e7fd",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-23T12:22:09.361Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "8ce68bd7-7e3d-4b30-827a-ba1510016dd8",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "minyanim": [
+     {
+      "id": "b97ed6f2-72f2-49cc-a350-421ea0e8e34b",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "7:15am",
+      "notes": "Free breakfast and parking",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "64bc1a69-df4d-4a4c-8adf-8a8c26a46373",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "2:00pm",
+      "notes": "Free lunch and parking",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "6cbfe752-e5c1-4755-a6e9-40e2a3158a55",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "2:00pm",
+      "notes": "Free lunch and parking",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "9041daed-1954-4b02-a1e1-45a29e2b8e44",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "2:00pm",
+      "notes": "Free lunch and parking",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "0ee9a11d-eb1f-4686-a291-9cdc582bc13f",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "7:15am",
+      "notes": "Free breakfast and parking",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "81d6a114-aa97-4779-ba60-a5428d906d20",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "2:00pm",
+      "notes": "Free lunch and parking",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "770e0be2-c9ad-4497-b9bb-5e3e2af263dc",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "5:45PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "eaaff363-9272-4000-8696-9ab916b00552",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-27T07:48:03.357Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "554a9161-0382-4926-83a6-bb2bbd89478b",
+    "to": "2026-11-07",
+    "from": "2026-11-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Shabbat Haye Sarah",
+    "minyanim": [
+     {
+      "id": "dac13264-8dab-4ccc-a44e-43b311e87cf0",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "4:30PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "364d054f-9a39-46b0-8f9c-68bb2d1499ec",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-06T07:48:50.617Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "d4c90ee4-8bc1-4717-b397-4cb32efb388a",
+    "to": "2026-11-14",
+    "from": "2026-11-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Shabbat Toldoth",
+    "minyanim": [
+     {
+      "id": "170bccdd-05bb-492e-833c-2abd93409683",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "4:30PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "020d2c74-aacd-4b88-bd7a-445d43db20d2",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:00A M",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-13T07:48:15.784Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "8596d487-382b-42e7-a0b7-b5247bc8c3f6",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "minyanim": [
+     {
+      "id": "b1d6612c-c913-4067-98cd-11d312043862",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "2761dab8-33d1-4f36-812b-86b141ffb8b2",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "2:00pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "abed0f84-19b9-4189-8035-92a78824dfae",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "2:00pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "533979ba-c22f-4156-98c7-3d46c6e52509",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "2:00pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "5239fa84-b60a-4f46-bc77-cf07098fc473",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e63d9465-72cc-4fd0-ae45-2e16dbbe521b",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "2:00pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "e06c672d-e02f-4461-9133-caf27a15d7ef",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "4:15PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "3368481b-3da6-4265-b205-cd89be382c26",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-13T07:48:26.239Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b12c03bd-a6ac-4237-bb7a-4fc07315b62f",
+    "to": "2026-11-27",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "bfdf5bcc-528b-4093-99c6-148c037b314b",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d410f6e3-fd76-46d6-ab70-60875ebe52b2",
+      "on": [
+       "2026-11-23",
+       "2026-11-24",
+       "2026-11-25"
+      ],
+      "time": "2:00PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "f5bf8e34-4fa8-4075-ac83-7e892787ad8a",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "8:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cd26f814-ab55-46a6-bcf1-9f6b299d1590",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "2:00pm",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-21T07:00:47.129Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "c601c33c-e862-4656-84ba-9b3c6a7d31f2",
+    "to": "2026-11-28",
+    "from": "2026-11-27",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "f0f49d94-ec2e-45b2-a6cb-6c6f2f495787",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "4:15PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "37708d21-c30e-4b8a-97cc-f11a4d693f5d",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:00AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-21T07:00:47.129Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "67aee9f4-111a-4927-948d-7bd51a1b1e4b",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "07f2decd-1014-447f-b2c3-5097897c5345",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "4:15 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "03fd4ab3-4816-470b-b0dd-b2e45eebdf8c",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-01T07:01:13.287Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b41ed1c0-9d24-4b98-977b-d1f9c3d0a9f5",
+    "to": "2026-12-11",
+    "from": "2026-12-10",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "4bc0d7ae-8a3c-4302-980b-e1e6832f41ed",
+      "on": [
+       "2026-12-10"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bcce48b6-6b80-4c5e-b77e-67b4eade6fbe",
+      "on": [
+       "2026-12-10"
+      ],
+      "time": "1:30PM",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-10T07:01:14.175Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "bac4c6ab-5793-4fde-b136-8ce46f5e1fc3",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "a477a77c-effa-4884-a0d7-26051947d283",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "4:15PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "c7db5223-b679-4d47-8311-b8553db1f46a",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:01:14.175Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "125b6496-975f-4426-aebc-503f56b2837c",
+    "to": "2026-12-18",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "53df54b8-e9ca-43ab-be44-7acf2c27e910",
+      "on": [
+       "2026-12-14",
+       "2026-12-17"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c6810fbd-c9d5-4e25-bf38-aa7f300d04bc",
+      "on": [
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-17"
+      ],
+      "time": "1:30PM",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-10T07:01:14.175Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "6995343f-123a-4218-b8fa-9c0eb21ae2ee",
+    "to": "2026-12-19",
+    "from": "2026-12-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "eb3bd13b-6cc4-4d35-9e7d-f4a59606976e",
+      "on": [
+       "2026-12-18"
+      ],
+      "time": "4:15PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "d40a0977-1abf-4251-9913-0fcbec71613a",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "9:00AM",
+      "notes": "Haftarah: Dr. George Buzaglo Speaker: Dr. Lucienne Carasso",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:01:14.175Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.mikvehisrael.org/calendar-B4BK6",
+  "text": "Their calendar, as pictures, read a week at a time:\nhttps://images.squarespace-cdn.com/content/v1/65f06ac9b920a639724fbe26/58187e49-6454-4d23-909f-4b1622dbafac/December+2026+%281%29.png?format=1500w\nWeeks from 2026-12-20\n\nSkip to Content\nOpen Menu\nClose Menu\n0\n0\nDonate\n0\n0\nDonate\nOpen Menu\nClose Menu\nCalendar\nCalendar\nClear\nFilters\nClose\nFilters\nFilter\nClear\nFilter\nNo results found\nNo results match your search. Try removing a few filters.\nLocation\nCongregation Mikveh Israel\n121 N Independence Mall East\nPhiladelphia, PA 19106\nOffice Hours\nMonday – Thursday\n9 AM - 5 PM\nFriday\n9 AM - 3 PM\nContact\nname@example.org\n(000) 000-0000",
+  "pictures": [
+   "https://images.squarespace-cdn.com/content/v1/65f06ac9b920a639724fbe26/58187e49-6454-4d23-909f-4b1622dbafac/December+2026+%281%29.png?format=1500w"
+  ],
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": []
+   }
+  ]
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [],
+  "missed": [
+   "don't see anything"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

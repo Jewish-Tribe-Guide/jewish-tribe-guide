@@ -1,0 +1,156 @@
+{
+ "id": "38-agudas-israel-synagogue",
+ "place": "Agudas Israel Synagogue",
+ "url": "https://www.agudastl.com/",
+ "capturedAt": 1798005458618,
+ "communityName": "Agudas Israel Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-agudas-israel-synagogue",
+  "category": "synagogue",
+  "name": "Agudas Israel Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.agudastl.com/",
+  "text": "top of page\nAgudas Israel of St. Louis\nAgudas Israel of St. Louis shul is a vital part of a vibrant and welcoming religious community. We are proud of the many different types of people that are part of our congregation.\nWhether singles or families, young or old, established or new, we share a sense of family, community and personal growth.\nDavening Times\n*\nSee the weekly bulletin for times this week.\n​\nShachris\nSunday..............................................7:30AM and 8:00AM\nMonday/Thursday.................................................6:30AM\nTuesday/Wednesday/Friday.................................6:45AM\nRosh Chodesh........................................................6:20AM\n​\nMincha\nEvery day.......................................~15 min before shkiya\nWinter - 12:45PM\nSummer - 6:00PM\n​\nMaariv\nEvery day.........................................After Mincha b'zman\n8:30PM and 9:45PM\n​\nWeekly Bulletin\nDavening Times\nAnnouncements\nUpcoming Events\nNo events at the moment\nShul News\n*\nAgudas Israel Dinner 2023\nPurim Learning Seder\nHow much is that menorah in the window?\nProudly sponsored by\nJoin our weekly email list.\nSubscribe\nAgudas Israel of St. Louis\n(000) 000-0000\nname@example.org\n​\n8202 Delmar Blvd\nSt. Louis, MO 63124\nPhoto credits:\nBexley Lyss\nPeretz Shlosberg\nQuestions, comments, concerns?\nLet us know at:\nname@example.org\n© 2026 by Agudas Israel of St. Louis\nWebmaster Login\nUpload Announcements\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Rosh Chodesh 6:20 AM",
+   "Shacharis Mon, Thu 6:30 AM",
+   "Shacharis Tue, Wed, Fri 6:45 AM",
+   "Shacharis Sun 7:30 AM",
+   "Shacharis Sun 8:00 AM",
+   "Mincha Sun–Thu, Sat 12:45 PM · Winter",
+   "Mincha Sun–Thu, Sat 6:00 PM · Summer",
+   "Maariv Sun–Thu 8:30 PM",
+   "Maariv Sun–Thu 9:45 PM",
+   "Mincha Sun–Thu, Sat 15 min before Sunset"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Rosh Chodesh 6:20 AM",
+   "Shacharis Mon, Thu 6:30 AM",
+   "Shacharis Tue, Wed, Fri 6:45 AM",
+   "Shacharis Sun 7:30 AM",
+   "Shacharis Sun 8:00 AM",
+   "Mincha Sun–Thu, Sat 12:45 PM · Winter",
+   "Mincha Sun–Thu, Sat 6:00 PM · Summer",
+   "Maariv Sun–Thu 8:30 PM",
+   "Maariv Sun–Thu 9:45 PM",
+   "Mincha Sun–Thu, Sat 15 min before Sunset"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

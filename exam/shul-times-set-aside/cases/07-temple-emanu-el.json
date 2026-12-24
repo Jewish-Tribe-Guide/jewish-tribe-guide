@@ -1,0 +1,138 @@
+{
+ "id": "07-temple-emanu-el",
+ "place": "Temple Emanu El",
+ "url": "https://www.teecleve.org/worship",
+ "capturedAt": 1797975369919,
+ "communityName": "Temple Emanu El",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-emanu-el",
+  "category": "synagogue",
+  "name": "Temple Emanu El",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.teecleve.org/worship",
+  "text": "top of page\nWORSHIP\nSTREAMING\nWe are pleased to offer streaming of Shabbat, holiday, and festival services as well as other special events. To view live broadcasts, click on this button:\nIf you would like to stream an upcoming life cycle event such as weddings or B’nai Mitzvah, please contact Renee Delafranconi, Executive Director, at name@example.org .\nStream\nSHABBAT\nShabbat Nosh\nEach Friday at 5:45 pm, join our community for Shabbat Nosh, our wine and cheese pre-reception, in the Marcy Horvitz Atrium to begin our Shabbat experience.\nShabbat Services\nAt 6:15 pm, Rabbi Matt leads our Shabbat service with warmth, insight, and musicality. Services are in-person and live streamed.\nTalkin’ Torah with Rabbi Matt\nEvery Saturday at 9:30 am (unless otherwise noted) in-person and via Zoom, Talkin’ Torah with Rabbi Matt engages its participants with lively discussion to discover the spiritual meeting of Torah. Coffee provided.\nFor the Zoom link, please contact Rabbi Matt Cohen at name@example.org.\nPRAYER RESOURCES\nPrayers\n4545 Brainard Road, Orange Village, Ohio 44022\n(000) 000-0000\n&copy;2024 by Temple Emanu El.\nPowered and secured by Wix\nIcons licensed from https://icons8.com/\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:15 PM (In-person and live streamed)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 6:15 PM (In-person and live streamed)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

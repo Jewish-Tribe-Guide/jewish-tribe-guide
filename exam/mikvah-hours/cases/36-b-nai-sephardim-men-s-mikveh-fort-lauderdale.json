@@ -1,0 +1,194 @@
+{
+ "id": "36-b-nai-sephardim-men-s-mikveh-fort-lauderdale",
+ "place": "B'nai Sephardim Men's Mikveh (Fort Lauderdale)",
+ "url": "https://mybnai.com/ladies-mikveh/",
+ "capturedAt": 1797995483781,
+ "communityName": "B'nai Sephardim Men's Mikveh (Fort Lauderdale)",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-b-nai-sephardim-men-s-mikveh-fort-lauderdale",
+  "category": "mikvah",
+  "name": "B'nai Sephardim Men's Mikveh (Fort Lauderdale)",
+  "address": "3670 Stirling Road",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://mybnai.com/ladies-mikveh/",
+  "text": "Skip to content Skip to sidebar Skip to footer\nSearch\nDONATE\nבס״ד\nDONATE\nבס״ד\nB'nai Sephardim Synagogue\nClose\nfacebook-1 instagram\nAnidjar Ladies' Mikveh\nWe are pleased to announce that our ladies Mikveh is up and running. Come and experience the most spiritual time in our spa-like Mikveh facilities. Thank you to the whole community for your generosity and specifically to Mr. and Mrs. Issac Reina Anidjar and family.\nThe Mikveh Fee is $20.00 for members and $25.00 for non-members.\nAll Mikveh reservation and payment should be made online.\nCLICK HERE TO SCHEDULE AN APPOINTMENT\nWe also offer special bridal packages!\nFor any questions and suggestions for us to better serve you, please call us at (000) 000-0000 or email us at name@example.org\nSearch\nSearch for:\nUseful Links\nToday’s Zmanim\nMinyan Times\nShiurim & Classes\nMembership\nWeekly Posts\nHolidays\nChanukah Blessings and Customs\nShiur\nWeekly Parasha – Rabbi Yitzchak Berdugo\nShiur\nWeekly Parasha – Rabbi David Avitan\nget involved B'nai Sephardim provides many\nPrograms and Services\nBecome a Member\nOffice\n3670 Stirling Road\nFort Lauderdale Fl. 33312\nname@example.org\n(000) 000-0000\nLinks\nHome\nPrayer Times\nAbout Us\nGet Social\nfacebook-1 instagram\nB’nai Sephardim © 2026. All Rights Reserved."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: The Mikveh Fee is $20.00 for members and $25.00 for non-members. All Mikveh reservation and payment should be made onli…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: The Mikveh Fee is $20.00 for members and $25.00 for non-members. All Mikveh reservation and payment should be made onli…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}

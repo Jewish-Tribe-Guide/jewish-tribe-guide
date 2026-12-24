@@ -1,9 +1,10 @@
-import { selectValues, type CategoryConfig, type CategoryField } from './categories'
+import { isBikurCholimField, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { CLOSURE_LABELS, dayAndMinutesInTimezone, getOpenStatus, HOURS_TIMEZONE, hoursNextOpening } from './hours'
 import { zmanimDate } from './zmanimRequest'
 import { travelParts } from './listingTravel'
 import type { DirectoryResource, ZmanimData } from '@/types'
-import { confirmedAnywhere, timesConfirmedAt } from './boxDates'
+import type { SearchFound } from './askSearch'
+import { confirmedAnywhere } from './boxDates'
 import type { ShulRowStatus } from './upcomingDavening'
 import { secondLineFields, thirdLineFields } from './cardLines'
 import { readHost, readWhen, whenTimeText } from './whenField'
@@ -45,6 +46,16 @@ export type RowFact = {
   title?: string
   /** The items, said on a line of their own (see listingRowFacts). */
   ownLine?: boolean
+  /** The names in `text`, and how many more, for a line that shows only
+   *  the names that fit whole (a row's dishes). */
+  names?: { shown: string[]; more: number }
+  /** How far it is: a row says it at the right of the name (board
+   *  rows-distance-right, Dec 12), the list being nearest first. */
+  distance?: boolean
+  /** A yes/no or choice field's value ("Parve", "IKC"): a row whose own
+   *  words say what the place is leaves these to the listing (board
+   *  rows-whatsapp-height, C). */
+  badge?: boolean
 }
 
 /** The yes/no and choice fields on the row's second line, as the admin
@@ -75,6 +86,17 @@ export function listingRowFacts(
      *  a phone's line drops whole facts from its end, so the one most
      *  places on the page share goes last. Unset: the admin's order. */
     badgeOrder?: string[] | null
+    /** Badge fields the row says elsewhere: a food place's kind
+     *  ("Restaurant") when its own words say what it is. */
+    omitKeys?: string[]
+    /** A closed place says when it opens ("Opens Sun 8 AM"), as the
+     *  listing's own top does. Unset, a row says "Closed": people look
+     *  at a row to see open or closed (the user, Dec 12), and the time
+     *  is its hover title. */
+    whenOpens?: boolean
+    /** A search asked of a day ("open sunday", see SearchFound): that
+     *  day's hours, said in place of open or closed now. */
+    day?: SearchFound['day']
   } = {},
 ): RowFact[] {
   const facts: RowFact[] = []
@@ -95,9 +117,16 @@ export function listingRowFacts(
     if (host) facts.push({ text: host.name, tone: 'plain' })
   }
 
-  const { isOpen, closing, closure } = getOpenStatus(item, hoursKeys, now)
+  // Hours split by who they're for (a mikvah's women's, men's and keilim
+  // hours): open or closed depends on which, so a row says neither (the
+  // user, Dec 12). The opened listing's top still says it.
+  const splitHours = !opts.whenOpens && fields.some((f) => f.type === 'hours' && f.audienceKey)
+  const { isOpen, closing, closure } = splitHours ? { isOpen: false, closing: null, closure: null } : getOpenStatus(item, hoursKeys, now)
   if (closure) {
     facts.push({ text: CLOSURE_LABELS[closure], tone: closure === 'permanent' ? 'closed' : 'caution' })
+  } else if (opts.day) {
+    const when = opts.day.windows.map((w) => `${w.label ? `${w.label} ` : ''}${shortTime(w.opens)}–${w.closes === '11:59 PM' ? 'midnight' : shortTime(w.closes)}`).join(', ')
+    facts.push({ text: `${opts.day.label.slice(0, 3)} ${when}`, tone: 'open' })
   } else if (isOpen) {
     // 11:59 PM is how "open till midnight" is stored; it isn't a time anyone
     // would say. Overnight hours give no closing label at all.
@@ -109,21 +138,23 @@ export function listingRowFacts(
     // the deadline that matters, on any day.
     if (closing?.closesSoon && until) facts.push({ text: `Closes soon · ${until}`, tone: 'caution' })
     else facts.push({ text: until ? `Open until ${until}` : 'Open', tone: 'open' })
-  } else if (now && hoursKeys.length > 0) {
+  } else if (now && hoursKeys.length > 0 && !splitHours) {
     // When it opens next, which is what someone deciding where to go wants
     // from a closed place. A place with no hours, or saved as closed every
     // day, says so rather than looking closed. Hours written as free text
     // (from before hours had a shape) say nothing: they can't be read.
     const next = hoursKeys.map((k) => hoursNextOpening(item[k], now)).find((n) => n !== null)
     const unreadable = hoursKeys.some((k) => typeof item[k] === 'string' && (item[k] as string).trim())
-    if (next) facts.push({ text: `Opens ${next}`, tone: 'opens' })
-    else if (!unreadable) facts.push({ text: 'No hours listed', tone: 'quiet' })
+    if (next) facts.push(opts.whenOpens ? { text: `Opens ${next}`, tone: 'opens' } : { text: 'Closed', tone: 'opens', title: `Opens ${next}` })
+    // No hours: a row says nothing (the user, Dec 12); the listing's top
+    // says so.
+    else if (!unreadable && opts.whenOpens) facts.push({ text: 'No hours listed', tone: 'quiet' })
   }
 
   if (opts.shul) facts.push({ text: opts.shul.text, tone: opts.shul.tone })
 
   const travel = travelParts(item)
-  if (travel.length > 0) facts.push({ text: travel[0].text, tone: 'plain' })
+  if (travel.length > 0) facts.push({ text: travel[0].text, tone: 'plain', distance: true })
 
   // The items themselves, for a tags field the admin opted in
   // (showCountInHeader): "Wine, challah, deli, cheese", or "Pretzel buns,
@@ -137,7 +168,7 @@ export function listingRowFacts(
     !!items && field.key === itemsField?.countReplacesKey && saysTheSame(label, itemsField)
 
   for (const f of orderedBadgeFields(category, opts.badgeOrder)) {
-    if (f.key === opts.omitKey) continue
+    if (f.key === opts.omitKey || opts.omitKeys?.includes(f.key)) continue
     const present = f.type === 'boolean' ? !!item[f.key] : selectValues(item[f.key]).length > 0
     if (!present) continue
     const values = f.type === 'select' ? selectValues(item[f.key]) : [f.filterLabel ?? f.label]
@@ -147,16 +178,27 @@ export function listingRowFacts(
       if (repeats(f, text)) continue
       // A hechsher's caveat is the row's third line now (listingRowNote),
       // where a phone can read it; a hover title was all it had.
-      facts.push({ text, tone: 'plain' })
+      facts.push({ text, tone: 'plain', badge: true })
     }
   }
 
-  // A store's items on a line of their own, "Wine, challah, deli, cheese",
-  // where a phone can read them: they're why anyone opens a grocery (the
-  // user, Oct 10). A restaurant's dishes aren't on the row at all: a few
-  // dishes say little about a menu, and the facts line is full already. A
-  // search that finds a dish still names it on the row (see `found`).
-  if (items && !isDishes(itemsField!)) facts.push({ text: items, tone: 'plain', ownLine: true })
+  // A hospital with bikur cholim help listed says so (the user, Dec 12);
+  // one without says nothing.
+  if (fields.some((f) => isBikurCholimField(f) && Array.isArray(item[f.key]) && (item[f.key] as unknown[]).length > 0)) {
+    facts.push({ text: 'Bikur cholim', tone: 'plain', badge: true })
+  }
+
+  // A store's items, how many, not their names (the user, Dec 12: names
+  // get cut off and are a lot to take in): "10 kosher items". A
+  // restaurant's dishes by name, the first three: what you can eat there
+  // is what a row is read for, and most people never open the place (the
+  // user, Dec 16). Its own short description says it first when it has one
+  // (GenericListingCard). A search that finds a dish names it on the row
+  // instead (see `found`).
+  if (items) {
+    if (isDishes(itemsField!)) facts.push({ text: rowItems(item, itemsField!.key, 3)!, tone: 'plain', ownLine: true, names: rowItemNames(item, itemsField!.key, 3)! })
+    else facts.push({ text: itemCount(item, itemsField!), tone: 'plain', ownLine: true })
+  }
 
   return facts
 }
@@ -199,16 +241,32 @@ export function saysTheSame(label: string, itemsField: CategoryField): boolean {
 
 const wordsOf = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g)?.map((w) => w.replace(/s$/, '')) ?? []
 
+/** "10 kosher items", sometimes ones included; the noun is the field's
+ *  countLabel. */
+export function itemCount(item: DirectoryResource, field: CategoryField): string {
+  const n = selectValues(item[field.key]).filter((v) => v.trim()).length + selectValues(item[`${field.key}_sometimes`]).filter((v) => v.trim()).length
+  const noun = (field.countLabel ?? 'item').trim() || 'item'
+  return `${n} ${n === 1 ? noun : `${noun}s`}`
+}
+
 /** "Wine, challah, deli, cheese" or "Pretzel buns, donuts, brie +3": up to
- *  four named, or three and how many more. Items a place has only sometimes
- *  come after, marked. See itemCase for the capitals. */
-export function rowItems(item: DirectoryResource, key: string): string | null {
+ *  four named, or three and how many more. With `most` set otherwise (a
+ *  row's dishes, 3), that many and how many more. Items a place has only
+ *  sometimes come after, marked. See itemCase for the capitals. */
+export function rowItems(item: DirectoryResource, key: string, most = 4): string | null {
+  const parts = rowItemNames(item, key, most)
+  if (!parts) return null
+  const text = parts.shown.join(', ')
+  return parts.more > 0 ? `${text} +${parts.more}` : text
+}
+
+/** rowItems' names, each as it reads, and how many more there are. */
+export function rowItemNames(item: DirectoryResource, key: string, most = 4): { shown: string[]; more: number } | null {
   const names = (k: string) => selectValues(item[k]).map((v) => v.trim()).filter(Boolean)
   const all = [...names(key).map((name) => ({ name, sometimes: false })), ...names(`${key}_sometimes`).map((name) => ({ name, sometimes: true }))]
   if (all.length === 0) return null
-  const shown = all.length <= 4 ? all : all.slice(0, 3)
-  const text = shown.map((v, i) => `${itemCase(v.name, i === 0)}${v.sometimes ? ' (sometimes)' : ''}`).join(', ')
-  return all.length > shown.length ? `${text} +${all.length - shown.length}` : text
+  const shown = all.length <= most ? all : all.slice(0, most === 4 ? 3 : most)
+  return { shown: shown.map((v, i) => `${itemCase(v.name, i === 0)}${v.sometimes ? ' (sometimes)' : ''}`), more: all.length - shown.length }
 }
 
 /** How an item reads mid-line. Items are often typed in Title Case
@@ -241,7 +299,7 @@ export type RowNote = {
  *  the most important first.
  *
  *  `flagUnconfirmed` is the category's call (see GenericDirectory): a row
- *  says "Not confirmed by anyone yet" only where most of its list is vouched
+ *  says "Not checked yet" only where most of its list is vouched
  *  for. Where most isn't, every row would say it, and a line on every row
  *  tells nobody anything. */
 export function listingRowNote(
@@ -278,8 +336,7 @@ export function listingRowNote(
   const hasTimes = minyanKeys.some((k) => Array.isArray(item[k]) && (item[k] as unknown[]).length > 0)
   // The times' own date (the user, Oct 23: a date is the date of what it's
   // beside), not another box's.
-  if (hasTimes && !timesConfirmedAt(item)) return { text: 'Times not confirmed by anyone yet', tone: 'quiet', kind: 'exception' }
-  if (!hasTimes && opts.flagUnconfirmed && now && !isVouchedFor(item, now)) return { text: 'Not confirmed by anyone yet', tone: 'quiet', kind: 'exception' }
+  if (!hasTimes && opts.flagUnconfirmed && now && !isVouchedFor(item, now)) return { text: 'Not checked yet', tone: 'quiet', kind: 'exception' }
   // The shul's own words about the minyan the row names: "Zoom", "call to
   // confirm". An exception: it changes whether to go.
   if (opts.shulNote) return { text: opts.shulNote, tone: 'quiet', kind: 'exception' }

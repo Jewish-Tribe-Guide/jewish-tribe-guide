@@ -1,6 +1,6 @@
 import { DAY_KEYS, type DayKey } from './hours'
 import { addDays } from './isoDay'
-import { formatAnchorRule, parseTimeToMinutes, sameMinyan, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
+import { DAY_FULL, formatAnchorRule, isUsualDayKey, USUAL_DAY_KEYS, parseTimeToMinutes, sameMinyan, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah, type ZmanAnchor } from './davening'
 import { dateText, saturdayOf, signUpGroup, type ScheduleDay, type ScheduleMinyan, type SpecialSchedule } from './schedules'
 import type { Season } from './season'
 import { isJoinLink } from './calendarFeed'
@@ -41,7 +41,9 @@ export const SAME_WITHIN_MINUTES = 2
 export type ReadRegularTime = {
   id: string
   tefillah: Tefillah
-  days: DayKey[]
+  /** Weekdays, and the days whose times stand in for them (Rosh
+   *  Chodesh, fast days, public holidays: USUAL_DAY_KEYS). */
+  days: MinyanDayKey[]
   date?: string
   /** "Thanksgiving", for a one-off in a schedule. */
   occasion?: string
@@ -91,6 +93,10 @@ export type RegularReading = {
   shape?: 'schedule' | 'highlight' | 'event'
   heading?: string | null
   cancelled?: { date: string; tefillah?: Tefillah; quote: string }[]
+  /** Minyanim only one of the watch's readings of these words gave, at a
+   *  day and time the agreed reading has nothing at: never filed, said to
+   *  the admin to check (scheduleReader's seenByOne). */
+  seenOnce?: ReadRegularTime[]
 }
 
 export type RowStatus = 'same' | 'changed' | 'new' | 'gone' | 'kept'
@@ -249,6 +255,11 @@ function pairDay(
       continue
     }
     const [c] = cur.splice(i, 1)
+    const ended = r.date ? null : newEnd(c.row, r)
+    if (ended) {
+      out.push({ ...rowFrom(c.row, day, newId), notes: ended, status: 'changed', was: c.row.time, rowId: c.row.id, quote: r.quote, ...linksOf(r), ...timeOf(r, c.row) })
+      continue
+    }
     out.push({ ...rowFrom(c.row, day, newId), ...datedNotes(r), status: 'same', quote: r.quote, ...(r.unsure ? { unsure: r.unsure } : {}), ...(r.signUp ? { signUp: true as const } : {}), ...linksOf(r), ...timeOf(r, c.row) })
   }
   left.sort((a, b) => sortKey(a, zm) - sortKey(b, zm))
@@ -272,6 +283,21 @@ function pairDay(
   }
   for (const c of cur) out.push({ ...rowFrom(c.row, day, newId), status: complete ? 'gone' : 'kept' })
   return out
+}
+
+/** When a minyan ends, written in a note ("Ends at 11:45am", "until
+ *  11:30AM"). */
+const END_IN_NOTE = /\b(?:ends?(?: at)?|until|till)\s+(\d{1,2}(?::\d\d)?\s*[ap]\.?m\.?)/i
+/** The listing's note with the end the source gives, when both say when
+ *  it ends and they differ; else null. A usual time's note stays the
+ *  listing's, since the reader words it afresh each read, but an end time
+ *  is a fact: Kesher Israel's page has its Shabbat service "9:30AM -
+ *  11:30AM", and the listing's "Ends at 11:45am" stood (Dec 20). */
+function newEnd(row: Minyan, r: ReadRegularTime): string | null {
+  const had = row.notes?.match(END_IN_NOTE)
+  const now = r.notes?.match(END_IN_NOTE)
+  if (!had || !now || parseTimeToMinutes(had[1]) === parseTimeToMinutes(now[1])) return null
+  return row.notes!.replace(had[1], now[1].replace(/\s+/g, '').toLowerCase())
 }
 
 /** A dated time's note is what its own date says, never the usual
@@ -320,18 +346,25 @@ export function compareTimes(current: readonly Minyan[], reading: RegularReading
  *  them (Nov 19). */
 function alreadyListed(update: TimesUpdate, current: readonly Minyan[]): TimesUpdate {
   if (update.kind === 'week') return update
-  const undated = (r: UpdateRow) => (DAY_KEYS as readonly string[]).includes(r.day)
+  const undated = (r: UpdateRow) => isUsualDayKey(r.day)
   const accounted = new Set(update.rows.filter((r) => r.rowId && (r.status === 'same' || r.status === 'changed')).map((r) => `${r.day} ${r.rowId}`))
   const sameSeason = (m: Minyan, r: UpdateRow) => !r.season || !seasonOf(m) || seasonOf(m) === r.season
   const stays = new Set<string>()
   const rows = update.rows.filter((r) => {
     if (r.status !== 'new' || !undated(r)) return true
-    const m = current.find((x) => x.days.includes(r.day as DayKey) && !accounted.has(`${r.day} ${x.id}`) && sameMinyan(x.tefillah, r.tefillah) && sameTime(x, r) && sameSeason(x, r))
+    const m = current.find((x) => x.days.includes(r.day as MinyanDayKey) && !accounted.has(`${r.day} ${x.id}`) && sameMinyan(x.tefillah, r.tefillah) && sameTime(x, r) && sameSeason(x, r))
     if (!m) return true
     stays.add(`${r.day} ${m.id}`)
     return false
   })
-  return { ...update, rows: rows.map((r) => (r.status === 'gone' && stays.has(`${r.day} ${r.rowId}`) ? { ...r, status: 'same' as const } : r)) }
+  // 'kept' too: on a page that isn't the whole schedule a listed time the
+  // page doesn't match is kept, not gone, and one it gives under another
+  // name is still one it gave. B'nai Abraham's "Friday night services"
+  // came back as Kabbalas Shabbos in some readings, the listing has it as
+  // Mincha & Maariv, and its two Friday lines dropped out of what the page
+  // was said to give: lost in the exam two runs in five (Dec 22). Nothing
+  // on the listing changes either way.
+  return { ...update, rows: rows.map((r) => ((r.status === 'gone' || r.status === 'kept') && stays.has(`${r.day} ${r.rowId}`) ? { ...r, status: 'same' as const } : r)) }
 }
 
 function compareRaw(
@@ -366,7 +399,7 @@ function compareRaw(
     // of this season's: a page with only winter's Mincha takes no summer
     // Mincha off.
     const onlyOther = (r: UpdateRow, s: Season) => {
-      const there = reading.times.filter((t) => !t.date && t.days.includes(r.day as DayKey) && t.tefillah === r.tefillah)
+      const there = reading.times.filter((t) => !t.date && t.days.includes(r.day as MinyanDayKey) && t.tefillah === r.tefillah)
       return there.length > 0 && there.every((t) => { const ts = seasonOf({ notes: t.notes }); return !!ts && ts !== s })
     }
     const marked = (r: UpdateRow, s: Season): UpdateRow => (r.status === 'gone' && onlyOther(r, s) ? { ...r, status: 'kept', season: s } : { ...r, season: s })
@@ -374,7 +407,7 @@ function compareRaw(
       ...summer.map((r): UpdateRow => (allYear.has(rowKey(r)) ? r : marked(r, 'summer'))),
       ...winter.filter((r) => !allYear.has(rowKey(r))).map((r): UpdateRow => marked(r, 'winter')),
     ]
-    const at = (r: UpdateRow) => [DAY_KEYS.indexOf(r.day as DayKey) === -1 ? 7 : DAY_KEYS.indexOf(r.day as DayKey), TEFILLAH_ORDER.indexOf(r.tefillah)]
+    const at = (r: UpdateRow) => [USUAL_DAY_KEYS.indexOf(r.day as MinyanDayKey) === -1 ? 99 : USUAL_DAY_KEYS.indexOf(r.day as MinyanDayKey), TEFILLAH_ORDER.indexOf(r.tefillah)]
     rows.sort((a, b) => at(a)[0] - at(b)[0] || at(a)[1] - at(b)[1] || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))
     return { kind: 'schedule', complete: reading.complete, season: null, title: reading.title, startsOn: reading.startsOn, from: null, to: null, rows, otherSeason: 0 }
   }
@@ -397,7 +430,7 @@ function compareRaw(
   // adjust and show it on our site that way").
   const readInScope = (t: ReadRegularTime) => inScope({ notes: t.notes } as Minyan)
   const rows: UpdateRow[] = []
-  const pair = (day: string, weekday: DayKey, read: ReadRegularTime[], zm?: DayZmanim) => {
+  const pair = (day: string, weekday: MinyanDayKey, read: ReadRegularTime[], zm?: DayZmanim) => {
     for (const tefillah of TEFILLAH_ORDER) {
       const c = scoped.filter((m) => m.tefillah === tefillah && m.days.includes(weekday)).map((row) => ({ row }))
       const r = read.filter((t) => t.tefillah === tefillah && readInScope(t))
@@ -414,6 +447,13 @@ function compareRaw(
     }
   } else {
     for (const day of DAY_KEYS) pair(day, day, reading.times.filter((t) => !t.date && t.days.includes(day)))
+    // Rosh Chodesh, Yom Tov, fast days and public holidays only where the source
+    // gives a time for them: one that doesn't says nothing of them (a
+    // source changes only what it covers, Nov 19).
+    for (const day of USUAL_DAY_KEYS.filter((d) => !(DAY_KEYS as readonly string[]).includes(d))) {
+      const read = reading.times.filter((t) => !t.date && t.days.includes(day))
+      if (read.length) pair(day, day, read)
+    }
     // One-offs on a named date stay on that date.
     for (const t of reading.times.filter((x) => x.date)) {
       rows.push({
@@ -493,7 +533,7 @@ function regroup(slots: DaySlot[], original: readonly Minyan[], newId: () => str
   }
   const used = new Set<string>()
   const order = (d: MinyanDayKey) => {
-    const i = (DAY_KEYS as readonly string[]).indexOf(d)
+    const i = USUAL_DAY_KEYS.indexOf(d)
     return i === -1 ? 99 : i
   }
   return [...groups.values()].map(({ m, days, from }) => {
@@ -591,7 +631,9 @@ export function readWeekLines(before: SpecialSchedule | undefined, after: Specia
 
 /** "Mincha · Fri · 6:12 PM", for the admin's note. */
 function rowText(r: UpdateRow): string {
-  const day = (DAY_KEYS as readonly string[]).includes(r.day) ? (r.day === 'sat' ? 'Shabbos' : r.day[0].toUpperCase() + r.day.slice(1)) : dateText(r.day, { weekday: true })
+  const day = (DAY_KEYS as readonly string[]).includes(r.day)
+    ? r.day === 'sat' ? 'Shabbos' : r.day[0].toUpperCase() + r.day.slice(1)
+    : isUsualDayKey(r.day) ? DAY_FULL[r.day] : dateText(r.day, { weekday: true })
   return `${r.tefillah.replace(/_/g, ' ')} · ${day}${r.occasion ? ` (${r.occasion})` : ''} · ${r.time}${r.signUp ? ' · only if enough sign up' : ''}`
 }
 
@@ -640,7 +682,7 @@ export function applyUpdate(
       day: r.day as DayKey,
     })
   }
-  const weekly = (r: UpdateRow) => (DAY_KEYS as readonly string[]).includes(r.day)
+  const weekly = (r: UpdateRow) => isUsualDayKey(r.day)
 
   if (update.kind === 'schedule') {
     for (const r of update.rows) {
@@ -651,7 +693,11 @@ export function applyUpdate(
       const was = r.status === 'changed' ? takeOff(r, season) : null
       if (was) {
         add(r, season, was)
-        changes.push(`Changed: ${rowText(r)}, was ${r.was}${season ? ` (${season})` : ''}`)
+        // Only its note changed (a new end time): said as that. "9:30am,
+        // was 9:30am" read as nothing changing (Kesher Israel's "Ends at
+        // 11:30am", the Philly dry run, Dec 23).
+        const sameClock = !!r.was && r.was.replace(/\s+/g, '').toLowerCase() === r.time.replace(/\s+/g, '').toLowerCase()
+        changes.push(sameClock && r.notes ? `Changed: ${rowText(r)}, now “${r.notes}”${season ? ` (${season})` : ''}` : `Changed: ${rowText(r)}, was ${r.was}${season ? ` (${season})` : ''}`)
       } else if (r.status === 'new') {
         add(r, season)
         changes.push(`New: ${rowText(r)}${season ? ` (${season})` : ''}`)
@@ -706,7 +752,7 @@ export function cleanUpdate(raw: unknown, now = Date.now()): Omit<TimesUpdate, '
     const t = Date.parse(`${d}T12:00:00Z`)
     return t > now - 8 * DAY_MS && t < now + 400 * DAY_MS
   }
-  const isDay = (d: unknown): d is string => (DAY_KEYS as readonly unknown[]).includes(d) || (typeof d === 'string' && ISO_DATE.test(d) && near(d))
+  const isDay = (d: unknown): d is string => isUsualDayKey(d) || (typeof d === 'string' && ISO_DATE.test(d) && near(d))
   const from = typeof x.from === 'string' && ISO_DATE.test(x.from) && near(x.from) ? x.from : null
   const to = typeof x.to === 'string' && ISO_DATE.test(x.to) && near(x.to) ? x.to : null
   if (kind === 'week' && (!from || !to || from > to || datesBetween(from, to).at(-1) !== to)) return null

@@ -43,17 +43,14 @@ function map(state: { set: boolean; tracking: boolean }) {
       inputRef={createRef()}
       input=""
       setInput={() => {}}
-      setSearchFocused={() => {}}
       submitSearch={() => {}}
       clearSearch={() => {}}
-      nearbySheetRef={createRef()}
       locationButtonRef={createRef()}
       activeLocation={state.set ? HERE : null}
       tracking={state.tracking}
       hasOptions={false}
-      dropdownShown={false}
       chips={null}
-      suggestions={null}
+      onOpenScreen={() => {}}
     />,
   )
   return screen.getByRole('button', { name: /your location/ })

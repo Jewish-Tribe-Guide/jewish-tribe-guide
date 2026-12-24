@@ -56,7 +56,7 @@ export default function YourEruv({ communitySlug, href, now }: { communitySlug: 
           <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[view.tone]}`} />
           <span className={`text-[0.9375rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
         </span>
-        {view.checked && <span className="mt-0.5 block text-[0.8125rem] text-muted">{view.checked}</span>}
+        {view.from && <span className="mt-0.5 block text-[0.8125rem] text-muted">{view.from}</span>}
       </span>
       <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
     </Link>

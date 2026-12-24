@@ -1,4 +1,4 @@
-import { isShabbosDay, type Minyan, type Tefillah } from './davening'
+import { DAY_FULL, isShabbosDay, parseTimeToMinutes, type Minyan, type Tefillah } from './davening'
 import { addDays } from './isoDay'
 import { mergeMinyanimBox, minyanimForBox } from './minyanimBox'
 import { seasonFromNotes } from './scheduleUpdate'
@@ -209,6 +209,7 @@ export function partsGiven(updates: readonly { kind: string; rows: readonly { da
 
 const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
 const KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
+const SPECIAL_DAYS = ['rosh_chodesh', 'fast_day', 'holiday'] as const
 const MONTH_DAY = /\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* \d{1,2}\b/
 
 /** A read line for one date ("Shacharis Thu Oct 22 8:10 AM"): this week's,
@@ -218,22 +219,104 @@ export const isDatedLine = (line: string): boolean => MONTH_DAY.test(line)
 /** The same from a check's read lines ("Shacharis Mon–Fri 6:45 AM",
  *  "Shacharis Wed Oct 21 6:45 AM"), for a page last read before checks
  *  kept their parts. A line counts once for each part its days touch. */
+const TIME_IN_LINE = /\b\d{1,2}:\d{2}\s*[AP]M\b/i
+
+/** The days a read usual-times line ("Mincha Sun–Thu 4:30 PM") is held,
+ *  read before its time, never in its notes. */
+function lineDays(line: string): Set<string> {
+  const time = line.match(TIME_IN_LINE)?.[0]
+  const daysText = time ? line.slice(0, line.indexOf(time)) : line
+  const days = new Set<string>()
+  for (const m of daysText.matchAll(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:–(Sun|Mon|Tue|Wed|Thu|Fri|Sat))?\b/g)) {
+    const from = SHORT_DAYS.indexOf(m[1] as (typeof SHORT_DAYS)[number])
+    const to = m[2] ? SHORT_DAYS.indexOf(m[2] as (typeof SHORT_DAYS)[number]) : from
+    for (let i = from; i <= to; i++) days.add(KEYS[i])
+  }
+  // "Shacharis Rosh Chodesh, Fast days 6:30 AM" names no weekday, and
+  // was never kept (West Hempstead, Dec 19): its days stand in for
+  // weekdays, so it is the weekdays' part. "Daily" is all seven
+  // (Riverdale's "Shacharis Daily, Holiday 7:30 AM", dropped the same way).
+  for (const key of SPECIAL_DAYS) if (daysText.includes(DAY_FULL[key])) days.add(key)
+  if (/\bDaily\b/.test(daysText)) for (const key of KEYS) days.add(key)
+  return days
+}
+
 export function partsFromRead(lines: readonly string[]): PartGiven[] {
   return tally(
     lines.flatMap((line) => {
       if (isDatedLine(line)) return ['week' as const]
       // "Mincha Fri 1:30 PM": its tefillah and clock time, for Friday.
       const tefillah: Tefillah | undefined = /^Shacharis\b/.test(line) ? 'shacharis' : /^Mincha\b/.test(line) ? 'mincha' : undefined
-      const time = line.match(/\b\d{1,2}:\d{2}\s*[AP]M\b/i)?.[0]
-      const days = new Set<string>()
-      for (const m of line.matchAll(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)(?:–(Sun|Mon|Tue|Wed|Thu|Fri|Sat))?\b/g)) {
-        const from = SHORT_DAYS.indexOf(m[1] as (typeof SHORT_DAYS)[number])
-        const to = m[2] ? SHORT_DAYS.indexOf(m[2] as (typeof SHORT_DAYS)[number]) : from
-        for (let i = from; i <= to; i++) days.add(KEYS[i])
-      }
-      return [...new Set([...days].map((d) => rowPart(d, { tefillah, time }, false)))]
+      const time = line.match(TIME_IN_LINE)?.[0]
+      return [...new Set([...lineDays(line)].map((d) => rowPart(d, { tefillah, time }, false)))]
     }),
   )
+}
+
+/** Usual times with a weekday Mincha and none on Friday. A shul's
+ *  Friday Mincha is often not its weekdays' ("Daily Weekday Mincha"
+ *  may or may not mean Friday; Woodmere, Dec 19), so it is never
+ *  assumed: the watch says it didn't find one. Kabbalas Shabbos counts,
+ *  since a shul that gives only that davens Mincha before it. */
+const FRIDAY_MINCHA: readonly Tefillah[] = ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv']
+
+export function fridayMinchaMissing(minyanim: readonly { tefillah: Tefillah; days: readonly string[] }[]): boolean {
+  const days = new Set(minyanim.filter((m) => FRIDAY_MINCHA.includes(m.tefillah)).flatMap((m) => m.days))
+  return !days.has('fri') && ['sun', 'mon', 'tue', 'wed', 'thu'].some((d) => days.has(d))
+}
+
+/** fridayMinchaMissing, for read lines ("Mincha Sun–Thu 4:30 PM"). */
+export function fridayMinchaMissingFromRead(lines: readonly string[]): boolean {
+  return fridayMinchaMissing(
+    lines.flatMap((line) => {
+      if (isDatedLine(line)) return []
+      const tefillah: Tefillah | null = /^Mincha & Kabbalas Shabbos\b/.test(line) ? 'mincha_kabbalas_shabbos' : /^Mincha\b/.test(line) ? 'mincha' : /^Kabbalas Shabbos\b/.test(line) ? 'kabbalas_shabbos' : null
+      return tefillah ? [{ tefillah, days: [...lineDays(line)] }] : []
+    }),
+  )
+}
+
+/** A Shabbos Shacharis at the weekdays' time, beside another that day at
+ *  a different time, on one page: for a person to look at. Chabad of Penn
+ *  Wynne's site lists "Morning Services 6:45am" on Tuesday to Friday and on
+ *  Saturday too, beside "Shabbat Services 10:00 AM" (Dec 22). The page says
+ *  it, so the reader gives it, and nothing here drops or changes it: the
+ *  site repeating its weekday event on Shabbos is its mistake to make, and
+ *  ours to notice (the user, Dec 22: "I agree with claude on both. not
+ *  sure what to do about that", then "build the flag").
+ *
+ *  Only among one page's own dated times, so a date is still never held up
+ *  against the usual times (Nov 19). The time must be the one the page
+ *  gives on two or more of that week's weekdays, with another Shacharis
+ *  that Shabbos an hour or more away: a shul with a real Hashkama at its
+ *  weekday hour and no other minyan isn't flagged. */
+export function weekdayTimeOnShabbos(dated: readonly { date: string; tefillah: Tefillah; time: string }[]): { date: string; time: string; beside: string }[] {
+  const minutes = (time: string) => parseTimeToMinutes(time)
+  const dayOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay()
+  // One way of writing a time, however the page wrote each.
+  const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`
+  const mornings = dated.filter((t) => t.tefillah === 'shacharis' && Number.isFinite(minutes(t.time)))
+  const out: { date: string; time: string; beside: string }[] = []
+  for (const sat of mornings.filter((t) => dayOf(t.date) === 6)) {
+    const at = minutes(sat.time)
+    // The Monday to Friday before it.
+    const week = mornings.filter((t) => {
+      const day = dayOf(t.date)
+      const before = (Date.parse(`${sat.date}T12:00:00Z`) - Date.parse(`${t.date}T12:00:00Z`)) / 86_400_000
+      return day >= 1 && day <= 5 && before > 0 && before < 6
+    })
+    if (new Set(week.filter((t) => minutes(t.time) === at).map((t) => t.date)).size < 2) continue
+    const other = mornings.find((t) => t.date === sat.date && Math.abs(minutes(t.time) - at) >= 60)
+    if (other && !out.some((o) => o.date === sat.date && o.time === clock(at))) out.push({ date: sat.date, time: clock(at), beside: clock(minutes(other.time)) })
+  }
+  return out
+}
+
+/** weekdayTimeOnShabbos, as the watch's note to an admin. */
+export function weekdayTimeOnShabbosNote(dated: readonly { date: string; tefillah: Tefillah; time: string }[]): string {
+  return weekdayTimeOnShabbos(dated)
+    .map((f) => `Looks off: Shacharis on Shabbos ${new Date(`${f.date}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })} at ${f.time}, the weekdays’ time, beside ${f.beside}.`)
+    .join(' ')
 }
 
 /** A site's home page: its root, with no query. */

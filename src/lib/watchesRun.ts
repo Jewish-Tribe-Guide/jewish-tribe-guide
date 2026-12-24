@@ -36,6 +36,7 @@ import { BUILT_IN_WATCHES, runAndRecord, runWatch } from '@/lib/watchRunner'
 import { runEruvLines } from '@/lib/eruvLineRun'
 import { newMenuReadBudget, syncMenuWatches, type MenuReadBudget } from '@/lib/menuWatchRun'
 import { syncRefuahWatches } from '@/lib/refuahMatchRun'
+import { suggestRefuahHospitalsAll } from '@/lib/refuahSuggestRun'
 import { syncHoursWatches } from '@/lib/hoursJobRun'
 import { syncEruvWebsiteWatches } from '@/lib/eruvWebsiteRun'
 import { orderForRun, runSideBySide, sideBySideKeys } from '@/lib/watchRunOrder'
@@ -97,8 +98,11 @@ async function runAll(started: number, community?: string): Promise<Body> {
   const menus = await step('menu links', failedBefore, syncMenuWatches(community), [])
   // At once: one asks Refuah, one the mikvahs' websites; the last only
   // gives each eruv's website its watch (eruvWebsiteRun.ts).
-  const [hospitals, hours, eruvWebsites] = await Promise.all([
+  // And Refuah's hospitals the guide lacks, sent to the admin as new
+  // hospitals to add (refuahSuggestRun.ts, Dec 23).
+  const [hospitals, hospitalsSuggested, hours, eruvWebsites] = await Promise.all([
     step('Refuah', failedBefore, syncRefuahWatches(undefined, community), []),
+    step('Refuah’s hospitals', failedBefore, suggestRefuahHospitalsAll(community), []),
     step('shul and mikvah pages', failedBefore, syncHoursWatches(undefined, undefined, started + SEARCH_PAGES_FOR_MS, community), []),
     step('eruv websites', failedBefore, syncEruvWebsiteWatches(community), []),
   ])
@@ -167,7 +171,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
     kinds: countWatchKinds(queue, read, listings?.readsOf, listings?.siteGap, validated),
     ...(failedSteps.length ? { failedSteps } : {}),
   }
-  return { ok: true, recorded: true, menus, hospitals, hours, eruvWebsites, results, left, eruvLines: eruvLineResults, run }
+  return { ok: true, recorded: true, menus, hospitals, hospitalsSuggested, hours, eruvWebsites, results, left, eruvLines: eruvLineResults, run }
 }
 
 /** The morning's watches, recorded as a run (jobRunStore.ts): one

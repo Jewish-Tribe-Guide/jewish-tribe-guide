@@ -1,4 +1,4 @@
-import { parseAsk, termMatches, words, type MinyanWhen } from './ask'
+import { minutesAsked, parseAsk, termMatches, words, type MinyanAsk, type MinyanWhen } from './ask'
 import { TEFILLAH_LABELS, type Tefillah } from './davening'
 import type { DateFacts } from './schedules'
 import type { DirectoryResource } from '@/types'
@@ -23,6 +23,10 @@ export type MinyanimSearch = {
   nearMe: boolean
   /** Words a shul's name, denomination or address has to have. */
   terms: string[]
+  /** A clock time typed ("mincha 6:15"): the board runs from it, as a
+   *  transit board does for "leave at" (job 13, Dec 16). Resolved against
+   *  the clock with `fromMinutes`. */
+  at: MinyanAsk['at']
 }
 
 export function readMinyanimSearch(text: string): MinyanimSearch | null {
@@ -41,10 +45,26 @@ export function readMinyanimSearch(text: string): MinyanimSearch | null {
     when,
     nearMe: q.nearMe,
     terms: q.terms.filter((t) => t !== 'minyan'),
+    at: minyan?.at ?? null,
   }
 }
 
+/** The minutes after midnight the board runs from: a time picked
+ *  ("18:15", as `?at=` holds it), else one typed, else null for now. */
+export function fromMinutes(picked: string | null, sought: MinyanimSearch | null, nowMinutes: number): number | null {
+  const m = picked?.match(/^(\d{1,2}):(\d{2})$/)
+  if (m && Number(m[1]) < 24 && Number(m[2]) < 60) return Number(m[1]) * 60 + Number(m[2])
+  return sought?.at ? minutesAsked(sought.at, sought.tefillos, nowMinutes) : null
+}
+
 /** Which of the week's days a search names: -1 for none it can find. */
+/** Whether the words ask about today alone ("mincha tonight", "shacharis
+ *  this morning", "maariv today"): such a search doesn't run on into
+ *  tomorrow, and says when today's are over (Dec 14). */
+export function asksToday(text: string): boolean {
+  return /\b(today|tonight|this (morning|afternoon|evening))\b/i.test(text)
+}
+
 export function dayIndexFor(when: MinyanWhen | null, days: readonly DateFacts[]): number {
   if (!when) return -1
   const d = when.day
@@ -68,6 +88,6 @@ export function shulMatches(item: DirectoryResource, terms: readonly string[], e
 /** "Mincha", "Mincha & Maariv", or "Minyanim", for the answer. */
 export function tefillosLabel(tefillos: readonly Tefillah[] | null): string {
   if (!tefillos || tefillos.length === 0) return 'Minyanim'
-  const own = tefillos.filter((t) => t !== 'mincha_maariv')
+  const own = tefillos.filter((t) => t !== 'mincha_maariv' && t !== 'mincha_kabbalas_shabbos' && t !== 'kabbalas_shabbos_maariv' && t !== 'mincha_kabbalas_shabbos_maariv')
   return (own.length ? own : tefillos).map((t) => TEFILLAH_LABELS[t]).join(' & ')
 }

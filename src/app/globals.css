@@ -38,16 +38,19 @@
  * band 7.5px over each edge). Browsers without container units (Safari
  * before 16) keep `100vw`. In @supports, as two plain declarations get
  * merged into the last by the CSS build. */
+/* On a computer the side column (SideColumn, board D4) takes the left
+ * 16rem, so a band is as wide as the rest: `--side-column` is its width
+ * there, 0 elsewhere. */
 @utility bleed-x {
-  margin-inline: calc(50% - 50vw);
+  margin-inline: calc(50% - 50vw + var(--side-column, 0px) / 2);
   @supports (width: 1cqw) {
-    margin-inline: calc(50% - 50cqw);
+    margin-inline: calc(50% - 50cqw + var(--side-column, 0px) / 2);
   }
 }
 @utility w-page {
-  width: 100vw;
+  width: calc(100vw - var(--side-column, 0px));
   @supports (width: 1cqw) {
-    width: 100cqw;
+    width: calc(100cqw - var(--side-column, 0px));
   }
 }
 
@@ -135,6 +138,35 @@ html {
   container-type: inline-size;
 }
 
+/* A computer's side column (board D4, Dec 16): its width, for the bands
+ * above. The computer home has no header: its search row carries Set
+ * location and Tell us (Landing's `data-home-desktop`). */
+@media (min-width: 640px) and (min-height: 640px) {
+  html:has([data-side-column]) {
+    --side-column: 16rem;
+  }
+  html:has([data-home-desktop]) [data-site-header] {
+    display: none;
+  }
+  /* A category page has none either (board P5, Dec 16): its search row
+   * carries them, as the home's does (GenericDirectory). What sticks to
+   * the top of the window then sticks to the top, not under a header
+   * that isn't there (--chrome-top, below). */
+  html:has([data-category-top]) [data-site-header] {
+    display: none;
+  }
+  html:has([data-category-top]) {
+    --chrome-top: 0px;
+  }
+}
+
+/* How far down the window the site header ends, for what sticks under it
+ * on a category page (ControlsBar, MapBeside, ListingColumn): 0 where the
+ * page has no header (above). */
+:root {
+  --chrome-top: 3.5rem;
+}
+
 @theme {
   /* Fallback only — the real brand color is injected on <html> from
      community.config (themeColor) in layout.tsx, so `primary` always tracks it.
@@ -146,6 +178,14 @@ html {
      notes and from this app's real error/closed red (red-700, #b91c1c): the
      one colour that says "check before you rely on it". */
   --color-caution: #9a3412;
+  /* "Closes soon · 8 PM": a deadline, not a caveat, so its own amber, not
+     caution's rust (the user, Dec 12: the two were the same colour). */
+  --color-soon: #b45309;
+  /* The computer's footer: a shade off the white page, so the page plainly
+     ends (Dec 12, the user: dark mode's footer is "a subtly different
+     color… kind of wish we had an equivalent on light mode"). Slate-100;
+     slate-50 is too close to white to see. Dark mode sets its own. */
+  --color-footer: #f1f5f9;
   /* Plain slate-100, not slate-50 (#f8fafc, one step lighter — tried first,
      see below). Cards sit on this at pure white with only a hairline border/
      ring for separation, so the tone itself has to do real work: slate-50 is
@@ -159,6 +199,13 @@ html {
      go lighter/darker on the neutral scale, not back toward a brand tint. */
   --color-surface: #f1f5f9;
   --color-muted: #64748b;
+  /* A row's "Checked <date>" footnote and its tick (Dec 24): a cool
+     blue-grey of its own, as Shtetly's is (measured off its screen:
+     #6b7a8c on #1c1c1e, beside neutral #9c9ca3 facts). The one tinted
+     grey on a visitor's page, on purpose: it sets the footnote apart
+     from the facts without a colour that fights "Open"'s green. Both
+     pass 4.5:1 on their page's ground. */
+  --color-checked: #5b6878;
   /* One look on phone and desktop (redesign step 2): Figtree throughout,
      night ink for headings, the community's own blue (--color-primary) for
      everything you can tap, and gold kept for candle lighting and the
@@ -181,10 +228,227 @@ html {
    its grey. Each layout carries its own attribute. */
 :root:has([data-public-site]) {
   --color-surface: #fff;
+  /* Apple's system greys and black words, as WhatsApp on an iPhone has
+     them (board neutral-greys, the user, Dec 12: "dark and light"; "see
+     what makes these good apps good"). Tailwind's slate carries blue, 10
+     to 20 points of 255; these carry 1 to 3. The admin keeps slate. */
+  --color-ink: #000000;
+  --color-muted: #6e6e73;
+  --color-checked: #5b6878;
+  --color-footer: #f2f2f7;
+  --color-slate-50: #f9f9fb;
+  --color-slate-100: #f2f2f7;
+  --color-slate-200: #e5e5ea;
+  --color-slate-300: #d1d1d6;
+  --color-slate-400: #8e8e93;
+  --color-slate-500: #6e6e73;
+  --color-slate-600: #48484a;
+  --color-slate-700: #3a3a3c;
+  --color-slate-800: #2c2c2e;
+  --color-slate-900: #1c1c1e;
+  --color-slate-950: #000000;
 }
 @media (max-width: 639px), (max-height: 639px) {
   :root:has([data-admin-site]) {
     --color-surface: #fff;
+  }
+}
+
+/* Dark mode, the public site only (board dark-mode, the user, Dec 12:
+   "Yes, public site only"). It follows the phone's or computer's own
+   setting; there is no switch on the site. The admin stays light: it
+   carries data-admin-site, not data-public-site.
+
+   It swaps the colour variables, not the classes: about 3,300 places
+   name white, the greys and ink, and they all read these. The page goes
+   near-black, a card (bg-white) one step lighter, words light. The
+   light tints (50-200) become see-through washes of their colour, and
+   the dark words of each colour (700s) light ones. */
+@media (prefers-color-scheme: dark) {
+  :root:has([data-public-site]) {
+    color-scheme: dark;
+    /* Apple's dark system colours (board neutral-greys, Dec 12): a black
+       page, a card one step up, a raised thing one more; no blue in them.
+       Slate's were #0b111b and #131b28. */
+    --color-white: #1c1c1e;
+    --color-surface: #000000;
+    --color-footer: #1c1c1e;
+    --color-ink: #ffffff;
+    --color-muted: #98989f;
+    --color-checked: #7b8a9e;
+    --color-slate-50: #242426;
+    --color-slate-100: #2c2c2e;
+    --color-slate-200: #38383a;
+    --color-slate-300: #48484a;
+    /* 4.5:1 on a card for small words (axe, Dec 12) */
+    --color-slate-400: #8e8e93;
+    --color-slate-500: #98989f;
+    --color-slate-600: #aeaeb2;
+    --color-slate-700: #c7c7cc;
+    --color-slate-800: #e5e5ea;
+    --color-slate-900: #f2f2f7;
+    --color-slate-950: #ffffff;
+    --color-amber-50: #f59e0b26;
+    --color-amber-100: #f59e0b33;
+    --color-amber-200: #f59e0b4d;
+    --color-red-50: #ef444426;
+    --color-red-100: #ef444433;
+    --color-red-200: #ef44444d;
+    --color-rose-50: #f43f5e26;
+    --color-rose-100: #f43f5e33;
+    --color-rose-200: #f43f5e4d;
+    --color-emerald-50: #10b98126;
+    --color-emerald-100: #10b98133;
+    --color-emerald-200: #10b9814d;
+    --color-green-50: #22c55e26;
+    --color-green-100: #22c55e33;
+    --color-green-200: #22c55e4d;
+    --color-blue-50: #3b82f626;
+    --color-blue-100: #3b82f633;
+    --color-blue-200: #3b82f64d;
+    --color-sky-50: #0ea5e926;
+    --color-sky-100: #0ea5e933;
+    --color-sky-200: #0ea5e94d;
+    --color-orange-50: #f9731626;
+    --color-orange-100: #f9731633;
+    --color-orange-200: #f973164d;
+    --color-amber-700: #fbbf24;
+    --color-amber-800: #fcd34d;
+    --color-red-700: #f87171;
+    /* Open, calmer than the pastel #4ade80/#34d399 that glowed on black
+       (the user, Dec 12: "it feels like I can't not look at it"; board
+       rows-whatsapp-height). Still 8:1 on black. */
+    --color-emerald-700: #3fb56a;
+    --color-green-700: #3fb56a;
+    --color-gold-dark: #d8b56d;
+    /* "Still right?" and the other check-before-you-rely words: a lighter
+       orange, so it reads on near-black, but not the pastel #fdba74 that
+       glowed (Dec 12). 7.4:1 on black. */
+    --color-caution: #d4884f;
+    --color-soon: #d9a43f;
+  }
+  /* The community's blue, lighter, for words and links. --brand is the
+     community's own colour, set beside --color-primary in the layout.
+     !important because that one is set inline. */
+  /* :root too, for sheets and dialogs portalled outside the layout. */
+  :root:has([data-public-site]),
+  [data-public-site] {
+    --color-primary: color-mix(in oklab, var(--brand, #1d4ed8) 55%, #fff) !important;
+    /* "darker" is the stronger one: lighter here */
+    --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 40%, #fff);
+    /* A category's colour as words or a glyph: 40% white, so the darkest
+       pin colour still reads 4.9:1 on a card (categoryInk). */
+    --cat-ink: 60%;
+  }
+  /* What is dark in light mode too keeps exactly its light-mode colours:
+     Right now (data-own-colours), the Cards/List switch, toasts and
+     tooltips, and a button in the community's colour, whose white words
+     stay white on its own blue. Exact classes (~=), so a light wash like
+     bg-primary/10 isn't caught. Not a disabled button that names its own
+     grey (disabled:bg-, disabled:text-): the reset made that a pale pill
+     with white words in dark mode (Add by hand's Next, Dec 12). */
+  :root:has([data-public-site]) :is(
+    [data-own-colours],
+    [class~='bg-primary']:not(:disabled[class*='disabled:bg-']),
+    [class~='bg-slate-700'],
+    /* not the computer's photo hero, whose search box goes dark (board) */
+    [class~='bg-slate-800']:not(:has(input)),
+    [class~='bg-slate-800/90'],
+    [class~='bg-slate-900'],
+    [class~='bg-slate-900/85']
+  ) {
+    --color-white: #fff;
+    --color-ink: #000000;
+    --color-muted: #6e6e73;
+    --color-checked: #5b6878;
+    --color-slate-50: #f9f9fb;
+    --color-slate-100: #f2f2f7;
+    --color-slate-200: #e5e5ea;
+    --color-slate-300: #d1d1d6;
+    --color-slate-400: #8e8e93;
+    --color-slate-500: #6e6e73;
+    --color-slate-600: #48484a;
+    --color-slate-700: #3a3a3c;
+    --color-slate-800: #2c2c2e;
+    --color-slate-900: #1c1c1e;
+    --color-primary: var(--brand, #1d4ed8) !important;
+    --color-primary-dark: color-mix(in oklab, var(--brand, #1d4ed8) 82%, #000);
+  }
+  /* Right now's label sits on the page, not on its dark card. */
+  :root:has([data-public-site]) [data-own-colours] [data-page-colours] {
+    --color-slate-500: #98989f;
+    --color-ink: #ffffff;
+  }
+  /* White words stay white: they sit on photos, scrims and the
+     community's colour, never on the page. (--color-white is the card
+     colour now, so text-white would otherwise go dark.) */
+  :root:has([data-public-site]) [class~='text-white']:not(:disabled[class*='disabled:text-']),
+  :root:has([data-public-site]) [class~='hover:text-white']:hover {
+    color: #fff;
+  }
+  :root:has([data-public-site]) [class~='text-white/75'] { color: rgb(255 255 255 / 0.75); }
+  /* What's chosen (CHOSEN, src/lib/chosen.ts): Apple's raised grey with
+     white words, as a chosen segment is in dark mode, not a white pill
+     (the user, Dec 13: "choosing something in filter on dark mode looks
+     weird"). 5.9:1. */
+  :root:has([data-public-site]) .chosen {
+    background-color: #636366;
+    border-color: #636366;
+    color: #fff;
+  }
+  /* An amber outline (the "What isn't kosher" box, a note's chips) was
+     light mode's bright yellow on the dark wash, the loudest thing on a
+     listing (the user, Dec 12: "is this too light?"). A muted amber, the
+     border only: text-amber-300 (the eruv's words) stays as it is. */
+  :root:has([data-public-site]) [class~='border-amber-300'] {
+    border-color: #f59e0b73;
+  }
+  :root:has([data-public-site]) [class~='text-white/80'],
+  :root:has([data-public-site]) [class~='hover:text-white/80']:hover { color: rgb(255 255 255 / 0.8); }
+  :root:has([data-public-site]) [class~='text-white/85'] { color: rgb(255 255 255 / 0.85); }
+  :root:has([data-public-site]) [class~='text-white/90'] { color: rgb(255 255 255 / 0.9); }
+  :root:has([data-public-site]) [class~='border-white/40'] { border-color: rgb(255 255 255 / 0.4); }
+  /* A dim behind a sheet or dialog stays a dim: the slate scale turns
+     light here, so bg-slate-900/40 would wash the page out instead. */
+  :root:has([data-public-site]) [class~='bg-slate-900/40'] { background-color: rgb(0 0 0 / 0.6); }
+  :root:has([data-public-site]) [class~='bg-slate-900/60'] { background-color: rgb(0 0 0 / 0.75); }
+  /* A photo's shade keeps its dark slate (the span holds no words). */
+  :root:has([data-public-site]) [class*='from-slate-900/'] { --color-slate-900: #1c1c1e; }
+  /* The map's All chip when on: the dark blue of the computer's own
+     selected states, not a see-through wash. (The current tab is a grey
+     pill now, which the greys above already darken; Dec 12.) */
+  :root:has([data-public-site]) [data-all-chip][aria-pressed='true'] {
+    background: #1e3a8a;
+    border-color: #1e3a8a;
+  }
+  /* A community's logo can't be assumed to read on dark, so it sits on a
+     small white tile (an admin could upload a dark version later). */
+  :root:has([data-public-site]) [data-community-logo] {
+    background: #fff;
+  }
+  :root:has([data-public-site]) img[data-community-logo] {
+    border-radius: 12px;
+    padding: 3px;
+  }
+  /* The map's pins: a soft dark shadow lifts them off the dark map. No
+     white halo: three white shadows here made every pin look light and
+     glowing beside the home's circles (board map-halo-dec13, C). Google's
+     own white border is enough, as in light mode. One rule for any colour
+     an admin picks. */
+  :root:has([data-public-site]) gmp-advanced-marker [data-map-pin] {
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.55));
+  }
+
+  /* The computer home's map band (MapCard): its picture fades into the
+     page under the words, so the fade is the dark page here, and the
+     picture is dimmed a little so a light street map doesn't glare
+     beside it (Dec 12; the board didn't draw this band). */
+  :root:has([data-public-site]) [data-map-fade] {
+    background-image: linear-gradient(90deg, rgb(0 0 0 / 0.97) 0%, rgb(0 0 0 / 0.9) 36%,
+      rgb(0 0 0 / 0.35) 56%, rgb(0 0 0 / 0) 66%);
+  }
+  :root:has([data-public-site]) [data-map-photo] {
+    filter: brightness(0.6) saturate(0.85);
   }
 }
 
@@ -261,6 +525,18 @@ body {
   scrollbar-width: thin;
   scrollbar-color: #cbd5e1 transparent; /* slate-300 thumb */
 }
+/* The chip row fades out under its arrows rather than being cut off
+   beside them (Dec 12: the user asked about "that arrow" cutting "Hotels"
+   to "Ho"). A mask, not a gradient of a colour: the row sits over the map
+   on a computer, so there's no one colour to fade to. */
+.chip-scroll.chip-fade-l,
+.chip-scroll.chip-fade-r {
+  --fade-l: #000 0;
+  --fade-r: #000 100%;
+  mask-image: linear-gradient(to right, var(--fade-l), var(--fade-r));
+}
+.chip-scroll.chip-fade-l { --fade-l: transparent 28px, #000 72px; }
+.chip-scroll.chip-fade-r { --fade-r: #000 calc(100% - 72px), transparent calc(100% - 28px); }
 .chip-scroll::-webkit-scrollbar {
   height: 6px;
 }
@@ -584,4 +860,44 @@ body {
     border-width: 0;
     overflow: visible;
   }
+}
+
+/* A category's circle on the home (categoryCircle.ts, board
+   home-colour-dec13b): the pale shade behind the deep one in light mode,
+   swapped in dark mode, so the circle is still its colour on black. */
+.category-circle {
+  background-color: var(--circle-pale);
+  color: var(--circle-deep);
+}
+@media (prefers-color-scheme: dark) {
+  :root:has([data-public-site]) .category-circle {
+    background-color: var(--circle-deep);
+    color: var(--circle-pale);
+  }
+}
+
+/* The header's name on a phone home, while the home's large name is on
+   screen under it (HomeTitle, board home-current-dec13, Dec 13): hidden,
+   then slid in once the large one goes under the header, as iOS's large
+   titles do. A computer keeps its name. */
+.site-name-tucks {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+@media (max-width: 639px), (max-height: 639px) {
+  :root:has([data-home-title-shown]) .site-name-tucks {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-name-tucks { transition: none; }
+}
+/* A sheet or dialog takes focus itself when it opens (useDialogFocus), so
+   a screen reader starts in it. Safari on an iPhone drew its blue focus
+   ring round the whole sheet for that, a blue curve along its top edge
+   (the user, Dec 14). The box itself never shows a ring; the buttons and
+   fields inside it keep theirs. */
+[role='dialog'][tabindex='-1']:focus,
+[role='alertdialog'][tabindex='-1']:focus {
+  outline: none;
 }

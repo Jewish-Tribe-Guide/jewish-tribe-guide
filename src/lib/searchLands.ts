@@ -156,6 +156,9 @@ export type CategoryLand = {
    *  page then doesn't search the words again (`read=1`); from our own
    *  search, the line can say what it found rather than "10 for …". */
   read: boolean
+  /** A day asked of ("dairy open sunday"): the page lists what's open
+   *  then, and the line says so. */
+  on?: string
   /** How many listings the page will show. */
   count: number
   words: string
@@ -192,7 +195,8 @@ export function landOn(
   const said = result.terms.every((t) => covered.has(t)) && !result.anchor && !result.place
   // Nothing left to search ("kosher food"): the whole page.
   const count = words ? result.hits.length : own.length
-  return { category, filters, read: said, count, words, href: categoryHref(slug, category.id, words, NO_FILTERS, false) }
+  const on = result.query.openOn && hasHours ? result.query.openOn.label : undefined
+  return { category, filters, read: said, ...(on ? { on } : {}), count, words, href: categoryHref(slug, category.id, words, NO_FILTERS, false) }
 }
 
 /** A saved search with Filters beyond its words (chosen on its page, or
@@ -259,6 +263,7 @@ export function landSub(land: CategoryLand): string {
     ...picked,
     ...land.category.detailFields.filter((d) => f.bool.includes(d.key)).map((d) => d.filterLabel ?? d.label),
     ...(f.openNow ? ['open now'] : []),
+    ...(land.on ? [`open ${land.on}`] : []),
     ...(items.length ? [`with ${items.join(' and ')}`] : []),
   ]
   if (parts.length === 1) {
@@ -306,7 +311,7 @@ export type LinesContext = {
  *  checked ("Up for this Shabbos · Checked 2:55 PM"), opening that eruv. */
 export function eruvLine(eruv: Eruv, page: CategoryConfig, slug: string, statuses: { timezone: string; candles: number | null }, now: Date): SearchLine {
   const view = eruvView(eruv, now, statuses.timezone, statuses.candles)
-  const checked = view.checked?.split(' · ')[0] ?? (view.tone === 'grey' && eruv.hotline ? `Hotline ${eruv.hotline}` : null)
+  const checked = view.from ?? (view.tone === 'grey' && eruv.hotline ? `Hotline ${eruv.hotline}` : null)
   return {
     key: `eruv:${eruv.id}`,
     kind: 'eruv',

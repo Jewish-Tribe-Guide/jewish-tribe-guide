@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { DEFAULT_MOBILE_TABS, type MobileTabConfig } from '@/lib/siteSettings'
-import MobileTabBar from './MobileTabBar'
+import MobileTabBar, { builtInTabIcon } from './MobileTabBar'
 
 // The tabs the Today home is meant to go with: Today · Map · Browse, set in
 // the admin's tab editor (the home tab keeps its 'categories' target).
@@ -36,21 +36,52 @@ describe('the bar’s look', () => {
     expect(nav.className).not.toContain('border-t')
   })
 
-  it('puts the current tab’s icon and word in one tinted pill, at WhatsApp’s size (Dec 11)', () => {
+  it('puts the current tab’s icon and word in one grey pill, in ink, at WhatsApp’s size (Dec 11, 12)', () => {
     render(<MobileTabBar mode="browse" tabs={todayTabs} onSelect={vi.fn()} />)
     const pill = (name: string) => screen.getByRole('button', { name }).firstElementChild as HTMLElement
-    expect(pill('Browse').className).toContain('bg-blue-100')
+    // Grey and ink, as WhatsApp's bar is (the user, Dec 12: "Tab highlight
+    // not being blue"). The admin's bar keeps its blue (AdminFrame.test).
+    expect(pill('Browse').className.split(' ')).toContain('bg-slate-100')
+    expect(pill('Browse').className).not.toMatch(/blue|primary/)
+    expect(pill('Browse').lastElementChild?.className).toContain('font-bold')
     expect(pill('Browse').className).toContain('rounded-[25px]')
     expect(pill('Browse').className.split(' ')).toContain('w-full')
     expect(pill('Browse')).toHaveTextContent('Browse')
     expect(screen.getByRole('button', { name: 'Browse' }).childElementCount).toBe(1)
-    expect(pill('Map').className).not.toContain('bg-blue-100')
+    expect(pill('Map').className).not.toContain('bg-slate-100')
     const other = screen.getByRole('button', { name: 'Map' })
     expect(other.className).toContain('text-slate-600')
-    expect(pill('Map').lastElementChild?.className).toContain('text-[0.6875rem] font-semibold')
+    expect(pill('Map').lastElementChild?.className).toContain('text-[0.6875rem] leading-[14px] font-semibold')
     // WhatsApp's proportions (Dec 11): 24px icons, not 28.
     expect(pill('Map').querySelector('svg')?.getAttribute('class')).toContain('h-6 w-6')
-    expect(screen.getByRole('button', { name: 'Browse' }).className).toContain('text-primary')
+    expect(screen.getByRole('button', { name: 'Browse' }).className.split(' ')).toContain('text-ink')
+    expect(screen.getByRole('button', { name: 'Browse' }).className).not.toMatch(/blue|primary/)
+  })
+})
+
+describe('the current tab’s icon', () => {
+  // Filled on the tab you're on, outlined on the others, as WhatsApp's are
+  // (board listing-pictures-dec13; the user, Dec 13). Still ink, not blue.
+  const filled = (name: string) => {
+    const svg = screen.getByRole('button', { name }).querySelector('svg')!
+    return [svg, ...Array.from(svg.querySelectorAll('*'))].some((e) => e.getAttribute('fill') === 'currentColor')
+  }
+  it('is filled on Home, Map and You, and only there', () => {
+    const tabs: MobileTabConfig[] = [
+      { id: 'categories', label: 'Home', target: 'categories' },
+      { id: 'map', label: 'Map', target: 'map' },
+      { id: 'you', label: 'You', target: 'you' },
+    ]
+    for (const [mode, name] of [['home', 'Home'], ['map', 'Map'], ['you', 'You']] as const) {
+      render(<MobileTabBar mode={mode} tabs={tabs} onSelect={vi.fn()} />)
+      for (const other of ['Home', 'Map', 'You']) expect(filled(other), `${other} on ${mode}`).toBe(other === name)
+      cleanup()
+    }
+  })
+  it('a house when Browse has the grid, filled too', () => {
+    render(<MobileTabBar mode="home" tabs={[{ id: 'categories', label: 'Home', target: 'categories' }, ...todayTabs.slice(1)]} onSelect={vi.fn()} />)
+    expect(filled('Home')).toBe(true)
+    expect(filled('Browse')).toBe(false)
   })
 })
 
@@ -164,17 +195,11 @@ describe('on a page reached from a tab', () => {
   })
 })
 
-// What changed as a tab an admin can add while it's held back (Nov 15).
+// What changed, the public feed of every update, is off the site (job 15,
+// Dec 16): a tab saved to it before is dropped when settings are read
+// (siteSettingsStore), and the bar has no screen of its own for it.
 describe('a What changed tab', () => {
-  const tabs: MobileTabConfig[] = [
-    { id: 'categories', label: 'Home', target: 'categories' },
-    { id: 'changes', label: 'What changed', target: 'changes' },
-  ]
-  it('has its own line icon and is lit on its page', () => {
-    render(<MobileTabBar mode="changes" tabs={tabs} onSelect={vi.fn()} />)
-    const tab = screen.getByRole('button', { name: 'What changed' })
-    expect(tab).toHaveAttribute('aria-current', 'page')
-    expect(tab.querySelector('svg')).not.toBeNull()
-    expect(screen.getByRole('button', { name: 'Home' })).not.toHaveAttribute('aria-current')
+  it('is no built-in tab any more', () => {
+    expect(builtInTabIcon('changes', false)).toBeNull()
   })
 })

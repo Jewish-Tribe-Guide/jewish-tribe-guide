@@ -9,6 +9,7 @@ import { useNow } from '@/lib/useNow'
 import { routes } from '@/lib/routes'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { nightTitle, nightWhen, type NamedNight } from '@/lib/validatedNights'
+import { backOr } from '@/lib/backOnSite'
 
 /** How many of a group's places show before "Show all". */
 const SHOWN = 4
@@ -22,7 +23,7 @@ export default function NightScreen({ night }: { night: NamedNight }) {
   const router = useRouter()
   // Before the visitor's clock is read, the date, never "last night".
   const title = nightTitle(night, now ?? 0, timezone)
-  useSetScreenHeader(true, title, () => router.push(routes.changes(community.slug)))
+  useSetScreenHeader(true, title, backOr(() => router.push(routes.changes(community.slug))))
 
   return (
     <main data-testid="night-page" className={`mx-auto w-full max-w-3xl flex-1 px-4 ${TAB_BAR_CLEARANCE} pt-5 sm:px-6 desktop:pb-12 desktop:pt-8 animate-[fadeIn_180ms_ease-out]`}>
@@ -47,7 +48,7 @@ function Group({ title, names }: { title: string; names: string[] }) {
   const shown = all ? names : names.slice(0, SHOWN)
   return (
     <section data-testid="night-group" className="mt-5">
-      <h2 className="text-[0.8125rem] font-extrabold uppercase tracking-[0.05em] text-slate-500">
+      <h2 className="text-[1.0625rem] font-bold tracking-tight text-ink">
         {title} · {names.length}
       </h2>
       <ul className="mt-2 rounded-2xl border border-slate-200 bg-white px-4 [&>li:first-child]:border-t-0">
@@ -58,7 +59,7 @@ function Group({ title, names }: { title: string; names: string[] }) {
         ))}
         {names.length > shown.length && (
           <li className="border-t border-slate-100 py-2.5">
-            <button type="button" onClick={() => setAll(true)} className="text-[0.9375rem] font-bold text-primary hover:underline">
+            <button type="button" onClick={() => setAll(true)} className="text-[0.9375rem] font-bold text-ink hover:underline">
               Show all {names.length}
             </button>
           </li>

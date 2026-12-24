@@ -1,0 +1,194 @@
+{
+ "id": "41-tish-marmorstein-mikvah-at-the-sharon-jaffa-women-s-community-center",
+ "place": "Tish Marmorstein Mikvah at the Sharon Jaffa Women’s Community Center",
+ "url": "https://www.kbirva.com/kbi-mikvah.html",
+ "capturedAt": 1798035228360,
+ "communityName": "Tish Marmorstein Mikvah at the Sharon Jaffa Women’s Community Center",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-tish-marmorstein-mikvah-at-the-sharon-jaffa-women-s-community-center",
+  "category": "mikvah",
+  "name": "Tish Marmorstein Mikvah at the Sharon Jaffa Women’s Community Center",
+  "address": "6606 Patterson Avenue, Richmond, VA 23226",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.kbirva.com/kbi-mikvah.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nDonate\nHome\nCalendar\nKBI Calendars\nZmanim\nPrograms / Events\nDonate\nDonations Homepage\nSponsor a Kiddush\nSponsor an Event\nGeneral Donations\nLife & Legacy\nMikvah\nMore ...\nVisit RVA\nMikvah website\nAbout / Contact\nAbout Us\nContact Us\nKBI In the News\nReimbursement Request\nKiddush Sponsorship\nYahrtzeit Request\nMembership Application\nPictures\nHome\n>\nDonate\n>\nMikvah\nMikvah\n-\n-\nKBI Mikvah Payments and Donations\nBasic Information\nFirst Name\nLast Name\nEmail Please enter your email address to receive confirmation of payment.\nWhat is your payment for?\nMikvah Appointment ($25) Mikvah Appointment ($25) Select to pay for your appointment.\nBecome a Friend of the Mikvah ($250) Become a Friend of the Mikvah ($250) Select to become a 'Friend of the Mikvah'. Please contact the mikvah administrator for more information.\nGeneral Donation to Support the Mikvah Select to make a general donation to support our Mikvah. Please enter in the amount of your contribution.\nMikvah Supplies ($) Please enter total dollar amount for supplies purchased.\nMikvah Supplies (Items and Quantities) Please describe items and quantities purchased.\nTotal\n13 Tevet 5787\nToday's Calendar\nShacharit : 6:30am\nMincha : 4:35pm\nFriday Night\nCandle Lighting : 4:39pm\nMincha - holiday : 4:40pm\nShabbat Day\nShacharit : 9:00am\nMincha : 4:30pm\nHavdalah : 5:42pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:39pm\nHavdalah\nMotzei Shabbat, Dec 26, 5:42pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nJoin Our Mailing List\nWhy ShulCloud?\nZmanim\nAlot Hashachar\n5:58am\nEarliest Tallit\n6:30am\nNetz (Sunrise)\n7:22am\nLatest Shema\n9:45am\nZman Tefillah\n10:34am\nChatzot (Midday)\n12:09pm\nMincha Gedola\n12:33pm\nMincha Ketana\n2:57pm\nPlag HaMincha\n3:56pm\nShkiah (Sunset)\n4:56pm\nTzeit Hakochavim\n5:39pm\nMore >>\nHome |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Mikvah Appointment ($25) Mikvah Appointment ($25) Select to pay for your appointment."
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Mikvah Appointment ($25) Mikvah Appointment ($25) Select to pay for your appointment."
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

@@ -1,0 +1,145 @@
+{
+ "id": "07-adath-israel-on-the-main-line",
+ "place": "Adath Israel On The Main Line",
+ "url": "https://www.adathisrael.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Adath Israel On The Main Line",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-adath-israel-on-the-main-line",
+  "category": "synagogue",
+  "name": "Adath Israel On The Main Line",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adathisrael.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate\nHome\nMembership\nOur History\nAll Ways and Always\nOur Clergy\nOur Staff\nOur Board\nHineni Campaign\nMarketing Submission Form\nDirections to Adath Israel\nLearn\nMakom\nRegistration\nCurriculum at a Glance\nHonors and Awards\nParent Handbook\nMakom Calendar\nMarom\nECLC\nB'nai Mitzvah\nConfirmation\nAdult Education\nScholar in Residence\nCenter City Lunch and Learn\nMemorial Torah Scrolls\nGoodblatt Academy\nGather\nAdath Israel Players\nAsnis Judaica Shop\nIda S. Mandell Event\nMen's Club\nMental Health Offerings\nPrograms and Committees\nSisterhood\nSponsor a Kiddush\nYouth and Family Programs\nPray\nShabbat Services and Programs\nDaily Minyan\nParticipate in Services\nHigh Holidays\nLife Cycle Events\nRemembrance\nSermons from Our Rabbis\nServe\nChesed Committee\nRecycling Projects\nWays to Support Israel\nCalendar\nDonate\nWays to Give\nAbout Our Funds\nAvoid Scams\nLivestream\nDonate\nHome\nA warm place, a cool shul. Adath Israel is a welcoming, inclusive Conservative synagogue on the Main Line, rooted in tradition and open to innovation. Learn more about us here .\nPrevious\nNext\n1\n2\n3\n4\n5\n6\n7\nCENTER OF GRAVITY PODCAST\nCenter of Gravity is a new podcast from Rabbi Eric Yanoff of Adath Israel on the Main Line for people tired of extremes. Center of Gravity makes the case for a principled center and why it matters right now: curiosity over judgement, nuance over shouting, and a big tent that can hold disagreement without falling apart.\nUse links below to listen.\n12 Tevet 5787\nToday's Calendar\nMorning Services : 7:30am\nEvening Services : 6:00pm\nUpcoming Programs & Events\nJan\n6\nLunch & Learn\nWednesday, Jan 6 12:30pm\nJan\n6\nPreparing for Retirement: Practical Planning & Jewish Perspectives\nWednesday, Jan 6 6:30pm\nJan\n9\nHavdalah Cafe\nMotzei Shabbat, Jan 9 6:30pm\nJan\n12\nBinah Women's Learning Group\nTuesday, Jan 12 1:30pm\nJan\n21\nTu B'Shevat Seder\nThursday, Jan 21 6:30pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:23pm\nHavdalah\nMotzei Shabbat, Dec 26, 5:24pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nAdath Israel\n250 N Highland Ave\nMerion Station, PA 19066\n(000) 000-0000\nCONNECT WITH US ON SOCIAL MEDIA\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 7:30 AM"
+  ],
+  "wrong": [],
+  "rightElsewhere": [
+   "Maariv Tue Dec 22 6:00 PM"
+  ],
+  "missed": [
+   "\"Today’s Calendar\": Morning Services 7:30, Evening Services 6:00. Called Maariv; the page says only \"Evening Services\"."
+  ],
+  "byClaude": [
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Maariv Tue Dec 22 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

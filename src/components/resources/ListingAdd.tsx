@@ -154,7 +154,7 @@ function AddFlow({
               setFromGoogle(false)
               onFound()
             }}
-            className="cursor-pointer text-sm text-primary hover:underline"
+            className="cursor-pointer text-sm text-ink hover:underline"
           >
             Not on Google? Enter it yourself
           </button>

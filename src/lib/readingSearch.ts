@@ -2,7 +2,7 @@ import type { DirectoryResource } from '@/types'
 import { selectValues, type CategoryConfig } from './categories'
 import { haversineMiles, type LatLng } from './geo'
 import { conceptCategories, formatOpenAtTime, parseAsk, termMatches, words, type AskQuery } from './ask'
-import { openState, type AskHit, type AskResult } from './askSearch'
+import { onTheDay, openState, type AskHit, type AskResult } from './askSearch'
 import { activeFilters, passesFields } from './mapFilters'
 import type { TaughtWord } from './askWords'
 import { namesItem } from './itemNames'
@@ -40,7 +40,7 @@ export type OwnPlace = ReaderPlace & { label: string }
 
 /** What our own search is sure of in a question, kept whatever the
  *  reading says. */
-export type OwnConditions = Pick<AskQuery, 'openNow' | 'openToday' | 'openAt' | 'best' | 'excluding' | 'within'> & {
+export type OwnConditions = Pick<AskQuery, 'openNow' | 'openToday' | 'openAt' | 'openOn' | 'best' | 'excluding' | 'within'> & {
   place: OwnPlace | null
   /** Words an admin taught the search that the question used: put into
    *  the reading when it comes (withTaught), so they show as its chips. */
@@ -50,22 +50,22 @@ export type OwnConditions = Pick<AskQuery, 'openNow' | 'openToday' | 'openAt' | 
 /** From the question alone: everything but a place, which takes the
  *  listings and neighbourhoods to find (see ownFrom). */
 export function ownConditions(question: string): OwnConditions {
-  const { openNow, openToday, openAt, best, excluding, within } = parseAsk(question)
-  return { openNow, openToday, openAt, best, excluding, within, place: null }
+  const { openNow, openToday, openAt, openOn, best, excluding, within } = parseAsk(question)
+  return { openNow, openToday, openAt, openOn, best, excluding, within, place: null }
 }
 
 /** From what our own search made of the question: its conditions and the
  *  place it found, a listing ("near HUP") or a town ("in Bala Cynwyd"),
  *  called what the reader's places call it ("HUP", not the whole name). */
 export function ownFrom(result: AskResult, places: ReadonlyMap<string, ReaderPlace> = new Map()): OwnConditions {
-  const { openNow, openToday, openAt, best, excluding, within } = result.query
+  const { openNow, openToday, openAt, openOn, best, excluding, within } = result.query
   const labelOf = (name: string) => placeFor(name, places)?.label ?? name
   const place: OwnPlace | null = result.anchor?.geo
     ? { name: result.anchor.name, label: labelOf(result.anchor.name), geo: result.anchor.geo }
     : result.place
       ? { name: result.place.name, label: labelOf(result.place.name), geo: result.place.geo, ...(result.place.inside ? { radius: result.place.radius } : {}) }
       : null
-  return { openNow, openToday, openAt, best, excluding, within, place, ...(result.taught?.length ? { taught: result.taught } : {}) }
+  return { openNow, openToday, openAt, openOn, best, excluding, within, place, ...(result.taught?.length ? { taught: result.taught } : {}) }
 }
 
 /** Whether our own search left anything it didn't understand, so the AI
@@ -164,13 +164,14 @@ export function searchReading(
   // that keeps hours. "Now" is the reading's where it said it of some kinds
   // and not others ("meat open now, and every synagogue"), and our parser's
   // for every kind when the reading didn't say it at all.
-  const timed = own.openAt ?? (own.openToday ? 'today' : null)
+  const timed = own.openAt ?? own.openOn ?? (own.openToday ? 'today' : null)
   const readOpen = read.categories.filter((c) => c.openNow).map((c) => c.id)
   const nowFor = new Set(
     timed ? [] : readOpen.length ? readOpen : own.openNow ? catIds.filter((id) => byId.get(id) && keepsAnyHours(byId.get(id)!)) : [],
   )
 
-  const query: AskQuery = {
+  // "Open monday" on a Monday is today (onTheDay).
+  const query: AskQuery = onTheDay({
     ...parseAsk(''),
     raw: question.trim(),
     terms: itemTerms,
@@ -182,10 +183,11 @@ export function searchReading(
     openNow: nowFor.size > 0 && catIds.every((id) => nowFor.has(id)),
     openToday: !own.openAt && own.openToday,
     openAt: own.openAt,
+    openOn: own.openOn,
     best: own.best,
     excluding: own.excluding,
     within: read.near === 'me' && read.withinMiles ? (own.within ?? { miles: read.withinMiles, asked: null }) : null,
-  }
+  }, now)
 
   const baseReach = readingReach(read, places, coords)
   const origin = baseReach?.from ?? coords
@@ -206,7 +208,7 @@ export function searchReading(
       continue
     }
     const miles = origin && item.geo && category.hasAddress !== false ? haversineMiles(origin, item.geo) : null
-    const state = openState(item, category, now, own.openAt)
+    const state = openState(item, category, now, query.openAt, query.openOn?.day ?? null)
     const hit: AskHit = {
       item,
       category,
@@ -302,6 +304,8 @@ export function readingChips(
   if (own.openAt) {
     const how = { after: 'after', until: 'until', at: 'at', before: 'before' }[own.openAt.how]
     chips.push({ key: 'when', label: `Open ${how} ${formatOpenAtTime(own.openAt.minutes)}`, without: withOwn({ openAt: null }), widen: 'Any time' })
+  } else if (own.openOn) {
+    chips.push({ key: 'when', label: `Open ${own.openOn.label}`, without: withOwn({ openOn: null }), widen: 'Any time' })
   } else if (own.openToday) {
     chips.push({ key: 'when', label: 'Open today', without: withOwn({ openToday: false }), widen: 'Any time' })
   } else if (own.openNow && !reading.categories.some((c) => c.openNow)) {
@@ -393,7 +397,7 @@ function mergeSelect(a: Record<string, string[]> | undefined, b: Record<string, 
   return out
 }
 
-const NOTHING_OWN: OwnConditions = { openNow: false, openToday: false, openAt: null, best: false, excluding: [], within: null, place: null }
+const NOTHING_OWN: OwnConditions = { openNow: false, openToday: false, openAt: null, openOn: null, best: false, excluding: [], within: null, place: null }
 
 /** A reading in words, for the admin's "Read questions" list: each
  *  category, filter, item and where, as the chips say them, and what it

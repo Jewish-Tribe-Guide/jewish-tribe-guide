@@ -1,0 +1,140 @@
+{
+ "id": "33-nusach-hari-b-nai-zion",
+ "place": "Nusach Hari B'nai Zion",
+ "url": "https://nhbz.org/",
+ "capturedAt": 1798005458618,
+ "communityName": "Nusach Hari B'nai Zion",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-nusach-hari-b-nai-zion",
+  "category": "synagogue",
+  "name": "Nusach Hari B'nai Zion",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://nhbz.org/",
+  "text": "Skip to content\nNusach Hari B'nai Zion\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nCelebrating 121 Years – An Evening of Celebration & Connection • December 13, 2026\nNusach Hari B’nai Zion\nIs fully committed to Torah Judaism as well as engagement with the modern world. Our mission is to provide a religious community where one can search for transcendence and holiness in observances, prayers, and daily activities; endeavor to achieve a personal relationship with Gd; and learn and grow at one’s own pace. We strive to ensure that no Jew is left behind.\nDisconver More\nService Times\nMinyan Times • Weekday Schedule\nShacharis (Sunday) 8:00 AM\nShacharis (Monday-Thursday) 7:00 AM\nSee the Services Page for more information.\nService Times\nScharit, Mincha, Maariv,\nand Holidays.\nLearn More\nSupport NHBZ\nGive to the shul – Sponsorships, Tributes, Kadish Recitation, Synagogue Honors, and more.\nLearn More\nMembership\nWe are a community committed to Torah Judaism as well as engagement with the modern world.\nLearn More\nRabbi Rubin\nRabbi Aron Rubin grew up in Melbourne, Australia, the land of koalas and reverse gravity. He studied for two years at Yeshivat Har Etzion in Alon Shevut, and attended college in Melbourne, where he earned a bachelor’s degree in food science and chemical engineering. While at college, Rabbi Rubin was active in the Melbourne Jewish community, giving Torah classes, and as a counselor in Bnei Akiva. Upon graduating, he decided to follow his passions to become a Rabbi.\nVisit the Rabbi’s Page\nINTRODUCING\nDesignated Giving Funds\nNow, you have an opportunity to support the\nsynagogue needs that mean the most to you.\nWATCH THEM FILL!\nSafety & Security Fund\nFirst Aid Fund\nKitchen Fund\nRose Ragin Chesed Fund\nRabbi’s Library Fund\nClick the link: https://nhbz.org/support-nhbz/\nCurrent Events\nGala 121 – Photos\nPhotos taken by Gary Sudin and David Gellman. Enjoy the memories!\nRead more : Gala 121 – Photos\nFrom Sinai to Today: The Development of Jewish Law Through the Ages\nJoin Rabbi Rubin for a new series, From Sinai to Today: The Development of Jewish Law Through the AgesBegins Thursday October 29th Thursdays 7:30pm at NHBZ,…\nRead more : From Sinai to Today: The Development of Jewish Law Through the Ages\nUpcoming Events\nThe Torah's Wisdom for Our Everyday Life\n7:00 pm – 8:00 pm\nNHBZ\nRabbi Hess’s Amud-a-Week\n12/24/2026\nAll Day\nNHBZ\nGemara Class\n12/24/2026\n8:00 am – 8:45 am\nNHBZ\nFrom Sinai to Today: The Development of Jewish Law Through the Ages\n12/24/2026\n7:30 pm – 9:00 pm\nNHBZ\nPre-Kesher Ice Skating Event\n12/26/2026\n7:00 pm – 8:00 pm\nBrentwood Skating Rink\nname@example.org\n(000) 000-0000\n650 North Price Road\nSaint Louis, MO 63132\nUSA\nFacebook\nInstagram\nMail\nSearch"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Thu 7:00 AM",
+   "Shacharis Sun 8:00 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Thu 7:00 AM",
+   "Shacharis Sun 8:00 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

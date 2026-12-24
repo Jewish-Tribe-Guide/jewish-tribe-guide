@@ -80,43 +80,26 @@ describe('a category’s one picture on the home', () => {
     expect(container.textContent).not.toMatch(/🛒|🍽️/u)
   })
 
-  // Board J2b (Nov 11): the phone tiles stay three across, each filled by
-  // the category's one picture with its name on it. Board K1c (later that
-  // day): no icon on a tile with no picture, just its tint and its name
-  // ("It feels childish"). Board R3 (Nov 14): the name under the picture
-  // rather than in the middle of it (CategoryTile.test.tsx has the look).
-  it('phone home: a tile is the category’s picture with its name under it; no picture is its tint and name, no icon', () => {
+  // The user, Dec 12: the phone home's categories have no pictures. Each
+  // is a row: its line icon (never an emoji), its name, a chevron, in one
+  // card under Right now's small label.
+  it('phone home: no category picture, each a tile with its line icon and name, four across under the small label (board H2b)', () => {
     vi.stubGlobal('fetch', () => Promise.resolve(new Response(JSON.stringify({ ok: true, eruvim: [] }))))
     const { container } = renderWithProviders(
       <CategoryTiles communitySlug="philly" listings={[makeListing({ id: 'a', category: 'restaurant' }), makeListing({ id: 'b', category: 'grocery' })]} />,
       { content: { categories: [food, grocery], homeSections: [] } },
     )
-    const foodTile = container.querySelector('a[href="/philly/restaurant"]')!
-    const groceryTile = container.querySelector('a[href="/philly/grocery"]')!
-    expect(pictureIn(container, '/philly/restaurant')).toContain('photo-older')
-    expect(foodTile.querySelector('[data-testid="tile-name"]')).toHaveTextContent('Food')
-    for (const tile of [foodTile, groceryTile]) {
-      expect(tile.querySelector('[data-testid="tile-picture"] [data-testid="tile-name"]')).toBeNull()
-      expect(tile.querySelector('svg')).toBeNull()
-    }
-    expect(pictureIn(container, '/philly/grocery')).toBeNull()
-    expect(groceryTile.querySelector('[data-testid="tile-name"]')).toHaveTextContent('Grocery')
-    expect(container.textContent).not.toMatch(/🛒|🍽️/u)
-  })
-
-  // K1c: a small label, Right now's. M1: no white box round the tiles,
-  // which are cards themselves (a box in a box).
-  it('phone home: the tiles sit on the page, no box round them, under the small “Explore by Category” label', () => {
-    vi.stubGlobal('fetch', () => Promise.resolve(new Response(JSON.stringify({ ok: true, eruvim: [] }))))
-    renderWithProviders(
-      <CategoryTiles communitySlug="philly" listings={[makeListing({ id: 'a', category: 'restaurant' })]} />,
-      { content: { categories: [food, grocery], homeSections: [] } },
-    )
     const section = screen.getByTestId('category-tiles')
-    const heading = within(section).getByRole('heading', { name: 'Explore by Category' })
+    expect(section.querySelector('img')).toBeNull()
+    for (const href of ['/philly/restaurant', '/philly/grocery']) {
+      const row = container.querySelector(`a[href="${href}"]`)!
+      expect(row.querySelector('[data-testid="tile-icon"] svg')).not.toBeNull()
+    }
+    expect(container.querySelector('a[href="/philly/restaurant"] [data-testid="tile-name"]')).toHaveTextContent('Food')
+    expect(container.textContent).not.toMatch(/🛒|🍽️/u)
+    const heading = within(section).getByRole('heading', { name: 'Explore by category' })
     expect(heading.className).toBe(HOME_LABEL)
-    const list = within(section).getByRole('list')
-    expect(list.className).toBe(TILE_GRID)
-    expect(list.className).not.toMatch(/\b(bg-white|border|rounded-2xl|p-2\.5)\b/)
+    expect(within(section).getByRole('list').className).toBe(`mt-0.5 ${TILE_GRID}`)
+    expect(within(section).getByRole('list')).toHaveClass('grid', 'grid-cols-4')
   })
 })

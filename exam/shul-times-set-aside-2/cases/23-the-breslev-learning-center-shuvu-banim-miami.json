@@ -1,0 +1,146 @@
+{
+ "id": "23-the-breslev-learning-center-shuvu-banim-miami",
+ "place": "The Breslev Learning Center - Shuvu Banim Miami",
+ "url": "https://myshul.com/breslev/schedules",
+ "capturedAt": 1798005458618,
+ "communityName": "The Breslev Learning Center - Shuvu Banim Miami",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-breslev-learning-center-shuvu-banim-miami",
+  "category": "synagogue",
+  "name": "The Breslev Learning Center - Shuvu Banim Miami",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://myshul.com/breslev/schedules",
+  "text": "Share\nBreslev Learning Center\nAventura, FL\nWeekly Schedule\nVayechi · Dec. 20 - Dec. 24\nScan to open on phone\nWeekly Schedule\nWeekday, Dec. 20 - Dec. 25 | י - ט״ו טבת\nNetz Minyan\n6:15 am\nMain Minyan (Sunday at 9:15am)\n8:30 am\nMincha\n5:15 pm\nThis week's zmanim at Breslev Learning Center · Zmanim, Shabbat & holiday times for Miami, FL"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 6:15 AM",
+   "Mincha Wed Dec 23 5:15 PM",
+   "Shacharis Thu Dec 24 6:15 AM",
+   "Mincha Thu Dec 24 5:15 PM",
+   "Shacharis Fri Dec 25 6:15 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 6:15 AM",
+   "Mincha Wed Dec 23 5:15 PM",
+   "Shacharis Thu Dec 24 6:15 AM",
+   "Mincha Thu Dec 24 5:15 PM",
+   "Shacharis Fri Dec 25 6:15 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

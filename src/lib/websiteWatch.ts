@@ -31,9 +31,11 @@ export function watchUserAgent(now = Date.now()): string {
  *
  *  Some shul sites still refuse now and then (a firewall scoring requests:
  *  the same address gave 200 and 406 minutes apart). A refusal (401, 403,
- *  429) is drawn in a browser since Nov 29 (readListingPage); any other
- *  answer, Sons of Israel's 406 among them, shows the watch as not working
- *  and the admin is told. */
+ *  429) is drawn in a browser since Nov 29 (readListingPage). Since Oct 22
+ *  every ShulCloud site (Sons of Israel's, Lower Merion's) answers any
+ *  program 406, these headers or not, so since Dec 17 a 406 is drawn in a
+ *  browser too (refusal, browserIntroduction). Any other answer shows the
+ *  watch as not working and the admin is told. */
 export const WATCH_FETCH_HEADERS: Record<string, string> = {
   'user-agent': watchUserAgent(),
   accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',

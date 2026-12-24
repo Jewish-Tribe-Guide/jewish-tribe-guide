@@ -40,6 +40,9 @@ export type RefuahMatch =
   | { state: 'too_far'; nearest: RefuahListed; miles: number }
   /** Its nearest is nearer another of the guide's hospitals. */
   | { state: 'taken'; refuah: RefuahListed; by: string }
+  /** Near enough, and under a name that shares nothing with this one's:
+   *  the hospital next door. For a person to say. */
+  | { state: 'other_name'; refuah: RefuahListed; miles: number }
   | { state: 'no_position' }
   | { state: 'not_listed' }
 
@@ -59,6 +62,31 @@ function nearest(at: { lat: number; lng: number }, list: readonly RefuahListed[]
   return best
 }
 
+/** Words in a hospital's name that say nothing of which one it is. */
+const GENERIC = new Set(['hospital', 'hospitals', 'medical', 'medicine', 'center', 'centre', 'health', 'healthcare', 'the', 'of', 'at', 'and', 'for', 'system', 'campus', 'main', 'building', 'emergency', 'room', 'st', 'saint', 'university', 'institute', 'clinic', 'care', 'dba', 'inc'])
+const wordsOf = (name: string) => name.toLowerCase().replace(/['’]s\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
+const initials = (name: string, skip: boolean) => wordsOf(name).filter((w) => !skip || !['of', 'the', 'at', 'and', 'for'].includes(w)).map((w) => w[0]).join('')
+
+/** Whether the guide's name for a hospital and Refuah's are one hospital's:
+ *  they share a word that says which it is ("Sinai", "Rush", "Cook
+ *  County"), or one is the other's initials ("CHOP", "HUP"). A word of
+ *  Refuah's address is the town, and says nothing: Kaiser Permanente Los
+ *  Angeles and Children's Hospital Los Angeles share only that.
+ *
+ *  Position alone matched Philly's seven (Oct 21), where every neighbour
+ *  is on Refuah too. On 24 hospitals of Baltimore, Chicago and Los
+ *  Angeles (Dec 23) it gave Hollywood Presbyterian the children's
+ *  hospital across the street, and UChicago Medicine the children's
+ *  hospital on its campus: 2 wrong of 10 matched. */
+export function sameHospitalName(guide: string, refuah: Pick<RefuahListed, 'name' | 'formattedAddress'>): boolean {
+  const town = new Set(wordsOf(refuah.formattedAddress ?? ''))
+  const tells = (name: string) => wordsOf(name).filter((w) => w.length > 1 && !GENERIC.has(w) && !town.has(w))
+  const theirs = new Set(tells(refuah.name))
+  if (tells(guide).some((w) => theirs.has(w))) return true
+  const short = (a: string, b: string) => wordsOf(a).some((w) => w.length >= 3 && (w === initials(b, false) || w === initials(b, true)))
+  return short(guide, refuah.name) || short(refuah.name, guide)
+}
+
 /** Each hospital's match, by its id. */
 export function matchRefuah(hospitals: readonly Pick<DirectoryResource, 'id' | 'name' | 'geo'>[], list: readonly RefuahListed[]): Map<string, RefuahMatch> {
   const out = new Map<string, RefuahMatch>()
@@ -71,6 +99,7 @@ export function matchRefuah(hospitals: readonly Pick<DirectoryResource, 'id' | '
     const near = nearest(h.geo, list)
     if (!near) out.set(h.id, { state: 'not_listed' })
     else if (near.miles > MATCH_MILES) out.set(h.id, { state: 'too_far', nearest: near.refuah, miles: near.miles })
+    else if (!sameHospitalName(h.name, near.refuah)) out.set(h.id, { state: 'other_name', ...near })
     else {
       out.set(h.id, { state: 'matched', ...near })
       const claim = claims.get(near.refuah._id)
@@ -83,6 +112,56 @@ export function matchRefuah(hospitals: readonly Pick<DirectoryResource, 'id' | '
     if (by !== id) out.set(id, { state: 'taken', refuah: m.refuah, by })
   }
   return out
+}
+
+// ── Hospitals suggested from Refuah's own list (Dec 23) ─────────────────────
+// Until now a hospital was typed into the guide and then found on Refuah.
+// The user, Dec 23: "why it isn't that we go to refuah and essentially put
+// what it has onto our website and we find hospitals from that", and of the
+// old way round: "doing something one way just because that's how it was
+// when it doesn't make sense to do that anymore". So Refuah is asked which
+// hospitals near the community it has, and each one the guide lacks is
+// suggested to the admin with what Refuah has for it.
+
+/** How far from a community's centre a hospital is still its to list.
+ *  Refuah answers with its 25 nearest, which in a place it barely covers
+ *  reach into the next city. */
+export const SUGGEST_MILES = 30
+
+/** A hospital of Refuah's to suggest: how far from the centre, and the
+ *  guide's hospital right beside it under another name, if there is one
+ *  (for the admin to say whether it is the same). */
+export type RefuahSuggestion = RefuahListed & { miles: number; beside: string | null }
+
+const looseName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '')
+
+/** Refuah's hospitals near a community that the guide doesn't have:
+ *  within SUGGEST_MILES of its centre, not the record of a hospital in the
+ *  guide (matched by matchRefuah, or given a Refuah page by hand:
+ *  `watched`, Refuah's ids), and not suggested before (`asked`, their
+ *  names, whatever the admin said to them). Nearest first. */
+export function refuahToSuggest(
+  list: readonly RefuahListed[],
+  hospitals: readonly Pick<DirectoryResource, 'id' | 'name' | 'geo'>[],
+  centre: { lat: number; lng: number },
+  { watched = new Set<string>(), asked = [] }: { watched?: ReadonlySet<string>; asked?: readonly string[] } = {},
+): RefuahSuggestion[] {
+  const matches = [...matchRefuah(hospitals, list).values()]
+  const have = new Set(matches.flatMap((m) => (m.state === 'matched' ? [m.refuah._id] : [])))
+  const before = new Set(asked.map(looseName))
+  // A hospital of the guide's with this name is that hospital, wherever
+  // its pin is: one added by hand with its pin on another building.
+  const named = new Set(hospitals.map((h) => looseName(h.name)))
+  const out: RefuahSuggestion[] = []
+  for (const r of list) {
+    if (!Number.isFinite(r.latitude) || !Number.isFinite(r.longitude)) continue
+    if (have.has(r._id) || watched.has(r._id) || before.has(looseName(r.name)) || named.has(looseName(r.name))) continue
+    const miles = haversineMiles(centre, { lat: r.latitude, lng: r.longitude })
+    if (miles > SUGGEST_MILES) continue
+    const beside = hospitals.find((h) => h.geo && haversineMiles(h.geo, { lat: r.latitude, lng: r.longitude }) <= MATCH_MILES)?.name ?? null
+    out.push({ ...r, miles, beside })
+  }
+  return out.sort((a, b) => a.miles - b.miles)
 }
 
 /** The watches the run wants: one per matched hospital that has no Refuah
@@ -144,6 +223,8 @@ export function matchLine(match: RefuahMatch | undefined, names: ReadonlyMap<str
       return `Not found on Refuah. The nearest hospital on Refuah is ${milesText(match.miles)} away, too far to be this one.`
     case 'taken':
       return `Not found on Refuah. The nearest one, ${match.refuah.name}, is matched to ${names.get(match.by) ?? 'another hospital in the guide'}, which is nearer it.`
+    case 'other_name':
+      return `Not matched. ${named(match.refuah)} is ${milesText(match.miles)} away under another name: give its Refuah page by hand if it is this hospital.`
     case 'no_position':
       return 'Not on the map, so it can’t be matched to Refuah.'
     default:

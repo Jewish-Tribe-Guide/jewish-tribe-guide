@@ -54,7 +54,7 @@ function ContactLines({ entry }: { entry: ContactEntry }) {
               key={r.key}
               href={r.href}
               {...(r.web ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className={`flex min-h-11 items-center gap-2.5 break-all font-bold text-primary hover:underline ${r.small ? 'text-[0.90625rem]' : 'text-[0.9375rem]'}`}
+              className={`flex min-h-11 items-center gap-2.5 break-all font-semibold text-ink ${r.small ? 'text-[0.90625rem]' : 'text-[0.9375rem]'}`}
             >
               {r.icon}
               {r.text}
@@ -76,7 +76,7 @@ export function BoxField({ field: f, item }: { field: CategoryField; item: Direc
       <div>
         {contactSections(item[f.key]).map((s, n) => (
           <div key={s.key} className={n > 0 ? 'mt-1 border-t border-slate-200' : ''} data-testid="contact-section">
-            <p className="pt-2.5 text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">{s.name}</p>
+            <p className="pt-2.5 text-[0.8125rem] font-semibold text-muted">{s.name}</p>
             <div className="divide-y divide-slate-200">
               {s.entries.map((e, i) => (
                 <ContactLines key={`${e.name}:${i}`} entry={e} />
@@ -99,14 +99,14 @@ export function BoxField({ field: f, item }: { field: CategoryField; item: Direc
   const text = fieldText(f, item[f.key])
   if (f.type === 'url') {
     return (
-      <a href={text} target="_blank" rel="noopener noreferrer" className="tap-44 block py-2 text-[0.9375rem] font-semibold text-primary hover:underline">
+      <a href={text} target="_blank" rel="noopener noreferrer" className="tap-44 block py-2 text-[0.9375rem] font-semibold text-ink">
         {f.linkLabel ?? f.label}
       </a>
     )
   }
   if (f.type === 'tel') {
     return (
-      <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="tap-44 block py-2 text-[0.9375rem] font-bold text-primary hover:underline">
+      <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="tap-44 block py-2 text-[0.9375rem] font-semibold text-ink">
         {text}
       </a>
     )
@@ -153,7 +153,7 @@ export function FieldsBox({
         <div key={f.key} className={headed && i > 0 ? 'mt-1 border-t border-slate-200' : ''}>
           {/* A box drawn in this one names itself (Card, inside one). */}
           {headed && !drawn.has(f.key) && (
-            <p className="pt-2.5 text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">
+            <p className="pt-2.5 text-[0.8125rem] font-semibold text-muted">
               {f.label}
               {count(f) > 1 && ` · ${count(f)}`}
             </p>

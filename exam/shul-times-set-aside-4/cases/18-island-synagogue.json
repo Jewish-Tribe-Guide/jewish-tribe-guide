@@ -1,0 +1,150 @@
+{
+ "id": "18-island-synagogue",
+ "place": "Island Synagogue",
+ "url": "https://www.islandsynagogue.org/",
+ "capturedAt": 1798061812875,
+ "communityName": "Island Synagogue",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-island-synagogue",
+  "category": "synagogue",
+  "name": "Island Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.islandsynagogue.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nSponsored by: Island Synagogue\nIsland Synagogue\nHome\nDonate\nHome\nAbout Us\nAbout Us\nVisit Us\nChesed\nEruv\nRabbi Kornfeld\nBoard Members\nLiberated Torah\nNews\nMembership Information\nMembership Application\nCalendar\nERUV Map\nDonate\nDonations\nTributes\nKiddush Information and Calendar\nKiddush Information\nKiddush Calendar - New\nDocument List\nShabbat Guide\nBoard Members\nCommunity Notice Board (NEW!)\nVolunteer (NEW!)\nHome\nDonate\nHome\nERUV is PENDING for Shabbat on Dec 25-26\nWeekly Newsletter:\nClick Here to View Our Latest Newsletter\nThis is Island Synagogue\nA Modern Orthodox congregation that welcomes Jews of all backgrounds\nand levels of observance\nRabbi Yechezkel and Rebbetzin Devorah Kornfeld\nIsland Synagogue Evening View\nIsland Synagogue Front Door\nNer Tamid Above Aron Kodesh\nThey shall make for me a sanctuary\nand I will dwell among them\nSanctuary Stained Glass Wall\nIsland Synagogue View\nDaily Minyanim\nSundays @ 8am, Monday - Friday @ 7am. Talmud to follow.\nPlease call or text Rabbi Kornfeld @ (000) 000-0000 to confirm your participation and to confirm the service will be happening.\n13 Tevet 5787\nWeekly NEWSLETTER\nCLICK HERE FOR THIS WEEK'S NEWSLETTER\nRabbi Kornfeld's Hours\nIf you would like to schedule a meeting with the Rabbi, he is available 7 days a week depending on his schedule. Contact Keith to schedule an appointment.\nContact Keith for access to the building during the week at name@example.org or (000) 000-0000\nPlease be sure to call or text Rabbi Kornfeld at (000) 000-0000 to make sure there is a minyan for weekday services.\nCalendars\nToday's Calendar\nShacharit : 7:00am\nTomorrow's Calendar\nShacharit : 7:00am\nFriday Night\nMincha/Maariv : 3:54pm\nCandle Lighting : 4:04pm\nShabbat Day\nShacharit : 9:30am\nLatest Shema : 10:03am\nMincha/Maariv : 3:54pm\nShabbos Ends : 5:16pm\nCandle Lighting\nFriday, Dec 25, 4:04pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nAll Services are held at 8685 SE 47th Street, Mercer Island, WA 98040\nMailing Address: 8685 SE 47th Street , Mercer Island, WA 98040; Phone (000) 000-0000\nIsland Synagogue is a 501 (c) (3) nonprofit charitable organization\nEmail: office @i slandsynagogue.org\nWebmaster: webmaster@i slandsynagogue.org\nHome | About US\n|\nKiddushim |\nDONATE |\nForms & Policies (Sign In) Forms & Policies I MY ACCOUNT | DIRECTORY I\nContact Us\nShow Desktop Site\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:00 AM (Talmud to follow)",
+   "Shacharis Sun 8:00 AM (Talmud to follow)",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha & Maariv Fri Dec 25 3:54 PM",
+   "Shacharis Sat Dec 26 9:30 AM",
+   "Mincha & Maariv Sat Dec 26 3:54 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:00 AM (Talmud to follow)",
+   "Shacharis Sun 8:00 AM (Talmud to follow)",
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha & Maariv Fri Dec 25 3:54 PM",
+   "Shacharis Sat Dec 26 9:30 AM",
+   "Mincha & Maariv Sat Dec 26 3:54 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

@@ -35,7 +35,7 @@ afterEach(() => {
 describe('SiteChrome', () => {
   it('renders the header, the page content, and the mobile tab bar', () => {
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
       { content: { settings: { ...SITE_SETTINGS_DEFAULTS, name: 'Test Directory' } } },
@@ -59,7 +59,7 @@ describe('SiteChrome', () => {
   // to switch (board 1, Nov 5).
   it('shows the Map tab with no Map pseudo-category too', () => {
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
       { content: { categories: [makeCategory({ id: 'grocery', kind: 'listing' })] } },
@@ -69,7 +69,7 @@ describe('SiteChrome', () => {
 
   it('shows the Map tab', () => {
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
       { content: { categories: [makeCategory({ id: 'grocery' })] } },
@@ -88,7 +88,7 @@ describe('SiteChrome', () => {
       { id: 'b', label: 'Empty one', target: '' },
     ]
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
       { content: { settings: { ...SITE_SETTINGS_DEFAULTS, mobileTabs } } },
@@ -100,7 +100,7 @@ describe('SiteChrome', () => {
 
   it('shows nothing from ContentFailureNotice when nothing failed', () => {
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
     )
@@ -109,7 +109,7 @@ describe('SiteChrome', () => {
 
   it('shows a failure notice naming what failed to load', () => {
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
       { content: { failed: ['categories'] } },
@@ -126,7 +126,7 @@ describe('SiteChrome', () => {
   // now".
   it('asks nothing about location when the site opens', async () => {
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
     )
@@ -140,7 +140,7 @@ describe('SiteChrome', () => {
   it('"Use my location" opens the location menu, and sharing there starts the live GPS watch', async () => {
     const user = userEvent.setup()
     renderWithProviders(
-      <SiteChrome year={2026}>
+      <SiteChrome>
         <p>Page content</p>
       </SiteChrome>,
     )

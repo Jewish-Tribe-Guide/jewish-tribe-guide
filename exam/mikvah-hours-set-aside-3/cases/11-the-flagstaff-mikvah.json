@@ -1,0 +1,194 @@
+{
+ "id": "11-the-flagstaff-mikvah",
+ "place": "The Flagstaff Mikvah",
+ "url": "https://www.jewishflagstaff.com/templates/articlecco_cdo/aid/4579904/jewish/Mikvah-Appointment.htm",
+ "capturedAt": 1798035228360,
+ "communityName": "The Flagstaff Mikvah",
+ "where": {
+  "timezone": "America/Phoenix",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-flagstaff-mikvah",
+  "category": "mikvah",
+  "name": "The Flagstaff Mikvah",
+  "address": "930 W University Ave, Flagstaff, AZ 86001",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishflagstaff.com/templates/articlecco_cdo/aid/4579904/jewish/Mikvah-Appointment.htm",
+  "text": "Printed from JewishFlagstaff.com\nSubscribe\nSubscribe\nSubscribe to JewishFlagstaff.com Updates\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nChabad of Flagstaff Molly Blank Jewish Community Center\nMeet Rabbi Dovie & Chaya Shapiro\nMolly Blank Jewish Community Center\nAbout\nSynagogue\nShabbat\nHoliday Celebrations\nLife Cycle Events\nSocial Services\nChildren & Teens\nYoung Adults\nWomen\nAdult Education\nConnect\nFall Winter 2026/2027\nPurim\nPassover\nLag B'Omer\nShavuot\nHigh Holidays\nSukkot\nChanukah\nHospital Visitation\nHomebound / Retirement Home Visitation\nPrison Chaplaincy\nJewish Burial Society\nCounseling\nKoshering Services\nHelping Hands of Flagstaff\nTeva Tots Preschool\nHebrew School of the Arts\nCamp Canyon\nCteen\nChabad at NAU\nYoung Jewish Professionals\nMikvah Appointment\nJewish Women's Circle\nTorah & Tea\nSisterhood Rosh Chodesh Circle\nSponsor Torah & Tea\nJLI Courses\nJLI\nRemembering October 7\nBagels & Bolo Ties\nCommunity Programs\nGuests & Tourists\nChai Founder Donation\nQuick Donation\nChabad at NAU Donation\nCamp Canyon Security Donation\nSecurity Donation\nHigh Holiday Security Donation\nBuilding Campaign Donation\nSponsor Shabbat Lunch\nEvent Sponsorship\nHelping Hands Donation\nMemorial Board Dedication\nPlanned Giving\nPolicies\nWhy Giving Matters\nWays To Give\nGratitude\nResources\nContact\nSupport\nContact Us\nDonate\nAbout\nSearch\nContact\nב\"ה\nCommunity Programs\nWomen\nMikvah Appointment\nWe are excited to share that Chabad of Flagstaff has recently built its very own mikvah! The Flagstaff Mikvah is a state-of-the-art, beautifully designed and luxuriously appointed facility.\nTo schedule an appointment, please fill out the Mikvah form. The mikvah attendant will be in touch with you to confirm the appointment.\nFee:\n$36 if preparing in advance\n$50 if preparing at the Mikvah\nFor general questions, please call or text Chaya Shapiro at (000) 000-0000.\nFull Name *\nFirst Name\nLast Name\nE-mail *\nPhone Number *\nArea Code\nPhone Number\nDate *\nMonth\nDay\nYear\nTime *\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\nHour\n00\n10\n20\n30\n40\n50\nMinutes\nAM\nPM\nFee *\n$36 - I will prepare in advance\n$50 - I will prepare at the mikvah\nI would like to make a donation towards the upkeep of the Flagstaff Mikvah\n$\nTotal\n$0.00\nPayment\nCredit Card\nVisa\nMasterCard\nAmerican Express\nDiscover\nCredit Card Type\nCredit Card Number\nSecurity Code\n1 - January\n2 - February\n3 - March\n4 - April\n5 - May\n6 - June\n7 - July\n8 - August\n9 - September\n10 - October\n11 - November\n12 - December\nExpiration Month\n2026 2027 2028 2029 2030 2031 2032 2033 2034 2035\nExpiration Year\nSubmit\nShould be Empty:\nThis page uses TLS encryption to keep your data secure.\nCommunity Programs\nSynagogue\nShabbat\nHoliday Celebrations\nLife Cycle Events\nSocial Services\nChildren & Teens\nYoung Adults\nWomen\nMikvah Appointment\nJewish Women's Circle\nTorah & Tea\nSisterhood Rosh Chodesh Circle\nSponsor Torah & Tea\nAdult Education\nConnect\nFall Winter 2026/2027\nQuick Links\nContact\nSubscribe\nDonate\nNearly every Jewish individual and family in Flagstaff — as well as thousands of visitors — have been touched and uplifted by Chabad.\nCommunity\nChildren & Teens\nYoung Adults\nWomen\nAdult Learning\nGuests & Tourists\nPrint Options:\nPrint without images\nPrint\nChabad of Flagstaff | 930 W University Avenue | Flagstaff, AZ 86001 | (000) 000-0000 | Nonprofit IRS 501(C)3 – Tax ID # 20-4963466\nPowered by Chabad.org © 1993-2026 Privacy Policy\nDecember 2026\n« ‹ Today › »\nS M T W T F S\n29 30 1 2 3 4 5\n6 7 8 9 10 11 12\n13 14 15 16 17 18 19\n20 21 22 23 24 25 26\n27 28 29 30 31 1 2\n3 4 5 6 7 8 9\n10 11 12 13 14 15 16"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: To schedule an appointment, please fill out the Mikvah form. The mikvah attendant will be in touch with you to confirm …"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: To schedule an appointment, please fill out the Mikvah form. The mikvah attendant will be in touch with you to confirm …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

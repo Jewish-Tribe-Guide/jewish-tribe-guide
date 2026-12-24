@@ -124,7 +124,7 @@ describe('A hospital’s own main card', () => {
     vi.setSystemTime(placeTime(2026, 9, 6, 13, 30))
     open()
     // Not the card's name again (Oct 10): the line is under it.
-    expect(within(screen.getByTestId('listing-section')).getByTestId('freshness')).toHaveTextContent(/^Not confirmed yet · Right\?YesEdit$/)
+    expect(within(screen.getByTestId('listing-section')).getByTestId('freshness')).toHaveTextContent(/^Not checked yet · Right\?YesEdit$/)
   })
 })
 
@@ -205,8 +205,32 @@ describe('This Shabbos', () => {
     const status = await screen.findByTestId('shabbos-eruv-status')
     expect(status).toHaveTextContent('Up for this Shabbos')
     expect(status).toHaveAttribute('href', '/test-community/eruv-information/university-city-eruv-univer')
-    expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('From pennocp.org, 2:55 PM · every 15 minutes until candle lighting')
+    // Who says so; when is a tap away, on the eruv's own page (Dec 16).
+    expect(screen.getByTestId('listing-shabbos')).toHaveTextContent('Up for this ShabbosFrom the eruv’s website')
+    expect(screen.getByTestId('listing-shabbos')).not.toHaveTextContent('2:55 PM')
     expect(within(screen.getByTestId('listing-shabbos')).queryByRole('link', { name: 'This week’s status ↗' })).not.toBeInTheDocument()
+  })
+
+  // Dec 16: it took the first page with minyan times, which in Philly is
+  // Food, and said "No food in the guide has a minyan coming up" while the
+  // shuls had two left that day.
+  it('the nearest minyan comes from every page with minyan times, not just the first', async () => {
+    vi.setSystemTime(new Date('2026-10-06T17:00:00-04:00')) // Tue 5 PM
+    const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
+    const cafe = makeListing({ id: 'cafe', category: 'restaurant', name: 'Corner Cafe', geo: { lat: 39.951, lng: -75.194 } })
+    const shul = { ...makeListing({ id: 'chabad', category: 'synagogue', name: 'Chabad at Penn', geo: { lat: 39.9522, lng: -75.1965 } }), minyanim: [{ id: 'c1', tefillah: 'mincha', days: ['tue'], time: '6:30pm' }] }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const u = String(url)
+        const resources = u.includes('category=restaurant') ? [cafe] : u.includes('category=synagogue') ? [shul] : []
+        return new Response(JSON.stringify({ ok: true, resources }))
+      }),
+    )
+    renderWithProviders(<ListingView item={hup} category={hospitals} color="#000" path="/test" foot={null} />, { content: { categories: [hospitals, food, shuls, eruvPage] } })
+    const card = screen.getByTestId('listing-shabbos')
+    await waitFor(() => expect(card).toHaveTextContent('Nearest minyanChabad at Penn'))
+    expect(card).not.toHaveTextContent('No food')
   })
 
   // Nov 30 (tracker 110): matched by the name, never by the word "eruv" in it.
@@ -254,15 +278,15 @@ describe('This Shabbos', () => {
     vi.setSystemTime(new Date('2026-10-15T15:00:00Z'))
     open({ ...hup, confirmedAt: '2026-03-01T15:00:00Z', sectionConfirmed: { eruv: '2026-09-29T15:00:00Z' } } as DirectoryResource)
     const foot = within(screen.getByTestId('listing-shabbos')).getByTestId('freshness')
-    expect(foot).toHaveTextContent(/^Confirmed by community, Sep 29Edit$/)
+    expect(foot).toHaveTextContent(/^Checked Sep 29Edit$/)
     cleanup()
     open({ ...hup, confirmedAt: '2026-03-01T15:00:00Z' } as DirectoryResource)
     const card = screen.getByTestId('listing-shabbos')
-    expect(within(card).getByTestId('freshness')).toHaveTextContent(/^Confirmed Mar 1 · Still right\?YesEdit$/)
+    expect(within(card).getByTestId('freshness')).toHaveTextContent(/^Checked Mar 1 · Still right\?YesEdit$/)
     const fetchMock = vi.mocked(fetch)
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify({ ok: true, confirmedAt: '2026-10-15T15:00:00.000Z', changed: true, activityId: 1 })))
     fireEvent.click(within(card).getByRole('button', { name: 'Yes' }))
-    expect(await within(card).findByText(/Confirmed\. Thanks/)).toBeInTheDocument()
+    expect(await within(card).findByText(/Checked\. Thanks/)).toBeInTheDocument()
     const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/confirm'))!
     expect(JSON.parse(String((call[1] as RequestInit).body))).toEqual({ section: 'eruv' })
   })

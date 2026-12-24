@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryWithListings, listingWithFourActions } from './helpers'
+import { categoryWithListings, listingWithFullActions } from './helpers'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // What a screen paints before the app's code has run (the user, Nov 22: "when
@@ -29,14 +29,16 @@ const header = (page: Page) => page.locator('header').first()
 
 test('the home page paints its own layout first', async ({ page, isMobile }) => {
   await beforeTheCode(page, '/philly')
-  const cards = page.locator('[data-spot^="cards"]')
-  await expect(cards.first()).toBeAttached()
+  // Both layouts are in the page; the CSS alone picks one (board D4, Dec 16:
+  // the computer's home is its search and Right now, beside the side column).
+  const computer = page.getByTestId('desktop-hero')
+  await expect(computer).toBeAttached()
   if (isMobile) {
     await expect(page.getByTestId('category-tiles')).toBeVisible()
-    // The computer's cards (the map, Suggest, Stay in the Loop) aren't drawn.
-    for (const card of await cards.all()) await expect(card).toBeHidden()
+    await expect(computer).toBeHidden()
   } else {
-    await expect(cards.first()).toBeVisible()
+    await expect(computer).toBeVisible()
+    await expect(page.locator('[data-side-column]')).toBeVisible()
     await expect(page.getByTestId('category-tiles')).toBeHidden()
   }
 })
@@ -55,7 +57,7 @@ test('a category page paints its own header first', async ({ page, request, isMo
 })
 
 test('a listing’s own link paints the listing, not the list under it', async ({ page, request, isMobile }) => {
-  const { category, item } = await listingWithFourActions(request, 'philly')
+  const { category, item } = await listingWithFullActions(request, 'philly')
   await beforeTheCode(page, `/philly/${category.id}/${item.id}`)
   await expect(page.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
   // The list is there underneath for Back, but not shown.

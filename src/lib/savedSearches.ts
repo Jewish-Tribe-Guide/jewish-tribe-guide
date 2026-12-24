@@ -119,13 +119,3 @@ export function restoreSavedSearch(searches: SavedSearch[], search: SavedSearch,
   const at = Math.max(0, Math.min(index, searches.length))
   return [...searches.slice(0, at), search, ...searches.slice(at)]
 }
-
-/** The search a home line saves (its bookmark, while typing): a kind of
- *  place, Minyanim by time, or a time. A place's line saves the place
- *  instead, and the rest (the eruv, About, + Add, a card) save nothing. */
-export function lineSearch(line: { kind: string; href: string | null; categoryId?: string }, typed: string): SavedSearch | null {
-  if (!line.href || !line.categoryId) return null
-  if (line.kind !== 'category' && line.kind !== 'minyanim' && line.kind !== 'times') return null
-  const boxed = new URLSearchParams(line.href.split('?')[1] ?? '').get('q')
-  return makeSavedSearch({ words: line.kind === 'category' && boxed ? boxed : typed, kind: line.kind, categoryId: line.categoryId, href: line.href })
-}

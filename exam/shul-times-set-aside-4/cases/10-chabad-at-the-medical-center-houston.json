@@ -1,0 +1,144 @@
+{
+ "id": "10-chabad-at-the-medical-center-houston",
+ "place": "Chabad at the Medical Center - Houston",
+ "url": "https://www.chabadtmc.org/",
+ "capturedAt": 1798061459913,
+ "communityName": "Chabad at the Medical Center - Houston",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-at-the-medical-center-houston",
+  "category": "synagogue",
+  "name": "Chabad at the Medical Center - Houston",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadtmc.org/",
+  "text": "Printed from ChabadTMC.org\nAsk the Rabbi\nContact\nHome\nAbout\nChabad House at the Medical Center\nSynagogue & Daily Minyan\nShul News\nHouston Shul\nBabyccino\nChabad House\nAishel House\nDaily Study\nStudy Opportunities\nLocation & Contact\nAbout Us\nDonate\nAbout\nSearch\nContact\nChanukah at Chabad Join us for a fun Chanukah experience! Public menorah lighting, party, hot latkes, doughnuts and more!\nRead More\nChanukah at Chabad Join us for a fun Chanukah experience! Public menorah lighting, party, hot latkes, doughnuts and more!\nRead More\nDonate Become a partner in our work and help us help others. Your gift allows us to share the beauty and depth of Judaism with the next generation.\nIsrael For a Jew, the Land of Israel is more than a place. It is a body for the soul of a people. Discover—and uncover—where Israel is in the heart of a Jew, and where the Jewishness is within the heart of Israel.\nAsk the Rabbi The first and most comprehensive ask-the-rabbi servoce. Answered by people that care.\nRead More\nDaily Study Study Torah daily with our Daily Study portal. Lessons include: Chumash with Rashi, Psalms/Tehillim, Tanya, Rambam and Hayom Yom.\nTheRebbe.org Essays, insights and letters, stories and first-person accounts, and an online biography of the Lubavitcher Rebbe, Rabbi Menachem Mendel Schneerson, of saintly memory\n11 Facts About the Jews of Libya Some lived in mountain caves. In Tripoli, they celebrated two extra Purims. Today, no Jews are known...\nRead More\nHow Benjamin Is Like a Preying Wolf When Jacob blesses Benjamin, he employs the metaphor of a wolf snatching its prey. Learn Rashi’s com...\nRead More\nPrevious Next\n1 2 3 4 5 6 7 8 9\nWELCOME!\nChabad House on University Blvd is the center of Jewish life for the Medical Center, Museum District, and surrounding neighborhoods — West U, Old Braeswood, Southgate, Boulevard Oaks, and Rice Village.\nLed by Rabbi Lazer and Rochel, the Chabad House is a warm, welcoming home for every Jew, whatever your background or level of observance. Rabbi Peretz and Mushky bring the community together through a rich calendar of classes, events, and programming.\nJoin us for weekly Shabbat services with children's programs and lunch, holiday celebrations, Torah classes, and community programs including Mishpacha Moments and the Jewish Women's Circle.\nLearn More\nUpcoming Events\nWed, December 23, 2026 - 7:00am\nShacharis\nThu, December 24, 2026 - 7:00am\nShacharis\nFri, December 25, 2026 - 8:30am\nShacharis\nFri, December 25, 2026 - 5:10pm\nEvening Service\nSat, December 26, 2026 - 9:00am - 10:00am\nChassidus\nView more Upcoming Events\nShabbat & Holidays\nCandle Lighting Times\nHouston, TX 77030\nLight Candles at\n5:11 PM - Friday, December 25\nShabbat Ends\n6:08 PM - Shabbat, December 26\nWeekly Torah Portion\nVayechi\nUpcoming Holiday\n15 Shevat\nJan. 23\nDaily Thought\nStand Tall\nWorry is humiliating. Trust is dignity.\nTo worry is to worship the world, to fall on your\nknees in dread and grovel before it.\nTo trust...\nPrograms\nHouston Shul\n1\nAdult Education\nBas Mitzvah Club\nShine Bright, Be Bold, Embrace your Soul Power!\nAbout\nAishel House\nCommunity Services\nAishel House\nA home with a heart in the Texas Medical Center\nMore Info\nJoin our mailing list\nFirst Name\nLast Name\nEmail Address\nWeekly articles in your inbox\nChabad House at the Medical Center - Houston • 1955 University Blvd • Houston, TX 77030 • (000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy\n(https://wa.me/7135222004)"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Shacharis Fri Dec 25 8:30 AM",
+   "Kabbalas Shabbos Fri Dec 25 5:10 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Shacharis Fri Dec 25 8:30 AM",
+   "Kabbalas Shabbos Fri Dec 25 5:10 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

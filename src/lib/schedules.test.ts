@@ -63,6 +63,13 @@ describe('what a shul has on a date', () => {
     expect(resolveDay(regular, [sukkos], mon)).toEqual({ rows: [], skip: false, posting: { kind: 'regular' } })
   })
 
+  it('Tisha B’Av with nothing posted: the regular times, marked not posted', () => {
+    const av = factsFor('2027-08-12', [{ date: '2027-08-12', yomTov: false, cholHamoed: false, name: "Tisha B'Av", festival: "Tisha B'Av", ownTimes: true }], '2027-08-20')
+    expect(resolveDay(regular, [], av)).toEqual({ rows: [], skip: false, posting: { kind: 'not-posted', festival: "Tisha B'Av" } })
+    // A shul's "Yom Tov" rows aren't Tisha B'Av's.
+    expect(resolveDay([...regular, m('y', 'shacharis', ['yom_tov'], '9:00am')], [], av).posting).toEqual({ kind: 'not-posted', festival: "Tisha B'Av" })
+  })
+
   it('a festival day with nothing posted: the regular times, marked not posted, never presented as the festival’s', () => {
     expect(resolveDay(regular, [], sat).posting).toEqual({ kind: 'not-posted', festival: 'Sukkos' })
     expect(resolveDay(regular, [], thu).posting).toEqual({ kind: 'not-posted', festival: 'Sukkos' })
@@ -575,5 +582,41 @@ describe('Friday is two halves: its Shacharis the weekdays’, its evening Shabb
   it('a week’s parts are kept when read back, and nothing else is', () => {
     expect(readSchedules([{ ...week({}, []), parts: ['shabbos', 'shabbos'] }])[0].parts).toEqual(['shabbos'])
     expect(readSchedules([{ ...week({}, []), parts: ['monday'] }])[0]).not.toHaveProperty('parts')
+  })
+})
+
+describe('the evening before a holiday, in its schedule (holiday trial, Dec 21)', () => {
+  // A Yom Kippur schedule starting on Erev Yom Kippur for its Kol Nidre:
+  // that day is no festival, so its usual Shacharis stays, and the
+  // schedule's Maariv takes the usual Maariv's place.
+  const eve: SpecialSchedule = {
+    id: 'e',
+    name: 'Yom Kippur 5787',
+    from: '2026-10-05',
+    to: '2026-10-06',
+    mode: 'replace',
+    minyanim: [{ id: 'k', tefillah: 'maariv', on: ['2026-10-05'], time: '6:30pm', notes: 'Kol Nidre' }],
+  }
+
+  // Mon Oct 5 stands in for Erev Yom Kippur, as the calendar names it.
+  const erev = factsFor('2026-10-05', [{ date: '2026-10-05', yomTov: false, cholHamoed: false, name: 'Erev Yom Kippur', festival: 'Yom Kippur' }], through)
+
+  it('keeps the day’s usual times for the prayers the schedule doesn’t give', () => {
+    const { minyanim, posting } = withSchedules(regular, [eve], [erev])
+    const shown = minyanim.filter((x) => x.days.includes('mon') ? !x.skipDates?.includes('2026-10-05') : x.days.includes(dateKey('2026-10-05')))
+    expect(shown.map((x) => [x.tefillah, x.time])).toEqual([
+      ['shacharis', '7:00am'],
+      ['maariv', '6:30pm'],
+    ])
+    expect(posting['2026-10-05']).toEqual({ kind: 'schedule', name: 'Yom Kippur 5787' })
+  })
+
+  it('an ordinary day a schedule covers is as before: its times only', () => {
+    expect(resolveDay(regular, [eve], mon)).toMatchObject({ skip: true })
+    expect(resolveDay(regular, [eve], mon).kept).toBeUndefined()
+  })
+
+  it('with nothing that day, the usual times plainly', () => {
+    expect(resolveDay(regular, [{ ...eve, minyanim: [] }], erev)).toEqual({ rows: [], skip: false, posting: { kind: 'regular' } })
   })
 })

@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Home: where colour could go, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1900px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:22px 0 8px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:340px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1300px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>The phone home: where colour could go</h1>
+<p>The user, Dec 13: "My fear is lack of color on the site, mainly home page". Each option uses the colour the category's pins already have on the Map, so a colour means the same category everywhere; E uses one colour instead. Drawn on the dev site on a Tuesday afternoon; nothing is built.</p>
+<h2>Light</h2>
+<div class="row">
+ <div><div class="lab">A · today<small>Black icons</small></div><div class="card"><img src="home-colour-dec13/today-light.png"></div></div>
+ <div><div class="lab">B · tinted circles, categories<small>Right now stays black</small></div><div class="card"><img src="home-colour-dec13/tint-light.png"></div></div>
+ <div><div class="lab">C · tinted circles, both<small>Right now too</small></div><div class="card"><img src="home-colour-dec13/tintboth-light.png"></div></div>
+ <div><div class="lab">D · coloured lines<small>About this morning's A</small></div><div class="card"><img src="home-colour-dec13/lines-light.png"></div></div>
+ <div><div class="lab">E · one colour<small>C, in the site's blue</small></div><div class="card"><img src="home-colour-dec13/onetint-light.png"></div></div>
+</div>
+<h2>Dark</h2>
+<div class="row">
+ <div><div class="lab">A · today</div><div class="card"><img src="home-colour-dec13/today-dark.png"></div></div>
+ <div><div class="lab">B · tinted circles, categories</div><div class="card"><img src="home-colour-dec13/tint-dark.png"></div></div>
+ <div><div class="lab">C · tinted circles, both</div><div class="card"><img src="home-colour-dec13/tintboth-dark.png"></div></div>
+ <div><div class="lab">D · coloured lines<small>Lightened a third for the dark</small></div><div class="card"><img src="home-colour-dec13/lines-dark.png"></div></div>
+ <div><div class="lab">E · one colour</div><div class="card"><img src="home-colour-dec13/onetint-dark.png"></div></div>
+</div>
+<div class="box"><b>Checked against the decisions</b><ul>
+<li>Changes two of today's decisions: the home's icons went black this morning (board home-icons-dec13, then ee9060c6), and the square behind each icon came off (home-nobox-dec13). B, C and E bring back a shape behind the icon, round and tinted rather than grey and square. D is close to the coloured icons the user moved away from this morning.</li>
+<li>Answer, don't list: in A and B the green "open now" is Right now's only colour. In C and D the icons there are coloured too, so the answer stands out less.</li>
+<li>No clutter: B, C and D have about 14 colours on screen. E has one.</li>
+<li>Admin-editable and multi-community: the colour is the category's Map colour, which an admin already picks. Events has none, so it's grey (B); building it would need a colour for every category.</li>
+<li>Search first, scrolling reaches an answer: the circles make each tile row taller, so the last row (Cemetery, Zmanim) moves under the tab bar on a phone this size.</li>
+<li>Not part of the design: the dev site also shows an "E2E Test Form" tile, a test leftover; it's left out of these pictures.</li>
+</ul></div>
+</main></body></html>

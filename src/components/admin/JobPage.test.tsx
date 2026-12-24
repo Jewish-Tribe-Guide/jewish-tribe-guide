@@ -66,7 +66,8 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     serve([TIMES])
     show('times')
     expect(await screen.findByRole('heading', { name: 'Minyan times' })).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'Minyan times on' })).toHaveAttribute('aria-checked', 'true')
+    // No switch: a community's admin doesn't control the watches (Dec 24).
+    expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.getByTestId('watching-line')).toHaveTextContent('Keeps each shul’s davening times right.')
     // Running well, it says nothing more.
     expect(screen.queryByTestId('watching-state')).toBeNull()
@@ -79,39 +80,20 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     expect(screen.queryByRole('button', { name: /Turn off|\+ Add a shul/ })).toBeNull()
   })
 
-  it('a job that didn’t run says so on its card', async () => {
+  it('a job that didn’t run says nothing of it here: that’s the site owner’s to hear (Dec 24)', async () => {
     serve([view({ fixes: [{ name: 'Minyan times', page: '', why: 'Didn’t run since Nov 20', whole: true }], tracked: TIMES.tracked })])
     show('times')
-    expect(await screen.findByTestId('watching-state')).toHaveTextContent('Didn’t run since Nov 20')
+    expect(await screen.findByTestId('watching-line')).toBeInTheDocument()
+    expect(screen.queryByTestId('watching-state')).toBeNull()
+    expect(screen.queryByText(/Didn’t run/)).toBeNull()
   })
-
-  it('one with nothing read and no run yet says when it runs, and keeps its line (L2f)', async () => {
-    serve([view({ lastAt: null, tracked: [] })])
+  it('one the site owner turned off says Off, with no switch to turn it on, and From stays', async () => {
+    serve([{ ...TIMES, lastAt: '2026-11-27T12:00:00Z' }], ['times', 'newsletters'])
     show('times')
-    expect(await screen.findByTestId('watching-state')).toHaveTextContent(/^Runs once the first shul has a website or email$/)
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('Keeps each shul’s davening times right.')
-  })
-
-  it('the switch turns off both its jobs at once, nothing asked, and From stays', async () => {
-    // Last read: the later of its two jobs.
-    serve([{ ...TIMES, lastAt: '2026-11-26T12:00:00Z' }, view({ id: 'newsletters', lastAt: '2026-11-27T12:00:00Z' })])
-    show('times')
-    const u = userEvent.setup()
-    await u.click(await screen.findByRole('switch', { name: 'Minyan times on' }))
-    expect(posts).toEqual([{ action: 'job-off', kind: 'times' }, { action: 'job-off', kind: 'newsletters' }])
-    expect(mockRouter.push).not.toHaveBeenCalled()
-    expect(screen.getByRole('switch', { name: 'Minyan times on' })).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getByTestId('watching-state')).toHaveTextContent(/^Off · last read Nov 27$/)
+    expect(await screen.findByTestId('watching-state')).toHaveTextContent(/^Off$/)
+    expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.getByRole('region', { name: 'From' })).toBeInTheDocument()
-  })
-
-  it('one already off turns back on from the same switch', async () => {
-    serve([TIMES], ['times', 'newsletters'])
-    show('times')
-    const sw = await screen.findByRole('switch', { name: 'Minyan times on' })
-    expect(sw).toHaveAttribute('aria-checked', 'false')
-    await userEvent.click(sw)
-    expect(posts).toEqual([{ action: 'job-on', kind: 'times' }, { action: 'job-on', kind: 'newsletters' }])
+    expect(posts).toEqual([])
   })
 
   it('a job’s other half opens the job it’s part of', async () => {
@@ -201,12 +183,15 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
 })
 
 describe('Add a watch', () => {
-  it('turns a job back on, and opens Other pages', async () => {
+  it('lists a job turned off as off, a row to its page with nothing to turn on, and opens Other pages', async () => {
     serve([], ['google'])
     renderWithProviders(<AddWatchPage token="tok" />, { community: { slug: 'philly' } })
     expect((await screen.findByRole('link', { name: /Other pages/ })).getAttribute('href')).toBe('/philly/admin/watches/job/other')
-    await userEvent.click(screen.getByRole('button', { name: /Google/ }))
-    expect(posts).toEqual([{ action: 'job-on', kind: 'google' }])
+    const off = screen.getByRole('link', { name: /Google/ })
+    expect(off).toHaveTextContent('Turned off')
+    expect(off).not.toHaveTextContent('Turn on')
+    expect(screen.queryByRole('button', { name: /Google/ })).toBeNull()
+    expect(posts).toEqual([])
   })
 })
 

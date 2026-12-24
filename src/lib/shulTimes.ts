@@ -56,10 +56,16 @@ export type SourceRead = {
   /** The days it shows, inclusive: a calendar's window, an email's week. */
   shows: { from: string; to: string }
   /** A calendar's last date with anything on it: an empty week before it
-   *  is one with no minyan, after it one not posted yet. */
+   *  is one with no minyan, after it one not posted yet. A page that gives
+   *  only dates has one too (Shivtei Yeshuron's homepage: "Saturday,
+   *  January 9th"), so a week it leaves out can be set beside another
+   *  source's, though it is never the week on its own. */
   lastPosted?: string
   times: DatedTime[]
   cancelled?: Cancellation[]
+  /** What the admin is asked of it, when it may be either a week or the
+   *  usual times (boxAsWeek, shulPageRead.ts). */
+  asks?: string
 }
 
 /** Our copy of a part's week, as the listing has it. */
@@ -90,6 +96,11 @@ export type Finding =
        *  to the admin, said to be as usual (the user, Nov 20: if it proves
        *  accurate, it may go up on its own later). */
       asUsual?: true
+      /** Another source that says otherwise on the days both show: put to
+       *  the admin beside the pick, not settled by rank (the user, Dec 20:
+       *  Shivtei Yeshuron's calendar said Jan 2, its homepage Jan 9).
+       *  `times` empty: it has no minyan then. */
+      disagree?: { from: SourceRead; times: DatedTime[] }[]
     }
   | {
       do: 'ask'
@@ -101,6 +112,8 @@ export type Finding =
       different: { read: DatedTime; usual: Minyan }[]
       missing: { date: string; minyan: Minyan }[]
       quotes: string[]
+      /** As a take's: another source that says otherwise. */
+      disagree?: { from: SourceRead; times: DatedTime[] }[]
     }
 
 /** A time's part: Friday night and Shabbos are Shabbos; Friday morning,
@@ -263,7 +276,32 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
     // from Sunday: the days before it are ours, kept (the user, Dec 10:
     // "we lose the davening times that already passed").
     const gone = held && p.shown.length ? held.times.filter((t) => t.date < p.shown[0]! && p.dates.includes(t.date)) : []
-    return { do: 'take', part, times: [...gone, ...timesOf(p)].sort(byDate), from: p.read, quotes: p.cancelled.map((c) => c.quote), ...(asUsual ? { asUsual: true as const } : {}) }
+    const disagree = p.read.source.kind === 'newsletter' ? [] : disagreeing(p)
+    return {
+      do: 'take',
+      part,
+      times: [...gone, ...timesOf(p)].sort(byDate),
+      from: p.read,
+      quotes: p.cancelled.map((c) => c.quote),
+      ...(asUsual ? { asUsual: true as const } : {}),
+      ...(disagree.length ? { disagree } : {}),
+    }
+  }
+  // The other sources that give the part's days, whole or as dates only,
+  // and say otherwise on the days both show. A newsletter's pick isn't set
+  // against them: it is the shul's word for its week (BZBI's, beside a
+  // calendar that disagrees).
+  const disagreeing = (p: InPart) => {
+    const needed = held && p.due.length ? p.due : p.dates
+    return parts.flatMap((x) => {
+      if (x === p || x.read.source.kind === 'newsletter') return []
+      const dated = x.read.shape === 'schedule' && x.read.source.kind !== 'calendar' && !!x.read.lastPosted && needed.every((d) => x.shown.includes(d))
+      if (!isWhole(x, !!held) && !dated) return []
+      const both = x.shown.filter((d) => p.shown.includes(d))
+      const mine = timesOf(p).filter((t) => both.includes(t.date))
+      const theirs = timesOf(x).filter((t) => both.includes(t.date))
+      return both.length && !sameWeek(mine, theirs, ctx.zmanim) ? [{ from: x.read, times: theirs }] : []
+    })
   }
 
   // While the shul's newsletter is due to give this part, nothing else is
@@ -291,11 +329,15 @@ function forPart(part: Part, reads: readonly SourceRead[], ctx: WeekContext): Fi
   const quotes = p.cancelled.map((c) => c.quote)
   // A highlight never removes a minyan: what it leaves out is still on.
   const counted = p.read.shape === 'highlight' ? [] : missing
+  // A schedule that agrees with the usual times still goes to the admin
+  // when another source says otherwise: Shivtei Yeshuron's calendar gave
+  // Shabbos morning only, Jan 2, its homepage Jan 9 (Dec 20).
+  const disagree = p.read.shape === 'schedule' && p.read.source.kind !== 'newsletter' ? disagreeing(p) : []
   // Only the usual times again files nothing: the listing shows them
   // already (decided Nov 19, Kesher Israel's homepage).
-  if (!extra.length && !different.length && !quotes.length && !counted.length) return { do: 'nothing', part, reason: 'agrees' }
+  if (!extra.length && !different.length && !quotes.length && !counted.length && !disagree.length) return { do: 'nothing', part, reason: 'agrees' }
   const readAs = `Read as a ${p.read.shape}${p.read.heading ? `, under “${p.read.heading}”` : ''}`
-  return { do: 'ask', part, from: p.read, readAs, extra, different, missing: counted, quotes }
+  return { do: 'ask', part, from: p.read, readAs, extra, different, missing: counted, quotes, ...(disagree.length ? { disagree } : {}) }
 }
 
 /** What a shul's sources say about a week, a finding for each part.
@@ -329,6 +371,19 @@ export function calendarListsUsual(services: readonly { date: string; time?: str
 
 /** A window no date falls in: a page with no dated times shows no day. */
 const SHOWS_NOTHING = { from: '9999-12-31', to: '0000-01-01' }
+
+
+/** A shul's dated times that have all gone by: the sources that give
+ *  dates (a calendar, a page of dates alone) list none from `today` on,
+ *  and no source has a time dated then. The one with the latest date, for
+ *  the admin's To do. The user, Dec 20, on Shivtei Yeshuron's homepage:
+ *  "what happens if the homepage stops having the times up there". */
+export function datesRanOut(reads: readonly SourceRead[], today: string): SourceRead | null {
+  const dated = reads.filter((r) => r.lastPosted)
+  if (!dated.length || reads.some((r) => r.times.some((t) => t.date && t.date >= today))) return null
+  const latest = dated.reduce((a, b) => (a.lastPosted! >= b.lastPosted! ? a : b))
+  return latest.lastPosted! < today ? latest : null
+}
 
 /** A reader's reply as the rules take it, for one week.
  *  - A newsletter is about its week, so a time it gives by weekday
@@ -373,13 +428,16 @@ export function fromReading(
     }))
   })
   const shape: Shape = given ?? reading.shape ?? (reading.complete ? 'schedule' : 'highlight')
+  // A page of dates alone: its last one, as a calendar's.
+  const datesOnly = !lastPosted && source.kind !== 'newsletter' && source.kind !== 'calendar' && reading.times.length > 0 && reading.times.every((t) => t.date)
+  const last = lastPosted ?? (datesOnly ? dated.reduce((a, b) => (a > b ? a : b)) : undefined)
   const heading = reading.heading ?? reading.title ?? undefined
   return {
     source,
     shape,
     ...(heading ? { heading } : {}),
     shows: window,
-    ...(lastPosted ? { lastPosted } : {}),
+    ...(last ? { lastPosted: last } : {}),
     times,
     ...(reading.cancelled?.length ? { cancelled: reading.cancelled } : {}),
   }

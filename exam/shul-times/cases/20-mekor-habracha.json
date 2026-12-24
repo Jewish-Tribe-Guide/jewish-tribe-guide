@@ -1,0 +1,1158 @@
+{
+ "id": "20-mekor-habracha",
+ "place": "Mekor Habracha",
+ "url": "https://www.mekorhabracha.org/davening",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "ff812262-35f2-4b8f-b995-be348ce01bb1",
+  "category": "synagogue",
+  "name": "Mekor Habracha",
+  "address": "1500 Walnut St #206, Philadelphia, PA 19102, USA",
+  "website": "http://www.ccshul.com/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9492927,
+   "lng": -75.16616680000001
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "sat"
+    ],
+    "time": "9:15am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m2",
+    "days": [
+     "sat"
+    ],
+    "time": "30 min before Sunset",
+    "anchor": "sunset",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -30
+   },
+   {
+    "id": "m3",
+    "days": [
+     "sat"
+    ],
+    "time": "12:20pm",
+    "notes": "following Kiddush",
+    "season": "winter",
+    "tefillah": "mincha"
+   },
+   {
+    "id": "bd81e7ed-5557-45fc-b67e-f9c654ce87d3",
+    "days": [
+     "sun",
+     "holiday"
+    ],
+    "time": "8:30am",
+    "notes": "Followed by bagels, lox, and Torah",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example1"
+    },
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "0232cce5-4efb-4469-be81-c7896ace601e",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "6:30pm",
+    "season": "winter",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example1"
+    },
+    "tefillah": "maariv"
+   },
+   {
+    "id": "e17b651d-2be9-46b8-ad7d-b5763a09d774",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "15 min before Sunset",
+    "anchor": "sunset",
+    "season": "summer",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example1"
+    },
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -15
+   },
+   {
+    "id": "dea631fe-fea8-442c-8368-75496cf9e7ee",
+    "days": [
+     "mon",
+     "thu",
+     "rosh_chodesh"
+    ],
+    "time": "6:45am",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example1"
+    },
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "94361741-1cca-4d7c-a795-74bffc159de1",
+    "days": [
+     "tue",
+     "wed",
+     "fri"
+    ],
+    "time": "6:55am",
+    "signUp": {
+     "link": "https://chat.whatsapp.com/example1"
+    },
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "3f452619-3547-43d7-9786-12d013b1c31e",
+    "days": [
+     "fri"
+    ],
+    "time": "7:00 PM",
+    "season": "summer",
+    "tefillah": "mincha_maariv"
+   },
+   {
+    "id": "2425c068-cb04-4a85-95a3-02bdc3b80ceb",
+    "days": [
+     "fri"
+    ],
+    "time": "At Candle Lighting",
+    "anchor": "candle_lighting",
+    "season": "winter",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": 0
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "7f2d6752-620d-4676-8158-394ba4562325",
+    "to": "2026-10-23",
+    "from": "2026-10-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Shabbat Schedule",
+    "minyanim": [
+     {
+      "id": "623a6813-64cd-4f0c-9e0b-7d927335626e",
+      "on": [
+       "2026-10-18"
+      ],
+      "time": "8:30am",
+      "notes": "Followed by bagels, lox, and Torah",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7272aab4-0e70-45ee-a069-5964c91c33f5",
+      "on": [
+       "2026-10-18",
+       "2026-10-19",
+       "2026-10-20",
+       "2026-10-21",
+       "2026-10-22"
+      ],
+      "time": "5:55pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "3c61552c-210e-4e9c-b7d1-6af2a6a12982",
+      "on": [
+       "2026-10-19",
+       "2026-10-22"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f5ab555a-4b02-44d8-9c16-1c4065f770d5",
+      "on": [
+       "2026-10-20",
+       "2026-10-21",
+       "2026-10-23"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-19T01:42:16.292Z"
+   },
+   {
+    "id": "37f444ac-0bf6-4c34-bc1a-fd2d3ae8e9de",
+    "to": "2026-10-31",
+    "from": "2026-10-23",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 23 – Oct 30",
+    "minyanim": [
+     {
+      "id": "42c29106-e799-4c18-a962-f90342cdd8e2",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "8:30am",
+      "notes": "Followed by bagels, lox, and Torah",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7834f031-b192-4f61-b716-ab78c0f2980d",
+      "on": [
+       "2026-10-25",
+       "2026-10-26",
+       "2026-10-27",
+       "2026-10-28",
+       "2026-10-29"
+      ],
+      "time": "4:45pm",
+      "notes": "Held when there is sufficient interest.",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "8ad83cb9-f7ae-4789-84e7-76913d11fa2b",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "deb8abe8-0c77-434e-8d35-cb8505d51d4f",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a44075c1-73f6-4d88-9b5b-55e0f8671400",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "9098ac88-6e1b-48dd-bd6f-465631274c60",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e8bf6ee7-d325-45fa-9069-b9f9407feae4",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "dd761a41-f3fb-4077-b102-5e1f1230bd41",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "5:45pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "ee4e1bd5-0594-4c51-8ddb-22b026f1cf9c",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "5:30pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "1e525136-5dcd-414c-8f46-26d271d3bd46",
+      "on": [
+       "2026-10-24",
+       "2026-10-31"
+      ],
+      "time": "9:15am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-30T17:25:43.488Z"
+   },
+   {
+    "id": "c8f6ca47-2365-41f7-8201-4867646e8cbb",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Weekday Services: November 1 to November 6",
+    "minyanim": [
+     {
+      "id": "8d1138f3-2f82-4101-96d6-de6481cfd68a",
+      "on": [
+       "2026-11-01"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ec038720-4ec5-4c23-99e7-d689b8ad8474",
+      "on": [
+       "2026-11-02",
+       "2026-11-05"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "9cf6d064-a047-43cd-b55c-cd5c1513071c",
+      "on": [
+       "2026-11-03",
+       "2026-11-04"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4e115c2a-984f-40ae-92df-7ca168f1a379",
+      "on": [
+       "2026-11-02",
+       "2026-11-03",
+       "2026-11-04",
+       "2026-11-05"
+      ],
+      "time": "2:00pm",
+      "notes": "At 1818 Market or Mikveh Israel. Held when there is sufficient interest.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "fa1bb557-92ae-4b2b-a70b-20f1227dd084",
+      "on": [
+       "2026-11-01",
+       "2026-11-02",
+       "2026-11-03",
+       "2026-11-04",
+       "2026-11-05"
+      ],
+      "time": "4:45pm",
+      "notes": "Held when there is sufficient interest.",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "f9720dc5-3dd5-47aa-b929-e5d95741fbd7",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "4:35pm",
+      "notes": "with Kabbalas Shabbos",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "de2c7e9e-0230-404c-b1bf-8a3c20d18728",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "9:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c15d40b5-2a65-4b30-8bdc-a96af68d7f76",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "around 10:20am",
+      "notes": "Mini Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cd8831be-aae8-4187-8466-253fa5e1e09b",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "4:20pm",
+      "notes": "Third Meal",
+      "tefillah": "mincha_maariv"
+     }
+    ],
+    "postedAt": "2026-11-06T13:09:31.736Z"
+   },
+   {
+    "id": "080117df-f929-444b-8358-57630e260483",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 13",
+    "minyanim": [
+     {
+      "id": "e16209bb-41ff-4115-9637-9e015092728c",
+      "on": [
+       "2026-11-08"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "214f5d52-e90d-4153-bd3c-9762ffe57b0c",
+      "on": [
+       "2026-11-08"
+      ],
+      "time": "4:30pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "760f6c8d-1900-439f-a655-b784aa3667ac",
+      "on": [
+       "2026-11-09"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "db8d22b5-2c31-4e6c-9663-ca3b5e6d8bb6",
+      "on": [
+       "2026-11-09"
+      ],
+      "time": "4:30pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "6e1601b7-c6f6-4d41-9bcf-d307fe0ea1d0",
+      "on": [
+       "2026-11-10"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c45cb1b1-0695-43ef-a0ea-92bbfdcdf139",
+      "on": [
+       "2026-11-10"
+      ],
+      "time": "4:30pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "0dfc7aec-49db-4f46-99c7-2911e3844aaa",
+      "on": [
+       "2026-11-11"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c6e5e14b-1727-4c25-9b2e-259ce0a77c35",
+      "on": [
+       "2026-11-11"
+      ],
+      "time": "4:30pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "22b868f3-c62f-48f4-936d-9a234a8c4d06",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ca128a20-b8ab-49fa-936d-ec449198fc15",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "4:30pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "e28fec57-356d-40b9-94f2-f8e55b00d925",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "4:30pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "f12ec420-95f1-408c-b84d-e371b5c47d14",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c0504b37-f1fb-4c53-a613-11a39f188013",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "around 10:20am",
+      "notes": "for anyone in elementary through middle school",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "419ab65b-7702-4228-8fc3-5bbb8e523fa7",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "4:15pm",
+      "notes": "Third Meal",
+      "tefillah": "mincha_maariv"
+     }
+    ],
+    "postedAt": "2026-11-13T20:09:33.687Z"
+   },
+   {
+    "id": "4a8e5f09-d36b-428a-a714-f5bb85962eb9",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 20",
+    "minyanim": [
+     {
+      "id": "2f0a8fa3-a8a1-491b-b992-046f5e544a71",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "2b48368f-1122-4e38-a367-991631e5f9f8",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "73d07df7-5da2-4e12-8083-5ec96547d07b",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "097d48df-80e8-4053-a665-d42e9ef8facf",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "7adb0efa-b6bf-4705-bba4-88e65461d20e",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0d7a083a-0144-479f-91f5-859484782553",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "2a87d685-566f-4da3-8e36-a489cda516a6",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "af3475fa-6387-4e72-94f7-a3969a9b423b",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "8123df62-5769-4d14-9148-4526b0f3a4f7",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6687411b-3d4c-445a-8c29-5306550d9c4d",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "0c95d409-d0ba-49f4-a5d8-cadac72cb457",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "d4d19718-dc99-43b2-9717-beae9725ff55",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1c1c5a23-3afe-4c74-b143-bf534a412fb1",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "4:10pm",
+      "notes": "Third Meal",
+      "tefillah": "mincha_maariv"
+     }
+    ],
+    "postedAt": "2026-11-20T12:10:26.242Z"
+   },
+   {
+    "id": "3473d98a-7400-4de4-877b-f9d85cd632e2",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 27",
+    "minyanim": [
+     {
+      "id": "f70b492f-2162-45e1-bd7c-e9e9f784efd7",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "489ad56f-e713-4453-86b0-dae40c54cabc",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "a14cba03-c4a1-451a-b7d2-1fda288b11a3",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ce927b2e-1fad-4df4-8ecf-2fcfd1fe068b",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "00c7517d-2e3d-4b8c-9496-d9b2cfd4db2f",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1673c069-4a47-4d45-a9dd-9221149c4ca9",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "b474e3c2-39e1-47ef-a5d7-e94fa82ae588",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "9d3060e4-85df-45ba-88ba-ba589fa9852d",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "c3d007a3-0f85-44ad-9b4e-03b8d7e29d67",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "36737379-5f26-4aae-b69e-57430066628d",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "4:25pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "fc81f1a7-5d64-4d50-8d1b-3d9da2b67fb3",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "4:20pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "671a7c26-715b-4a0f-a819-3c0d9d9ed393",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d29d81dc-4d3c-4754-ab13-9d238f5bde6d",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "around 10:20am",
+      "notes": "For anyone in elementary through middle school.",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "16160a0c-19e7-45a6-af17-42f971e7057a",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "4:10pm",
+      "notes": "Third Meal",
+      "tefillah": "mincha_maariv"
+     }
+    ],
+    "postedAt": "2026-11-27T22:09:26.890Z"
+   },
+   {
+    "id": "ee1d54c1-4fe1-47f3-8496-789c63ab24eb",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 4",
+    "parts": [
+     "weekdays"
+    ],
+    "minyanim": [
+     {
+      "id": "8eeabfdc-cba3-407f-8965-d4518f37df6f",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "8:30am",
+      "notes": "Followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "50764c5b-c31d-4dd2-8d0a-f0765c51e46a",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "4:20pm",
+      "notes": "Followed by Maariv; followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "8f948d2f-4d25-4a2a-a7e6-d798e8677862",
+      "on": [
+       "2026-11-30"
+      ],
+      "time": "6:45am",
+      "notes": "Followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1eb681b7-2f00-45ac-94b1-0693733c176c",
+      "on": [
+       "2026-11-30"
+      ],
+      "time": "4:20pm",
+      "notes": "Followed by Maariv; followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "e1a2d1e2-bc5e-4b72-9d4e-c4d45afc1721",
+      "on": [
+       "2026-12-01"
+      ],
+      "time": "6:55am",
+      "notes": "Followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bbf99258-b27f-4d8e-a608-23f9dd6adc49",
+      "on": [
+       "2026-12-01"
+      ],
+      "time": "4:20pm",
+      "notes": "Followed by Maariv; followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "b0402fd5-8670-4f7b-8a24-1ebf072953aa",
+      "on": [
+       "2026-12-02"
+      ],
+      "time": "6:55am",
+      "notes": "Followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e14cabbd-8702-4d80-b9ed-8df186050092",
+      "on": [
+       "2026-12-02"
+      ],
+      "time": "4:20pm",
+      "notes": "Followed by Maariv; followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "704220b2-fb35-43b4-a344-038faa0f6c71",
+      "on": [
+       "2026-12-03"
+      ],
+      "time": "6:45am",
+      "notes": "Followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c6e5670c-3aac-4262-ab1c-7c10a7e68452",
+      "on": [
+       "2026-12-03"
+      ],
+      "time": "4:20pm",
+      "notes": "Followed by Maariv; followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "c83d5105-0c47-4508-bf67-b86cd2cf0589",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "6:55am",
+      "notes": "Followed by a brief halachic insight by Rabbi Hirsch or Rabbi Gotlib.",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-27T22:09:26.890Z"
+   },
+   {
+    "id": "2e2d4d9e-b66d-4dd3-ad28-d8e130123979",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "e7b5a856-c110-4265-9731-16e4eff8c67b",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "4:20pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "b1869238-3dc9-4505-81b4-7b0d56d0d696",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6de10dad-c680-4500-bdce-7b1563a5cecb",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "around 10:20am",
+      "notes": "Mini Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "aad9a4fd-87b6-47d3-a21a-c1183ba895fb",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "4:10pm",
+      "notes": "Third Meal",
+      "tefillah": "mincha_maariv"
+     }
+    ],
+    "postedAt": "2026-12-04T15:51:08.926Z"
+   },
+   {
+    "id": "18571e18-142f-43d9-a4bd-f0a680ccca89",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "ac2cb127-1314-49cb-b0e1-2c832addee0c",
+      "on": [
+       "2026-12-06"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a8427e6b-57a7-4fb9-8d88-26171a5c9ff8",
+      "on": [
+       "2026-12-06",
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09",
+       "2026-12-10"
+      ],
+      "time": "4:20pm",
+      "signUp": {},
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "6c020e3f-a142-4fcc-bd01-848959884653",
+      "on": [
+       "2026-12-07",
+       "2026-12-10",
+       "2026-12-11"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ff3a1837-3700-495c-89da-1329d0bd9676",
+      "on": [
+       "2026-12-08",
+       "2026-12-09"
+      ],
+      "time": "6:55am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-04T15:51:08.927Z"
+   },
+   {
+    "id": "6332c225-f2d2-49a3-a45f-f0cbfef5e5b2",
+    "to": "2026-12-11",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "0f3e04a3-499b-41af-a475-6605f86a6fbd",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "4:20pm",
+      "tefillah": "mincha_maariv"
+     }
+    ],
+    "postedAt": "2026-12-04T15:51:08.927Z"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.mekorhabracha.org/davening",
+  "text": "Assistant\nEruv status & map Join WhatsApp Sign In\nDonate\nDonate Open menu\nServices Davening\nShabbat and Weekday Services Schedule\nService times vary seasonally. It is preferred that you RSVP by Friday afternoon by emailing name@example.org.\nHowever, an RSVP is not required, and you can safely assume there will be a minyan even if you arrive without having RSVP'd. Join the WhatsApp thread and email us to help confirm weekday attendance.\nJoin Minyan WhatsApp (https://chat.whatsapp.com/example1) Email name@example.org\nService-time exceptions\nSpecial davening schedules\nHoliday and fast-day times take priority over the regular weekly schedule on the dates shown.\nPast special schedules 2 Jul 22–23, 2026\nTisha B’Av 5786\nFull schedule details →\nThis special timetable replaces the regular Wednesday evening and Thursday service times shown below.\nWednesday, July 22nd\n8:15pm Mincha\n8:23pm Beginning of Fast\n8:30pm Maariv followed by Megilat Eicha\nThursday, July 23rd\n6:45am Morning Services\n~7:30am Kinnot\n1:06pm Midday\n7:00pm Class with Rabbi Hirsch\n8:00pm Mincha\n8:30pm Maariv\n8:57pm Fast Ends\nSep 5–18, 2026\nSelichot & Aseret Yemei Teshuva 5786\nFull schedule details →\nMorning minyan starts 5 minutes earlier this week and 10 minutes earlier next week (Aseret Yemei Teshuva). Shacharit is followed by Selichot.\nSaturday, September 5th\n8:16pm Havdalah\n9:45pm Light refreshments\n10:00pm Class with Rabbi Hirsch\n10:45pm Selichot\nSunday, September 6th\n8:30am Selichot and morning services\nMonday, September 7th\n6:45am Selichot and morning services\nTuesday, September 8th\n6:55am Selichot and morning services\nWednesday, September 9th\n6:55am Selichot and morning services\nThursday, September 10th\n6:40am Shacharit followed by Selichot (5 min earlier)\nFriday, September 11th (Erev Rosh Hashanah)\n6:50am Shacharit followed by Selichot (5 min earlier)\nMonday, September 14th (Fast of Gedaliah)\n6:35am Shacharit followed by Selichot (10 min earlier)\nTuesday, September 15th\n6:45am Shacharit followed by Selichot (10 min earlier)\nWednesday, September 16th\n6:45am Shacharit followed by Selichot (10 min earlier)\nThursday, September 17th\n6:35am Shacharit followed by Selichot (10 min earlier)\nFriday, September 18th\n6:45am Shacharit followed by Selichot (10 min earlier)\nShabbat Services\nShabbat Services\nExact zmanim can shift each week. For the most current service timing, use the minyan WhatsApp and email confirmation.\nSpecial Morning Minyan Times: Morning services start 5 minutes earlier this week and 10 minutes earlier next week (Aseret Yemei Teshuva). Shacharit is followed by Selichot.\nRSVP by afternoon on Friday to name@example.org.\nAt this time, weekday Mincha and Ma'ariv will only be held if there is sufficient interest.\nSunday\nShacharit\n8:30 AM\nfollowed by BLT: Bagels, Lox, and Torah\nMincha followed by Ma'ariv\naround 15 minutes before sunset\nSummer\nMa'ariv only\n6:30 PM\nWinter\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nMonday\nShacharit\n6:45 AM\nMon / Thu / Rosh Chodesh / Fast days\nMincha followed by Ma'ariv\naround 15 minutes before sunset\nSummer\nMa'ariv only\n6:30 PM\nWinter\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nTuesday\nShacharit\n6:55 AM\nTue / Wed / Fri\nMincha followed by Ma'ariv\naround 15 minutes before sunset\nSummer\nMa'ariv only\n6:30 PM\nWinter\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nWednesday\nShacharit\n6:55 AM\nTue / Wed / Fri\nMincha followed by Ma'ariv\naround 15 minutes before sunset\nSummer\nMa'ariv only\n6:30 PM\nWinter\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nThursday\nShacharit\n6:45 AM\nMon / Thu / Rosh Chodesh / Fast days\nMincha followed by Ma'ariv\naround 15 minutes before sunset\nSummer\nMa'ariv only\n6:30 PM\nWinter\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nFriday\nShacharit\n6:55 AM\nTue / Wed / Fri\nMincha / Kabbalat Shabbat / Ma'ariv\n7:00 PM\nSummer\nMincha / Kabbalat Shabbat / Ma'ariv\naround candle-lighting\nWinter\nRSVP by Friday afternoon is appreciated, but you can still come even without RSVP.\nShabbat\nShacharit\n9:15 AM\nHot Kiddush\naround 11:30 AM\nEarly Mincha (winter only)\n12:20 PM after Kiddush\nMincha + Seudah Shlishit\n~30 min before sundown\nVisitors are always welcome.\nEarly Mincha is in addition to the later Mincha before sundown.\nSunday\nShacharit\nfollowed by BLT: Bagels, Lox, and Torah\n8:30 AM\nMincha followed by Ma'ariv\nSummer\naround 15 minutes before sunset\nMa'ariv only\nWinter\n6:30 PM\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nMonday\nShacharit\nMon / Thu / Rosh Chodesh / Fast days\n6:45 AM\nMincha followed by Ma'ariv\nSummer\naround 15 minutes before sunset\nMa'ariv only\nWinter\n6:30 PM\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nTuesday\nShacharit\nTue / Wed / Fri\n6:55 AM\nMincha followed by Ma'ariv\nSummer\naround 15 minutes before sunset\nMa'ariv only\nWinter\n6:30 PM\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nWednesday\nShacharit\nTue / Wed / Fri\n6:55 AM\nMincha followed by Ma'ariv\nSummer\naround 15 minutes before sunset\nMa'ariv only\nWinter\n6:30 PM\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nThursday\nShacharit\nMon / Thu / Rosh Chodesh / Fast days\n6:45 AM\nMincha followed by Ma'ariv\nSummer\naround 15 minutes before sunset\nMa'ariv only\nWinter\n6:30 PM\nWeekday Mincha/Ma'ariv runs when there is sufficient interest\nFriday\nShacharit\nTue / Wed / Fri\n6:55 AM\nMincha / Kabbalat Shabbat / Ma'ariv\nSummer\n7:00 PM\nMincha / Kabbalat Shabbat / Ma'ariv\nWinter\naround candle-lighting\nRSVP by Friday afternoon is appreciated, but you can still come even without RSVP.\nShabbat\nShacharit\n9:15 AM\nHot Kiddush\naround 11:30 AM\nEarly Mincha (winter only)\n12:20 PM after Kiddush\nMincha + Seudah Shlishit\n~30 min before sundown\nVisitors are always welcome.\nEarly Mincha is in addition to the later Mincha before sundown.\nLive Zmanim\nToday's halachic times for Philadelphia, updated daily by MyZmanim. The Mekor service schedule above remains the source for minyan times.\nWeekday Services\nPlease notify us if you plan to attend weekday minyanim.\nMajor secular holidays: 8:30 AM\nWeekday morning and evening services are followed by a brief halachic insight from Rabbi Hirsch or Rabbi Gotlib. Amud Yomi follows most morning services.\nIf you are interested in participating in the weekday morning or evening minyan, kindly email name@example.org and specify the day(s) you are signing up for.\nWe will send you an email confirmation if the minyan will take place. You can also join the minyan WhatsApp group to stay up to date on everything.\nOn occasion, you may find the building door locked. If so, please call the shul at (000) 000-0000 and leave a message to gain access, or wait by the door for one of our members to arrive with a building key.\nLet Us Know!\nInterested in reading Torah or Haftorah, or leading davening? Have an upcoming yahrzeit?\nFirst name Last name\nEmail Phone\nHow would you like to participate? Choose an option Friday night RSVP Shabbat morning RSVP Weekday morning minyan interest Weekday evening minyan interest Torah or Haftorah reading Leading davening Yahrzeit coordination General davening question\nTimeframe Select timeframe This week This month Ongoing Specific date only\nPreferred day(s) or date Notes Send request\nNearby Weekday Minyanim\nOrthodox Community at Penn (Hillel) Penn OCP Minyan Schedule Mikveh Israel Synagogue Bnai Abraham Chabad Lower Merion Synagogue Young Israel of the Main Line\nLet Us Know!\nInterested in reading Torah or Haftorah, or leading davening? Have an upcoming yahrzeit? Reach out and we will help coordinate.\nSign up by Email Call (000) 000-0000 View Events Calendar\nCenter City Synagogue Mekor Habracha\nA vibrant Modern Orthodox community in the heart of Center City, Philadelphia.\n(000) 000-0000\nname@example.org\n1500 Walnut St Suite 206, Philadelphia, PA 19102\nSupport Mekor Plan a Visit\nConnect With Mekor\nFollow the life of the community\nSubscribe to our weekly newsletter\nLoading verification...\nSUBSCRIBE\nPast Newsletters\nRead the weekly Mekor archive.\nInstagram\nPhotos and announcements.\nYouTube\nClasses, talks, and event videos.\nFacebook Group\nCommunity updates and discussion.\nCopyright © 2026 by Mekor Habracha Synagogue\nHebrew date Loading..."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon, Thu, Rosh Chodesh, Fast days 6:45 AM",
+   "Shacharis Tue, Wed, Fri 6:55 AM",
+   "Shacharis Sat 9:15 AM",
+   "Mincha Sat 12:20 PM · Winter (following Kiddush)",
+   "Mincha & Maariv Fri 7:00 PM · Summer",
+   "Maariv Sun–Thu 6:30 PM · Winter",
+   "Mincha & Maariv Sun–Thu 15 min before Sunset · Summer",
+   "Mincha & Maariv Fri At Candle Lighting · Winter",
+   "Mincha & Maariv Sat 30 min before Sunset",
+   "Shacharis Holiday 8:30 AM"
+  ],
+  "wrong": [],
+  "rightElsewhere": [
+   "Shacharis Sun 8:30 AM (Followed by bagels, lox, and Torah)"
+  ],
+  "missed": [
+   "I might be missing it but don't see holiday for 8:30"
+  ],
+  "byClaude": [
+   "Shacharis Holiday 8:30 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

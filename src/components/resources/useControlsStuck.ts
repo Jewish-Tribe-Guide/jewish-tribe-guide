@@ -3,6 +3,14 @@ import { useEffect, useRef, useState } from 'react'
 // Whether the category page's controls bar is docked under the header (its
 // sticky position engaged), for its docked look (GenericDirectory).
 
+/** The controls bar's sticky top in px (the element after the sentinel),
+ *  56 when it isn't sticky at this width. */
+export function stickyTop(sentinel: Element): number {
+  const bar = sentinel.nextElementSibling
+  const top = bar ? parseFloat(getComputedStyle(bar).top) : NaN
+  return Number.isFinite(top) ? top : 56
+}
+
 export function useControlsStuck(isMobile: boolean) {
   // Whether the controls bar is currently actually pinned against content
   // scrolling underneath it, vs. still sitting inline before you've scrolled
@@ -33,14 +41,16 @@ export function useControlsStuck(isMobile: boolean) {
   useEffect(() => {
     const sentinel = controlsSentinelRef.current
     if (!sentinel || isMobile) return
-    // rootMargin's top matches `lg:top-14` (56px) below — the sentinel sits
+    // rootMargin's top matches the bar's own sticky top (56px under the
+    // header, 0 where a category page has none, --chrome-top), read from
+    // the bar itself so the two can't drift — the sentinel sits
     // in normal flow immediately above the controls bar, so it stops
     // "intersecting" at exactly the scroll position where the bar's own
     // sticky offset would engage, not a moment before or after.
     function makeObserver() {
       const observer = new IntersectionObserver(([entry]) => setControlsStuck(!entry.isIntersecting), {
         threshold: 0,
-        rootMargin: '-56px 0px 0px 0px',
+        rootMargin: `-${stickyTop(sentinel!)}px 0px 0px 0px`,
       })
       observer.observe(sentinel!)
       return observer

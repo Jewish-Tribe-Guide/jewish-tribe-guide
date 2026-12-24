@@ -17,7 +17,7 @@ const down = (id: string, url: string, lastError = 'HTTP 403') => ({ id, url, ac
 // draws, acting on the place right there.
 describe('a broken check on To do (R3Site, R2Menu, R2Google)', () => {
   it('knows every line placeTroubles and notBeingRead write', () => {
-    for (const l of ['Website didn’t load', 'Menu didn’t load', 'Menu can’t be read', 'Google not found', 'Google stopped answering Oct 17', 'Times can’t be read', 'Hours can’t be read', 'Refuah didn’t load', 'Not found on Refuah', 'Link doesn’t open', 'Their email came 4 weeks ago'])
+    for (const l of ['Website didn’t load', 'Menu didn’t load', 'Menu can’t be read', 'Google not found', 'Google stopped answering Oct 17', 'Times can’t be read', 'No upcoming dates', 'Hours can’t be read', 'Refuah didn’t load', 'Not found on Refuah', 'Link doesn’t open', 'Their email came 4 weeks ago'])
       expect(brokenKind(l), l).not.toBeNull()
   })
 
@@ -93,6 +93,20 @@ describe('a broken check on To do (R3Site, R2Menu, R2Google)', () => {
     expect(v.answers.map((a) => a.act)).toEqual([
       { kind: 'give', change: { kind: 'page', job: 'times', replaces: 't' }, label: 'The page with its times' },
       { kind: 'off', job: 'times' },
+    ])
+  })
+
+  it('no upcoming dates: the page that had the last of them, read again or replaced', () => {
+    const at = '2026-10-31T07:00:00Z'
+    const read = { source: { id: 'https://www.thelittleshul.org/', kind: 'schedule', label: 'https://www.thelittleshul.org/', at }, shape: 'schedule', shows: { from: '2026-10-03', to: '2026-10-03' }, times: [{ date: '2026-10-03', tefillah: 'shacharis', time: '10:00 AM' }], lastPosted: '2026-10-03' }
+    const watch = { id: 'h', url: 'https://www.thelittleshul.org/', active: true, lastRunAt: at, lastCheck: { at, result: 'agrees', shulReads: [read] } }
+    const other = { id: 'c', url: 'https://www.thelittleshul.org/calendar/', active: true, lastRunAt: at, lastCheck: { at, result: 'agrees', shulReads: [] } }
+    const v = brokenView('s', 'No upcoming dates', jobs({ times: { places: [{ id: 's', pages: [{ watch: other }, { watch }], off: false }] } as never }), NOW)!
+    expect(v.field).toBe('minyanim')
+    expect(v.source).toMatchObject({ name: 'thelittleshul.org', failed: 'nothing after Oct 3', url: 'https://www.thelittleshul.org/' })
+    expect(v.answers.map((a) => a.act)).toEqual([
+      { kind: 'read', steps: [{ job: 'times', resourceId: 's' }] },
+      { kind: 'give', change: { kind: 'page', job: 'times', replaces: 'h' }, label: 'The page with its times' },
     ])
   })
 

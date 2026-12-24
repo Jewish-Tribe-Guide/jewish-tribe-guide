@@ -1,0 +1,194 @@
+{
+ "id": "44-the-dunwoody-mikvah",
+ "place": "The Dunwoody Mikvah",
+ "url": "https://www.congariel.org/mikvah.html",
+ "capturedAt": 1797996346553,
+ "communityName": "The Dunwoody Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-dunwoody-mikvah",
+  "category": "mikvah",
+  "name": "The Dunwoody Mikvah",
+  "address": "5237 Tilly Mill Road, Dunwoody, Georgia 30338",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.congariel.org/mikvah.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nCalendar\nDonate\nPhoto Albums\nHome\nCalendar\nDonate\nPhoto Albums\nAbout\nHistory\nWhy Dunwoody?\nRabbis and Staff\nEruv\nMikvah\nVision\nKeilim Mikvah\nShaimos Policy\nKitchen Policy\nLearning\nClass Schedule\nPrograms\nUpcoming Events\nPast Events\nYouth\nSisterhood\nBrotherhood\nMembership\nJoin\nHousing Opportunities\nResources\nContact Us\nMy Account\nMikvah\nHome\n>\nAbout\n>\nMikvah\nAbout the Dunwoody Mikvah\nPrevious\nNext\n1\n2\n3\nTo purchase a leaf on the Mikvah Tree of Life, please Click Here.\nTo purchase a \"You are Exactly where you ar Meant to be Decal, Click Here\nWelcome to the Dunwoody Mikvah, conveniently located behind the Ariel Synagogue at 5237 Tilly Mill Road in Dunwoody. Free parking available! We charge a fee of $30 per visit.\nWe are pleased that you have chosen Dunwoody Mikvah for your immersion. Our facility is dedicated to serving Jewish observant women and is completely Shomer Shabbat. It is available seven nights a week by appointment only via the Mikvah Cloud App (LINK) .\nPlease note that ladies will need to prepare at home prior to their visit, and each appointment will last max. 20 minutes.\nFor brides (kallahs), we offer special alternate availability to accommodate your needs. We look forward to providing you with a meaningful and private experience.\nWhen you need to cancel, you will be refunded everything minus the Mikvah Cloud service fee ($2).\nMikvah Cloud does not offer bookings on Erev Tisha B'Av and Erev Yom Kippur\nPlease call (000) 000-0000 or email name@example.org if you have any questions or concerns. We are happy to assist you.\nThe Dunwoody Mikvah blends ancient and hallowed Jewish tradition with contemporary living. The building includes a modern, luxurious Mikvah. It is located in an attractive and dignified setting to privately fulfill the tradition of family purity, a core component of Jewish life.\nCare was taken that the design and materials be of aesthetic quality, safety and efficiency, as well as ease of maintenance. Every effort is made to ensure that the Mikvah experience is everything that it is meant to be— a beautiful, quiet and spiritual experience; preparing a woman to return to her home happy, tranquil and fulfilled.\nVisit Mikvah.org and MikvahCalendar.com for information and resources regarding the very special mitzvah of the Mikvah.\nThe Dunwoody Mikvah Society Inc. is a registered 501.3(c) non-profit entity.\nCongregation Ariel 5237 Tilly Mill Road Dunwoody, GA 30338 (000) 000-0000 | name@example.org\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Welcome to the Dunwoody Mikvah, conveniently located behind the Ariel Synagogue at 5237 Tilly Mill Road in Dunwoody. Fr…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Welcome to the Dunwoody Mikvah, conveniently located behind the Ariel Synagogue at 5237 Tilly Mill Road in Dunwoody. Fr…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

@@ -5,6 +5,8 @@ import Image from 'next/image'
 import { isOptimizableImage, photoProps, storageThumbnailUrl } from '@/lib/imageHosts'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { categoryTint, categoryRing } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
+import { usePictureFit } from '@/lib/pictureEdge'
 
 type Props = {
   icon: string
@@ -41,7 +43,10 @@ type Props = {
   ring?: boolean
   /** 'square' for a place in a directory row (rounded corners, as in the
    *  redesign's mockups); 'circle', the default, everywhere else. */
-  shape?: 'circle' | 'square'
+  /** 'square' is a row's rounded square; 'big-square' the same shape at a
+   *  listing's 96px, its corners scaled with it (board
+   *  listing-pictures-dec13; the user, Dec 13). */
+  shape?: 'circle' | 'square' | 'big-square'
   /** Shown instead of the category's icon when there's no picture: a
    *  listing's initials, so a row of one category's places isn't the same
    *  icon repeated down the page. */
@@ -71,14 +76,24 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
   const thumb = hasImage ? storageThumbnailUrl(iconImageUrl!, sizePx) : null
   const [failedThumb, setFailedThumb] = useState<string | null>(null)
   const useThumb = thumb !== null && failedThumb !== thumb
+  // A picture shown whole has its own plain margin trimmed, and its tile
+  // filled with the colour of the trimmed picture's edges (pictureEdge.ts):
+  // Charlie's black strip on black, not on its built-in white (Dec 12).
+  const fit = usePictureFit(hasImage && wholePicture ? (useThumb ? thumb : iconImageUrl!) : null)
+  const box = fit?.box ?? null
   return (
     <span
-      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${shape === 'square' ? 'rounded-xl' : 'rounded-full'} ${className}`}
+      className={`relative flex shrink-0 items-center justify-center overflow-hidden ${shape === 'square' ? 'rounded-xl' : shape === 'big-square' ? 'rounded-[22px]' : 'rounded-full'} ${hasImage ? '' : 'category-circle '}${className}`}
       data-whole-picture={hasImage && wholePicture ? '' : undefined}
       style={
         hasImage && wholePicture
-          ? { backgroundColor: '#fff', boxShadow: 'inset 0 0 0 1px #e2e8f0' }
-          : { backgroundColor: categoryTint(color), color, ...(ring ? { boxShadow: categoryRing(color) } : {}) }
+          ? { backgroundColor: fit?.fill ?? '#fff', boxShadow: 'inset 0 0 0 1px var(--color-slate-200, #e2e8f0)' }
+          : hasImage
+            ? { backgroundColor: categoryTint(color), color, ...(ring ? { boxShadow: categoryRing(color) } : {}) }
+            : // No picture: the home's circle, pale with a deep icon (dark
+              // mode swaps them), and no ring (board category-colour-dec13,
+              // 2; the user, Dec 13).
+              categoryCircleStyle(color)
       }
       aria-hidden="true"
     >
@@ -87,25 +102,45 @@ export default function CategoryIcon({ icon, categoryId, iconImageUrl, color, cl
         // admin-pasted URL from an unlisted host throws in next/image
         // otherwise (see isOptimizableImage's own note), and that's a
         // thrown error, not a broken image icon.
-        <Image
-          src={useThumb ? thumb : iconImageUrl!}
-          alt=""
-          fill
-          sizes={`${sizePx}px`}
-          className={wholePicture ? 'object-contain p-1' : 'object-cover'}
-          // The thumbnail is already the right size, so it never goes through
-          // Vercel's optimizer (which is the whole point).
-          {...(useThumb ? { unoptimized: true } : thumb ? { unoptimized: !isOptimizableImage(iconImageUrl!) } : photoProps(iconImageUrl!))}
-          onError={useThumb ? () => setFailedThumb(thumb) : undefined}
-        />
+        box ? (
+          // The trimmed region, contained in the tile: a box of its shape,
+          // with the whole picture inside it shifted so only the region shows.
+          <span className="absolute inset-1 flex items-center justify-center" data-trimmed-picture="">
+            <span
+              className="relative max-h-full max-w-full overflow-hidden"
+              style={{ aspectRatio: box.ratio, ...(box.ratio >= 1 ? { width: '100%' } : { height: '100%' }) }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- next/image's fill refuses a size of its own; this is the file already read for its margin */}
+              <img
+                src={useThumb ? thumb! : iconImageUrl!}
+                alt=""
+                className="absolute max-w-none"
+                style={{ width: `${100 / box.w}%`, height: `${100 / box.h}%`, left: `${(-box.x / box.w) * 100}%`, top: `${(-box.y / box.h) * 100}%` }}
+                onError={useThumb ? () => setFailedThumb(thumb) : undefined}
+              />
+            </span>
+          </span>
+        ) : (
+          <Image
+            src={useThumb ? thumb : iconImageUrl!}
+            alt=""
+            fill
+            sizes={`${sizePx}px`}
+            className={wholePicture ? 'object-contain p-1' : 'object-cover'}
+            // The thumbnail is already the right size, so it never goes through
+            // Vercel's optimizer (which is the whole point).
+            {...(useThumb ? { unoptimized: true } : thumb ? { unoptimized: !isOptimizableImage(iconImageUrl!) } : photoProps(iconImageUrl!))}
+            onError={useThumb ? () => setFailedThumb(thumb) : undefined}
+          />
+        )
       ) : glyph ? (
-        <span className="flex h-[55%] w-[55%] items-center justify-center" style={{ color: `color-mix(in oklab, ${color} 70%, #000)` }} data-testid="icon-glyph">
+        <span className="flex h-[55%] w-[55%] items-center justify-center" data-testid="icon-glyph">
           {glyph}
         </span>
       ) : initials ? (
-        // A darker shade of the category's colour: the plain colour on its
-        // own light tint is too faint for small text.
-        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ color: `color-mix(in oklab, ${color} 70%, #000)` }}>
+        // In the circle's deep shade, as its icon would be. A listing's own
+        // big circle (Dec 12) has them in proportion.
+        <span className="text-[0.8125rem] font-extrabold tracking-tight" style={{ fontSize: sizePx >= 80 ? Math.round(sizePx * 0.32) : undefined }}>
           {initials}
         </span>
       ) : (

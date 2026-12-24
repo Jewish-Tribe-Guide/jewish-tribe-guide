@@ -1,0 +1,150 @@
+{
+ "id": "16-minyan-ohr-chadash",
+ "place": "Minyan Ohr Chadash",
+ "url": "https://minyanohrchadash.org/weekly-schedule/",
+ "capturedAt": 1798061726490,
+ "communityName": "Minyan Ohr Chadash",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-minyan-ohr-chadash",
+  "category": "synagogue",
+  "name": "Minyan Ohr Chadash",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://minyanohrchadash.org/schedule-and-events/weekly-schedule/",
+  "text": "Skip to content\n12/25 - Candle Lighting: 4:04 PM (Early: N/A) | Havdalah: 5:09 PM\nWeekly Schedule yonih 2026-12-19T19:43:20-07:00\nWeekday, Shabbat and Holiday Times\nWeekday Schedule\nShacharit:\nMonday – Friday: 7:15 AM\nSunday: 8:00 AM\nMincha/Ma’ariv: 15 minutes before sunset\nShabbat/Holiday Schedule\nEREV SHABBAT\nFriday, December 25th\nEarly Candle Lighting: N/A\nCandle Lighting: 4:04 PM\nMincha / Kabbalat Shabbat / Ma’ariv: 4:05 PM\nSHABBAT\nSaturday, December 26th\nShacharit: 9:00 AM\nSof Zman Kriyat Shema: 10:03 AM\nOC Shabbat Tefillah & Games (ages 5-10) in the North Wing: 10:00 AM\nOC Tot Shabbat (ages 0-4): 10:30 AM\nTehillim Class with Rivy Poupko Kletenik: On Break\nDaf Yomi with Dr. Shlomo Goldberg: 3:10 PM\nMincha: 3:55 PM\nMa’ariv: 5:04 PM\nConclusion of Shabbat: 5:09 PM\nPrint Schedule\nDownload OC 3 Month Calendar\nMinyan Ohr Chadash\n6721 51st Ave S\nSeattle, WA 98118\nStay Connected\nSign up to receive the Ohr Chadash Newsletter\n&times;\nCopyright | Minyan Ohr Chadash Funding for Minyan Ohr Chadash was made possible, in part, by a grant from the Jewish Federation of Greater Seattle.\nPage load link\nGo to Top"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:15 AM",
+   "Shacharis Sun 8:00 AM",
+   "Mincha & Maariv Sun–Thu 15 min before Sunset",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:05 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:55 PM",
+   "Maariv Sat Dec 26 5:04 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:15 AM",
+   "Shacharis Sun 8:00 AM",
+   "Mincha & Maariv Sun–Thu 15 min before Sunset",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:05 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 3:55 PM",
+   "Maariv Sat Dec 26 5:04 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

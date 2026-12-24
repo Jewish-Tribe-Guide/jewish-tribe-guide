@@ -1,0 +1,1671 @@
+{
+ "id": "19-lower-merion-synagogue",
+ "place": "Lower Merion Synagogue",
+ "url": "https://www.lowermerionsynagogue.org/daily-weekly-learning",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "224c46dc-3191-484c-acd6-9e0014ddaac3",
+  "category": "synagogue",
+  "name": "Lower Merion Synagogue",
+  "address": "123 Old Lancaster Rd, Bala Cynwyd, PA 19004, USA",
+  "website": "https://www.lowermerionsynagogue.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 40.0010403,
+   "lng": -75.2388422
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "sun"
+    ],
+    "time": "7:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m2",
+    "days": [
+     "sun"
+    ],
+    "time": "8:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "mon",
+     "thu"
+    ],
+    "time": "6:45am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m4",
+    "days": [
+     "tue",
+     "wed",
+     "fri"
+    ],
+    "time": "7:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m5",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "time": "8:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m6",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "10 min before Sunset",
+    "anchor": "sunset",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -10
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "7dcd6f9b-b655-4d2d-b8bc-055558ce0bb2",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 22 – Oct 24",
+    "minyanim": [
+     {
+      "id": "23cdb623-1080-4610-9455-c06d5752835d",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4e4e85e0-9387-430d-9a65-9ef1abaf5627",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5f383b9c-ab8b-4eb4-ae02-0fd739a43388",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "115f1ab1-c5a8-48f7-a03b-fefaa9050b25",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "6:00 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "cbff7efd-5cfc-4c9e-a0eb-dc41bd402f0e",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "8159c713-33ae-4102-a625-b03856caa192",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b500f1d8-a8e3-4eeb-bc03-2b63a1b44a55",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "5:55 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "b9ff9824-96f5-40d4-b69d-1731eb46c41c",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c8a2b9ff-ee4d-4cd2-97a2-44c38e72b5c4",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ed10fbb0-0d8a-4c23-b347-cc6d89f19bd6",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0be24635-a90e-4305-b8b6-dcdace9f9a42",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:15 AM",
+      "notes": "Teen Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "34cc23df-1c90-48ab-9cdd-6ed9c7f5835e",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "4:00 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "ac74e678-30ad-4d95-b511-581aa7a77d15",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "5:40 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "32c8fd28-8821-4244-81df-b4bb081ab6be",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "6:57 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-10-22T23:00:13.994Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "c971110d-4527-4e2e-a499-430d1b6cdf8c",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "minyanim": [
+     {
+      "id": "fd7f9945-4c47-4304-a22d-ee074c79575a",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a13cf1b6-0532-44bc-955b-7c9d5e6031a9",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bcc80a8b-d0ad-4b85-9eb3-73b06f0c1c80",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "10 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -10
+     },
+     {
+      "id": "22d92d5c-8e2f-4b71-9071-3cde8c85c312",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "633662be-28d9-4776-a7c7-cd52011e58b9",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3e8d9863-ebcd-4b65-a21b-23020e567afe",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "10 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -10
+     },
+     {
+      "id": "07247e07-e4a9-49b1-8ae1-5ee1059fdcf9",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bc05fa39-0050-4938-8846-d2e3890fc7e1",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1e3628d9-197d-4122-b324-a64265436786",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "10 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -10
+     },
+     {
+      "id": "a10e2907-f944-4ddc-9900-dd5b8931ad9f",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "8502f238-4277-4d3c-abcb-31956bce9616",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "21feb464-47ab-47c7-abd7-c5bbd3956577",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "10 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -10
+     },
+     {
+      "id": "bd357d00-1365-46a5-926a-7ce50bd458e8",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "dd35269b-be41-435c-83d8-1178a6506a11",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "57103acd-c72b-4a87-97e6-b31f1ef4e312",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "10 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -10
+     },
+     {
+      "id": "dedc6c4b-cec7-43c8-9458-f50ccd406b99",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5a266ae0-932a-434c-b6fc-a59b928b063a",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f38a8de5-7bb2-47d1-91af-7e1a1b4a9e7d",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4f5fef40-918f-4424-b009-2e7da2ff0325",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a0a31d61-cec1-431f-b97f-b0e428825d67",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e2ca575d-1474-4fe4-9fe1-7fa3fe0ea485",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "967c7924-7640-4fea-8319-475a7bb8b088",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "4:00 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "0b449c5f-8638-45f5-aa8c-588334626607",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "5:35 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "6d7938cd-d118-4d17-bc2d-9fc7b2e63d56",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "6:48 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "d48448f6-4946-429a-878e-9e94e3426c00",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:15am",
+      "notes": "Teen minyan",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-30T11:33:04.582Z"
+   },
+   {
+    "id": "87507798-40b4-4d86-8175-385420096bd2",
+    "to": "2026-11-14",
+    "from": "2026-11-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 11 – Nov 13",
+    "minyanim": [
+     {
+      "id": "ebbaaff1-b34f-4814-bb41-b17c8499cb9b",
+      "on": [
+       "2026-11-11"
+      ],
+      "time": "6:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bab099bd-23cb-402f-962f-a0e4cc403c72",
+      "on": [
+       "2026-11-11"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "99b38f60-232e-4659-8c2e-3c5e260f5e4a",
+      "on": [
+       "2026-11-11"
+      ],
+      "time": "4:35 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "d83fe979-32b6-4828-9338-5ecaa4154ffd",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "828957a7-95f9-4d92-8bd3-97a8d73ff8ab",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "594c1d33-d96c-415f-ad30-bf3db378e2b2",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "4:35 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "77567a6c-84fe-41fa-ba88-5185738ab112",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "2bf0111a-1ea5-41c3-ab6b-cabea0224637",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "9fa6aed2-fcce-4613-8ef3-ca325bd74fb4",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "4:35 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "3931cdc3-9a17-4467-b7f1-2574bdd4479a",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0b247ce3-317a-4499-9617-b07161fb6a05",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "eac75057-c116-4037-94b2-60378702d7fc",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b9652f99-adee-4e9c-9dec-07d0bef0e705",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0d690432-b1a5-4988-8f77-db6e67fd4815",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "12:15 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "9de32435-d452-499d-b282-ca595fe0e390",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "4:20 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "1e8c6d36-b7fe-4e35-b76e-3cc7f093333d",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "5:33 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-13T07:49:15.411Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "32090199-91e5-4b3a-b8e6-9e606a0c35aa",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 20",
+    "minyanim": [
+     {
+      "id": "48d6632f-b56c-4067-8f9e-23b1c9e4393a",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "23fd24fc-d9b9-47e4-8380-25d2151b6a3d",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c16783fa-9013-484c-92d5-aafdbeabc2b7",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "12:15 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "8dbee952-f288-431d-92d8-d06aafec4579",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "4:35 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "aafadd0f-0c4b-4b31-9f59-9537c9ee39e1",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "7c4070ad-e4b7-420a-859e-76a882d647f5",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "51e8a585-5a2f-4fb4-9636-a463959e4b32",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c70046ee-654b-444d-9719-6a8b708dd9c3",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "4:30 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "98db7eee-0476-442c-8e23-5ee8df2b5049",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "5469bda3-1adc-4d2e-a27f-27fc16bb8eea",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1e19bcd9-a2cf-4f11-bf86-78457ab87f7b",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "fe4915a7-5680-48a3-9757-8c078aac9132",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "394c159b-aa7f-47bc-a9c0-2b375bb54a97",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "4:30 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "f310b88a-1f89-4947-9343-6beafb7cba59",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "28734931-5841-4a03-ac9e-a50d0049d2b3",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "45259d8e-d898-4426-8674-eae1cd07ce29",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "500d1cd9-2f00-4b3b-9a0f-0592ca1aaa79",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "4:30 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "279cf301-64ea-432e-96f8-045399bf1776",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c9045942-56e5-4106-8feb-332eaf7dc09d",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3b37ad96-8b23-402f-8aa9-94cb0e1652df",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "b73d1841-7f5e-4acf-8a83-25190ba4a669",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "4:30 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "4169e3aa-6468-4bb2-8cd0-e13f1027920f",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7441aa29-ef5e-4d1d-aac0-de353fb7a7e2",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "4:30 PM",
+      "notes": "Mincha",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "53070802-9ae9-4fb1-8ef8-34b9cbe2b4e2",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b8d1323a-ea9b-4377-9e59-76bab6509dd1",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "173203e7-26ac-4d4c-9ee4-00a6039447b0",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ae6cdd19-bb12-4c08-bdfb-a28b4331c0db",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "310c9026-0228-4cd8-bcdd-4293e8d1c84d",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "12:17 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "8a8ffdde-b58d-4c2f-b7b1-3babd4832c1e",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "2:45 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "57221637-85f8-4f6f-af49-0220149f35b8",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "4:15 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "c43e2f67-834d-482b-b3ff-1fb384c9325a",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "5:28 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-20T07:01:59.791Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "5ece7135-6910-429d-aaa0-f64c1b0f57c2",
+    "to": "2026-11-27",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 27",
+    "parts": [
+     "weekdays"
+    ],
+    "minyanim": [
+     {
+      "id": "46db86f7-812a-4a5e-8f44-efde5bdc5893",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b45669a2-b10b-4aab-9be9-6f673655efb2",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "8:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "97cabad1-b31e-405e-b466-376bb20638d5",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "12:17 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "a64f1fb8-617a-4ace-82fa-87098523de75",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "28da6da4-bbda-4ffa-9046-78a8989d7ac2",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "e3355987-ad53-43a6-a452-8e2a71458f6c",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a8753aba-e29f-40ab-b720-500836186ec4",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e66e1220-2bbe-493a-9c50-a6b4c6e114fa",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "60d5f20c-a607-4892-9c0c-caa8f74d2c0b",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "ced00e83-9e35-4b6c-a9b9-cf77e17fcff9",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e443748d-f4d4-440e-bfeb-f10b8b9a354d",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3fb15397-ea6a-41b6-b4f9-46c2fc3ad670",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "365bda1c-9464-4115-802b-2b5c4f7885dc",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "10eef7f7-8415-45b3-b6bf-915df22b2138",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "662b57c1-c31d-4410-b6e1-19e1badabdc5",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4c60f5b5-8d14-4db0-9165-c70f1a1d4d41",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "70078d03-3f0c-4722-b8b2-b32f0a5b2902",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "7:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5ebcabb6-1188-4b43-89f5-e30a203719ea",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "8:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4cd4e8bb-90f2-4ee0-b2ed-bbf6caad4b7f",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "12:18 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "a81bb352-42e7-48f4-9638-4ce968ebe3c0",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "f6e49181-328d-4b1d-af7f-8b84610ae254",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "526abfe7-fe92-4dca-be49-849de5bc9568",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "31fcba0d-7ed6-454b-8fa6-91365f884501",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "9560cf51-49f2-45d5-bef1-d67bfe5b7629",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "12:18pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "fa4b495a-4491-45a7-bc97-8bece1552464",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c5e010ee-523e-421d-bb10-164a6da44bf2",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "92125c2a-fa53-4c11-acc1-7908db4cd1f5",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "12:18 PM",
+      "notes": "Gedolah",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-20T07:01:59.791Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "0bfd00e5-ac75-4b95-b0bd-9c970f5e0121",
+    "to": "2026-11-28",
+    "from": "2026-11-27",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "d8ac4e67-db8a-41e6-95bd-42ea4b52bf03",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ea2b5d36-5930-4509-9f08-d134278683e4",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "22267435-3b0f-410a-a162-f5dd1f6cb0ef",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "564214a5-ac45-4ed1-ba73-1f4bbd690fc3",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:15 AM",
+      "notes": "Shacharit: / / (Sephardic Minyan) /",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "25294c70-8b79-44b1-9166-33691d046c35",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:15 AM",
+      "notes": "Teen Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ec6d59d1-e239-44e7-b184-4dadf1f66faa",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "12:19 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "32a218a0-5082-4b84-80e1-e5e49f27271c",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "2:45 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "e1cb4f20-d95d-4a9c-8689-28b3df24545b",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "4:10 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "75d8d096-0bfd-4378-85a8-0f928fc25edd",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "5:24 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-28T07:01:10.363Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "a5464112-26e5-4ec3-b344-b2867e50c557",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "83731f9a-e595-4c86-925d-0ba0ffc2de23",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "7:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7c97d9cd-2019-47fd-a34a-8241de48b7cc",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "8:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7fa83f47-fbf8-49ef-8136-aa417601fd9e",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "12:19 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "4c89401e-bb37-40c4-b9df-3c54ffdaa1a9",
+      "on": [
+       "2026-11-29",
+       "2026-11-30",
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-03"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "c8a358af-f0c4-46b7-a679-632c4b5c50b5",
+      "on": [
+       "2026-11-29",
+       "2026-11-30",
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-03"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "8b8a5d77-2391-4d81-9d2e-8d199c36071c",
+      "on": [
+       "2026-11-30",
+       "2026-12-03"
+      ],
+      "time": "6:45 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3cfd54db-72ed-4860-b6bb-e20c0e1190d6",
+      "on": [
+       "2026-11-30",
+       "2026-12-01",
+       "2026-12-03",
+       "2026-12-04"
+      ],
+      "time": "8:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "31d168c0-f98a-4b40-91f5-1519b6006a66",
+      "on": [
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-04"
+      ],
+      "time": "7:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "05dd6660-876d-4a55-9536-283157d0e496",
+      "on": [
+       "2026-12-02"
+      ],
+      "time": "8:00 AM",
+      "notes": "Siyum following the 8:00 AM Shacharit minyan given by Rabbi Jonathan Levene to commemorate the Yahrzeit of Rabbi…",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e4087bb5-acf0-4e7f-9a99-a7d05ed5fa3d",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "12:21 PM",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-29T07:00:52.209Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b73c15fe-ba0e-4455-96cb-df5318650353",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "caa8ad72-cfb3-4973-8069-1151436b2653",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "cff7cdae-4e56-48b4-879a-c77e4d604812",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7809d117-fce1-41cc-80d0-be5f297e9c12",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3d8f2d91-c163-45a2-922d-281cf4707065",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "05ab9661-e91f-4571-ad3d-375b2b2b1621",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:15 AM",
+      "notes": "Shacharit: / / (Sephardic Minyan) /",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "35bf5150-1cef-4d26-87e9-05b7d23eff4f",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:15 AM",
+      "notes": "Teen Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "11859e21-920b-4810-820d-c405e745e73a",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "12:22 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "6a2521fa-6374-4443-bdbc-9657e105a4a2",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "2:45 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "a4a77ffa-59d9-463e-a085-c839fe57702a",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "4:10 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "340a8371-ef0b-4c3c-986b-d19d1946a57c",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "5:23 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-12-04T19:00:44.003Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "90916997-c822-4240-9791-6fa16a1ea775",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "a431e4c8-70d6-4bac-9788-d38cf2f54580",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "12:24 PM",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-11T17:00:42.893Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "ef6e61d0-c412-4a4f-a990-f4f838200bca",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "540371a8-bd94-4bcd-bbe1-1603a3cd9dcc",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "4:25 PM",
+      "notes": "Kabbalat Shabbat",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "8aca3e85-2813-4ad1-99be-9c992f050a9c",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "7:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d9d63c56-10d0-4a53-878c-6c69a8df2d44",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "baf9afb9-81fe-4d2d-bb12-fb34f2af8bb4",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "8:45 AM",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "24c75efc-560b-48a3-a90a-b75732878e21",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:15 AM",
+      "notes": "Shacharit: / / (Sephardic Minyan) /",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c0f0d193-07a4-449f-a1e5-47e7d615e143",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:15 AM",
+      "notes": "Teen Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a4bed642-6117-46eb-a902-35dca98b1a88",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "12:24 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "a710d4b2-3929-4801-83e8-1c929d7298d2",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "2:45 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "c86df0f2-d008-4065-bc97-bbf734736ec6",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "4:10 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "dda5aef5-613e-43c5-abf9-2bc8fb66c5cf",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "5:23 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-12-11T17:00:42.893Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "4eb54196-fbde-4b5e-807c-44a41d175df4",
+    "to": "2026-12-13",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "33cf14a3-5595-4fd4-a0e6-bbd0d76e9e74",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "7:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "2a166993-55b0-4803-932f-4375dd830404",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "8:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6e588b7d-2d71-4529-97a2-8742c6a28d18",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "12:25 PM",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "4230870d-5ca2-486a-8bca-62a7361f8e8f",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "4:25 PM",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "454fa9a2-4e09-49c4-a6e3-185a19c31a9a",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "9:00 PM",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-12-11T17:00:42.893Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.lowermerionsynagogue.org/daily-weekly-learning",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nMarketplace\nAbout Us\nOur Rabbis\nLet Us Welcome You\nMembership Application\nProfessional Staff\nBoard & Committees\nSisterhood\nHistory\nCommunity Resources\nDonate/Sponsorship\nGeneral Donation\nKiddush & Seudah Shlishit\nRabbi's Charity Fund\nBimah Flowers\nOne Gift\nAdditional Opportunities\nEducation Sponsor\nOne Shul One Mesechta\nSecurity\nSenior Programing\nShabbat Group(s)\nTeen kiddush\nMazal Tov Kiddush\nEducation\nDaily & Weekly Learning\nMidreshet Yom Rishon\nTea & Torah\nYouth\nYouth Groups\nYouth News & Events\nRitual\nMi Sheberach\nLeining Schedule & Sign-Up\nNichum Aveilim\nMemorial Plaque\nBook Simcha/Event\nApproved Caterers\nRental Rates & Request a Date\nCalendar\nMonthly Calendar\nZmanim\nShul Cloud Calendar\nContact Us\nCholim Form\nBuilding Access\nMarketplace\nDaily & Weekly Learning\nHome\n>\nEducation\n>\nDaily & Weekly Learning\nEducation\nDaily & Weekly Learning\nOne Shul-One Masechta\nLearn one amud a week of Gemara: shiurim on the weekly amud take place on most days (i.e., multiple shiurim on the same amud every week and attendees can choose from whichever shiur is convenient). Shiurim take place on Shabbat, Monday, Tuesday and Wednesday nights.\nPlease contact Ronel Elul ( name@example.org ) with any questions.\nDaf Yomi\nSunday morning\nAfter the 7:30 AM Shacharit\nMonday – Friday morning\n45 minutes before the early Shacharit minyan\nShabbat\nTypically takes place in between Mincha and Maariv\nOther Weekday Shiurim\nTuesdays · 10:30 AM\nRabbi Shmidman’s Parsha Shiur\nIn-depth study of Chumash, for women only.\nTuesdays · 3:00 PM\nRebbetzin Adina Shmidman’s Shiur\nAlternate Tuesdays, for women only; topics range from Navi to Tefillah.\nTuesdays · 8:00 PM\nAdvanced Gemara Shiur\nWith Rabbi Shmidman.\nWednesdays · 8:00 PM\nTalmud Class for Beginners\nWith Gilad Gevaryahu.\nShabbat Shiurim\nHalacha Shiur\nAfter the Hashkamah minyan\nWeekly Parsha Shiur\n15 minutes after the 9:00 AM Shacharit minyan concludes, or 11:15 AM, whichever is later\nPirkei Avot with Rabbi Shmidman\n1 hour before Mincha in the spring & summer\nTea and Torah\nMonthly shiur and refreshments for women on Shabbat afternoons. More about Tea and Torah\nAdditional Learning Opportunities\nWinter months\nMotzei Shabbat Family Learning\nLMS Youth presents Saturday night learning geared towards children, for children and their parents, with the option to study independently or with study packets.\nAnnual event\nTanach-a-thon\nParticipants work together to complete the entire Tanach in one evening.\n10 Tevet 5787\nEducation\nDaily & Weekly Learning\nMidreshet Yom Rishon\nTea & Torah\nLOWER MERION SYNAGOGUE\n123 Old Lancaster Road\nBala Cynwyd, PA 19004-6528\nPhone: (000) 000-0000\nEmail: name@example.org\nBuilding Access Staff & Contacts Member Directory Calendar Donate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": []
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

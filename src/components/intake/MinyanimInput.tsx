@@ -6,6 +6,7 @@ import {
   type Minyan,
   type MinyanDayKey,
   TEFILLAH_ORDER,
+  USUAL_TEFILLOS,
   TEFILLAH_LABELS,
   ALL_MINYAN_DAYS,
   SEASON_LABELS,
@@ -25,6 +26,7 @@ const DAY_SHORT: Record<MinyanDayKey, string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Holiday',
+  fast_day: 'Fast day',
 }
 
 // crypto.randomUUID(), not a sequential counter — a counter restarts at 1 on
@@ -160,7 +162,7 @@ export default function MinyanimInput({ label, value, onChange, days: dayChoices
                 }}
                 className={inputClass}
               >
-                {TEFILLAH_ORDER.filter((t) => t !== 'shabbos_mussaf' || t === row.tefillah).map((t) => (
+                {TEFILLAH_ORDER.filter((t) => USUAL_TEFILLOS.includes(t) || t === row.tefillah).map((t) => (
                   <option key={t} value={t}>
                     {TEFILLAH_LABELS[t]}
                   </option>
@@ -289,7 +291,7 @@ export default function MinyanimInput({ label, value, onChange, days: dayChoices
                 <button
                   type="button"
                   onClick={() => setExpanded((x) => ({ ...x, [row.id]: true }))}
-                  className="text-xs text-primary hover:underline cursor-pointer pl-1"
+                  className="text-xs text-ink hover:underline cursor-pointer pl-1"
                 >
                   + Add earliest/latest limits
                 </button>
@@ -307,7 +309,7 @@ export default function MinyanimInput({ label, value, onChange, days: dayChoices
                     className={[
                       'cursor-pointer select-none rounded px-2 py-0.5 text-xs font-medium border transition-colors',
                       active
-                        ? 'bg-primary text-white border-primary'
+                        ? 'bg-ink text-(--color-white) border-ink'
                         : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100',
                     ].join(' ')}
                   >
@@ -330,7 +332,7 @@ export default function MinyanimInput({ label, value, onChange, days: dayChoices
       <button
         type="button"
         onClick={addRow}
-        className="mt-2 text-sm text-primary hover:underline cursor-pointer"
+        className="mt-2 text-sm text-ink hover:underline cursor-pointer"
       >
         + Add minyan
       </button>

@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { shareDescription, type SiteSettings } from '../src/lib/siteSettings'
-import { defaultCommunity, defaultCommunitySlug, ready, serverMarkup } from './helpers'
+import { defaultCommunity, defaultCommunitySlug, minyanimCategory, needs, ready, serverMarkup } from './helpers'
+import { listingSlug } from '../src/lib/listingSlug'
+import { routes } from '../src/lib/routes'
 import { madeByTests } from './testMadePages'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -90,4 +92,23 @@ test('a shared home page link says the big line and the line under it', async ({
   const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
   expect(decode(html.match(/<meta property="og:description" content="([^"]*)"/)?.[1] ?? '')).toBe(expected)
   expect(decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '')).toBe(expected)
+})
+
+// A place's own link carries the answer (job 18): sent to a group, the
+// preview is often all anyone reads, so a shul's says its usual times, not
+// only its address (placePreview.ts).
+test("a shul's link preview gives its usual weekday times", async ({ request }) => {
+  const community = await defaultCommunitySlug(request)
+  const shuls = await minyanimCategory(request, community)
+  needs(shuls, 'a page of shuls')
+  const body = await (await request.get(`/api/resources?category=${shuls.id}&community=${community}`, { timeout: 45_000 })).json()
+  const key = ((shuls as { detailFields?: { key: string; type: string }[] }).detailFields ?? []).find((f) => f.type === 'minyanim')?.key ?? 'minyanim'
+  const shul = ((body.resources ?? []) as ({ id: string; name: string } & Record<string, unknown>)[]).find((r) =>
+    ((r[key] ?? []) as { days?: string[] }[]).some((m) => (m.days ?? []).some((d) => ['mon', 'tue', 'wed', 'thu'].includes(d))),
+  )
+  needs(shul, 'a shul with weekday minyanim')
+
+  const html = await (await request.get(routes.listing(community, shuls.id, listingSlug(shul)))).text()
+  const description = html.match(/<meta property="og:description" content="([^"]*)"/)?.[1] ?? ''
+  expect(description).toMatch(/^Weekdays: /)
 })

@@ -11,12 +11,18 @@ import {
   hoursWatchChanges,
   homePageReads,
   homePageWatchChanges,
+  hoursPagesToRead,
   looksLikeHours,
   ownSiteCategories,
   siteGap,
   timesPagesToRead,
   PAGE_STOPPED_CREATOR,
   sourceLine,
+  HOURS_SEARCHED_CREATOR,
+  NO_WEBSITE,
+  hoursSearchedUrl,
+  searchDue,
+  stopsAfterNothing,
 } from './hoursJob'
 import { LISTING_PAGE_WATCH_CREATOR } from './listingPageWatch'
 import type { Watch, WatchCheck } from './watches'
@@ -42,6 +48,65 @@ describe('looksLikeHours', () => {
   it('is a page that books by appointment: its note is all it says of its hours (Mei Shalva, Oct 22)', () => {
     expect(looksLikeHours({ text: 'Schedule your appointment (48 hours advance notice would be appreciated)', pdf: null })).toBe(true)
     expect(looksLikeHours({ text: 'On Shabbos, by appointment only, one hour after candle-lighting time.', pdf: null })).toBe(true)
+  })
+  it('is not a page that only mentions an appointment (Ohel Leah’s What to expect, Dec 21)', () => {
+    expect(looksLikeHours({ text: 'If you prefer to pay online before your appointment, you can.', pdf: null })).toBe(false)
+    expect(looksLikeHours({ text: 'Appointments', pdf: null })).toBe(false)
+    expect(looksLikeHours({ text: 'Contact an attendant on duty for an appointment.', pdf: null })).toBe(true)
+    expect(looksLikeHours({ text: 'Please schedule your appointment at least 48 hours ahead of time.', pdf: null })).toBe(true)
+  })
+})
+
+describe('stopsAfterNothing', () => {
+  const read = (result: WatchCheck['result'], h: number) => ({ lastCheck: { ...check(result), at: ago(h) } })
+  // Each night's update applied to the watch, as runAndRecord does.
+  const nights = (w: Watch, results: WatchCheck['result'][]) =>
+    results.reduce((cur, r, i) => ({ ...cur, ...stopsAfterNothing(cur, read(r, 100 - i)) }) as Watch, w)
+
+  it('stops a found page the AI read as nothing three times running', () => {
+    const w = nights(watch({ lastCheck: null }), ['nothing', 'nothing', 'nothing'])
+    expect(w).toMatchObject({ createdBy: PAGE_STOPPED_CREATOR, active: false })
+    expect(w.lastCheck?.nothingReads).toBe(3)
+  })
+
+  it('keeps one read as nothing twice, and starts again after a read that found something', () => {
+    expect(nights(watch({ lastCheck: null }), ['nothing', 'nothing'])).toMatchObject({ createdBy: HOURS_FOUND_CREATOR, active: true })
+    expect(nights(watch({ lastCheck: null }), ['nothing', 'nothing', 'agrees', 'nothing', 'nothing'])).toMatchObject({ createdBy: HOURS_FOUND_CREATOR, active: true })
+  })
+
+  it('counts a fresh read only, not the last read carried to an unchanged page', () => {
+    const once = nights(watch({ lastCheck: null }), ['nothing', 'nothing'])
+    const carried = stopsAfterNothing(once, { lastCheck: once.lastCheck })
+    expect(carried).toEqual({ lastCheck: once.lastCheck })
+  })
+
+  it('starts again after an unreadable read, and never stops a page given by hand', () => {
+    expect(nights(watch({ lastCheck: null }), ['nothing', 'unreadable', 'nothing', 'nothing'])).toMatchObject({ active: true })
+    expect(nights(watch({ lastCheck: null, createdBy: LISTING_PAGE_WATCH_CREATOR }), ['nothing', 'nothing', 'nothing'])).toMatchObject({ active: true, createdBy: LISTING_PAGE_WATCH_CREATOR })
+  })
+})
+
+describe('hoursPagesToRead', () => {
+  const page = (text: string) => ({ text, pdf: null })
+  const footer = 'Appointments\nSchedule your appointment (48 hours advance notice would be appreciated)'
+
+  // Mei Shalva's pages as the Dec 21 dry run read them.
+  it('reads a footer’s hours from the first page with it, not from every page', () => {
+    expect(hoursPagesToRead([
+      page(`Welcome\n${footer}`),
+      page(`Mikvah appointments are $30.\nSchedule your appointment online\n${footer}`),
+      page(`What is a Mikvah?\nA mikvah is a pool.\n${footer}`),
+      page(`Contact Us\n215-555-0100\n${footer}`),
+    ])).toEqual([true, true, false, false])
+  })
+
+  it('reads a page with hours of its own, a Contact us page too (LMC’s winter and summer hours)', () => {
+    expect(hoursPagesToRead([
+      page('The mikvah will be open from 7:30PM – 9:30PM every weeknight.'),
+      page('Contact Us\n7:30-9:30 PM (Winter)\n8:30-10:30 PM (Summer)\nThe mikvah will be open from 7:30PM – 9:30PM every weeknight.'),
+      null,
+      { text: null, pdf: 'JVBERi0' },
+    ])).toEqual([true, true, false, true])
   })
 })
 
@@ -283,5 +348,45 @@ describe('hoursSection', () => {
       { pages: [], off: true },
     ]
     expect(hoursCounts(places, NOW)).toEqual({ checked: 1, toCheck: 1, cantRead: 1, didntLoad: 1, waiting: 0, off: 1 })
+  })
+})
+
+// Dec 21: the morning run searched every place's website every night. A
+// search now stands until there's a reason to look again.
+describe('searchDue', () => {
+  const place = { id: 'lmc', website: 'http://lmcmikvah.org/' }
+  const record = (daysAgo: number, lastError: string | null, website: string | null = place.website) =>
+    watch({ id: 's', url: hoursSearchedUrl('lmc', 'hours'), createdBy: HOURS_SEARCHED_CREATOR, active: false, lastRunAt: ago(daysAgo * 24), lastError, pageHash: website })
+  const page = (over: Partial<Watch> = {}) => watch({ id: 'p', url: 'https://lmcmikvah.org/mens-mikvah/', ...over })
+
+  it('searches a place never searched', () => {
+    expect(searchDue(place, 'hours', [], NOW)).toBe('new')
+    expect(searchDue(place, 'hours', [page()], NOW)).toBe('new')
+    // Another job's search, or another place's, isn't this one's.
+    expect(searchDue(place, 'hours', [{ ...record(1, null), url: hoursSearchedUrl('lmc', 'times') }], NOW)).toBe('new')
+    expect(searchDue(place, 'hours', [{ ...record(1, null), url: hoursSearchedUrl('mei', 'hours') }], NOW)).toBe('new')
+  })
+
+  it('leaves a search that found pages for three months', () => {
+    expect(searchDue(place, 'hours', [record(1, null), page()], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(89, null), page()], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(90, null), page()], NOW)).toBe('due')
+  })
+
+  it('looks again sooner at a site with nothing on it, and sooner still at one that didn’t open', () => {
+    expect(searchDue(place, 'hours', [record(29, 'Read its website: no hours on it.')], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(30, 'Read its website: no hours on it.')], NOW)).toBe('due')
+    expect(searchDue({ ...place, website: null }, 'hours', [record(30, NO_WEBSITE, null)], NOW)).toBe('due')
+    expect(searchDue(place, 'hours', [record(6, 'Its website wouldn’t open: it couldn’t be reached.')], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(7, 'Its website took too long to read.')], NOW)).toBe('due')
+  })
+
+  it('searches at once when its website changed or a page it found broke', () => {
+    expect(searchDue(place, 'hours', [record(1, null, 'http://old.example/')], NOW)).toBe('website changed')
+    expect(searchDue({ ...place, website: null }, 'hours', [record(1, null)], NOW)).toBe('website changed')
+    expect(searchDue(place, 'hours', [record(1, null), page({ failingSince: ago(30) })], NOW)).toBe('page broken')
+    // A page turned off, or added by hand, isn't the search's to redo.
+    expect(searchDue(place, 'hours', [record(1, null), page({ failingSince: ago(30), active: false })], NOW)).toBeNull()
+    expect(searchDue(place, 'hours', [record(1, null), page({ failingSince: ago(30), createdBy: 'admin' })], NOW)).toBeNull()
   })
 })

@@ -269,6 +269,28 @@ describe('a schedule of the same name merges day by day', () => {
   })
 })
 
+// B'nai Abraham, Dec 22: its page's "Friday night services" was read as
+// Kabbalas Shabbos in some readings, and the listing has that time as
+// Mincha & Maariv. The page isn't its whole schedule (evenings are "call
+// to find out"), so the listed row was kept and the page's line went
+// uncounted: lost from what the reader was said to have read.
+describe('a time the listing has under another name, on a page that isn’t the whole schedule', () => {
+  it('is one the page gave: the listed row is the same, not merely kept', () => {
+    const shul: Minyan[] = [
+      { id: 's', tefillah: 'shacharis', days: ['mon', 'fri'], time: '7:15am' },
+      { id: 'f', tefillah: 'mincha_maariv', days: ['fri'], time: '7:00pm' },
+      { id: 'm', tefillah: 'mincha_maariv', days: ['mon'], time: '4:30pm' },
+    ]
+    const partial: RegularReading = { kind: 'schedule', complete: false, season: null, title: null, startsOn: null, from: null, to: null, times: [t({ tefillah: 'shacharis', days: ['mon', 'fri'], time: '7:15am' }), t({ tefillah: 'kabbalas_shabbos', days: ['fri'], time: '7:00pm' })] }
+    const u = compareTimes(shul, partial, { season: null, newId })
+    expect(u.rows.filter((r) => r.day === 'fri').map((r) => `${r.tefillah} ${r.time} ${r.status}`).sort()).toEqual(['mincha_maariv 7:00pm same', 'shacharis 7:15am same'])
+    // Monday's Mincha, which the page doesn't give, is still only kept.
+    expect(u.rows.filter((r) => r.day === 'mon' && r.tefillah === 'mincha_maariv').map((r) => r.status)).toEqual(['kept'])
+    // And nothing on the listing changes.
+    expect(applyUpdate(shul, u, { newId }).changes).toEqual([])
+  })
+})
+
 // Oct 16: a minyan that only runs when enough sign up. A message gives its
 // time, never how it gets its ten, so a new time for it keeps it one; and
 // the same time on another day that isn't one stays its own minyan.
@@ -462,5 +484,70 @@ describe('a whole usual schedule changes only the parts it gives', () => {
   it('Shabbos times alone leave the weekday times standing', () => {
     const u = compareTimes(shul, schedule([t({ tefillah: 'shacharis', days: ['sat'], time: '9:30am' })]), { season: null, newId })
     expect(u.rows.filter((r) => r.status === 'gone').map((r) => `${r.day} ${r.tefillah}`)).toEqual(['fri mincha_maariv'])
+  })
+})
+
+// Riverdale's page (Dec 19): "Rosh Chodesh: 6:20AM , 7:15AM" beside its
+// weekday times. Its Rosh Chodesh times are usual times, compared with the
+// listing's; a page silent on Rosh Chodesh says nothing about them.
+describe('times for Rosh Chodesh, fast days and public holidays', () => {
+  const listing: Minyan[] = [
+    { id: 'w', tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:30am' },
+    { id: 'rc', tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:15am' },
+    { id: 'h', tefillah: 'shacharis', days: ['holiday'], time: '8:00am' },
+  ]
+  const page = (times: ReadRegularTime[]): RegularReading => ({ ...WINTER, season: null, startsOn: null, complete: true, times })
+  const weekdays = t({ tefillah: 'shacharis', days: ['mon', 'thu'], time: '6:30am' })
+
+  it('compares the times a page gives for them', () => {
+    const u = compareTimes(listing, page([weekdays, t({ tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:20AM' }), t({ tefillah: 'shacharis', days: ['fast_day'], time: '6:30 am' })]), { season: 'winter', newId })
+    const rows = u.rows.filter((r) => r.status !== 'kept').map((r) => `${r.day} ${r.time} ${r.status}`)
+    expect(rows).toEqual(['mon 6:30am same', 'thu 6:30am same', 'rosh_chodesh 6:20AM changed', 'fast_day 6:30 am new'])
+    const { minyanim, changes } = applyUpdate(listing, u, { newId })
+    expect(minyanim.filter((m) => m.days.some((d) => ['rosh_chodesh', 'fast_day', 'holiday'].includes(d))).map((m) => `${m.days.join(',')} ${m.time}`).sort()).toEqual([
+      'fast_day 6:30 am',
+      'holiday 8:00am',
+      'rosh_chodesh 6:20AM',
+    ])
+    expect(changes).toContain('Changed: shacharis · Rosh Chodesh · 6:20AM, was 6:15am')
+  })
+
+  // West Hempstead's "Shabbat & Holidays … Shacharit 9:00 am" (Dec 20): the
+  // Yom Tov days are usual times too, and a page's are kept.
+  it('keeps a page’s Yom Tov times', () => {
+    const u = compareTimes(listing, page([weekdays, t({ tefillah: 'shacharis', days: ['sat', 'yom_tov'], time: '9:00 am' })]), { season: 'winter', newId })
+    expect(u.rows.filter((r) => r.status === 'new').map((r) => `${r.day} ${r.time}`)).toEqual(['sat 9:00 am', 'yom_tov 9:00 am'])
+    const { minyanim } = applyUpdate(listing, u, { newId })
+    expect(minyanim.filter((m) => m.days.includes('yom_tov')).map((m) => `${m.days.join(',')} ${m.time}`)).toEqual(['sat,yom_tov 9:00 am'])
+  })
+
+  it('leaves them alone when the page gives none', () => {
+    const u = compareTimes(listing, page([weekdays]), { season: 'winter', newId })
+    expect(changesAnything(u)).toBe(false)
+    expect(applyUpdate(listing, u, { newId }).minyanim.map((m) => m.id).sort()).toEqual(['h', 'rc', 'w'])
+  })
+
+  it('keeps them through a saved update', () => {
+    const u = compareTimes(listing, page([weekdays, t({ tefillah: 'shacharis', days: ['rosh_chodesh'], time: '6:20AM' })]), { season: 'winter', newId })
+    expect(cleanUpdate(JSON.parse(JSON.stringify(u)))?.rows.map((r) => r.day)).toEqual(u.rows.map((r) => r.day))
+  })
+})
+
+// Kesher Israel's page, Dec 20: "Shabbat service 9:30AM - 11:30AM". The
+// listing's 9:30 ended at 11:45, and the matched time kept that note.
+describe('a usual time that ends at another time', () => {
+  const listing: Minyan[] = [{ id: 'm3', tefillah: 'shacharis', days: ['sat'], time: '9:30am', notes: 'Ends at 11:45am' }]
+  const read = (notes: string): RegularReading => ({ kind: 'schedule', complete: true, season: null, title: null, startsOn: null, from: null, to: null, times: [t({ tefillah: 'shacharis', days: ['sat'], time: '9:30AM', notes })] })
+
+  it('is a change to the end, in the listing’s words', () => {
+    const u = compareTimes(listing, read('until 11:30AM; in our shul'), { season: null, newId })
+    expect(u.rows.map((r) => [r.status, r.time, r.notes])).toEqual([['changed', '9:30am', 'Ends at 11:30am']])
+    expect(applyUpdate(listing, u, { newId }).minyanim.map((m) => [m.days, m.time, m.notes])).toEqual([[['sat'], '9:30am', 'Ends at 11:30am']])
+    // Said as the note changing, not as a time that became itself.
+    expect(applyUpdate(listing, u, { newId }).changes).toEqual(['Changed: shacharis · Shabbos · 9:30am, now “Ends at 11:30am”'])
+  })
+
+  it('is no change when the end is the same, or the source doesn’t say', () => {
+    for (const notes of ['until 11:45 AM', 'in our shul']) expect(compareTimes(listing, read(notes), { season: null, newId }).rows.map((r) => [r.status, r.notes])).toEqual([['same', 'Ends at 11:45am']])
   })
 })

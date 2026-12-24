@@ -1,0 +1,146 @@
+{
+ "id": "05-the-park-synagogue",
+ "place": "The Park Synagogue",
+ "url": "https://www.parksynagogue.org/park-services",
+ "capturedAt": 1797975369919,
+ "communityName": "The Park Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-park-synagogue",
+  "category": "synagogue",
+  "name": "The Park Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.parksynagogue.org/services",
+  "text": "0\nFriday & Saturday Shabbat Services are in Person ONLY this weekend - 12/25 & 12/26\nSkip to Content\nDonate\nOpen Menu\nClose Menu\nDonate\nOpen Menu\nClose Menu\nFinding Community and Reflecting on Life at Park Synagogue Services\nAt Park Synagogue, our services are not just religious rituals, but a sacred time and space for building meaningful connections and engaging in deep self-reflection.\nOur synagogue services provide a unique opportunity to come together as a community, to reach out and embrace one another in the warmth of shared values and beliefs. Whether you are a long-standing member or a newcomer, you will be warmly welcomed, contributing to the vibrant tapestry of our spiritual home.\nDAILY MINYAN\nCheck out our homepage for our Daily Minyan Links and time!\nFRIDAY & SATURDAY SERVICES\nAll Zoom Services require a password. Please email Mackenzie at name@example.org to receive the password.\nAll Services are available via Zoom or dial in. If a services is unavailable for Zoom we will send out an email and post on our social media. Services are led by our clergy, Rabbi Joshua Skoff, Rabbi Avaram Ellner, Cantor Misha Pisman and Ritual Director Gadi Galili.\nMahzor Hadash...coming soon\nFriday Shabbat\n6:00 pm\nPlease bring your family and join us and welcome Shabbat each week. Attend Services in-person or online which can be viewed on Zoom.\nMusic, Singing, Instruments and Prayers each Friday Evening!\nSaturday Morning Services\n9:30 am\nPlease bring your family and join us on Shabbat Mornings. We have a variety of family friendly programs for you to participate in with your children or for you to drop them off and attend the main service in the Sanctuary.\nCHILD & FAMILY PROGRAMS ON SHABBAT MORNING\nShabbat Morning is Family Morning! We have programs for kids 0-6 & 7-12. We encourage all teenagers to join their parents in the main service!\nShabbat Clubhouse - Ages 0-6 - Room 144\n9:30 am - end of service\nShabbat Club is held in the school wing! This free, drop-in service is the perfect spot for little ones. There is supervised fun, activities, and snacks provided for toddlers through first graders, while parents attend morning services.\nThe first three weeks of each month there will be three special Shabbat guests for Shabbat Clubhouse between 10:00 - 10:35 am.\nTot Shabbat-ON-Shabbat\nSaturday Mornings - 10:00 - 10:40 am\n14 Months - 5 Year Old\nLet's have our youngest children enjoy the spirit of Shabbat-ON-Shabbat morning! Every Shabbat morning, during the Main Service, is a KID's KID-DISH,' 10:00 am - 10:40 am, providing a 40-minute Shabbat experience. It features special guests for Shabbat Sing-Alongs, Israeli Dance, Shabbat Storytelling & Shabbat blessings. Parents are invited to participate in the program with their children or/and return to the main service.\nContact Us\n27500 Shaker Blvd., Pepper Pike, OH 44124\n(216)371-2244\nPark Synagogue is affiliated with the United Synagogue of Conservative Judaism.\nBusiness Hours\nMonday-Thursday, 8:30 am-5:00 pm\nFriday, 8:30 am -3:00 pm\nSocial Media"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In Person ONLY this weekend)",
+   "Shacharis Sat Dec 26 9:30 AM (In Person ONLY this weekend)"
+  ],
+  "wrong": [],
+  "rightElsewhere": [
+   "Shacharis Sat 9:30 AM (In Person ONLY this weekend - 12/25 & 12/26)",
+   "Kabbalas Shabbos Fri 6:00 PM (In Person ONLY this weekend - 12/25 & 12/26)"
+  ],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In Person ONLY this weekend)",
+   "Shacharis Sat Dec 26 9:30 AM (In Person ONLY this weekend)",
+   "Shacharis Sat 9:30 AM (In Person ONLY this weekend - 12/25 & 12/26)",
+   "Kabbalas Shabbos Fri 6:00 PM (In Person ONLY this weekend - 12/25 & 12/26)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

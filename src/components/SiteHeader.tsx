@@ -1,14 +1,13 @@
 'use client'
 
 import { FitTitle } from './FitTitle'
-import { type MouseEvent, type ReactNode, Suspense, useState } from 'react'
+import { type MouseEvent, type ReactNode, Suspense, useState, useSyncExternalStore } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import { storageThumbnailUrl } from '@/lib/imageHosts'
 import Link from 'next/link'
 import LocationControl, { type LocationControls } from '@/components/home/LocationControl'
 import CommunitySwitcher from '@/components/CommunitySwitcher'
-import HeaderNav from '@/components/HeaderNav'
 import { MessageIcon, StarOfDavid } from '@/components/icons'
 import { requestTellUs } from '@/lib/addHere'
 import { useSiteSettings } from '@/lib/useSiteSettings'
@@ -21,6 +20,7 @@ import { routes } from '@/lib/routes'
 import { isModifiedClick } from '@/lib/isModifiedClick'
 import { iconVersion, type SiteSettings } from '@/lib/siteSettings'
 import { SITE_NAME_STEPS, siteNameSize } from '@/lib/headerTitleSize'
+import { landedFromOutside } from '@/lib/backOnSite'
 
 type Props = {
   /** Called when the visitor clicks the site title — takes them back to the
@@ -75,6 +75,11 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // Home, and the screen's own heading already says where you are, so this
   // only ever applies at mobile widths.
   const screenHeader = useScreenHeader()
+  // The guide's name over a place's title only where a visitor landed
+  // from outside (a shared link); reached from inside, the plain title.
+  // Read on every render, so moving on (each screen sets its header)
+  // drops it; the server's render keeps it.
+  const fromOutside = useSyncExternalStore(noSubscription, () => landedFromOutside(), () => true)
   // A tab's own page (no Back): its name where the site's would be, beside
   // the logo, on a phone. A computer keeps the site's name.
 
@@ -127,6 +132,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
   // The header's left end: a drill-down's "‹ {title}", or the logo and
   // the site's name (a tab's name in its place on a phone).
   const renderLeft = (mobile: boolean, sh: ScreenHeaderState) => {
+    // On a computer the logo and name are the side column's (board D4,
+    // Dec 16); the admin's category preview, which has no column, keeps them.
+    if (!mobile && !hideNav) return null
     const showScreenHeader = mobile && !!sh?.onBack
     const tabTitle = mobile && sh && !sh.onBack ? sh.title : null
     const screenHeader = sh
@@ -158,8 +166,8 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
                 </svg>
               </span>
               <span className="min-w-0 flex-1">
-                {screenHeader.named && <span className="block truncate text-xs font-bold tracking-wide text-muted">{settings.name}</span>}
-                {screenHeader.named ? (
+                {screenHeader.named && fromOutside && <span className="block truncate text-xs font-bold tracking-wide text-muted">{settings.name}</span>}
+                {screenHeader.named && fromOutside ? (
                   <span className="block truncate text-lg font-bold leading-tight tracking-tight text-slate-900">{screenHeader.title}</span>
                 ) : (
                   <FitTitle text={screenHeader.title} className="block truncate font-bold leading-tight tracking-tight text-slate-900" />
@@ -178,6 +186,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
               <span
                 className="block relative h-9 w-9 shrink-0 overflow-hidden rounded-xl desktop:h-11 desktop:w-11"
                 aria-hidden="true"
+                data-community-logo
               >
                 <LogoImage src={settings.logoUrl} />
               </span>
@@ -196,15 +205,18 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
             // setting itself is gone too.
             // The site's name on a phone is 20 bold (SITE_NAME_STEPS, Dec 11);
             // a tab's name keeps its size.
-            const titleOf = (text: string, tab = false) => (
+            const titleOf = (text: string, tab = false, tucks = !tab) => (
               <FitTitle
                 text={text}
                 testId={tab ? 'header-tab-title' : undefined}
                 steps={tab ? undefined : SITE_NAME_STEPS}
                 guess={tab ? undefined : siteNameSize}
-                className={`min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink`}
+                className={`min-w-0 flex-1 truncate font-bold leading-tight tracking-tight text-slate-900 group-hover:text-primary transition-colors desktop:text-2xl desktop:font-extrabold desktop:text-ink${tucks ? ' site-name-tucks' : ''}`}
               />
             )
+            // The phone home's large name hides this one while it shows
+            // (HomeTitle, `site-name-tucks` in globals.css). Not as the
+            // community switcher, which has to stay findable.
             const title = titleOf(settings.name)
   
             // A real <Link>, not a <button onClick> — is what makes cmd/ctrl/
@@ -270,7 +282,7 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
                   activeSlug={community?.slug ?? null}
                   onSelect={setCommunity}
                 >
-                  {title}
+                  {titleOf(settings.name, false, false)}
                 </CommunitySwitcher>
               </div>
             )
@@ -329,10 +341,6 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
           renderLeft(isMobile, screenHeader)
         )}
 
-        {/* Categories/Map/More — see HeaderNav's own doc for why this
-            replaces the old full-width tab row rather than sitting beside
-            it, and `hideNav`'s own doc for the one caller that opts out. */}
-        {!hideNav && <HeaderNav />}
 
         {/* Tell us on the outside, location inside it (the user, Dec 11:
             "let's swap tell us and location"), as WhatsApp keeps its
@@ -368,8 +376,11 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
 
 /** "Tell us" (tracker 115, board D1): in the header, beside Set location,
  *  on every screen with the header, the Map included, in place of a
- *  floating button. Solid blue. On a phone it's a 44pt blue circle with the
- *  speech bubble, as WhatsApp's green + is (board phone-layout-7, Dec 11:
+ *  floating button. Plain ink since Dec 12 ("Too much blue"): on a phone a
+ *  44pt white circle with the speech bubble, the same circle as the
+ *  location pin beside it and Back (Dec 12: "one has circle around and
+ *  one doesn't"); the same pill as Set location, with words, on a
+ *  computer; it was a blue circle, as WhatsApp's green + is (board phone-layout-7, Dec 11:
  *  "let's go with B"); it floated at the bottom right until then, and over
  *  an open listing's sheet until later that day.
  *  It opens the screen's own box if
@@ -378,18 +389,23 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
  *  Map, which paints over the header (the user, Nov 27: no Add on the Map).
  *  It was "+ Add or update" until Dec 6; "Tell us" is short enough to show
  *  at every computer width. */
-function HeaderAddButton() {
+/** The phone header's round button: Back, the location pin, Tell us. */
+export const HEADER_CIRCLE = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]'
+
+const noSubscription = () => () => {}
+
+export function HeaderAddButton({ testId = 'header-add' }: { testId?: string } = {}) {
   return (
     <button
       type="button"
       onClick={requestTellUs}
-      data-testid="header-add"
+      data-testid={testId}
       // The icon alone under 1100px: beside the nav and Set location, the
       // words pushed a 660px window sideways and wrapped the site's name at
       // 1024. The name stays "Tell us" either way.
       aria-label="Tell us"
       title="Tell us"
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-[0_2px_8px_rgba(29,78,216,0.35)] transition-all hover:bg-primary-dark active:bg-primary-dark cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-primary desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold desktop:shadow-sm desktop:hover:shadow-md min-[1100px]:desktop:px-4"
+      className={`${HEADER_CIRCLE} inline-flex text-ink transition-all active:bg-slate-50 cursor-pointer whitespace-nowrap desktop:h-auto desktop:w-auto desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-2.5 desktop:py-2 desktop:text-sm desktop:font-bold desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md min-[1100px]:desktop:px-4`}
     >
       <MessageIcon className="h-6 w-6 shrink-0 desktop:h-4 desktop:w-4" />
       <span className="hidden desktop:min-[1100px]:inline">Tell us</span>
@@ -404,7 +420,7 @@ function HeaderAddButton() {
  *  Storage's own small copy instead (88px, sharp at 2x), falling back to the
  *  original if that fails, as CategoryIcon does; it was the whole 1024px
  *  file on every page until Nov 20. A logo hosted elsewhere is drawn as it is. */
-function LogoImage({ src }: { src: string }) {
+export function LogoImage({ src }: { src: string }) {
   const thumb = storageThumbnailUrl(src, 44)
   const [failedThumb, setFailedThumb] = useState<string | null>(null)
   const useThumb = thumb !== null && failedThumb !== thumb
@@ -430,7 +446,7 @@ function PhoneLogo({ src, community, draft }: { src: string; community: string; 
   const [failed, setFailed] = useState(false)
   if (draft || failed) {
     return (
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]" aria-hidden="true">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/90 shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]" aria-hidden="true" data-community-logo>
         <span className="relative block h-8 w-8 overflow-hidden rounded-md">
           <LogoImage src={src} />
         </span>
@@ -444,6 +460,7 @@ function PhoneLogo({ src, community, draft }: { src: string; community: string; 
       alt=""
       aria-hidden="true"
       data-testid="header-logo"
+      data-community-logo
       className="block h-11 w-auto max-w-14 shrink-0 object-contain"
       onError={() => setFailed(true)}
     />

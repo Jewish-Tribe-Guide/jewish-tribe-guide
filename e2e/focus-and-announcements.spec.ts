@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { categoryAddButton, categoryWithListings, defaultCommunity, ready } from './helpers'
+import { categoryAddButton, categoryWithListings, defaultCommunity, homeSearchBox, ready } from './helpers'
 
 // ── A keyboard and a screen reader can use the dialogs and the search (Nov 20) ──
 // The health sweep found that no dialog or sheet moved the focus: Add opened
@@ -49,11 +49,15 @@ test('a search on the home tells a screen reader what it found', async ({ page, 
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}`)
   await ready(page)
+  // A phone's search screen says it inside itself: a modal dialog hides
+  // the page under it from a screen reader.
+  const box = await homeSearchBox(page)
   const said = page.getByTestId('search-announcer')
+  await expect(said).toHaveCount(1)
+  if (await page.getByTestId('search-screen').isVisible()) await expect(page.getByTestId('search-screen').getByTestId('search-announcer')).toHaveCount(1)
   await expect(said).toHaveAttribute('role', 'status')
   await expect(said).toHaveText('')
 
-  const box = page.getByRole('textbox', { name: 'Search resources' }).filter({ visible: true })
   await box.fill(category.pluralLabel)
   await expect(said).toHaveText(/^\d+ results?$/)
   await box.fill(NOTHING)
@@ -81,11 +85,15 @@ test('a search on a category page tells a screen reader how many listings it fou
 test('a search on You tells a screen reader what it found', async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const { category } = await categoryWithListings(request, community)
+  // One place saved first: an empty You on a computer leads with "Pick your
+  // shul" (job 20, Dec 16), and its Add a place card comes once there's one.
+  const first = ((await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()).resources as { id: string }[])[0]
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), ['jpc:pinned-listings', JSON.stringify([{ id: first.id, categoryId: category.id }])])
   await page.goto(`/${community}/you`)
   await ready(page)
-  // Since Dec 11 the search is in "Add to You": the + on a phone, the
-  // first dashed card on a computer.
-  await page.getByRole('button', { name: /^(Add a place|Find a place to save)/ }).filter({ visible: true }).first().click()
+  // Since Dec 11 the search is in "Add to You": "+ Add a place" on a phone,
+  // the Add a place card on a computer.
+  await page.getByRole('button', { name: /^Add a place/ }).filter({ visible: true }).first().click()
   const box = page.getByRole('dialog', { name: 'Add to You' }).getByRole('textbox')
   await expect(box).toBeFocused()
   const said = page.getByTestId('search-announcer')

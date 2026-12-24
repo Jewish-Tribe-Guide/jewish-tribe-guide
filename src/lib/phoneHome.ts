@@ -3,11 +3,14 @@ import { holdsListings, selectValues, statusFieldOf, type CategoryConfig } from 
 import { businessClosure, getOpenStatus, hasAnyHours, hoursNextOpeningAt } from '@/lib/hours'
 import { minyanimPage } from '@/lib/davening'
 import { eruvView, type Eruv, type EruvTone } from '@/lib/eruv'
-import { hasAnyDate, KOSHER_SECTION } from '@/lib/boxDates'
+import { KOSHER_SECTION } from '@/lib/boxDates'
 import type { CheckRan } from '@/lib/checksRun'
+import { haversineMiles, type LatLng } from '@/lib/geo'
+import { byWhen, readWhen, whenDayText, whenFieldOf } from '@/lib/whenField'
+import { addDays } from '@/lib/isoDay'
 
 // ── The phone home (the user, Oct 17) ───────────────────────────────────────
-// No headline and no mission: a line saying who keeps the guide right, the
+// No headline and no mission: the guide's name, large, the
 // search, then "Right now" (what's open, or Shabbos), then the categories as
 // tiles. What those say is worked out here, so it can be tested with a fixed
 // clock.
@@ -31,40 +34,30 @@ const CHECK_WORDS: Record<CheckKind, string> = {
 }
 const CHECK_ORDER = Object.keys(CHECK_WORDS) as CheckKind[]
 
-export type TrustFacts = {
-  /** Places in the guide's categories. */
-  places: number
-  /** Places ever checked against Google: none means the community doesn't
-   *  sync, and the line says nothing about Google. */
-  googleChecked: number
-  /** Of those, checked in the last 7 days. Null before there's a clock. */
-  checkedThisWeek: number | null
-  /** Places that say a date on them: confirmed by someone, a check that
-   *  read them, or Google. The rest say "Not confirmed by anyone yet". */
-  dated: number
-  /** What the guide's checks dated in the last 7 days, read off the dates
-   *  they left on the places (boxDates.ts): a check that's set up but
-   *  hasn't run claims nothing. Empty before there's a clock. */
-  checked: CheckKind[]
+/** When each of the guide's checks last left a date on a place, read off
+ *  the places (boxDates.ts) with no clock, so About's server render can
+ *  work it out and hand the page a few dates instead of every listing.
+ *  Only places in a category the guide shows count. */
+export type LastChecks = {
+  /** The newest Google check on any place; null where none is (the
+   *  community doesn't sync). */
+  google: string | null
+  /** The newest date each of the guide's own checks left. */
+  checks: Partial<Record<CheckKind, string>>
 }
 
-/** The trust line's numbers, from the listings the home already holds. Only
- *  places in a category the guide shows count. */
-export function trustFacts(listings: readonly DirectoryResource[], categories: readonly CategoryConfig[], now: number | null): TrustFacts {
+export function lastChecks(listings: readonly DirectoryResource[], categories: readonly CategoryConfig[]): LastChecks {
   const byId = new Map(categories.map((c) => [c.id, c]))
-  const places = listings.filter((l) => byId.has(l.category))
-  const synced = places.map((l) => (l.googleSyncedAt ? Date.parse(l.googleSyncedAt) : NaN)).filter((t) => !Number.isNaN(t))
-  const checked = new Set<CheckKind>()
-  if (now !== null) {
-    for (const l of places) for (const kind of checksOn(l, byId.get(l.category)!, now)) checked.add(kind)
+  let google: string | null = null
+  const checks: Partial<Record<CheckKind, string>> = {}
+  const newer = (a: string | null | undefined, b: string) => (a && Date.parse(a) >= Date.parse(b) ? a : b)
+  for (const l of listings) {
+    const category = byId.get(l.category)
+    if (!category) continue
+    if (l.googleSyncedAt && !Number.isNaN(Date.parse(l.googleSyncedAt))) google = newer(google, l.googleSyncedAt)
+    for (const [kind, at] of checkDates(l, category)) checks[kind] = newer(checks[kind], at)
   }
-  return {
-    places: places.length,
-    googleChecked: synced.length,
-    checkedThisWeek: now === null ? null : synced.filter((t) => t <= now && now - t < WEEK_MS).length,
-    dated: places.filter(hasAnyDate).length,
-    checked: CHECK_ORDER.filter((k) => checked.has(k)),
-  }
+  return { google, checks }
 }
 
 // A phone's clock can run a few minutes behind the server's, so a check
@@ -74,50 +67,26 @@ const recent = (iso: unknown, now: number) => {
   return !Number.isNaN(t) && t <= now + SKEW_MS && now - t < WEEK_MS
 }
 
-/** What the checks read on one place this week, by the box each dated: a
- *  shul's times, the certification, a mikvah's section (its audience's
- *  yes/no field), a hospital's box (a list of contacts); its dishes, by
- *  their menu dates. A contact box a website agreed with isn't named. */
-function checksOn(l: DirectoryResource, category: CategoryConfig, now: number): CheckKind[] {
-  const out: CheckKind[] = []
+/** Every date a check left on one place, by the kind of check. */
+function checkDates(l: DirectoryResource, category: CategoryConfig): [CheckKind, string][] {
+  const out: [CheckKind, string][] = []
+  const valid = (at: unknown): at is string => typeof at === 'string' && !Number.isNaN(Date.parse(at))
   for (const [key, from] of Object.entries(l.sectionFrom ?? {})) {
-    if (!recent(from?.at, now)) continue
-    if (key === 'weekday' || key === 'shabbos') out.push('times')
-    else if (key === KOSHER_SECTION) out.push('kosher')
+    if (!valid(from?.at)) continue
+    if (key === 'weekday' || key === 'shabbos') out.push(['times', from.at])
+    else if (key === KOSHER_SECTION) out.push(['kosher', from.at])
     else {
       const type = category.detailFields.find((f) => f.key === key)?.type
-      if (type === 'boolean') out.push('mikvah')
-      else if (type === 'contacts') out.push('hospitals')
+      if (type === 'boolean') out.push(['mikvah', from.at])
+      else if (type === 'contacts') out.push(['hospitals', from.at])
     }
   }
   const menu = l.itemMenu && typeof l.itemMenu === 'object' ? Object.values(l.itemMenu as Record<string, Record<string, unknown>>) : []
-  if (menu.some((m) => m && typeof m === 'object' && Object.values(m).some((at) => recent(at, now)))) out.push('menus')
+  for (const m of menu) if (m && typeof m === 'object') for (const at of Object.values(m)) if (valid(at)) out.push(['menus', at])
   return out
 }
 
-/** Every place says a date on it. */
-export const everyListingDated = (facts: TrustFacts) => facts.places > 0 && facts.dated === facts.places
-
-/** "155 places": all the phone's one-line band has room for after its
- *  heading (the user, Nov 16: the rest was cut off). */
-export function placesCount(facts: TrustFacts): string {
-  return `${facts.places} ${facts.places === 1 ? 'place' : 'places'}`
-}
-
-/** The line under "Kept up by the community": "155 places · every listing
- *  dated" (the user, Oct 17), once that's so; until then "155 places ·
- *  checked with Google" (the user, Oct 23: Google checks more than hours,
- *  and not all of it every night). Google is left out where nothing is
- *  checked, and, once the clock is known, where nothing was checked this
- *  week: the check has stopped. */
-export function trustLine(facts: TrustFacts): string {
-  const places = placesCount(facts)
-  if (everyListingDated(facts)) return `${places} · every listing dated`
-  const google = facts.googleChecked > 0 && facts.checkedThisWeek !== 0
-  return google ? `${places} · checked with Google` : places
-}
-
-// ── How this guide stays right (the sheet the trust line opens) ─────────────
+// ── How this guide stays right (About) ─────────────────────────────────────
 
 export type SourcesRead = {
   /** Google's check ran this week. */
@@ -127,19 +96,19 @@ export type SourcesRead = {
 }
 
 /** What the guide actually checked in the last week: what the places'
- *  box dates show (trust facts), the eruvim's last checks, and the checks
+ *  box dates show (lastChecks), the eruvim's last checks, and the checks
  *  that read their pages properly this week (/api/checks, checksRun.ts).
  *  The last matters most: a check that read a shul's page and found its
  *  times differed dates nothing, so read off the places alone, minyan
  *  times, mikvah hours and hospitals went unnamed (the user, Oct 23).
  *  Only these are named: a check that's set up but hasn't run claims
  *  nothing. */
-export function sourcesRead(facts: TrustFacts, eruvChecks: readonly (string | null)[], now: number, ran: readonly CheckRan[] = []): SourcesRead {
+export function sourcesRead(last: LastChecks, eruvChecks: readonly (string | null)[], now: number, ran: readonly CheckRan[] = []): SourcesRead {
   const eruv = eruvChecks.some((at) => recent(at, now))
   const read = new Set(ran.filter((c) => recent(c.at, now)).map((c) => c.kind))
   return {
-    google: facts.googleChecked > 0 && (facts.checkedThisWeek ?? 0) > 0,
-    checks: CHECK_ORDER.filter((k) => read.has(k) || (k === 'eruv' ? eruv : facts.checked.includes(k))),
+    google: recent(last.google, now),
+    checks: CHECK_ORDER.filter((k) => read.has(k) || (k === 'eruv' ? eruv : recent(last.checks[k], now))),
   }
 }
 
@@ -171,6 +140,11 @@ export type OpenNowRow = {
   /** With nothing open (board V3, Nov 15): when the first place opens and
    *  which, so overnight the row says "Opens 7 AM" instead of going. */
   opens?: { at: string; first: string }
+  /** Whose picture the phone's row shows (board right-now-photos-dec14 C,
+   *  the user, Dec 14): the nearest open place that has one, the rest as
+   *  "+N" behind it; with nothing open, the first to open. Absent when that
+   *  place has no picture, and the row keeps the category's icon. */
+  face?: { name: string; photo: string }
 }
 
 /** What's open now, in the first `limit` categories (the admin's order)
@@ -184,16 +158,43 @@ export function openNowRows(listings: readonly DirectoryResource[], categories: 
 
 /** One category's row: how many places are open, or, with none, when the
  *  first opens. Null when nothing in it says its hours. */
-export function openNowRow(category: CategoryConfig, listings: readonly DirectoryResource[], now: Date): OpenNowRow | null {
+export function openNowRow(category: CategoryConfig, listings: readonly DirectoryResource[], now: Date, from?: LatLng): OpenNowRow | null {
   const hoursKeys = hoursKeysOf(category)
   const places = listings.filter((l) => l.category === category.id)
   const open = places.filter((p) => getOpenStatus(p as Record<string, unknown>, hoursKeys, now).isOpen)
   if (open.length === 0) {
-    const opens = firstToOpen(places, hoursKeys, now)
-    return opens ? { category, open: 0, parts: [], opens } : null
+    const first = firstToOpen(places, hoursKeys, now)
+    if (!first) return null
+    const face = faceOf(first.place)
+    return { category, open: 0, parts: [], opens: { at: first.at, first: first.first }, ...(face && { face }) }
   }
   const tracked = itemsTracked(category, places)
-  return { category, open: open.length, parts: tracked ? [tracked] : openParts(category, open) }
+  const face = nearestFace(open, from)
+  return { category, open: open.length, parts: tracked ? [tracked] : openParts(category, open), ...(face && { face }) }
+}
+
+const photoOf = (p: DirectoryResource): string | null => (typeof p.photo === 'string' && p.photo.trim() ? p.photo.trim() : null)
+const faceOf = (p: DirectoryResource) => {
+  const photo = photoOf(p)
+  return photo ? { name: p.name, photo } : null
+}
+
+/** The open place nearest `from` that has a picture; without a location, or
+ *  with no place placed, the first in the admin's order. */
+/** The minyan row's picture (board right-now-photos-dec14, C; the user,
+ *  Dec 14: "Yes, next minyan's shul"): the shul of the next minyan, or
+ *  where several share its minute, the nearest of them with a picture. */
+export function minyanFace(shulIds: readonly string[], listings: readonly DirectoryResource[], from?: LatLng): { name: string; photo: string } | null {
+  const shuls = shulIds.flatMap((id) => listings.filter((l) => l.id === id))
+  return nearestFace(shuls, from)
+}
+
+function nearestFace(open: readonly DirectoryResource[], from?: LatLng): { name: string; photo: string } | null {
+  const pictured = open.filter((p) => photoOf(p))
+  if (pictured.length === 0) return null
+  const miles = (p: DirectoryResource) => (from && p.geo ? haversineMiles(from, p.geo) : Infinity)
+  const best = pictured.reduce((a, b) => (miles(b) < miles(a) ? b : a))
+  return faceOf(best)
 }
 
 const hoursKeysOf = (category: CategoryConfig) => category.detailFields.filter((f) => f.type === 'hours').map((f) => f.key)
@@ -205,8 +206,11 @@ const hoursKeysOf = (category: CategoryConfig) => category.detailFields.filter((
 //   open    places with hours: "25 open now", overnight "Opens 7 AM".
 //   minyan  the community's minyan page (minyanimPage): the next minyan.
 //   eruv    a page with a Status field: whether its eruv is up.
+//   events  a page with a When field: what's on this week (the user, Dec
+//           24: "adding events to 'right now' like how we have food
+//           grocery and minyan").
 
-export type RightNowAnswer = 'open' | 'minyan' | 'eruv'
+export type RightNowAnswer = 'open' | 'minyan' | 'eruv' | 'events'
 export type RightNowPick = { category: CategoryConfig; answer: RightNowAnswer }
 
 /** What a category can answer in Right now, or null when it can't. */
@@ -214,10 +218,35 @@ export function rightNowAnswer(category: CategoryConfig, categories: readonly Ca
   if (!holdsListings(category)) return null
   // A page with a Status field answers whether its eruv is up (tracker 110).
   if (statusFieldOf(category)) return 'eruv'
+  // A page of dated things answers what's on (its When field says so).
+  if (whenFieldOf(category)) return 'events'
   if (minyanimPage(categories, listings)?.id === category.id) return 'minyan'
   const hoursKeys = hoursKeysOf(category)
   if (hoursKeys.length === 0) return null
   return listings.some((l) => l.category === category.id && hoursKeys.some((k) => hasAnyHours(l[k]))) ? 'open' : null
+}
+
+/** What the events row says: how many are on from today through the
+ *  next six days, led by "Today" or "Tonight" when the first is today
+ *  ("Tonight · 3 this week"); with none this week, when the next one is
+ *  ("Next Tue, Jan 5"); with none ahead at all, "None posted". The row
+ *  stays either way, as an overnight "opens 7 AM" does, so the rows
+ *  under it never move. */
+export function eventsRowAnswer(category: CategoryConfig, listings: readonly DirectoryResource[], today: string): string {
+  const key = whenFieldOf(category)
+  if (!key) return 'None posted'
+  const ahead = listings
+    .flatMap((l) => {
+      const when = l.category === category.id ? readWhen((l as Record<string, unknown>)[key]) : null
+      return when && when.date >= today ? [when] : []
+    })
+    .sort(byWhen)
+  if (ahead.length === 0) return 'None posted'
+  const week = ahead.filter((w) => w.date <= addDays(today, 6))
+  if (week.length === 0) return `Next ${whenDayText(ahead[0]!.date)}`
+  const first = week[0]!
+  const lead = first.date !== today ? null : first.start && first.start >= '17:00' ? 'Tonight' : 'Today'
+  return [lead, `${week.length} this week`].filter(Boolean).join(' · ')
 }
 
 /** Every category that can answer, in the admin's order: the admin's list. */
@@ -250,16 +279,16 @@ function readyMadeRightNow(categories: readonly CategoryConfig[], listings: read
 
 /** The place that opens soonest, and when: "7 AM", or "Mon 7 AM" on
  *  another day. A place Google says is closed doesn't count. */
-function firstToOpen(places: readonly DirectoryResource[], hoursKeys: string[], now: Date): { at: string; first: string } | null {
-  let best: { minutes: number; label: string; name: string } | null = null
+function firstToOpen(places: readonly DirectoryResource[], hoursKeys: string[], now: Date): { at: string; first: string; place: DirectoryResource } | null {
+  let best: { minutes: number; label: string; place: DirectoryResource } | null = null
   for (const p of places) {
     if (businessClosure(p as Record<string, unknown>)) continue
     for (const k of hoursKeys) {
       const next = hoursNextOpeningAt(p[k], now)
-      if (next && (!best || next.minutes < best.minutes)) best = { ...next, name: p.name }
+      if (next && (!best || next.minutes < best.minutes)) best = { ...next, place: p }
     }
   }
-  return best && { at: best.label, first: best.name }
+  return best && { at: best.label, first: best.place.name, place: best.place }
 }
 
 /** "44 kosher items tracked": how many different things the category's
@@ -293,19 +322,6 @@ function openParts(category: CategoryConfig, open: readonly DirectoryResource[])
     .filter(([, n]) => n > 0)
     .slice(0, 3)
     .map(([label, n]) => `${n} ${label.toLowerCase()}`)
-}
-
-// ── The label over Right now ────────────────────────────────────────────────
-
-/** "Tuesday"; Saturday is "Shabbos" while it is Shabbos, and "Saturday"
- *  once havdalah has passed (the user, Nov 14: "Shabbos" over what's open
- *  on Saturday night was wrong). No Hebrew date (the user, Oct 18: the
- *  phone home read as too Jewish for everyone it serves). Null before
- *  there's a clock. */
-export function rightNowDay(now: number | null, timezone: string, inShabbos: boolean): string | null {
-  if (now === null) return null
-  const weekday = new Date(now).toLocaleDateString('en-US', { weekday: 'long', timeZone: timezone })
-  return weekday === 'Saturday' && inShabbos ? 'Shabbos' : weekday
 }
 
 // ── The eruvim, on the Friday card ──────────────────────────────────────────

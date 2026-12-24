@@ -1,0 +1,146 @@
+{
+ "id": "10-b-nai-jeshurun-congregation",
+ "place": "B'nai Jeshurun Congregation",
+ "url": "https://www.bnaijeshurun.org/daily-minyan",
+ "capturedAt": 1797975369919,
+ "communityName": "B'nai Jeshurun Congregation",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-b-nai-jeshurun-congregation",
+  "category": "synagogue",
+  "name": "B'nai Jeshurun Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bnaijeshurun.org/daily-minyan",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nLivestream & Zoom\nDonate\nMembership\nCalendar\nHanukkah\n8 Days of Giving\nAbout\nAbout Us\nHistory\nOur Team\nBoard\nCommunications\nBooking a Simcha\nJewish Living\nLifecycle\nBaby Naming and Brit Milah\nConsecration & Confirmation\nB'nai Mitzvah\nWeddings\nConversion\nEnd of Life\nShabbat\nDaily Minyan\nHolidays\nHigh Holidays\nSukkot and Simchat Torah\nHanukkah\nPurim\nPassover\nShavuot\nTorah Reading\nMusic\nLearning\nYouth and Family\nAdult Education\nLibrary Resources\nEngage\nAdults\nSisterhood\nMen's Club\nL'Chaim (60+)\nYoung Family\nCamp Sababa\nWellness\n20-30s\nTzedek (Justice)\nChesed\nTeens\nLivestream & Zoom\nDonate\nMembership\nCalendar\nHanukkah\n8 Days of Giving\nHome\n>\nJewish Living\n>\nDaily Minyan\nDaily Minyan\n“Rabbi Halafta of Kefar Hanania said: ‘When ten sit together and occupy themselves with Torah, the Shechinah (God’s Presence) dwells among them’” (Pirkei Avot 3:6).\nB’nai Jeshurun proudly hosts daily minyan (prayer services) every morning (8am Sundays and national holidays, 7:15am weekdays, with Torah read Monday and Thursday), always followed by l’chayims and breakfast, as well as evening minyan (Sunday through Thursday at 6pm). Every minyan service is available online through livestream and zoom.\nMany people discover our minyan after losing a loved one, when in need of a quorum of ten to recite Mourner’s Kaddish, the memorial prayer said daily during one’s mourning period. Most, however, upon meeting the warm and welcoming faces that comprise our dedicated “minyanaires,” choose to stay long after their mourning period officially comes to an end.\nWhether it’s grief that brings you through the door, or a love of communal prayer, the Shechinah (God’s presence) certainly dwells in our minyan community of friends, whose spirited singing, heartfelt story-sharing to commemorate yarzheits (anniversaries of the death of loved ones), and kibbutzing over coffee and bagels serve as the best way to begin and conclude one’s day.\nMinyan (In-person in Nickman Chapel, Zoom, and streaming options available)\n7:15 am Weekdays (Torah reading on Monday and Thursday)\n8:00 am Sundays and national holidays\n6:00 pm Evening Minyan, Sunday to Thursday\nStreaming\nPrayer Services in Nickman Chapel - Zoom link (https://us06web.zoom.us/j/example1#success)\nAlot Hashachar\n6:20am\nEarliest Tallit\n6:53am\nNetz (Sunrise)\n7:49am\nLatest Shema\n10:06am\nZman Tefillah\n10:53am\nChatzot (Midday)\n12:25pm\nMincha Gedola\n12:47pm\nMincha Ketana\n3:05pm\nPlag HaMincha\n4:02pm\nShkiah (Sunset)\n5:00pm\nTzeit Hakochavim\n5:46pm\nMore >>\nB'nai Jeshurun Congregation\n27501 Fairmount Boulevard\nPepper Pike, Ohio 44124\nphone: (000) 000-0000\nemail: name@example.org\nSign up for our weekly newsletter Directions Website by Shul Solutions Inc.\nShabbat and Service Times\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\n4:43pm\nHavdalah\n5:44pm\nMonday-Friday: 7:15am, 6:00pm\nSaturday: 9:00am, 6:00pm\nSunday: 8:00am, 6:00pm\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:15 AM (Torah reading on Monday and Thursday; followed by l’chayims and breakfast)",
+   "Shacharis Sun, Holiday 8:00 AM (Followed by l’chayims and breakfast)",
+   "Maariv Sun–Thu 6:00 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Maariv Sat Dec 26 6:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:15 AM (Torah reading on Monday and Thursday; followed by l’chayims and breakfast)",
+   "Shacharis Sun, Holiday 8:00 AM (Followed by l’chayims and breakfast)",
+   "Maariv Sun–Thu 6:00 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Maariv Sat Dec 26 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

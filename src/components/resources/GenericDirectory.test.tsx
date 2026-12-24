@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
 import { Activity, forwardRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { makeSavedSearch } from '@/lib/savedSearches'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -307,7 +306,9 @@ describe('GenericDirectory', () => {
     it('says it searches this category, with no heading and no example searches (the user, Oct 10)', () => {
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
       expect(screen.queryByRole('heading', { name: 'Search' })).not.toBeInTheDocument()
-      expect(screen.getByRole('searchbox', { name: 'Search Grocery Stores' })).toHaveAttribute('placeholder', 'Ask for any item or store')
+      // A computer's box says what it searches, as Slack's "Search
+      // #channel" (board P5); a phone keeps its longer words.
+      expect(screen.getByRole('searchbox', { name: 'Search Grocery Stores' })).toHaveAttribute('placeholder', 'Search Grocery Stores')
       expect(screen.getByText('in Grocery Stores')).toBeInTheDocument()
       expect(screen.queryByText('Try')).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'challah' })).not.toBeInTheDocument()
@@ -352,18 +353,17 @@ describe('GenericDirectory', () => {
       expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue('rugelach')
     })
 
-    // Nov 27 (board R1): a search that finds others ends with adding what
-    // was typed, the whole row the tap.
-    it('ends a search’s results with a row adding what was typed', async () => {
+    // Dec 14 (board M5): a search that finds something ends with what it
+    // found; adding goes through Tell us (the user: "both can be removed").
+    // Board R1's "Add Bagel Factory" row, which ended them since Nov 27, is gone.
+    it('ends a search’s results with what it found, no row adding what was typed', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
+      const word = stores[0].name.split(' ')[0]
+      await user.type(screen.getByRole('searchbox'), word)
+      expect(await screen.findAllByText(new RegExp(word))).not.toHaveLength(0)
       expect(screen.queryByTestId('add-typed')).not.toBeInTheDocument()
-      await user.type(screen.getByRole('searchbox'), stores[0].name.split(' ')[0])
-      const row = await screen.findByTestId('add-typed')
-      expect(row).toHaveTextContent(`Add ${stores[0].name.split(' ')[0]}Not in the list? Add it to the guide`)
-      await user.click(row)
-      expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue(stores[0].name.split(' ')[0])
+      expect(screen.queryByText('Not in the list? Add it to the guide')).not.toBeInTheDocument()
     })
 
     it('shows an answer only after a search: nothing sits under the box unasked', () => {
@@ -423,8 +423,22 @@ describe('GenericDirectory', () => {
   // A phone's Tell us is in the header since Dec 11 (board phone-layout-7):
   // the page draws none of its own until a listing's sheet covers the header.
   it('draws no floating Tell us while no listing is open', () => {
+    mockMobile()
+    try {
+      renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
+      expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
+    } finally {
+      mockDesktop()
+    }
+  })
+
+  // A computer's category page has no top bar (board P5, Dec 16): its
+  // Tell us sits across from the search, as the home's does.
+  it('on a computer, Tell us is across from the search, once', () => {
     renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} {...handlers} />)
-    expect(screen.queryByRole('button', { name: 'Tell us' })).not.toBeInTheDocument()
+    const top = screen.getByTestId('category-top-actions')
+    expect(within(top).getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'Tell us' })).toHaveLength(1)
   })
 
   // The header's Tell us (board D1) opens this page's own box,
@@ -493,9 +507,13 @@ describe('GenericDirectory', () => {
   // page itself draws none.
   it('has no separate DirectoryHeader toolbar Add button any more', () => {
     const category = makeCategory({ label: 'Grocery Store' })
-    renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
-
-    expect(screen.queryAllByRole('button', { name: 'Tell us' })).toHaveLength(0)
+    mockMobile()
+    try {
+      renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
+      expect(screen.queryAllByRole('button', { name: 'Tell us' })).toHaveLength(0)
+    } finally {
+      mockDesktop()
+    }
   })
 
   it('a filterable boolean field narrows the list when switched on in the Filters sheet', async () => {
@@ -907,12 +925,21 @@ describe('GenericDirectory', () => {
   // The user's note 10 (Oct 10): Back from a shul opened from the Minyanim
   // view "seems to get stuck". A shul is a page of its own, and the view
   // came back on today, at its top, wherever the visitor had been. The day
-  // tapped is in the address now, so Back comes back to it.
-  it('puts the day tapped in the Minyanim view in the address, and today takes it out', async () => {
+  // tapped is in the address now, so Back comes back to it. Since board F7
+  // (Dec 16) the day is a tab over the list, not in Filters.
+  it('puts the day tab tapped in the address, and Today takes it out', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-05T05:00:00-04:00')) // a Monday, before Shacharis
+    onTestFinished(() => void vi.useRealTimers())
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
-    renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView {...handlers} onParamsChange={onParamsChange} />)
-    const tabs = within(await screen.findByRole('tablist', { name: 'Day' })).getAllByRole('tab')
+    renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView {...handlers} onParamsChange={onParamsChange} />, { content: { categories: [shulCategory()] } })
+    const view = await screen.findByTestId('minyanim-view')
+    await user.click(within(view).getByRole('button', { name: /^Filters/ }))
+    expect([...screen.getByRole('dialog', { name: 'Filters' }).querySelectorAll('legend')].map((l) => l.textContent)).not.toContain('Day')
+    await user.keyboard('{Escape}')
+    const tabs = within(within(view).getByRole('group', { name: 'Days' })).getAllByRole('button')
+    expect(tabs[0]).toHaveTextContent('Today')
 
     await user.click(tabs[2])
     const [[changes, how]] = onParamsChange.mock.calls.filter(([c]) => 'day' in c)
@@ -920,7 +947,7 @@ describe('GenericDirectory', () => {
     expect(how).toEqual({ replace: true })
 
     onParamsChange.mockClear()
-    await user.click(tabs[0])
+    await user.click(within(within(view).getByRole('group', { name: 'Days' })).getByRole('button', { name: 'Today' }))
     expect(onParamsChange).toHaveBeenCalledWith({ day: null }, { replace: true })
   })
 
@@ -942,17 +969,21 @@ describe('GenericDirectory', () => {
     expect(screen.queryByTestId('next-minyan')).not.toBeInTheDocument()
   })
 
-  // `?day=` from the home page's link: that day's tab, when it's one of
-  // the days shown; a piece that isn't a weekday drops out.
+  // `?day=` from the home page's link: that day, when it's one of the days
+  // shown; a piece that isn't a weekday drops out, and the list runs from now.
   it('arrives on the day the link names', async () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-05T09:00:00-04:00')) // a Monday
     try {
-      renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="tue,holiday" {...handlers} />)
-      expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent(/^Tue/)
+      renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="tue,holiday" {...handlers} />, { content: { categories: [shulCategory()] } })
+      await screen.findByTestId('minyanim-view')
+      expect(screen.getByRole('button', { name: 'Tomorrow' })).toHaveAttribute('aria-current', 'true')
       cleanup()
-      renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="nonsense" {...handlers} />)
-      expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent(/^Today/)
+      renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="nonsense" {...handlers} />, { content: { categories: [shulCategory()] } })
+      await screen.findByTestId('minyanim-view')
+      // Today's 7 AM is over: the first tab is tomorrow's, and the list starts there.
+      expect(within(screen.getByRole('group', { name: 'Days' })).getAllByRole('button')[0]).toHaveTextContent('Tomorrow')
+      expect(within(screen.getByRole('group', { name: 'Days' })).getAllByRole('button')[0]).toHaveAttribute('aria-current', 'true')
     } finally {
       vi.useRealTimers()
     }
@@ -971,7 +1002,7 @@ describe('GenericDirectory', () => {
 
     await user.click(listButton())
 
-    expect(onParamsChange).toHaveBeenCalledWith({ davening: null, day: null }, { replace: true })
+    expect(onParamsChange).toHaveBeenCalledWith({ davening: null, day: null, at: null }, { replace: true })
   })
 
   it('adds ?davening=1 to the URL when the view is opened from the page itself, not just on arrival', async () => {
@@ -1335,19 +1366,21 @@ describe('GenericDirectory — the list heading', () => {
   it('shows no chip line: Filters turns solid with how many are on, and the sheet switches them off (the user, Oct 10)', async () => {
     const user = userEvent.setup()
     renderWithProviders(<GenericDirectory category={food} items={items} {...handlers} />)
-    expect(screen.getByRole('button', { name: /^Filters/ })).not.toHaveClass('bg-primary')
+    expect(screen.getByRole('button', { name: /^Filters/ })).not.toHaveClass('bg-ink')
     await user.click(screen.getByRole('button', { name: /^Filters/ }))
     await user.click(screen.getByRole('switch', { name: 'Shabbat friendly' }))
     await user.click(screen.getByRole('button', { name: 'Show 1 listing' }))
 
     expect(screen.queryByTestId('active-filters')).not.toBeInTheDocument()
     const filters = screen.getByRole('button', { name: /^Filters\s*1$/ })
-    expect(filters).toHaveClass('bg-primary')
+    // On is filled with the words' colour, never blue (the user, Dec 12).
+    expect(filters).toHaveClass('bg-ink')
+    expect(filters).not.toHaveClass('bg-primary')
     await user.click(filters)
     await user.click(screen.getByRole('switch', { name: 'Shabbat friendly', checked: true }))
     await user.click(screen.getByRole('button', { name: 'Show 3 listings' }))
     expect(screen.getByText('Cafe')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /^Filters$/ })).not.toHaveClass('bg-primary')
+    expect(screen.getByRole('button', { name: /^Filters$/ })).not.toHaveClass('bg-ink')
   })
 
   it('adds no Open now switch once something is typed: Open now lives in Filters (the user, Oct 10)', async () => {
@@ -1545,12 +1578,15 @@ describe('GenericDirectory — groups', () => {
       expect(localStorage.getItem('jpc:open-groups:test-community:synagogue')).toBe('[]')
     })
 
-    it('opens the group of a listing arriving open from a link', () => {
+    it('opens the group of a listing arriving open from a link', async () => {
+      const user = userEvent.setup()
       renderWithProviders(
         <ForcedViewport isMobile>
           <GenericDirectory category={shuls} items={shulItems} {...handlers} reopenItemId="c" />
         </ForcedViewport>,
       )
+      // On a phone it is a page (job 18); its group is open behind it.
+      await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
       expect(line(/^Reform · 1/)).toHaveAttribute('aria-expanded', 'true')
       expect(line(/^Orthodox · 2/)).toHaveAttribute('aria-expanded', 'false')
     })
@@ -1615,24 +1651,24 @@ describe('GenericDirectory — what the rows are told', () => {
     const items = [makeListing({ id: 'a', name: 'Goldie' }), makeListing({ id: 'b', name: 'Kosher Mart' })]
     afterEach(() => localStorage.clear())
 
-    // Cards first since Dec 11 (the user: "can we default to have card
-    // view instead of list?").
-    it('starts on cards, and List makes the rows one flat list, remembered', async () => {
+    // List first on previews since Dec 12 (the user: "Let's have list be
+    // the default for dev").
+    it('starts on list, and Cards makes them cards, remembered', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
+      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
+      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Cards' }))
       expect(screen.getByRole('button', { name: 'Cards' })).toHaveAttribute('aria-pressed', 'true')
       expect(screen.getByText('Goldie looks like cards')).toBeInTheDocument()
       expect(screen.getByText('Kosher Mart looks like cards')).toBeInTheDocument()
       expect(screen.queryByTestId('flat-list')).not.toBeInTheDocument()
 
-      await user.click(screen.getByRole('button', { name: 'List' }))
-      expect(screen.getByRole('button', { name: 'List' })).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText('Goldie looks like list')).toBeInTheDocument()
-      expect(within(screen.getByTestId('flat-list')).getByText('Goldie')).toBeInTheDocument()
-
       cleanup()
       renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
-      expect(await screen.findByText('Goldie looks like list')).toBeInTheDocument()
+      expect(await screen.findByText('Goldie looks like cards')).toBeInTheDocument()
     })
 
     it('isn’t there on an empty list', () => {
@@ -1667,30 +1703,18 @@ describe('GenericDirectory — what the rows are told', () => {
   })
 })
 
-// With no location set, a line says where the list's distances are from,
-// with "Use my location": on a computer, under the title (DirectoryHeader).
-// A phone has none (the user, Dec 11): the sheet behind the header's pin
-// says it, in its address box (LocationControl). jsdom applies no
-// breakpoint CSS, so a phone copy would show up here as a second one.
+// No line says where the list's distances are from (Dec 16): a computer
+// lost it with the photo it sat on (board P5), where Set location across
+// from the search says it, and a phone's is the sheet behind the header's
+// pin (the user, Dec 11), in its address box (LocationControl).
 describe('GenericDirectory — where distances are from', () => {
-  it('has one copy, the computer’s under the title, and none at the top for a phone', () => {
+  it('has no line on a computer or a phone', () => {
     renderWithProviders(
       <GenericDirectory category={makeCategory()} items={[makeListing()]} addressPrompt {...handlers} />,
     )
 
-    expect(screen.getAllByRole('button', { name: 'Use my location' })).toHaveLength(1)
-    expect(screen.getAllByText(/^Distances from central /)).toHaveLength(1)
-  })
-
-  it('opens the location picker', async () => {
-    const user = userEvent.setup()
-    const opened = vi.fn()
-    document.addEventListener('jpc:open-location', opened)
-    renderWithProviders(<GenericDirectory category={makeCategory()} items={[makeListing()]} addressPrompt {...handlers} />)
-
-    await user.click(screen.getAllByRole('button', { name: 'Use my location' })[0])
-    expect(opened).toHaveBeenCalledTimes(1)
-    document.removeEventListener('jpc:open-location', opened)
+    expect(screen.queryByRole('button', { name: 'Use my location' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Distances from central /)).not.toBeInTheDocument()
   })
 
   it('says nothing once a location is set', () => {
@@ -1744,7 +1768,20 @@ function mockMobile() {
   })) as typeof window.matchMedia
 }
 
-describe('GenericDirectory — the page opens on its home tile\'s picture (boards H4, H5)', () => {
+function mockDesktop() {
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false,
+  })) as typeof window.matchMedia
+}
+
+describe('GenericDirectory — the page opens on its search (board P5)', () => {
   afterEach(() => {
     // Restores vitest.setup.ts's own desktop-default stub — see its own
     // comment on why every other test in this file relies on that default.
@@ -1768,48 +1805,37 @@ describe('GenericDirectory — the page opens on its home tile\'s picture (board
       content: { categories: [category] },
     })
 
-  it('on a computer: the tile\'s photo, the count, the title and where distances are from, with the search riding up onto it', () => {
+  // Board P5 (Dec 16): no photo and no title. The page starts at its
+  // search, in the home's grey box, as Slack's or Gmail's views start at
+  // theirs; the sidebar's highlighted row says which page it is.
+  it('on a computer: no photo and no title to see, the search first, in the home\'s box', () => {
     render()
-    const hero = screen.getByTestId('category-hero')
-    // next/image rewrites the address; the picture's own URL is inside it.
-    expect(decodeURIComponent(hero.querySelector('img')!.getAttribute('src')!)).toContain('category-icon/food.jpg')
-    expect(within(hero).getByTestId('category-hero-count')).toHaveTextContent('2 places')
-    // The page's one h1, and it's the photo's.
+    expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
+    expect(document.querySelector('img[src*="category-icon"]')).toBeNull()
+    // The page's one h1 is still there, for a screen reader.
     const h1s = screen.getAllByRole('heading', { level: 1 })
     expect(h1s).toHaveLength(1)
-    expect(hero).toContainElement(h1s[0])
     expect(h1s[0]).toHaveTextContent('Grocery Stores')
-    expect(h1s[0]).not.toHaveClass('sr-only')
-    expect(within(hero).getByRole('button', { name: 'Use my location' })).toBeInTheDocument()
-    // The photo's box pulls what follows (the search) up onto it.
-    expect((hero.firstElementChild as HTMLElement).style.marginBottom).toBe('-97px')
-    // As much photo under the search (44px) as above the count (pt-11):
-    // it was 22, and the search sat on the photo's bottom edge (Nov 15).
-    expect((hero.firstElementChild as HTMLElement).style.height).toBe('262px')
-    expect(screen.getByTestId('category-ask-box')).toHaveClass('desktop:rounded-full')
-    // The round badge that sat on the old band is gone.
-    expect(document.querySelector('[class*="h-16"][class*="w-16"]')).not.toBeInTheDocument()
+    expect(h1s[0]).toHaveClass('sr-only')
+    // The home's grey box, not the white pill that sat on the photo.
+    const box = screen.getByTestId('category-ask-box')
+    expect(box).toHaveClass('bg-slate-100', 'rounded-xl')
+    expect(box.className).not.toMatch(/rounded-full|shadow/)
+    // "in Grocery Stores" is a white chip with an edge and dark words.
+    expect(screen.getByText('in Grocery Stores')).toHaveClass('bg-white', 'ring-1', 'text-ink')
+    // The magnifying glass is grey on a phone too, not blue (Dec 12: "search
+    // has blue magnifying glass. is that on purpose?").
+    expect(box.querySelector('svg')!.getAttribute('class')).not.toMatch(/primary|blue/)
+    // The mark that hides the site's top bar (globals.css).
+    expect(document.querySelector('[data-category-top]')).toBeInTheDocument()
   })
 
-  it('a category with no picture gets its colour behind the words, not an empty photo', () => {
-    render(makeCategory({ id: 'networking', pluralLabel: 'Networking', icon: undefined }))
-    const hero = screen.getByTestId('category-hero')
-    expect(hero.querySelector('img')).toBeNull()
-    expect(within(hero).getByRole('heading', { level: 1, name: 'Networking' })).toBeInTheDocument()
-  })
-
-  // Board W10 A (the user, Nov 15): with no photo the page jumped on the
-  // click and felt like somewhere else. The top stays as the list has it.
-  it('a listing opened on a computer keeps the photo, the title and the search, as the list has them', async () => {
+  it('a listing opened on a computer keeps the search over it, with no title to see', async () => {
     const user = userEvent.setup()
     render()
     await user.click(screen.getByRole('button', { name: 'Expand Bravo' }))
-    const hero = screen.getByTestId('category-hero')
-    expect(decodeURIComponent(hero.querySelector('img')!.getAttribute('src')!)).toContain('category-icon/food.jpg')
-    expect(within(hero).getByTestId('category-hero-count')).toHaveTextContent('2 places')
-    expect(screen.getByRole('heading', { level: 1, name: 'Grocery Stores' })).not.toHaveClass('sr-only')
-    // The search rides up onto the photo exactly as over the list.
-    expect((hero.firstElementChild as HTMLElement).style.marginBottom).toBe('-97px')
+    expect(screen.queryByTestId('category-hero')).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Grocery Stores' })).toHaveClass('sr-only')
     expect(screen.getByRole('searchbox')).toBeVisible()
   })
 
@@ -1872,7 +1898,8 @@ describe('GenericDirectory — what a search matched', () => {
         />
       </ForcedViewport>,
     )
-    await user.click(screen.getByRole('button', { name: "Collapse Trader Joe's" }))
+    // On a phone the listing is a page (job 18); its ‹ closes it.
+    await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
     expect(screen.queryByText(/found on Trader Joe's/)).not.toBeInTheDocument()
     expect(onParamsChange).toHaveBeenCalledWith({ item: null, match: null }, { replace: true })
   })
@@ -1912,72 +1939,14 @@ describe('GenericDirectory — the question card', () => {
     ],
   })
   const places = (n: number) => Array.from({ length: n }, (_, i) => makeListing({ id: `p${i + 1}`, name: `Place ${i + 1}`, category: 'restaurant' }))
-  // What comes just before the card, in the page's order.
-  const before = () => {
-    const card = screen.getByTestId('question-card')
-    const names = screen.getAllByText(/^Place \d+$/)
-    return names.filter((n) => n.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).map((n) => n.textContent)
-  }
-  afterEach(() => localStorage.clear())
-
-  // Decided Oct 4, built Oct 6: right under the place it asks about. It sat
-  // after the fifth place, whichever place it asked about.
-  it('sits right under the place it asks about', () => {
-    const rows = places(8).map((p, i) => (i < 3 ? { ...p, t: 'Meat' } : p))
-    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
-    expect(screen.getByTestId('question-card')).toHaveTextContent(/Place 4 · [^:]+: meat or dairy/)
-    expect(before()).toEqual(['Place 1', 'Place 2', 'Place 3', 'Place 4'])
-  })
-
-  it('moves under the next place it asks about', async () => {
-    const user = userEvent.setup()
-    // Places 4 and 7 don't say; the rest do.
-    const rows = places(8).map((p, i) => (i === 3 || i === 6 ? p : { ...p, t: 'Meat' }))
-    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
-    await user.click(within(screen.getByTestId('question-card')).getByRole('button', { name: 'Not sure' }))
-    expect(screen.getByTestId('question-card')).toHaveTextContent(/Place 7 · [^:]+: meat or dairy/)
-    expect(before()).toEqual(['Place 1', 'Place 2', 'Place 3', 'Place 4', 'Place 5', 'Place 6', 'Place 7'])
-  })
-
-  it('stays under the place it’s thanking for until Next question', async () => {
-    const user = userEvent.setup()
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ ok: true }), { status: 200 }))
-    try {
-      renderWithProviders(<GenericDirectory category={food} items={places(4)} {...handlers} />)
-      await user.click(within(screen.getByTestId('question-card')).getByRole('button', { name: 'Meat' }))
-      await screen.findByText(/Thanks!/)
-      expect(before()).toEqual(['Place 1'])
-      await user.click(screen.getByRole('button', { name: 'Next question' }))
-      expect(before()).toEqual(['Place 1', 'Place 2'])
-    } finally {
-      fetchMock.mockRestore()
-    }
-  })
-
-  it('isn’t among a search’s results', async () => {
-    const user = userEvent.setup()
-    const zebra = places(8).map((p) => ({ ...p, name: `${p.name} Zebra` }))
-    renderWithProviders(<GenericDirectory category={food} items={zebra} {...handlers} />, { content: { categories: [food] } })
-    await user.type(screen.getByRole('searchbox'), 'zebra')
-    // The search found them all: the card is left out, not the list.
-    expect(screen.getByText('Place 8 Zebra')).toBeInTheDocument()
+  // Out of the list (the user, Dec 12: "take out quick question card
+  // thing"): a card that isn't a place, read mid-list. A category's
+  // question is still asked on a place's own page (ListingView).
+  it('is never in the list, even when the category asks a question', () => {
+    renderWithProviders(<GenericDirectory category={food} items={places(8)} {...handlers} />)
+    expect(screen.getAllByText(/^Place \d+$/)).toHaveLength(8)
     expect(screen.queryByTestId('question-card')).not.toBeInTheDocument()
-  })
-
-  it('isn’t there when the category asks nothing', () => {
-    renderWithProviders(<GenericDirectory category={{ ...food, questionCard: undefined }} items={places(8)} {...handlers} />)
-    expect(screen.queryByTestId('question-card')).not.toBeInTheDocument()
-  })
-
-  it('comes after the group lines while every closed group is shut', () => {
-    const byType = { ...food, questionCard: { kind: 'confirm' }, groupBy: { kind: 'field', key: 't' } }
-    const rows = places(3).map((p, i) => ({ ...p, t: i === 0 ? 'Meat' : 'Dairy' }))
-    renderWithProviders(<GenericDirectory category={byType} items={rows} {...handlers} />)
-    const card = screen.getByTestId('question-card')
-    const lastLine = screen.getByRole('button', { name: /^Meat/ })
-    expect(lastLine.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // Asked about the first place in the list's order, closed groups or not.
-    expect(screen.getByText(/^Place 1( · [^:]+)?: is everything here still right\?$/)).toBeInTheDocument()
+    expect(screen.queryByText(/meat or dairy/)).not.toBeInTheDocument()
   })
 })
 
@@ -2010,7 +1979,7 @@ describe('GenericDirectory — the map beside the list', () => {
     const line = screen.getByRole('separator', { name: 'Resize the list and the map' })
     expect(line.previousElementSibling).toContainElement(screen.getByText('Alpha Grill'))
     expect(line.nextElementSibling).toContainElement(screen.getByTestId('map-stand-in'))
-    expect(line.parentElement!.style.gridTemplateColumns).toBe(styleValue('grid-template-columns', 'clamp(420px, calc((100% - 32px) * 0.5), calc(100% - 392px)) 32px minmax(360px, 1fr)'))
+    expect(line.parentElement!.style.gridTemplateColumns).toBe(styleValue('grid-template-columns', 'clamp(420px, calc((100% - 32px) * 0.5), calc(100% - 392px)) 32px minmax(0px, 1fr)'))
     // Dragged all the way over, the map hides, as Hide map does.
     line.parentElement!.getBoundingClientRect = () => ({ left: 0, width: 1120, top: 0, height: 700, right: 1120, bottom: 700, x: 0, y: 0, toJSON: () => ({}) })
     fireEvent.pointerDown(line, { button: 0, clientX: 560, pointerId: 1 })
@@ -2223,8 +2192,10 @@ describe('GenericDirectory — each shul’s next minyan', () => {
 
       expect(listButton()).toHaveTextContent(new RegExp(`^${shulCategory.label}$`))
       expect(byTimeButton()).toHaveTextContent(/^Minyan$/)
-      // Picked is the site's blue, as Sort's and the filters' choices are (Nov 11).
-      expect(listButton().className).toMatch(/\bbg-primary\b/)
+      // Picked is filled with the words' colour, as Cards/List is, never the
+      // site's blue (the user, Dec 12: "a good amount of blue on minyan tab").
+      expect(listButton().className).toMatch(/\bbg-ink\b/)
+      expect(listButton().className).not.toMatch(/\bbg-primary\b/)
       await user.click(byTimeButton())
       const viewHeading = within(screen.getByTestId('minyanim-view')).getByTestId('list-heading')
       expect(viewHeading).not.toHaveTextContent(/minyan|left today/)
@@ -2240,12 +2211,12 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(screen.getByTestId('minyanim-view')).toBeInTheDocument()
       expect(screen.getAllByTestId('minyan-switch')).toHaveLength(1)
       expect(within(screen.getByTestId('minyanim-view')).getByTestId('minyan-switch')).toBeInTheDocument()
-      expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([
-        // None sent this week's times: each says its usual one, and when
-        // it was last checked (a listing with no date, just that).
-        '6:20 PMMekor HabrachaMincha · 0.2 miUsual time',
-        '6:20 PMAleph ShulMincha · 8.2 miUsual time · last checked Aug 31',
-        '6:25 PMLower Merion SynagogueMincha · 5.1 miUsual time · last checked Aug 31',
+      expect(within(screen.getByTestId('minyanim-rows')).getAllByTestId('minyan-open').map((a) => a.textContent)).toEqual([
+        // None sent this week's times. A usual time nobody checked says
+        // nothing either, for now (the user, Dec 14: "clutter").
+        '6:20 PMMekor Habracha0.2 miMincha',
+        '6:20 PMAleph Shul8.2 miMincha',
+        '6:25 PMLower Merion Synagogue5.1 miMincha',
       ])
     })
 
@@ -2303,8 +2274,8 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       const sheet = () => screen.getByRole('dialog', { name: 'Filters' })
       // Each row without its "Usual time · last checked" line.
       const rows = () =>
-        within(screen.getByTestId('minyanim-rows'))
-          .getAllByRole('link')
+        within(screen.getAllByTestId('minyanim-rows')[0])
+          .getAllByTestId('minyan-open')
           .map((a) => a.textContent!.replace(a.querySelector('[data-testid="minyan-whose"]')?.textContent ?? '', ''))
 
       it('gives each minyan its shul’s denomination', async () => {
@@ -2312,9 +2283,9 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         open()
         expect(await screen.findByTestId('minyanim-view')).toBeInTheDocument()
         expect(rows()).toEqual([
-          '6:20 PMMekor HabrachaMincha · Orthodox · 0.2 mi',
-          '6:30 PMSociety Hill SynagogueMincha · Conservative · 0.7 mi',
-          '8:30 PMLower Merion SynagogueMaariv · Orthodox · 5.1 mi',
+          '6:20 PMMekor Habracha0.2 miMincha·Orthodox',
+          '6:30 PMSociety Hill Synagogue0.7 miMincha·Conservative',
+          '8:30 PMLower Merion Synagogue5.1 miMaariv·Orthodox',
         ])
       })
 
@@ -2330,7 +2301,7 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         await user.click(within(sheet()).getByRole('button', { name: 'Orthodox' }))
         expect(within(sheet()).getByRole('button', { name: 'Show 1 minyan' })).toBeInTheDocument()
         await user.click(within(sheet()).getByRole('button', { name: 'Show 1 minyan' }))
-        expect(rows()).toEqual(['6:20 PMMekor HabrachaMincha · Orthodox · 0.2 mi'])
+        expect(rows()).toEqual(['6:20 PMMekor Habracha0.2 miMincha·Orthodox'])
         expect(within(heading()).getByRole('button', { name: /^Filters/ })).toHaveTextContent('2')
 
         // How far, one at a time; Clear all takes everything off.
@@ -2390,14 +2361,14 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
         open()
         await user.type(screen.getByRole('searchbox'), 'socety hill ')
-        expect(rows()).toEqual(['6:30 PMSociety Hill SynagogueMincha · Conservative · 0.7 mi'])
+        expect(rows()).toEqual(['6:30 PMSociety Hill Synagogue0.7 miMincha·Conservative'])
       })
 
-      it('another day’s count doesn’t name the day: its tab says it', async () => {
+      it('another day’s tab doesn’t change the heading: the day’s own heading says it', async () => {
         fivePm()
         const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
         open()
-        await user.click(screen.getAllByRole('tab')[1])
+        await user.click(within(screen.getByRole('group', { name: 'Days' })).getAllByRole('button').at(-1)!)
         expect(heading()).not.toHaveTextContent(/\bon\b/)
       })
     })
@@ -2467,7 +2438,6 @@ describe('GenericDirectory — a listing opened on desktop', () => {
       renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
       await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
       expect(screen.getByRole('searchbox')).toBeVisible()
-      expect(screen.getByRole('heading', { level: 1, name: 'Food' })).not.toHaveClass('sr-only')
       expect(screen.getByRole('button', { name: 'All 3 places' })).toBeInTheDocument()
 
       // A search would narrow a list no one can see: the search's click
@@ -2488,6 +2458,18 @@ describe('GenericDirectory — a listing opened on desktop', () => {
       back.mockRestore()
       window.history.replaceState(null, '')
     }
+  })
+
+  // Board P5 (Dec 16): Tell us sits beside the search now, and is about
+  // the open listing, so reaching it doesn't close the listing as the
+  // search does.
+  it('keeps the listing open when Tell us beside the search is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
+    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
+    expect(screen.getByTestId('listing-column')).toBeInTheDocument()
+    await user.click(within(screen.getByTestId('category-top-actions')).getByRole('button', { name: 'Tell us' }))
+    expect(screen.getByTestId('listing-column')).toBeInTheDocument()
   })
 
   // Oct 6: it has the page, so it's a step the browser's Back undoes. It
@@ -2557,7 +2539,9 @@ describe('GenericDirectory — a listing opened on desktop', () => {
     expect(screen.getByText('column found: Cheddar Cheese')).toBeInTheDocument()
   })
 
-  it('isn’t there on a phone: the listing opens in its sheet over the list', async () => {
+  // On a phone the list gives the screen to the listing: a page of its own
+  // (the user, Dec 15; job 18), not a column beside the list or a sheet.
+  it('on a phone is the page instead, the list out of sight under it', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <ForcedViewport isMobile>
@@ -2565,17 +2549,18 @@ describe('GenericDirectory — a listing opened on desktop', () => {
       </ForcedViewport>,
     )
     await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
-    expect(screen.getByText('Alpha Grill')).toBeVisible()
+    expect(screen.getByText(/Column: Beta Cafe, 2 of 3, the page/)).toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).not.toBeVisible()
   })
 })
 
-// A phone's sheet closed (the dimmed list tapped) with its editor open
-// (Nov 19): it stepped back one entry, onto the listing's own, so the sheet
-// was shut on an address that named it, the next Back seemed to do nothing,
-// and a reload opened it again. The editor's levels are entries
-// (useEditorInAddress), so closing the sheet steps back over them too.
-describe('GenericDirectory — a phone’s listing sheet closed with its editor open', () => {
+// A phone's listing page closed with ‹ (job 18). Opened from the list it
+// is a step, and ‹ takes that step back, so Forward can open it again.
+// Opened from an address that names its editor (a link copied mid-edit),
+// there is no step: it closes in place, and the editor goes from the
+// address with it, or the next listing opened under that name came up as
+// its editor (Nov 19, when it was a sheet).
+describe('GenericDirectory — a phone’s listing page closed with ‹', () => {
   const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
   const rows = [
     makeListing({ id: 'a', name: 'Alpha Grill', category: 'restaurant' }),
@@ -2586,30 +2571,9 @@ describe('GenericDirectory — a phone’s listing sheet closed with its editor 
     window.history.replaceState(null, '', '/')
   })
 
-  it('steps back over the editor’s entries as well as the listing’s, to the list', async () => {
+  it('opened from the list, it takes the listing’s one step back', async () => {
     const user = userEvent.setup()
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
-    const onParamsChange = vi.fn()
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericDirectory category={food} items={rows} {...handlers} onParamsChange={onParamsChange} />
-      </ForcedViewport>,
-    )
-    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-    // Opened as a step; Edit listing and Request removal over it.
-    window.history.replaceState({ step: 'listing' }, '', '/test-community/restaurant?item=b&editing=b%7Elisting%2Fremoval')
-    onParamsChange.mockClear()
-    await user.click(screen.getByRole('button', { name: 'Collapse Beta Cafe' }))
-    expect(go).toHaveBeenCalledWith(-3)
-    expect(back).not.toHaveBeenCalled()
-    expect(onParamsChange).not.toHaveBeenCalled()
-  })
-
-  it('with no editor open, it takes the listing’s one step, as before', async () => {
-    const user = userEvent.setup()
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    const go = vi.spyOn(window.history, 'go').mockImplementation(() => {})
     renderWithProviders(
       <ForcedViewport isMobile>
         <GenericDirectory category={food} items={rows} {...handlers} />
@@ -2617,15 +2581,10 @@ describe('GenericDirectory — a phone’s listing sheet closed with its editor 
     )
     await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
     window.history.replaceState({ step: 'listing' }, '', '/test-community/restaurant?item=b')
-    await user.click(screen.getByRole('button', { name: 'Collapse Beta Cafe' }))
+    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
     expect(back).toHaveBeenCalledTimes(1)
-    expect(go).not.toHaveBeenCalled()
   })
 
-  // Opened from an address naming its editor (a link copied mid-edit), there
-  // are no entries to step back over: it closes in place, and the editor
-  // goes from the address with it, or the next listing opened under that
-  // name came up as its editor.
   it('opened from an address naming its editor, closing it takes the editor out of the address', async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
@@ -2635,14 +2594,15 @@ describe('GenericDirectory — a phone’s listing sheet closed with its editor 
         <GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" onParamsChange={onParamsChange} />
       </ForcedViewport>,
     )
-    await user.click(screen.getByRole('button', { name: 'Collapse Beta Cafe' }))
+    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
     expect(onParamsChange).toHaveBeenLastCalledWith({ item: null, match: null, editing: null }, { replace: true })
   })
 })
 
 // A listing someone arrives at from its own link (/philly/food/judah-…) is,
 // on a phone, a page of its own, not a sheet over a list they never saw
-// (agreed Sep 30). Opened from the list, it's the sheet as always.
+// (agreed Sep 30). Since Dec 16 a listing opened from the list, or named
+// by ?item=, is the same page (job 18).
 describe('GenericDirectory — a listing’s own link, on a phone', () => {
   const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
   const rows = [
@@ -2658,14 +2618,13 @@ describe('GenericDirectory — a listing’s own link, on a phone', () => {
     expect(screen.getByRole('searchbox', { hidden: true })).not.toBeVisible()
   })
 
-  it('a ?item= reopening is the sheet over the list, as before', () => {
+  it('a ?item= reopening is the page too', () => {
     phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" />)
-    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
-    expect(screen.getByText('Expanded Beta Cafe')).toBeInTheDocument()
-    expect(screen.getByText('Alpha Grill')).toBeVisible()
+    expect(screen.getByText(/Column: Beta Cafe, 2 of 2, the page/)).toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).not.toBeVisible()
   })
 
-  it('closing it goes to the list, at the category’s own address, and listings then open as sheets', async () => {
+  it('closing it goes to the list, at the category’s own address, and a listing opened there is the page again', async () => {
     const user = userEvent.setup()
     window.history.replaceState(null, '', '/test-community/restaurant/beta-cafe-b')
     phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" linkedItemId="b" />)
@@ -2676,7 +2635,7 @@ describe('GenericDirectory — a listing’s own link, on a phone', () => {
     expect(window.location.pathname).toBe('/test-community/restaurant')
 
     await user.click(screen.getByRole('button', { name: 'Expand Alpha Grill' }))
-    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
+    expect(screen.getByText(/Column: Alpha Grill, 1 of 2, the page/)).toBeInTheDocument()
   })
 })
 
@@ -2700,7 +2659,7 @@ describe('GenericDirectory — the Minyanim tab', () => {
     await user.type(screen.getByRole('searchbox'), 'maariv')
     // It used to drop back to the list of shuls.
     expect(screen.getByTestId('minyanim-view')).toBeInTheDocument()
-    expect(within(screen.getByTestId('minyanim-rows')).getAllByRole('link').map((a) => a.textContent)).toEqual([expect.stringContaining('Mekor Habracha')])
+    expect(within(screen.getByTestId('minyanim-rows')).getAllByTestId('minyan-open').map((a) => a.textContent)).toEqual([expect.stringContaining('Mekor Habracha')])
   })
 
   it('the Synagogues tab doesn’t offer the davening searches', () => {
@@ -2957,30 +2916,12 @@ describe('GenericDirectory — Has', () => {
     expect(onParamsChange).not.toHaveBeenCalledWith(expect.objectContaining({ read: null }), expect.anything())
   })
 
-  // The bookmark in the box (canvas page "you", board YouSave): filled while
-  // this is a saved search. "challah" saved from a home line is the same
-  // search as "challah" in this box, its Has: Challah coming from the word;
-  // a Filter chosen beyond the words makes it another.
-  it('the box’s bookmark is filled for a search saved from home, and a Filter beyond the words makes it another', async () => {
-    const user = userEvent.setup()
-    const path = `/test-community/${grocery.id}`
-    localStorage.setItem('jpc:saved-searches', JSON.stringify([makeSavedSearch({ words: 'challah', kind: 'category', categoryId: grocery.id, href: `${path}?q=challah` })]))
+  // No bookmark in the box (the user, Dec 12: "people want to see one
+  // thing which is the x"): what's typed has only the ✕.
+  it('the box has only the ✕ while something is typed, no bookmark', () => {
     renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} initialSearch="challah" />)
-
-    const save = () => screen.getByRole('button', { name: `Save “challah” in ${grocery.pluralLabel}` })
-    expect(save()).toHaveAttribute('aria-pressed', 'true')
-
-    const sheet = await openFilters(user)
-    await user.click(sheet.getByRole('button', { name: /^Wine/ }))
-    await user.click(sheet.getByRole('button', { name: /^Show/ }))
-    expect(save()).toHaveAttribute('aria-pressed', 'false')
-
-    await user.click(save())
-    expect(save()).toHaveAttribute('aria-pressed', 'true')
-    const saved = JSON.parse(localStorage.getItem('jpc:saved-searches')!)
-    expect(saved).toHaveLength(2)
-    expect(saved[1]).toMatchObject({ words: 'challah', href: `${path}?q=challah&has_m=Wine`, filtered: true })
-    localStorage.clear()
+    expect(screen.getByRole('button', { name: 'Clear search' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Save “challah”/ })).not.toBeInTheDocument()
   })
 
   // Any capitals: "has_m=pinot" is the listings' "Pinot", one chip, ticked.
@@ -3071,5 +3012,46 @@ describe('GenericDirectory: a page of dated things (boards N1–N8)', () => {
     fireEvent.click(screen.getByTestId('host-filter'))
     expect(screen.getByTestId('host-filter')).toHaveTextContent('At Kesher Israel')
     expect(onParamsChange).toHaveBeenCalledWith({ host: null }, { replace: true, router: true })
+  })
+})
+
+// Board P6 (Dec 16): "mikvah" searched on Food used to match every place
+// (no word was left to look for). The list says there's nothing here and
+// offers the category the word names, then a search of the whole site.
+describe('GenericDirectory — another kind of place, searched here (board P6)', () => {
+  const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food' })
+  const mikvah = makeCategory({ id: 'mikvah', label: 'Mikvah', pluralLabel: 'Mikvaot' })
+  const rows = [makeListing({ id: 'a', name: 'Alpha Grill', category: 'restaurant' }), makeListing({ id: 'b', name: 'Beta Cafe', category: 'restaurant' })]
+
+  it('lists the category the word names, with its count, then everywhere; none of this page\'s places', async () => {
+    const user = userEvent.setup()
+    const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      new Response(JSON.stringify({ ok: true, resources: [{ id: 'x' }, { id: 'y' }, { id: 'z' }, { id: 'w' }] })),
+    )
+    onTestFinished(() => fetched.mockRestore())
+    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />, {
+      content: { categories: [food, mikvah] },
+    })
+    await user.type(screen.getByRole('searchbox'), 'mikvah')
+
+    const list = await screen.findByTestId('elsewhere-list')
+    const row = within(list).getByTestId('elsewhere-category')
+    expect(row).toHaveTextContent('Mikvaot')
+    expect(row.getAttribute('href')).toMatch(/\/mikvah$/)
+    expect(await within(row).findByText('4 places')).toBeInTheDocument()
+    expect(within(list).getByTestId('elsewhere-everywhere')).toHaveTextContent('Search everywhere for “mikvah”')
+    expect(screen.getByText('Nothing in Food')).toBeInTheDocument()
+    expect(screen.queryByText('Alpha Grill')).not.toBeInTheDocument()
+    expect(screen.queryByText('Beta Cafe')).not.toBeInTheDocument()
+  })
+
+  it('a search about this page still searches it', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />, {
+      content: { categories: [food, mikvah] },
+    })
+    await user.type(screen.getByRole('searchbox'), 'alpha')
+    expect(screen.queryByTestId('elsewhere-list')).not.toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).toBeInTheDocument()
   })
 })

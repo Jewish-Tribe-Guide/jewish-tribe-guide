@@ -1,7 +1,7 @@
 'use client'
 
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import { categoryTint } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { PAGE_ICONS } from '@/lib/pageIcon'
 import { AdminBack, AdminBox } from './AdminUI'
 
@@ -38,8 +38,10 @@ export default function IconPick({
                   className="flex w-full flex-col items-center gap-1.5 rounded-lg py-1 cursor-pointer hover:bg-slate-50"
                 >
                   <span
-                    className="flex h-12 w-12 items-center justify-center rounded-full"
-                    style={on ? { backgroundColor: categoryTint(color), color, boxShadow: '0 0 0 2px #2563eb' } : { backgroundColor: '#f1f5f9', color: '#334155' }}
+                    className={`flex h-12 w-12 items-center justify-center rounded-full ${on ? 'category-circle' : ''}`}
+                    // The picked one as the home draws it (board
+                    // category-colour-dec13, 3), with the blue ring.
+                    style={on ? { ...categoryCircleStyle(color), boxShadow: '0 0 0 2px #2563eb' } : { backgroundColor: '#f1f5f9', color: '#334155' }}
                   >
                     <CategoryGlyph categoryId={undefined} icon={i.key} className="h-6 w-6" />
                   </span>

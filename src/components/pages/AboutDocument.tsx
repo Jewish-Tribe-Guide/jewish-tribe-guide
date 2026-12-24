@@ -9,6 +9,7 @@ import AboutHelpCards from './AboutHelpCards'
 import PageContents from './PageContents'
 import PrivacyDetails from './PrivacyDetails'
 import ShortVersion from './ShortVersion'
+import { STAYS_RIGHT_HEADING, STAYS_RIGHT_ID } from './HowItStaysRight'
 
 type Props = {
   title: string
@@ -18,6 +19,9 @@ type Props = {
   eyebrow?: ReactNode
   /** The page row's raw body. Sanitized here; never render it any other way. */
   body: string | null | undefined
+  /** How the guide stays right (HowItStaysRight), under the first section.
+   *  A node, as the count is: it reads the community's places. */
+  staysRight?: ReactNode
 }
 
 /** The About page, laid out as Privacy is (the user, Nov 26: two pages of
@@ -27,11 +31,13 @@ type Props = {
  *  then ways to help. A computer has "On this page" beside it. Everything
  *  but the ways to help is the admin's text, laid out from its shape
  *  (pageSections.ts). */
-export default function AboutDocument({ title, eyebrow, body }: Props) {
+export default function AboutDocument({ title, eyebrow, body, staysRight }: Props) {
   const html = pageBodyToHtml(body)
   const { lead, sections } = pageDocumentParts(html)
   const [first, ...rest] = sections
-  const contents = sections.length > 1 ? [...sections.map((s) => ({ id: s.id, heading: s.heading })), { id: 'ways-to-help', heading: 'Ways to help' }] : null
+  const named = sections.map((s) => ({ id: s.id, heading: s.heading }))
+  if (staysRight) named.splice(sections.length ? 1 : 0, 0, { id: STAYS_RIGHT_ID, heading: STAYS_RIGHT_HEADING })
+  const contents = named.length > 1 ? [...named, { id: 'ways-to-help', heading: 'Ways to help' }] : null
 
   return (
     <main className={`${PAGE_COLUMN} pt-4 ${TAB_BAR_CLEARANCE} desktop:pb-12 desktop:pt-8`}>
@@ -59,6 +65,7 @@ export default function AboutDocument({ title, eyebrow, body }: Props) {
               />
             )}
             {first && <ShortVersion section={first} />}
+            {staysRight}
             {rest.length > 0 && <PrivacyDetails sections={rest} label="More about the guide" />}
             <AboutHelpCards email={firstMailto(html)} />
           </div>

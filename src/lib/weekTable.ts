@@ -1,4 +1,7 @@
 import { formatDays, fridayIsShabbos, TEFILLAH_LABELS, TEFILLAH_ORDER, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+
+/** How a week table's note names a day a time is for beside the weekdays. */
+const SPECIAL_DAY_WORDS: Partial<Record<MinyanDayKey, string>> = { rosh_chodesh: 'Rosh Chodesh', holiday: 'public holidays', fast_day: 'fast days' }
 import type { Season } from './season'
 import { outOfSeason, seasonPartner } from './seasonPairs'
 import { resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
@@ -147,8 +150,8 @@ export function weekdayTable(minyanim: readonly Minyan[], season: Season | null,
     const days = m.days.filter((d) => WEEKDAYS.includes(d as DayKey) && onWeekday(m, d as DayKey)) as MinyanDayKey[]
     const note = noteText(m.notes)
     if (note) notes.push(`${formatDays(days)} ${TEFILLAH_LABELS[m.tefillah]}: ${note.charAt(0).toLowerCase()}${note.slice(1)}.`.replace(/\.\.$/, '.'))
-    const extra = m.days.filter((d) => d === 'rosh_chodesh' || d === 'holiday')
-    if (extra.length) notes.push(`${TEFILLAH_LABELS[m.tefillah]} ${timeText(m)} also on ${extra.map((d) => (d === 'holiday' ? 'public holidays' : 'Rosh Chodesh')).join(' and ')}.`)
+    const extra = m.days.filter((d) => d === 'rosh_chodesh' || d === 'holiday' || d === 'fast_day')
+    if (extra.length) notes.push(`${TEFILLAH_LABELS[m.tefillah]} ${timeText(m)} ${m.days.some((d) => WEEKDAYS.includes(d as DayKey)) ? 'also on' : 'on'} ${extra.map((d) => SPECIAL_DAY_WORDS[d]).join(' and ')}.`)
   }
 
   const offSeason = minyanim.filter((m) => out(m) && WEEKDAYS.some((d) => onWeekday(m, d)))
@@ -227,73 +230,4 @@ export function ruleLinesToday(rules: WeekdayTable['rules'], today: DayKey | nul
     const at = resolveAnchorTime(r.row, anchors)
     return at ? [`${r.text.charAt(0).toUpperCase()}${r.text.slice(1)}: ${at} today.`] : []
   })
-}
-
-// ── This week's weekdays, as a grid (board 5e, approved Nov 19) ────────────
-// The same shape as the usual weekday table, but a row a date: Sun to Fri,
-// days gone by kept (the card greys them), today marked. A column a
-// tefillah the week has. A time with its own place or note gets a mark
-// (†) and the note goes once under the grid, so the cells stay times.
-
-export type WeekGridRow = {
-  date: string
-  /** "Thanksgiving": a day's own name, under its date. */
-  occasion?: string | null
-  /** The cells, a column each: the times, empty for none. */
-  cells: { text: string; mark?: string; signUp?: boolean }[][]
-}
-
-export type WeekGrid = {
-  columns: Tefillah[]
-  rows: WeekGridRow[]
-  /** "† At 1818 Market or Mikveh Israel", one per distinct note. */
-  notes: { mark: string; text: string }[]
-}
-
-const MARKS = ['†', '‡', '§', '¶']
-
-/** `days`: a week's dates, each with its minyanim on that date. A row
- *  only for a date with a minyan (the user, Nov 23: one Thursday
- *  Shacharis drew five rows of dashes); the box's dates say the week. Null
- *  when none has any. */
-/** "7, 8 AM", as the usual table runs clock times together (joinTimes): a
- *  plain time drops its AM or PM when the next one in the cell says it. */
-function sharedMeridiem<C extends { text: string; mark?: string; signUp?: boolean }>(cell: C, i: number, cells: readonly C[]): C {
-  const next = cells[i + 1]
-  const clock = /^(\d{1,2}(?::\d\d)?) ([AP]M)$/
-  const own = cell.text.match(clock)
-  const theirs = next?.text.match(clock)
-  return own && theirs && own[2] === theirs[2] && !cell.mark && !cell.signUp ? { ...cell, text: own[1] } : cell
-}
-
-export function weekGrid(days: readonly { date: string; occasion?: string | null; rows: readonly Minyan[] }[]): WeekGrid | null {
-  const all = days.flatMap((d) => d.rows)
-  if (!all.length) return null
-  const columns = TEFILLAH_ORDER.filter((t) => all.some((m) => m.tefillah === t))
-  const notes: WeekGrid['notes'] = []
-  const markOf = (m: Minyan) => {
-    const text = noteText(m.notes)
-    if (!text) return undefined
-    const had = notes.find((n) => n.text.toLowerCase() === text.toLowerCase())
-    if (had) return had.mark
-    const i = notes.length
-    const mark = i < MARKS.length ? MARKS[i] : `${MARKS[i % MARKS.length]}${MARKS[i % MARKS.length]}`
-    notes.push({ mark, text })
-    return mark
-  }
-  const rows = days.filter((d) => d.rows.length > 0).map((d) => ({
-    date: d.date,
-    occasion: d.occasion ?? null,
-    cells: columns.map((t) =>
-      d.rows
-        .filter((m) => m.tefillah === t)
-        .sort((a, b) => (clockMinutes(a.time) ?? 1440) - (clockMinutes(b.time) ?? 1440))
-        .map((m) => {
-          const mark = markOf(m)
-          return { text: timeText(m), ...(mark ? { mark } : {}), ...(m.signUp ? { signUp: true } : {}) }
-        })
-        .map(sharedMeridiem),
-    ),
-  }))
-  return { columns, rows, notes }
 }

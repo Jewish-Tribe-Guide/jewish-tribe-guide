@@ -138,7 +138,9 @@ export function shortDay(iso: string): string {
 export function watchAside(job: WatchJob, s: WatchState): { text: string; bad: boolean } | null {
   if (s.state === 'off') return { text: 'Off', bad: false }
   if (s.state === 'new') return { text: job.runsWhen, bad: false }
-  return s.trouble ? { text: s.trouble, bad: true } : null
+  // A run that's late or failed isn't said here since Dec 24: it's the
+  // site owner's to hear (the nightly email), not a community admin's.
+  return null
 }
 
 /** The jobs to list: Other pages only when it has some. */

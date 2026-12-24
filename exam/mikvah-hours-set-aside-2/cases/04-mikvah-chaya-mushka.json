@@ -1,0 +1,194 @@
+{
+ "id": "04-mikvah-chaya-mushka",
+ "place": "Mikvah Chaya Mushka",
+ "url": "https://www.chabadsiu.com/5915403",
+ "capturedAt": 1798005529838,
+ "communityName": "Mikvah Chaya Mushka",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-chaya-mushka",
+  "category": "mikvah",
+  "name": "Mikvah Chaya Mushka",
+  "address": "1306 W Chautauqua St, CARBONDALE, IL 62901",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadsiu.com/templates/articlecco_cdo/aid/5915403/jewish/Local-Mikvah.htm",
+  "text": "Printed from ChabadSIU.com\nContact\nHome\nAbout\nChabad of Carbondale and SIU\nJewish Student Lounge\nWelcome Events\nStudent Sign Up\nStudents\nCarbondale Kosher\nJewish Library\nLocal Mikvah\nthe challa shoppe\nShabbos Day Services\nARK Giving Project\nRecent Past Events\nShabbos Dinner\nMikvah\nSpecial Torah Class - Yud Shvat\nKosher Wine Tasting\n3 Tammuz Gathering\nCommunity\nChanukah 2026\nHigh Holidays 2026\nLag Ba'Omer BBQ & Bonfire\nPesach 2026\nPurim 2026\nPizza Party - 15 Shvat\nJewish Holidays\nShavuos 2026\nSukkos 2026\nSimchas Torah 2026\nRosh Hashana RSVP\nWhat to expect at Rosh Hashana Services\nSeder RSVP\nSell Your Chametz Online\nShopping Order\nPassover (Pesach) 2027\nHigh Holidays 2027\nSukkot & Simchat Torah 2027\nChanukah - Hanukkah 2026\nAsarah B'Tevet (Tevet 10) 2026\n15 Shevat 2027\nPurim 2027\nPassover (Pesach) 2027\nPesach Sheni 2027\nLag BaOmer 2027\nShavuot 2027\nSefirat HaOmer\nTisha B’Av and the 3 Weeks 2027\n15th of Av - Tu B’Av 2027\nFeatures\nSpecial Years\nEruv Tavshilin\nJewish Holidays\nContact Us\nAbout Us\nDeath & Mourning\nHelp from Above\nPeaceful Return\nBurial Wishes Document\nViduy Booklet\nPreparing for Death\nThe Last Moments of Life\nRight After Death\nFuneral & Burial\nShivah & Mourning\nKaddish & Memorial\nEnd of Life\nDonate\nAbout\nSearch\nContact\nב\"ה\nCommunity\nLocal Mikvah\nThe tradition of Mikvah and the laws of Family Purity are central to Jewish life. Discover more about the tradition that can become a rich and fulfilling part of your marriage.\nThe Story Of Our Mikvah\nToday, it is not just a Jewish metropolis that can boast a mikvah. In remote, even exotic, locations—Anchorage, Alaska, and Bogotá, Colombia; Yerres, France, and Ladispoli, Italy; Agadir, Morocco, and Asunción in Paraguay; Lima, Peru, and Cape Town, South Africa; Bangkok, Thailand, and Zarzis, Tunisia; and now even Carbondale, Illinois there are kosher and comfortable mikvahs, and rebbetzins willing and able to assist any woman in their use. In many communities, a tour of the mikvah is available on request.\nFamily Purity\nThe concept of family purity is as original and ancient as Judaism. It originates in the Torah itself, in the book of Leviticus. The literal translation of the Hebrew word mikvah means 'a collection of a stationary body of water'.\nUnder Jewish law, married women and brides-to-be follow the mitzvah, or commandment, to purify themselves after a menstrual period and prior to intimate relations with their husband. This is done by immersing in the mikvah.\nThe Mikvah in Carbondale\nWe built our mikvah following intricate guidelines documented in the code of Jewish law extending back to the Middle Ages on how to purify, or make Kosher, the water. A special expert on the design and construction of the mikvah was consulted in the process, a project that took nearly 12 months to complete.\nOur Mikvah is located on private property. It features a private driveway and entrance that can not be seen from the main street or our house.\nFor more details or to make a reservation, please call, text or Whatsapp Mrs. Yochi Scheiman at (000) 000-0000.\nMikvah\nLiving Waters\nNiddah is\nthe period following menstruation, when a Jewish couple separates. After the\nwife has immersed in the mikvah,\nthey come together again.\nCommunity\nCarbondale Kosher\nJewish Library\nLocal Mikvah\nMikvah\nthe challa shoppe\nShabbos Day Services\nARK Giving Project\nRecent Past Events\nShabbos Dinner\nQuick Links\nContact\nDonate\nPrograms\nEnd of Life\nJewish Library\nLocal Mikvah\nHoliday Celebrations\nTourist Information\nSIU Students\nPrint Options:\nPrint without images\nPrint\nChabad of Carbondale and SIU\n821 S Illinois Avenue\nCarbondale, IL 6290(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Our Mikvah is located on private property. It features a private driveway and entrance that can not be seen from the ma…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Our Mikvah is located on private property. It features a private driveway and entrance that can not be seen from the ma…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

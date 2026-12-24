@@ -1,0 +1,222 @@
+{
+ "id": "11-ohr-hamizrach-congregation-sephardic-synagogue",
+ "place": "Ohr Hamizrach Congregation Sephardic synagogue",
+ "url": "https://www.ohrhamizrach.org/cal.php",
+ "capturedAt": 1798034947087,
+ "communityName": "Ohr Hamizrach Congregation Sephardic synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-ohr-hamizrach-congregation-sephardic-synagogue",
+  "category": "synagogue",
+  "name": "Ohr Hamizrach Congregation Sephardic synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ohrhamizrach.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nAbout Us\nCampaign\nCalendar\nMinyanim\nEvents\nDonate\nSocial Hall\nContact Us\nGallery\nVideos\nZmanim\nVisitors\nCalendar of Events\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nMore Filters/Views\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nOhr Hamizrach Congregation Sephardic Center\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n7:00am Shaharit\n7:30am Shaharit\n4:31pm Minha/Arbit\n9:45pm Arbit\nMonday, December 21, 2026:\n21 Tevet 11\n6:50am Shaharit\n7:20am Shaharit\n4:31pm Minha/Arbit\n9:45pm Arbit\n22 Tevet 12\n7:00am Shaharit\n7:30am Shaharit\n4:31pm Minha/Arbit\n9:45pm Arbit\n23 Tevet 13\n7:00am Shaharit\n7:30am Shaharit\n4:31pm Minha/Arbit\n9:45pm Arbit\n24 Tevet 14\n6:50am Shaharit\n7:20am Shaharit\n4:31pm Minha/Arbit\n9:45pm Arbit\nFriday, December 25, 2026:\n25 Tevet 15\n7:00am Shaharit\n7:30am Shaharit\n4:31pm Minha\n4:31pm Candle Lighting\n4:49pm Shekia\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n6:30am Shaharit\n7:25am Sunrise\n8:00am Shaharit\n9:00am Shaharit\n9:10am Sh'ma-Latest Time\n3:00pm Father & Son\n3:00pm Rabbi Shiur/Shiurim\n4:00pm Minha\n5:37pm Arbit\n6:02pm 72 Minutes\nSunday, December 27, 2026:\n27 Tevet 17\n7:00am Shaharit\n7:30am Shaharit\n4:36pm Minha/Arbit\n9:45pm Arbit\nMonday, December 28, 2026:\n28 Tevet 18\n6:50am Shaharit\n7:20am Shaharit\n4:36pm Minha/Arbit\n9:45pm Arbit\nTuesday, December 29, 2026:\n29 Tevet 19\n7:00am Shaharit\n7:30am Shaharit\n4:36pm Minha/Arbit\n9:45pm Arbit\nWednesday, December 30, 2026:\n30 Tevet 20\n7:00am Shaharit\n7:30am Shaharit\n4:36pm Minha/Arbit\n9:45pm Arbit\nThursday, December 31, 2026:\n31 Tevet 21\n6:50am Shaharit\n7:20am Shaharit\n4:36pm Minha/Arbit\n9:45pm Arbit\n1 Tevet 22\n7:00am Shaharit\n7:30am Shaharit\n4:36pm Candle Lighting\n4:36pm Minha\n4:54pm Shekia\n7:40pm Candle Lighting\n2 Tevet 23\nShabbat Mevarchim\nShemot\n6:30am Shaharit\n7:27am Sunrise\n8:00am Shaharit\n9:13am Sh'ma-Latest Time\n3:00pm Father & Son\n3:00pm Rabbi Shiur/Shiurim\n4:00pm Minha\n5:42pm Arbit\n6:07pm 72 Minutes\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n7:00am\nShaharit\n7:30am\nShaharit\n4:31pm\nMinha/Arbit\n9:45pm\nArbit\nMonday, December 21, 2026 • 11 Tevet 5787\n6:50am\nShaharit\n7:20am\nShaharit\n4:31pm\nMinha/Arbit\n9:45pm\nArbit\n7:00am\nShaharit\n7:30am\nShaharit\n4:31pm\nMinha/Arbit\n9:45pm\nArbit\n7:00am\nShaharit\n7:30am\nShaharit\n4:31pm\nMinha/Arbit\n9:45pm\nArbit\n6:50am\nShaharit\n7:20am\nShaharit\n4:31pm\nMinha/Arbit\n9:45pm\nArbit\nFriday, December 25, 2026 • 15 Tevet 5787\n7:00am\nShaharit\n7:30am\nShaharit\n4:31pm\nMinha\n4:31pm\nCandle Lighting\n4:49pm\nShekia\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n6:30am\nShaharit\n7:25am\nSunrise\n8:00am\nShaharit\n9:00am\nShaharit\nYouth Minyan\n9:10am\nSh'ma-Latest Time\n3:00pm\nFather & Son\n3:00pm\nRabbi Shiur/Shiurim\n4:00pm\nMinha\n5:37pm\nArbit\n6:02pm\n72 Minutes\nLast Week\nNext Week\nHome\nShow Desktop Site\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n6:30am Shaharit\n7:27am Sunrise\n8:00am Shaharit\n9:13am Sh'ma-Latest Time\n3:00pm Father & Son\n3:00pm Rabbi Shiur/Shiurim\n4:00pm Minha\n5:42pm Arbit\n6:07pm 72 Minutes"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:31 PM",
+   "Maariv Wed Dec 23 9:45 PM",
+   "Shacharis Thu Dec 24 6:50 AM",
+   "Shacharis Thu Dec 24 7:20 AM",
+   "Mincha & Maariv Thu Dec 24 4:31 PM",
+   "Maariv Thu Dec 24 9:45 PM",
+   "Shacharis Fri Dec 25 7:00 AM",
+   "Shacharis Fri Dec 25 7:30 AM",
+   "Mincha Fri Dec 25 4:31 PM",
+   "Shacharis Sat Dec 26 6:30 AM",
+   "Shacharis Sat Dec 26 8:00 AM",
+   "Shacharis Sat Dec 26 9:00 AM (Youth Minyan)",
+   "Mincha Sat Dec 26 4:00 PM",
+   "Maariv Sat Dec 26 5:37 PM",
+   "Shacharis Sun Dec 27 7:00 AM",
+   "Shacharis Sun Dec 27 7:30 AM",
+   "Mincha & Maariv Sun Dec 27 4:36 PM",
+   "Maariv Sun Dec 27 9:45 PM",
+   "Shacharis Mon Dec 28 6:50 AM",
+   "Shacharis Mon Dec 28 7:20 AM",
+   "Mincha & Maariv Mon Dec 28 4:36 PM",
+   "Maariv Mon Dec 28 9:45 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Mincha & Maariv Tue Dec 29 4:36 PM",
+   "Maariv Tue Dec 29 9:45 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Mincha & Maariv Wed Dec 30 4:36 PM",
+   "Maariv Wed Dec 30 9:45 PM",
+   "Shacharis Thu Dec 31 6:50 AM",
+   "Shacharis Thu Dec 31 7:20 AM",
+   "Mincha & Maariv Thu Dec 31 4:36 PM",
+   "Maariv Thu Dec 31 9:45 PM",
+   "Shacharis Fri Jan 1 7:00 AM",
+   "Shacharis Fri Jan 1 7:30 AM",
+   "Mincha Fri Jan 1 4:36 PM",
+   "Shacharis Sat Jan 2 6:30 AM",
+   "Shacharis Sat Jan 2 8:00 AM",
+   "Mincha Sat Jan 2 4:00 PM",
+   "Maariv Sat Jan 2 5:42 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:31 PM",
+   "Maariv Wed Dec 23 9:45 PM",
+   "Shacharis Thu Dec 24 6:50 AM",
+   "Shacharis Thu Dec 24 7:20 AM",
+   "Mincha & Maariv Thu Dec 24 4:31 PM",
+   "Maariv Thu Dec 24 9:45 PM",
+   "Shacharis Fri Dec 25 7:00 AM",
+   "Shacharis Fri Dec 25 7:30 AM",
+   "Mincha Fri Dec 25 4:31 PM",
+   "Shacharis Sat Dec 26 6:30 AM",
+   "Shacharis Sat Dec 26 8:00 AM",
+   "Shacharis Sat Dec 26 9:00 AM (Youth Minyan)",
+   "Mincha Sat Dec 26 4:00 PM",
+   "Maariv Sat Dec 26 5:37 PM",
+   "Shacharis Sun Dec 27 7:00 AM",
+   "Shacharis Sun Dec 27 7:30 AM",
+   "Mincha & Maariv Sun Dec 27 4:36 PM",
+   "Maariv Sun Dec 27 9:45 PM",
+   "Shacharis Mon Dec 28 6:50 AM",
+   "Shacharis Mon Dec 28 7:20 AM",
+   "Mincha & Maariv Mon Dec 28 4:36 PM",
+   "Maariv Mon Dec 28 9:45 PM",
+   "Shacharis Tue Dec 29 7:00 AM",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Mincha & Maariv Tue Dec 29 4:36 PM",
+   "Maariv Tue Dec 29 9:45 PM",
+   "Shacharis Wed Dec 30 7:00 AM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Mincha & Maariv Wed Dec 30 4:36 PM",
+   "Maariv Wed Dec 30 9:45 PM",
+   "Shacharis Thu Dec 31 6:50 AM",
+   "Shacharis Thu Dec 31 7:20 AM",
+   "Mincha & Maariv Thu Dec 31 4:36 PM",
+   "Maariv Thu Dec 31 9:45 PM",
+   "Shacharis Fri Jan 1 7:00 AM",
+   "Shacharis Fri Jan 1 7:30 AM",
+   "Mincha Fri Jan 1 4:36 PM",
+   "Shacharis Sat Jan 2 6:30 AM",
+   "Shacharis Sat Jan 2 8:00 AM",
+   "Mincha Sat Jan 2 4:00 PM",
+   "Maariv Sat Jan 2 5:42 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

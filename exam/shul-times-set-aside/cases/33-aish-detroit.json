@@ -1,0 +1,138 @@
+{
+ "id": "33-aish-detroit",
+ "place": "Aish Detroit",
+ "url": "https://aishdetroit.com/",
+ "capturedAt": 1797975369919,
+ "communityName": "Aish Detroit",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-aish-detroit",
+  "category": "synagogue",
+  "name": "Aish Detroit",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://aishdetroit.com/",
+  "text": "Log In\nLog In\nSave the date Aish Detroit Gala honoring Jen and Lowell Friedman Saturday Night 02/06/27 · 8 pm · College for Creative Studies Reserve now Reserve\nPersonal. Engaging. Meaningful\nAish Detroit - Where Jewish identity grows.\nWhatever Jewish looks like in your family, there's a place to start at Aish.\nFind a Great First Event Meet Our Community\nFeatured event\n2027 Legacy of Light\nOur night in Florida!\nSunday, January 24 at 5:00 PM · 1400 South Ocean Boulevard, Boca Raton Florida\nReserve Your Spot\nFeatured event\n2027 Annual Aish Gala\nThe Power of One · Honoring Jen and Lowell Friedman\nSaturday, February 6 at 8:00 PM · College for Creative Studies, Detroit\nReserve Your Spot\nFeatured event\nLiving Legacy\nNow is the time!\nMonday, May 31 at 12:10 AM · Arrive in Warsaw by Monday 1 PM · Depart from Krakow\nReserve Your Spot\nWhat's happening\nUpcoming Events\nView all events\nSun, Nov 22, 12:00 AM\nShabbat Shalom Joy Box\nTue, Dec 22, 9:00 AM\nCafe B'Ivrit\nWisdom cafe/Aish lobby\nWed, Dec 23, 9:00 AM\nWinter Camps\nAish Detroit\nFri, Dec 25, 5:00 PM\nKabbalat Shabbat 5 PM\nAish Center\nFri, Jan 1, 10:00 AM\nWisdom Cafe - New Years Addition\nSun, Jan 3, 9:30 AM\nAish Sunday School\nAish Detroit 25725 Coolidge, Oak Park MI 48237\nNew here?\nYour first experience at Aish starts here\nNo background needed. No membership required. No one will quiz you — someone will just pass you the challah. Hundreds of Metro Detroit families started exactly where you are: curious, a little nervous, and very welcome.\nFind Your First Event\nSee what's coming up and join us.\nBrowse events\nMeet Someone\nWe'll help you find the right place to start.\nMeet our team\nExplore Jewish Life\nBrowse Sunday School, classes, holidays, trips, volunteer opportunities, and more.\nSee experiences\nOur community\nWho comes to Aish?\nA snapshot of the households who joined us for something in the past two years — where they live around Metro Detroit, and the ages of the adults among them.\nWhere our families live\nSwipe the map to see more communities →\nWest Bloomfield : 19.7 % ( 272 households)\nHuntington Woods : 18.9 % ( 261 households)\nBloomfield Hills : 11.4 % ( 158 households)\nOak Park : 9.5 % ( 131 households)\nSouthfield : 7.5 % ( 103 households)\nFarmington Hills : 5.6 % ( 77 households)\nBirmingham : 5.1 % ( 70 households)\nRoyal Oak : 2.4 % ( 33 households)\nBerkley : 2.3 % ( 32 households)\nFranklin : 1.7 % ( 23 households)\nEverywhere else: 16.1 % ( 222 households)\nAges of our adult participants\n18–24\n20.7 %\n25–34\n13.7 %\n35–54\n31 %\n55–64\n24.4 %\n65–74\n10.1 %\n“ Aish Detroit - Where Jewish identity grows. ”\nIn their words\nWhat growing here feels like\n“\nI was a typical High Holiday Jew, attending out of obligation. This year at Aish I even came back for the closing service of Yom Kippur — and it was electric. — Jay W. “\nBefore Aish my family was on Jewish cruise control. Now I roll up my sleeves and really drive my family's unique Jewish journey. — Aaron F. “\nI've always considered myself a strong Jewish woman — but since coming to Aish I've learned what true female empowerment looks like, with my daughters by my side no less. — Elaine B.\nStay in the loop\nJoin our mailing list\nThe weekly schedule, event invites, and holiday resources — right in your inbox.\nYes, text me. By checking this box I agree to receive recurring automated promotional and informational text messages (event invitations and reminders, program updates, volunteer opportunities, and donation and fundraising communications) from Aish Detroit ( Aish HaTorah Detroit ) at the phone number provided. Consent is not a condition of any purchase or donation. Message frequency varies. Msg & data rates may apply. Reply STOP to opt out at any time and HELP for help. See our SMS Terms & Conditions and Privacy Policy . Mobile opt-in information is never shared with third parties. Join the list We'll never share your info; unsubscribe from emails anytime with one click.\nWhere you grow your Jewish identity.\nExplore\nEvents Experiences About Sunday School Afterschool Clubs Camps\nLearn\nVideo & Podcasts Holiday Resources Just Ask aish.com Online Courses\nGet Involved\nBecome a Member Donate Join Our Mailing List Login\nContact\nContact Us name@example.org (000) 000-0000\n© 2026 Aish HaTorah Detroit · Privacy Policy · SMS Terms\nCongregation Aish HaTorah EIN 20-5429082 · Aish Detroit Inc EIN 81-1928431"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 5:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 5:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

@@ -64,6 +64,11 @@ export type ZmanimData = {
    *  Absent in an older cached payload: not known, and nothing ahead is
    *  read as Rosh Chodesh. */
   roshChodeshDays?: string[]
+  /** The minor fast days in what the calendar was asked for (fastDayDates),
+   *  for a shul's fast-day minyan. Unset on an older cached answer. */
+  fastDays?: string[]
+  /** Each of those fasts' names by date ("Tzom Gedaliah"). */
+  fastDayNames?: Record<string, string>
   /** The next Yom Tov period landing within the lookahead window (see
    *  lib/zmanim.ts's own `lookaheadDays` doc for how far ahead that is) —
    *  `null` when there isn't one, which is the common case most weeks. */
@@ -157,6 +162,9 @@ export type DirectoryResource = {
   phone?: string
   /** Upvote count (for upvote-enabled categories). */
   upvotes?: number
+  /** When the place went on the site (the row's created_at): a "New"
+   *  label for its first month (newPlace.ts, job 15). */
+  addedAt?: string
   /** Straight-line miles from the visitor's typed address (address-anchor mode).
    *  Computed client-side from `details.geo` — see ResourceLoader. */
   milesFromAddress?: number
@@ -245,7 +253,8 @@ export type ResourceSubmission = {
 
 export type SubmissionOperation = 'create' | 'update' | 'delete'
 export type SubmissionTargetType = 'listing' | 'tag' | 'category'
-export type SubmissionStatus = 'pending' | 'approved' | 'rejected'
+/** 'withdrawn': its sender took it back (migration 138). */
+export type SubmissionStatus = 'pending' | 'approved' | 'rejected' | 'withdrawn'
 
 /** A row from the `submission` table — one proposed change awaiting review. */
 export type SubmissionRow = {

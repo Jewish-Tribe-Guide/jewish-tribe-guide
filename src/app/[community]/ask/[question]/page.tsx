@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { knownParams } from '@/lib/knownCommunity'
 import { Suspense } from 'react'
 import HomeScreen from '../../HomeScreen'
 import { ListingsProvider } from '@/lib/listingsContext'
@@ -38,7 +39,7 @@ import { siteUrl } from '@/lib/siteUrl'
 // The community itself is checked by [community]/layout.tsx, which 404s an
 // unknown one before anything streams.
 export async function generateMetadata(props: PageProps<'/[community]/ask/[question]'>): Promise<Metadata> {
-  const { community, question: segment } = await props.params
+  const { community, question: segment } = await knownParams(props.params)
   const question = questionFromSlug(segment)
   const communities = await listCommunities().catch(() => [])
   const site = communities.find((c) => c.slug === community)
@@ -93,7 +94,7 @@ export default function AskPage(props: PageProps<'/[community]/ask/[question]'>)
 // longer than any question) opens the plain home page rather than a 404:
 // the home page is the useful thing to land on.
 async function AskContent({ params }: { params: PageProps<'/[community]/ask/[question]'>['params'] }) {
-  const { community, question: segment } = await params
+  const { community, question: segment } = await knownParams(params)
   const question = questionFromSlug(segment) ?? undefined
   const listings = await listApprovedResources(community).catch((err) => {
     console.error('[ask] listings failed to load:', err)

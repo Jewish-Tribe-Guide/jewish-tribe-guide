@@ -7,6 +7,7 @@ import { readAndSaveMap, readEruvNow } from '@/lib/eruvReadNow'
 import { readEruvEdit } from '@/lib/eruvEdit'
 import { findEruvStatusPages } from '@/lib/eruvFind'
 import { previewEruv, type PreviewAsk } from '@/lib/eruvSiteRead'
+import { pageRenderer } from '@/lib/renderPage'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { addWatch, listWatches } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
@@ -119,11 +120,17 @@ async function preview(request: Request, body: Record<string, unknown>): Promise
   if (!ask.status && maps.length === 0 && !(ask.website && ask.find!.length)) return Response.json({ ok: false, errors: ['Nothing to read.'] }, { status: 400 })
   const limited = await enforceRateLimit(request, 'admin-eruv-preview', FIND_LIMIT)
   if (limited) return limited
+  // A website that turns a plain request away is drawn in a browser, as
+  // the watches draw one; the browser starts only if a page needs it.
+  const drawer = pageRenderer()
   try {
-    return Response.json({ ok: true, ...(await previewEruv(ask)) })
+    const render = drawer.render
+    return Response.json({ ok: true, ...(await previewEruv(ask, render ? { render: (url) => render(url) } : {})) })
   } catch (err) {
     reportServerError('[admin/watches/eruv] preview failed:', err)
     return Response.json({ ok: false, errors: ['Could not read it.'] }, { status: 502 })
+  } finally {
+    await drawer.close().catch(() => {})
   }
 }
 

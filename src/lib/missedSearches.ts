@@ -97,7 +97,7 @@ export function classifyMiss(
   if (asked.eruv && statusPages(categories).length > 0) {
     return { ...tally, askedCategory: null, verdict: { kind: 'found', summary: "Answered with each eruv's status link.", places: [] } }
   }
-  const asksOpen = asked.openNow || asked.openToday || !!asked.openAt
+  const asksOpen = asked.openNow || asked.openToday || !!asked.openAt || !!asked.openOn
   // A trailing space when anything was taken out: what's left was typed in
   // full, not a word still being typed (see AskQuery.partial).
   // "What's open" alone leaves nothing to look for, so it's judged as asked.

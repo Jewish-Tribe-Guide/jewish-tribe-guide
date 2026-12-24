@@ -1,0 +1,138 @@
+{
+ "id": "07-baltimore-hebrew-congregation",
+ "place": "Baltimore Hebrew Congregation",
+ "url": "https://www.baltimorehebrew.org/",
+ "capturedAt": 1798034766504,
+ "communityName": "Baltimore Hebrew Congregation",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-baltimore-hebrew-congregation",
+  "category": "synagogue",
+  "name": "Baltimore Hebrew Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.baltimorehebrew.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nLivestream\nGive\nCalendar\nContact Us\nJoin\nAnnual Giving\nLivestream\nGive\nCalendar\nContact Us\nJoin\nAnnual Giving\nWhy BHC\nOur Values\nOur Leaders\nOur Story\nOur Staff\nServices\nShabbat & Festivals\nFor Families\nHigh Holy Days\nRosh Hashanah Under the Stars\nLivestreaming\nEducation\nAdult Education (+ PEP)\nYouth Education: JLAB & NextGen\nE.B. Hirsh Early Childhood Center\nOur Programs\nOur People\nFAQ & Forms\nLifecycle\nBaby Namings & Brit Milah\nB’Mitzvah\nConversion\nWeddings\nDeath & Mourning\nBHC Cares\nCemetery\nGet Involved\nWomen of BHC (Sisterhood)\nBrotherhood\nBHC Justice + Volunteering\nMusic\nHoffberger Gallery\nAround Town with BHC\nYoPro (Ages 21-36)\nThe Studio\nClaim Your Spot (Membership)\nAdult Opportunities\nInclusive Young Adult Group\nResources\nBHC Blog\nBulletins & Annual Reports\nBoard of Electors\nCode of Ethics\nPrevious\nNext\nWelcome home.\nBecome a Member Here.\n1\n2\n3\nHome\nUpcoming Events\nWednesday Wed ,\n6\nJan January ,\n2027\nWednesdays with WBHC\nWednesday, Jan 6th 7:30p to 8:30p\nMORE INFO\nThursday Thu ,\n7\nJan January ,\n2027\nWinter Nights on Zoom with Marlene Trestman\nThursday, Jan 7th 7:00p to 8:00p BHC’s long-standing discussion program offers the opportunity to think together about issues of the day and timeless ones as well. Deepen your connections to your BHC community and your awareness of Jewish insights on your world.\nIn January, we meet on Thursday evenings on Zoom, and participants provide their own snacks. Winter Nights discussions are led by our rabbis and by BHC members.\nMORE INFO\nTuesday Tue ,\n12\nJan January ,\n2027\nMeditation with Cantor Ellerin\nTuesday, Jan 12th 7:00p to 8:00p Spend an hour finding shelter from the struggles of this moment. We will share in song, poetry, learning and silent meditation. Explanations and guidance will be given. All are welcome.\nOur monthly Meditation will continue throughout the year. Look for more details in coming issues of Bulletins & our Briefly BHC emails.\nMORE INFO\nSaturday Sat ,\n23\nJan January ,\n2027\nTu B'Shevat Lunch & Climate Game\nShabbat, Jan 23rd 12:00p to 2:00p\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nMusic and Meaning Concert: Bergamot String Quartet\nSunday, Jan 24th 3:00p to 4:30p\nMORE INFO\nWednesday Wed ,\n6\nJan January ,\n2027\nWednesdays with WBHC\nWednesday, Jan 6th 7:30p to 8:30p\nMORE INFO\nThursday Thu ,\n7\nJan January ,\n2027\nWinter Nights on Zoom with Marlene Trestman\nThursday, Jan 7th 7:00p to 8:00p BHC’s long-standing discussion program offers the opportunity to think together about issues of the day and timeless ones as well. Deepen your connections to your BHC community and your awareness of Jewish insights on your world.\nIn January, we meet on Thursday evenings on Zoom, and participants provide their own snacks. Winter Nights discussions are led by our rabbis and by BHC members.\nMORE INFO\nTuesday Tue ,\n12\nJan January ,\n2027\nMeditation with Cantor Ellerin\nTuesday, Jan 12th 7:00p to 8:00p Spend an hour finding shelter from the struggles of this moment. We will share in song, poetry, learning and silent meditation. Explanations and guidance will be given. All are welcome.\nOur monthly Meditation will continue throughout the year. Look for more details in coming issues of Bulletins & our Briefly BHC emails.\nMORE INFO\nWednesday Wed ,\n20\nJan January ,\n2027\nArt Studio Night\nWednesday, Jan 20th 6:00p to 8:00p Wednesday November 18, 6-8 pm: Paint Your Gratitude Art Studio: Open paint night with materials and still life set ups\n• Wednesday December 16, 6-8 pm: Get Cozy with fiber–weaving and other fabric based art\n• Wednesday January 20, 6-8 pm: Tree themed art for Tu B’shvat: Learn to paint a nature scene using natural materials as inspiration\n• Wednesday February 17, 6-8 pm: Clay Studio\n• Wednesday March 17, 6-8 pm: Purim Art Studio: Mask Making and design for grown ups. Take a look at masks as a historical and cultural phenomenon and make a unique mask as a work of art.\n• Wednesday May 19, 6-8 pm: Specialty Studio TBD\n• Wednesday June 16, 6-8 pm: End of Year Art Party\nMORE INFO\nThursday Thu ,\n21\nJan January ,\n2027\nWBHC Grandparent Schmooze\nThursday, Jan 21st 7:30p to 8:30p\nMORE INFO\nSunday Sun ,\n10\nJan January ,\n2027\nWBHC Crafters\nSunday, Jan 10th 10:00a to 12:00p\nMORE INFO\nTuesday Tue ,\n12\nJan January ,\n2027\nWomen of BHC Games Galore\nTuesday, Jan 12th 5:00p to 8:00p\nMORE INFO\nThursday Thu ,\n21\nJan January ,\n2027\nWBHC Grandparent Schmooze\nThursday, Jan 21st 7:30p to 8:30p\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nBrotherhood Breakfast\nSunday, Jan 24th 9:30a to 11:30a\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nWBHC Crafters\nSunday, Jan 24th 10:00a to 12:00p\nMORE INFO\nSaturday Sat ,\n2\nJan January ,\n2027\nTot Shabbat\nShabbat, Jan 2nd 10:00a to 10:30a Come pray and play! Tot Shabbat meets in the Library for a tot sized service (read: short!) followed by challah, grape juice and a snack before heading to the gym or E.B. Hirsh Early Childhood Center playground for open play. Tot Shabbat is for families with children birth through Pre-K plus their siblings.\nTot Shabbat will continue the first Saturday morning of each month unless noted.\nMORE INFO\nSaturday Sat ,\n23\nJan January ,\n2027\nTu B'Shevat Lunch & Climate Game\nShabbat, Jan 23rd 12:00p to 2:00p\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nTeen Time\nSunday, Jan 24th 12:00p to 1:30p Hang out in the BHC Teen Lounge with Pizza & Pals. Optional service projects, mandatory fun.\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nAZURE Concert\nSunday, Jan 24th 2:00p to 3:00p We are so excited to have the MOUNT VERNON VIRTUOSI CELLO GANG, a group of six phenomenally talented cellists who bring bring a program of wonderful family-friendly music for cello ensemble!\nMORE INFO\nSaturday Sat ,\n6\nFeb February ,\n2027\nTot Shabbat\nShabbat, Feb 6th 10:00a to 10:30a Come pray and play! Tot Shabbat meets in the Library for a tot sized service (read: short!) followed by challah, grape juice and a snack before heading to the gym or E.B. Hirsh Early Childhood Center playground for open play. Tot Shabbat is for families with children birth through Pre-K plus their siblings.\nTot Shabbat will continue the first Saturday morning of each month unless noted.\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nAZURE Concert\nSunday, Jan 24th 2:00p to 3:00p We are so excited to have the MOUNT VERNON VIRTUOSI CELLO GANG, a group of six phenomenally talented cellists who bring bring a program of wonderful family-friendly music for cello ensemble!\nMORE INFO\nSunday Sun ,\n24\nJan January ,\n2027\nMusic and Meaning Concert: Bergamot String Quartet\nSunday, Jan 24th 3:00p to 4:30p\nMORE INFO\nSunday Sun ,\n14\nFeb February ,\n2027\nBach in Baltimore\nSunday, Feb 14th 4:00p to 8:00p Experience the power and drama of Handel’s monumental oratorio Saul, one of the composer’s greatest masterpieces. Based on the biblical story of Israel’s first king and his growing jealousy of David, the work explores ambition, faith, triumph, and tragedy through brilliant choruses, expressive arias, and vivid orchestral writing. From David’s victory over Goliath to Saul’s tragic downfall, this gripping musical drama remains one of the Baroque era’s most compelling achievements and a masterpiece of storytelling.\nMORE INFO\nSunday Sun ,\n14\nMar March ,\n2027\nAzure Concert\nSunday, Mar 14th 2:00p to 3:00p Azure favorites DAN + CLAUDIA ZANES will be taking the place of the Nightingale Trio and will bring an interactive and fun program of folk music and more! It promises to be a wonderful show!\nAdmission is always free, but tickets are required.\nGo to: azurebaltimore.org to sign up.\nThis concert is generously sponsored by the Peggy and Yale Gordon Trust and BHC Cares.\nMORE INFO\nYouth Education\nGet Involved\nAdult Opportunities\nBulletin: November-December 2026:\nFlipbook PDF\n2026-27 Come & Learn:\nFlipbook PDF\nBHC's Strategic Plan 2025–30:\nFlipbook PDF\n7401 Park Heights Avenue\nBaltimore, Maryland 21208\n(000) 000-0000 (phone)\n(000) 000-0000 (fax)\nGPS Address: 3501 Slade Ave.\nquick links\nWatch Services Annual Giving Careers\nJoin Contact\nWebsite by Shul Solutions Inc.\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Shacharis Sat Jan 2 10:00a (Tot Shabbat; in the Library; until 10:30a; Tot Shabbat will continue the first Saturday morning of each month unless…)"
+  ],
+  "byClaude": [
+   "Shacharis Sat Jan 2 10:00a (Tot Shabbat; in the Library; until 10:30a; Tot Shabbat will continue the first Saturday morning of each month unless…)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

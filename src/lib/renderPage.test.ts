@@ -45,14 +45,27 @@ describe('drawing a page as a browser does', () => {
   // Oct 21: why a page couldn't be drawn, for the admin's note.
   describe('says why a page couldn’t be drawn', () => {
     /** A browser whose one page answers as told. */
-    const browser = (answer: { status?: number; goto?: () => Promise<never>; url?: string; title?: string; html?: string }) => {
-      const page = {
+    const told: { method: string; params: Record<string, unknown> }[] = []
+    const browser = (answer: { status?: number; goto?: () => Promise<never>; url?: string; title?: string; html?: string; boxes?: { url: string; texts: string[] }[] }) => {
+      told.length = 0
+      const page: Record<string, unknown> = {
+        context: () => ({ newCDPSession: async () => ({ send: async (method: string, params: Record<string, unknown>) => void told.push({ method, params }) }) }),
         goto: answer.goto ?? (async () => ({ status: () => answer.status ?? 200 })),
         waitForLoadState: async () => {},
         url: () => answer.url ?? 'https://cookies.example/',
         content: async () => answer.html ?? '<p>Cookies</p>',
         title: async () => answer.title ?? 'Cookies',
+        // The page's own frame, then each box it embeds; a box gives its
+        // words a reading at a time, as one that loads its own data does.
+        mainFrame: () => main,
+        frames: () => [main, ...boxes],
+        waitForTimeout: async () => {},
       }
+      const main = { url: () => 'https://cookies.example/' }
+      const boxes = (answer.boxes ?? []).map((b) => {
+        const texts = [...b.texts]
+        return { url: () => b.url, evaluate: async () => (texts.length > 1 ? texts.shift() : texts[0]) }
+      })
       launch.mockResolvedValue({ newContext: async () => ({ route: async () => {}, routeWebSocket: async () => {}, newPage: async () => page, close: async () => {} }), close: async () => {} })
     }
     const draw = async () => {
@@ -79,9 +92,53 @@ describe('drawing a page as a browser does', () => {
       expect(await draw()).toEqual({ got: null, heard: [{ why: 'no_browser' }] })
     })
 
+    // Dec 17: ShulCloud answers headless Chromium 406 for calling itself
+    // "HeadlessChrome" and sending no language, and a browser in full.
+    it('introduces itself as a browser does, with the guide’s name in its agent', async () => {
+      browser({})
+      const opened: Record<string, unknown>[] = []
+      const made = await launch.getMockImplementation()?.()
+      launch.mockResolvedValue({ ...made, newContext: async (o: Record<string, unknown>) => (opened.push(o), made.newContext()) })
+      await draw()
+      const o = opened[0] as { userAgent: string; locale: string; extraHTTPHeaders: Record<string, string> }
+      expect(o.userAgent).toMatch(/Chrome\/(\d+)\..* PhillyJewishGuide/)
+      expect(o.locale).toBe('en-US')
+      expect(o.extraHTTPHeaders['sec-ch-ua']).not.toMatch(/Headless/)
+      expect(o.extraHTTPHeaders['sec-ch-ua']).toContain(`"Chromium";v="${o.userAgent.match(/Chrome\/(\d+)/)![1]}"`)
+    })
+
+    // Dec 18: a context's headers cover the first request only; on a
+    // redirect (ShulCloud's cal.php to /calendar) Chromium said
+    // "HeadlessChrome" again and was turned away. The real-browser proof is
+    // e2e/page-introduction.spec.ts.
+    it('says the same at the browser, so a redirect says it too', async () => {
+      browser({})
+      await draw()
+      expect(told).toHaveLength(1)
+      const { method, params } = told[0] as { method: string; params: { userAgent: string; userAgentMetadata: { brands: { brand: string; version: string }[] } } }
+      expect(method).toBe('Network.setUserAgentOverride')
+      expect(params.userAgent).toMatch(/PhillyJewishGuide/)
+      const brands = params.userAgentMetadata.brands.map((b) => b.brand)
+      expect(brands).toContain('Chromium')
+      expect(brands.join()).not.toMatch(/Headless/)
+    })
+
     it('a page drawn is no trouble', async () => {
       browser({})
       expect(await draw()).toEqual({ got: { url: 'https://cookies.example/', body: '<p>Cookies</p>' }, heard: [] })
+    })
+
+    // Dec 22: Young Israel of Cherry Hill's minyanim are in a Wix table the
+    // page embeds, which fills in after the page settles.
+    it('hands back the words of each box the page embeds, waiting for one that is still empty; never a counter’s or a video’s', async () => {
+      browser({
+        boxes: [
+          { url: 'https://wix-visual-data.appspot.com/index?pageId=x', texts: ['', '', 'Shacharis, Weekday 6:45 a.m.'] },
+          { url: 'https://labs.wixapps.net/apps/tpa-unavailable/widget?app=Hit_Counter', texts: ['1,234 visitors'] },
+          { url: 'https://www.youtube.com/embed/abc', texts: ['Watch on YouTube'] },
+        ],
+      })
+      expect((await draw()).got).toEqual({ url: 'https://cookies.example/', body: '<p>Cookies</p>', frames: [{ url: 'https://wix-visual-data.appspot.com/index?pageId=x', text: 'Shacharis, Weekday 6:45 a.m.' }] })
     })
 
     it('the browser’s own error, its first line, short', () => {

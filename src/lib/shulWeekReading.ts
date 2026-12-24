@@ -40,7 +40,7 @@ export async function readShulText(
   const dates = datesFrom(first, 21 + Math.round((Date.parse(`${today}T12:00:00Z`) - Date.parse(`${first}T12:00:00Z`)) / 86_400_000))
   const coords = listing.geo ?? where.mapCenter
   const ahead = await fetchDatesInfo({ latitude: coords.lat, longitude: coords.lng, timezone }, dates[0], dates.at(-1)!)
-  const days = { today, ...(first < today ? { sentOn: first } : {}), days: dates.map((date) => ({ date, names: ahead.names[date] ?? [] })) }
+  const days = { today, ...(first < today ? { sentOn: first } : {}), days: dates.map((date) => ({ date, names: ahead.names[date] ?? [], ...(ahead.zmanim[date] ? { zmanim: ahead.zmanim[date] } : {}) })) }
   const raw = await readRegular(source, days, listing.name, { apiKey, describe: true })
   const { times, left } = await leaveOutHeldElsewhere(raw.times, { shulId: listing.id, key: minyanimKey, zmanim: ahead.zmanim, others })
   // Sent after Havdalah (a Motzei Shabbos email), it's for the week ahead.

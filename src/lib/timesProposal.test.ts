@@ -9,7 +9,7 @@ const shabbos: Minyan = { id: 's2', tefillah: 'shacharis', days: ['sat'], time: 
 const friday: Minyan = { id: 'f1', tefillah: 'mincha_maariv', days: ['fri'], ...rule }
 
 describe('usualProposal', () => {
-  it('marks Mekor Habracha’s Friday the website’s way: 7 PM new for summer, the rule changed to winter only', () => {
+  it('marks Mekor Habracha’s Friday the website’s way: 7:00 PM new for summer, the rule changed to winter only', () => {
     const proposed: Minyan[] = [
       shacharis,
       shabbos,
@@ -21,19 +21,19 @@ describe('usualProposal', () => {
     expect(boxes[0].rows).toEqual([expect.objectContaining({ status: 'same', what: 'Shacharis · Mon, Thu, Rosh Chodesh', when: '6:45 AM' })])
     const shabbosRows = boxes[1].rows.map((r) => [r.status, r.what, r.when, r.season, r.was])
     expect(shabbosRows).toEqual([
-      ['new', 'Mincha & Maariv · Fri', '7 PM', 'Summer', undefined],
-      ['changed', 'Mincha & Maariv · Fri', 'at candle lighting, never after 7 PM', 'Winter', { season: 'All year' }],
+      ['new', 'Mincha & Maariv · Fri', '7:00 PM', 'Summer', undefined],
+      ['changed', 'Mincha & Maariv · Fri', 'at candle lighting, never after 7:00 PM', 'Winter', { season: 'All year' }],
       ['same', 'Shacharis · Sat', '9:15 AM', null, undefined],
     ])
     expect(changeCount(boxes)).toBe(2)
-    expect(proposalLine(boxes)).toBe('Mincha & Maariv · Fri: new, 7 PM in summer, at candle lighting, never after 7 PM in winter')
+    expect(proposalLine(boxes)).toBe('Mincha & Maariv · Fri: new, 7:00 PM in summer, at candle lighting, never after 7:00 PM in winter')
   })
 
   it('says what a changed time was, and a minyan the website no longer has', () => {
     const boxes = usualProposal([shacharis, shabbos], [{ ...shacharis, time: '7:00am' }])
-    expect(boxes[0].rows).toEqual([expect.objectContaining({ status: 'changed', when: '7 AM', was: { when: '6:45 AM' } })])
+    expect(boxes[0].rows).toEqual([expect.objectContaining({ status: 'changed', when: '7:00 AM', was: { when: '6:45 AM' } })])
     expect(boxes[1].rows).toEqual([expect.objectContaining({ status: 'gone', what: 'Shacharis · Sat', when: '9:15 AM' })])
-    expect(proposalLine(boxes)).toBe('Shacharis · Mon, Thu, Rosh Chodesh: 7 AM. And 1 more change')
+    expect(proposalLine(boxes)).toBe('Shacharis · Mon, Thu, Rosh Chodesh: 7:00 AM. And 1 more change')
   })
 
   it('reads a “Winter only” note as the season, so it isn’t a change', () => {
@@ -80,11 +80,11 @@ describe('scheduleProposal', () => {
         isWeek: true,
         none: false,
         days: [
-          { label: 'Fri, Oct 23', rows: [{ what: 'Mincha & Maariv', when: '6 PM', note: 'With Kabbalas Shabbos', usually: null }] },
+          { label: 'Fri, Oct 23', rows: [{ what: 'Mincha & Maariv', when: '6:00 PM', note: 'With Kabbalas Shabbos', usually: null }] },
           {
             label: 'Shabbos, Oct 24',
             rows: [
-              { what: 'Shacharis', when: '9 AM', note: null, usually: '9:15 AM' },
+              { what: 'Shacharis', when: '9:00 AM', note: null, usually: '9:15 AM' },
               { what: 'Mincha', when: '5:45 PM', note: null, usually: null },
             ],
           },
@@ -130,9 +130,9 @@ describe('as the drawing groups it', () => {
 
   it('joins a tefillah’s times when they share AM or PM, and not otherwise', () => {
     expect(joinClocks(['6:45 AM', '8:15 AM'])).toBe('6:45 and 8:15 AM')
-    expect(joinClocks(['7 AM', '8 AM', '9 AM'])).toBe('7, 8 and 9 AM')
-    expect(joinClocks(['11:30 AM', '1 PM'])).toBeNull()
-    expect(joinClocks(['8 AM', '15 min before sunset'])).toBeNull()
+    expect(joinClocks(['7:00 AM', '8:00 AM', '9:00 AM'])).toBe('7:00, 8:00 and 9:00 AM')
+    expect(joinClocks(['11:30 AM', '1:00 PM'])).toBeNull()
+    expect(joinClocks(['8:00 AM', '15 min before sunset'])).toBeNull()
   })
 
   it('a box’s pill counts what changes, by kind when there is one kind', () => {
@@ -160,12 +160,12 @@ describe('as the drawing groups it', () => {
     const proposed = [...usual, { id: 'f', tefillah: 'shacharis', days: ['sat'], time: '8:00am' } as Minyan]
     const [weekday, shabbos] = usualProposal(usual, proposed)
     expect(groupedRows(weekday.rows).map((g) => [g.label, g.rows.map((r) => `${r.tefillah} ${r.when}`)])).toEqual([
-      ['Sunday', ['Shacharis 7 AM']],
+      ['Sunday', ['Shacharis 7:00 AM']],
       ['Monday to Friday', ['Shacharis 6:45 and 8:15 AM']],
     ])
     expect(groupedRows(shabbos.rows).map((g) => [g.label, g.rows.map((r) => `${r.status} ${r.when}`)])).toEqual([
-      ['Friday night', ['same 7 PM']],
-      ['Shabbos day', ['new 8 AM', 'same 9 AM']],
+      ['Friday night', ['same 7:00 PM']],
+      ['Shabbos day', ['new 8:00 AM', 'same 9:00 AM']],
     ])
   })
 
@@ -188,7 +188,7 @@ describe('as the drawing groups it', () => {
     expect(w.range).toBe('Oct 21–24')
     expect(w.days.map((d) => [d.label, d.rows.map((r) => `${r.what} ${r.when}`)])).toEqual([
       ['Wed, Oct 21 and Thu, Oct 22', ['Shacharis 6:45 and 8:15 AM', 'Mincha & Maariv 5:55 PM']],
-      ['Shabbos, Oct 24', ['Shacharis 9 AM']],
+      ['Shabbos, Oct 24', ['Shacharis 9:00 AM']],
     ])
   })
 })
@@ -217,10 +217,10 @@ describe('weekChanges', () => {
           // 27: "the whole schedule with the new ones highlighted").
           rows: [
             { what: 'Shacharis', day: 'Mon, Oct 26', when: '6:45 AM', note: null, status: 'same', was: null, says: null, struck: [] },
-            { what: 'Shacharis', day: 'Mon, Oct 26', when: '8:15 AM', note: null, status: 'changed', was: '8 AM', says: null, struck: [] },
-            { what: 'Shacharis', day: 'Tue, Oct 27', when: '7 AM', note: null, status: 'same', was: null, says: null, struck: [] },
+            { what: 'Shacharis', day: 'Mon, Oct 26', when: '8:15 AM', note: null, status: 'changed', was: '8:00 AM', says: null, struck: [] },
+            { what: 'Shacharis', day: 'Tue, Oct 27', when: '7:00 AM', note: null, status: 'same', was: null, says: null, struck: [] },
             { what: 'Mincha', day: 'Tue, Oct 27', when: '5:45 PM', note: null, status: 'new', was: null, says: null, struck: [] },
-            { what: 'Maariv', day: 'Tue, Oct 27', when: 'Taken off', note: null, status: 'gone', was: '9 PM', says: null, struck: [] },
+            { what: 'Maariv', day: 'Tue, Oct 27', when: 'Taken off', note: null, status: 'gone', was: '9:00 PM', says: null, struck: [] },
           ],
         },
       ],
@@ -235,7 +235,7 @@ describe('weekChanges', () => {
     const read = week('w', [minyan('1', 'shacharis', '2026-10-26', '6:45am'), minyan('2', 'shacharis', '2026-10-27', '7:00am'), minyan('3', 'mincha', '2026-10-27', '5:45pm')])
     const rows = [
       { what: 'Shacharis', day: 'Mon, Oct 26', when: '6:45 AM', note: null, status: 'new', was: null, says: null, struck: [] },
-      { what: 'Shacharis', day: 'Tue, Oct 27', when: '7 AM', note: null, status: 'new', was: null, says: null, struck: [] },
+      { what: 'Shacharis', day: 'Tue, Oct 27', when: '7:00 AM', note: null, status: 'new', was: null, says: null, struck: [] },
       { what: 'Mincha', day: 'Tue, Oct 27', when: '5:45 PM', note: null, status: 'new', was: null, says: null, struck: [] },
     ]
     expect(weekChanges([], [read]).weeks).toEqual([{ title: 'This week’s schedule, Oct 25 – Oct 31', had: null, total: 3, same: 0, none: false, rows }])
@@ -246,7 +246,7 @@ describe('weekChanges', () => {
   it('a week it has under another id is the same week', () => {
     const had = week('old', [minyan('1', 'shacharis', '2026-10-26', '6:45am')])
     const read = week('new', [minyan('1', 'shacharis', '2026-10-26', '7:00am')])
-    expect(weekChanges([had], [read])).toMatchObject({ weeks: [{ had: 1, rows: [{ status: 'changed', when: '7 AM', was: '6:45 AM' }] }], gone: [] })
+    expect(weekChanges([had], [read])).toMatchObject({ weeks: [{ had: 1, rows: [{ status: 'changed', when: '7:00 AM', was: '6:45 AM' }] }], gone: [] })
     // Nothing changed in it: no week to show.
     expect(weekChanges([had], [week('new', had.minyanim)]).weeks).toEqual([])
   })
@@ -273,7 +273,7 @@ describe('weekChanges', () => {
     expect(weeks[0]).toMatchObject({ had: 2, same: 1 })
     expect(weeks[0].rows.map((r) => [r.what, r.status, r.when, r.was])).toEqual([
       ['Mincha', 'same', '4:20 PM', null],
-      ['Shacharis', 'changed', '9:15 AM', '9 AM'],
+      ['Shacharis', 'changed', '9:15 AM', '9:00 AM'],
     ])
   })
 
@@ -310,15 +310,15 @@ describe('weekChanges', () => {
     const rows = weekChanges([had], [read]).weeks[0].rows
     expect(rows.map(({ when, note, status, was, says, struck }) => ({ when, note, status, was, says, struck }))).toEqual([
       { when: '5:30 PM', note: null, status: 'new', was: null, says: null, struck: [] },
-      { when: '6 PM', note: 'Online only, on Zoom', status: 'changed', was: null, says: 'Note added', struck: [] },
-      { when: '9 AM', note: 'In the chapel', status: 'changed', was: null, says: 'Note changed', struck: ['In the sanctuary'] },
-      { when: '1 PM', note: null, status: 'changed', was: null, says: 'Note taken off', struck: ['After kiddush'] },
+      { when: '6:00 PM', note: 'Online only, on Zoom', status: 'changed', was: null, says: 'Note added', struck: [] },
+      { when: '9:00 AM', note: 'In the chapel', status: 'changed', was: null, says: 'Note changed', struck: ['In the sanctuary'] },
+      { when: '1:00 PM', note: null, status: 'changed', was: null, says: 'Note taken off', struck: ['After kiddush'] },
     ])
   })
 
   it('a minyan whose time changes shows the old time, and its note only when that changes too', () => {
     const had = week('w', [{ ...minyan('1', 'shacharis', '2026-10-26', '7:00am'), notes: 'Upstairs' }])
     const read = week('w', [{ ...minyan('1', 'shacharis', '2026-10-26', '7:15am'), notes: 'Upstairs' }])
-    expect(weekChanges([had], [read]).weeks[0].rows).toMatchObject([{ when: '7:15 AM', note: 'Upstairs', was: '7 AM', says: null, struck: [] }])
+    expect(weekChanges([had], [read]).weeks[0].rows).toMatchObject([{ when: '7:15 AM', note: 'Upstairs', was: '7:00 AM', says: null, struck: [] }])
   })
 })

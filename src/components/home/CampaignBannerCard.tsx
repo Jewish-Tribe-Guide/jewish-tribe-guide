@@ -109,7 +109,7 @@ export default function CampaignBannerCard() {
             admin-editable: every banner is "happening now" by definition
             (activeCampaignBanner already filters to live ones), so there's
             nothing per-campaign for an admin to set here. */}
-        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-blue-700">
+        <p className="mb-1 text-[0.8125rem] font-semibold text-slate-500">
           Happening now
         </p>
         {/* h2, not h3: this is the first real section heading below the
@@ -177,7 +177,7 @@ export default function CampaignBannerCard() {
         </div>
 
         <div className="flex-1 py-6 pl-[calc(24%+1.5rem)] pr-6">
-          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-primary">
+          <p className="mb-1 text-[0.8125rem] font-semibold text-slate-500">
             Happening now
           </p>
           {/* h2 — same heading-order reasoning as the mobile block above. */}

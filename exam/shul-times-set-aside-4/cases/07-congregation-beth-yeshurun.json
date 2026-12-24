@@ -1,0 +1,138 @@
+{
+ "id": "07-congregation-beth-yeshurun",
+ "place": "Congregation Beth Yeshurun",
+ "url": "https://www.bethyeshurun.org/museumminyan",
+ "capturedAt": 1798061330958,
+ "communityName": "Congregation Beth Yeshurun",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-yeshurun",
+  "category": "synagogue",
+  "name": "Congregation Beth Yeshurun",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethyeshurun.org/museumminyan",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nJB Greenfield Chapel\nMuseum\nTransitions\nStreaming Video\nWelcome\nClergy\nStaff\nLeadership\nThe Mollie & Louis Kaplan Museum of Judaica\nCemetery\nSisterhood Gift Shop\nThe Message\nLocation\nCareers\nStay Connected\nCommunity\n100 Jewish Men\nFamily Programming\nInclusion\nWomen\nSocial Action\nYES Group\nYoung Adults\nLearning\nAdult Education\nReligious School\nPrayer\nJB Greenfield Chapel\nMuseum Minyan\nShabbat\nLifecycle\nLive Stream\nMembership\nGiving\nDonate Online\nShiva Minyan Fund\nYizkor Book\nCalendar\nJB Greenfield Chapel\nMuseum\nTransitions\nStreaming Video\nHome\n>\nPrayer\n>\nMuseum Minyan\nMuseum Minyan\nMuseum Minyan\nA lay-led community at Congregation Beth Yeshurun\nThe Museum Minyan was founded in 1998 as a small egalitarian minyan at Beth Yeshurun.\nThe Museum Minyan is an egalitarian, family-friendly community rooted in Conservative Jewish tradition. Weekly Shabbat morning and holiday services are lay-led and participatory. We welcome people of all ages, backgrounds, and levels of Jewish knowledge to join our warm and inclusive community. We encourage everyone who would like, to lead parts of the service. The Museum Minyan welcomes children in the service. Children also enjoy their own Shabbat Shalom program and then join the congregation to help lead the closing prayers. Following the service, we join together for a Kiddush lunch with the entire congregation.\nWe look forward to meeting you! Shabbat morning services begin at 9:30 and are held in Reiches Hall in the school wing. For more information, please contact name@example.org .\nA vibrant Conservative Jewish community serving Houston, Texas for over 80 years.\nContact Us\n4525 Beechnut Street\nHouston, TX 77096\n(000) 000-0000\nname@example.org\nStay Connected\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nMuseum Minyan Shabbat Morning\nBroadcast starts 12/26/26 at 10:20am.\n2\ndays\n17\nhours\n51\nminutes\n2\nseconds"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:30 AM (in Reiches Hall in the school wing)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:30 AM (in Reiches Hall in the school wing)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

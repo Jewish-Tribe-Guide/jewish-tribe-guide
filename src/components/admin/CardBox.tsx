@@ -134,7 +134,7 @@ function Sample({ page, name, outline }: { page: CardPage; name: string; outline
     ...(page.hasAddress ? [{ text: '0.4 mi', open: false }] : []),
     ...secondLineFields(page.fields).map((f) => ({ text: f.type === 'select' ? (f.options?.[0]?.label ?? f.label) : (f.filterLabel ?? f.label), open: false })),
   ]
-  const third = thirdLineFields(page.fields)[0]?.label ?? 'Not confirmed by anyone yet'
+  const third = thirdLineFields(page.fields)[0]?.label ?? 'Not checked yet'
   const photo = page.fields.some((f) => f.type === 'image') && photoOnCard(page.fields)
   return (
     <div aria-hidden="true" className="flex max-w-[520px] items-start gap-3 rounded-[10px] border border-slate-200 bg-white px-3 py-3">

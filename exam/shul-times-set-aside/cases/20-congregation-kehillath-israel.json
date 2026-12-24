@@ -1,0 +1,142 @@
+{
+ "id": "20-congregation-kehillath-israel",
+ "place": "Congregation Kehillath Israel",
+ "url": "https://congki.org/daily-minyan/",
+ "capturedAt": 1797975369919,
+ "communityName": "Congregation Kehillath Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-kehillath-israel",
+  "category": "synagogue",
+  "name": "Congregation Kehillath Israel",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://congki.org/daily-minyan/",
+  "text": "Congregation Kehillath Israel Daily Minyan A minyan for everyone\nWelcome\nA minyan for everyone\nKI is a growing congregation in Brookline, just outside downtown Boston, and we gather for a minyan three times a day, in all weather. We are the only daily egalitarian minyan in Brookline, and the only one east of New York City.\nOur daily minyan supports those saying Kaddish and reflects how much we care for one another. Communal prayer is sustained by communal presence, so every person who comes matters.\nSchedule\nWatch\nGet involved\nOur siddur\nMonday–Friday\nJoin us, in person or online\nMorning and evening services meet in person at 384 Harvard Street and on Zoom. Midday is online only.\n7:00 AM\nMorning services\nOnline and in person\nJoin on Zoom (https://kehillathisrael-org.zoom.us/j/example1)\n12:00 PM\nMishna Learning & Mincha\nOnline only\nJoin on Zoom\n7:00 PM\nEvening services\nOnline and in person\nJoin on Zoom (https://kehillathisrael-org.zoom.us/j/example1)\nSunday and Shabbat times are on our Prayer page .\nGet a feel for it\nSee what the minyan is like\nEveryone is welcome\nWhether you are saying Kaddish, looking for prayer or looking for community, you belong here. If you would like to take on a bigger role, we are always looking for new leaders and layners. Fill out our short form to get involved.\nGet involved\nSiddur\nOur prayer book\nWe pray from the Authorized Daily Prayer Book, also known as the Sacks Siddur. Its clear translation and commentary help worshippers understand the how and why of each prayer.\nFind the siddur\n“In the dialogue between the human soul and the Soul of the universe a momentous yet gentle strength is born.”\nCopyright &copy; 2026 Congregation Kehillath Israel. All Rights Reserved.\nProudly powered by Visual Composer and WordPress\nCONTACT US\n384 Harvard Street\nBrookline, MA 02446\n(000) 000-0000\nOFFICE HOURS\nMonday - Thursday, 9am - 5pm\nFriday, 9am - 4pm\nEmail KI\nSign Up for KI Newsletters\n×"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:00 AM (Online and in person)",
+   "Mincha Mon–Thu 12:00 PM (Mishna Learning; Online only)",
+   "Maariv Mon–Thu 7:00 PM (Online and in person)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:00 AM (Online and in person)",
+   "Mincha Mon–Thu 12:00 PM (Mishna Learning; Online only)",
+   "Maariv Mon–Thu 7:00 PM (Online and in person)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simpler rows (Dec 12)</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,330px));gap:16px;align-items:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sw div{font-size:13px;color:#334155;text-align:center}
+.sw i{display:block;width:72px;height:44px;border-radius:8px;border:1px solid #94a3b8;margin-bottom:4px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:24px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:20px}
+</style></head><body><main>
+<h1>Simpler rows</h1>
+<p>A row is two lines, the way a WhatsApp chat is. The first line is the name, with the distance on the right where WhatsApp puts the time. The second is the answer: open or closed, then the rest of the facts and the place&rsquo;s description. A third line appears only for a warning, like &ldquo;Some drinks not certified&rdquo;.</p>
+<p>What goes: the neighbourhood after the name, and the type that every row on the page shares (&ldquo;Restaurant&rdquo; on Food). The description moves up into the second line. Everything is drawn on the real pages with today&rsquo;s data, light and dark.</p>
+<h2>Food, phone, light</h2><div class="four"><div><div class="lab">Today <span>three lines</span></div><img src="simpler-rows/food-today-cards-light.jpg" alt="Food rows today, light"></div><div><div class="lab">Two lines <span>Cards</span></div><img src="simpler-rows/food-new-cards-light.jpg" alt="Food rows, two lines, cards, light"></div><div><div class="lab">Two lines <span>List</span></div><img src="simpler-rows/food-new-list-light.jpg" alt="Food rows, two lines, list, light"></div><div><div class="lab">Two lines, List <span>before you set a location</span></div><img src="simpler-rows/food-new-list-noloc-light.jpg" alt="Food rows showing neighbourhoods, light"></div></div>
+<h2>Food, phone, dark</h2><div class="four"><div><div class="lab">Today <span>three lines</span></div><img src="simpler-rows/food-today-cards-dark.jpg" alt="Food rows today, dark"></div><div><div class="lab">Two lines <span>Cards</span></div><img src="simpler-rows/food-new-cards-dark.jpg" alt="Food rows, two lines, cards, dark"></div><div><div class="lab">Two lines <span>List</span></div><img src="simpler-rows/food-new-list-dark.jpg" alt="Food rows, two lines, list, dark"></div><div><div class="lab">Two lines, List <span>before you set a location</span></div><img src="simpler-rows/food-new-list-noloc-dark.jpg" alt="Food rows showing neighbourhoods, dark"></div></div>
+<h2>Every category gets it</h2>
+<p>It&rsquo;s the shared row, so Synagogues and Grocery change the same way. Shown as List.</p>
+<div class="four"><div><div class="lab">Synagogues <span>today</span></div><img src="simpler-rows/shul-today-light.jpg" alt="Synagogues today"></div><div><div class="lab">Synagogues <span>two lines</span></div><img src="simpler-rows/shul-new-light.jpg" alt="Synagogues, two lines"></div><div><div class="lab">Grocery <span>today</span></div><img src="simpler-rows/grocery-today-light.jpg" alt="Grocery today"></div><div><div class="lab">Grocery <span>two lines</span></div><img src="simpler-rows/grocery-new-light.jpg" alt="Grocery, two lines"></div></div>
+<h2>Food, computer</h2>
+<div class="three"><div><div class="lab">Today <span>light</span></div><img src="simpler-rows/desk-today-light.jpg" alt="Food on a computer today"></div><div><div class="lab">Two lines <span>light</span></div><img src="simpler-rows/desk-new-light.jpg" alt="Food on a computer, two lines, light"></div><div><div class="lab">Two lines <span>dark</span></div><img src="simpler-rows/desk-new-dark.jpg" alt="Food on a computer, two lines, dark"></div></div>
+<h2>Open questions</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>Before you set a location.</b> The site already shows distances from central Philadelphia until you do (the computer says so under the title). That distance means little to a visitor, so the fourth column shows the neighbourhood instead until a real location is set. The other columns show today&rsquo;s behaviour: distance from the centre.</li>
+<li><b>Which type counts as a repeat.</b> The drawing drops &ldquo;Restaurant&rdquo; on Food and keeps &ldquo;Bakery&rdquo; and &ldquo;Food Truck&rdquo;, which do tell rows apart. Built, the rule would be: drop the type when it&rsquo;s the one most rows on the page share.</li>
+<li><b>The hechsher (IKC) stays</b>, after the description. On a phone a long line is cut off at the end as today, so the hechsher is often the part cut, as it is today too.</li>
+<li><b>Descriptions are written in Title Case</b> (&ldquo;Vegan Fast Food&rdquo;). Sentence case reads calmer, but changing it means editing the listings themselves, so it&rsquo;s left as written here.</li>
+</ul>
+<h2>What this changes from earlier decisions</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>The neighbourhood leaves the row</b> once a location is set. It stays on the listing.</li>
+<li><b>The description joins the facts line</b> instead of its own line.</li>
+<li><b>Distance moves to the right of the name.</b></li>
+</ul>
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Search first, scrolling reaches an answer: unchanged.</li>
+<li>Answer, don&rsquo;t list: the second line leads with open or closed; less else competes with it.</li>
+<li>Visible trust: warnings, &ldquo;Not confirmed by anyone yet&rdquo; and the hechsher stay on the row; dates stay on the listing.</li>
+<li>Honest with sparse data: a row with no description is simply shorter (Say She Ate).</li>
+<li>Time-aware, contributing is cheap, pages and sheets: unchanged.</li>
+<li>Admin-editable, multi-community, one screen for every category: it&rsquo;s the shared row, keyed on what a fact is, never on a category&rsquo;s name.</li>
+</ul>
+Not on this board: Cards or List (still for real people to pick on the dev switch), the Quick question card, and the home.
+</div>
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

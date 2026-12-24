@@ -90,7 +90,7 @@ export default function ContactsEditor({
 
   return (
     <div data-testid={`contacts-${field.key}`}>
-      <p className="pb-0.5 text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{field.label}</p>
+      <p className="pb-0.5 text-[0.8125rem] font-semibold text-muted">{field.label}</p>
       <ul className="divide-y divide-slate-200/70">
         {entries.map((e, i) => (
           <li key={`${e.name}:${i}`}>
@@ -109,7 +109,7 @@ export default function ContactsEditor({
       <button
         type="button"
         onClick={() => setOpen('new')}
-        className="mt-2 flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+        className="mt-2 flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
       >
         <PlusIcon className="h-4 w-4" />
         Add a person
@@ -145,7 +145,7 @@ function Sections({ field, entries, was, onOpen }: { field: CategoryField; entri
         return (
           <div key={key} data-testid="contact-section" className={fresh ? `-mx-2 rounded-xl px-2 py-1 ${MARK_ROW.New}` : ''}>
             <div className="flex items-center gap-2">
-              <p className="text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{sectionName(key)}</p>
+              <p className="text-[0.8125rem] font-semibold text-muted">{sectionName(key)}</p>
               {fresh && <MarkTag mark="New" />}
             </div>
             {here.length > 0 && <p className="text-[0.8125rem] text-muted">{sectionSources(here.map((h) => h.e))}</p>}
@@ -184,7 +184,7 @@ function Sections({ field, entries, was, onOpen }: { field: CategoryField; entri
       <button
         type="button"
         onClick={() => onOpen('new')}
-        className="flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+        className="flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
       >
         <PlusIcon className="h-4 w-4" />
         Add an entry

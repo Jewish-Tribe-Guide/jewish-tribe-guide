@@ -135,14 +135,30 @@ const timeLine = (t: DatedTime) => `${TEFILLAH_LABELS[t.tefillah]} ${dateText(t.
 export function findingLines(f: Extract<Finding, { do: 'take' | 'ask' }>): string[] {
   const part = f.part === 'shabbos' ? 'Shabbos' : 'the weekdays'
   const heading = f.from.heading ? `, under “${f.from.heading}”` : ''
-  if (f.do === 'take') return [`Their whole schedule for ${part}${heading}`, ...(f.asUsual ? ['The same as their usual times'] : []), ...f.quotes.map((q) => `They say: “${q}”`)]
+  if (f.do === 'take')
+    return [
+      `Their whole schedule for ${part}${heading}`,
+      ...(f.asUsual ? ['The same as their usual times'] : []),
+      ...f.quotes.map((q) => `They say: “${q}”`),
+      ...disagreeLines(f),
+    ]
   return [
     `${f.readAs}, for ${part}`,
+    ...(f.from.asks ? [f.from.asks] : []),
     ...f.extra.map((t) => `Not usual: ${timeLine(t)}`),
     ...f.different.map((d) => `At another time: ${timeLine(d.read)}, usually ${d.usual.time}`),
     ...f.missing.map((m) => `Not on it: ${TEFILLAH_LABELS[m.minyan.tefillah]} ${dateText(m.date, { weekday: true })}, usually ${m.minyan.time}`),
     ...f.quotes.map((q) => `They say: “${q}”`),
+    ...disagreeLines(f),
   ]
+}
+
+/** Another of their pages says otherwise: both, for the admin to judge. */
+function disagreeLines(f: Extract<Finding, { do: 'take' | 'ask' }>): string[] {
+  return (f.disagree ?? []).flatMap((d) => {
+    const where = d.from.source.label.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')
+    return d.times.length ? d.times.map((t) => `But ${where} says: ${timeLine(t)}`) : [`But ${where} has no minyan then`]
+  })
 }
 
 /** A week's times as a schedule's minyanim: one per minyan, its dates

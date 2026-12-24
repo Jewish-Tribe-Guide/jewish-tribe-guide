@@ -1,0 +1,61 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Take back a suggestion</title>
+<meta name="claude:search" content="A design board for a community guide site: a visitor's list of the updates they sent, a pasted post shown part by part with each part's status, and taking back a part that is still waiting.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px}
+.phones img{width:100%;max-width:390px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:20px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Take back a suggestion</h1>
+<p>Your updates on You, drawn over the real screen (Dec 12). The post and its parts are made up for the drawing.</p>
+
+<h2>1. A post shows its parts</h2>
+<p>A pasted post is still one row on the list. When its parts ended differently, the row says <b>Partly live</b>. Opening it shows what you sent and, under it, each part the AI read from it: the listing, the change, and where that part stands. A Live or Not used part opens its listing.</p>
+<div class="phones">
+  <div><div class="lab">The list</div><img src="take-back/phone-list.jpg" alt=""></div>
+  <div><div class="lab">The post, part by part</div><img src="take-back/phone-post.jpg" alt=""></div>
+</div>
+
+<h2>2. Take back, one part at a time</h2>
+<p>Only a part still Waiting has <b>Take back</b>. Tapping it takes it back at once: no "are you sure", and an Undo for a few seconds, like Remove today. The part then says Taken back, and it leaves the admin's To do. Once every part is decided, the row can be removed from the list like any other.</p>
+<div class="phones">
+  <div><div class="lab">After Take back</div><img src="take-back/phone-taken.jpg" alt=""></div>
+  <div><div class="lab">One suggestion, still waiting</div><img src="take-back/phone-single.jpg" alt=""></div>
+</div>
+<p>A single suggestion has one Take back, where Remove sits on finished ones. A post the AI hasn't read yet has no parts to show, so it gets the same single Take back for the whole post.</p>
+
+<h2>3. The computer</h2>
+<p>The same, in the window the computer already uses.</p>
+<img src="take-back/pc-post.jpg" alt="">
+
+<div class="check"><b>What happens behind it</b>
+<ul>
+<li>Only this phone can take back what it sent: it asks by the ids it kept, as Your updates does today.</li>
+<li>A part an admin decided a moment before wins: Take back then says it was already looked at, and the part shows Live or Not used.</li>
+<li>Admins who got the email about a suggestion get a short "Taken back" email, unless it is taken back before the first email went out. Admins who muted emails get neither.</li>
+<li>Taken back is kept as a record, not deleted.</li>
+</ul></div>
+
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Show the contributor the end result: each part shows what went on the site, or didn't, by listing name.</li>
+<li>Less reading: the list row stays one line; the parts are only in the sheet. No explaining sentence is added.</li>
+<li>No clutter links: Live and Not used parts are tappable rows with a chevron. Take back is the only button, and only on a waiting part.</li>
+<li>Every screen of its own has an address: the sheet is the same one as today, nothing new to navigate.</li>
+<li>Trust: a part says Live only when a person approved it.</li>
+</ul>
+<b>Changes to earlier decisions:</b> Waiting rows could not be touched (take 2); now a waiting part can be taken back. The row word "Partly live" is new. We had talked about asking "Take back?" once before Undo; drawn here with Undo only, since one undoes what the other guards.<br><b>Which line it moves:</b> line 2, what the site shows is right: someone who sent a mistake can pull it before it goes live.
+</div>
+
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

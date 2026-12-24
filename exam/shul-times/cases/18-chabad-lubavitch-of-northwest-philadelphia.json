@@ -1,0 +1,138 @@
+{
+ "id": "18-chabad-lubavitch-of-northwest-philadelphia",
+ "place": "Chabad Lubavitch Of Northwest Philadelphia",
+ "url": "http://www.chabadnwp.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Chabad Lubavitch Of Northwest Philadelphia",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-lubavitch-of-northwest-philadelphia",
+  "category": "synagogue",
+  "name": "Chabad Lubavitch Of Northwest Philadelphia",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://www.chabadnwp.org/",
+  "text": "Home\nEvents\nDonate\nLights\nOngoing\nPrograms\nServices\nCalendar\nChabad\nLubavitch of Northwest Philadelphia\nC habad-Lubavitch\nof Northwest Philadelphia is the local branch of the\nWorldwide Chabad\nMovement. We serve the entire Northwest Philadelphia,\nincluding\nChestnut Hill, Mt. Airy, Roxborough, Manayunk and East\nFalls.\nWe are\nlocated at 7334 Rural Lane, in West Mt. Airy,\nPhiladelphia.\nYou\ncan reach Rabbi Yitzchok Gurevitz at\nname@example.org, and Mrs.\nPessy Gurevitz at name@example.org. You can also call\nus at\n(000) 000-0000.\nOur Mission\nC habad\nLubavitch is dedicated to serving Jews of all ages with\nAhavat Yisroel,\nregardless of religious background or affiliation.\nThrough its various\nprograms, Chabad provides the education and means to\npromote Jewish\nawareness, knowledge and practice through outreach,\neducation and\nsocial services. Chabad encourages positive action on\nthe part of every\nJew and facilitates the efforts of every organization or\ngroup to\nincrease Jewish knowledge and observance.\nFor the latest updates please go to www.facebook.com/chabadnwp\nChanukah Celebrations!\nChestnut Hill - December 7, 7:00 PM\nManayunk - December 10, 6:00 PM\nShabbat Together!\nFriday Night Community Dinner\nClick here for more info and to RSVP!\nShabbat Services Update (October 2026)\nShabbat Services meet Saturday mornings at 10:00 AM\nPlease email or call for our new location.\nPlease RSVP by email to name@example.org.\nChabad-Lubavitch\nof Northwest\nPhiladelphia"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 10:00 AM (Please email or call for our new location. Please RSVP by email to name@example.org.)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 10:00 AM (Please email or call for our new location. Please RSVP by email to name@example.org.)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

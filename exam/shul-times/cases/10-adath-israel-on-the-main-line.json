@@ -1,0 +1,177 @@
+{
+ "id": "10-adath-israel-on-the-main-line",
+ "place": "Adath Israel On The Main Line",
+ "url": "https://www.adathisrael.org/cal.php",
+ "capturedAt": 1797969113398,
+ "communityName": "Adath Israel On The Main Line",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-adath-israel-on-the-main-line",
+  "category": "synagogue",
+  "name": "Adath Israel On The Main Line",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adathisrael.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate\nHome\nMembership\nOur History\nAll Ways and Always\nOur Clergy\nOur Staff\nOur Board\nHineni Campaign\nMarketing Submission Form\nDirections to Adath Israel\nLearn\nMakom\nRegistration\nCurriculum at a Glance\nHonors and Awards\nParent Handbook\nMakom Calendar\nMarom\nECLC\nB'nai Mitzvah\nConfirmation\nAdult Education\nScholar in Residence\nCenter City Lunch and Learn\nMemorial Torah Scrolls\nGoodblatt Academy\nGather\nAdath Israel Players\nAsnis Judaica Shop\nIda S. Mandell Event\nMen's Club\nMental Health Offerings\nPrograms and Committees\nSisterhood\nSponsor a Kiddush\nYouth and Family Programs\nPray\nShabbat Services and Programs\nDaily Minyan\nParticipate in Services\nHigh Holidays\nLife Cycle Events\nRemembrance\nSermons from Our Rabbis\nServe\nChesed Committee\nRecycling Projects\nWays to Support Israel\nCalendar\nDonate\nWays to Give\nAbout Our Funds\nAvoid Scams\nLivestream\nDonate\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Ed/Lifelong Learning\nECLC\nHIGH HOLY DAYS\nKadima (Youth Group)\nMakom\nMarom\nMen's Club\nMinyan\nServices\nSisterhood\nSocial Life\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nAdath Israel\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n9:00am Makom\n9:00am Makom (7th Grade)\n9:00am Morning Services\n10:30am Israel Education Class\n5:00pm Evening Services\n21 Tevet 11\n7:15am Morning Services\n6:00pm Evening Services\n22 Tevet 12\n7:30am Morning Services\n6:00pm Evening Services\n23 Tevet 13\n7:30am Morning Services\n6:00pm Evening Services\nThursday, December 24, 2026:\n24 Tevet 14\n7:15am Morning Services\n6:00pm Evening Services\nFriday, December 25, 2026:\n25 Tevet 15\nChristmas Day\n7:30am Morning Services\n4:23pm Candle Lighting\n6:00pm Kabbalat Shabbat Service\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n9:15am Shabbat Morning Service\n10:00am Torah Study w/ Mike Stein\n5:24pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n9:00am Makom\n9:00am Makom (7th Grade)\n9:00am Morning Services\n10:30am Israel Education Class\n5:00pm Evening Services\nMonday, December 28, 2026:\n28 Tevet 18\n7:15am Morning Services\n6:00pm Evening Services\nTuesday, December 29, 2026:\n29 Tevet 19\n7:30am Morning Services\n6:00pm Evening Services\nWednesday, December 30, 2026:\n30 Tevet 20\n7:30am Morning Services\n6:00pm Evening Services\nThursday, December 31, 2026:\n31 Tevet 21\n7:15am Morning Services\n6:00pm Evening Services\n1 Tevet 22\nNew Year's Day\n7:30am Morning Services\n4:28pm Candle Lighting\n6:00pm Kabbalat Shabbat Service\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:15am Shabbat Morning Service\n10:00am Torah Study w/ Mike Stein\n5:29pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n9:00am\nMakom\n9:00am\nMakom (7th Grade)\n9:00am\nMorning Services\nIn person, On Zoom Only\n10:30am\nIsrael Education Class\nClasses led by Danny Stein, Israel Studies Educator\nat Alexander Muss High School in Israel. Register Here:link text (https://docs.google.com/forms/d/1X0qSu6e4ZEGEMdn977aNx9vy7oFmlHuYdY0pUk1R72o/viewform?edit_requested=true)\n5:00pm\nEvening Services\nOn zoom and livestream\n7:15am\nMorning Services\nIn person and on Zoom Only\n6:00pm\nEvening Services\nZoom and Livestream.\n7:30am\nMorning Services\nIn person, on Zoom Only\n6:00pm\nEvening Services\nZoom and Livestream.\n7:30am\nMorning Services\nIn person and on Zoom Only\n6:00pm\nEvening Services\nIn person and on Zoom and Livestream\nThursday, December 24, 2026 • 14 Tevet 5787\n7:15am\nMorning Services\nIn person and on Zoom Only\n6:00pm\nEvening Services\nZoom and Livestream.\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nChristmas Day\n7:30am\nMorning Services\nIn person and on Zoom Only\n4:23pm\nCandle Lighting\n6:00pm\nKabbalat Shabbat Service\nIn person and on Livestream\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n9:15am\nShabbat Morning Service\nIn person and on Livestream\n10:00am\nTorah Study w/ Mike Stein\n5:24pm\nHavdalah\nLast Week\nNext Week\nAdath Israel\n250 N Highland Ave\nMerion Station, PA 19066\n(000) 000-0000\nCONNECT WITH US ON SOCIAL MEDIA\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Ed/Lifelong Learning\nECLC\nHIGH HOLY DAYS\nKadima (Youth Group)\nMakom\nMarom\nMen's Club\nMinyan\nServices\nSisterhood\nSocial Life\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:15am Shabbat Morning Service\n10:00am Torah Study w/ Mike Stein\n5:29pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Maariv Tue Dec 22 6:00 PM (Zoom and Livestream.)",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Maariv Tue Dec 29 6:00 PM",
+   "Shacharis Tue Dec 22 7:30 AM (In person, on Zoom Only)",
+   "Shacharis Wed Dec 23 7:30 AM (In person and on Zoom Only)",
+   "Maariv Wed Dec 23 6:00 PM (In person and on Zoom and Livestream)",
+   "Shacharis Thu Dec 24 7:15 AM (In person and on Zoom Only)",
+   "Maariv Thu Dec 24 6:00 PM (Zoom and Livestream.)",
+   "Shacharis Fri Dec 25 7:30 AM (In person and on Zoom Only)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In person and on Livestream)",
+   "Shacharis Sat Dec 26 9:15 AM (In person and on Livestream)",
+   "Shacharis Sun Dec 27 9:00 AM",
+   "Maariv Sun Dec 27 5:00 PM",
+   "Shacharis Mon Dec 28 7:15 AM",
+   "Maariv Mon Dec 28 6:00 PM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Maariv Wed Dec 30 6:00 PM",
+   "Shacharis Thu Dec 31 7:15 AM",
+   "Maariv Thu Dec 31 6:00 PM",
+   "Shacharis Fri Jan 1 7:30 AM",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+   "Shacharis Sat Jan 2 9:15 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 7:30 AM (In person, on Zoom Only)",
+   "Shacharis Wed Dec 23 7:30 AM (In person and on Zoom Only)",
+   "Maariv Wed Dec 23 6:00 PM (In person and on Zoom and Livestream)",
+   "Shacharis Thu Dec 24 7:15 AM (In person and on Zoom Only)",
+   "Maariv Thu Dec 24 6:00 PM (Zoom and Livestream.)",
+   "Shacharis Fri Dec 25 7:30 AM (In person and on Zoom Only)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In person and on Livestream)",
+   "Shacharis Sat Dec 26 9:15 AM (In person and on Livestream)",
+   "Shacharis Sun Dec 27 9:00 AM",
+   "Maariv Sun Dec 27 5:00 PM",
+   "Shacharis Mon Dec 28 7:15 AM",
+   "Maariv Mon Dec 28 6:00 PM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Maariv Wed Dec 30 6:00 PM",
+   "Shacharis Thu Dec 31 7:15 AM",
+   "Maariv Thu Dec 31 6:00 PM",
+   "Shacharis Fri Jan 1 7:30 AM",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+   "Shacharis Sat Jan 2 9:15 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

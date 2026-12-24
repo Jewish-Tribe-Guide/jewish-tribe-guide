@@ -3,6 +3,8 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent as KeyEvent, type ReactNode } from 'react'
 import NearbyList, { type NearbyEruv } from './NearbyList'
 import MapPlaceDetail from './MapPlaceDetail'
+import MobileSheet from '@/components/resources/MobileSheet'
+import { LISTING_BUTTONS } from '@/lib/listingView'
 import { useKeptListScroll } from './useKeptListScroll'
 import type { MapPoint } from './ResourceMap'
 import type { CategoryConfig } from '@/lib/categories'
@@ -225,10 +227,12 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
     const here = (window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen || new URLSearchParams(window.location.search).get('place') === point.id
     if (selected === null && !here) history.pushState({ ...(window.history.state ?? {}), mapSheetOpen: true }, '')
     setSelected(point)
-    // Only raise a collapsed sheet — if it's already half or full (the
-    // visitor deliberately expanded it, e.g. browsing the full list), picking
-    // a place shouldn't shrink it back down, same as the Google Maps app.
-    setSnap((prev) => (prev === 'peek' ? 'half' : prev))
+    // A listing opens in a sheet of its own, over the tab bar, as it does
+    // on a category page (the user, Dec 13: "Yes, full sheet"), so this
+    // sheet stays as it was under it. Anything else (an eruv) still shows
+    // here: only raise a collapsed sheet — if it's already half or full,
+    // picking one shouldn't shrink it back down, as in the Google Maps app.
+    if (!point.raw) setSnap((prev) => (prev === 'peek' ? 'half' : prev))
   }
 
   // Leaving the selected-place state undoes the history entry selectPlace
@@ -546,6 +550,11 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
 
   const selectedCategory = selected ? categories.find((c) => c.id === selected.filterId) : undefined
   const other = selected && !selected.raw ? (renderOther?.(selected, clearSelection) ?? null) : null
+  // The listing open in its own sheet, kept while that sheet animates
+  // closed (its contents would otherwise vanish mid-slide).
+  const listing = selected && selected.raw && selectedCategory ? { item: selected.raw, category: selectedCategory, color: selected.color } : null
+  const [lastListing, setLastListing] = useState(listing)
+  if (listing && listing.item !== lastListing?.item) setLastListing(listing)
 
   // The sheet's scroll region, as a function rather than inline JSX so the
   // list and the place detail can't drift apart on any of this region's
@@ -580,7 +589,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
 
   // A count, not "nearby" (near nothing with no location set), and no
   // "drag up": the handle says that (Nov 18).
-  const peekLine = selected
+  const peekLine = selected && other
     ? // A place open, lowered: which, since none of it shows.
       selected.name
     : eruvim && eruvim.length > 0
@@ -604,12 +613,21 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   return (
     // overflow-hidden: lowered, the list's element is squeezed to nothing
     // under the handle, but its bottom padding would still poke out below.
+    <>
+    {/* One sheet at a time (the user, Dec 14): while a listing is open in
+        its own sheet, this one goes down out of sight behind it, and out
+        of reach, rather than showing as a second sheet under it. It keeps
+        its height and scroll, so closing the listing brings it back as
+        it was. */}
     <div
       data-testid="map-sheet"
       className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] desktop:hidden"
+      aria-hidden={listing ? true : undefined}
+      inert={listing ? true : undefined}
       style={{
         height: currentHeight,
-        transition: dragHeight === null ? 'height 280ms cubic-bezier(0.32, 0.72, 0, 1)' : 'none',
+        transform: listing ? 'translateY(100%)' : undefined,
+        transition: dragHeight === null ? 'height 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 280ms cubic-bezier(0.32, 0.72, 0, 1)' : 'none',
       }}
     >
       <div
@@ -642,17 +660,27 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
         )}
       </div>
       {scrollRegion(
-        selected ? `place:${selected.id}` : 'list',
-        other ? (
-          other
-        ) : selected && selected.raw && selectedCategory ? (
-          <MapPlaceDetail item={selected.raw} category={selectedCategory} color={selected.color} onBack={clearSelection} found={foundOn?.(selected.raw.id) ?? null} />
-        ) : (
+        selected && other ? `place:${selected.id}` : 'list',
+        other ?? (
           <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} />
         ),
-        !selected,
+        !other,
       )}
     </div>
+    {/* The listing, as a category page opens it (GenericListingCard): the
+        same sheet over everything, the tab bar included, opening to its
+        buttons and pulling to full; dragged down, the backdrop tapped or
+        Escape, it closes back to the map with the bar. Closing goes
+        through clearSelection, so Back and the sheet's own close are one
+        path. No map tile: the map is right behind it. */}
+    <MobileSheet isOpen={!!listing} onClose={clearSelection} title={lastListing?.item.name ?? ''} draggable titleHidden surface openTo={LISTING_BUTTONS}>
+      {lastListing && (
+        <div data-testid="map-listing">
+          <MapPlaceDetail key={lastListing.item.id} item={lastListing.item} category={lastListing.category} color={lastListing.color} found={foundOn?.(lastListing.item.id) ?? null} />
+        </div>
+      )}
+    </MobileSheet>
+    </>
   )
 })
 

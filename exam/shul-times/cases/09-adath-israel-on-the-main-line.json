@@ -1,0 +1,140 @@
+{
+ "id": "09-adath-israel-on-the-main-line",
+ "place": "Adath Israel On The Main Line",
+ "url": "https://www.adathisrael.org/shabbat",
+ "capturedAt": 1797969113398,
+ "communityName": "Adath Israel On The Main Line",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-adath-israel-on-the-main-line",
+  "category": "synagogue",
+  "name": "Adath Israel On The Main Line",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adathisrael.org/shabbat",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate\nHome\nMembership\nOur History\nAll Ways and Always\nOur Clergy\nOur Staff\nOur Board\nHineni Campaign\nMarketing Submission Form\nDirections to Adath Israel\nLearn\nMakom\nRegistration\nCurriculum at a Glance\nHonors and Awards\nParent Handbook\nMakom Calendar\nMarom\nECLC\nB'nai Mitzvah\nConfirmation\nAdult Education\nScholar in Residence\nCenter City Lunch and Learn\nMemorial Torah Scrolls\nGoodblatt Academy\nGather\nAdath Israel Players\nAsnis Judaica Shop\nIda S. Mandell Event\nMen's Club\nMental Health Offerings\nPrograms and Committees\nSisterhood\nSponsor a Kiddush\nYouth and Family Programs\nPray\nShabbat Services and Programs\nDaily Minyan\nParticipate in Services\nHigh Holidays\nLife Cycle Events\nRemembrance\nSermons from Our Rabbis\nServe\nChesed Committee\nRecycling Projects\nWays to Support Israel\nCalendar\nDonate\nWays to Give\nAbout Our Funds\nAvoid Scams\nLivestream\nDonate\nHome\n>\nPray\n>\nShabbat Services and Programs\nShabbat Services and Programs\nShabbat Schedule and Offerings\nShabbat Service Times\nFridays at 6:00 PM, followed by oneg.\nSaturdays: 9:15 AM, followed by Kiddush.\nShabbat services are offered in person and on livestream .\nIf you are celebrating a simcha (birthday, graduation, anniversary, etc) and would like to celebrate with Adath Israel, please contact our syngagogue office at (000) 000-0000. We have options for aliyot and Kiddush sponsorships available.\nMini Minyan\nServices are held on Shabbat mornings throughout the year, with the exception of the summer months, and led by our our enthusiastic parent community. These services are appropriate for children 5 years and younger.\nTorah Study With Michael Stein\nTorah Study as an alternate to our Shabbat morning service. Torah Study takes place every Shabbat morning beginning at 10:00 AM in the Tabas Auditorium. The group explores the weekly Torah portion from many perspectives. All are welcome to join and participate in the discussion. No prior knowledge is necessary to attend. Contact Michael Stein for more information.\nParenting The Parsha\nEvery Saturday morning when Makom, our K through 6th grade religious school, is in session, our parents are invited to join our clergy for this special learning opportunity from 9:15-9:45 AM. This discussion-based class delves into what exactly it means to be a parent in today's context. You don't need to have a child in Makom!\nAdath Israel\n250 N Highland Ave\nMerion Station, PA 19066\n(000) 000-0000\nCONNECT WITH US ON SOCIAL MEDIA\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:15 AM (followed by Kiddush; in person and on livestream)",
+   "Kabbalas Shabbos Fri 6:00 PM (followed by oneg; in person and on livestream)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:15 AM (followed by Kiddush; in person and on livestream)",
+   "Kabbalas Shabbos Fri 6:00 PM (followed by oneg; in person and on livestream)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

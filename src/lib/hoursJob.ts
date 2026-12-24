@@ -66,10 +66,31 @@ export const isFoundHoursPage = (w: Pick<Watch, 'createdBy'>) => w.createdBy ===
 export const PAGE_STOPPED_CREATOR = 'listing pages (stopped)'
 export const isStoppedPage = (w: Pick<Watch, 'createdBy'>) => w.createdBy === PAGE_STOPPED_CREATOR
 
-/** What the last search of a place's website said when it found no page
+/** A page a search found that the AI has read as nothing this many
+ *  times running is stopped, as an admin's "Stop reading this page" does
+ *  (Dec 21, the user: "Yes, add it"). The finder's own checks drop what
+ *  plainly isn't the place's hours or times; this drops what got past them
+ *  and still never says any. Only fresh reads count: an unchanged page's
+ *  carried check keeps its own date. A page given by hand is never stopped. */
+export const NOTHING_READS_STOP = 3
+export function stopsAfterNothing<U extends { lastCheck?: Watch['lastCheck'] }>(
+  watch: Pick<Watch, 'createdBy' | 'lastCheck'>,
+  update: U,
+): U & Partial<Pick<Watch, 'createdBy' | 'active'>> {
+  const check = update.lastCheck
+  if (!check || !isFoundHoursPage(watch) || check.at === watch.lastCheck?.at) return update
+  if (check.result !== 'nothing') return { ...update, lastCheck: { ...check, nothingReads: 0 } }
+  const nothingReads = (watch.lastCheck?.nothingReads ?? (watch.lastCheck?.result === 'nothing' ? 1 : 0)) + 1
+  const counted = { ...update, lastCheck: { ...check, nothingReads } }
+  return nothingReads >= NOTHING_READS_STOP ? { ...counted, createdBy: PAGE_STOPPED_CREATOR, active: false } : counted
+}
+
+/** A place's last search of its website, kept as a watch that's never
+ *  read: `lastRunAt` when, `lastError` why it left the place with no page
  *  (the user, Oct 22: the job's page shows what was done, not search
- *  again): kept as a watch that's never read, `lastRunAt` when and
- *  `lastError` why. One per place and job; gone once it has a page. */
+ *  again), null when it found one, and `pageHash` the website searched.
+ *  One per place and job. Since Dec 21 it is kept when a page was found
+ *  too, so the morning run searches only places due (searchDue). */
 export const HOURS_SEARCHED_CREATOR = 'hours search'
 export const hoursSearchedUrl = (resourceId: string, job: PageJob) => `https://guide.invalid/hours-search/${job}/${resourceId}`
 export const isHoursSearched = (w: Pick<Watch, 'createdBy'>) => w.createdBy === HOURS_SEARCHED_CREATOR
@@ -78,6 +99,34 @@ export const isHoursSearched = (w: Pick<Watch, 'createdBy'>) => w.createdBy === 
 export const NO_WEBSITE = 'No website on Google.'
 /** A place its search hasn't reached yet. */
 export const NOT_SEARCHED = 'Not searched yet.'
+
+/** How long a search stands, by what it found: pages (a site's pages
+ *  move seldom, and a broken one asks again sooner); nothing on a site
+ *  that opened; a site that didn't open or took too long. */
+export const SEARCH_STANDS_DAYS = { found: 90, none: 30, failed: 7 } as const
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+/** Why a place's website is searched again tonight, or null when its last
+ *  search stands (Dec 21: the morning run searched every place every
+ *  night; now only a place with a reason). `now`: for tests. */
+export function searchDue(
+  place: { id: string; website: string | null },
+  job: PageJob,
+  watches: readonly Watch[],
+  now = Date.now(),
+): 'new' | 'website changed' | 'page broken' | 'due' | null {
+  const url = hoursSearchedUrl(place.id, job)
+  const record = watches.find((w) => isHoursSearched(w) && w.url === url)
+  // Searched before records were kept for places with pages: their pages
+  // stand in for one (its first search under this rule is due anyway).
+  if (!record?.lastRunAt) return 'new'
+  if ((record.pageHash ?? null) !== (place.website ?? null)) return 'website changed'
+  if (watches.some((w) => w.resourceId === place.id && isFoundHoursPage(w) && w.active && w.failingSince)) return 'page broken'
+  const reason = record.lastError
+  const days = reason === null ? SEARCH_STANDS_DAYS.found : reason === NO_WEBSITE || reason.startsWith('Read its website') ? SEARCH_STANDS_DAYS.none : SEARCH_STANDS_DAYS.failed
+  return now - Date.parse(record.lastRunAt) >= days * DAY_MS ? 'due' : null
+}
 
 /** Why a search of a place's website left it with no page: `got` is the
  *  search (null when it ran out of time), `pages` how many it has after.
@@ -98,13 +147,31 @@ const CLOCK_TIME = /\b\d{1,2}(:\d\d)?\s*(am|pm|a\.m\.|p\.m\.)/i
 /** Booking ahead: a mikvah whose hours are "by appointment, 48 hours
  *  ahead" has no clock time, and its note is all its page says (Mei
  *  Shalva, Oct 22). */
-const BY_APPOINTMENT = /\bappointments?\b/i
+const BY_APPOINTMENT = /\b(by appointment|appointments? only|(schedule|make|book)\w* (an |your )?appointments?|for an appointment)\b/i
 
 /** Whether a page may give weekly hours or a section's note: a clock time
  *  in its words, or booking by appointment. A PDF can't be told without
  *  reading it, so it may. */
 export function looksLikeHours(source: { text: string | null; pdf: string | null }): boolean {
   return source.pdf !== null || CLOCK_TIME.test(source.text ?? '') || BY_APPOINTMENT.test(source.text ?? '')
+}
+
+/** Which of a mikvah's pages (home page first, then its links, best
+ *  first) to read its hours from: each that looksLikeHours by its own
+ *  lines. A line on several pages (a footer's "Schedule your appointment",
+ *  a menu's "Appointments") counts for the first page with it only, so a
+ *  Contact us or What is a mikvah page that has nothing else isn't read
+ *  (the Dec 21 dry run read Mei Shalva's both, and the user: "drop the
+ *  noise pages"). LMC's Contact us stays: its winter and summer hours are
+ *  on no other page. */
+export function hoursPagesToRead(sources: readonly ({ text: string | null; pdf: string | null } | null)[]): boolean[] {
+  const seen = new Set<string>()
+  return sources.map((s) => {
+    if (!s) return false
+    const own = (s.text ?? '').split('\n').map((l) => l.trim()).filter((l) => l && !seen.has(l))
+    own.forEach((l) => seen.add(l))
+    return looksLikeHours({ text: own.join('\n'), pdf: s.pdf })
+  })
 }
 
 /** What a davening time is called beside its clock time. */

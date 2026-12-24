@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DEFAULT_MOBILE_TABS, SITE_SETTINGS_DEFAULTS } from './siteSettings'
+import { DEFAULT_MOBILE_TABS, SITE_SETTINGS_DEFAULTS, changesLinked } from './siteSettings'
 
 vi.mock('next/cache', () => ({
   cacheTag: () => {},
@@ -145,6 +145,30 @@ describe('getSiteSettingsUncached', () => {
       )
       const settings = await getSiteSettingsUncached('philly')
       expect(settings.mobileTabs).toEqual([{ id: 'home', label: 'Home', target: '/' }])
+    })
+
+    it('drops a saved What changed tab or header link (job 15: no public feed)', async () => {
+      mockFrom.mockReturnValue(
+        chainable({
+          data: {
+            ...rawRow,
+            mobile_tabs: [
+              { id: 'home', label: 'Home', target: 'categories' },
+              { id: 'changes', label: 'Activity', target: 'changes' },
+            ],
+            desktop_nav_items: [
+              { id: 'map', label: 'Map', kind: 'link', target: 'map' },
+              { id: 'changes', label: 'What changed', kind: 'link', target: 'changes' },
+              { id: 'more', label: 'More', kind: 'more-menu', items: [{ id: 'c2', label: 'What changed', kind: 'link', target: 'changes' }] },
+            ],
+          },
+          error: null,
+        }),
+      )
+      const settings = await getSiteSettingsUncached('philly')
+      expect(settings.mobileTabs.map((t) => t.target)).toEqual(['categories'])
+      expect(JSON.stringify(settings.desktopNavItems)).not.toContain('changes')
+      expect(changesLinked(settings)).toBe(false)
     })
 
     it('keeps a tab with nothing in it yet (a blank target)', async () => {
@@ -353,11 +377,11 @@ describe('what Right now shows (migration 098)', () => {
     return writeBuilder
   }
 
-  it('no choice (null) on a row from before 098; a saved one tidied: ids only, once each, at most two', async () => {
+  it('no choice (null) on a row from before 098; a saved one tidied: ids only, once each, at most three', async () => {
     mockFrom.mockReturnValue(chainable({ data: rawRow, error: null }))
     expect((await getSiteSettingsUncached('philly')).rightNowCategories).toBeNull()
-    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, right_now_categories: ['shuls', 7, '', 'shuls', 'eruv', 'food'] }, error: null }))
-    expect((await getSiteSettingsUncached('philly')).rightNowCategories).toEqual(['shuls', 'eruv'])
+    mockFrom.mockReturnValue(chainable({ data: { ...rawRow, right_now_categories: ['shuls', 7, '', 'shuls', 'eruv', 'food', 'grocery'] }, error: null }))
+    expect((await getSiteSettingsUncached('philly')).rightNowCategories).toEqual(['shuls', 'eruv', 'food'])
     mockFrom.mockReturnValue(chainable({ data: { ...rawRow, right_now_categories: [] }, error: null }))
     expect((await getSiteSettingsUncached('philly')).rightNowCategories).toEqual([])
   })

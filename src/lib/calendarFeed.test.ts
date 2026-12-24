@@ -212,15 +212,14 @@ describe('calendarLines: what the reader is given', () => {
 })
 
 // The user, Oct 20: "for websites where we have access to the big schedule
-// I think we should still only read one week at a time".
+// I think we should still only read one week at a time". Each week is read
+// on its own; next week is read every day since Dec 20, for the next seven
+// days a shul's page shows.
 describe('calendarWeeks: the weeks a calendar is read for', () => {
-  it('this week, from today to Shabbos', () => {
-    expect(calendarWeeks('2026-10-20')).toEqual([{ sunday: '2026-10-18', from: '2026-10-20', to: '2026-10-24' }]) // Tue
-    expect(calendarWeeks('2026-10-18')).toEqual([{ sunday: '2026-10-18', from: '2026-10-18', to: '2026-10-24' }]) // Sun
-    expect(calendarWeeks('2026-10-21')).toHaveLength(1) // Wed
-  })
-  it('from Thursday, next week too, the whole of it', () => {
-    const next = { sunday: '2026-10-25', from: '2026-10-25', to: '2026-10-31' }
+  const next = { sunday: '2026-10-25', from: '2026-10-25', to: '2026-10-31' }
+  it('this week, from today to Shabbos, and next week, the whole of it', () => {
+    expect(calendarWeeks('2026-10-20')).toEqual([{ sunday: '2026-10-18', from: '2026-10-20', to: '2026-10-24' }, next]) // Tue
+    expect(calendarWeeks('2026-10-18')).toEqual([{ sunday: '2026-10-18', from: '2026-10-18', to: '2026-10-24' }, next]) // Sun
     expect(calendarWeeks('2026-10-22')).toEqual([{ sunday: '2026-10-18', from: '2026-10-22', to: '2026-10-24' }, next]) // Thu
     expect(calendarWeeks('2026-10-24')).toEqual([{ sunday: '2026-10-18', from: '2026-10-24', to: '2026-10-24' }, next]) // Shabbos
   })

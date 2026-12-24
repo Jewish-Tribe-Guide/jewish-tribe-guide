@@ -7,6 +7,8 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import { withCommunity } from '@/lib/useCommunityData'
 import { previewAnswer, previewListing, usePreviewSend } from '@/lib/previewSend'
 import { recordUpdates } from '@/lib/yourUpdates'
+import { sentFromListing } from '@/lib/sentRows'
+import { useCategoriesIfAny } from '@/lib/contentContext'
 
 // Whether the Turnstile challenge is actually active for this deploy — mirrors
 // TurnstileWidget's own check. When it's not configured, the widget renders
@@ -67,6 +69,7 @@ export type SendVia = (body: {
 export function useListingSubmit({ mode, existing, sharedTurnstile, adminSubmit, onAdminSubmitted, via, onSent, onSubmitted }: Options) {
   const community = useCommunitySlug()
   const preview = usePreviewSend()
+  const categories = useCategoriesIfAny()
   const [submitterEmail, setSubmitterEmail] = useState('')
   // Honeypot — stays empty for humans; bots that auto-fill it get dropped server-side.
   const [honeypot, setHoneypot] = useState('')
@@ -175,7 +178,7 @@ export function useListingSubmit({ mode, existing, sharedTurnstile, adminSubmit,
       // admin's own save is live already, and a preview sent nothing.
       if (!adminSubmit && !preview) {
         const ids = Array.isArray(body.ids) ? body.ids : [body.id]
-        recordUpdates(community, 'submission', ids, payload.name || existing?.name || '', mode === 'edit' ? 'Changes' : 'New place')
+        recordUpdates(community, 'submission', ids, payload.name || existing?.name || '', mode === 'edit' ? 'Changes' : 'New place', Date.now(), sentFromListing(mode === 'edit' ? existing : null, payload, categories?.find((c) => c.id === payload.category)))
         onSubmitted?.()
       }
       // Admin mode: the listing is already live — nothing to review, so skip

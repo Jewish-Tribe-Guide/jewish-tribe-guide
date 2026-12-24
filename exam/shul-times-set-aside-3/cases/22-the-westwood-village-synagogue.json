@@ -1,0 +1,138 @@
+{
+ "id": "22-the-westwood-village-synagogue",
+ "place": "The Westwood Village Synagogue",
+ "url": "http://westwoodvillagesynagogue.org/",
+ "capturedAt": 1798035909306,
+ "communityName": "The Westwood Village Synagogue",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-westwood-village-synagogue",
+  "category": "synagogue",
+  "name": "The Westwood Village Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://westwoodvillagesynagogue.org/",
+  "text": "Westwood Village Synagogue\nWestwood Village Synagogue\nOhel Chava V' Mendel\nHome\nWestwood Village Synagogue\nAn open, warm, and wonderful community welcomes you.\nIn a world so often large and impersonal, it’s nice to be a part of something small and friendly. The Westwood Village Synagogue is such a place. A Modern Orthodox congregation, the seeds of the “Village Shul” were planted nearly 25 years ago by three families who wanted to establish a minyan near the UCLA campus. Since its inception, it has evolved into a welcoming congregation known for its hospitality and strong interest in Judaic study.\nCome experience dynamic programs, challenging intellectual discourse and a very special sense of community. Come home to Westwood Village Synagogue.\nClick Here to Become a Member\nWE HAVE MOVED - PLEASE VISIT US AT 10940 WILSHIRE BOULEVARD. ENTRANCE ON NW BUILDING CORNER’S GROUND FLOOR.\nIn-Person Shabbat Morning Services at 9:30am\nPlease note that masks are optional for all attendees.\nWe look forward to welcoming everyone.\nMinyan\nDaily Minyan\nDaily Shacharit - Currently we do not offer services\nVisitors saying kaddish, please email us at name@example.org or fill out form on contact page in advance so that we can arrange a minyan.\nShabbat\nKiddush Room\nShabbat\nShabbat Morning: 9:30 am\nKiddush immediately following services: 12:00 pm\nActivities\nOpen House and Entertainment Panel\nWe have events and activities throughout the year including Shabbat Lunch and Learns, holiday parties, kosher wine tastings, Shavuot dinner and learn, weekday classes, regular learning with Rabbi Bouskila, Seudah Shlishit learning, and more.\nMembers of the Orthodox Union"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:30 AM (In-person)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:30 AM (In-person)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { AppMode } from '@/types'
 import { isBuiltInTabTarget, type MobileTabConfig } from '@/lib/siteSettings'
-import { BookmarkIcon, GridIcon, HomeIcon, MapFoldIcon, MessageIcon, PulseIcon } from './icons'
+import { BookmarkIcon, GridIcon, HomeIcon, MapFoldIcon, MessageIcon } from './icons'
 import { CategoryGlyph, hasCategoryIcon } from '@/lib/categoryIcons'
 import { useYouDot } from '@/lib/useYouDot'
 import { YouDot } from './YouDot'
@@ -26,17 +26,15 @@ const BUILT_IN_MODES: Record<string, AppMode[]> = {
   feedback: ['feedback'],
   browse: ['browse'],
   you: ['you'],
-  changes: ['changes'],
 }
 
-const BUILT_IN_ICONS: Record<string, typeof GridIcon> = {
+const BUILT_IN_ICONS: Record<string, typeof GridIcon | typeof BookmarkIcon> = {
   categories: GridIcon,
   map: MapFoldIcon,
   feedback: MessageIcon,
   browse: GridIcon,
   // The Save mark itself, as Google Maps does: You is what's been saved.
   you: BookmarkIcon,
-  changes: PulseIcon,
 }
 
 /** A built-in tab's line icon; with a Browse tab, the home tab is a house.
@@ -87,9 +85,11 @@ export const TAB_BAR_CLASS =
  *  behind the icon alone, the word hanging below it. As wide as its tab, so
  *  every tab's pill is one size whatever its word. WhatsApp's proportions
  *  too (the user, Dec 11: "Footer looks like it got really big"): 24px
- *  icons, 11px words, in a 62px bar (were 28px, 13px bold, 72px). */
-export function tabPillClass(active: boolean): string {
-  return `flex w-full min-w-0 flex-col items-center rounded-[25px] pb-1 pt-1.5 ${active ? 'bg-blue-100' : ''}`
+ *  icons, 11px words, in a 62px bar (were 28px, 13px bold, 72px).
+ *  The public bar's pill is grey and its tab ink, as WhatsApp's is (the
+ *  user, Dec 12: "Tab highlight not being blue"); the admin's stays blue. */
+export function tabPillClass(active: boolean, tint: 'grey' | 'blue' = 'blue'): string {
+  return `flex w-full min-w-0 flex-col items-center rounded-[25px] pb-1 pt-1.5 ${active ? (tint === 'grey' ? 'bg-slate-100' : 'bg-blue-100') : ''}`
 }
 
 export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconForTarget }: Props) {
@@ -137,7 +137,7 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
         const emoji = builtIn ? undefined : iconForTarget?.(tab.target)
         // Only the emoji fallback needs the grayscale/opacity dimming trick
         // below — a hand-built line icon already takes `currentColor`, so
-        // `text-primary`/`text-slate-600` (set on the button above) already
+        // `text-ink`/`text-slate-600` (set on the button above) already
         // dims/tints it correctly, same as the built-in SVGs; grayscale-ing
         // an already-monochrome currentColor icon would just wash out its
         // active-state color for nothing.
@@ -150,18 +150,18 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
             onClick={() => onSelect(tab)}
             aria-current={active ? 'page' : undefined}
             className={`flex min-w-0 flex-1 flex-col items-center justify-center px-0.5 cursor-pointer ${
-              active ? 'text-primary' : 'text-slate-600'
+              active ? 'text-ink' : 'text-slate-600'
             }`}
           >
-            <span className={tabPillClass(active)}>
+            <span className={tabPillClass(active, 'grey')} data-current-tab={active || undefined}>
               <span className="flex h-6 items-center justify-center">
               {Icon && tab.target === 'you' ? (
                 <span className="relative">
-                  <Icon className="h-6 w-6" />
+                  <Icon className="h-6 w-6" filled={active} />
                   {youDot && <YouDot className="-right-1 -top-0.5" />}
                 </span>
               ) : Icon ? (
-                <Icon className="h-6 w-6" />
+                <Icon className="h-6 w-6" filled={active} />
               ) : hasLineIcon ? (
                 <CategoryGlyph categoryId={tab.target} icon={emoji ?? ''} className="h-6 w-6" />
               ) : (
@@ -179,7 +179,7 @@ export default function MobileTabBar({ mode, tabs, onSelect, activeCardId, iconF
                 </span>
               )}
               </span>
-              <span className="max-w-full truncate px-1 text-[0.6875rem] font-semibold leading-[14px]">{tab.label}</span>
+              <span className={`max-w-full truncate px-1 text-[0.6875rem] leading-[14px] ${active ? 'font-bold' : 'font-semibold'}`}>{tab.label}</span>
             </span>
           </button>
         )

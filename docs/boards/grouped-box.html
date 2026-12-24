@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grouped box (Dec 12)</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{font-family:-apple-system,system-ui,sans-serif;background:#e2e8f0;margin:0;padding:24px;color:#0f172a}
+main{max-width:1400px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:36px 0 4px}
+p{font-size:15px;color:#334155;margin:0 0 14px;max-width:900px;line-height:1.5}
+.lab{font-size:14px;font-weight:800;margin:14px 0 6px}
+.lab span{font-weight:600;color:#64748b}
+img{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid #94a3b8;background:#fff}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,330px));gap:16px;align-items:start}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,390px));gap:20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:20px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sw div{font-size:13px;color:#334155;text-align:center}
+.sw i{display:block;width:72px;height:44px;border-radius:8px;border:1px solid #94a3b8;margin-bottom:4px}
+.check{font-size:15px;color:#334155;background:#fff;border-radius:10px;padding:14px 18px;line-height:1.55;margin-top:24px;max-width:900px}
+.check b{color:#0f172a}
+.check ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Grouped box</h1>
+<p>The outlined boxes looked like today because today&rsquo;s cards are already outlined. What makes them feel laid on the page is that every row is its own box with a gap around it. A grouped box is one thin outline around the whole list, with rows split by lines inside it, the way iPhone Settings and GitHub&rsquo;s file lists work. On a listing, the place&rsquo;s sections (menu, details, about) join into one box the same way.</p>
+<p>The first three columns differ only in the boxes. All of them have the labels in normal case (OK&rsquo;d). The fourth column is the grouped box with the simpler colours: plain header icons, a grey search box, ink toolbar and links, grey action circles (Directions included) and an outlined Edit listing. Rows still show their description; nothing else on a row changes here.</p>
+<h2>Food list, light</h2><div class="four"><div><div class="lab">Today <span>separate cards</span></div><img src="grouped-box/cat-light-today.jpg" alt="Food list, light, today"></div><div><div class="lab">Grouped box <span>one outline, lines inside</span></div><img src="grouped-box/cat-light-grouped.jpg" alt="Food list, light, grouped"></div><div><div class="lab">Lines <span>no box</span></div><img src="grouped-box/cat-light-lines.jpg" alt="Food list, light, lines"></div><div><div class="lab">Grouped box <span>+ simpler colours</span></div><img src="grouped-box/cat-light-simple.jpg" alt="Food list, light, simple"></div></div>
+<h2>Food list, dark</h2><div class="four"><div><div class="lab">Today <span>separate cards</span></div><img src="grouped-box/cat-dark-today.jpg" alt="Food list, dark, today"></div><div><div class="lab">Grouped box <span>one outline, lines inside</span></div><img src="grouped-box/cat-dark-grouped.jpg" alt="Food list, dark, grouped"></div><div><div class="lab">Lines <span>no box</span></div><img src="grouped-box/cat-dark-lines.jpg" alt="Food list, dark, lines"></div><div><div class="lab">Grouped box <span>+ simpler colours</span></div><img src="grouped-box/cat-dark-simple.jpg" alt="Food list, dark, simple"></div></div>
+<h2>A listing, light</h2><div class="four"><div><div class="lab">Today <span>separate cards</span></div><img src="grouped-box/listing-light-today.jpg" alt="A listing, light, today"></div><div><div class="lab">Grouped box <span>one outline, lines inside</span></div><img src="grouped-box/listing-light-grouped.jpg" alt="A listing, light, grouped"></div><div><div class="lab">Lines <span>no box</span></div><img src="grouped-box/listing-light-lines.jpg" alt="A listing, light, lines"></div><div><div class="lab">Grouped box <span>+ simpler colours</span></div><img src="grouped-box/listing-light-simple.jpg" alt="A listing, light, simple"></div></div>
+<h2>A listing, dark</h2><div class="four"><div><div class="lab">Today <span>separate cards</span></div><img src="grouped-box/listing-dark-today.jpg" alt="A listing, dark, today"></div><div><div class="lab">Grouped box <span>one outline, lines inside</span></div><img src="grouped-box/listing-dark-grouped.jpg" alt="A listing, dark, grouped"></div><div><div class="lab">Lines <span>no box</span></div><img src="grouped-box/listing-dark-lines.jpg" alt="A listing, dark, lines"></div><div><div class="lab">Grouped box <span>+ simpler colours</span></div><img src="grouped-box/listing-dark-simple.jpg" alt="A listing, dark, simple"></div></div>
+<h2>How it would fit the dev switch</h2>
+<ul class="check" style="margin-top:8px">
+<li>The switch could offer all three: <b>Cards</b> (today), <b>Grouped</b> and <b>List</b> (lines), and a listing follows it, so whoever you ask sees one look on both screens.</li>
+<li>The live site keeps today&rsquo;s cards until you pick.</li>
+</ul>
+<h2>What this changes from earlier decisions</h2>
+<ul class="check" style="margin-top:8px">
+<li><b>A third row look</b> beside Cards and List, on the dev switch only.</li>
+<li><b>A listing&rsquo;s sections follow the switch.</b> Today only the category page does.</li>
+<li>Fourth column only: <b>the search loses its blue outline</b>, <b>Tell us is no longer a solid blue button</b>, and <b>Directions is grey</b>.</li>
+</ul>
+<div class="check"><b>Checked against the decisions</b>
+<ul>
+<li>Search first, scrolling reaches an answer, answer not list: unchanged.</li>
+<li>Visible trust: "Checked with Google, Aug 28", the hechsher and every Edit stay.</li>
+<li>Contributing is cheap: Tell us, Add their menu and Edit listing all stay, just quieter in the fourth column.</li>
+<li>Time-aware, honest with sparse data, pages and sheets: unchanged.</li>
+<li>Admin-editable, multi-community, one screen for every category: the change is to the shared row and listing screens, so every category gets it.</li>
+</ul>
+Not on this board: the home, and dropping "Restaurant" from Food rows. "Main Dishers" is a typo in the category&rsquo;s title, a data fix.
+</div>
+<p style="margin-top:24px"><b>Drawn only, not built until you OK it.</b></p>
+</main></body></html>

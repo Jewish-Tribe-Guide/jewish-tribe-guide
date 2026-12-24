@@ -64,36 +64,58 @@ describe('ListingView — who and whether', () => {
   it('says what kind of place, where, and how far, then the deciding facts in the row’s words', () => {
     view({ place: 'Bustleton' })
     expect(screen.getByRole('heading', { name: 'Judah Mediterranean Grille' })).toBeInTheDocument()
-    expect(screen.getByText(/Restaurant · Bustleton/)).toHaveTextContent('Restaurant · Bustleton · 11.2 mi from central')
+    // The distance the way a row says it, never "from central
+    // Philadelphia" (the user, Dec 12).
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi$/)
     expect(screen.getByTestId('listing-facts')).toHaveTextContent('Meat · Keystone-K')
     // Said once, under the name; the address row is just the address (Oct 6).
-    expect(screen.getAllByText(/mi from central/)).toHaveLength(1)
+    expect(screen.getAllByText(/11\.2 mi/)).toHaveLength(1)
+    expect(screen.queryByText(/from central/)).toBeNull()
   })
 
-  // The user, Oct 15: on Food, "Opens Fri 4 PM · Parve · IKC" is one line,
-  // and the short description sits under it, beside the picture.
-  it('on Food, the hechsher shares the hours’ line and the description goes under it; elsewhere each keeps its own line', () => {
+  // Dec 12 (board food-top, the user: "yeah gray line. you can just do
+  // it"): on Food the grey line is what doesn't change, the hechsher
+  // beside meat, dairy or parve, then the area and the distance; the next line says
+  // only whether it's open; then its own words, or what kind of place it
+  // is when it has none. Replaces Oct 15's "Opens Fri 4 PM · Parve · IKC".
+  it('on Food, its own words or else its kind under the name, the hechsher on the grey line, the status alone and last; elsewhere each keeps its own line', () => {
     const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '11:00', close: '15:00' }]))
     const tagline: CategoryField = { key: 'tagline', label: 'Short description', type: 'text', renderAs: 'row', showInHeader: true, headerMaxLength: 60 }
     const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', renderAs: 'badge', showCountInHeader: true, countLabel: 'main dish' }
     const item = { ...judah, hours: everyDay, tagline: 'Vegan Dine In' }
-    view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] }) })
+    const withDishes = makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] })
+    view({ item, category: withDishes, place: 'Bustleton' })
+    // Meat or dairy and the hechsher, not the kind: "Restaurant · Keystone-K"
+    // is what this said until the kind came off it (on the dev database
+    // Food's fields are in an older order, and it read right there).
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Keystone-K · Bustleton · 11\.2 mi$/)
     const status = screen.getByTestId('listing-status')
-    expect(status).toHaveTextContent(/ · Meat · Keystone-K$/)
-    expect(within(status).getByTestId('listing-facts')).toHaveTextContent(/^Meat · Keystone-K$/)
-    expect(screen.getAllByTestId('listing-facts')).toHaveLength(1)
-    // Under the line, in the same column beside the picture.
+    expect(status).not.toHaveTextContent(/Keystone-K|Meat/)
+    // Its own words come straight under the name (board listing-top-dec13,
+    // B, the user Dec 13: "we can do B"), so whether it's open is the top's
+    // last line, over the buttons. No kind beside them.
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
     const said = screen.getByTestId('listing-tagline')
     expect(said).toHaveTextContent('Vegan Dine In')
-    expect(said.parentElement).toBe(status.parentElement)
+    const name = screen.getByTestId('listing-top').querySelector('h2')!
+    expect(name.nextElementSibling).toBe(said)
+    expect(said.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
+    expect(screen.getByTestId('listing-kind').nextElementSibling).toBe(status)
 
-    // A grocery: its facts on their own line, the description under the header.
+    // No words of its own: what kind of place it is takes their line.
+    cleanup()
+    view({ item: { ...item, tagline: '' }, category: withDishes, place: 'Bustleton' })
+    const kind = screen.getByTestId('listing-facts')
+    expect(kind).toHaveTextContent(/^Restaurant$/)
+    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(kind)
+
+    // A grocery: its facts on their own line, the description under them.
     cleanup()
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, m] }) })
     expect(screen.getByTestId('listing-status')).not.toHaveTextContent('Keystone-K')
     expect(screen.getByTestId('listing-facts').parentElement).toBe(screen.getByTestId('listing-status').parentElement)
-    expect(screen.getByTestId('listing-tagline').parentElement).not.toBe(screen.getByTestId('listing-status').parentElement)
+    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
   })
 
   it('says a hechsher’s caveat under the facts, on its own; what isn’t kosher, in full, in the details', () => {
@@ -201,10 +223,31 @@ describe('ListingView — the certification’s own date', () => {
 })
 
 describe('ListingView — actions', () => {
-  it('Directions, Call, each link, then Share', () => {
+  // Board whatsapp-plain-2 (Dec 12): grey tiles with the word inside, only
+  // for what the listing has, then Save and Share; the bookmark is no
+  // longer beside the name.
+  it('Directions, Call, each link, then Save and Share, as tiles sharing the row', () => {
     view()
-    const labels = [...screen.getByTestId('listing-actions').querySelectorAll('a, button')].map((el) => el.textContent)
-    expect(labels).toEqual(['Directions', 'Call', 'Website', 'Certificate', 'Share'])
+    const row = screen.getByTestId('listing-actions')
+    const labels = [...row.querySelectorAll('a, button')].map((el) => el.textContent)
+    expect(labels).toEqual(['Directions', 'Call', 'Website', 'Save', 'Share'])
+    expect(row.style.gridTemplateColumns).toMatch(/^repeat\(5, /)
+    for (const el of row.querySelectorAll('a, button')) expect(el.className).toMatch(/\bbg-slate-100\b.*\brounded-xl\b|\brounded-xl\b.*\bbg-slate-100\b/)
+    expect(within(screen.getByTestId('listing-top')).queryByTestId('save-button')).toBeNull()
+  })
+
+  it('the top is centred: the rows’ rounded square over the name', () => {
+    view()
+    const top = screen.getByTestId('listing-top')
+    expect(top.className).toMatch(/\btext-center\b/)
+    // A place is a rounded square everywhere, its listing too; a circle is
+    // a category's (board listing-pictures-dec13; the user, Dec 13).
+    expect(top.firstElementChild!.className).toMatch(/(^|\s)rounded-\[22px\](\s|$)/)
+    // 96px, so a bold logo's square weighs what the 112px circle did
+    // (the user, Dec 13: "Yes, make it 96px").
+    expect(top.firstElementChild).toHaveClass('h-24', 'w-24')
+    expect(top.firstElementChild!.className).not.toMatch(/\brounded-full\b/)
+    expect(top.firstElementChild!.className).toMatch(/\bmx-auto\b/)
   })
 })
 
@@ -217,8 +260,8 @@ describe('ListingView — the main thing', () => {
     expect(today).toHaveAttribute('aria-expanded', 'false')
     fireEvent.click(today)
     expect(today).toHaveAttribute('aria-expanded', 'true')
-    expect(box).toHaveTextContent('11 AM – 3 PM')
-    expect(within(box).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(box).toHaveTextContent('11:00 AM – 3:00 PM')
+    expect(within(box).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
   })
 
   it('the website by name with the address and phone (Oct 6), its round button above as before', () => {
@@ -344,26 +387,35 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
     expect(within(box).getByTestId('freshness')).toHaveTextContent('Join link')
   })
 
-  it('Share is a tinted pill that says Share, never a circle: a pill with a circle beside it is Edit listing and Remove’s', () => {
+  it('Share is a grey tile that says Share, never a circle: a pill with a circle beside it is Edit listing and Remove’s', () => {
     view({ item: group, category: groups })
     const share = within(screen.getByTestId('listing-join-row')).getByRole('button', { name: /Share/ })
     expect(share).toHaveTextContent('Share')
-    expect(share.className).toMatch(/bg-primary\/10/)
+    expect(share.className).toMatch(/bg-slate-100/)
+    expect(share.className).not.toMatch(/primary/)
     expect(share.className).not.toMatch(/\bw-12\b/)
   })
 
-  // Board B6 (the user, Nov 17): solid green or blue felt "aggressive" and a
-  // full row closed the listing off. Light, 40px, as wide as their words,
-  // a group's Join included; the same look for both.
-  it('Join and Share are light pills of one look, as wide as their words, a group’s Join too', () => {
+  // Board whatsapp-plain-2 (approved Dec 12; board B6's light pills until
+  // then): a wide blue Join, the one thing to do here, beside Save and
+  // Share tiles.
+  it('a wide blue Join beside Save and Share', () => {
     view({ item: group, category: groups })
     const row = screen.getByTestId('listing-join-row')
+    expect(row.className).toMatch(/grid-cols-\[2fr_1fr_1fr\]/)
     const join = within(row).getByRole('link', { name: 'Join the group' })
-    const share = within(row).getByRole('button', { name: /Share/ })
-    expect(join.className).toBe(share.className)
-    expect(join.className).toMatch(/\bh-10\b/)
-    expect(join.className).toMatch(/bg-primary\/10/)
-    expect(join.className).not.toMatch(/emerald|text-white|flex-\[|flex-1\b/)
+    expect(join.className).toMatch(/\bbg-primary\b/)
+    expect(join.className).toMatch(/\btext-white\b/)
+    expect([...row.children].map((el) => el.textContent)).toEqual(['Join the group', 'Save', 'Share'])
+  })
+
+  // Its row is Join, Save and Share only: another link is a line below.
+  it('a group’s other link is a line in the details, not lost behind its Join', () => {
+    const insta: CategoryField = { key: 'insta', label: 'Instagram', type: 'url', renderAs: 'row' }
+    const withInsta = makeCategory({ id: 'whatsapp', label: 'WhatsApp Group', hasAddress: false, detailFields: [description, link, insta] })
+    view({ item: makeListing({ ...group, insta: 'https://instagram.com/x' }), category: withInsta })
+    expect(within(screen.getByTestId('listing-join-row')).queryByRole('link', { name: /Instagram/ })).toBeNull()
+    expect(within(screen.getByTestId('listing-details')).getByRole('link', { name: /Instagram/ })).toBeInTheDocument()
   })
 
   it('no Edit on the box when it is the listing’s only box: Edit listing is right under it', () => {
@@ -386,14 +438,14 @@ describe('ListingView — Join and Share, then the box (Nov 17)', () => {
 
 describe('ListingView — a network’s one link (Oct 6)', () => {
   // Dec 10: it says "Website", as every other listing's does (the user,
-  // on Cemetery's "Visit montefiore.us"); still blue, not a green Join.
-  it('a blue Website button, not a green Join', () => {
+  // on Cemetery's "Visit montefiore.us"); grey, not a group's blue Join.
+  it('a grey Website button, not a green Join (Dec 12: no blue)', () => {
     const w: CategoryField = { key: 'w', label: 'Website', type: 'url', renderAs: 'row', showInHeader: true }
     const networking = makeCategory({ id: 'young-professional', label: 'Networking', hasAddress: false, detailFields: [{ key: 'd', label: 'Description', type: 'textarea', renderAs: 'row' }, w] })
     view({ item: makeListing({ address: '', d: 'We’re here to connect you', w: 'https://www.tribe12.org/' }), category: networking })
     const visit = within(screen.getByTestId('listing-join-row')).getByRole('link', { name: 'Website' })
     expect(visit).toHaveAttribute('href', 'https://www.tribe12.org/')
-    expect(visit.className).toMatch(/bg-primary/)
+    expect(visit.className).toMatch(/bg-slate-100/)
   })
 })
 
@@ -402,7 +454,7 @@ describe('ListingView — about', () => {
   it('says when Google last updated it, when the sync keeps it, with Edit on the same line', () => {
     view({ item: { ...judah, placeId: 'p1', googleFields: ['description'], googleSyncedAt: '2026-08-28T06:59:09Z' } })
     const about = screen.getByTestId('listing-about')
-    expect(within(about).getByTestId('about-google')).toHaveTextContent('Checked with Google, Aug 28.')
+    expect(within(about).getByTestId('about-google')).toHaveTextContent('Checked Aug 28.')
     expect(within(about).getByTestId('about-google').parentElement!.parentElement).toContainElement(within(about).getByRole('button', { name: 'Edit' }))
     // Google's to keep: nobody is asked whether it's right.
     expect(about).not.toHaveTextContent(/Confirmed|Right\?/)
@@ -414,10 +466,10 @@ describe('ListingView — about', () => {
     try {
       view({ item: { ...judah, confirmedAt: '2026-03-01T15:00:00Z', sectionConfirmed: { googleDescription: '2026-09-29T15:00:00Z' } } })
       const foot = within(screen.getByTestId('listing-about')).getByTestId('freshness')
-      expect(foot).toHaveTextContent(/^Confirmed by community, Sep 29Edit$/)
+      expect(foot).toHaveTextContent(/^Checked Sep 29Edit$/)
       cleanup()
       view({ item: { ...judah, confirmedAt: '2026-03-01T15:00:00Z' } })
-      expect(within(screen.getByTestId('listing-about')).getByTestId('freshness')).toHaveTextContent(/^Confirmed Mar 1 · Still right\?YesEdit$/)
+      expect(within(screen.getByTestId('listing-about')).getByTestId('freshness')).toHaveTextContent(/^Checked Mar 1 · Still right\?YesEdit$/)
     } finally {
       vi.useRealTimers()
     }
@@ -428,7 +480,7 @@ describe('ListingView — about', () => {
     try {
       view()
       fireEvent.click(within(screen.getByTestId('listing-about')).getByRole('button', { name: 'Yes' }))
-      expect(await within(screen.getByTestId('listing-about')).findByText(/Confirmed\. Thanks/)).toBeInTheDocument()
+      expect(await within(screen.getByTestId('listing-about')).findByText(/Checked\. Thanks/)).toBeInTheDocument()
       const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
       expect(url).toBe(`/api/resource/${judah.id}/confirm`)
       expect(JSON.parse(String(init.body))).toEqual({ section: 'googleDescription' })
@@ -502,12 +554,12 @@ describe('ListingView — how sure', () => {
   it('Food: no question and no date on its kosher details, the certificate is the proof (Oct 6); Google’s part at the contact box’s foot', () => {
     view({ item: { ...judah, placeId: 'p1', googleSyncedAt: '2026-09-30T06:59:09Z', googleFields: ['phone', 'website'], confirmedAt: '2026-06-01T16:30:00Z' } })
     expect(screen.queryByText(/last checked/)).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
     // Never asked about the kosher details. (Nor, since Nov 18, about
     // Google's description on a place Google keeps.)
     expect(screen.queryAllByText(/Still right|Right\?/)).toEqual([])
     expect(screen.getByTestId('listing-details')).not.toHaveTextContent(/Still right|Right\?|confirmed/i)
-    expect(screen.getByTestId('listing-view').querySelector('h2')!.parentElement!.parentElement).not.toHaveTextContent(/checked|confirmed/i)
+    expect(screen.getByTestId('listing-view').querySelector('h2')!.closest('[data-testid="listing-top"]')).not.toHaveTextContent(/checked|confirmed/i)
   })
 
   it('a shul says its confirmation with its times, not again at the end, and Edit opens just that box (Oct 10)', () => {
@@ -517,10 +569,10 @@ describe('ListingView — how sure', () => {
     // In the box the times are in, “Usual Shabbos times”, once, without the
     // box's name said again (Oct 10).
     const box = screen.getByTestId('davening-shabbos')
-    expect(within(box).getByTestId('freshness')).toHaveTextContent(/^Confirmed Sep 29Edit$/)
+    expect(within(box).getByTestId('freshness')).toHaveTextContent(/^Checked Sep 29Edit$/)
     // Once among the times; the address box's own date is about the address.
     const contact = screen.getByTestId('listing-details')
-    expect(screen.getAllByText(/confirmed/i).filter((el) => !contact.contains(el))).toHaveLength(1)
+    expect(screen.getAllByText(/checked/i).filter((el) => !contact.contains(el))).toHaveLength(1)
     expect(within(box).queryByRole('button', { name: 'Update their times' })).not.toBeInTheDocument()
     fireEvent.click(within(box).getByRole('button', { name: 'Edit' }))
     const sheet = screen.getByRole('dialog', { name: 'Usual Shabbos times' })
@@ -528,7 +580,7 @@ describe('ListingView — how sure', () => {
     expect(within(sheet).getByRole('button', { name: 'No changes yet' })).toBeDisabled()
     // The box as a list, one minyan a row; a tap opens that one, with only
     // the box's days to put it on: Friday night and Shabbos.
-    fireEvent.click(within(sheet).getByRole('button', { name: /Shacharis 9 AM/ }))
+    fireEvent.click(within(sheet).getByRole('button', { name: /Shacharis 9:00 AM/ }))
     const one = screen.getByRole('dialog', { name: 'Shacharis' })
     expect(within(one).getByRole('button', { name: 'Shabbos' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(one).getByRole('button', { name: 'Friday night' })).toHaveAttribute('aria-pressed', 'false')
@@ -541,7 +593,9 @@ describe('ListingView — how sure', () => {
   it('a grocery’s items aren’t dated as a whole: each item carries its own date', () => {
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item: makeListing({ m: ['Challah'] }), category: makeCategory({ detailFields: [hours, m] }) })
-    expect(screen.queryByText(/checked/i)).not.toBeInTheDocument()
+    // The contact box's own line is about the contact box; none names the items.
+    expect(screen.queryByText(/Kosher items (not )?checked/i)).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('freshness').filter((f) => !screen.getByTestId('listing-details').contains(f))).toHaveLength(0)
   })
 
   // Oct 6: each section on its own. One date for all three read as the last
@@ -583,8 +637,8 @@ describe('ListingView — how sure', () => {
     })
     const [women, men, keilim] = [...screen.getByTestId('listing-groups').querySelectorAll('section')]
     // Old (over 90 days): asked, Yes or Edit. Recent: just the date and Edit.
-    expect(within(women).getByTestId('freshness')).toHaveTextContent(/^Confirmed Sep 2 · Still right\?YesEdit$/)
-    expect(within(men).getByTestId('freshness')).toHaveTextContent(/^Confirmed by community, Oct 1Edit$/)
+    expect(within(women).getByTestId('freshness')).toHaveTextContent(/^Checked Sep 2 · Still right\?YesEdit$/)
+    expect(within(men).getByTestId('freshness')).toHaveTextContent(/^Checked Oct 1Edit$/)
     // A section with notes and no hours still has its Edit: hours can be added.
     expect(within(keilim).getByRole('button', { name: 'Edit' })).toBeInTheDocument()
 
@@ -606,7 +660,7 @@ describe('ListingView — how sure', () => {
       category: mikvah,
     })
     // Never confirmed: "Right?", Yes confirms that section.
-    expect(within(screen.getByTestId('listing-groups')).getByTestId('freshness')).toHaveTextContent(/^Not confirmed yet · Right\?YesEdit$/)
+    expect(within(screen.getByTestId('listing-groups')).getByTestId('freshness')).toHaveTextContent(/^Not checked yet · Right\?YesEdit$/)
     fireEvent.click(within(screen.getByTestId('listing-groups')).getByRole('button', { name: 'Yes' }))
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const [url, init] = fetchMock.mock.calls[0]
@@ -629,6 +683,18 @@ describe('ListingView — how sure', () => {
     expect(screen.getAllByTestId('freshness').every((el) => screen.getByTestId('listing-details').contains(el))).toBe(true)
   })
 
+  // Job 8 (Dec 16): a number is saved ahead, as Apple Maps' Add to Contacts.
+  it('the phone row saves the place to contacts, as a card with its name, number and website', () => {
+    const website: CategoryField = { key: 'website', label: 'Website', type: 'url', renderAs: 'row' }
+    view({ item: makeListing({ name: 'Hatzolah', phone: '215-555-0100', website: 'https://example.org' }), category: makeCategory({ detailFields: [website] }) })
+    const save = within(screen.getByTestId('listing-details')).getByRole('link', { name: 'Save to contacts' })
+    expect(save).toHaveAttribute('download', 'Hatzolah.vcf')
+    const card = decodeURIComponent(save.getAttribute('href')!.split(',').slice(1).join(','))
+    expect(card).toContain('FN:Hatzolah')
+    expect(card).toContain('TEL;TYPE=WORK,VOICE:215-555-0100')
+    expect(card).toContain('URL:https://example.org')
+  })
+
   // Oct 15, the user: an address, phone, website or email nobody got from
   // Google is dated like every other box, and confirmed on its own.
   it('the contact box, when Google doesn’t keep it, says when it was confirmed, with Edit, and Yes confirms just it', async () => {
@@ -640,7 +706,7 @@ describe('ListingView — how sure', () => {
     try {
       view({ item, category: makeCategory({ detailFields: [website] }) })
       contact = screen.getByTestId('listing-details')
-      expect(within(contact).getByTestId('freshness')).toHaveTextContent(/^Confirmed by community, Aug 5 · Still right\?YesEdit$/)
+      expect(within(contact).getByTestId('freshness')).toHaveTextContent(/^Checked Aug 5 · Still right\?YesEdit$/)
       // One Edit, in the dated line, not a second one beside it.
       expect(within(contact).getAllByRole('button', { name: 'Edit' })).toHaveLength(1)
     } finally {
@@ -656,7 +722,7 @@ describe('ListingView — how sure', () => {
     cleanup()
     view({ item: { ...item, placeId: 'p1', googleSyncedAt: '2026-09-30T06:59:09Z', googleFields: ['phone'] }, category: makeCategory({ detailFields: [website] }) })
     expect(within(screen.getByTestId('listing-details')).queryByTestId('freshness')).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
   })
 })
 
@@ -667,7 +733,7 @@ describe('ListingView — a group’s join link', () => {
 
   it('dates the link under Join', () => {
     view({ item: group, category: groups })
-    expect(screen.getByTestId('freshness')).toHaveTextContent('Join link confirmed Sep 1.')
+    expect(screen.getByTestId('freshness')).toHaveTextContent('Join link checked Sep 1.')
   })
 
   it('asks whoever tapped Join, on coming back, whether it opened the group; No reports it', async () => {
@@ -706,7 +772,7 @@ describe('ListingView — details from Google', () => {
       item: makeListing({ m: ['Challah'], hours: { fri: { open: '09:00', close: '21:00' } }, placeId: 'p1', googleSyncedAt: '2026-09-30T06:59:09Z', googleFields: ['hours'] }),
       category: grocery,
     })
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked with Google, Sep 30.')
+    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-google')).toHaveTextContent('Checked Sep 30.')
   })
 })
 
@@ -1081,7 +1147,7 @@ describe('ListingView — a field where the admin put it', () => {
     const shuls = makeCategory({ id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Davening', type: 'minyanim', renderAs: 'row' }], listingParts: { boxes: [{ title: 'Services', fields: ['minyanim'] }] } })
     view({ item: makeListing({ minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }] }), category: shuls })
     const box = screen.getAllByTestId('listing-box').find((b) => b.textContent?.includes('Services'))!
-    expect(within(box).getByTestId('davening-shabbos')).toHaveTextContent(/9 AM/)
+    expect(within(box).getByTestId('davening-shabbos')).toHaveTextContent(/9:00 AM/)
     expect(screen.getAllByTestId('davening-shabbos')).toHaveLength(1)
   })
 
@@ -1093,7 +1159,7 @@ describe('ListingView — a field where the admin put it', () => {
     ]
     const shuls = makeCategory({ id: 'synagogue', detailFields: fields, listingParts: { about: ['minyanim'], contact: ['gabbaim'] } })
     view({ item: makeListing({ address: '1 Pine St', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }], gabbaim: [{ name: 'Reuven Levi', phone: '2155550111' }] }), category: shuls })
-    expect(within(screen.getByTestId('listing-about')).getByTestId('davening-shabbos')).toHaveTextContent(/9 AM/)
+    expect(within(screen.getByTestId('listing-about')).getByTestId('davening-shabbos')).toHaveTextContent(/9:00 AM/)
     expect(screen.getAllByTestId('davening-shabbos')).toHaveLength(1)
     expect(within(screen.getByTestId('listing-details')).getByText('Reuven Levi')).toBeInTheDocument()
     expect(screen.getAllByText('Reuven Levi')).toHaveLength(1)
@@ -1263,6 +1329,6 @@ describe('ListingView — a place and the events it hosts (boards N1–N8)', () 
     const at = '2026-12-06T14:00:00.000Z'
     const lighting = makeListing({ id: 'ml', name: 'Menorah lighting', category: 'events', address: '', phone: undefined, when: { date: '2026-12-08', start: '17:00' }, by: { id: 'r1', name: 'Rodeph Shalom' }, sectionConfirmed: { contact: at }, sectionFrom: { contact: { from: 'Rodeph Shalom', at } } })
     withLinks(links({}), { item: lighting, category: events, path: '/philly/events/ml' })
-    expect(within(screen.getByTestId('listing-details')).getByTestId('freshness').textContent).toMatch(/^Confirmed by Rodeph Shalom, Dec 6/)
+    expect(within(screen.getByTestId('listing-details')).getByTestId('freshness').textContent).toMatch(/^Checked Dec 6/)
   })
 })

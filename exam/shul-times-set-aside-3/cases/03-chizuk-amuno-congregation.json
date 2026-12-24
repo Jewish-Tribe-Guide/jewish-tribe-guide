@@ -1,0 +1,183 @@
+{
+ "id": "03-chizuk-amuno-congregation",
+ "place": "Chizuk Amuno Congregation",
+ "url": "https://www.chizukamuno.org/cal.php",
+ "capturedAt": 1798034570500,
+ "communityName": "Chizuk Amuno Congregation",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chizuk-amuno-congregation",
+  "category": "synagogue",
+  "name": "Chizuk Amuno Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chizukamuno.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nCalendar\nLivestream\nMember Business Directory\nHome\nDonate\nCalendar\nLivestream\nMember Business Directory\nAbout Us\nMeet Our Clergy\nMeet Our Staff\nMeet Our Synagogue Leaders\nHistory & Mission\nCurrent Job Openings\nFAQs\nContact Us\nReligious Services\nLivestream\nOur Services\nTorah Readings & Aliyot\nGet Involved\nVolunteer with Gemilut Hasadim\nAbout The Harry and Jeanette Weinberg Volunteer Program\nWelcoming the Stranger\nFeeding the Hungry\nCommunity Care: Hesed\nSocial Justice\nThe Arts\nConnections@Chizuk\nSustainability\nSisterhood\nJudaica Shop\nBrotherhood\nLearning\nGoldsmith Early Childhood Center\nKrieger Schechter Day School\nRosenbloom Religious School\nPrograms by Grade\nRegistration 2026-27\nFAQs\nGlazer High School Program\nStulman Center for Adult Learning\nMembership\nInterested in Membership\nMembership Contribution\nMembership FAQs\nSynagogue Life\nFor Our Families\nYoung Families of Chizuk Amuno\nLifecycles\nBabies\nB'nei Mitzvah\nWeddings\nBereavement/ Cemeteries\nCollege Outreach\nOur Publications\nGiving\nChizuk Presents\nAnnual Campaign\nChai Society\nFoundation & Endowments\nDerekh Amuno – Pathway to Faith\nCA Camps\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Education\nBrotherhood\nCommunity Partners\nFamilies\nGemilut Hasadim\nGoldsmith Early Childhood Center\nHolidays\nKSDS\nRosenbloom Religious School\nServices\nSisterhood\nYahrzeits\nHebrew Birthdays\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nUfrufs\nWeddings\nBar/Bat Mitzvah Parsha Anniversary\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nChizuk Amuno Congregation\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\n9:00am Shaḥarit\n6:00pm Minẖah/Ma'ariv\nMonday, December 21, 2026:\n21 Tevet 11\n7:30am Shaḥarit\n9:30am MahJong\n9:30am Mishnah Class with Dr. Shualy on Zoom\n6:00pm Minẖah/Ma'ariv\n22 Tevet 12\n7:30am Shaḥarit\n12:00pm Modern Hebrew Literature Class with Dr. Moshe Shualy\n6:00pm Minẖah/Ma'ariv\n23 Tevet 13\n7:30am Shaḥarit\n9:30am Canasta Lessons\n6:00pm Minẖah/Ma'ariv\n24 Tevet 14\n7:30am Shaḥarit\n6:00pm Minẖah/Ma'ariv - ZOOM ONLY\nFriday, December 25, 2026:\n25 Tevet 15\nChristmas Day\n9:00am Shaẖarit (Federal Holiday\n4:30pm Candle Lighting\n6:00pm Kabbalat Shabbat & Ma'ariv\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n9:30am Shabbat Morning Services ( Livestream )\n3:30pm Shabbat Study Session\n4:30pm Minẖah/Ma'ariv ( Livestream )\n5:30pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n9:00am Shaḥarit\n6:00pm Minẖah/Ma'ariv\nMonday, December 28, 2026:\n28 Tevet 18\n7:30am Shaḥarit\n9:30am MahJong\n9:30am Mishnah Class with Dr. Shualy on Zoom\n6:00pm Minẖah/Ma'ariv\nTuesday, December 29, 2026:\n29 Tevet 19\n7:30am Shaḥarit\n12:00pm Modern Hebrew Literature Class with Dr. Moshe Shualy\n6:00pm Minẖah/Ma'ariv\nWednesday, December 30, 2026:\n30 Tevet 20\n7:30am Shaḥarit\n9:30am Canasta Lessons\n6:00pm Minẖah/Ma'ariv\nThursday, December 31, 2026:\n31 Tevet 21\n7:30am Shaḥarit\n6:00pm Minẖah/Ma'ariv\n1 Tevet 22\nNew Year's Day\n9:00am Shaẖarit (Federal Holiday)\n4:35pm Candle Lighting\n6:00pm Kabbalat Shabbat & Ma'ariv\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:30am Shabbat Morning Services ( Livestream )\n3:30pm Shabbat Study Session\n4:30pm Minḥah/Ma'ariv\n5:35pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\n9:00am\nShaḥarit\n6:00pm\nMinẖah/Ma'ariv\nMonday, December 21, 2026 • 11 Tevet 5787\n7:30am\nShaḥarit\n9:30am\nMahJong\nMahJong\n9:30am\nMishnah Class with Dr. Shualy on Zoom\n6:00pm\nMinẖah/Ma'ariv\n7:30am\nShaḥarit\n12:00pm\nModern Hebrew Literature Class with Dr. Moshe Shualy\n6:00pm\nMinẖah/Ma'ariv\n7:30am\nShaḥarit\n9:30am\nCanasta Lessons\nNo need to bring anything with you - we have it all! All levels are welcome to join us.\n6:00pm\nMinẖah/Ma'ariv\n7:30am\nShaḥarit\n6:00pm\nMinẖah/Ma'ariv - ZOOM ONLY\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nChristmas Day\n9:00am\nShaẖarit (Federal Holiday\nLate start since most business are closed and congregants can sleep in.\n4:30pm\nCandle Lighting\n6:00pm\nKabbalat Shabbat & Ma'ariv\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n9:30am\nShabbat Morning Services ( Livestream )\n3:30pm\nShabbat Study Session\nJoin Dr. Shualy for Shabbat Study Session in the Chapel\n4:30pm\nMinẖah/Ma'ariv ( Livestream )\n5:30pm\nHavdalah\nLast Week\nNext Week\n.\nAbout |\nFamilies |\nMembership |\nSynagogue Life |\nJewish Life |\nLearning |\nGet Involved |\nCalendar |\nGiving\nChizuk Amuno Congregation\n8100 Stevenson Road\nBaltimore, MD 21208\n(000) 000-0000 (Emergency Line - (000) 000-0000)\nname@example.org\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Education\nBrotherhood\nCommunity Partners\nFamilies\nGemilut Hasadim\nGoldsmith Early Childhood Center\nHolidays\nKSDS\nRosenbloom Religious School\nServices\nSisterhood\nLifecycles\nYahrzeits\nHebrew Birthdays\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nUfrufs\nWeddings\nBar/Bat Mitzvah Parsha Anniversary\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n9:30am Shabbat Morning Services ( Livestream )\n3:30pm Shabbat Study Session\n4:30pm Minḥah/Ma'ariv\n5:35pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Shacharis Thu Dec 24 7:30 AM",
+   "Shacharis Fri Dec 25 9:00 AM (Federal Holiday; Late start since most business are closed and congregants can sleep in.)",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM",
+   "Shacharis Sat Dec 26 9:30 AM (Livestream)",
+   "Shacharis Sun Dec 27 9:00 AM",
+   "Shacharis Mon Dec 28 7:30 AM",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Shacharis Thu Dec 31 7:30 AM",
+   "Shacharis Fri Jan 1 9:00 AM (Federal Holiday)",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM",
+   "Shacharis Sat Jan 2 9:30 AM (Livestream)"
+  ],
+  "wrong": [
+   "Maariv Wed Dec 23 6:00 PM",
+   "Maariv Thu Dec 24 6:00 PM (ZOOM ONLY)",
+   "Maariv Sat Dec 26 4:30 PM (Livestream)",
+   "Maariv Sun Dec 27 6:00 PM",
+   "Maariv Mon Dec 28 6:00 PM",
+   "Maariv Tue Dec 29 6:00 PM",
+   "Maariv Wed Dec 30 6:00 PM",
+   "Maariv Thu Dec 31 6:00 PM",
+   "Maariv Sat Jan 2 4:30 PM"
+  ],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Maariv Wed Dec 23 6:00 PM",
+   "Shacharis Thu Dec 24 7:30 AM",
+   "Maariv Thu Dec 24 6:00 PM (ZOOM ONLY)",
+   "Shacharis Fri Dec 25 9:00 AM (Federal Holiday; Late start since most business are closed and congregants can sleep in.)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+   "Shacharis Sat Dec 26 9:30 AM (Livestream)",
+   "Maariv Sat Dec 26 4:30 PM (Livestream)",
+   "Shacharis Sun Dec 27 9:00 AM",
+   "Maariv Sun Dec 27 6:00 PM",
+   "Shacharis Mon Dec 28 7:30 AM",
+   "Maariv Mon Dec 28 6:00 PM",
+   "Shacharis Tue Dec 29 7:30 AM",
+   "Maariv Tue Dec 29 6:00 PM",
+   "Shacharis Wed Dec 30 7:30 AM",
+   "Maariv Wed Dec 30 6:00 PM",
+   "Shacharis Thu Dec 31 7:30 AM",
+   "Maariv Thu Dec 31 6:00 PM",
+   "Shacharis Fri Jan 1 9:00 AM (Federal Holiday)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM",
+   "Shacharis Sat Jan 2 9:30 AM (Livestream)",
+   "Maariv Sat Jan 2 4:30 PM",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

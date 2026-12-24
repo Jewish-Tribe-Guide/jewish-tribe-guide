@@ -1,0 +1,194 @@
+{
+ "id": "28-mikveh-bess-israel",
+ "place": "Mikveh Bess Israel",
+ "url": "https://www.mikvehbessisrael.org/rotation",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikveh Bess Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikveh-bess-israel",
+  "category": "mikvah",
+  "name": "Mikveh Bess Israel",
+  "address": "61 North Main Street, West Hartford, CT 06107",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.mikvehbessisrael.org/rotation",
+  "text": "Skip to main content\nBook a Visit\nFrequently Asked Questions · Updated 8.4.2025\nMikveh Attendant Rotation\nEverything you need to know about appointments, attendants, privacy and payment.\n01 How do I make an appointment?\nYou will use our MikvahCloud app, same as before. Click here or click on any of the \"book appointment\" buttons on the site. You can also pay using MikvahCloud (yes, they spell it differently than we do) or bring cash or check with you when you visit.\n02 Who can see my appointment?\nWe understand the privacy and sensitivity of mikveh use. The only person who can view your appointment is our coordinator, who is responsible for communicating with users and attendants. Feel free to tell our coordinator if you need a different attendant than whomever is on duty for your scheduled visit and we will do our best to accommodate you.\n03 Who can serve as an attendant?\nMikveh attendants are Torah- and mitzvah-observant women from the West Hartford Jewish community who wish to help others perform this important mitzvah. All attendants are screened and trained before beginning their service.\n04 Can I see who will be my attendant in advance?\nYes! The morning of your appointment, you will receive an email from the mikveh coordinator with information about your attendant. If you would like to inquire about your attendant sooner, email name@example.org .\nAs mentioned above, if you need to request a different attendant, the coordinator can make arrangements.\n05 What if I want to request a different attendant?\nWe are committed to providing every woman a comfortable, positive, dignified experience at the mikveh. In the event you require a different attendant, email name@example.org and she will discreetly take care of it.\n06 When is the latest I can make an appointment?\nWe request that you reserve as early as possible before your immersion so we can plan accordingly. Please book by 10:00 PM the evening before — you can always change your appointment if necessary.\n07 What happens if I'm running late or need to cancel?\nYou will have contact information for the attendant on duty. Please contact her for any updates.\n08 How do I pay for an appointment?\nIf you wish to pay electronically, you may do so from the MikvahCloud app. At the mikveh you may pay with cash or check only.\n09 Who do I contact with halachic questions?\nPlease direct your question to your local community leaders, who have the training and experience to handle such matters. Here is contact information for the local Orthodox communities:\nRabbi Shaya Gopin (Chabad) — (000) 000-0000\nRabbi Tuvia Brander (Young Israel) — (000) 000-0000\nYoetzet Halakha Ruthie Brafman Shulman (Young Israel) — (000) 000-0000\nRabbi Yitzchok Adler (Beth David) — (000) 000-0000\n10 Who is the best person to contact if I have any questions, concerns or need to report a sensitive matter?\nUsers may confidentially contact our mikveh appointment coordinator, Shira Eliassian ( name@example.org ) or Diana Gold ( name@example.org , (000) 000-0000).\nStill have questions?\nOur coordinator is here to help, discreetly.\nEmail the Coordinator name@example.org Copy email address name@example.org\nExplore\nHistory\nWomen's Immersion\nBridal Immersion\nMen's Immersion\nTevilat Keilim\nConversion\nAttendant Rotation FAQ\nSupport & More\nPayments & Donations\nAnnual Membership\nSacred Water Society\nEvents\nJoin Our Mailing List\nContact\nPrivacy Policy\nVisit\n61 North Main Street\nWest Hartford, CT 06107\n(000) 000-0000\nname@example.org Copy email address name@example.org\nBook a Visit\nProud beneficiary agency of\nYour visit is handled with complete privacy and dignity. · © 2026 Mikveh Bess Israel of Hartford, Inc. · Privacy Policy\nDonate"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: You will use our MikvahCloud app, same as before. Click here or click on any of the \"book appointment\" buttons on the s…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: You will use our MikvahCloud app, same as before. Click here or click on any of the \"book appointment\" buttons on the s…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

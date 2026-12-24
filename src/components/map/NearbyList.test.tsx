@@ -7,6 +7,7 @@ import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { mockRouter } from '@/test/nextNavigationMock'
 import type { MapPoint } from './ResourceMap'
 import NearbyList from './NearbyList'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -93,9 +94,9 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
     const { content } = renderRow()
     expect(fireEvent.wheel(content, { deltaX: 1, deltaY: 3 }), 'the list may have its up-and-down').toBe(true)
     expect(fireEvent.wheel(content, { deltaX: 20, deltaY: 1 }), 'kept from the browser').toBe(false)
-    expect(fireEvent.wheel(content, { deltaX: 30, deltaY: 0 }), 'kept from the browser').toBe(false)
+    expect(fireEvent.wheel(content, { deltaX: 40, deltaY: 0 }), 'kept from the browser').toBe(false)
     await settle()
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
   })
 
   it('keeps every sideways tick from the browser while a gesture is undecided', async () => {
@@ -122,7 +123,7 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
     fireEvent.wheel(content, { deltaX: 100, deltaY: 0 })
     await settle()
 
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
     expect(pinButton()).toBeInTheDocument()
   })
 
@@ -138,7 +139,7 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
 
     fireEvent.wheel(content, { deltaX: 100, deltaY: 0 })
     await settle()
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
 
     fireEvent.wheel(pinButton(), { deltaX: -100, deltaY: 0 })
     await settle()
@@ -147,7 +148,7 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
   })
 
   // Regression guard for the "requires too big a swipe" complaint: a swipe
-  // short of half the reveal width (46 of 104px, vs. a 50%/52px line; 40%
+  // short of half the reveal width (56 of 132px, vs. a 50%/66px line; 40%
   // since Oct 16, when 30% was "too aggressive")
   // should still commit the row open, matching iMessage/Mail's own lower
   // reveal threshold. Fails against a half-width threshold, which would
@@ -155,10 +156,10 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
   it('opens on a swipe short of half the reveal width', async () => {
     const { content } = renderRow()
 
-    fireEvent.wheel(content, { deltaX: 46, deltaY: 0 })
+    fireEvent.wheel(content, { deltaX: 56, deltaY: 0 })
     await settle()
 
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
   })
 
   // A rubber-band give past the limit (drag past -168px, spring back on
@@ -171,10 +172,10 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
 
     fireEvent.wheel(content, { deltaX: 300, deltaY: 0 })
 
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
 
     await settle()
-    expect(content.style.transform).toBe('translateX(-104px)')
+    expect(content.style.transform).toBe('translateX(-132px)')
   })
 
   // A row's own `pinned` badge is driven by the `points` prop its parent
@@ -354,22 +355,30 @@ describe('NearbyList — which kind of place', () => {
       { content: { categories: [food, grocery] } },
     )
 
-  it('says each row’s category first, in its colour, when the list mixes kinds', () => {
+  it('says each row’s category first, in grey, with its colour on the icon, when the list mixes kinds', () => {
     list([point('Judah', 'restaurant', 'Food', '#0f766e'), point('Acme', 'grocery', 'Grocery', '#be185d')])
     const words = screen.getAllByTestId('nearby-category')
     expect(words.map((w) => w.textContent)).toEqual(expect.arrayContaining(['Food', 'Grocery']))
     const food = words.find((w) => w.textContent === 'Food')!
-    expect(food).toHaveStyle({ color: '#0f766e' })
+    // Dec 12: the word is plain grey; the pin's colour is the icon's.
+    expect(food).toHaveClass('text-slate-500')
+    expect(food.getAttribute('style')).toBeNull()
+    // The home's circle, in the category's shades (board
+    // category-colour-dec13, 1): globals.css draws .category-circle from them.
+    const icon = screen.getAllByTestId('nearby-icon')[0]
+    expect(icon).toHaveClass('category-circle')
+    expect(screen.getAllByTestId('nearby-icon').map((i) => i.style.getPropertyValue('--circle-deep'))).toContain((categoryCircleStyle('#0f766e') as Record<string, string>)['--circle-deep'])
     expect(food.closest('[data-testid="nearby-facts"]')).toHaveTextContent(/^Food·Open/)
   })
 
   // Oct 16: a hotel with no hours fell to the plain grey line, so only some
   // hotels had their colour.
-  it('colours it on a row with nothing else to say too', () => {
+  it('says it the same way on a row with nothing else to say too', () => {
     const hotel = makePoint({ id: 'Loews', filterId: 'hotel', name: 'Loews', categoryLabel: 'Hotel', color: '#4338ca', address: '1200 Market St' } as Partial<MapPoint & { filterId: string }>)
     list([point('Judah', 'restaurant', 'Food', '#0f766e'), hotel])
     const word = screen.getAllByTestId('nearby-category').find((w) => w.textContent === 'Hotel')
-    expect(word).toHaveStyle({ color: '#4338ca' })
+    expect(word).toHaveClass('text-slate-500')
+    expect(word!.getAttribute('style')).toBeNull()
     expect(word!.closest('[data-testid="nearby-facts"]')).toHaveTextContent('Hotel · 1200 Market St')
   })
 

@@ -1,0 +1,202 @@
+{
+ "id": "88-beth-el-atereth-israel-mikvah",
+ "place": "Beth El Atereth Israel Mikvah",
+ "url": "http://mikvah.bethelnewton.org/",
+ "capturedAt": 1798005529838,
+ "communityName": "Beth El Atereth Israel Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-beth-el-atereth-israel-mikvah",
+  "category": "mikvah",
+  "name": "Beth El Atereth Israel Mikvah",
+  "address": "561 Ward Street, Newton Centre, MA 02459",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://mikvah.bethelnewton.org/",
+  "text": "Mikvah\nMembership\nBeth-El Community Mikvah\nWelcome to the\nwebsite of the Beth-El Community Mikvah.\nWe\nare happy to announce the opening of our beautiful new Mikvah. The\nimmersion Mikvah will begin its operation by being available for Friday night\nand YomTov use by advance\nonline reservation only.\nIn special circumstances our Mikvah is willing to accommodate a woman on a\nregular weekday night. To request this type of appointment email\nname@example.org .\nIn addition, we are pleased to provide a Kaylim Mikvah, which\nwill be open at the hours listed below.\nSupport for the Mikvah: Now\nthat the construction of the immersion and Kaylim Mikvahs has been completed, we\nmust ensure that they are properly maintained. This involves the ongoing use of\nutilities for lighting, heating and air conditioning, hot water, water\nfiltering, and running of the washing machine and dryer. In addition, to ensure\nproper cleanliness and hygiene, the chemical balance of the Mikvah water has to\nbe professionally maintained and the entire Mikvah suite must be professionally\ncleaned on a regular basis.\nBecause the number of immersions will be limited (since the Mikvah will be open\nonly for Friday night and YomTov use), user fees will not be adequate to cover\ncosts. We have, therefore, structured Mikvah membership categories to encourage\ncommunity members to become supporters of the Mikvah and help us to cover the\ncosts of maintaining it.\nMembership\ncategory\nDescription\nAnnual\nFee\nAnnual membership\nIncludes one full year of immersion and Kaylim Mikvah\nuse\n$180\nFamily membership\nIncludes full family membership to all women in the\nhousehold, including out-of-town children and children-in-law.\n$360\nWe also encourage you to provide a higher level of\nsupport for the Mikvah by becoming a Friend, Sustainer, or Pillar of the\nMikvah.\nAll these levels include full family membership.\nFriend of the Mikvah\n$500\nSustainer of the Mikvah\n$1,000\nPillar of the Mikvah\n$1,800\nSingle-use Friday night or Yom Tov Mikvah fees for the general public will be $36.\nAn appropriate donation for the use of the Kaylim Mikvah, at the user's discretion, is requested\nto be placed in the Kaylim Mikvah donation box.\nThe Kaylim Mikvah will be open the following hours:\nMonday through Thursday\n7:00 a.m. to 10:00 a.m.\nMonday and Wednesday nights\n6:00 p.m. to 7:00 p.m.\nSunday\n7:30 a.m. to 2:00 p.m.\nPlease bring your own\ntowels to dry the utensils you immerse.\nUse of the Kaylim Mikvah for bulk and commercial use will be by appointment only.\nPlease contact the Mikvah for details at name@example.org\nMikvah\nReservation\nMikvah\nImmersion\nGuidelines\nMikvah\nUpdates\n&\nNotifications\nMikvah\nLocation:\nCongregation\nBeth-El\nAtereth Israel\n(click for larger image)"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Hours, Sun: 7:30 AM–2:00 PM",
+   "Keilim Hours, Mon–Thu: 7:00 AM–10:00 AM",
+   "Keilim Hours, Mon, Wed: 6:00 PM–7:00 PM",
+   "Women’s Notes: immersion Mikvah will begin its operation by being available for Friday night and YomTov use by advance online reservat…",
+   "Keilim Notes: Includes one full year of immersion and Kaylim Mikvah use $180 An appropriate donation for the use of the Kaylim Mikvah…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Hours, Sun: 7:30 AM–2:00 PM",
+   "Keilim Hours, Mon–Thu: 7:00 AM–10:00 AM",
+   "Keilim Hours, Mon, Wed: 6:00 PM–7:00 PM",
+   "Women’s Notes: immersion Mikvah will begin its operation by being available for Friday night and YomTov use by advance online reservat…",
+   "Keilim Notes: Includes one full year of immersion and Kaylim Mikvah use $180 An appropriate donation for the use of the Kaylim Mikvah…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

@@ -6,12 +6,12 @@ import { useCommunitySlug } from '@/lib/communityContext'
 import type { NightKindId } from '@/lib/jobRuns'
 import type { NightKindView } from '@/lib/nightKinds'
 import { jobPlaceRows, type JobPlaceRow } from '@/lib/jobPlaceRows'
-import { shortDay, watchJobOf, watchSources, watchState, type WatchJob } from '@/lib/watchList'
-import { AdminBack, AdminBox, AdminGroup, AdminSwitch, adminInputClass } from './AdminUI'
+import { watchJobOf, watchSources, watchState, type WatchJob } from '@/lib/watchList'
+import { AdminBack, AdminBox, AdminGroup, adminInputClass } from './AdminUI'
 import KosherLists from './KosherLists'
 import EventSources from './EventSources'
 import { useAdminApi } from './useAdminApi'
-import { noteJobSwitched, useWatchJobsAndReload } from './useWatchJobs'
+import { useWatchJobsAndReload } from './useWatchJobs'
 
 // A job on Watches, opened (boards L2b, L2f, Nov 28): the Watching card
 // (its switch, its state when that needs saying, its line), then From,
@@ -60,54 +60,25 @@ function AddPage({ token, onDone }: { token: string; onDone: () => Promise<void>
   )
 }
 
-/** The Watching card (boards L2b, L2f, Nov 28): the switch, what it's
- *  doing when that needs saying (Off · last read Nov 27, Runs when…, or
- *  what's wrong with it), and what the job does (its `about`). No confirm: turning it back
- *  on is the same switch. */
-function WatchingCard({ job, views, off, token }: { job: WatchJob; views: readonly NightKindView[]; off: readonly NightKindId[]; token: string }) {
-  const community = useCommunitySlug()
-  const api = useAdminApi(token)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+/** The Watching card (boards L2b, L2f, Nov 28): what the job does (its
+ *  `about`), "Off" when the site owner has turned it off, and when a
+ *  new one first runs (L2f). It had the
+ *  switch, and said when a run was late, until Dec 24: a community's admin
+ *  doesn't control the watches (the user: "that feels like something an
+ *  admin shouldn't control"); the switch is on the owner's console
+ *  (CommunityWatching), and the owner hears of a late run by the nightly
+ *  email. */
+function WatchingCard({ job, views, off }: { job: WatchJob; views: readonly NightKindView[]; off: readonly NightKindId[] }) {
   const s = watchState(job, views, off)
-  const on = s.state !== 'off'
-
-  async function flip(turnOn: boolean) {
-    setBusy(true)
-    setError(null)
-    try {
-      for (const kind of job.kinds) {
-        await api.post('/api/admin/watches', { action: turnOn ? 'job-on' : 'job-off', kind }, turnOn ? 'Could not turn it on.' : 'Could not turn it off.')
-        noteJobSwitched(community, kind, !turnOn)
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not do that.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const state =
-    s.state === 'off'
-      ? { text: s.lastAt ? `Off · last read ${shortDay(s.lastAt)}` : 'Off', bad: false }
-      : s.state === 'new'
-        ? { text: job.runsWhen, bad: false }
-        : s.trouble
-          ? { text: s.trouble, bad: true }
-          : null
   return (
     <div className="overflow-hidden rounded-[10px] border border-slate-200 bg-white" data-testid="watching">
       <div className="flex min-h-[52px] items-center gap-3 px-4 py-2.5">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-base font-bold text-slate-900">Watching</span>
-          {state && <span className={`text-[0.8125rem] ${state.bad ? 'font-semibold text-amber-800' : 'text-slate-600'}`} data-testid="watching-state">{state.text}</span>}
-        </span>
-        <span className={busy ? 'pointer-events-none opacity-60' : ''}>
-          <AdminSwitch checked={on} onChange={(v) => void flip(v)} label={`${job.name} on`} />
+          {s.state !== 'on' && <span className="text-[0.8125rem] text-slate-600" data-testid="watching-state">{s.state === 'off' ? 'Off' : job.runsWhen}</span>}
         </span>
       </div>
       <p className="m-0 px-4 pb-3 text-[0.9375rem] leading-normal text-slate-700" data-testid="watching-line">{job.about}</p>
-      {error && <p className="m-0 px-4 pb-3 text-sm text-red-700">{error}</p>}
     </div>
   )
 }
@@ -157,7 +128,7 @@ export default function JobPage({ token, id }: { token: string; id: string }) {
     return (
       <div className="flex flex-col gap-3">
         {head}
-        <WatchingCard job={watch} views={views} off={jobs.runs.off ?? []} token={token} />
+        <WatchingCard job={watch} views={views} off={jobs.runs.off ?? []} />
         {from}
       </div>
     )
@@ -200,7 +171,7 @@ export default function JobPage({ token, id }: { token: string; id: string }) {
           </button>
         }
       />
-      <WatchingCard job={watch} views={views} off={jobs.runs.off ?? []} token={token} />
+      <WatchingCard job={watch} views={views} off={jobs.runs.off ?? []} />
       {adding && <AddPage token={token} onDone={async () => { setAdding(false); await reload() }} />}
       {read.length > 0 && (
         <AdminBox title={`Read · ${read.length}`}>

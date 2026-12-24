@@ -1,0 +1,160 @@
+{
+ "id": "02-anshe-emet-synagogue",
+ "place": "Anshe Emet Synagogue",
+ "url": "https://www.ansheemet.org/pray/morning-minyan/",
+ "capturedAt": 1798005458618,
+ "communityName": "Anshe Emet Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-anshe-emet-synagogue",
+  "category": "synagogue",
+  "name": "Anshe Emet Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ansheemet.org/pray/morning-minyan/",
+  "text": "Livestream\nMember Portal\nDonate\nOpen search\nOpen menu\n&times;\nSearch\nSearch this website\nGo\n&times;\nMain Menu\nSite navigation\nMorning Minyan\nIn This Section\nLivestream\nMorning Minyan\nShabbat Youth & Family Services\nThis Shabbat\nShabbat Youth Services\nRose Crown Minyan\nSermons\nMorning Minyan is a great way to start your day! Whether you’re saying Kaddish, seeking a moment of prayer and connection with God, or simply looking for community, Morning Minyan is here for you. All are welcome to wear tallit and tefillin. We pray using Siddur Lev Shalem for Weekdays.\nClick for our Siddur Lev Shalem\nMorning Minyan Schedule *\nMondays, Tuesdays, Thursdays & Fridays (hybrid)\n7AM\nWednesdays (virtual)\n7AM\nSundays (hybrid)\n8:30AM\nNote: on National Holidays, minyan will meet both in person and via Zoom at 8:30AM.\n* Minyan Schedule during the Christmas and New Year holidays:\nThursday, December 24\nMinyan will be HYBRID at 8:30AM\nFriday, December 25\nMinyan will be VIRTUAL at 8:30AM\nSunday, December 27\nMinyan will be VIRTUAL at 8:30AM\nMonday, December 28\nMinyan will be HYBRID at 7AM\nTuesday, December 29 & Wednesday, December 30\nMinyan will be VIRTUAL at 7AM\nThursday, December 31\nMinyan will be HYBRID at 8:30AM\nFriday, January 1\nMinyan will be VIRTUAL at 8:30AM\nJoin Morning Minyan\nMeeting ID: 689 692 027\nPassword: minyan20\nTo make arrangements for a yahrzeit memorial breakfast, please contact Mimi Weisberg at name@example.org .\nOur Address\n3751 North Broadway\nChicago, IL 60613\nContact Us\n(000) 000-0000\nname@example.org\nOffice Hours\nMonday - Thursday, 9:00am - 5:00pm\nFriday, 9:00am - 3:00pm\nAbout Us\nThis Shabbat\nBecome a Member\nReligious School\nB’nai Mitzvah\nHospitality\nAdult Jewish Learning\nMusic Center\nDonate\nQuick Links\nMember Login\nNewsletters\nUpcoming Events\nDonate\nStay Connected\nCopyright &copy; 2026 Anshe Emet Synagogue. All rights reserved.\nWebsite built by Addicott Web . Select photos provided by Neil Stern Photography ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon, Tue, Thu, Fri 7:00 AM (Hybrid)",
+   "Shacharis Wed 7:00 AM (Virtual)",
+   "Shacharis Sun 8:30 AM (Hybrid)",
+   "Shacharis Holiday 8:30 AM (Both in person and via Zoom)",
+   "Shacharis Thu Dec 24 8:30 AM (Hybrid)",
+   "Shacharis Fri Dec 25 8:30 AM (Virtual)",
+   "Shacharis Sun Dec 27 8:30 AM (Virtual)",
+   "Shacharis Mon Dec 28 7:00 AM (Hybrid)",
+   "Shacharis Tue Dec 29 7:00 AM (Virtual)",
+   "Shacharis Wed Dec 30 7:00 AM (Virtual)",
+   "Shacharis Thu Dec 31 8:30 AM (Hybrid)",
+   "Shacharis Fri Jan 1 8:30 AM (Virtual)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon, Tue, Thu, Fri 7:00 AM (Hybrid)",
+   "Shacharis Wed 7:00 AM (Virtual)",
+   "Shacharis Sun 8:30 AM (Hybrid)",
+   "Shacharis Holiday 8:30 AM (Both in person and via Zoom)",
+   "Shacharis Thu Dec 24 8:30 AM (Hybrid)",
+   "Shacharis Fri Dec 25 8:30 AM (Virtual)",
+   "Shacharis Sun Dec 27 8:30 AM (Virtual)",
+   "Shacharis Mon Dec 28 7:00 AM (Hybrid)",
+   "Shacharis Tue Dec 29 7:00 AM (Virtual)",
+   "Shacharis Wed Dec 30 7:00 AM (Virtual)",
+   "Shacharis Thu Dec 31 8:30 AM (Hybrid)",
+   "Shacharis Fri Jan 1 8:30 AM (Virtual)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

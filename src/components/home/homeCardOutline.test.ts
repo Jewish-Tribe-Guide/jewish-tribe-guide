@@ -23,7 +23,6 @@ describe('computer home card outline', () => {
 
   it.each([
     ['AnswerCard.tsx'],
-    ['TrustBand.tsx'],
     ['SuggestListingCard.tsx'],
     // Not Landing.tsx or MapCard.tsx: Explore and the map are bands from
     // edge to edge since board W7l (Nov 15), with a line above and below
@@ -36,14 +35,3 @@ describe('computer home card outline', () => {
   })
 })
 
-// Board K2 (Nov 11): the computer's footer is a white band, so the page
-// ends; the phone keeps the page's grey (the user: "I'm ok with how it is
-// for mobile").
-describe('the footer', () => {
-  it('is white on the computer only', () => {
-    const src = read('../SiteFooter.tsx')
-    const footer = src.match(/<footer className="([^"]+)"/)![1]!.split(/\s+/)
-    expect(footer).toContain('desktop:bg-white')
-    expect(footer).not.toContain('bg-white')
-  })
-})

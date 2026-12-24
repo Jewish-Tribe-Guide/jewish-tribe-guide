@@ -22,6 +22,7 @@ export default function SearchBox({
   look = 'pill',
   label = 'Search resources',
   onPhoto = false,
+  onBand = false,
   autoFocus = false,
 }: {
   query: string
@@ -38,19 +39,22 @@ export default function SearchBox({
   /** The home's boxes — reopens the results when a visitor refocuses
    *  an already-typed-into box (e.g. after "See all" dismissed it), without
    *  requiring them to edit the text first. */
-  onFocus?: () => void
+  onFocus?: (box: HTMLInputElement) => void
   /** Padding only — see the prop's own doc above. */
   className?: string
-  /** 'box': the category pages' search (CategoryAsk), a blue-edged box with
-   *  a blue magnifier, for the phone home (Oct 17: one search box on every
+  /** 'box': the category pages' search (CategoryAsk), a grey box with
+   *  a grey magnifier, for the phone home (Oct 17: one search box on every
    *  phone page, not a pill here and a box there). Its own spacing:
    *  `className` doesn't apply. */
   look?: 'pill' | 'box'
   /** What a screen reader calls the box. */
   label?: string
   /** With look 'box': on a computer it sits on a page's photo, white and
-   *  round, as a category page's search does (CategoryAsk's onPhoto). */
+   *  round, as a category page's search did until board P5 (Dec 16). */
   onPhoto?: boolean
+  /** With look 'box': in the phone's search screen's grey band, it stays
+   *  grey while typed in, as boards S4–S7 draw it (no white, no ring). */
+  onBand?: boolean
   /** Takes the focus as it appears: You's "Add to You" sheet, opened to
    *  type in (Dec 11). */
   autoFocus?: boolean
@@ -60,13 +64,13 @@ export default function SearchBox({
     <div
       className={
         box
-          ? `flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-primary bg-white pl-3 pr-1.5 shadow-sm focus-within:ring-2 focus-within:ring-primary/30 ${
-              onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:border-0 desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)] desktop:focus-within:ring-white/60' : ''
+          ? `flex h-12 items-center gap-2 bg-slate-100 pl-3 pr-1.5 ${onBand ? 'rounded-full dark:bg-[#303030]' : 'rounded-xl'} ${
+              onPhoto ? 'desktop:h-[52px] desktop:rounded-full desktop:bg-white desktop:pl-[18px] desktop:pr-2 desktop:shadow-[0_6px_20px_rgba(15,23,42,0.25)]' : ''
             }`
           : `flex items-center rounded-full border border-slate-200 bg-white shadow-[0_6px_20px_rgb(0,0,0,0.06)] transition-shadow focus-within:shadow-[0_6px_24px_rgb(0,0,0,0.12)] ${className}`
       }
     >
-      <svg className={`h-5 w-5 shrink-0 ${box ? `text-primary ${onPhoto ? 'desktop:text-slate-600' : ''}` : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
+      <svg className={`h-5 w-5 shrink-0 ${box ? 'text-slate-600' : 'text-slate-400'}`} fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
       </svg>
       <input
@@ -74,15 +78,21 @@ export default function SearchBox({
         value={query}
         onChange={(e) => interactive && onQueryChange(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && interactive) onSubmit?.()
+          // Enter is used up here: a submit that closes a sheet hands focus
+          // back to the button that opened it, and the same Enter would
+          // press that button and open the sheet again (You's + Add, Dec 12).
+          if (e.key === 'Enter' && interactive && onSubmit) {
+            e.preventDefault()
+            onSubmit()
+          }
         }}
         enterKeyHint="search"
         autoFocus={autoFocus}
-        onFocus={onFocus}
+        onFocus={onFocus && ((e) => onFocus(e.currentTarget))}
         // Also on click, not just focus: Escape can close the dropdown
         // without blurring the input (focus never actually leaves it), so a
         // plain focus listener alone never re-fires on the next click.
-        onClick={onFocus}
+        onClick={onFocus && ((e) => onFocus(e.currentTarget))}
         readOnly={!interactive}
         // "Search", not "Filter": on desktop the grid isn't on screen
         // when this is empty, so there is nothing visible to be

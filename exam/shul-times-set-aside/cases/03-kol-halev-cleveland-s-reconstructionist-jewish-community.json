@@ -1,0 +1,140 @@
+{
+ "id": "03-kol-halev-cleveland-s-reconstructionist-jewish-community",
+ "place": "Kol HaLev, Cleveland's Reconstructionist Jewish Community",
+ "url": "https://kolhalev.net/shabbat-services/",
+ "capturedAt": 1797975369919,
+ "communityName": "Kol HaLev, Cleveland's Reconstructionist Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-kol-halev-cleveland-s-reconstructionist-jewish-community",
+  "category": "synagogue",
+  "name": "Kol HaLev, Cleveland's Reconstructionist Jewish Community",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://kolhalev.net/shabbat-services/",
+  "text": "Skip to content\nMembers\nCalendar\nOur Shabbat Services\nKol HaLev holds Shabbat morning services at 10:15 a.m. nearly every Saturday (check our calendar for details). Our services reflect the spirit of Kol HaLev, with its blend of lay and professional leadership and the warm welcoming of guests. We use Kol Haneshamah , the Reconstructionist siddur (prayer book), which has Hebrew with full egalitarian translations, extensive transliterations, and a large selection of contemporary poetry and readings. Most of our services are available on Zoom. To attend a Shabbat service (in person or online), please email name@example.org .\nTorah Study and Shabbat morning services: On the first and third Saturdays of the month, our programming typically begins with multi-access Torah Study at 9:15 a.m., followed by Shabbat morning services at 10:15 a.m. Some are led by Rabbi Steve; some are led by community members.\nMusical service: One Shabbat of each month is typically our musical Shabbat, with more singing and fewer readings.\nAlternative services : On the rare fifth Shabbat of each month (and at other times), we hold Alternative services. Theses differ from the traditional Shabbat services in both structure and liturgy; instead of using the traditional siddur , we make use of contemporary poetry and other material, often with time allowed between readings in which participants may reflect on the reading silently. Sometimes additional time will be provided in which participants may choose to share their reflections. Marcia Falk’s Book of Blessings is one source of readings and prayers.\nMember-led services: The services are led by one or two of our talented, experienced member leaders, whose ranks include Jewish educators and rabbis.\nKabbalat Shabbat: In addition, we hold Kabbalat Shabbat services most months (schedule varies) at a member’s home. Kabbalat Shabbat is often accompanied by a potluck and a musical jam session in which anyone is welcome to bring an instrument (or just your voice) and take part. The service itself, from 6:00-6:30 p.m., can be watched on Zoom.\nKol HaLev: 2245 Warrensville Center Rd., Suite 215, University Heights, OH 44118 (000) 000-0000\nFor questions about membership or attending services, call (000) 000-0000 or email name@example.org\n&copy; 2026 Kol HaLev &bull; Built with GeneratePress\nSearch for:"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 10:15 AM (nearly every Saturday; most of our services are available on Zoom)",
+   "Kabbalas Shabbos Fri 6:00 PM (until 6:30 p.m.; most months (schedule varies); at a member’s home; can be watched on Zoom)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 10:15 AM (nearly every Saturday; most of our services are available on Zoom)",
+   "Kabbalas Shabbos Fri 6:00 PM (until 6:30 p.m.; most months (schedule varies); at a member’s home; can be watched on Zoom)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

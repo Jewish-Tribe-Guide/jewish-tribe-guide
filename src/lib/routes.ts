@@ -56,7 +56,8 @@ export const fixedViewSlug = (kind: CategoryKind): string | null => Object.keys(
 /** Slugs a category or form may never take, because a route already owns them.
  *  Enforced when an admin creates or renames one — see assertUsableSlug. */
 export const RESERVED_SLUGS = new Set([
-  // Screens under /[community].
+  // Screens under /[community]. `all` was All places (gone Dec 16), kept
+  // so no category takes an address someone may have saved.
   'all',
   'map',
   'feedback',

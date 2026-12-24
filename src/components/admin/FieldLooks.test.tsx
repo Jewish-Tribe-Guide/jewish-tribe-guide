@@ -53,7 +53,7 @@ describe('FieldLooks: a field, how it looks, as tabs (boards 33d–34c)', () => 
     await open('Filters')
     const meat = within(shown()).getByRole('button', { name: 'Meat' })
     expect(meat).toHaveAttribute('aria-pressed', 'true')
-    expect(meat.className).toMatch(/(^| )bg-primary( |$)/)
+    expect(meat.className).toMatch(/(^| )bg-ink( |$)/)
     expect(meat.querySelector('svg path')).toHaveAttribute('d', 'M20 6 9 17l-5-5')
     await userEvent.setup().click(within(shown()).getByRole('button', { name: 'Dairy' }))
     expect(within(shown()).getByRole('button', { name: 'Dairy' })).toHaveAttribute('aria-pressed', 'true')
@@ -80,7 +80,7 @@ describe('FieldLooks: a field, how it looks, as tabs (boards 33d–34c)', () => 
     expect(shown()).toHaveTextContent('Add to Food')
     const adding = within(shown()).getByRole('button', { name: 'Meat' })
     expect(adding).toHaveAttribute('aria-pressed', 'true')
-    expect(adding.className).toMatch(/(^| )bg-primary( |$)/)
+    expect(adding.className).toMatch(/(^| )bg-ink( |$)/)
     expect(within(shown()).getByRole('button', { name: 'Dairy' }).className).not.toMatch(/(^| )bg-primary( |$)/)
   })
 

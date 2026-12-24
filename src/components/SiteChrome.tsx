@@ -3,9 +3,7 @@
 import SiteAddButton from '@/components/SiteAddButton'
 import { Suspense } from 'react'
 import { usePathname } from 'next/navigation'
-import type { AppMode } from '@/types'
 import SiteHeader from '@/components/SiteHeader'
-import SiteFooter from '@/components/SiteFooter'
 import MobileTabBar from '@/components/MobileTabBar'
 import ContentFailureNotice from '@/components/ContentFailureNotice'
 import { LocationProvider, useLocation } from '@/lib/locationContext'
@@ -18,6 +16,8 @@ import { useSiteNavigation } from '@/lib/useSiteNavigation'
 import { useCategories } from '@/lib/useCategories'
 import { useSiteSettings } from '@/lib/useSiteSettings'
 import { DEFAULT_MOBILE_TABS, type MobileTabConfig } from '@/lib/siteSettings'
+import { screenFromPath } from '@/lib/screenFromPath'
+import SideColumn from '@/components/SideColumn'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The chrome around every public screen: header, footer, mobile tab bar, and
@@ -27,23 +27,6 @@ import { DEFAULT_MOBILE_TABS, type MobileTabConfig } from '@/lib/siteSettings'
 // screens — the header doesn't remount, the GPS watch isn't restarted, and the
 // tab bar doesn't flicker when you move between tabs.
 // ─────────────────────────────────────────────────────────────────────────────
-
-/** Which screen the URL is on, in the vocabulary MobileTabBar already speaks.
- *  Derived from the path rather than tracked in state — there is exactly one
- *  source of truth for what's on screen now, and it's the URL. */
-function screenFromPath(pathname: string): { mode: AppMode; cardId: string | null } {
-  // ['', community, ...rest]
-  const rest = pathname.split('/').filter(Boolean).slice(1)
-  const first = rest[0]
-  if (!first) return { mode: 'home', cardId: null }
-  if (first === 'map') return { mode: 'map', cardId: null }
-  if (first === 'feedback') return { mode: 'feedback', cardId: null }
-  if (first === 'browse') return { mode: 'browse', cardId: null }
-  if (first === 'you') return { mode: 'you', cardId: null }
-  if (first === 'changes') return { mode: 'changes', cardId: null }
-  // Anything else is a category or form slug.
-  return { mode: 'find', cardId: first }
-}
 
 /** The tab bar, split out because it's the only part of the chrome that needs
  *  the current path — and reading the path suspends during prerendering. On its
@@ -82,7 +65,7 @@ function PathAwareTabBar({ tabs, iconForTarget }: {
   )
 }
 
-function Chrome({ children, year }: { children: React.ReactNode; year: number }) {
+function Chrome({ children }: { children: React.ReactNode }) {
   const { controls } = useLocation()
   const { goHome } = useSiteNavigation()
   const categories = useCategories()
@@ -99,6 +82,14 @@ function Chrome({ children, year }: { children: React.ReactNode; year: number })
 
   return (
     <>
+      {/* A computer's side column beside everything else (board D4, Dec 16).
+          Both wrappers are flex columns that grow, like the body they sit
+          in: a page's <main> is flex-1 to fill the screen, and the phone's
+          map, a full screen that must not scroll, jumped as it loaded when
+          they were plain blocks. */}
+      <div className="flex flex-1 flex-col desktop:flex-row">
+      <SideColumn />
+      <div className="flex min-w-0 flex-1 flex-col">
       <SiteHeader onGoHome={goHome} location={controls} />
       {/* Only renders when something actually failed — see its own note for why
           a fallback has to announce itself rather than pass as data. */}
@@ -112,23 +103,12 @@ function Chrome({ children, year }: { children: React.ReactNode; year: number })
       <Suspense fallback={null}>
         <SiteAddButton />
       </Suspense>
-      {/* Desktop only, deliberately — not an oversight, and tried the other
-          way once. A phone here is an app shell with a fixed bottom tab bar,
-          and a document footer under one reads as a website; none of the
-          apps this competes with has one. It also broke the mobile map,
-          which is a full-viewport screen that must not scroll. The
-          alternative — a More/Settings destination, the native pattern —
-          was rejected because the only things left to put in it were two
-          links, and folding Feedback in alongside them would bury the one
-          action we actually want.
-          On a phone, About (with Feedback) is at the foot of the home's
-          category list instead (BrowseList).
-          /privacy is deliberately NOT in that position — it's linked from
-          the forms that collect personal data, which is where it belongs on
-          every device (see PrivacyNote). */}
-      <div className="hidden desktop:block">
-        <SiteFooter year={year} />
       </div>
+      </div>
+      {/* No footer on a computer since board D4 (Dec 16): About, Privacy and
+          How it works are at the foot of the side column. A phone never had
+          one: it's an app shell with a tab bar, and About is at the foot of
+          the home's category list (BrowseList). */}
       <Suspense fallback={null}>
         <PathAwareTabBar
           tabs={visibleTabs}
@@ -139,14 +119,7 @@ function Chrome({ children, year }: { children: React.ReactNode; year: number })
   )
 }
 
-export default function SiteChrome({
-  children,
-  year,
-}: {
-  children: React.ReactNode
-  /** Resolved on the server — see the note on SiteFooter's own `year` prop. */
-  year: number
-}) {
+export default function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <LocationProvider>
       <UndoToastProvider>
@@ -155,7 +128,7 @@ export default function SiteChrome({
             <DroppedPinsProvider>
               <HeaderCollapseProvider>
                 <ScreenHeaderProvider>
-                  <Chrome year={year}>{children}</Chrome>
+                  <Chrome>{children}</Chrome>
                 </ScreenHeaderProvider>
               </HeaderCollapseProvider>
             </DroppedPinsProvider>

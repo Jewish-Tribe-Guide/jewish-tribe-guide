@@ -1,0 +1,140 @@
+{
+ "id": "26-the-temple",
+ "place": "The Temple",
+ "url": "https://www.the-temple.org/cal.php",
+ "capturedAt": 1798036203577,
+ "communityName": "The Temple",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-the-temple",
+  "category": "synagogue",
+  "name": "The Temple",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.the-temple.org/calendar",
+  "text": "Sign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nSupport The Temple\nI'm New Here\nSupport The Temple\nI'm New Here\nAbout\nVision & Values\nHistory\nRabbi David Marx\nRabbi Jacob Rothschild\nRabbi Alvin Sugarman, Ph.D., Emeritus\nReform Judaism\nThe Lynching of Leo Frank\nThe Temple Bombing\nThe Temple featured in Driving Miss Daisy\nClergy\nRabbi Peter S. Berg\nRabbi Loren Filson Lapidus\nCantor Tracey Scher\nRabbi Steven H. Rau, RJE\nRabbi Lydia Medwin\nRabbi Lara Tessler\nRabbi Alvin Sugarman, Emeritus\nCantor Deborah L. Hartman, Emerita\nStaff\nJeremy Perlin, Executive Director\nSarah Shinsky, WELC Director\nKelli Harran, Director of Engagement & Communications\nMark R. Jacobson, Executive Director Emeritus\nBoard of Trustees\nBulletins\nMembership\nProspective Member Events\nMembership Inquiry Form\nContact Us\nDirections\nOur Facility\nTour of the Temple\nFacility Rentals\nPolicies\nCode of Ethics\nService, Emotional Support, Therapy Animal Policy\nSupport The Temple\nDream - Build - Inspire: A Campaign for the Ages\nDream For Tomorrow: The Lynne and Howard Halpern Endowment Fund\nDonation Form\nTribute Funds\nPlanned Giving\nYahrzeit Plaques\nJewish Life\nShabbat\nMini Shabbat Mornings\nHolidays\nChanukah\nFestivals\nLife Cycle\nBirth\nConsecration\nB'nei Mitzvah\nConversion\nIllness\nDeath & Funerals\nWeddings\nMusic\nMusicians\nMusic Groups\nThe Organ\nPrayer\nStreaming and Service Archives\nLife Cycle Ladies Podcast\nCommunity\nAge & Stage Programs\nCollege Outreach\nYoung Professionals\nYoung Families\nSchool-Age Families\nNu? Empty Nesters\nKulanu\nSages\nInterfaith Family Programs\nNew Member Programs\nShalomCare: Mental Health Support\nTemple Connect Small Groups\nFind Your Tribe - Small Group List\nRelational Question Bank\nMen's Club\nSandwich Salon\nTemple Mosaic\nTravel Opportunities\nMUSAC\nSocial Justice\nRothschild Social Justice Institute\nRSJI Upcoming Events\nEnvironment Protection & Sustainability\nGun Violence Prevention\nHomelessness\nImmigration Outreach\nLGBTQIA+ Inclusivity & Equality\nPublic Education\nRacial Justice\nWomen's Rights\nProtecting Democracy\nProject Connect - Social Justice for Teens\nVolunteer Opportunities\nZaban Paradies Center\nHorizons\nMidtown Assistance Center\nWELC Preschool\nAbout WELC\nWELC Program\nInfant Program\nToddler Program\n2 year olds Program\n3 year old Program\n4 Year Old Program\nFamily Resources\nCalendar\nApplication\nCamps\nALEF Fund\nMedia\nJoin Our Team\nEducation\nBreman Education Center (BEC)\nCalendar\nCurriculum\nBreman Education Center Registration\nForms & Handbooks\nParent Involvement\nFamily Involvement\nHolland Youth Library\nI’d Like to Teach at the Breman Education Center\nYouth Programs\nProject Connect\nProject Tolerance\nJewish Summer Camp\nTrips\nAdult Education\nClasses\nAdult B'nei Mitzvah\nMontag Speaker Series\nBrockey-Rothschild Institute\nB'nei Mitzvah Resources\nLibrary Resources\nCalendar\nStreaming & Service Archives\nVideo Archives\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Education\nAge & Stage\nBreman Education Center\nCommunity Events\nCongregational Events\nHolidays\nLifecycle\nShalomCare\nSocial Justice\nTemple Connect\nWELC\nWorship\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nThe Temple\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nMonday, December 21, 2026:\n21 Tevet 11\nOffice Closed\nWELC CLOSED Winter Break\n22 Tevet 12\nOffice Closed\nWELC CLOSED Winter Break\n23 Tevet 13\nOffice Closed\nWELC CLOSED Winter Break\n24 Tevet 14\nOffice Closed\nWELC CLOSED Winter Break\nFriday, December 25, 2026:\n25 Tevet 15\nChristmas Day\nOffice Closed\nWELC CLOSED Winter Break\n7:30am Pinch Hitters Program 2026\n5:30pm Happy Half Hour\n6:00pm Shabbat Worship Service\nSaturday, December 26, 2026:\n26 Tevet 16\nVa-y'chi\n9:00am Torah Study\nSunday, December 27, 2026:\n27 Tevet 17\nMonday, December 28, 2026:\n28 Tevet 18\n7:30am WELC - EDP Only - Winter Break\nTuesday, December 29, 2026:\n29 Tevet 19\n7:30am WELC - EDP Only - Winter Break\nWednesday, December 30, 2026:\n30 Tevet 20\n7:30am WELC - EDP Only - Winter Break\n1:00pm Open Grief Group\nThursday, December 31, 2026:\n31 Tevet 21\n7:30am WELC - EDP Only - Winter Break\n1 Tevet 22\nNew Year's Day\nOffice Closed\nWELC CLOSED - New Year's Day Holiday\n5:30pm Happy Half Hour\n6:00pm Shabbat Worship Service\n2 Tevet 23\nSh'mot\n9:00am Torah Study\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nMonday, December 21, 2026 • 11 Tevet 5787\nAll\nDay\nOffice Closed\nAll\nDay\nWELC CLOSED\nWELC CLOSED\nAll\nDay\nOffice Closed\nAll\nDay\nWELC CLOSED\nWELC CLOSED\nAll\nDay\nOffice Closed\nAll\nDay\nWELC CLOSED\nWELC CLOSED\nAll\nDay\nOffice Closed\nAll\nDay\nWELC CLOSED\nWELC CLOSED\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nChristmas Day\nAll\nDay\nOffice Closed\nAll\nDay\nWELC CLOSED\nWELC CLOSED\n7:30am\n5:00pm\nPinch Hitters Program 2026\nMultiple Locations\nDo a mitzvah and join us on Friday, December 25th as a volunteer!\nB’Nai B’rith is pleased to offer again the Pinch Hitter Program to the Atlanta community in 2026. The Pinch Hitter Program, organized by B’nai B’rith and chaired by Harry Lutz, provides volunteers to work in non-medical positions in area hospitals and assisted living facilities Christmas Day to give employees the day off to spend with their families. Each volunteer will work a single four-hour shift (approximately) at one of six hospitals and assisted living locations this year.\nAll volunteers must have a flu shot. Wearing masks is highly encouraged. You can sign up online at www.pinchhitters.org and for more information, call Harry at (000) 000-0000.\n5:30pm\n6:00pm\nHappy Half Hour\nHistory Wall\nJoin us before services for light refreshments and to schmooze.\n6:00pm\n7:00pm\nShabbat Worship Service\nChapel\nShabbat, December 26, 2026 • 16 Tevet 5787\nParashat Va-y'chi\n9:00am\n10:00am\nTorah Study\nZoom\nLast Week\nNext Week\nCalendar\nContact\nAbout\nJewish Life\nEducation\nCommunity\nSocial Justice\nSupport The Temple\n1589 Peachtree St. NE\nAtlanta, GA 30309-2406\n(000) 000-0000\nprivacy policy login\n© 2017 The Temple. All Rights Reserved.\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Education\nAge & Stage\nBreman Education Center\nCommunity Events\nCongregational Events\nHolidays\nLifecycle\nShalomCare\nSocial Justice\nTemple Connect\nWELC\nWorship\nSaturday, January 2, 2027:\n2 Tevet 23\nSh'mot\n9:00am Torah Study"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:00pm)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (until 7:00pm)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

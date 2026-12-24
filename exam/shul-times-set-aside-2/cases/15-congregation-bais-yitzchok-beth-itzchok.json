@@ -1,0 +1,213 @@
+{
+ "id": "15-congregation-bais-yitzchok-beth-itzchok",
+ "place": "Congregation Bais Yitzchok (Beth Itzchok)",
+ "url": "https://www.baisyitzchok.com/cal.php",
+ "capturedAt": 1798005458618,
+ "communityName": "Congregation Bais Yitzchok (Beth Itzchok)",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-bais-yitzchok-beth-itzchok",
+  "category": "synagogue",
+  "name": "Congregation Bais Yitzchok (Beth Itzchok)",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.baisyitzchok.com/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nPhoto Gallery\nHome\nShiurim\nShiurim Schedule\nShiurim Recordings\nJoin E-mail List\nCalendar\nEvents\nCholim\nPhotos\nContact\nAbout Us\nDonate\nHome\nShiurim\nShiurim Schedule\nShiurim Recordings\nJoin E-mail List\nCalendar\nEvents\nCholim\nPhotos\nContact\nAbout Us\nDonate\nHome\nDonate\nPhoto Gallery\nCalendar of Events\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nMore Filters/Views\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Bais Yitzchok\nPrevious Month\nDecember 2026 •\nKislev/Teves 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Teves 10\nFast of Teves\n5:44am Fast Begins 16.1\n6:02am Fast Begins 72\n8:00am Shacharis\n3:45pm Mincha / Maariv\n5:04pm Fast Ends\n21 Teves 11\n7:10am Shacharis\n4:10pm Mincha/Maariv\n9:50pm 2nd Maariv\n22 Teves 12\n7:25am Shacharis\n4:10pm Mincha/Maariv\n9:50pm 2nd Maariv\n23 Teves 13\n7:25am Shacharis\n4:10pm Mincha/Maariv\n9:50pm 2nd Maariv\nThursday, December 24, 2026:\n24 Teves 14\n7:10am Shacharis\n4:10pm Mincha/Maariv\n9:50pm 2nd Maariv\nFriday, December 25, 2026:\n25 Teves 15\n7:25am Shacharis\n4:04pm Candle Lighting\n4:10pm Mincha\nSaturday, December 26, 2026:\n26 Teves 16\nVayechi\n8:10am Rabbis Shiur\n8:30am Shacharis\n3:10pm Rabbi Iron’s Shiur\n3:35pm Early Mincha\n3:55pm Regular Mincha\n5:05pm Maariv\n5:16pm Havdalah\n5:25pm Maariv II\nSunday, December 27, 2026:\n27 Teves 17\n8:00am Shacharis\n4:15pm Mincha/Maariv\n9:50pm 2nd Maariv\nMonday, December 28, 2026:\n28 Teves 18\n7:10am Shacharis\n4:15pm Mincha/Maariv\n9:50pm 2nd Maariv\nTuesday, December 29, 2026:\n29 Teves 19\n7:25am Shacharis\n4:15pm Mincha/Maariv\n9:50pm 2nd Maariv\nWednesday, December 30, 2026:\n30 Teves 20\n7:25am Shacharis\n4:15pm Mincha/Maariv\n9:50pm 2nd Maariv\nThursday, December 31, 2026:\n31 Teves 21\n7:10am Shacharis\n4:15pm Mincha/Maariv\n9:50pm 2nd Maariv\n1 Teves 22\nNew Year's Day\n8:00am Shacharis\n4:10pm Candle Lighting\n4:15pm Mincha\n2 Teves 23\nShabbos Mevarchim\nShemos\n8:10am Rabbis Shiur\n8:30am Shacharis\n3:16pm Rabbi Iron’s Shiur\n3:41pm Early Mincha\n4:01pm Regular Mincha\n5:11pm Maariv\n5:22pm Havdalah\n5:31pm Maariv II\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Teves 5787\nFast of Teves\n5:44am\nFast Begins 16.1\n6:02am\nFast Begins 72\n8:00am\nShacharis\n3:45pm\nMincha / Maariv\n5:04pm\nFast Ends\n7:10am\nShacharis\n4:10pm\nMincha/Maariv\n9:50pm\n2nd Maariv\n7:25am\nShacharis\n4:10pm\nMincha/Maariv\n9:50pm\n2nd Maariv\n7:25am\nShacharis\n4:10pm\nMincha/Maariv\n9:50pm\n2nd Maariv\nThursday, December 24, 2026 • 14 Teves 5787\n7:10am\nShacharis\n4:10pm\nMincha/Maariv\n9:50pm\n2nd Maariv\nFriday, December 25, 2026 • 15 Teves 5787\n7:25am\nShacharis\n4:04pm\nCandle Lighting\n4:10pm\nMincha\nShabbos, December 26, 2026 • 16 Teves 5787\nParshas Vayechi\n8:10am\nRabbis Shiur\n8:30am\nShacharis\n3:10pm\nRabbi Iron’s Shiur\n3:35pm\nEarly Mincha\n3:55pm\nRegular Mincha\n5:05pm\nMaariv\n5:16pm\nHavdalah\n5:25pm\nMaariv II\nLast Week\nNext Week\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nSaturday, January 2, 2027:\n2 Teves 23\nShabbos Mevarchim\nShemos\n8:10am Rabbis Shiur\n8:30am Shacharis\n3:16pm Rabbi Iron’s Shiur\n3:41pm Early Mincha\n4:01pm Regular Mincha\n5:11pm Maariv\n5:22pm Havdalah\n5:31pm Maariv II"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 7:25 AM",
+   "Mincha & Maariv Tue Dec 22 4:10 PM",
+   "Maariv Tue Dec 22 9:50 PM (2nd)",
+   "Shacharis Wed Dec 23 7:25 AM",
+   "Mincha & Maariv Wed Dec 23 4:10 PM",
+   "Maariv Wed Dec 23 9:50 PM (2nd)",
+   "Shacharis Thu Dec 24 7:10 AM",
+   "Mincha & Maariv Thu Dec 24 4:10 PM",
+   "Maariv Thu Dec 24 9:50 PM (2nd)",
+   "Shacharis Fri Dec 25 7:25 AM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Mincha Sat Dec 26 3:35 PM (Early)",
+   "Mincha Sat Dec 26 3:55 PM (Regular)",
+   "Maariv Sat Dec 26 5:05 PM",
+   "Maariv Sat Dec 26 5:25 PM (II)",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:15 PM",
+   "Maariv Sun Dec 27 9:50 PM (2nd)",
+   "Shacharis Mon Dec 28 7:10 AM",
+   "Mincha & Maariv Mon Dec 28 4:15 PM",
+   "Maariv Mon Dec 28 9:50 PM (2nd)",
+   "Shacharis Tue Dec 29 7:25 AM",
+   "Mincha & Maariv Tue Dec 29 4:15 PM",
+   "Maariv Tue Dec 29 9:50 PM (2nd)",
+   "Shacharis Wed Dec 30 7:25 AM",
+   "Mincha & Maariv Wed Dec 30 4:15 PM",
+   "Maariv Wed Dec 30 9:50 PM (2nd)",
+   "Shacharis Thu Dec 31 7:10 AM",
+   "Mincha & Maariv Thu Dec 31 4:15 PM",
+   "Maariv Thu Dec 31 9:50 PM (2nd)",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Shacharis Sat Jan 2 8:30 AM",
+   "Mincha Sat Jan 2 3:41 PM (Early)",
+   "Mincha Sat Jan 2 4:01 PM (Regular)",
+   "Maariv Sat Jan 2 5:11 PM",
+   "Maariv Sat Jan 2 5:31 PM (II)"
+  ],
+  "wrong": [
+   "Mincha & Maariv Fri Dec 25 4:10 PM",
+   "Mincha & Maariv Fri Jan 1 4:15 PM"
+  ],
+  "byClaude": [
+   "Shacharis Tue Dec 22 7:25 AM",
+   "Mincha & Maariv Tue Dec 22 4:10 PM",
+   "Maariv Tue Dec 22 9:50 PM (2nd)",
+   "Shacharis Wed Dec 23 7:25 AM",
+   "Mincha & Maariv Wed Dec 23 4:10 PM",
+   "Maariv Wed Dec 23 9:50 PM (2nd)",
+   "Shacharis Thu Dec 24 7:10 AM",
+   "Mincha & Maariv Thu Dec 24 4:10 PM",
+   "Maariv Thu Dec 24 9:50 PM (2nd)",
+   "Shacharis Fri Dec 25 7:25 AM",
+   "Mincha & Maariv Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Mincha Sat Dec 26 3:35 PM (Early)",
+   "Mincha Sat Dec 26 3:55 PM (Regular)",
+   "Maariv Sat Dec 26 5:05 PM",
+   "Maariv Sat Dec 26 5:25 PM (II)",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:15 PM",
+   "Maariv Sun Dec 27 9:50 PM (2nd)",
+   "Shacharis Mon Dec 28 7:10 AM",
+   "Mincha & Maariv Mon Dec 28 4:15 PM",
+   "Maariv Mon Dec 28 9:50 PM (2nd)",
+   "Shacharis Tue Dec 29 7:25 AM",
+   "Mincha & Maariv Tue Dec 29 4:15 PM",
+   "Maariv Tue Dec 29 9:50 PM (2nd)",
+   "Shacharis Wed Dec 30 7:25 AM",
+   "Mincha & Maariv Wed Dec 30 4:15 PM",
+   "Maariv Wed Dec 30 9:50 PM (2nd)",
+   "Shacharis Thu Dec 31 7:10 AM",
+   "Mincha & Maariv Thu Dec 31 4:15 PM",
+   "Maariv Thu Dec 31 9:50 PM (2nd)",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Mincha & Maariv Fri Jan 1 4:15 PM",
+   "Shacharis Sat Jan 2 8:30 AM",
+   "Mincha Sat Jan 2 3:41 PM (Early)",
+   "Mincha Sat Jan 2 4:01 PM (Regular)",
+   "Maariv Sat Jan 2 5:11 PM",
+   "Maariv Sat Jan 2 5:31 PM (II)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

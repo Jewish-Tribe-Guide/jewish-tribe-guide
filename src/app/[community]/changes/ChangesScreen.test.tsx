@@ -61,10 +61,30 @@ afterEach(() => {
 })
 
 describe('the What changed page', () => {
-  // The user, Nov 17 (board W1): each night is a quiet row in the
-  // timeline, under its day at the time it ran, not pinned at the top, and
-  // opens what it validated. A night older than the page's 30 days isn't.
-  it('each night a row under its day, at its time, among the changes, opening that night', () => {
+  // The user, Dec 12 (board whatsapp-plain, 5: "definitely good"): a chat
+  // list, as WhatsApp's. No day headings and no count; each row its name,
+  // when at the right (the time today, Yesterday, the weekday within the
+  // week, then the date), and what changed in grey under it.
+  it('a chat list: no day headings, the name, and when at the right', () => {
+    show([
+      row('2026-10-02T14:00:00Z', { listing: { id: '22222222-bbbb', name: 'Ben & Jerry’s', category: 'restaurant', status: 'approved' } }),
+      row('2026-10-01T22:00:00Z'),
+      row('2026-09-28T16:00:00Z', { kind: 'item_added', item: 'Pretzel Buns' }),
+      row('2026-09-20T19:00:00Z', { kind: 'listing_added', listing: { id: '33333333-cccc', name: 'Charlie was a sinner.', category: 'restaurant', status: 'approved' } }),
+      row('2026-10-02T15:00:00Z', { kind: 'listing_confirmed', source: 'visitor' }),
+    ])
+    expect(screen.queryAllByTestId('changes-day')).toHaveLength(0)
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument()
+    const rows = screen.getAllByTestId('change')
+    expect(rows.map((r) => within(r).getByTestId('change-name').textContent)).toEqual(['Ben & Jerry’s', 'ALDI', 'ALDI', 'Charlie was a sinner.'])
+    expect(rows.map((r) => within(r).getByTestId('change-when').textContent)).toEqual(['10 AM', 'Yesterday', 'Monday', 'Sep 20'])
+    expect(rows.map((r) => within(r).getByTestId('change-line').textContent)).toEqual(['Updated', 'Updated', 'Pretzel Buns added', 'New to the guide'])
+    expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/test-community/'))
+  })
+
+  // Each night is a row among the changes at the time it ran (the user,
+  // Nov 17), opening what it validated; a night older than 30 days isn't.
+  it('each night a row among the changes, by time, opening that night', () => {
     show(
       [row('2026-10-01T22:00:00Z'), row('2026-10-01T03:00:00Z')],
       [
@@ -73,20 +93,20 @@ describe('the What changed page', () => {
         { key: '2026-08-01', at: '2026-08-01T05:00:00Z', google: 9, own: 9 },
       ],
     )
-    const days = screen.getAllByTestId('changes-day')
-    expect(days.map((d) => d.querySelector('h2')!.textContent)).toEqual(['Today', 'Yesterday', 'Wednesday, Sep 30'])
-    expect(within(days[0]).getByTestId('validated-night')).toHaveTextContent('Validated · 132 against Google · 119 against their own websites · 1 AM')
-    expect(within(days[0]).getByRole('link')).toHaveAttribute('href', '/test-community/changes/validated/2026-10-02')
-    // Yesterday: the 6 PM change, then the 1 AM night, by time.
-    expect(within(days[1]).getAllByRole('listitem').map((li) => li.getAttribute('data-testid'))).toEqual(['change', 'validated-night'])
-    expect(within(days[1]).getByTestId('validated-night')).toHaveTextContent('Validated · 131 against Google · 1 AM')
-    expect(screen.getAllByTestId('validated-night')).toHaveLength(2)
+    expect(screen.getAllByRole('listitem').map((li) => li.getAttribute('data-testid'))).toEqual(['validated-night', 'change', 'validated-night', 'change'])
+    const [today, yesterday] = screen.getAllByTestId('validated-night')
+    expect(within(today).getByTestId('change-name')).toHaveTextContent('Validated')
+    expect(within(today).getByTestId('change-when')).toHaveTextContent('1 AM')
+    expect(within(today).getByTestId('change-line')).toHaveTextContent('132 against Google · 119 against their own websites')
+    expect(within(today).getByRole('link')).toHaveAttribute('href', '/test-community/changes/validated/2026-10-02')
+    expect(within(yesterday).getByTestId('change-line')).toHaveTextContent(/^131 against Google$/)
+    expect(within(yesterday).getByTestId('change-when')).toHaveTextContent('Yesterday')
   })
 
-  // Board W9 C (the user, Nov 15): each row is about one place, so its own
-  // picture, whole on a white tile (most are logos, which filling a square
-  // cuts). A place with no picture keeps its category's icon.
-  it('each place’s own picture, whole on a white tile; the category’s icon where it has none', () => {
+  // Board W9 C (the user, Nov 15), round since Dec 12: each row is about one
+  // place, so its own picture, whole on white (most are logos). A place
+  // with no picture keeps its category's icon.
+  it('each place’s own picture, whole on a round white tile; the category’s icon where it has none', () => {
     show([
       row('2026-10-01T22:00:00Z', { listing: { id: '22222222-bbbb', name: 'Ben & Jerry’s', category: 'restaurant', status: 'approved', photo: 'https://example.supabase.co/storage/v1/object/public/site-assets/listing-photo/bj.jpeg' } }),
       row('2026-10-01T16:00:00Z'),
@@ -94,41 +114,35 @@ describe('the What changed page', () => {
     const [withPhoto, without] = screen.getAllByTestId('change')
     const tile = withPhoto!.querySelector('[data-whole-picture]')
     expect(tile).not.toBeNull()
-    expect(tile).toHaveClass('rounded-xl')
+    expect(tile).toHaveClass('rounded-full')
     expect(decodeURIComponent(tile!.querySelector('img')!.getAttribute('src')!)).toContain('listing-photo/bj')
     expect(tile!.querySelector('img')).toHaveClass('object-contain')
     expect(without!.querySelector('[data-whole-picture]')).toBeNull()
     expect(without!.querySelector('img')).toBeNull()
   })
 
-  it('by day in the community’s time, newest first, each line opening its listing', () => {
-    show([
-      row('2026-10-01T22:00:00Z', { listing: { id: '22222222-bbbb', name: 'Ben & Jerry’s', category: 'restaurant', status: 'approved' } }),
-      row('2026-10-01T16:00:00Z', { kind: 'item_added', item: 'Pretzel Buns' }),
-      row('2026-09-30T19:00:00Z', { kind: 'listing_added', listing: { id: '33333333-cccc', name: 'Charlie was a sinner.', category: 'restaurant', status: 'approved' } }),
-      row('2026-10-02T14:00:00Z', { kind: 'listing_confirmed', source: 'visitor' }),
-    ])
-    const days = screen.getAllByTestId('changes-day')
-    expect(days.map((d) => d.querySelector('h2')?.textContent)).toEqual(['Yesterday', 'Wednesday, Sep 30'])
-    expect(within(days[0]).getAllByTestId('change').map((c) => c.textContent)).toEqual(['Ben & Jerry’s updatedFood · 6 PM', 'Pretzel Buns added at ALDIGrocery · 12 PM'])
-    expect(within(days[1]).getByRole('link')).toHaveTextContent('New: Charlie was a sinner.')
+  // Board whatsapp-plain, 5: the count line goes. The Tell us card stays
+  // beside the list on a computer.
+  it('no count line; the Tell us card beside the list', () => {
+    show([row('2026-10-01T22:00:00Z'), row('2026-09-15T16:00:00Z'), row('2026-09-10T16:00:00Z')])
+    expect(screen.queryByText(/changes in the last 30 days/)).not.toBeInTheDocument()
+    expect(within(screen.getByTestId('changes-suggest')).getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
+    expect(screen.getByTestId('changes-box').querySelectorAll('[data-testid=change]')).toHaveLength(3)
   })
 
-  // Board W11 (the user, Nov 15): the count is of the 30 days the page lists,
-  // not the last 7, on the photo on a computer and under the title on a
-  // phone; no paragraph explaining it; the Tell us card beside the days.
-  it('counts the 30 days it lists, on the photo and under the phone’s title, with the Tell us card beside', () => {
-    show([row('2026-10-01T22:00:00Z'), row('2026-09-15T16:00:00Z'), row('2026-09-10T16:00:00Z')])
-    expect(screen.getByTestId('category-hero-count')).toHaveTextContent('3 changes in the last 30 days')
-    expect(screen.getByTestId('changes-count')).toHaveTextContent('3 changes in the last 30 days')
-    expect(screen.queryByText(/places added, edited or taken out/)).not.toBeInTheDocument()
-    expect(within(screen.getByTestId('changes-suggest')).getByRole('button', { name: 'Tell us' })).toBeInTheDocument()
-    expect(screen.getByTestId('changes-box').querySelectorAll('[data-testid=changes-day]')).toHaveLength(3)
+  // The user, Dec 12: in dark mode the phone's list was a grey box on the
+  // black page. On a phone the list is the page, as WhatsApp's; only the
+  // computer's column puts it in a box.
+  it('on a phone the list has no colour of its own', () => {
+    show([row('2026-10-01T22:00:00Z')])
+    const classes = screen.getByTestId('changes-box').className.split(/\s+/)
+    expect(classes.filter((c) => c.startsWith('bg-'))).toEqual([])
+    expect(classes).toContain('desktop:bg-white')
   })
 
   // The user, Nov 23: "pretty wordy". A short fact keeps its value; a
   // field changed in several places or at length is only named.
-  it('under each edit, a line for each thing it changed: short facts in full, the rest named', () => {
+  it('under each edit, what it changed on one line: short facts in full, the rest named, and N more', () => {
     const note = 'Alcoholic beverages are NOT under supervision; list of approved alcoholic beverages available at restaurant upon request.'
     show([
       row('2026-10-01T22:00:00Z', {
@@ -141,9 +155,9 @@ describe('the What changed page', () => {
         ],
       }),
     ])
-    const lines = [...screen.getByTestId('change-parts').children].map((c) => c.textContent)
-    expect(lines).toEqual(['Phone (215) 917-0209', 'Hours updated', 'What isn’t kosher? updated', 'New photo'])
-    expect(screen.queryByRole('button', { name: /more/ })).not.toBeInTheDocument()
+    expect(screen.getByTestId('change-line')).toHaveTextContent(/^Phone \(215\) 917-0209 · Hours updated · and 2 more$/)
+    act(() => screen.getByRole('button', { name: 'and 2 more' }).click())
+    expect(screen.getByTestId('change-line')).toHaveTextContent(/^Phone \(215\) 917-0209 · Hours updated · What isn’t kosher\? updated · New photo$/)
   })
 
   // As live saved them on Nov 23: Sons of Israel's usual times a minyan a
@@ -163,15 +177,31 @@ describe('the What changed page', () => {
         ],
       }),
     ])
-    const lines = [...screen.getByTestId('change-parts').children].map((c) => c.textContent)
-    expect(lines).toEqual(['Usual times updated', 'Times for Nov 22 – Nov 28 posted'])
+    expect(screen.getByTestId('change-line')).toHaveTextContent(/^Usual times updated · Times for Nov 22 – Nov 28 posted$/)
   })
 
   it('a place taken out of the guide says so, and has no link (its page is gone)', () => {
     show([row('2026-10-01T22:00:00Z', { kind: 'listing_removed', listing: { id: '44444444-dddd', name: 'Closed Deli', category: 'grocery', status: 'archived' } })])
     const change = screen.getByTestId('change')
-    expect(change).toHaveTextContent('Closed Deli taken out of the guide')
+    expect(within(change).getByTestId('change-name')).toHaveTextContent('Closed Deli')
+    expect(within(change).getByTestId('change-line')).toHaveTextContent('Taken out of the guide')
     expect(within(change).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  // The user, Dec 14: the list ends by saying it's the last 30 days, where
+  // someone asking "is that all?" has scrolled to. Not twice when the top
+  // already says it.
+  it('the list ends with “That’s the last 30 days.”, after the last row', () => {
+    show([row('2026-10-01T22:00:00Z'), row('2026-09-15T16:00:00Z')])
+    const end = screen.getByTestId('changes-window')
+    expect(end).toHaveTextContent('That’s the last 30 days.')
+    const box = screen.getByTestId('changes-box')
+    expect(box.compareDocumentPosition(end) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(box.contains(end)).toBe(false)
+    cleanup()
+    show([row('2026-08-01T22:00:00Z')], [{ key: '2026-10-02', at: '2026-10-02T05:00:00Z', google: 3, own: 0 }])
+    expect(screen.getByText('Nothing’s changed in the last 30 days.')).toBeInTheDocument()
+    expect(screen.queryByTestId('changes-window')).not.toBeInTheDocument()
   })
 
   it('nothing in 30 days says so; a failed read says that, not “nothing changed”', () => {
@@ -198,10 +228,11 @@ describe('the What changed page — new events', () => {
       row('2026-10-02T15:00:00Z'),
       event('2026-10-02T13:00:00Z', 'Kiddush', 'listing_edited'),
     ])
-    const [today] = screen.getAllByTestId('changes-day')
-    expect(within(today).getAllByRole('listitem').map((li) => li.getAttribute('data-testid'))).toEqual(['new-events-day', 'change', 'change'])
-    const events = within(today).getByTestId('new-events-day')
-    expect(events).toHaveTextContent('2 new events · 12 PM')
+    expect(screen.getAllByRole('listitem').map((li) => li.getAttribute('data-testid'))).toEqual(['new-events-day', 'change', 'change'])
+    const events = screen.getByTestId('new-events-day')
+    expect(within(events).getByTestId('change-name')).toHaveTextContent('2 new events')
+    expect(within(events).getByTestId('change-when')).toHaveTextContent('12 PM')
+    expect(within(events).getByTestId('change-line')).toHaveTextContent('Events')
     expect(within(events).getByRole('link')).toHaveAttribute('href', '/test-community/changes/events/2026-10-02')
     expect(screen.queryByText('Lecture')).not.toBeInTheDocument()
     expect(screen.queryByText('Concert')).not.toBeInTheDocument()

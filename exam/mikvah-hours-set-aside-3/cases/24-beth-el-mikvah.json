@@ -1,0 +1,194 @@
+{
+ "id": "24-beth-el-mikvah",
+ "place": "Beth El Mikvah",
+ "url": "https://www.bethelmyrtlebeach.com/mikveh.html",
+ "capturedAt": 1798035228360,
+ "communityName": "Beth El Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-beth-el-mikvah",
+  "category": "mikvah",
+  "name": "Beth El Mikvah",
+  "address": "404 Calhoun Road, Myrtle Beach, SC 29577",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethelmyrtlebeach.com/mikveh.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nSponsored by: Yaakov Shamah le-ilui nishmat Rachel Bat Sarah\nYaakov Shamah le-ilui nishmat Rachel Bat Sarah\nHome\nDonate\nHome\nAbout\nSynagogue\nRabbi\nOfficers\nContact Us\nDvar Torah\nServices\nTimes & Date Calendar\nMinyan Times\nCalendar\nZmanim\nMikveh\nGallery\nNiagra Falls Youth Trip (28 photos)\nChalah Bake (29 photos)\nHannukah Fundraiser (12 photos)\nCommunity\nVideo\nKosher\nAccommodations\nDonate\nHome\nAbout\nSynagogue\nRabbi\nOfficers\nContact Us\nDvar Torah\nServices\nTimes & Date Calendar\nMinyan Times\nCalendar\nZmanim\nMikveh\nGallery\nNiagra Falls Youth Trip (28 photos)\nChalah Bake (29 photos)\nHannukah Fundraiser (12 photos)\nCommunity\nVideo\nKosher\nAccommodations\nDonate\nHome\nDonate\nHome\n>\nMikveh\nMikvah Myrtle Beach\nMikveh\nBeth-EL Orthodox Congregation of Myrtle Beach Mikveh\n(000) 000-0000 - Rabbanit Orly Elharar\n(WHATSAPP or text preffered)\nOpen by appointment. Please call 2-3 days in advance\nMikveh is located in the left rear of the building. (follow the path)\n(Suggested mikveh donation $25)\nThe Beth-EL Mikveh is Myrtle Beach's oldest mikveh. Newly Renovated and sponsored by Lilian Shamah in memory of Gadi ben Victoria z\"l, it has been operating for almost 40 years. Come and have a spa-like experience with a calming and spiritual ambience, always clean, upscale shower and amenities, all toiletries available for use.\nAvailable to all Jewish Women. We welcome you to please come and fulfill this Mitzvah with us. The Mikveh is the anchor of Taharat Hamishpacha and the foundation for every Jewish Family.\nמקוה\nהמקוה העירוני פועל בעיר כ- 40 שנה ונמצא בשירות קהילתינו,מקוה יפה,נקי,מסודר ונגיש לכל אישה המעוניינת לקיים מצווה זו,\nמצוות הטבילה ,הינה הבסיס ליסוד המשפחה היהודית לדורותי'ה\nהינך מוזמנת לביקור/טבילה\nהרבנית אורלי: (000) 000-0000\n13 Tevet 5787\nZmanim\nAlot Hashahar\n5:57am\nEarliest Talit - Tefilin\n6:27am\nSunrise\n7:17am\nLatest Shema\n9:45am\nZman Tefillah\n10:35am\nHatsot (Mid-Day)\n12:14pm\nMinha Gedola\n12:39pm\nMinha Ketana\n3:08pm\nPlag HaMincha\n4:10pm\nSunset\n5:12pm\nNightfall\n5:53pm\nMore >>\nMINYANIM TIMES\nShacharit\nSunday - Friday 8:10 AM\nRosh Chodesh 8:10 AM\nMincha/ Arvit\nMincha 15 minutes before sunset followed by Arvit\nShabbat & Yom Tov\nKabalat Shabbat\n20 minutes before sunset\nShacharit\n9:30 AM\nWeekly Youth activity at Beth ElTuesday 5-7 pm7th 8th & 9th grades welcome To pray learn and have fun Pizza and more הזמנה לתלמידי ז׳ח׳ט׳ למפגש שבועי בבית אלימי שלישי5:15-7:00•תפילה\nHome\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: (000) 000-0000 - Rabbanit Orly Elharar (WHATSAPP or text preffered) Open by appointment. Please call 2-3 days in advance …"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: (000) 000-0000 - Rabbanit Orly Elharar (WHATSAPP or text preffered) Open by appointment. Please call 2-3 days in advance …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

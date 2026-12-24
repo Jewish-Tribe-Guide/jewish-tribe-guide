@@ -79,16 +79,16 @@ export default function ItemsEditor({
               add()
             }
           }}
-          className="h-11.5 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-primary focus:outline-none"
+          className="h-11.5 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 text-[0.96875rem] text-slate-900 placeholder:text-slate-400 focus:border-slate-500 focus:outline-none"
         />
-        <button type="button" onClick={add} className="h-11.5 shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white px-4.5 text-[0.9375rem] font-bold text-primary hover:bg-slate-50">
+        <button type="button" onClick={add} className="h-11.5 shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white px-4.5 text-[0.9375rem] font-bold text-ink hover:bg-slate-50">
           Add
         </button>
       </div>
       {/* An empty list with no heading is nothing, not a gap under Add. */}
       {groups.filter((g) => g.label || g.names.length).map((g) => (
         <div key={g.mark}>
-          {g.label && <p className="pb-0.5 text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{g.label}</p>}
+          {g.label && <p className="pb-0.5 text-[0.8125rem] font-semibold text-muted">{g.label}</p>}
           <ul className="divide-y divide-slate-200/70">
             {g.names.map((name) =>
               open === name ? (
@@ -144,7 +144,7 @@ export default function ItemsEditor({
             <li key={name} className={`-mx-2.5 my-1 flex min-h-11.5 items-center gap-2.5 rounded-xl px-2.5 ${MARK_ROW['Taken off']}`}>
               <span className="flex-1 text-[0.96875rem] text-muted line-through">{name}</span>
               <MarkTag mark="Taken off" />
-              <button type="button" onClick={() => keep(name)} className="cursor-pointer text-[0.90625rem] font-bold text-primary">
+              <button type="button" onClick={() => keep(name)} className="cursor-pointer text-[0.90625rem] font-bold text-ink">
                 Keep
               </button>
             </li>

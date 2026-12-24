@@ -1,0 +1,196 @@
+{
+ "id": "12-young-israel-of-skokie",
+ "place": "Young Israel of Skokie",
+ "url": "https://www.youngisraelskokie.org/cal.php",
+ "capturedAt": 1798005458618,
+ "communityName": "Young Israel of Skokie",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-skokie",
+  "category": "synagogue",
+  "name": "Young Israel of Skokie",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.youngisraelskokie.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nBecome a Member\nContact Us\nDonate\nHome\nBecome a Member\nContact Us\nDonate\nHome\nAbout Us\nAbout the Rabbi\nLeadership\nCommunity Affairs\nBeginnings\nHealth and Safety\nKiddush Info\nContact Us\nMembership\nBecome a Member\nMembership Benefits\nHigh Holiday Reservations 5784\nPrograms\nYouth Programs\nWomen's Programs\nAdult Education\nChesed Programs\nClass Archives\nDonate\nMake a Donation\nOrder Memorial Board Plaques\nShul Calendar\nMy Account\nCalendar of Events\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nMore Filters/Views\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nYoung Israel of Skokie\nPrevious Month\nDecember 2026 •\nKislev/Teves 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Teves 10\nFast of Teves\n6:01am Fast Begins\n8:00am Shacharis\n3:55pm Mincha\n4:54pm Fast Ends\n21 Teves 11\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\n22 Teves 12\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\n23 Teves 13\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\nThursday, December 24, 2026:\n24 Teves 14\n6:20am Shacharis\n4:10pm Mincha/maariv\nFriday, December 25, 2026:\n25 Teves 15\n8:00am Shacharis\n4:05pm Candle Lighting\n4:10pm Mincha/Maariv\nSaturday, December 26, 2026:\n26 Teves 16\nVayechi\n9:00am Shacharis\n4:00pm Mincha\n5:07pm Havdalah\nSunday, December 27, 2026:\n27 Teves 17\n8:00am Shacharis\n4:15pm Mincha/Maariv\nMonday, December 28, 2026:\n28 Teves 18\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\nTuesday, December 29, 2026:\n29 Teves 19\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\nWednesday, December 30, 2026:\n30 Teves 20\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\nThursday, December 31, 2026:\n31 Teves 21\n6:20am Shacharis\n12:35pm Winter Mincha\n8:00pm Winter Maariv\n1 Teves 22\n8:00am Shacharis\n4:10pm Candle Lighting\n4:20pm Mincha/Maariv\n2 Teves 23\nShabbos Mevarchim\nShemos\n9:00am Shacharis\n4:05pm Mincha\n5:13pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Teves 5787\nFast of Teves\n6:01am\nFast Begins\n8:00am\nShacharis\n8:00 on Sundays\n3:55pm\nMincha\nAsara Beteves\n4:54pm\nFast Ends\n6:20am\nShacharis\n12:35pm\nWinter Mincha\n8:00pm\nWinter Maariv\n6:20am\nShacharis\n12:35pm\nWinter Mincha\n8:00pm\nWinter Maariv\n6:20am\nShacharis\n12:35pm\nWinter Mincha\n8:00pm\nWinter Maariv\nThursday, December 24, 2026 • 14 Teves 5787\n6:20am\nShacharis\n4:10pm\nMincha/maariv\nFriday, December 25, 2026 • 15 Teves 5787\n8:00am\nShacharis\nSecular holiday Shachrit\n4:05pm\nCandle Lighting\n4:10pm\nMincha/Maariv\nRosh Chodesh\nShabbos, December 26, 2026 • 16 Teves 5787\nParshas Vayechi\n9:00am\nShacharis\n4:00pm\nMincha\n5:07pm\nHavdalah\nLast Week\nNext Week\nSynagogue Location:\n8746 East Prairie, Skokie, IL 60076\nMain: (000) 000-0000\nMailing Address:\nYoung Israel Of Skokie, PO Box 1306\nSkokie, IL 60076-8306\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nSaturday, January 2, 2027:\n2 Teves 23\nShabbos Mevarchim\nShemos\n9:00am Shacharis\n4:05pm Mincha\n5:13pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:20 AM",
+   "Mincha Tue Dec 22 12:35 PM",
+   "Maariv Tue Dec 22 8:00 PM",
+   "Shacharis Wed Dec 23 6:20 AM",
+   "Mincha Wed Dec 23 12:35 PM",
+   "Maariv Wed Dec 23 8:00 PM",
+   "Shacharis Thu Dec 24 6:20 AM",
+   "Mincha & Maariv Thu Dec 24 4:10 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Mincha & Maariv Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 4:00 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:15 PM",
+   "Shacharis Mon Dec 28 6:20 AM",
+   "Mincha Mon Dec 28 12:35 PM",
+   "Maariv Mon Dec 28 8:00 PM",
+   "Shacharis Tue Dec 29 6:20 AM",
+   "Mincha Tue Dec 29 12:35 PM",
+   "Maariv Tue Dec 29 8:00 PM",
+   "Shacharis Wed Dec 30 6:20 AM",
+   "Mincha Wed Dec 30 12:35 PM",
+   "Maariv Wed Dec 30 8:00 PM",
+   "Shacharis Thu Dec 31 6:20 AM",
+   "Mincha Thu Dec 31 12:35 PM",
+   "Maariv Thu Dec 31 8:00 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Mincha & Maariv Fri Jan 1 4:20 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Mincha Sat Jan 2 4:05 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:20 AM",
+   "Mincha Tue Dec 22 12:35 PM",
+   "Maariv Tue Dec 22 8:00 PM",
+   "Shacharis Wed Dec 23 6:20 AM",
+   "Mincha Wed Dec 23 12:35 PM",
+   "Maariv Wed Dec 23 8:00 PM",
+   "Shacharis Thu Dec 24 6:20 AM",
+   "Mincha & Maariv Thu Dec 24 4:10 PM",
+   "Shacharis Fri Dec 25 8:00 AM",
+   "Mincha & Maariv Fri Dec 25 4:10 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 4:00 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:15 PM",
+   "Shacharis Mon Dec 28 6:20 AM",
+   "Mincha Mon Dec 28 12:35 PM",
+   "Maariv Mon Dec 28 8:00 PM",
+   "Shacharis Tue Dec 29 6:20 AM",
+   "Mincha Tue Dec 29 12:35 PM",
+   "Maariv Tue Dec 29 8:00 PM",
+   "Shacharis Wed Dec 30 6:20 AM",
+   "Mincha Wed Dec 30 12:35 PM",
+   "Maariv Wed Dec 30 8:00 PM",
+   "Shacharis Thu Dec 31 6:20 AM",
+   "Mincha Thu Dec 31 12:35 PM",
+   "Maariv Thu Dec 31 8:00 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Mincha & Maariv Fri Jan 1 4:20 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Mincha Sat Jan 2 4:05 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

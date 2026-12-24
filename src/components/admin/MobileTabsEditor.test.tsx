@@ -117,11 +117,9 @@ describe('MobileTabsEditor', () => {
   // What changed is held back, but can be a tab to see it (Nov 15). A
   // built-in screen is named as the site calls it, not as the picker
   // describes it: "What changed", not "What changed (held back…)".
-  it('What changed can be added, named as the site calls it', async () => {
-    const user = userEvent.setup()
-    const onChange = vi.fn()
-    renderWithProviders(<MobileTabsEditor tabs={[]} onChange={onChange} />)
-    await user.selectOptions(screen.getByLabelText('Add a tab'), 'changes')
-    expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ label: 'What changed', target: 'changes' })])
+  it('What changed is not offered (job 15: no public feed)', () => {
+    renderWithProviders(<MobileTabsEditor tabs={[]} onChange={vi.fn()} />)
+    const offered = Array.from((screen.getByLabelText('Add a tab') as HTMLSelectElement).options).map((o) => o.value)
+    expect(offered).not.toContain('changes')
   })
 })

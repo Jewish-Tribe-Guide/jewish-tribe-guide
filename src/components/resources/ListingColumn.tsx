@@ -57,8 +57,9 @@ export default function ListingColumn({ item, category, color, place, found, upv
     const onKey = (e: KeyboardEvent) => {
       // A dialog over the listing (Tell us about it, L2) has its own Escape;
       // closing the listing under it too left the box standing over the
-      // list (tracker 115).
-      if ((e.target as Element | null)?.closest?.('[aria-modal="true"]')) return
+      // list (tracker 115). So has a day's box beside its row (RowPopover,
+      // Dec 16): Escape closes the box, the arrows scroll it.
+      if ((e.target as Element | null)?.closest?.('[aria-modal="true"], [role="dialog"]')) return
       // While editing, Escape steps back one level (out of Request removal
       // into the edit, out of the edit to the listing), as Back does: the
       // editor's levels are entries (useEditorInAddress).
@@ -109,7 +110,7 @@ export default function ListingColumn({ item, category, color, place, found, upv
         <div className="lg:grid lg:grid-cols-[minmax(0,720px)_384px] lg:justify-between lg:gap-12">
           <div className="min-w-0">{listing}</div>
           <div className={editing ? 'hidden' : 'hidden lg:block'}>
-            <div className="sticky top-[4.5rem]">
+            <div className="sticky top-[calc(var(--chrome-top)+1rem)]">
               <OnwardSection item={item} category={category} color={color} onward={onward} aside />
             </div>
           </div>
@@ -134,7 +135,7 @@ export function ListingBar({ backLabel, onBack, position, onStep, onShowMap }: {
 
   return (
     <div className="mb-4 flex items-center justify-between gap-3" data-testid="listing-column-bar">
-      <button type="button" onClick={onBack} className="-ml-1 flex cursor-pointer items-center gap-0.5 rounded-md px-1 py-1 text-[0.9375rem] font-bold text-primary hover:underline">
+      <button type="button" onClick={onBack} className="-ml-1 flex cursor-pointer items-center gap-0.5 rounded-md px-1 py-1 text-[0.9375rem] font-bold text-ink hover:underline">
         <ChevronLeftIcon className="h-[18px] w-[18px]" />
         {backLabel}
       </button>

@@ -103,7 +103,7 @@ describe('BoxEditor, this week’s schedule', () => {
     const list = screen.getByTestId('minyan-box-list')
     expect(within(list).getAllByRole('button', { name: /^(Mincha|Shacharis)/ }).map((b) => b.textContent)).toEqual([
       'Mincha & Maariv 6:10 PM',
-      'Shacharis 9 AMKiddush after davening',
+      'Shacharis 9:00 AMKiddush after davening',
     ])
     expect(within(list).queryByText(/9:15/)).not.toBeInTheDocument()
 
@@ -153,7 +153,7 @@ describe('BoxEditor, this week’s schedule', () => {
     const lists = screen.getAllByTestId('minyan-box-list')
     expect(lists.map((l) => l.querySelector('p')!.textContent)).toEqual(['Oct 9–10', 'Oct 11–17'])
 
-    fireEvent.click(within(lists[1]).getByRole('button', { name: /^7 AM/ }))
+    fireEvent.click(within(lists[1]).getByRole('button', { name: /^7:00 AM/ }))
     const sheet = screen.getByRole('dialog', { name: 'Shacharis' })
     // Only the open week shows.
     expect(lists[0].closest('[hidden]')).not.toBeNull()

@@ -1,0 +1,140 @@
+{
+ "id": "25-congregation-dorshei-tzedek",
+ "place": "Congregation Dorshei Tzedek",
+ "url": "https://www.dorsheitzedek.org/cal.php",
+ "capturedAt": 1797975369919,
+ "communityName": "Congregation Dorshei Tzedek",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-dorshei-tzedek",
+  "category": "synagogue",
+  "name": "Congregation Dorshei Tzedek",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.dorsheitzedek.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nContact Us\nSearch\nDonate\nAbout Us\nSpiritual Life\nLearning\nYouth & Families\nCommunity\nSocial Justice\nIsrael-Gaza\nAbout Us\nSpiritual Life\nLearning\nYouth & Families\nCommunity\nSocial Justice\nIsrael-Gaza\nCalendar\nContact Us\nSearch\nDonate\nCalendar of Events\nCalendars to Show\nGeneral\nAdult Education\nBoard Meeting\nCommunity\nExecutive Committee Meeting\nMeeting\nReligious School\nRitual\nTikkun Olam\nYouth and Families\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Dorshei Tzedek\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\n9:30am Sunday Religious School\n10:00am Qahwa & Community\n11:00am Drawn By Jews\n21 Tevet 11\n8:00pm CDT Men's Group\n22 Tevet 12\n8:30am Mindful Mornings\n23 Tevet 13\n8:00am Highlanders Visibility Brigade\nThursday, December 24, 2026:\n24 Tevet 14\n8:30am Mindful Mornings\nFriday, December 25, 2026:\n25 Tevet 15\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n10:00am Zoom-Only Member-Led Shabbat Morning Service\nSunday, December 27, 2026:\n27 Tevet 17\nMonday, December 28, 2026:\n28 Tevet 18\nTuesday, December 29, 2026:\n29 Tevet 19\n8:30am Mindful Mornings\nWednesday, December 30, 2026:\n30 Tevet 20\n8:00am Highlanders Visibility Brigade\nThursday, December 31, 2026:\n31 Tevet 21\n8:30am Mindful Mornings\n1 Tevet 22\n2 Tevet 23\nShemot\n10:00am Shabbat Morning Services\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\n9:30am\n12:00pm\nSunday Religious School\nTemple Reyim\n10:00am\n11:45am\nQahwa & Community\nTemple Reyim, 1860 Washington St., Newton\n11:00am\n12:00pm\nDrawn By Jews\nTemple Reyim, 1860 Washington St., Newton\n8:00pm\n9:00pm\nCDT Men's Group\nZoom\nCDT's Men's Group meets the 3rd Monday of each month and is open to anyone who identifies with manhood.\n8:30am\n9:15am\nMindful Mornings\nZoom\nThis twice-weekly gathering combines guided and silent meditation to develop our capacity for mindful awareness and to cultivate qualities of patience, gratitude, and compassion.\n8:00am\n9:30am\nHighlanders Visibility Brigade\nThursday, December 24, 2026 • 14 Tevet 5787\n8:30am\n9:15am\nMindful Mornings\nZoom\nThis twice-weekly gathering combines guided and silent meditation to develop our capacity for mindful awareness and to cultivate qualities of patience, gratitude, and compassion.\nFriday, December 25, 2026 • 15 Tevet 5787\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n10:00am\n12:00pm\nZoom-Only Member-Led Shabbat Morning Service\nZoom\nLast Week\nNext Week\nCongregation Dorshei Tzedek | 60 Highland Street, West Newton, MA 02465 | (000) 000-0000 | name@example.org\nAffiliated with Reconstructing Judaism\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nAdult Education\nBoard Meeting\nCommunity\nExecutive Committee Meeting\nMeeting\nReligious School\nRitual\nTikkun Olam\nYouth and Families\nSaturday, January 2, 2027:\n2 Tevet 23\nShemot\n10:00am Shabbat Morning Services"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Dec 26 10:00 AM (Zoom only; Member-Led; until 12:00pm)",
+   "Shacharis Sat Jan 2 10:00 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat Dec 26 10:00 AM (Zoom only; Member-Led; until 12:00pm)",
+   "Shacharis Sat Jan 2 10:00 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

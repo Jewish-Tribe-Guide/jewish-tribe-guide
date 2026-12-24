@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Minyan, Tefillah } from './davening'
 import type { ReadRegularTime, RegularReading } from './scheduleUpdate'
+import { findingLines } from './shulWeekFiling'
 import { calendarListsUsual, fromReading, partOf, pick, sameNote, weekFrom, type DatedTime, type Finding, type Part, type SourceKind, type SourceRead, type WeekContext } from './shulTimes'
 
 // Each case here is a real one (docs/shul-watch-rebuild.md, "Steps" 3 and
@@ -330,6 +331,59 @@ describe('notes compared by what they say', () => {
   })
 })
 
+describe('sources that say different dates', () => {
+  // Shivtei Yeshuron, Dec 20: its calendar's next service was Sat Jan 2, its
+  // homepage's "Saturday, January 9th". The user judged the homepage right,
+  // and wants a case like it put to the admin, both sides shown, rather
+  // than settled by which kind of page ranks higher.
+  const D = { sat2: '2027-01-02', sat9: '2027-01-09' }
+  const weekA = { from: '2026-12-27', to: D.sat2 }
+  const weekB = { from: '2027-01-03', to: D.sat9 }
+  const usual = [m('shacharis', ['sat'], '10:00 AM', { notes: 'Meets the first weekend of every month' })]
+  const calendar = read(src('https://www.thelittleshul.org/calendar/', 'calendar'), 'schedule', { from: '2026-12-20', to: '2027-02-06' }, [t(D.sat2, 'shacharis', '10:00 AM'), t('2027-02-06', 'shacharis', '10:00 AM')], { lastPosted: '2027-02-06' })
+  const home = read(src('https://www.thelittleshul.org/', 'schedule'), 'schedule', { from: '2026-12-05', to: '2027-02-06' }, [t('2026-12-05', 'shacharis', '10:00 AM'), t(D.sat9, 'shacharis', '10:00 AM'), t('2027-02-06', 'shacharis', '10:00 AM')], { lastPosted: '2027-02-06' })
+  const on = (week: { from: string; to: string }) => ctx({ week, today: '2026-12-20', usual, zmanim: {} })
+
+  // The calendar gives Shabbos morning without Friday night, so it isn't
+  // the whole of Shabbos: its Jan 2 agrees with the usual times, and alone
+  // would file nothing.
+  it('the calendar’s Jan 2 goes to the admin, with the homepage’s “no minyan then” beside it', () => {
+    expect(part(weekFrom([calendar, home], on(weekA)), 'shabbos')).toMatchObject({
+      do: 'ask',
+      from: { source: { kind: 'calendar' } },
+      disagree: [{ from: { source: { id: 'https://www.thelittleshul.org/' } }, times: [] }],
+    })
+  })
+
+  it('the calendar’s empty week is taken, with the homepage’s Jan 9 beside it', () => {
+    expect(part(weekFrom([calendar, home], on(weekB)), 'shabbos')).toMatchObject({
+      do: 'take',
+      times: [],
+      disagree: [{ times: [{ date: D.sat9, time: '10:00 AM' }] }],
+    })
+  })
+
+  it('a week both give the same says nothing more', () => {
+    const feb = { from: '2027-01-31', to: '2027-02-06' }
+    const f = part(weekFrom([calendar, home], on(feb)), 'shabbos')
+    expect(f).not.toHaveProperty('disagree')
+    expect(f).toMatchObject({ do: 'nothing', reason: 'agrees' })
+  })
+
+  it('the admin’s item shows both', () => {
+    const f = part(weekFrom([calendar, home], on(weekB)), 'shabbos') as Extract<Finding, { do: 'take' }>
+    expect(findingLines(f)).toContain('But thelittleshul.org says: Shacharis Sat Jan 9 10:00 AM')
+    const a = part(weekFrom([calendar, home], on(weekA)), 'shabbos') as Extract<Finding, { do: 'ask' }>
+    expect(findingLines(a)).toContain('But thelittleshul.org has no minyan then')
+  })
+
+  it('a newsletter is still the shul’s word for its week: BZBI’s calendar isn’t set beside it', () => {
+    const cal = read(src('calendar', 'calendar'), 'schedule', WEEK, [t(SUN, 'shacharis', '9:00 AM')])
+    const email = read(src('email', 'newsletter'), 'schedule', WEEK, weekdayTimes())
+    expect(part(weekFrom([cal, email], ctx()), 'weekdays')).not.toHaveProperty('disagree')
+  })
+})
+
 describe('fromReading: a reader’s reply as the rules take it', () => {
   const rt = (tefillah: Tefillah, days: ReadRegularTime['days'], time: string, extra: Partial<ReadRegularTime> = {}): ReadRegularTime => ({ id: `${tefillah}${time}`, tefillah, days, time, quote: `${tefillah} ${time}`, checked: true, ...extra })
   const reading = (times: ReadRegularTime[], extra: Partial<RegularReading> = {}): RegularReading => ({ kind: 'week', complete: false, season: null, title: null, startsOn: null, from: null, to: null, times, ...extra })
@@ -367,6 +421,13 @@ describe('fromReading: a reader’s reply as the rules take it', () => {
       { week: WEEK },
     )
     expect(page).toMatchObject({ shape: 'highlight', heading: 'This Shabbat', shows: { from: THU, to: SAT }, cancelled: [{ date: FRI }] })
+  })
+
+  it('a page of dates alone keeps its last date, as a calendar does; one with usual times doesn’t', () => {
+    const dates = reading([rt('shacharis', ['sat'], '10:00 AM', { date: '2025-12-05' }), rt('shacharis', ['sat'], '10:00 AM', { date: '2026-01-09' })], { complete: true })
+    expect(fromReading(dates, src('home', 'schedule'), { week: WEEK })).toMatchObject({ lastPosted: '2026-01-09', shows: { from: '2025-12-05', to: '2026-01-09' } })
+    const mixed = reading([rt('shacharis', ['sat'], '10:00 AM', { date: '2026-01-09' }), rt('shacharis', ['mon'], '7:00 AM')])
+    expect(fromReading(mixed, src('home', 'page'), { week: WEEK })).not.toHaveProperty('lastPosted')
   })
 })
 

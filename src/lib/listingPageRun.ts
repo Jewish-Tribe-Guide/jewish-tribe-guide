@@ -29,17 +29,23 @@ import {
 } from '@/lib/calendarFeed'
 import { dateText, readSchedules, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
 import { buildCatalog, readMessage } from '@/lib/messageReader'
-import { fieldsEdit, readFieldChanges } from '@/lib/fieldChanges'
+import { fieldsEdit, readFieldChanges, type FieldRead } from '@/lib/fieldChanges'
 import { replacePendingSuggestion, submitListingUpdate } from '@/lib/submissionStore'
 import { TIMES_PART_LABELS, partKey, partLines, readPartSource, splitParts, weekChangesTimes, type PageParts, type PartGiven, type PartReading, type PartSource } from '@/lib/timesParts'
 import { hoursSections, readSectionSource, splitSections, type HoursSection, type SectionSource } from '@/lib/hoursSections'
 import { CONTACT_SECTION, contactBoxName, contactFields, googleKeeps, pageContacts, readContacts, type ContactField, type ContactReading, type PageContacts } from '@/lib/contactRead'
 import { confirmFromSource } from '@/lib/sourceConfirm'
-import { readShulPage } from '@/lib/shulPageRead'
-import { getReadings, otherShulPages, otherShulReads } from '@/lib/watchStore'
+import { THEIR_WEBSITE } from '@/lib/sourceNames'
+import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
+import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
+import { readSectionHours } from '@/lib/sectionHours'
+import { readSectionNotes } from '@/lib/sectionNotes'
+import { framesMarkup, mayHoldFramedWords } from '@/lib/framedWords'
+import { DEFAULT_READER_MODEL } from '@/lib/readQuestion'
 import type { SourceRead } from '@/lib/shulTimes'
 import { withMinyanLinks } from '@/lib/minyanLinks'
+import { monthBoxes, monthEnd, nextDay, nextMonthLink, withinItsDays } from '@/lib/monthGrid'
 import { withoutTodaysDate } from '@/lib/todaysDateLine'
 import type { MenuReadBudget } from '@/lib/menuWatchRun'
 import type { CategoryConfig } from '@/lib/categories'
@@ -60,6 +66,7 @@ import {
   pageCheck,
   pageReadBoxes,
   pageReadsFor,
+  notesFromHoursPage,
   sameNoteAsListed,
   type PageReads,
 } from '@/lib/listingPageWatch'
@@ -101,16 +108,35 @@ export function calendarEmptyNote({ from, to, next }: CalendarEmpty): string {
  *  site's runs to thousands of words, crowding out the times in what the
  *  AI is given, and a new menu item isn't a change to the page.
  *  `pictures`: a shul's page, whose calendar may be posted as pictures. */
+/** Fewer characters of words than this, a page may be drawn by a script.
+ *  The menu reader's bar (menuReader's MIN_TEXT). */
+const SCRIPT_DRAWN_BELOW = 200
+
 export async function readListingPage(url: string, opts: { timezone: string; fetchImpl?: typeof fetch; now?: number; pictures?: boolean; trouble?: (t: Trouble) => void; render?: Render | null }): Promise<PageSource | null> {
   let refused = false
   const fetched = await fetchPublic(url, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS, trouble: (t) => ((refused ||= t.why === 'refused'), opts.trouble?.(t)) })
-  // Turned the reader away (401, 403, 429): drawn in a browser when the
+  // Turned the reader away (401, 403, 406, 429): drawn in a browser when the
   // caller can, as readMenuPage does (Nov 29). Chabad of the Main Line's
   // schedule answered the reader 403 and a browser in full.
-  const drawn = !fetched && refused && opts.render ? await opts.render(url, opts.trouble) : null
-  const page = fetched ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
+  // A page with almost no words may be drawn by a script, as the menu
+  // reader finds (findMenus): drawn too, and read as drawn if that has more.
+  // Young Israel of St. Louis's site is an empty <div id="react-entrypoint">
+  // until its script runs (Dec 18).
+  const words = (body: string) => htmlToText(body).length
+  const scriptDrawn = fetched?.type === 'html' && !isIcs(fetched.body) && words(fetched.body) < SCRIPT_DRAWN_BELOW
+  const drawn = opts.render && ((!fetched && refused) || scriptDrawn) ? await opts.render(url, opts.trouble) : null
+  let page = (fetched && !(scriptDrawn && drawn && words(drawn.body) > words(fetched.body)) ? fetched : null) ?? (drawn && { url: drawn.url, type: 'html' as const, body: drawn.body })
   if (!page) return null
   if (page.type === 'pdf') return { url: page.url, text: null, pdf: page.body }
+  // A shul's times kept in a box the page embeds, not in its own words
+  // (Young Israel of Cherry Hill's Wix table, Dec 22): when the page's
+  // words give no davening time and it embeds something, it is drawn and
+  // its boxes' words are read as part of it (framedWords.ts).
+  if (opts.pictures && opts.render && !isIcs(page.body) && !hasDaveningTimes(htmlToText(page.body)) && mayHoldFramedWords(page.body)) {
+    const framed = drawn ?? (await opts.render(url, opts.trouble))
+    const more = framed?.frames?.length ? framesMarkup(framed.frames) : ''
+    if (more && hasDaveningTimes(htmlToText(more))) page = { ...page, body: `${page.body}${more}` }
+  }
   const today = dayInTimezone(opts.timezone, opts.now ?? Date.now())
   const weeks = calendarWeeks(today)
   // From this week's Sunday, so the text is the same all week (withCalendar).
@@ -145,8 +171,14 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   // Its WhatsApp groups and Zoom links with their addresses, so the
   // reader can give a minyan its own (minyanLinks.ts). Without a line
   // that only says what day it is, so the page isn't new every night
-  // (todaysDateLine.ts).
-  const text = withoutTodaysDate(htmlToText(withMinyanLinks(page.body.replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
+  // (todaysDateLine.ts). A month of dated boxes only from this Sunday to
+  // the weeks read: its earlier days crowd the reader into stopping
+  // before Shabbos (monthGrid.ts). To the last week a shul's page is read
+  // for (pageWeeks): cut at the feed's two weeks, New Rochelle's month
+  // stopped at Dec 26 when six were asked (Dec 19).
+  const readTo = pageWeeks(today).at(-1)!.to
+  const month = withinItsDays(page.body, first, readTo) + (await laterMonths(page.body, page.url, readTo, opts))
+  const text = withoutTodaysDate(htmlToText(withMinyanLinks(month.replace(/<nav\b[\s\S]*?<\/nav\s*>/gi, ' '))), today)
   // Its phones and emails, read by code (contactRead.ts): in its words and
   // its tel: and mailto: links, its menus' included.
   const contacts = pageContacts(htmlToText(page.body), page.body)
@@ -159,6 +191,26 @@ export async function readListingPage(url: string, opts: { timezone: string; fet
   }
   const got = withCalendar(page.url, text, entries, weeks, calendar !== null)
   return got && { ...got, contacts, ...(calendarEmpty ? { calendarEmpty } : {}), ...(calendar ? { calendar } : {}) }
+}
+
+/** A month page's next months, as far as `to`: their boxes from the day
+ *  after the last one read. A month page shows one month, so New
+ *  Rochelle's December stopped at Jan 2 of the six weeks asked (Dec 19).
+ *  Each comes the way a page does: fetched, or drawn when the reader is
+ *  turned away (ShulCloud's are). At most two: six weeks span three
+ *  months at most. */
+async function laterMonths(body: string, url: string, to: string, opts: { fetchImpl?: typeof fetch; render?: Render | null; trouble?: (t: Trouble) => void }): Promise<string> {
+  let [html, at, more] = [body, url, '']
+  for (let n = 0; n < 2; n++) {
+    const end = monthEnd(html)
+    const next = end && end < to ? nextMonthLink(html, at) : null
+    if (!end || !next) break
+    const got = (await fetchPublic(next, { fetchImpl: opts.fetchImpl, headers: WATCH_FETCH_HEADERS }).catch(() => null)) ?? (opts.render ? await opts.render(next, opts.trouble).catch(() => null) : null)
+    const boxes = got && 'body' in got && typeof got.body === 'string' ? monthBoxes(got.body, nextDay(end), to) : null
+    if (!got || !boxes) break
+    ;[html, at, more] = [got.body as string, next, more + boxes]
+  }
+  return more
 }
 
 /** The calendar's services with the join links their own pages give: a
@@ -244,6 +296,8 @@ export type PageReading = {
   parts?: PartGiven[]
   /** A shul's page, as sources (shulPageRead.ts): kept on its check. */
   shulReads?: SourceRead[]
+  /** A page read for hours: the hours fields it gave (notesFromHoursPage). */
+  hoursGiven?: string[]
 }
 
 /** The last morning a shul's page was due its read, changed or not (the
@@ -272,6 +326,7 @@ export async function readPageFor(
     others,
     otherReads = [],
     otherPages = [],
+    hoursElsewhere = [],
     watchUrl,
     waiting = [],
     where,
@@ -290,6 +345,8 @@ export async function readPageFor(
     otherReads?: readonly SourceRead[]
     /** A shul's other pages and the parts each gave (speaksFor). */
     otherPages?: readonly PageParts[]
+    /** The place's other pages read for hours, and the hours each gave. */
+    hoursElsewhere?: readonly { url: string; hours: readonly string[] }[]
     /** The watch's own address, which otherPages know it by. */
     watchUrl?: string
     /** Weeks waiting in To do: the newsletter's, and other pages'. */
@@ -303,23 +360,55 @@ export async function readPageFor(
   if (reads.kind === 'times') return readShulPage(listing, category, reads.key, { ...source, text }, source.url ?? '', { apiKey, where, now, fetchImpl, others, otherReads, otherPages, watchUrl, waiting, memo })
   // Weekly hours: the any-field reader (messageReader.ts), told only of this
   // listing, and only its hours kept.
-  const intro = hoursNowIntro(listing.name, category, reads.keys, listing, reads.notes)
-  // Only the hours fields it reads are offered (pageReadsFor).
-  const offered = { ...category, detailFields: category.detailFields.filter((f) => f.type !== 'hours' || reads.keys.includes(f.key)) }
-  const reading = await readMessage(
-    {
-      text: text !== null ? `${intro ? `${intro}\n\n` : ''}${listing.name}’s own web page (${source.url ?? ''}), as it reads today:\n\n${text}` : intro ?? '',
-      images: source.pdf ? [{ mime: 'application/pdf', b64: source.pdf }] : [],
-    },
-    buildCatalog([listing], [offered]),
-    { apiKey, communityName, about: listing.id, fetchImpl },
-  )
-  const changes = sameNoteAsListed(hoursReads(reading.proposals, listing.id, reads.keys, reads.notes), reads.notes, listing)
+  const sections = hoursSections(category, reads.keys)
+  // Each section's hours come from the page's own lines: the AI says which
+  // lines give them, code reads the days and checks the times
+  // (sectionHours.ts, Dec 22). A page with no words (a PDF), or a reading
+  // that failed, is read the old way: once, by the any-field reader
+  // (messageReader.ts), told only of this listing, and only its hours kept.
+  const asked = sections.flatMap((s) => (s.hours ? [{ key: s.hours, label: s.label }] : []))
+  const fromLines = text && asked.length ? await readSectionHours(listing.name, asked, text, { apiKey, address: listing.address, fetchImpl }).catch(() => null) : null
+  let read: FieldRead[]
+  if (fromLines) read = fromLines
+  else {
+    const intro = hoursNowIntro(listing.name, category, reads.keys, listing, reads.notes)
+    // Only the hours fields it reads are offered (pageReadsFor).
+    const offered = { ...category, detailFields: category.detailFields.filter((f) => f.type !== 'hours' || reads.keys.includes(f.key)) }
+    const reading = await readMessage(
+      {
+        text: text !== null ? `${intro ? `${intro}\n\n` : ''}${listing.name}’s own web page (${source.url ?? ''}), as it reads today:\n\n${text}` : intro ?? '',
+        images: source.pdf ? [{ mime: 'application/pdf', b64: source.pdf }] : [],
+      },
+      buildCatalog([listing], [offered]),
+      { apiKey, communityName, about: listing.id, fetchImpl },
+    )
+    read = hoursReads(reading.proposals, listing.id, reads.keys, reads.notes)
+  }
+  // Each section's notes are built from the page's own lines too, so an
+  // unchanged page gives the same note every time (sectionNotes.ts; the
+  // user, Dec 22).
+  const noteSections = sections.flatMap((s) => (s.notes ? [{ key: s.notes, label: s.label }] : []))
+  if (text && noteSections.length) {
+    // A line's answer is kept with the watch's readings, under the model
+    // that gave it, so an unchanged line is decided once.
+    const kept = memo && {
+      recall: (section: string, line: string) => {
+        const was = memo.recall(['note line', section, line], DEFAULT_READER_MODEL, '')
+        return typeof was === 'boolean' ? was : undefined
+      },
+      keep: (section: string, line: string, takes: boolean) => memo.keep(['note line', section, line], DEFAULT_READER_MODEL, '', takes),
+    }
+    const notes = await readSectionNotes(listing.name, noteSections, text, { apiKey, address: listing.address, listed: listing as unknown as Record<string, unknown>, fetchImpl, kept }).catch(() => null)
+    if (notes) read = [...read.filter((c) => !reads.notes.includes(c.key)), ...Object.entries(notes).map(([key, value]) => ({ key, value }))]
+  }
+  const owned = notesFromHoursPage(read, sections, hoursElsewhere)
+  const changes = sameNoteAsListed(owned.changes, reads.notes, listing)
   const lines = hoursReadLines(changes, category)
-  if (changes.length === 0) return { read: lines, proposal: null }
+  const given = { hoursGiven: owned.given, ...(owned.left.length ? { note: owned.left.map((l) => `${l.label} notes left to ${l.url}, which gives the hours.`).join(' ') } : {}) }
+  if (changes.length === 0) return { read: lines, proposal: null, ...given }
   const { values, unread } = readFieldChanges(category, listing, changes)
   const { submission, lines: edits } = fieldsEdit(category, listing, values)
-  return { read: lines, proposal: edits.length ? { submission, lines: edits, keys: [...reads.keys, ...reads.notes] } : null, ...(unread.length ? { unread } : {}) }
+  return { read: lines, proposal: edits.length ? { submission, lines: edits, keys: [...reads.keys, ...reads.notes] } : null, ...(unread.length ? { unread } : {}), ...given }
 }
 
 /** What the page would change on the listing, or nothing. */
@@ -462,12 +551,13 @@ export async function runListingPageWatch(
   const stoodBehind =
     !opts.full && !!watch.pageHash && watch.lastCheck?.queue === 'waiting' && watch.lastCheck.result === 'differs' && !(await pendingSuggestions(watch.communityId, listing.id)).length
   const stillAgrees = watch.lastCheck?.result === 'agrees' && !listingMoved
-  // A shul page's kept readings, read once and only when needed; a check
-  // made without reading again carries them on (readingMemo.ts).
+  // A page's kept readings (a shul's times, a mikvah's note lines), read
+  // once and only when needed; a check made without reading again carries
+  // them on (readingMemo.ts).
   let kept: Promise<Readings> | null = null
-  const keptReadings = () => (kept ??= reads.kind === 'times' ? getReadings(watch.communityId, watch.url) : Promise.resolve({}))
+  const keptReadings = () => (kept ??= getReadings(watch.communityId, watch.url))
   const dated = async (o: WatchOutcome, agrees: boolean): Promise<WatchOutcome> => {
-    if (reads.kind === 'times' && o.check && !o.check.readings) {
+    if (o.check && !o.check.readings) {
       const had = await keptReadings()
       if (Object.keys(had).length) o = { ...o, check: { ...o.check, readings: had } }
     }
@@ -478,7 +568,7 @@ export async function runListingPageWatch(
     // the same page listed dishes the listing didn't have.
     const contactAgrees = !!contactReading && Object.keys(contactReading.changes).length === 0
     const boxes = agrees ? pageReadBoxes(category, listing as unknown as Record<string, unknown>, reads, contactAgrees) : contactAgrees ? [CONTACT_SECTION] : []
-    if (o.ok && boxes.length) await confirmFromSource(watch.communityId, [listing.id], listing.name, boxes, new Date(opts.now ?? Date.now()).toISOString())
+    if (o.ok && boxes.length) await confirmFromSource(watch.communityId, [listing.id], THEIR_WEBSITE, boxes, new Date(opts.now ?? Date.now()).toISOString())
     return o
   }
   // Else the first read sets the baseline; an unchanged page is left alone.
@@ -544,9 +634,10 @@ async function readAndFile(
   blocked: boolean,
   opts: { fetchImpl?: typeof fetch; apiKey: string; now?: number; full?: boolean; changed: boolean; pageHash: string; compareOnly?: boolean; where: CommunityPlace; communityName: string; readings?: () => Promise<Readings> },
 ): Promise<WatchOutcome> {
-  // A shul's page: the same words read as they were last time, and what
-  // this read used kept for the next (readingMemo.ts).
-  const memo = reads.kind === 'times' ? readingMemo(await opts.readings?.()) : undefined
+  // The same words read as they were last time (a shul's times, a
+  // mikvah's note lines), and what this read used kept for the next
+  // (readingMemo.ts).
+  const memo = readingMemo(await opts.readings?.())
   const o = await readAndFileOnce(watch, listing, category, reads, source, waitingNow, blocked, { ...opts, memo })
   const used = memo?.used()
   return o.check && used && Object.keys(used).length ? { ...o, check: { ...o.check, readings: used } } : o
@@ -578,8 +669,9 @@ async function readAndFileOnce(
     })
     const shul = reads.kind === 'times' && !!listing.id
     const [otherReads, otherPages] = shul ? await Promise.all([otherShulReads(watch.communityId, listing.id, watch.url), otherShulPages(watch.communityId, listing.id, watch.url)]) : [[], []]
+    const hoursElsewhere = reads.kind === 'hours' && listing.id ? await otherHoursPages(watch.communityId, listing.id, watch.url) : []
     const others = () => listApprovedResources(watch.communityId, { withHidden: true })
-    reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, otherPages, watchUrl: watch.url, waiting, memo })
+    reading = await readPageFor(listing, category, reads, source, { apiKey, communityName: opts.communityName, where: opts.where, fetchImpl: opts.fetchImpl, now: opts.now, others, otherReads, otherPages, hoursElsewhere, watchUrl: watch.url, waiting, memo })
   } catch (err) {
     return { ok: false, error: `${changed ? 'The page changed, and the AI' : 'The AI'} couldn’t read it (${err instanceof Error ? err.message : String(err)})` }
   }
@@ -589,6 +681,7 @@ async function readAndFileOnce(
   const check = (queue: WatchCheck['queue'], also?: string) => ({
     ...pageCheck(reads.kind, checkFrom(source, { pictures: !!source.pictures?.length }), reading.read, { differences: proposal?.lines ?? [], queue, note: [reading.note, also].filter(Boolean).join(' ') || undefined, unread: reading.unread, parts: reading.parts }),
     ...(shulReads?.length ? { shulReads } : {}),
+    ...(reading.hoursGiven ? { hoursGiven: reading.hoursGiven } : {}),
   })
   if (!proposal || opts.compareOnly) return { ok: true, filed: 0, pageHash, check: check(null) }
   // A shul's times: filed as the parts they change, each on its own.

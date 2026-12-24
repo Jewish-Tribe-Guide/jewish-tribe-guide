@@ -1,0 +1,156 @@
+{
+ "id": "37-u-city-shul",
+ "place": "U. City Shul",
+ "url": "https://www.ucityshul.org/",
+ "capturedAt": 1798005458618,
+ "communityName": "U. City Shul",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-u-city-shul",
+  "category": "synagogue",
+  "name": "U. City Shul",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ucityshul.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nAbout Us\nContact Us\nVisitors\nDonate\nHome\nDonate\nWelcome to\nU. City Shul!\nHome\nOur Mission\nOur mission is to create a warm and caring community, offering our congregants the means to achieve the next spiritual level fostering individual and personal growth while maintaining Jewish values.\nMinyan Times\nWeekday Schedule:\nShacharis (Sunday): 7:15 & 8:30 am\nShacharis (Mon to Fri): 7:00 & 8:20 am\nMincha/Ma'ariv: 15-20 Mins Before Sunset\nShabbos Schedule:\nFriday Mincha/Kabbalas Shabbos:\nWinter: 15-20 Mins Before Sunset\nSummer: 15-20 Before Plag and 7 pm\n​Shabbos Day Shacharis: 8:50 am\nShabbos Day Mincha: 30-35 Minutes Before Sunset\nMotzei Shabbos Maariv: 45 Mins after Sunset\n13 Teves 5787\nFriday Night\nCandle Lighting : 4:27pm\nShabbos Day\nHavdalah : 5:32pm\nThis week's Torah portion is Parshas Vayechi\nShabbos, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:27pm\nHavdalah\nMotzei Shabbos, Dec 26, 5:32pm\nShabbos Mevarchim\nShabbos, Jan 2\nView Calendar\nJoin Our Mailing List\nZmanim\nAlos Hashachar\n6:05am\nEarliest Tallis\n6:17am\nNetz (Sunrise)\n7:17am\nLatest Shema\n9:38am\nZman Tefillah\n10:26am\nChatzos (Midday)\n12:00pm\nMincha Gedola\n12:24pm\nMincha Ketana\n2:46pm\nPlag HaMincha\n3:45pm\nShkiah (Sunset)\n4:44pm\nTzais Hakochavim\n5:28pm\nMore >>\nname@example.org | (000) 000-0000 | 700 North and South Rd, University City, MO 63130, USA\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Sun 7:15 AM",
+   "Shacharis Mon–Fri 8:20 AM",
+   "Shacharis Sun 8:30 AM",
+   "Shacharis Sat 8:50 AM",
+   "Mincha & Kabbalas Shabbos Fri 7:00 PM · Summer",
+   "Maariv Sat 45 min after Sunset",
+   "Mincha & Maariv Sun–Thu 15-20 Mins Before Sunset",
+   "Mincha & Kabbalas Shabbos Fri 15-20 Mins Before Sunset · Winter",
+   "Mincha Sat 30-35 Minutes Before Sunset"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Sun 7:15 AM",
+   "Shacharis Mon–Fri 8:20 AM",
+   "Shacharis Sun 8:30 AM",
+   "Shacharis Sat 8:50 AM",
+   "Mincha & Kabbalas Shabbos Fri 7:00 PM · Summer",
+   "Maariv Sat 45 min after Sunset",
+   "Mincha & Maariv Sun–Thu 15-20 Mins Before Sunset",
+   "Mincha & Kabbalas Shabbos Fri 15-20 Mins Before Sunset · Winter",
+   "Mincha Sat 30-35 Minutes Before Sunset"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

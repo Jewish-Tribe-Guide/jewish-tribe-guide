@@ -21,6 +21,15 @@ describe('a box’s date', () => {
     expect(sectionConfirmedAt(shul, 'contact')).toBeUndefined()
   })
 
+  // The user, Dec 16: a read of the place's own website was named for the
+  // place ("Confirmed by Mekor Habracha"), as if the shul had confirmed it.
+  // Only a person confirms (AI rule 5); another source keeps its name.
+  it('a check of the place’s own website, named for the place before Dec 16, says their website', () => {
+    const shul = makeListing({ name: 'Mekor Habracha', sectionConfirmed: { weekday: OCT(23), kosher: OCT(23) }, sectionFrom: { weekday: { from: 'Mekor Habracha', at: OCT(23) }, kosher: { from: 'Keystone-K', at: OCT(23) } } })
+    expect(sectionSource(shul, 'weekday')).toEqual({ from: 'their website', at: OCT(23) })
+    expect(sectionSource(shul, 'kosher')).toEqual({ from: 'Keystone-K', at: OCT(23) })
+  })
+
   it('a visitor’s Yes after the check is the visitor’s', () => {
     const shul = makeListing({ sectionConfirmed: { weekday: OCT(23) }, sectionFrom: { weekday: { from: 'A shul', at: OCT(20) } } })
     expect(sectionSource(shul, 'weekday')).toBeUndefined()

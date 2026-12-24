@@ -82,6 +82,31 @@ describe('parseAsk', () => {
     expect(parseAsk('is there a place open that sells cheese').openNow).toBe(true)
   })
 
+  it('reads a weekday after "open" as that day, not as now (Dec 14)', () => {
+    // "dairy open sunday" asked on a Monday was read as open right now,
+    // and "sunday" dropped as a word no listing has: a confident wrong
+    // answer.
+    const cases: [string, string][] = [
+      ['dairy open sunday', 'sun'],
+      ["what's open on sunday", 'sun'],
+      ['pizza open this friday', 'fri'],
+      ['bakery open sundays', 'sun'],
+      ['is the mikvah open on Tuesday', 'tue'],
+    ]
+    for (const [input, day] of cases) {
+      const q = parseAsk(input)
+      expect(q.openOn?.day, input).toBe(day)
+      expect(q.openNow, input).toBe(false)
+      expect(q.openToday, input).toBe(false)
+      expect(q.terms.join(' '), input).not.toMatch(/open|sunday|friday|tuesday/)
+    }
+    expect(parseAsk('dairy open sunday').openOn).toEqual({ day: 'sun', label: 'Sunday' })
+    expect(parseAsk('dairy open sunday').terms).toEqual(['dairy'])
+    expect(parseAsk('food open now').openOn).toBeNull()
+    // A minyan's day is when it is, not opening hours.
+    expect(parseAsk('mincha sunday').openOn).toBeNull()
+  })
+
   it('gives the same answer every time it is asked', () => {
     // Both patterns are global regexes; `.test()` on one keeps its place
     // between calls, which would make every second "near me" come out false.
@@ -111,7 +136,7 @@ describe('parseAsk', () => {
     expect(when('shabbos morning minyan')?.[0]).toMatchObject({ day: 'sat', label: 'Shabbos morning' })
     expect(when('motzei shabbos maariv')?.[0]).toMatchObject({ day: 'sat', label: 'Motzei Shabbos' })
     expect(when('kabbalas shabbos')?.map((w) => w.label)).toEqual(['Friday night', 'Shabbos'])
-    expect(parseAsk('kabbalas shabbos').minyan?.tefillos).toEqual(['kabbalas_shabbos'])
+    expect(parseAsk('kabbalas shabbos').minyan?.tefillos).toEqual(['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'])
     expect(parseAsk('kabbalas shabbos').times).toBeNull()
     for (const q of ['shacharis tomorrow', 'friday night minyan', 'shabbos morning minyan']) expect(parseAsk(q).terms, q).toEqual([])
     // Not a minyan question: the day stays the store's.
@@ -126,7 +151,7 @@ describe('parseAsk', () => {
     expect(when('shemini atzeret davening')?.[0].label).toBe('Shemini Atzeres')
     expect(when("sh'mini atzeres minyan")?.[0].label).toBe('Shemini Atzeres')
     expect(when('maariv simchat torah night')).toEqual([
-      { day: { name: 'Simchas Torah', festival: false, night: true }, label: 'Simchas Torah night', tefillos: ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos'] },
+      { day: { name: 'Simchas Torah', festival: false, night: true }, label: 'Simchas Torah night', tefillos: ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'] },
     ])
     expect(when('shacharis sukkot')?.[0].day).toEqual({ name: 'Sukkos', festival: true, night: false })
     expect(when('mincha erev yom kippur')?.[0].label).toBe('Erev Yom Kippur')
@@ -139,7 +164,7 @@ describe('parseAsk', () => {
 
   it('reads a minyan question: which tefillah, and a time if one was said', () => {
     expect(parseAsk('is there a maariv minyan at 6:45').minyan).toEqual({
-      tefillos: ['maariv', 'mincha_maariv'],
+      tefillos: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos_maariv'],
       at: { hour: 6, minute: 45, meridiem: null },
       when: null,
     })
@@ -406,7 +431,7 @@ describe('parseAsk — the eruv', () => {
 describe('parseAsk — Shabbos and the day’s times', () => {
   it('reads which time is asked for', () => {
     const cases: [string, string][] = [
-      ['when is candle lighting', 'candles'], ['candle lighting this Friday', 'candles'], ['licht bentchen', 'candles'], ['when does Shabbos start', 'candles'],
+      ['when is candle lighting', 'candles'], ['candle lighting this Friday', 'candles'], ['candles', 'candles'], ['candles friday', 'candles'], ['when are candles tonight', 'candles'], ['licht bentchen', 'candles'], ['when does Shabbos start', 'candles'],
       ['when does shabbos end', 'havdalah'], ['havdalah', 'havdalah'], ['when is Shabbat over', 'havdalah'], ['motzei shabbos', 'havdalah'],
       ['shabbos times', 'shabbos'], ['when is shabbos', 'shabbos'],
       ['when is shkia today', 'Sunset'], ['sunset', 'Sunset'], ['netz', 'Sunrise'], ['latest shema', 'Latest Shema'], ['tzeis', 'Nightfall'],
@@ -419,7 +444,7 @@ describe('parseAsk — Shabbos and the day’s times', () => {
   })
 
   it('leaves searches for things to the listings', () => {
-    for (const input of ['shabbos', 'shabbos candles', 'havdalah candles', 'havdalah set', 'shabbos food', 'mincha before shkia']) expect(parseAsk(input).times, input).toBeNull()
+    for (const input of ['shabbos', 'shabbos candles', 'havdalah candles', 'buy candles', 'candles for shabbos', 'havdalah set', 'shabbos food', 'mincha before shkia']) expect(parseAsk(input).times, input).toBeNull()
   })
 })
 

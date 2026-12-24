@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Right now with the next minyan, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1900px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:26px 0 8px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 18px;max-width:1100px}
+.row{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px;min-height:42px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:8px}.card img{display:block;width:360px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:22px;max-width:1150px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main><h1>Right now with the next minyan</h1>
+<p>A third row under Food and Grocery: the next minyan anywhere in Philly, which opens that day's davening times. Each phone is the real home on dev at 7:20 AM, 1:10 PM and 10:40 PM on a Monday. A is the row as the site already draws it when an admin chooses it; B and C change only its words. Nothing is built.</p>
+<h2>A. As the site draws it today</h2><p style="margin:0 0 8px">"next at 2 PM · Kahal Kadosh Mikveh Isr…": long shul names are cut</p><div class="row">
+<div><div class="lab">7:20 AM, light</div><div class="card"><img src="right-now-minyan-dec13/a-morning-light.png"></div></div>
+<div><div class="lab">1:10 PM, light</div><div class="card"><img src="right-now-minyan-dec13/a-afternoon-light.png"></div></div>
+<div><div class="lab">10:40 PM, light</div><div class="card"><img src="right-now-minyan-dec13/a-night-light.png"></div></div>
+<div><div class="lab">1:10 PM, dark</div><div class="card"><img src="right-now-minyan-dec13/a-afternoon-dark.png"></div></div></div>
+<h2>B. Without "next at"</h2><p style="margin:0 0 8px">Shorter; a long name is still cut (Temple Beth Zion-Beth Israel)</p><div class="row">
+<div><div class="lab">7:20 AM, light</div><div class="card"><img src="right-now-minyan-dec13/b-morning-light.png"></div></div>
+<div><div class="lab">1:10 PM, light</div><div class="card"><img src="right-now-minyan-dec13/b-afternoon-light.png"></div></div>
+<div><div class="lab">10:40 PM, light</div><div class="card"><img src="right-now-minyan-dec13/b-night-light.png"></div></div>
+<div><div class="lab">1:10 PM, dark</div><div class="card"><img src="right-now-minyan-dec13/b-afternoon-dark.png"></div></div></div>
+<h2>C. The shul on a second line</h2><p style="margin:0 0 8px">The prayer and time on top, the shul under it in full; the row stays 52px</p><div class="row">
+<div><div class="lab">7:20 AM, light</div><div class="card"><img src="right-now-minyan-dec13/c-morning-light.png"></div></div>
+<div><div class="lab">1:10 PM, light</div><div class="card"><img src="right-now-minyan-dec13/c-afternoon-light.png"></div></div>
+<div><div class="lab">10:40 PM, light</div><div class="card"><img src="right-now-minyan-dec13/c-night-light.png"></div></div>
+<div><div class="lab">1:10 PM, dark</div><div class="card"><img src="right-now-minyan-dec13/c-afternoon-dark.png"></div></div></div>
+<div class="box"><b>Checked against the decisions</b><ul>
+<li>Changes two decisions: Right now shows two rows at most (<code>MAX_RIGHT_NOW</code>, Nov 15), and Philly's never shows weekday minyanim (Nov 15).</li>
+<li>Answer, don't list: one minyan, the next, with where it is. At night it says "tomorrow" and how many shuls have it ("2 shuls").</li>
+<li>Time-aware: Shacharis in the morning, Mincha after noon, tomorrow's Shacharis at night.</li>
+<li>Honest with sparse data: no distance (Right now measures from the map's centre when the visitor hasn't said where they are), so the next minyan can be across the city from the visitor's hospital.</li>
+<li>Admin-editable, no one-category code: it's the admin's choice on the Right now screen, already built.</li>
+<li>Scrolling alone reaches an answer: the category circles move down 52px and stay above the fold.</li>
+</ul></div></main></body></html>

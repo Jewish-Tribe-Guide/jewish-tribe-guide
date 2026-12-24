@@ -15,5 +15,7 @@ export function normalizeRow(row: ResourceRow): DirectoryResource {
     address: row.address ?? '',
     phone: row.phone ?? undefined,
     ...row.details,
+    // After the details, so a detail key can't stand in for it.
+    addedAt: row.created_at || undefined,
   }
 }

@@ -134,6 +134,13 @@ export async function otherShulPages(community: string, resourceId: string, exce
   return watches.filter((w) => w.active && w.resourceId === resourceId && w.url !== exceptUrl).map((w) => ({ url: w.url, parts: w.lastCheck?.parts ?? [] }))
 }
 
+/** The place's other pages read for hours, and the hours fields each last
+ *  gave (WatchCheck.hoursGiven). */
+export async function otherHoursPages(community: string, resourceId: string, exceptUrl: string): Promise<{ url: string; hours: string[] }[]> {
+  const { watches } = await listWatches(community)
+  return watches.filter((w) => w.active && w.resourceId === resourceId && w.url !== exceptUrl).flatMap((w) => (w.lastCheck?.hoursGiven?.length ? [{ url: w.url, hours: w.lastCheck.hoursGiven }] : []))
+}
+
 /** Each watch's kosher list read, kept on it by its last run
  *  (WatchCheck.listRead), by watch id. Empty before migration 085. */
 export async function getListReads(community: string): Promise<Map<string, ListRead>> {

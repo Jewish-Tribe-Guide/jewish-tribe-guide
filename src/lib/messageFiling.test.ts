@@ -15,9 +15,10 @@ const m = vi.hoisted(() => ({
   listings: vi.fn(),
   categories: vi.fn(),
   time: vi.fn(),
+  withdraw: vi.fn(),
 }))
 vi.mock('./sentMessageStore', () => ({ claimRead: m.claim, finishRead: m.finish }))
-vi.mock('./submissionStore', () => ({ submitListingCreate: m.create, submitListingUpdate: m.update, submitListingDelete: m.remove }))
+vi.mock('./submissionStore', () => ({ submitListingCreate: m.create, submitListingUpdate: m.update, submitListingDelete: m.remove, withdrawSubmissions: m.withdraw }))
 vi.mock('./email', () => ({ sendSubmissionNotification: m.notify, sendPostLeftNotification: m.left }))
 vi.mock('./resourceStore', () => ({ listApprovedResources: m.listings }))
 vi.mock('./categoryStore', () => ({ listCategories: m.categories }))
@@ -143,7 +144,8 @@ describe('readAndFile', () => {
     m.create.mockResolvedValue({ id: 's2' })
     m.notify.mockResolvedValue(undefined)
     m.left.mockResolvedValue(undefined)
-    m.finish.mockResolvedValue(undefined)
+    m.finish.mockResolvedValue(true)
+    m.withdraw.mockResolvedValue([])
     m.read.mockResolvedValue({ proposals: [items(ACME)], model: 'm', effort: BACKGROUND_EFFORT, ms: 1, usage: { input: 1, cachedInput: 0, output: 1 } })
   })
 
@@ -153,6 +155,14 @@ describe('readAndFile', () => {
     expect(m.update).toHaveBeenCalledWith('philly', ACME, expect.objectContaining({ source: { readBy: 'ai', from: 'a message', original: 'ACME has challah now' } }), expect.any(String), { email: 'me@x.co' })
     expect(m.finish).toHaveBeenCalledWith('m1', ['s1'], [])
     expect(m.notify).toHaveBeenCalledTimes(1)
+    expect(m.left).not.toHaveBeenCalled()
+  })
+
+  it('withdraws what it filed and emails nobody when the post was taken back mid-read', async () => {
+    m.finish.mockResolvedValue(false)
+    expect(await readAndFile(community, sent, { apiKey: 'k' })).toBe('taken')
+    expect(m.withdraw).toHaveBeenCalledWith('philly', ['s1'])
+    expect(m.notify).not.toHaveBeenCalled()
     expect(m.left).not.toHaveBeenCalled()
   })
 

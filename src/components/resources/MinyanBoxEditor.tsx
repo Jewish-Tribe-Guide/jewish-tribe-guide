@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
-import { isShabbosDay, RELATIVE_ELIGIBLE, SEASON_LABELS, TEFILLAH_LABELS, TEFILLAH_ORDER, formatDays, parseTimeToMinutes, type Minyan, type Season, type Tefillah } from '@/lib/davening'
+import { isShabbosDay, RELATIVE_ELIGIBLE, SEASON_LABELS, TEFILLAH_LABELS, TEFILLAH_ORDER, USUAL_TEFILLOS, formatDays, parseTimeToMinutes, type Minyan, type Season, type Tefillah } from '@/lib/davening'
 import { BOX_DAYS, boxChangeCount, differsFrom, pairWithListing, type MinyanBox } from '@/lib/minyanimBox'
 import type { MinyanWriting } from '@/lib/minyanText'
 import type { MinyanPart } from '@/lib/categories'
@@ -10,6 +10,7 @@ import { ChevronRightIcon, PlusIcon } from '@/components/icons'
 import { SUBMIT_PILL } from './submitPill'
 import { SignUpFields, signUpLinkOk } from './SignUp'
 import { MARK_ROW, MarkTag, OldValue, type ChangeMark } from './editorParts'
+import { CHOSEN } from '@/lib/chosen'
 
 // ── Edit under a shul's usual box: a list, then one minyan (Oct 10) ─────────
 // Canvas page "Minyan edit". The box's minyanim as the box reads, one row
@@ -26,7 +27,7 @@ import { MARK_ROW, MarkTag, OldValue, type ChangeMark } from './editorParts'
 // seven controls each, a tiny ✕ and tiny day chips ("a bit scary", the
 // user, Oct 10).
 
-const input = 'h-11 rounded-xl border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900 focus:border-primary focus:outline-none'
+const input = 'h-11 rounded-xl border border-slate-300 bg-white px-3 text-[0.9375rem] text-slate-900 focus:border-slate-500 focus:outline-none'
 
 const DAY_LABELS: Record<Minyan['days'][number], string> = {
   sun: 'Sun',
@@ -39,6 +40,7 @@ const DAY_LABELS: Record<Minyan['days'][number], string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Holiday',
+  fast_day: 'Fast day',
 }
 /** A row of a week the shul sent out ('this_week') reads as Shabbos's or
  *  the week's, by its days. minyanText.ts's isShabbosRow, copied: the
@@ -50,7 +52,7 @@ const kindOf = (m: Minyan, box: MinyanBox): 'weekday' | 'shabbos' =>
 const dayLabel = (d: Minyan['days'][number], box: MinyanBox) => (box === 'shabbos' && d === 'fri' ? 'Friday night' : DAY_LABELS[d])
 
 const chip = (on: boolean) =>
-  `h-10 cursor-pointer rounded-full border-[1.5px] px-4 text-[0.90625rem] font-bold ${on ? 'border-primary bg-primary/10 text-primary' : 'border-slate-300 bg-white text-slate-600'}`
+  `h-10 cursor-pointer rounded-full border-[1.5px] px-4 text-[0.90625rem] font-bold ${on ? `border-ink ${CHOSEN}` : 'border-slate-300 bg-white text-slate-600'}`
 
 export default function MinyanBoxEditor({
   original,
@@ -108,6 +110,15 @@ export default function MinyanBoxEditor({
   off?: readonly MinyanPart[]
 }) {
   const [rows, setRows] = useState<Minyan[]>(initial ?? original)
+  // The host's list changed under it (Add a place's Read now filling the
+  // times in while the box is open, Dec 17): show the new list. Its own
+  // saves come back here too, as the same list, and close the minyan first.
+  const given = JSON.stringify(initial ?? original)
+  const [seen, setSeen] = useState(given)
+  if (given !== seen) {
+    setSeen(given)
+    setRows(initial ?? original)
+  }
   // The minyan open: an id, 'new' for one being added, or null for the list.
   const [open, setOpen] = useState<string | null>(null)
   const [asked, setAsked] = useState<number | null>(null)
@@ -167,7 +178,7 @@ export default function MinyanBoxEditor({
       <button
         type="button"
         onClick={() => setOpen('new')}
-        className="flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+        className="flex h-11.5 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-300 bg-white text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
       >
         <PlusIcon className="h-4 w-4" />
         Add a minyan
@@ -207,7 +218,7 @@ export function MinyanBoxRows({
     <>
       {boxGroups([...rows, ...gone], box).map((g) => (
         <div key={g.label}>
-          <p className="text-[0.78125rem] font-extrabold uppercase tracking-[0.04em] text-muted">{g.label}</p>
+          <p className="text-[0.8125rem] font-semibold text-muted">{g.label}</p>
           <ul className="divide-y divide-slate-200/70">
             {g.rows.map((m) => {
               // The week's rows are under their tefillah already: the time
@@ -313,7 +324,7 @@ function OneMinyan({
           }}
           className={`${input} w-full font-semibold`}
         >
-          {TEFILLAH_ORDER.filter((t) => t === row.tefillah || (t !== 'shabbos_mussaf' && !(box === 'weekday' && t === 'kabbalas_shabbos'))).map((t) => (
+          {TEFILLAH_ORDER.filter((t) => t === row.tefillah || (USUAL_TEFILLOS.includes(t) && !(box === 'weekday' && (t === 'kabbalas_shabbos' || t === 'kabbalas_shabbos_maariv' || t === 'mincha_kabbalas_shabbos' || t === 'mincha_kabbalas_shabbos_maariv')))).map((t) => (
             <option key={t} value={t}>
               {TEFILLAH_LABELS[t]}
             </option>
@@ -419,13 +430,13 @@ function OneMinyan({
             </label>
           )}
           {/* Folds it away again; what's set stays set. */}
-          <button type="button" onClick={() => setMore(false)} className="inline-flex cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-primary">
+          <button type="button" onClick={() => setMore(false)} className="inline-flex cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-ink">
             Less
             <ChevronRightIcon className="h-4 w-4 -rotate-90" />
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => setMore(true)} className="inline-flex cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-primary">
+        <button type="button" onClick={() => setMore(true)} className="inline-flex cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-ink">
           More
           <ChevronRightIcon className="h-4 w-4 rotate-90" />
         </button>

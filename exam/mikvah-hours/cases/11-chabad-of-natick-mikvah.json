@@ -1,0 +1,194 @@
+{
+ "id": "11-chabad-of-natick-mikvah",
+ "place": "Chabad of Natick Mikvah",
+ "url": "https://www.chabadnatick.com/templates/articlecco_cdo/aid/929507/jewish/Dish-Mikvah.htm",
+ "capturedAt": 1797995483781,
+ "communityName": "Chabad of Natick Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-chabad-of-natick-mikvah",
+  "category": "mikvah",
+  "name": "Chabad of Natick Mikvah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadnatick.com/templates/articlecco_cdo/aid/929507/jewish/Dish-Mikvah.htm",
+  "text": "Every One Deserves a Lift - LIVE now, gifts doubled until Dec 31!\nmore...\nPrinted from ChabadNatick.com\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to ChabadNatick.com Updates\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nChabad Center Natick - Metrowest\nSYNAGOGUE\nMIKVAH\nMETROWEST JEWISH LEARNING ACADEMY\nCTEEN\nCAMP GAN ISRAEL\nGEO afterschool\nJewQ Aleph Champ Registration 2026-2027\nBat Mitzvah Club\nSOCIAL SERVICES\nContact Us\nWelcome\nChabad Synagogue Membership\nShabbat Services\nSunday and Thursday Morning Minyan\nInfo About Weekly Shabbat Kiddush & Sponsorships\nKaddish For Mourners - Form\nMemorial Board Dedication - Form\nPrayers for the Sick - Form\nForms\nPast Blogs\nBECOME A PARTNER\nAbout Us\nAd for Security Guards for Chabad Natick\nMikvah Appointments\nWhat is Mikvah?\nDish Mikvah\nMen's Mikvah\nWays to Give\nLinks\nBlog\nWestern Well Mikvah\nNEXT GENesis Registration 5787\nLunch & Learn How Happiness Thinks 2026 Info and RSVP\nChassidus Study\nBar and Bat Mitzvah Courses and Private Lessons\nCTeen University\nTorah Studies\nWeekly Torah class in Hebrew\nSHABBAT - Practical Halachah class\nLiving Torah Video\nBar Mitzvah Prep Course - Happening Now\nMetrowest Jewish Learning Academy\nJOIN Cteen\nCGI Natick | Registration Fee 2025\nCamp - Sign up!\nGEO Registration 2025-2026\nOur Departments\nNEXT GENesis Registration 5787\nLunch & Learn How Happiness Thinks 2026 Info and RSVP\nChassidus Study\nBar and Bat Mitzvah Courses and Private Lessons\nCTeen University\nTorah Studies\nWeekly Torah class in Hebrew\nSHABBAT - Practical Halachah class\nLiving Torah Video\nBar Mitzvah Prep Course - Happening Now\nMetrowest Jewish Learning Academy\nLift Your Life Course Description\nLunch & Learn Kabbalah 2026 Info and RSVP\nBar Mitzvah Prep Course\nBar Mitzvah Application Form\nBat Mitzvah Private Lessons Application Form\nBar Mitzvah Private Lessons Application Form\nCTeen U Syllabus 2022-2023\nCourse\nOngoing Courses\nCalendar of Events\nOngoing Courses\nLunch & Learn Info and RSVP\nNEXT GENesis Registration 5787\nBat Mitzvah Club\nSHALOM SUNSHINE\nCteen Menorahs & Donut Factory\nChanukah Amazon Raffle 2026\nCHESS NIGHT Dec 24\nNEXT GENesis Registration 5787\nLunch & Learn How Happiness Thinks 2026 Info and RSVP\nChassidus Study\nBar and Bat Mitzvah Courses and Private Lessons\nCTeen University\nTorah Studies\nWeekly Torah class in Hebrew\nSHABBAT - Practical Halachah class\nLiving Torah Video\nBar Mitzvah Prep Course - Happening Now\nMetrowest Jewish Learning Academy\nLunch & Learn Kabbalah 2026 Info and RSVP\nLift Your Life Course Description\nUpcoming Events\nMagazine\nParshah (Weekly Torah)\nJewish Calendar\nJewish Holidays\nCommunity & Family\nMitzvahs & Traditions\nLifecycle Events\nEssentials\nChassidic Thought\nThe Jewish Woman\nJewishKids.org\nAudio Classes\nChabad.org Video\nTexts & Writings\nKnowledge Base\nAsk the Rabbi\nChabad Centers and Synagogue Directory\nTheRebbe.org\nJewish News\nCurrent Issue\nPast Issues\nCurrent Parshah\nParshah Text\nHaftarah Text\nParshah in a Nutshell\nHaftorah in a Nutshell\nAliyot Summary\nParshah in Depth\nFrom the Chassidic Masters\nParshah Columnists\nParshah Videos\nParshah Audio Classes\nFamily Parshah\nComplete Parshah List\nAll Parshah in a Nutshells\nJewish Calendar\nJewish Holidays\nHebrew Months\nTimes\nAccurate Shabbat Candle-Lighting Times\nZmanim - Halachic Times\nAbout the Jewish Calendar\nCalculators\nJewish / Hebrew Date Converter\nJewish Birthday Calculator\nBar/Bat Mitzvah Calculator\nYahrzeit Calculator\nFeatures\nDaily Study\nThe Week in Jewish History\nFind Local Events\nMy Calendar\nManage My Events\nEvent Reminders\nShabbat Time Alerts\nShare My Calendar\nHigh Holidays 2027\nSukkot & Simchat Torah 2027\nChanukah - Hanukkah 2026\nAsarah B'Tevet (Tevet 10) 2026\n15 Shevat 2027\nPurim 2027\nPassover (Pesach) 2027\nPesach Sheni 2027\nLag BaOmer 2027\nShavuot 2027\nSefirat HaOmer\nTisha B’Av and the 3 Weeks 2027\n15th of Av - Tu B’Av 2027\nFeatures\nSpecial Years\nEruv Tavshilin\nParenting\nRelationships\nHealth & Wellness\nJewish Life\nMoney & Personal Finance\nJewish News\nThe Jewish Woman\nKosher Cooking\nJewishKids.org\nChabad Centers and Synagogue Directory\nSpecialty Sites\nThe Jewish Woman\nJewishKids.org\nJewish News\nKosher Cooking\nKosher\nShabbat\nTefillin\nMezuzah\nPrayer in Judaism\nBrachot: Blessings for Food & Other Occasions\nTzedakah: Charity\nMikvah\nTallit and Tzitzit\nThe Synagogue\nHonoring Parents\nKiddush Levana: Sanctification of the Moon\nMore Mitzvahs & Traditions\nWhat to Expect at . . .\nThe 613 Commandments (Mitzvot)\nTen Mitzvahs\nMitzvah Minutes\nJewishWoman.org: Acts of Transformation\nHalachah for Life\nThe Rebbe’s Call to Build Holy Home Libraries\nBirth & Parenting\nThe Hebrew Name\nBris: Circumcision\nPidyon Haben\nBirthday\nThe Upsherin\nJewish Education: Chinuch\nBar Mitzvah\nBat Mitzvah\nThe Jewish Wedding and Marriage\nJewish Divorce: Get\nAging & Retirement\nDeath & Mourning\nMourner's Kaddish\nAn Introduction to Jews and Judaism\nMoshiach 101\nIsrael\nHebrew\nThe Holy Temple\nThe Ten Commandments\nJewish Identity\nMaimonides' 13 Principles of Faith\nRambam Daily Study Program\nIssues\nMitzvah Studies\nBuilding Blocks of Jewish Thought\nJudaism Essentials Audio & Video\nRelated Readings\nKey Jewish Facts\nJewish FAQ's\nChabadThink\nBibliaphilia\nYiddish\nThe Seven Laws of Noah\nThe Torah\nChabadThink\nEssays\nInsights & Readings\nAnthologies\nResearch & Scholarship\nSpirituality & the Feminine\nRelationships & Marriage\nBirth & Parenting\nVoices & Inspiration\nHome & Health\nChildren's Videos\nGames\nHolidays\nFun Stuff\nStory Time\nJewish Music\nFeatures\nTzivos Hashem Club\nSpirituality\nJewish Practice\nIdeas & Beliefs\nLiving\nLifecycles\nParshah\nTorah Study\nHolidays\nHistory\nMayanot Audio Channel\nRelated\nJewish Music (Audio)\nListen to Liturgy\nChabad.org Live Radio\nThe Rebbe\nChabadU\nParshah\nInspiration\nShort Insights\nLectures\nTorah Classes\nYeshiva\nWomen’s Learning\nDocumentary\nConversations\nKosher Food\nIsrael\nHolidays\nDIY\nInside Chabad-Lubavitch\nKids\nJewish Music\nCTeen Channel\nForeign Language\nTorah Texts\nClassic Texts\nChassidic Texts\nChassidic Works\nFeatured\nTanakh - The Hebrew Bible\nThe Tanya\nTorah Texts\nSearch\nBrowse by Author\nBrowse by Genre\nGlossary\nChabad.org AI\nQuestion of the Week\nNewest Questions\nAsk Rachel\nGlobal Directory\nEvent Directory\nCampus Directory\nHebrew Schools\nCamp Directory\nBar Mitzvah Services\nFind a Bat Mitzvah Club\nLife & Times\nWisdom & Teachings\nMultimedia\nImpact\nHome\nNews\nInsight & Commentary\nObituaries\nNews Photos\nVideos\nIn the Media\nJewish Resources\nRecent Photos Uploaded Jan 2023\nPast Photos\nChabad Hebrew School 5783\nSelected Photos for Home Page\nMenorah Lighting -Paine Estate in Wayland 12/21/23\nSherborn Menorah Lighting 2022\nMenorah Making with The Home Depot (at Chabad) 12/11/22\nSukkot at GEO Jewish After School\nPre-Rosh Hashanah Fair + Shofar 2022\nFirst Day at GEO Jewish After School\nTuesday Takeout Summer Series 2022\nGEO Open House / Tuesday Takeout\nLag b'Omer 2022\nModel Matzah Bakery 2022\nPurim Night 1 - 2022\nPurim Outer Space - 2022\nTu b'Shvat Adventure 2022\nMenorah at the Avenu - 2021\n2020\n2019\n2018\n2017\n2016\n2015\n2014\n2013\n2012\n2011\n2010\n2009 and earlier\nHebrew School April 30 2023\nFor Home Page\nPhoto Gallery\nDonate\nAbout\nSearch\nContact\nHome\n|\nMikvah Appointments\n|\nWhat is Mikvah?\nMikvah Education Outreach\n|\nDish Mikvah\n|\nMen's Mikvah\n|\nWays to Give\nDonate to Mikvah\n|\nLinks\n|\nBlog\n|\nWestern Well Mikvah\nVirtual Tour\nAppointments & Directions\nב\"ה\nDish Mikvah\nUse of the Dish Mikvah is by appointment Monday through Friday from 9 to 3pm. Before Pesach there will be some Sunday hours offered. Please call the Chabad office at (000) 000-0000 to schedule a convenient time.\nMikvah must be kept clean and orderly. Please do not leave empty dish boxes or packaging in the mikvah.\nImmersion of Vessels\nThe Jewish table is likened to an altar, its holiness compared to that of the Beit Hamikdash (the Holy Temple). Before dishes and utensils can be used in the kosher kitchen, they must acquire an additional measure of holiness which is conferred through the ritual immersion in a pool of naturally gathered water, or mikvah . A mikvah is a specially constructed ritual pool connected to a source of pure rainwater. Vessels may also be immersed in certain natural bodies of water such as the ocean. The procedure is known as toveling (derived from the Hebrew tovel, to immerse).\nImmersion in a mikvah is required only for utensils that were manufactured or ever owned by a non-Jew. Even those that were previously used without having been immersed still require immersion, after thorough cleaning, and koshering if necessary.\nPreparation for immersion consists of the removal of any substance that would intervene between the water of the mikvah and the surface of the utensil, such as dirt, rust, stickers, glue from labels, and price markings. Steel wool and/or acetone (nail polish remover) are sometimes needed to remove all traces of surface markings.\nTypes of Vessels Requiring Immersion: A vessel made of metal or glass with which one eats, drinks, cooks, roasts, fries, or heats up water for drinking requires immersion with a blessing. Examples of vessels requiring immersion with a blessing include: Correlle dishes, silverware, pots and pans, glazed china, kettle, and those parts of a mixer or blender which come into direct contact with food.\nWhen immersing several items at the same time, only one blessing is said.\nBA-RUCH A-TAH ADO-NOI ELO-HAI-NU\nME-LECH HA'O-LAM A-SHER\nKID-SHA-NU B'-MITZ-VO-TAV V'TZI-VA-NU\nAL TE-VI-LAT KE-LI (KAI-LIM).\nBlessed are You, L-rd our G‑d, King of the Universe, Who has sanctified us with His command ments, and commanded us concerning the immersion of a vessel (vessels).\nItems Made of Two or More Materials: When a utensil is made of two different materials, only one of which requires immersion, immersion is usually required. (Examples include glazed earthenware, pans with a non-stick coating, wooden handled utensils and Thermos containers).\nUtensils Made From Plastic: As regards to plastic items, the need for immersion varies according to the type of plastic. Therefore, it is preferable to immerse plastic items without a blessing.\nUtensils that do not require immersion are: (1) those made of wood, paper, bone, or unglazed earthenware; or (2) disposable utensils such as plastic cups or plates which are not fit for long-term use and which one normally discards after using.\nSend mail to\nname@example.org\nwith questions or comments.\nCopyright © 2004 The Mei Menachem Western Well Mikvah\nPrint Options:\nPrint without images\nPrint\nChabad Center Natick - Metrowest\n159 Boden Lane\nNatick, MA 01760\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Notes: Use of the Dish Mikvah is by appointment Monday through Friday from 9 to 3pm. Before Pesach there will be some Sunday h…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Notes: Use of the Dish Mikvah is by appointment Monday through Friday from 9 to 3pm. Before Pesach there will be some Sunday h…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}

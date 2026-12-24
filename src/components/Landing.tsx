@@ -1,8 +1,8 @@
 'use client'
 
-import { cloneElement, useEffect, useEffectEvent, useMemo, useRef, useState, ViewTransition } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState, ViewTransition } from 'react'
 import { track } from '@vercel/analytics'
-import { CategoryTileRow, groupCardsIntoSections, resourceCards, useEntryCards } from '@/components/home/sections'
+import { groupCardsIntoSections, resourceCards, useEntryCards } from '@/components/home/sections'
 import { cardMatches } from '@/lib/cardSearch'
 import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
@@ -13,18 +13,16 @@ import SearchLines from '@/components/home/SearchLines'
 import { routes } from '@/lib/routes'
 import { learnFrom } from '@/lib/askReader'
 import { useLearnAfterPause } from '@/lib/useLearnAfterPause'
-import { answersWell, candidatePrompts, pickPrompts } from '@/lib/searchPrompts'
-import { PHONE_MOST } from '@/components/home/SearchPrompts'
+import LocationControl from '@/components/home/LocationControl'
+import { HeaderAddButton } from '@/components/SiteHeader'
+import { useLocation } from '@/lib/locationContext'
 import HeroHeading from '@/components/home/HeroHeading'
 import CategoryTiles from '@/components/home/CategoryTiles'
 import RightNow from '@/components/home/RightNow'
-import TrustBand, { DesktopTrustBand } from '@/components/home/TrustBand'
-import { trustFacts } from '@/lib/phoneHome'
-import DaveningTimesCard from '@/components/home/DaveningTimesCard'
-import SuggestListingCard from '@/components/home/SuggestListingCard'
-import MapCard from '@/components/home/MapCard'
-import ShabbatTimesCard from '@/components/home/ShabbatTimesCard'
-import SubscribeSection from '@/components/home/SubscribeSection'
+import HomeRail from '@/components/home/HomeRail'
+import HomeFeed from '@/components/home/HomeFeed'
+import { useNow } from '@/lib/useNow'
+import HomeTitle from '@/components/home/HomeTitle'
 import CampaignBannerCard from '@/components/home/CampaignBannerCard'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
 import { useHomeSearch } from '@/lib/useHomeSearch'
@@ -32,13 +30,11 @@ import { mentionsEruv } from '@/lib/ask'
 import { useHydrated } from '@/lib/useHydrated'
 import { useCategories } from '@/lib/useCategories'
 import { useHomeSections } from '@/lib/useHomeSections'
-import { BUILT_IN_BLOCKS, cardRows, type HomeBlockKind } from '@/lib/homeSections'
 import { useAllListings } from '@/lib/useAllListings'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { useNavTransitionProps } from '@/lib/navTransitions'
 import { consumeHomeReveal } from '@/lib/homeRevealSignal'
-import { useLocation } from '@/lib/locationContext'
-import { useActiveCommunity, useCommunityPlace, useCommunitySlug, useContributions } from '@/lib/communityContext'
+import { useCommunityPlace, useCommunitySlug, useContributions } from '@/lib/communityContext'
 import { openSiteAdd } from '@/lib/addHere'
 import { countEvent } from '@/lib/countEvent'
 import type { NavigateFn } from '@/types'
@@ -47,9 +43,13 @@ import { useSiteSettings } from '@/lib/useSiteSettings'
 import { useCommunityTimezone } from '@/lib/communityContext'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
+import { screenCount, typedRows } from '@/lib/searchScreen'
 
 // Only after a search finds nothing; it carries the anti-spam check, which
 // the home shouldn't load for everyone (see GenericListingCard).
+const SearchScreen = dynamic(() => import('@/components/home/SearchScreen'), { loading: () => null })
+const SearchNothing = dynamic(() => import('@/components/home/SearchNothing'), { loading: () => null })
 const AskTheGroup = dynamic(() => import('@/components/home/AskTheGroup'), { loading: () => null })
 
 export type LandingProps = {
@@ -69,7 +69,7 @@ export type LandingProps = {
 // Desktop and mobile deliberately differ here (see the desktop-redesign notes):
 //
 //   Desktop — the hero (headline + search over a dimmed photo, see
-//   HeroHeading) → the trust band (DesktopTrustBand, Nov 11) → the
+//   HeroHeading) → the
 //   admin-orderable cards (see builtInOrder): Categories & Search (a flat
 //   "Browse everything" grid, full weight — every card, always visible, no
 //   hover needed), Davening Times, Suggest a Listing, Email Signup (Stay in
@@ -109,26 +109,20 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
       window.history.replaceState(null, '', routes.home(communitySlug))
     }
   }
-  // "View all" (desktop "Explore by Category" card) — collapsed shows the
-  // first COLLAPSED_TILE_COUNT cards plus a trailing "More" tile, expanded
-  // shows every card in a full wrapped grid. Lives here, not inside
-  // CategoryTileRow itself: two different things can trigger it (the
-  // header row's own "View all" toggle, and the grid's own trailing "More"
-  // tile), so the state has to be shared rather than owned by the grid
-  // alone.
-  const [browseExpanded, setBrowseExpanded] = useState(false)
   const settings = useSiteSettings()
   const timezone = useCommunityTimezone()
+  // The day, for the feed and the rail; null until the page has hydrated.
+  const clock = useNow()
+  // Right now sits in the rail once there is one (the user, Dec 16: "I want
+  // right now on the side"); a narrower computer has no rail, so it stays in
+  // the middle. Starts as the wide answer, so the usual screen draws it in
+  // place on the first paint.
+  const narrow = useIsMobile('(max-width: 1279px)')
   const entryCards = useEntryCards(onOpenFlow)
   const isMobile = useIsMobile()
   const navTransition = useNavTransitionProps()
-  const { anchor } = useLocation()
-  const zmanimCategory = categories?.find((c) => c.kind === 'zmanim')
-  // Same as the real Zmanim & Shabbos category page (FindResources' own
-  // locationLabel) — the visitor's typed address, or the community's region,
-  // never the site's own name.
-  const { center, region } = useCommunityPlace()
-  const zmanimLocationLabel = anchor.label || region
+  const { center } = useCommunityPlace()
+  const { controls: location } = useLocation()
 
   // How many listings sit behind each category, for the browse index's count
   // line. Derived from the listing set this component already holds for its
@@ -153,7 +147,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // Escape; HeroHeading): the phone's home comes back as it was.
   const [searchDismissed, setSearchDismissed] = useState(false)
   const searching = !!q && !searchDismissed
-  const loading = !q && allCards === null
   const filtered = q && allCards ? allCards.filter((c) => cardMatches(c, q, categories ?? [])) : allCards
 
   // The search, read as a question (see askSearch.ts), run once: the places
@@ -210,9 +203,12 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     if (line.kind === 'add') return openSiteAdd()
     allCards?.find((c) => c.id === line.cardId)?.go()
   }
+  const readInBackground = () => {
+    if (q && listings && schedule && ownLines.length === 0) learnFrom(q, communitySlug)
+  }
   const submit = () => {
     if (!q || !listings || !schedule) return
-    if (ownLines.length === 0) learnFrom(q, communitySlug)
+    readInBackground()
     if (lines[0]) goTo(lines[0], q)
   }
   // A shared question (/philly/ask/…) goes where Enter would, once the page
@@ -232,36 +228,19 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     landShared()
   }, [sharedQuestion, canPlace])
 
-  // Questions to tap under the empty box (see searchPrompts.ts): each goes
-  // where it would on Enter, so only ones that go somewhere are offered.
-  const prompts =
-    !q && listings
-      ? pickPrompts(candidatePrompts(schedule && { day: schedule.todayKey, minutes: schedule.nowMinutes }), (p) => {
-          const tried = ask(p)
-          return answersWell(tried.answer, tried.result.hits.length) && linesFor(p, tried.result, tried.answer).length > 0
-          // Six for a phone's row, which swipes; a computer shows the three
-          // that fit (SearchPrompts).
-        }, PHONE_MOST)
-      : []
-  const pickPrompt = (p: string) => {
-    track('search_prompt_tapped', { prompt: p })
-    const tried = ask(p)
-    const first = linesFor(p, tried.result, tried.answer)[0]
-    if (first) goTo(first, p)
-    else changeQuery(p)
-  }
-
   const foundNothing = !!asked && lines.length === 0
   // Add what was searched for, as a category page's card has (board R2):
   // the site's own Add, already searching, asks what kind of place.
-  const askGroup = foundNothing ? { nothingClose: true, sharePath: routes.ask(communitySlug, q), onAdd: contributions.add ? () => openSiteAdd(q) : undefined } : null
+  const askGroup = foundNothing ? { sharePath: routes.ask(communitySlug, q), onAdd: contributions.add ? () => openSiteAdd(q) : undefined } : null
   // AskTheGroup says "Nothing in the guide for …" itself.
+  // The computer's dropdown floats over the hero photo: the same white
+  // panel as its lines (SearchLines).
   const nothingNode = askGroup && (
-    <div data-testid="search-nothing">
+    <div data-testid="search-nothing" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_10px_rgba(15,23,42,0.06),0_20px_40px_rgba(15,23,42,0.12)]">
       <AskTheGroup query={q} {...askGroup} />
     </div>
   )
-  const linesNode = q && !foundNothing && <SearchLines lines={lines} categories={categories} typed={q} onPick={(line) => goTo(line, q)} />
+  const linesNode = q && !foundNothing && <SearchLines lines={lines} categories={categories} onPick={(line) => goTo(line, q)} />
 
   // Capture searches that come up empty — the most actionable signal for what
   // content to add next. Only counts once data has loaded, so a slow load never
@@ -276,42 +255,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // shared question, which nobody here asked.
   useLearnAfterPause({ query: q, foundNothing: !!asked && ownLines.length === 0, ready: !sharedQuestion, community: communitySlug })
 
-  // The desktop gateway's own block order (admin-editable — see
-  // HomeSectionManager/DesktopTopicsManager's Home screen cards list).
-  // Category sections don't interleave here — the flat "Browse everything"
-  // grid below shows every category on its own, ordered by this same
-  // `homeSections` list; this is just "which of the six singleton cards
-  // show, in what order".
-  //
-  // All-or-nothing: the admin's Home screen cards list is the authoritative
-  // answer to what's on the page — the moment ANY row exists, this trusts
-  // that as the complete configured state, not "plus whatever else might be
-  // missing". An earlier version of this tried to independently default-fill
-  // any kind with no row of its own, reasoning that a community which had
-  // only ever configured 'browse'/'map' (true of this project's own dev
-  // database at the time) shouldn't lose the other four cards the moment
-  // they shipped as new kinds. That backfired in practice: it meant the
-  // admin's own list — showing just the cards it actually has rows for —
-  // stopped matching what the live site rendered at all, which is a worse
-  // failure than a temporary gap. Removing (or simply never adding) a card
-  // in the admin's list now reliably keeps it off the live site; a
-  // community with zero rows at all still gets the full default set, so a
-  // fresh community never launches blank.
-  const configuredBuiltIns = (homeSections ?? [])
-    .filter((s): s is typeof s & { kind: Exclude<HomeBlockKind, 'section'> } => s.kind !== 'section')
-    .map((s) => ({ kind: s.kind, title: s.title, sharesRow: s.sharesRow }))
-  // With none set: Categories, Right now under them (board U1, Nov 14; it
-  // took the place of the next minyan and this Shabbat, which stay cards an
-  // admin can add), the map card, Suggest a listing, Stay in the Loop last.
-  const allBuiltIns =
-    configuredBuiltIns.length > 0
-      ? configuredBuiltIns
-      : (['browse', 'rightNow', 'map', 'suggest', 'subscribe'] as const).map((kind) => ({
-          kind,
-          title: BUILT_IN_BLOCKS[kind].title,
-          sharesRow: kind === 'subscribe',
-        }))
-  const builtInOrder = allBuiltIns
 
   // The phone's home under the search (the user, Oct 17): Right now (what's
   // open, or Shabbos), then every category as a tile, most places first
@@ -327,6 +270,24 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     countEvent(communitySlug, 'listing_view', item.id)
     onNavigate('patient', 'find', { findView: item.category, findItemId: item.id })
   }
+  // On a phone, search takes the screen (boards S4–S7), in the address
+  // (?sheet=search), so Back closes it. Closed, the box is empty again.
+  const { open: searchOpen, setOpen: setSearchOpen } = useSheetInAddress('search')
+  const wasOpen = useRef(searchOpen)
+  // Where home's box was when tapped, for the screen's box to glide from;
+  // none on a reload. Spent once the glide has run: back to the search from
+  // a place, or Forward to it, it's simply there, as WhatsApp's is (the
+  // user, Dec 15). It glided again on the way back.
+  const [openFrom, setOpenFrom] = useState<DOMRect | null>(null)
+  useEffect(() => {
+    if (wasOpen.current && !searchOpen) setQuery('')
+    wasOpen.current = searchOpen
+  }, [searchOpen])
+  const screenRows =
+    searchOpen && q && listings && asked && !foundNothing
+      ? typedRows(lines, miss ? miss.result : asked.result, { listings, categories: categories ?? [], schedule, text: miss ? miss.kept : q, from: coords ?? center })
+      : null
+  const screenNothing = searchOpen && askGroup ? <SearchNothing query={q} sharePath={askGroup.sharePath} onAdd={askGroup.onAdd} /> : null
   const mobileResultsNode = (
     <>
       {!searching && (
@@ -349,12 +310,6 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
       </div>
     </>
   )
-
-  // Who keeps the guide right, at the top of the phone's home (TrustBand):
-  // how many places, and whether Google checks them. This week's count
-  // waits for the clock.
-  const { community: activeCommunity } = useActiveCommunity()
-  const trust = useMemo(() => (listings ? trustFacts(listings, categories ?? [], schedule?.now ?? null) : null), [listings, categories, schedule?.now])
 
   // Tapping the tab bar's Home button, or the header logo, while already on
   // home doesn't remount this component — see goHome's own note — so it fires
@@ -420,6 +375,23 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     return () => io.disconnect()
   }, [isMobile])
 
+  // The computer's Right now, in the rail or (narrower) the middle.
+  const rightNow = (
+    <RightNow
+      listings={listings}
+      categories={orderedCategories}
+      communitySlug={communitySlug}
+      timezone={timezone}
+      schedule={schedule}
+      zmanim={zmanim.data}
+      zmanimLoading={zmanim.status === 'loading'}
+      from={coords ?? center}
+      items={settings.beforeCandleItems}
+      onOpenListing={openListing}
+      choice={settings.rightNowCategories}
+    />
+  )
+
   return (
     <>
       {/* TAB_BAR_CLEARANCE clears mobile's fixed bottom tab bar so the last card isn't
@@ -434,6 +406,8 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
       <ViewTransition {...navTransition}>
       <main
         ref={mainRef}
+        // The computer home has no header (globals.css; board D4).
+        data-home-desktop=""
         // Sticks at reveal-slide-back permanently once a real back-nav
         // triggers it — deliberately never reset back to
         // animate-[fadeIn_180ms_ease-out] afterward. Swapping the class
@@ -451,8 +425,13 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
         // element on its own, same mechanism that made the plain fadeIn
         // replay before any of this existed — the className never has to
         // change for that part to keep working.
-        className={`max-w-6xl desktop:max-w-7xl mx-auto px-4 sm:px-6 ${TAB_BAR_CLEARANCE} desktop:pb-0 ${backReveal ? 'reveal-slide-back' : 'animate-[fadeIn_180ms_ease-out]'}`}
+        className={`max-w-6xl mx-auto px-4 sm:px-6 ${TAB_BAR_CLEARANCE} desktop:mx-0 desktop:flex desktop:max-w-none desktop:items-start desktop:gap-8 desktop:px-0 desktop:pb-0 ${backReveal ? 'reveal-slide-back' : 'animate-[fadeIn_180ms_ease-out]'}`}
       >
+        {/* Board T6 (Dec 16): on a computer, a middle column between lines,
+            Twitter's, and the rail beside it once the window has room for
+            both (1280px, as Twitter drops its own). A phone ignores the
+            wrapper. */}
+        <div className="desktop:min-h-dvh desktop:min-w-0 desktop:max-w-[640px] desktop:flex-1 desktop:border-r desktop:border-slate-200 desktop:px-5 desktop:pb-16">
         {/* ── Heading + filter ───────────────────────────────────────────────── */}
         <HeroHeading
           settings={settings}
@@ -462,21 +441,59 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           searchPanel={linesNode || nothingNode || null}
           searchDismissed={searchDismissed}
           onSearchDismissedChange={setSearchDismissed}
-          searchPrompts={prompts}
-          onPickPrompt={pickPrompt}
-          trust={trust ? <TrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} /> : null}
+          greeting={<HomeTitle name={settings.name} communitySlug={communitySlug} listings={listings} categories={categories} />}
+          actions={
+            <>
+              <LocationControl controls={location} />
+              {contributions.add && <HeaderAddButton testId="home-tell-us" />}
+            </>
+          }
+          actionsClassName="min-[1280px]:hidden"
+          onPhoneOpen={(box) => {
+            // Closing gives the focus back to the home box (useDialogFocus):
+            // this render still has the screen open, so that focus is the
+            // screen closing, not a tap. The box lets it go, as the Map's
+            // does, or it sat white and ringed with the keyboard up, as if
+            // still searching (the user, Dec 15: "when you go back you're
+            // still on search").
+            if (wasOpen.current) {
+              if (!searchOpen) box.blur()
+              return
+            }
+            setOpenFrom(box.getBoundingClientRect())
+            setSearchOpen(true)
+          }}
         />
-        {/* What the lines under the box found, for a screen reader. */}
-        <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />
-
-        {/* ── How it stays right, on a computer (F1b, Nov 11): its own
-                band under the photo, before the cards. It took over from
-                the "Kept by the Community" card ('listings' below). */}
-        {!isMobile && trust && (
-          <div className="mt-10 hidden desktop:block">
-            <DesktopTrustBand facts={trust} region={activeCommunity.region} communitySlug={communitySlug} />
-          </div>
+        {searchOpen && (
+          <SearchScreen
+            from={openFrom}
+            onGlided={() => setOpenFrom(null)}
+            query={query}
+            onQueryChange={changeQuery}
+            // No onSubmit: its search key puts the keyboard away (board T3),
+            // the search still read in the background.
+            onSearchKey={readInBackground}
+            onClose={() => setSearchOpen(false)}
+            placeholder={settings.searchPlaceholder}
+            listings={listings}
+            categories={orderedCategories}
+            schedule={schedule}
+            zmanim={zmanim.data}
+            zmanimLoading={zmanim.status === 'loading'}
+            timezone={timezone}
+            coords={coords}
+            center={center}
+            choice={settings.rightNowCategories}
+            beforeCandleItems={settings.beforeCandleItems}
+            onOpenListing={openListing}
+            rows={screenRows ?? (q && listings && asked ? { kind: 'lines' } : null)}
+            lines={linesNode}
+            nothing={screenNothing}
+            announcer={<SearchAnnouncer query={q} count={searching && asked ? (screenRows ? screenCount(screenRows, lines.length) : lines.length) : null} />}
+          />
         )}
+        {/* What the lines under the box found, for a screen reader. */}
+        {!searchOpen && <SearchAnnouncer query={q} count={searching && asked ? lines.length : null} />}
 
         {/* ── Seasonal campaign banner ─────────────────────────────────────────
                 Renders nothing outside its own admin-set date range (see the
@@ -505,258 +522,20 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
           </div>
         )}
 
-        {/* ── Browse everything (desktop), one card ──────────────────────────
-                `settings.heroTitle` titles the WHOLE card now, not just the
-                grid below. No search box of its own — the hero's own search
-                box (HeroHeading) drives `query`/`setQuery`, but this card
-                doesn't react to it any more: it used to swap its whole grid
-                for a dense CompactCardGrid of search matches the moment `q`
-                was set, back when there was nowhere else on screen for a
-                search's answer to show up. HeroSearchDropdown (opening right
-                under the hero's own search box) replaced that job, so this
-                card stays the plain category index regardless of what's
-                typed — one search, one place its results appear, not two
-                things reacting to the same keystroke.
-
-                The grid itself is a flat, always-visible index of every
-                card: every real category, Patient & Family Support,
-                Volunteer, custom forms. Not grouped under the umbrella labels
-                HeaderNav's own Categories menu uses ("Jewish Institutions and
-                Information", etc.) — a visitor wants "Synagogues", not which
-                invented group it lives under. HeaderNav's own "Categories"
-                mega-menu (in SiteHeader now, on every screen — see that
-                component's own doc for why it replaced the old below-header
-                tab row) offers the same destinations grouped by those
-                umbrella labels; this is a second, always-visible flat way to
-                reach them for anyone who doesn't think to open that menu,
-                not a replacement for it. `source: 'grid'` on the click lets
-                the admin Metrics tab compare actual usage against
-                HeaderNav's own `source: 'header-nav'` and HeroSearchDropdown's
-                own `source: 'hero-search'`, so keeping all three isn't a
-                permanent guess.
-
-                It has no box of its own (board W2, Nov 15): the tiles are
-                pictures already, and a box round them was a box in a box,
-                as on the phone (M1). The cards after it keep theirs. */}
-        {/* ── The desktop gateway's cards — Categories, Davening Times, Kept
-                by the Community, Suggest a Listing, Email Signup, Jewish
-                Times — in the admin's order and rows (builtInOrder above;
-                cardRows in homeSections.ts: up to three a row, Categories
-                alone). Each card keeps only the gating it actually needs on
-                its own merits — Davening Times self-gates on having a
-                minyanim-bearing category at all (inside DaveningTimesCard),
-                Jewish Times gates on a real Zmanim pseudo-category existing
-                (candle-lighting data has nowhere to come from otherwise),
-                and the rest need neither.
-
-                cardKindContent below returns just each card's own inner box
-                — no outer margin, no row wrapper — so the SAME content can
-                land alone in its row or share it. A row is laid out after
-                gating: a card gated off this render leaves its row to the
-                others, and a row left with none isn't drawn. */}
-        {(() => {
-          function cardKindContent(kind: (typeof builtInOrder)[number]['kind']): React.ReactNode {
-          if (kind === 'browse') {
-            // A fixed "Explore by Category" titles the WHOLE card — left side
-            // of the header row, with the "View all" toggle on the right.
-            // No search box of its own (see the
-            // section comment above this card) — and, since
-            // HeroSearchDropdown started giving the hero's own search box a
-            // live results panel of its own, this card no longer reacts to
-            // `query` at all: always the full, unfiltered category index,
-            // never a filtered/search-results view. It used to swap in a
-            // dense CompactCardGrid of search matches the moment `q` was
-            // set — with a real results panel opening right where a visitor
-            // is already looking, having this section ALSO change out from
-            // under them read as two different things happening for one
-            // search, not one.
-            //
-            // The grid itself is a flat index of every card, sorted by
-            // listing count (most to least places) rather than the source
-            // order resourceCards/entryCards happens to build — matching
-            // the user's own reference image. Collapsed shows the first
-            // nine as photo tiles and an "All categories" tile (board H1,
-            // see CategoryTileRow's own doc), which expands it.
-            const browseCards = [...(loading ? entryCards : (allCards ?? []))].sort(
-              (a, b) => (listingCounts?.[b.id ?? ''] ?? 0) - (listingCounts?.[a.id ?? ''] ?? 0),
-            )
-            return (
-              <div
-                data-testid="browse-everything-card"
-                // Board W7l (the user, Nov 15): a white band from edge to
-                // edge, one anchor like the hero and the map, its tiles in
-                // the page's column. Full width as the hero is (HeroHeading).
-                className="hidden desktop:block relative left-1/2 w-page -translate-x-1/2 border-y border-slate-200 bg-white"
-              >
-                <div className="mx-auto max-w-7xl px-4 pt-10 pb-11 sm:px-6">
-                  {/* Hardcoded — the user's own reference image titles this
-                      "Explore by Category" with no small eyebrow label above
-                      it, unlike every other card on this page, so it has no
-                      admin field. "Show fewer categories" sits up
-                      here, top-right of the heading, once expanded — the
-                      user's own call, moving it back from below the grid
-                      (where the "More" tile it collapses used to be). */}
-                  <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-2xl font-extrabold text-ink">Explore by Category</h2>
-                    {browseExpanded && (
-                      <button
-                        type="button"
-                        onClick={() => setBrowseExpanded(false)}
-                        aria-expanded={browseExpanded}
-                        className="shrink-0 cursor-pointer text-sm font-semibold text-ink transition-colors hover:text-primary"
-                      >
-                        Show fewer categories
-                      </button>
-                    )}
-                  </div>
-                  {!isMobile && (
-                    <div className="mt-4">
-                      <CategoryTileRow
-                        cards={browseCards}
-                        categories={categories}
-                        expanded={browseExpanded}
-                        onCardClick={(card) => track('category_opened', { category: card.id ?? card.title, source: 'grid' })}
-                        onExpand={() => setBrowseExpanded(true)}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            )
-          }
-          if (kind === 'davening') return !isMobile && <DaveningTimesCard coords={coords} />
-          // The phone's Right now, side by side (board U1, Nov 14).
-          if (kind === 'rightNow') {
-            return (
-              !isMobile && (
-                <RightNow
-                  wide
-                  listings={listings}
-                  categories={orderedCategories}
-                  communitySlug={communitySlug}
-                  timezone={timezone}
-                  schedule={schedule}
-                  zmanim={zmanim.data}
-                  zmanimLoading={zmanim.status === 'loading'}
-                  from={coords ?? center}
-                  items={settings.beforeCandleItems}
-                  onOpenListing={openListing}
-                  choice={settings.rightNowCategories}
-                />
-              )
-            )
-          }
-          // 'listings' (the "Kept by the Community" card) is retired: the
-          // trust band under the hero says it, with its evidence (Nov 11).
-          // A community's leftover row draws nothing, as 'map' below.
-          if (kind === 'suggest') return !isMobile && <SuggestListingCard />
-          if (kind === 'subscribe') {
-            // Also unconditional — SubscribeSection doesn't read zmanim
-            // data either; it only used to pair visually with
-            // ShabbatTimesCard, not depend on it.
-            return (
-              !isMobile && (
-                <SubscribeSection
-                  band
-                  eyebrow={settings.desktopSubscribeEyebrow}
-                  heading={settings.desktopSubscribeHeading}
-                />
-              )
-            )
-          }
-          if (kind === 'jewishTimes') {
-            // Still a JS branch on zmanimCategory: useZmanim fetches
-            // /api/zmanim (CDN-cached, but still a request), and hiding
-            // this with CSS alone would cost every phone visitor a
-            // round-trip for a card they never see (mobile has no
-            // equivalent of this card at all) — same reasoning as before
-            // the Davening+Listings/Subscribe+JewishTimes pairs split.
-            return (
-              !isMobile &&
-              zmanimCategory && (
-                <ShabbatTimesCard
-                  coords={coords ?? center}
-                  locationLabel={zmanimLocationLabel}
-                />
-              )
-            )
-          }
-          if (kind === 'map') {
-            // "Everything on one map" (board G3, Nov 11): a photo and a link
-            // to the map, never the map itself. The old embedded map band
-            // this kind used to draw stays gone; a community's old 'map' row
-            // now draws this card where it sits.
-            const names = [...(allCards ?? [])]
-              .sort((a, b) => (listingCounts?.[b.id ?? ''] ?? 0) - (listingCounts?.[a.id ?? ''] ?? 0))
-              .map((c) => c.title)
-            return (
-              !isMobile && (
-                <MapCard
-                  href={routes.map(communitySlug)}
-                  photo={settings.desktopMapImage}
-                  categoryNames={names}
-                  onOpen={() => track('map_opened', { source: 'home-card' })}
-                />
-              )
-            )
-          }
-          // Retired kinds ('zmanim', 'shabbat', 'featured', 'listings')
-          // fall through and draw nothing for a community's leftover row.
-          return null
-          }
-
-          const rows: { key: string; node: React.ReactNode }[] = []
-          for (const row of cardRows(builtInOrder)) {
-            const shown = row.flatMap((c) => {
-              const node = cardKindContent(c.kind)
-              // cardKindContent's return type is the broader React.ReactNode
-              // (it can return `false` from an `isMobile &&` gate); a truthy
-              // value is always the real element.
-              return node ? [{ kind: c.kind, node: node as React.ReactElement }] : []
-            })
-            if (shown.length === 0) continue
-            const key = shown.map((c) => c.kind).join('-')
-            rows.push({
-              key,
-              node:
-                shown.length === 1 ? (
-                  shown[0]!.node
-                ) : (
-                  // NOT `desktop:` (640px) — that breakpoint answers "is
-                  // this a phone", not "is there room for these side by
-                  // side". Measured against a production build: two cards'
-                  // short labels wrap at 730px and are clear by 740px.
-                  // Three keep the 900px the three-card row always had.
-                  // Below that they stack, each getting the whole content
-                  // column.
-                  <div className={shown.length === 3 ? 'grid gap-5 min-[900px]:grid-cols-3' : 'grid gap-5 min-[740px]:grid-cols-2'}>
-                    {shown.map((c) => cloneElement(c.node, { key: c.kind }))}
-                  </div>
-                ),
-            })
-          }
-
-          // Board G5c (Nov 11) set 72px between the stops; 48px once the cards
-          // had outlines of their own (J1b, the user Nov 11: the gaps read too
-          // big). The first stays 32px under the trust strip, which bridges
-          // into it. The margins collapse, so a gap is 48px, not 96.
-          return rows.map((row, i) => (
-            <div
-              key={row.key}
-              data-spot={`cards ${row.key.split('-').map((k) => `card-${k}`).join(' ')}`}
-              // desktop: only. The rows draw nothing on a phone, and their
-              // margins collapsed through into 72px of empty space above
-              // Right now (board K1c, Nov 11, the user: tighten it).
-              // Hidden by CSS too: until the page has measured the screen
-              // (isMobile starts false) a phone renders them, and painted
-              // the map, Suggest and Stay in the Loop cards over its tiles
-              // (the user, Nov 22; e2e/first-paint.spec.ts).
-              className={`hidden desktop:block ${i === 0 ? 'desktop:mt-8 desktop:mb-12' : 'desktop:my-12'}`}
-            >
-              {row.node}
-            </div>
-          ))
-        })()}
+        {/* ── The computer home (board D4, Dec 16): Right now and nothing
+                else. The categories are in the side column (SideColumn), the
+                map is a link there, and the cards that stood here (the
+                category tiles, davening times, the map card, Suggest, Stay
+                in the loop, Jewish times) went with board D, so the admin's
+                home cards draw nothing on a computer. Hidden by CSS too: until the page has measured the
+                screen (isMobile starts false) a phone renders it
+                (e2e/first-paint.spec.ts). ─────────────────────────────── */}
+        {!isMobile && (
+          <div data-spot="right-now cards card-rightNow" className="hidden desktop:mt-10 desktop:block">
+            {narrow && rightNow}
+            <HomeFeed listings={listings} categories={orderedCategories} communitySlug={communitySlug} timezone={timezone} now={clock} from={coords ?? center} schedule={schedule} choice={settings.rightNowCategories} />
+          </div>
+        )}
 
         {/* ── The grid (mobile) — grouped into labeled sections; a search
                 narrows each section's cards and hides any section left
@@ -769,6 +548,28 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
                 media query (not a value React doesn't know for certain
                 until after hydration) can guarantee. ─────────────────────── */}
         <section className="mt-5 space-y-5 desktop:hidden">{mobileResultsNode}</section>
+        </div>
+        {/* The rail (board T6): Set location and Tell us, Coming up, Your
+            places. Sticky, as Twitter's is. */}
+        {!isMobile && (
+          <div className="sticky top-0 hidden w-[350px] shrink-0 pt-[34px] min-[1280px]:block">
+            <HomeRail
+              rightNow={narrow ? null : rightNow}
+              actions={
+                <>
+                  <LocationControl controls={location} />
+                  {contributions.add && <HeaderAddButton testId="home-tell-us" />}
+                </>
+              }
+              zmanim={zmanim.data}
+              categories={orderedCategories}
+              communitySlug={communitySlug}
+              timezone={timezone}
+              now={clock}
+              from={coords ?? center}
+            />
+          </div>
+        )}
       </main>
       </ViewTransition>
     </>

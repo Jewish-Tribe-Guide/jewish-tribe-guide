@@ -8,7 +8,6 @@ export default function ControlsBar({
   hidden,
   phoneHidden = false,
   headingInToolbar,
-  heroOverlap,
   controlsStuck,
   hasMapColumn,
   controlsVisible,
@@ -20,7 +19,6 @@ export default function ControlsBar({
   /** Hidden on a phone by CSS: before the page has measured the screen. */
   phoneHidden?: boolean
   headingInToolbar: boolean
-  heroOverlap: boolean
   controlsStuck: boolean
   hasMapColumn: boolean
   controlsVisible: boolean
@@ -30,7 +28,8 @@ export default function ControlsBar({
     <>
       {/* Controls — sticky from lg up so search/filters/sort stay reachable
           on a long list instead of scrolling away above the fold. `top-14`
-          matches SiteHeader's own fixed `h-14` (see that component) — on
+          (--chrome-top, globals.css) matches SiteHeader's own `h-14`, or 0 on a
+          category page, which hides the header on a computer (board P5) — on
           desktop SiteHeader itself stays pinned (no scroll-hide there), so
           this can sit at a fixed offset rather than measuring it. This bar
           gets its own scroll-hide instead (controlsVisible), so "always
@@ -104,7 +103,7 @@ export default function ControlsBar({
         // categories with no map): the heading's own padding is the space
         // above the list, as it is where the heading tops the list column.
         // A margin as well left a gap there and nowhere else (Oct 20).
-        className={`${phoneHidden ? 'phone:hidden ' : ''}${headingInToolbar ? (heroOverlap && controlsStuck ? 'lg:mb-[48px]' : '') : 'mb-4'} space-y-2 ${hasMapColumn ? '' : 'lg:sticky lg:top-14 lg:z-30 lg:transition-all lg:duration-300'} ${
+        className={`${phoneHidden ? 'phone:hidden ' : ''}${headingInToolbar ? '' : 'mb-4'} space-y-2 ${hasMapColumn ? '' : 'lg:sticky lg:top-[var(--chrome-top)] lg:z-30 lg:transition-all lg:duration-300'} ${
           hasMapColumn
             ? ''
             : controlsStuck

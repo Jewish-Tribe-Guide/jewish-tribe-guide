@@ -7,7 +7,8 @@ import { schemaMissing } from './supabase/schemaMissing'
 // can't file stays here for an admin, as the original (Nov 27,
 // docs/add-rethink.md, boards S1b–S3b).
 
-export type SentMessageStatus = 'reading' | 'filed' | 'left' | 'done'
+/** 'taken_back': its sender took it back whole (migration 138). */
+export type SentMessageStatus = 'reading' | 'filed' | 'left' | 'done' | 'taken_back'
 
 /** Where it came from: the "+ Add" box, or forwarded to the WhatsApp
  *  number (migration 132, docs/forwarding-number.md). */
@@ -140,13 +141,40 @@ export async function claimRead(id: string, attempts: number): Promise<SentMessa
   return data ? fromRow(data as Row) : null
 }
 
-/** What the read filed and what it left for an admin. */
-export async function finishRead(id: string, filed: string[], left: string[]): Promise<void> {
-  const { error } = await getAdminClient()
+/** What the read filed and what it left for an admin. False when the post
+ *  stopped waiting to be read meanwhile: its sender took it back (Dec 12),
+ *  and what the read filed is theirs to withdraw. */
+export async function finishRead(id: string, filed: string[], left: string[]): Promise<boolean> {
+  const { data, error } = await getAdminClient()
     .from(TABLE)
     .update({ status: left.length ? 'left' : 'filed', submission_ids: filed, left_for_admin: left, read_at: new Date().toISOString() })
     .eq('id', id)
+    .eq('status', 'reading')
+    .select('id')
   if (error) throw new Error(`Failed to save what was read: ${error.message}`)
+  return ((data as unknown[] | null) ?? []).length > 0
+}
+
+/** Take back a whole post (Dec 12, board take-back): only while it waits
+ *  to be read, or what a read left waits for an admin. The post as it was,
+ *  or null when it had moved on (read and filed, or dealt with). */
+export async function takeBackPost(community: string, id: string): Promise<SentMessage | null> {
+  const { data, error } = await getAdminClient().from(TABLE).update({ status: 'taken_back' }).eq('community_id', community).eq('id', id).in('status', ['reading', 'left']).select('*')
+  if (error) throw new Error(`Failed to take it back: ${error.message}`)
+  const row = (data as Row[] | null)?.[0]
+  return row ? fromRow(row) : null
+}
+
+/** Undo: back to what it was, left for an admin or waiting to be read. */
+export async function putBackPost(community: string, id: string): Promise<SentMessage | null> {
+  const { data: found, error: readErr } = await getAdminClient().from(TABLE).select('*').eq('community_id', community).eq('id', id).eq('status', 'taken_back').maybeSingle()
+  if (readErr) throw new Error(`Failed to put it back: ${readErr.message}`)
+  if (!found) return null
+  const back = (found as Row).left_for_admin?.length ? 'left' : 'reading'
+  const { data, error } = await getAdminClient().from(TABLE).update({ status: back }).eq('id', id).eq('status', 'taken_back').select('*')
+  if (error) throw new Error(`Failed to put it back: ${error.message}`)
+  const row = (data as Row[] | null)?.[0]
+  return row ? fromRow(row) : null
 }
 
 export async function getSentMessages(community: string, ids: string[]): Promise<SentMessage[]> {

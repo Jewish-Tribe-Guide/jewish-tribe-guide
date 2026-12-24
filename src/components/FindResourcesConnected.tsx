@@ -1,5 +1,6 @@
 'use client'
 
+import { useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import FindResources, { type FindResourcesProps } from './FindResources'
 import type { ParamsOpts } from './resources/GenericDirectory'
@@ -7,7 +8,7 @@ import { replaceAddress } from '@/lib/replaceAddress'
 
 type Props = Omit<
   FindResourcesProps,
-  'searchItem' | 'searchMatch' | 'searchMinyan' | 'searchQuery' | 'searchOpenNow' | 'searchFilters' | 'searchForm' | 'searchDavening' | 'searchDaveningDay' | 'onParamsChange'
+  'searchItem' | 'searchMatch' | 'searchQuery' | 'searchOpenNow' | 'searchFilters' | 'searchForm' | 'searchDavening' | 'searchDaveningDay' | 'searchDaveningTime' | 'onParamsChange'
 >
 
 // The query-string-aware half of FindResources, split out so the plain-URL
@@ -23,8 +24,24 @@ export default function FindResourcesConnected(props: Props) {
   const params = useSearchParams()
   const pathname = usePathname()
   const router = useRouter()
+  // The path this page has been at, once the address bar has shown it.
+  const landedAt = useRef<string | null>(null)
 
   const setParams = (changes: Record<string, string | null>, opts?: ParamsOpts) => {
+    // A page that has been left writes nothing. Next keeps the page behind
+    // alive for a moment (and, between visits, for longer), and its own
+    // upkeep of the address (the list's filters, the Minyanim view) then
+    // ran after the visitor had moved on: built from this page's path, it
+    // put this page's address over the next one's. Seen leaving the minyan
+    // board by a shul's name: 15ms after Next pushed the shul's address, the
+    // board wrote "/philly/synagogue" over it four times, so the shul's page
+    // sat under the board's address (CI, Dec 24; the stray "?item=" some
+    // runs ended with was a second write that happened to cover it).
+    // Before the address bar has shown this page's path at all, it's still
+    // arriving, and writes as it always has.
+    if (window.location.pathname === pathname) landedAt.current = pathname
+    else if (landedAt.current === pathname) return
+
     // window.location.search, not the closure-captured `params` above:
     // `params` is only as fresh as this component's LAST completed render,
     // and a `router.replace` navigation doesn't resolve synchronously — it's
@@ -85,13 +102,13 @@ export default function FindResourcesConnected(props: Props) {
       {...props}
       searchItem={params.get('item')}
       searchMatch={params.get('match')}
-      searchMinyan={params.get('minyan')}
       searchQuery={params.get('q')}
       searchOpenNow={params.get('openNow')}
       searchFilters={Object.fromEntries(params.entries())}
       searchForm={params.get('form')}
       searchDavening={params.get('davening')}
       searchDaveningDay={params.get('day')}
+      searchDaveningTime={params.get('at')}
       onParamsChange={setParams}
     />
   )

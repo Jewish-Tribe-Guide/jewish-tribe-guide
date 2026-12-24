@@ -5,6 +5,8 @@ import type { CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
 import { rightNowChosen, rightNowPicks, type RightNowAnswer, type RightNowPick } from '@/lib/phoneHome'
 import { MAX_BEFORE_CANDLE_ITEMS, MAX_RIGHT_NOW } from '@/lib/siteSettings'
+
+const AT_MOST: Record<number, string> = { 2: 'Two at most', 3: 'Three at most' }
 import { withCommunity } from '@/lib/useCommunityData'
 import { adminInputClass } from './AdminUI'
 import type { PreviewDay } from '@/lib/previewDay'
@@ -13,14 +15,14 @@ import type { PreviewDay } from '@/lib/previewDay'
 // The card list is names only; Right now's choices live here, behind its
 // row's chevron, so the list doesn't fill up with them ("I'm worried about
 // that admin cage getting cluttered"). Two things: which categories it
-// answers from Saturday night to Thursday, two at most, from the ones that
+// answers from Saturday night to Thursday, three at most (two until Dec 13), from the ones that
 // can say something about now (rightNowPicks); and what Shabbos shopping
 // looks for on Friday. Board W1 (Nov 15) spells out each part of the week,
 // so it's plain the picks are for the weekdays only: Friday until candles
 // is the candles card and Shabbos shopping, candles to havdalah the card
 // alone (shabbosMoment in todayHome.ts; Erev Yom Tov and Yom Tov the same).
 
-const ANSWER_WORDS: Record<RightNowAnswer, string> = { open: 'Open now', minyan: 'Next minyan', eruv: 'Up or down' }
+const ANSWER_WORDS: Record<RightNowAnswer, string> = { open: 'Open now', minyan: 'Next minyan', eruv: 'Up or down', events: 'This week' }
 
 export type RightNowData = { categories: CategoryConfig[]; listings: DirectoryResource[] }
 
@@ -136,7 +138,7 @@ export default function RightNowScreen({
       <ScreenHeader title="Right Now" onBack={onBack} onRemove={onRemove} />
       <div {...part('weekday', 'px-5 pt-4 pb-2')}>
         <h3 className="m-0 text-[0.9375rem] font-bold text-slate-900">Saturday night to Thursday</h3>
-        <p className="m-0 mb-1.5 text-[0.84375rem] text-muted">Two at most</p>
+        <p className="m-0 mb-1.5 text-[0.84375rem] text-muted">{AT_MOST[MAX_RIGHT_NOW] ?? `${MAX_RIGHT_NOW} at most`}</p>
         {!data ? (
           <div aria-hidden="true" className="my-2 h-40 animate-pulse rounded-lg bg-slate-100" />
         ) : (

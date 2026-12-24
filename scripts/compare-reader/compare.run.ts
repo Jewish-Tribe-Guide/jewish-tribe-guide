@@ -56,7 +56,7 @@ const nearTown = (name: string) => (places: ReadonlyMap<string, ReaderPlace>) =>
   const p = placeFor(name, places)
   return { place: p ? { name: p.name, label: p.label, geo: p.geo } : null }
 }
-const NONE: OwnConditions = { openNow: false, openToday: false, openAt: null, best: false, excluding: [], within: null, place: null }
+const NONE: OwnConditions = { openNow: false, openToday: false, openAt: null, openOn: null, best: false, excluding: [], within: null, place: null }
 const food = (f: Omit<Reading['categories'][number], 'id'> = {}) => ({ id: 'restaurant', ...f })
 const one = (c: Reading['categories'][number], rest: Partial<Reading> = {}): Reading => ({ categories: [c], ...rest })
 const near = (where: string, rest: Partial<Reading> = {}) => ({ near: where, sortByDistance: true, ...rest })

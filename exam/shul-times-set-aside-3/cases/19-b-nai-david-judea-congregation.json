@@ -1,0 +1,144 @@
+{
+ "id": "19-b-nai-david-judea-congregation",
+ "place": "B’nai David-Judea Congregation",
+ "url": "https://www.bnaidavid.com/",
+ "capturedAt": 1798035602102,
+ "communityName": "B’nai David-Judea Congregation",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-b-nai-david-judea-congregation",
+  "category": "synagogue",
+  "name": "B’nai David-Judea Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bnaidavid.com/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nDonate\nAbout\nMission\nLeadership\nProfessional Leadership\nFemale Leadership\nInclusion\nOur Space\nCommunity\nYouth\nTeens\nYoung Professionals\nHappening at BDJ\nCalendar\nWeekly Bulletin\nLearning\nMishnah Yomit\nBlog\nConnect\nNew to BDJ?\nMember Resources\nDonate\nDonations & Payments\nShabbat Sponsorships\nSoirée 2027\nHome\nPrevious\nNext\nBDJ Soiree 2027\nJoin Us!\n1\n2\n3\nUpcoming Events\nAll Events\nThursday\n,\nDec December\n24\n,\n2026\nBM: Lola Kaplan\nThursday, Dec 24th (All day)\nMORE INFO\nFriday\n,\nDec December\n25\n,\n2026\nMincha/Maariv\nFriday, Dec 25th 4:30p\nMORE INFO\nFriday\n,\nJan January\n1\n,\n2027\nMincha/Maariv\nFriday, Jan 1st 4:40p\nMORE INFO\nSaturday\n,\nJan January\n2\n,\n2027\nPost-Davening Talk with Rachel Lester\nShabbat, Jan 2nd 11:45a to 12:30p\nMORE INFO\nMonday\n,\nJan January\n4\n,\n2027\nFiddler on the Roof Screening at the Academy Museum\nMonday, Jan 4th 7:00p\nRegister Now\nMORE INFO\nSaturday\n,\nJan January\n9\n,\n2027\nBM: Sam Pinsky\nShabbat, Jan 9th (All day)\nMORE INFO\nFriday\n,\nJan January\n15\n,\n2027\nFamily Kabbalat Shabbat\nFriday, Jan 15th 5:05p\nMORE INFO\nFriday\n,\nJan January\n15\n,\n2027\nOneg Masterclass with Dr. Alec Schramm\nFriday, Jan 15th 8:00p\nMORE INFO\nSaturday\n,\nJan January\n16\n,\n2027\nYP Minyan\nShabbat, Jan 16th 9:30a\nMORE INFO\nSaturday\n,\nJan January\n16\n,\n2027\nFamily Corner Minyan Musaf\nShabbat, Jan 16th 10:45a to 11:15a\nMORE INFO\nToday's Calendar\nShacharit : 7:00am\nMincha/Maariv : 4:30pm\nView Calendar\nWeekly Shabbat Bulletin\nBDJConnects\nEmail name@example.org if you need to contact us for any reason.\nWho We Are\nWe welcome all who want to connect, engage and join with us at B’nai David-Judea, a community that is defined and driven by our adherence to halacha, our love of God and mitzvot, compassion and justice. We aim to create a safe, inclusive community for all who enter our doors. Whether you are Jewish by birth or by choice, new to halachic observance or born into it, married, single, divorced or widowed, gay or straight, old or young, whatever your level of ability or whatever challenges you face – all are invited to join with us in prayer, Torah study, tikkun olam, support for Israel and the sacred work of being a Jew.\nWe hope that you will find an inspiring and spiritual home at B’nai David-Judea. To learn more, please contact us at name@example.org .\nConnect With Us!\nGet easy, on-the-go access to our membership directory , get in some daily Torah learning, see upcoming events and register, and ask a sheilah. Connect with BDJ friends and get the latest happenings: Click Here .\nDownload the BDJ App\nLike us on Facebook!\nContact Us\nSupport\nLearn More\nB’nai David-Judea Congregation | www.bnaidavid.com | (310) 276 - 9269\n8906 W. Pico Blvd, Los Angeles, CA 90035\n​Tax Exempt ID 95-1916023\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 4:30 PM",
+   "Mincha & Maariv Fri Dec 25 4:30p",
+   "Mincha & Maariv Fri Jan 1 4:40p"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 4:30 PM",
+   "Mincha & Maariv Fri Dec 25 4:30p",
+   "Mincha & Maariv Fri Jan 1 4:40p"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

@@ -1,0 +1,141 @@
+{
+ "id": "22-or-hadash-a-reconstructionist",
+ "place": "Or Hadash-A Reconstructionist",
+ "url": "https://orhadash.com/",
+ "capturedAt": 1797969113398,
+ "communityName": "Or Hadash-A Reconstructionist",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-or-hadash-a-reconstructionist",
+  "category": "synagogue",
+  "name": "Or Hadash-A Reconstructionist",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://orhadash.com/",
+  "text": "Skip to content\nMember Login\nSupport Us\nShining New Light on Jewish Tradition\nWe’re a vibrant Reconstructionist community where people of all backgrounds are warmly welcomed. Through meaningful study, creative expression, and acts of tikkun olam, we make Judaism engaging and inclusive for everyone.\nAbout Or Hadash\nJoin Us\nWe’re a progressive, engaging and creative community\nOr Hadash: A Reconstructionist Congregation, is a progressive, engaging and creative community that welcomes people of all backgrounds, including interfaith families, LGBTQ individuals, as well as people of all races, ethnicities and disabilities. We strive to make Judaism meaningful through study, prayer, cultural, musical and other artistic expression. Social action and acts of tikkun olam are also important ways to engage at Or Hadash. We want all people to know that they are completely welcome and that they can quickly become an integral part of our friendly community.\nRead more about us\nExplore our education programs\nUpcoming Events\nThere’s always something going on!\nView announcements\nView events calendar\nCheck out the latest HaKesher!\nEducation For All\nExplore being Jewish\nin fun and meaningful ways\nSmile School\nEngaging Jewish education, Pre-K through 10 grade\nOH’s SMILE ( S unday M orning I ncludes L earning for E veryone) School is a vibrant program in which children explore being Jewish in fun and meaningful ways – engaging with Jewish values, culture, history, rituals, and language through a wide array of dynamic and creative modalities.\nLearn about SMILE School\nEnroll Today\nBar/Bat Mitzvah Program\nMeaningful milestones for the entire family\nEvery B’nei Mitzvah at Or Hadash is special. Each family adds personal touches — readings, poems, or songs — that make their simcha unique and different.\nRead about B’nei Mitzvahs\nAdult Education\nThought provoking lifelong learning\nFrom learning havurot (member-led groups) & Rabbi Alanna’s classes, to book club, lectures & weekly Torah study – at Or Hadash, you’ll find interesting and relevant educational programming that fits you and your interests.\nExplore Adult Education\nJoin us in prayer\nOur warm, informal, musical and participatory services are welcoming for all.\nMorning Minyan\nDaily at 8:15am\nKabbalat Shabbat\nFriday at 7:30pm\nShabbat Service\nSaturday Morning at 10am\nThis Upcoming Shabbat\nCandle Lighting Time\nHavdalah\nThis Week’s Torah Portion\nJoin our weekly newsletter to stay up to date on everything happening in our community.\nEmail *\nSelect list(s) to subscribe to\nNew from Website\nExample: Yes, I would like to receive emails from Or Hadash. (You can unsubscribe anytime)\nConstant Contact Use. Please leave this field blank.\nBy submitting this form, you are consenting to receive marketing emails from: Or Hadash, 190 Camp Hill Road, Fort Washington, PA, 19034, http://orhadash.com. You can revoke your consent to receive emails at any time by using the SafeUnsubscribe&reg; link, found at the bottom of every email. Emails are serviced by Constant Contact\nOur Community\nMembers\nFollow Us\nFacebook\nInstagram\nYelp\nProudly affiliated with\n© 2025 Or Hadash: A Reconstructionist Congregation. All rights reserved."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 7:30 PM",
+   "Shacharis Daily 8:15 AM",
+   "Shacharis Sat 10:00 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Daily 8:15 AM",
+   "Shacharis Sat 10:00 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

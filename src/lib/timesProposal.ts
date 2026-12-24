@@ -70,7 +70,7 @@ const differing = (a: Minyan, b: Minyan) => {
 }
 const overlaps = (a: Minyan, b: Minyan) => a.days.some((d) => b.days.includes(d))
 
-const DAY_ORDER: Minyan['days'] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'rosh_chodesh', 'yom_tov', 'holiday']
+const DAY_ORDER: Minyan['days'] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
 const firstDay = (m: Minyan) => Math.min(...m.days.map((d) => DAY_ORDER.indexOf(d)), DAY_ORDER.length)
 const minutes = (m: Minyan) => clockMinutes(m.time) ?? 24 * 60
 const seasonRank = (m: Minyan) => ({ none: 0, summer: 1, winter: 2 })[seasonFromNotes(m).season ?? 'none']
@@ -93,6 +93,7 @@ const DAY_LONG: Record<Minyan['days'][number], string> = {
   rosh_chodesh: 'Rosh Chodesh',
   yom_tov: 'Yom Tov',
   holiday: 'Public holidays',
+  fast_day: 'Fast days',
 }
 
 /** A weekday box's heading for a minyan's days: "Sunday", "Monday to

@@ -12,6 +12,7 @@ import { mergeSharedPage, splitPageHash } from './sharedPageWatch'
 import { isListingPageWatch } from './listingPageWatch'
 import { runListingPageWatch } from './listingPageRun'
 import { updateWatch } from './watchStore'
+import { stopsAfterNothing } from './hoursJob'
 import { afterRun, listCheck, MENU_WATCH_CREATOR, withoutListRead, type Watch, type WatchOutcome } from './watches'
 import { isNewsletterWatch, quietError } from './newsletter'
 import { isEruvWebsiteWatch } from './eruvWebsite'
@@ -101,7 +102,8 @@ export async function runWatch(
  *  not it changed, and what it read is kept on the watch. */
 export async function runAndRecord(watch: Watch, now = new Date().toISOString(), budget?: MenuReadBudget, { full = false }: { full?: boolean } = {}) {
   const outcome = await runWatch(watch, budget, undefined, { full })
-  const { update, alert } = afterRun(watch, outcome, now)
+  const { update: ran, alert } = afterRun(watch, outcome, now)
+  const update = stopsAfterNothing(watch, ran)
   if (Object.keys(update).length) await updateWatch(watch.communityId, watch.id, update)
   const recorded = { ...watch, ...update } as Watch
   return { outcome, alert, watch: { ...recorded, lastCheck: withoutListRead(recorded.lastCheck) } }

@@ -1,0 +1,153 @@
+{
+ "id": "10-ohr-hamizrach-congregation-sephardic-synagogue",
+ "place": "Ohr Hamizrach Congregation Sephardic synagogue",
+ "url": "https://www.ohrhamizrach.org/minyanim",
+ "capturedAt": 1798034920053,
+ "communityName": "Ohr Hamizrach Congregation Sephardic synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-ohr-hamizrach-congregation-sephardic-synagogue",
+  "category": "synagogue",
+  "name": "Ohr Hamizrach Congregation Sephardic synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.ohrhamizrach.org/minyanim",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nAbout Us\nCampaign\nCalendar\nMinyanim\nEvents\nDonate\nSocial Hall\nContact Us\nGallery\nVideos\nZmanim\nVisitors\nHome\n>\nMinyanim\nMinyanim\nSELICHOT MINYANIM\nminyanim\nFor Monthly Schedule click here\nDaily Minyanim\nShacharit:\nMon, Thurs\n*6:50 Baruch Sheamar\n7:20 Baruch Sheamar\nSun, Tues, Wed, Fri\n*7:00 Baruch Sheamar\n7:30 Baruch Sheamar\n*On Rosh Chodesh, Baruch Sheamar starts at 6:45 am.\nDuring the weeks that sunrise is later than 7:10 am, we pray\nVatikin.\nMincha: 18 minutes before sunset(see above monthly schedule)\nArvit: 1st Minyan: Following Mincha\n2nd Minyan: 9:45 pm\n13 Tevet 5787\nEvents\nHachnasat Sefer Torah\nMarch 5th 2:00PM Honoring Mr. and Mrs. Mordechai Khoshkerman\nJoin Our Mailing List\nZmanim\nAlot Hashahar\n5:58am\nEarliest Talit - Tefilin\n6:30am\nSunrise\n7:24am\nLatest Shema\n9:44am\nZman Tefillah\n10:32am\nHatsot (Mid-Day)\n12:06pm\nMinha Gedola\n12:29pm\nMinha Ketana\n2:50pm\nPlag HaMincha\n3:49pm\nSunset\n4:48pm\nNightfall\n5:32pm\nMore >>\nHome\nShow Desktop Site\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Rosh Chodesh 6:45 AM",
+   "Shacharis Mon, Thu 6:50 AM",
+   "Shacharis Sun, Tue, Wed, Fri 7:00 AM",
+   "Shacharis Mon, Thu 7:20 AM",
+   "Shacharis Sun, Tue, Wed, Fri 7:30 AM",
+   "Maariv Sun–Thu 9:45 PM (2nd Minyan)",
+   "Mincha Sun–Thu, Sat 18 min before Sunset (see above monthly schedule)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Maariv, 1st minyan: following Mincha"
+  ],
+  "byClaude": [
+   "Shacharis Rosh Chodesh 6:45 AM",
+   "Shacharis Mon, Thu 6:50 AM",
+   "Shacharis Sun, Tue, Wed, Fri 7:00 AM",
+   "Shacharis Mon, Thu 7:20 AM",
+   "Shacharis Sun, Tue, Wed, Fri 7:30 AM",
+   "Maariv Sun–Thu 9:45 PM (2nd Minyan)",
+   "Mincha Sun–Thu, Sat 18 min before Sunset (see above monthly schedule)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

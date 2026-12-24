@@ -279,12 +279,11 @@ describe('ResourceMapView — search autocomplete', () => {
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
   })
 
-  // The phone's list and the computer's were two copies of the same 40 lines
-  // (Nov 18, review item 42). They are one list now; this holds both screens
-  // to what it shows and does.
+  // The computer's box drops a list of places. A phone's box opens the
+  // search screen instead (board S8, map, Dec 14):
+  // e2e/map-search-screen.spec.ts, in a real browser for its address.
   it.each([
     ['computer', renderMap],
-    ['phone', renderMobileMap],
   ])('on the %s, a place’s line names its page and address, and picking it fills the box', async (_, render) => {
     const user = userEvent.setup()
     render(<ResourceMapView />, [listingWithGeo({ category: 'grocery', name: 'Acme Grocery', address: '1 Main St' })])
@@ -1057,7 +1056,7 @@ describe('ResourceMapView — nested touch gestures', () => {
     fireEvent.pointerMove(rowContent, { clientX: 190 }) // 110px left — past both the 8px activation threshold and the open threshold
     fireEvent.pointerUp(rowContent, { clientX: 190 })
 
-    expect(rowContent.style.transform).toBe('translateX(-104px)') // two 52px actions — fully revealed
+    expect(rowContent.style.transform).toBe('translateX(-132px)') // two 66px actions — fully revealed
     expect(within(sheetContent).getByRole('button', { name: 'Save Nosh Deli' })).toBeInTheDocument()
   })
 
@@ -1123,7 +1122,7 @@ describe('ResourceMapView — nested touch gestures', () => {
 
     fireEvent.pointerDown(rowContent, { clientX: 300, clientY: 300 })
     // 90px horizontal, 20px vertical — clearly horizontal, but a real Y
-    // component too. Short of the 104px strip, so the row sits at a live,
+    // component too. Short of the 132px strip, so the row sits at a live,
     // unclamped position that proves it's following the finger.
     fireEvent.pointerMove(rowContent, { clientX: 210, clientY: 320 })
 
@@ -2126,14 +2125,14 @@ describe('ResourceMapView — the Filters sheet', () => {
   it('a filter chosen in the sheet shows on Filters, not as a line of chips', async () => {
     const user = userEvent.setup()
     renderMap(<ResourceMapView />, listings, [food, grocery, cemetery])
-    expect(screen.getByTestId('map-filters-button')).not.toHaveClass('bg-primary')
+    expect(screen.getByTestId('map-filters-button')).not.toHaveClass('bg-ink')
     await user.click(screen.getByTestId('map-filters-button'))
     await user.click(within(screen.getByTestId('map-filters-restaurant')).getByRole('button', { name: 'Meat' }))
     await user.click(screen.getByRole('button', { name: 'Show 3 places' }))
 
     expect(screen.queryByTestId('map-active-filters')).not.toBeInTheDocument()
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
-    expect(screen.getByTestId('map-filters-button')).toHaveClass('bg-primary')
+    expect(screen.getByTestId('map-filters-button')).toHaveClass('bg-ink')
 
     // Off again from the sheet.
     await user.click(screen.getByTestId('map-filters-button'))
@@ -2273,13 +2272,14 @@ describe('ResourceMapView — eruv lines', () => {
   })
 
   // Where and when each status was read, as the Eruv page says (Nov 18).
-  it('says in the list where each eruv’s status came from', async () => {
+  it('says in the list who says each eruv’s status, the time a tap away (Dec 16)', async () => {
     renderMap(<ResourceMapView />, places, twoKinds)
     fireEvent.click(await eruvButton())
     const list = within(document.querySelector('aside')!).getByTestId('nearby-eruvim')
-    expect(within(list).getAllByText(/^From example\.org, /)).toHaveLength(2)
-    // The short line: how often it's read is on the eruv's own page.
+    expect(within(list).getAllByText(/^From the eruv’s website$/)).toHaveLength(2)
+    // When and how often it's read are on the eruv's own page.
     expect(list).not.toHaveTextContent('every 15 minutes')
+    expect(list).not.toHaveTextContent(/\d:\d\d/)
   })
 
   it('on a phone, raises the sheet to the eruvim, as a category chip raises it to its places', async () => {

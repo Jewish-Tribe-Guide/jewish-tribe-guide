@@ -1,0 +1,922 @@
+{
+ "id": "28-temple-beth-zion-beth-israel",
+ "place": "Temple Beth Zion-Beth Israel",
+ "url": "https://bzbi.org/worship/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "3f6505b6-4ca5-46fa-9c37-22181f081bd1",
+  "category": "synagogue",
+  "name": "Temple Beth Zion-Beth Israel",
+  "address": "300 S 18th St, Philadelphia, PA 19103, USA",
+  "website": "http://www.bzbi.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.947626,
+   "lng": -75.1714152
+  },
+  "denomination": "Conservative",
+  "minyanim": [
+   {
+    "id": "4b4916d4-bb03-4217-a36f-8384be4ae842",
+    "days": [
+     "sun"
+    ],
+    "time": "9:00 AM",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "5574e765-5465-471c-b841-666d4c1e49b5",
+    "days": [
+     "mon",
+     "thu"
+    ],
+    "time": "7:45 AM",
+    "notes": "In person and on zoom",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "047ded33-8128-492e-88ff-7108555eceac",
+    "days": [
+     "sat"
+    ],
+    "time": "9:30AM",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "275ed6df-5057-4be2-bda7-08f3cff4b240",
+    "days": [
+     "tue",
+     "wed",
+     "fri"
+    ],
+    "time": "7:45",
+    "notes": "Zoom only",
+    "tefillah": "shacharis"
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "37a512cf-a348-4f4b-8f3b-2be605542694",
+    "to": "2026-10-29",
+    "from": "2026-10-23",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 23 – Oct 29",
+    "minyanim": [
+     {
+      "id": "f7df7608-a5f7-48bc-8aea-2d15c3801c93",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7d6120f0-030a-4032-94a5-d8a576f3186d",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:30AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e4eb3c62-69a0-4efe-b48f-0c1bd30e2856",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "9:00 AM",
+      "notes": "In person and on zoom",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0097f4f3-7c52-48bf-9a71-e78afff93da9",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "7:45 AM",
+      "notes": "In person and on zoom",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "aa4c0858-ba56-4aee-beb0-cb516cb43d28",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b3b7d352-7336-4409-9570-7bc7b3908a82",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "25e52203-2092-4e2d-b391-e27862ec7266",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "7:00 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "aaa2db18-eab3-4bcb-9255-15a335b33057",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "7:45 AM",
+      "notes": "In person and on zoom",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-23T21:06:16.829Z"
+   },
+   {
+    "id": "7db543c4-d561-4e76-a156-5780127c56ac",
+    "to": "2026-10-31",
+    "from": "2026-10-30",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "minyanim": [
+     {
+      "id": "1b9740d2-558e-4df6-bb3e-8b9f7d14920b",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ab1f8ca4-1c09-419e-b939-9bab94635a2f",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:30AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-10-29T07:47:52.577Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "73050ac9-77dd-4b5c-abc6-8cf35c6e59e4",
+    "to": "2026-11-07",
+    "from": "2026-11-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 6 – Nov 7",
+    "minyanim": [
+     {
+      "id": "6d329a23-0ecd-4934-a295-88f1ed08bd08",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "6:15 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "37952e60-ccfa-4469-b8b1-49f1403d9559",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "9:30AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-05T20:09:59.333Z"
+   },
+   {
+    "id": "4a88c54d-61ac-45a3-8175-8166da4b067f",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 1 – Nov 7",
+    "minyanim": [
+     {
+      "id": "fce6028f-7f9d-424f-9181-cefeac4ed004",
+      "on": [
+       "2026-11-01"
+      ],
+      "time": "9:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cc655464-95a6-4448-9c1e-236225cd311e",
+      "on": [
+       "2026-11-02"
+      ],
+      "time": "7:45 AM",
+      "notes": "In person and on zoom",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "07cb60a2-5cc1-445b-9af4-7b4f20d0399b",
+      "on": [
+       "2026-11-03"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "59bd4fd3-b07a-43a3-b192-48ecf25d0e79",
+      "on": [
+       "2026-11-04"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c32da295-3032-44a7-8e42-1f7ab603fb8b",
+      "on": [
+       "2026-11-05"
+      ],
+      "time": "7:45 AM",
+      "notes": "In person and on zoom",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "85d2b54b-5eed-42eb-859c-f36de94d9692",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "7:45",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "703b8093-fd33-4ebd-8294-523fe0c42d26",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "6:00 PM",
+      "notes": "Dinner; until 8:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "d73c2126-aa2c-4335-8dff-44f8329ca4a7",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "9:30AM",
+      "notes": "until 12:00 PM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-06T07:48:48.275Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "48036379-8597-4af3-9b5a-698c013ec257",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 14",
+    "minyanim": [
+     {
+      "id": "90b071a2-eb94-4785-896f-f49c10d04c38",
+      "on": [
+       "2026-11-08"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 10:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "38a4e161-73b2-48fa-8f6a-e3fc568e0a98",
+      "on": [
+       "2026-11-09"
+      ],
+      "time": "7:45 AM",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "080b50d3-69a5-432c-873e-48d63ae981e1",
+      "on": [
+       "2026-11-10",
+       "2026-11-11"
+      ],
+      "time": "7:45",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "49b8e4ee-6b4f-4b80-8be4-1e605fc07ef6",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "7:45 AM",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7f6df6b7-29cd-4c52-b736-9b9455de5644",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "7:45",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "55c83805-b679-4e73-b80c-ae12c793454f",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:30AM",
+      "notes": "until 12:00 PM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-12T07:48:39.989Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "2151b61f-0d70-4b40-afc7-2a70179c08cf",
+    "to": "2026-11-19",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "minyanim": [
+     {
+      "id": "effabc04-2d1a-4e43-b248-95c6cc28291d",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 10:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "8b55d7e1-ce30-43d9-8483-db8db8928f9c",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "7:45",
+      "notes": "until 8:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "90041eaf-209d-4c45-afdc-7aa5626b440f",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "7:45",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b7f13332-8bb7-4e61-87fa-586d5e9b7d27",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "7:45 AM",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-18T07:01:10.679Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "64fb2406-1e18-4902-9bd6-2449ba2a537e",
+    "to": "2026-11-21",
+    "from": "2026-11-20",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 20 – Nov 21",
+    "minyanim": [
+     {
+      "id": "069f04f1-9558-49c8-95c2-391cec1b7485",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only; contemplative mindful Minyan with Rabbi Annie Lewis",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1335ecf2-624d-401b-b8d2-0f7aa4d57fc9",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "5:30 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "8b0c759c-5d6f-4bc3-b75d-53b31482cd2d",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:30AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-19T21:09:38.631Z"
+   },
+   {
+    "id": "cfe9fe97-2fd5-4f9c-80f1-933bce36d1d9",
+    "to": "2026-11-27",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 27",
+    "minyanim": [
+     {
+      "id": "29d18d16-80d2-47ef-addc-c22ec88b4eba",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "9:00 AM",
+      "notes": "In-person at BZBI and on Zoom",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1ef6690a-ef91-423c-9ed8-ae0f0481720a",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "7:45 AM",
+      "notes": "In-person at BZBI and on Zoom",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "2be73d79-9a5c-47c8-adfc-67624933e920",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3df6ee9f-296d-455d-8222-fb891522c614",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "7:45",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3d2a3758-f0db-48a9-b78d-dc7561e5747d",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "9:00 AM",
+      "notes": "In person",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5f42e043-769c-4420-949b-681230f0cfce",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "9:00 AM",
+      "notes": "Zoom",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-19T21:09:38.631Z"
+   },
+   {
+    "id": "9aa8f3cf-457f-473d-98b6-d3afcbf5a5e8",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "minyanim": [
+     {
+      "id": "16d14c57-0ddb-482b-bfdf-9ba0348a95d4",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 10:30 AM; and Schmooze",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "718e2ad6-6be8-4dc1-9433-d64a2f5c15bc",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "7:45 AM",
+      "notes": "until 8:30 AM",
+      "joinLink": "https://us02web.zoom.us/j/example1",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "31c9e351-6afb-4539-8eaa-810b5f2363f4",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "7:45",
+      "notes": "until 8:30 AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-20T07:01:46.145Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "6a110e5f-45d6-4b4a-b874-d61fac84c664",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "47c5c0be-8b1d-4a3f-8d85-674e2233fafa",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "6:15 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "337a3218-c851-4b73-9e15-f5716c3444e2",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:30 AM",
+      "notes": "in the Goldberg Sanctuary",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-03T19:09:25.886Z"
+   },
+   {
+    "id": "1495053d-cc79-4c48-8c21-5606080da214",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "c3b6acaa-b1fa-4f28-aa61-6d2fc7579a73",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "7:45 AM",
+      "notes": "in person at BZBI (and on Zoom)",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T19:54:39.930Z"
+   },
+   {
+    "id": "42f7c37a-99b4-4316-831f-66650272197f",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "8bea19c6-07d6-4c23-ba3d-b5930ee680c8",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "5:30 PM",
+      "notes": "geared toward young children and their grown-ups",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "c969b5c9-9f61-4d60-b515-f6e6ee1862e4",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:30 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a83231a2-058f-4fbf-9e2d-cfaddbf23d0b",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "1:00 PM",
+      "notes": "with Torah Academy Participants",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-10T19:54:39.930Z"
+   },
+   {
+    "id": "142e67b4-4ab3-443c-a5c2-cb2a608fdfb2",
+    "to": "2026-12-18",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "3a4af903-b754-4862-82c4-572913e7d9ea",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "9:00 AM",
+      "notes": "in-person at BZBI (and on Zoom)",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "36dcddd0-0489-4bf7-8b22-f9fe5855c0d2",
+      "on": [
+       "2026-12-14",
+       "2026-12-17"
+      ],
+      "time": "7:45 AM",
+      "notes": "in-person at BZBI (and on Zoom)",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "701b16b2-61c2-4504-8c1b-05081005d8ff",
+      "on": [
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-18"
+      ],
+      "time": "7:45 AM",
+      "notes": "Zoom only",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T19:54:39.933Z"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://bzbi.org/worship/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 9:00 AM–10:30 AM: Sunday Morning Minyan and Schmooze\n2026-12-21 (Mon) 7:45 AM–8:30 AM: Monday & Thursday Morning Minyan\n2026-12-22 (Tue) 7:45 AM–8:30 AM: Tuesday & Wednesday Morning Minyan\n2026-12-25 (Fri) 7:45 AM–8:30 AM: Friday Morning Mindful Minyan\n2026-12-26 (Sat) 9:30 AM–12:00 PM: Shabbat Services\n\nJoin links:\n2026-12-20 9:00 AM: https://us02web.zoom.us/j/example1\n2026-12-21 7:45 AM: https://us02web.zoom.us/j/example1\n2026-12-22 7:45 AM: https://us02web.zoom.us/j/example1\n2026-12-25 7:45 AM: https://us02web.zoom.us/j/example1\n\nHome\nAbout Us\nWorship\nHigh Holy Days Sermons\nLearn\nGet Engaged\nNews\nEvents\nLife and Legacy\nMembership\nMember Login\nContact Us\nBoard Portal\nUrban Shabbaton\nSupport Us\nContact Us\nLife and Legacy\nMember Login\nAbout Us\nInclusion\nSafety and Security\nOur Vision\nOur History\nConservative Judaism\nClergy\nProfessional Staff\nCareer Openings\nContact Us\nMembership\nDues and Joining\nWorship\nShabbat\nHigh Holy Days 2026/5787\nHigh Holy Days Sermons\nBook of Remembrance\nVisiting Us?\nLearning\nEarly Childhood Education\nYouth and Family Education\nCongregational Learning\nUrban Shabbaton\nEngagement\nServe\nConnect\nBuild\nSupport\nEvents\nNews\nNews and Resources for Supporting Israel and Handling the Rise in Anti-Semitism\nRabbinic Solidarity Mission to Israel – November 5 – 7, 2023\nLatest News\nShofar Blog\ne-Congregation Newsletter\nAround the Kehillah\nAll Events\nCalendar View\nBZBI, where you worship\nWorship\nShabbat\nHigh Holy Days 2026/5787\nPassover 5786\nPurim 5785\nHanukkah 2026 – 5787\nHigh Holy Days Sermons\nBook of Remembrance\nVisiting Us?\nWorship\nWeekday Services\nBZBI welcomes anyone interested in daily or Shabbat minyan (worship services) to take part in our spirited and warm prayer community. We offer opportunities for prayer and community every morning and on the first Friday night of each month.\nWeekday morning service times change for Festivals (9:30 AM) and most Federal holidays (9:00 AM). Please contact the Temple Office if you have questions about a specific date.\nThe chart below shows all of our regular weekday and Shabbat service times and locations:\n*Evening minyan can be planned, to the best of our ability, for a yahrtzeit or other special occasion. Please contact the Temple Office at (000) 000-0000 at least one week in advance.\nZoom Access\nBZBI offers Zoom access for all in-person services except First Fridays. In addition, we are still transitioning some of our Daily Morning Minyan services from Zoom to multi-access (see chart above for specific details). You can click here for online Zoom services here. (https://us02web.zoom.us/j/example1)\nA password is required to join BZBI Shabbat & weekday Zoom services. If you do not already have the password, please call the Temple Office or contact us.\nPlease note: Rabbi Mort’s Torah study class continues without change at approximately 8:15 AM after the Wednesday minyan.\nShabbat & Holiday Services\nSaturdays\n9:30 AM: Shabbat morning (in the Goldberg Sanctuary and Online)\nHolidays\nPlease check specific holiday pages (shown to your left) for service times.\nAbout Us\nClergy\nSenior Rabbi Annie Lewis\nInterim Rabbi Kenneth A. Stern\nRabbi Ira F. Stone, Rabbi Emeritus\nPrayer Books\nClick to Download:\nDaily Shacharit Prayers\nDaily Ma’ariv Prayers\nKaballat Shabbat Prayers\nShabbat and Holiday Prayers\nWeekly Parashah from Humash Etz Hayim, found in the Shofar Blog\nRosh Hashanah and Yom Kippur – Machzor Lev Shalem\nCandle Lighting Times\nWeekly Torah Readings\nParashat Vayechi - 26 December 2026 Vayechi (“He Lived”) is the final Torah portion in the Book of Genesis. It opens as Jacob prepares for his death, making his son Joseph swear to bury him in the Cave of Machpelah. Jacob blesses Joseph’s two sons and his own 12 sons and then dies. Jacob’s sons bury him. The portion ends with Joseph’s death. Torah: Genesis 47:28-50:26 Haftarah: I Kings 2:1-12 […]\nWeekly Commentaries\nTorah Commentary from the Jewish Theological Seminary\nHaftarah Commentary from the Conservative Yeshiva in Jerusalem\n• • •\nWorship\nShabbat\nHigh Holy Days 2026/5787\nPassover 5786\nPurim 5785\nHanukkah 2026 – 5787\nHigh Holy Days Sermons\nBook of Remembrance\nVisiting Us?\nRefund Policy\nTerms and Conditions\nPrivacy Policy\n300 South 18th Street\nPhiladelphia, PA 19103\n(000) 000-0000\nMap BZBI\nContact Us\nSign up for our Mailing List.\nStay informed. Receive our publications, alerts and event information.\nSubscribe",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-20 (Sun) 9:00 AM–10:30 AM: Sunday Morning Minyan and Schmooze",
+     "2026-12-21 (Mon) 7:45 AM–8:30 AM: Monday & Thursday Morning Minyan",
+     "2026-12-22 (Tue) 7:45 AM–8:30 AM: Tuesday & Wednesday Morning Minyan",
+     "2026-12-25 (Fri) 7:45 AM–8:30 AM: Friday Morning Mindful Minyan",
+     "2026-12-26 (Sat) 9:30 AM–12:00 PM: Shabbat Services"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-20",
+      "time": "9:00 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-21",
+      "time": "7:45 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-22",
+      "time": "7:45 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-25",
+      "time": "7:45 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     }
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": []
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-20",
+     "to": "2026-12-26"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-20",
+     "time": "9:00 AM",
+     "end": "10:30 AM",
+     "url": "https://bzbi.org/event/online-sunday-schmooze-2022-08-28-2023-05-07/2026-12-20/",
+     "title": "Sunday Morning Minyan and Schmooze"
+    },
+    {
+     "date": "2026-12-21",
+     "time": "7:45 AM",
+     "end": "8:30 AM",
+     "url": "https://bzbi.org/event/monday-thursday-morning-minyan/2026-12-21/",
+     "title": "Monday & Thursday Morning Minyan"
+    },
+    {
+     "date": "2026-12-22",
+     "time": "7:45 AM",
+     "end": "8:30 AM",
+     "url": "https://bzbi.org/event/tuesday-wednesday-morning-minyan/2026-12-22/",
+     "title": "Tuesday & Wednesday Morning Minyan"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "7:45 AM",
+     "end": "8:30 AM",
+     "url": "https://bzbi.org/event/mindful-minyan/2026-12-25/",
+     "title": "Friday Morning Mindful Minyan"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:30 AM",
+     "end": "12:00 PM",
+     "url": "https://bzbi.org/event/shabbat-services/2026-12-26/",
+     "title": "Shabbat Services"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun Dec 20 9:00 AM (until 10:30 AM; Schmooze)",
+   "Shacharis Mon Dec 21 7:45 AM (until 8:30 AM)",
+   "Shacharis Tue Dec 22 7:45 AM (until 8:30 AM)",
+   "Shacharis Fri Dec 25 7:45 AM (until 8:30 AM; Mindful)",
+   "Shacharis Sat Dec 26 9:30 AM (until 12:00 PM)"
+  ],
+  "wrong": [
+   "Shacharis Holiday 9:00 AM (most Federal holidays)",
+   "Shacharis Yom Tov 9:30 AM (Hybrid)"
+  ],
+  "rightElsewhere": [
+   "Shacharis Sat 9:30 AM",
+   "Shacharis Yom Tov 9:30 AM (Festivals)",
+   "Shacharis Holiday 9:00 AM (Most Federal holidays)"
+  ],
+  "missed": [
+   "idk this is a hard one. not sure i even got it right"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ],
+ "weeksAdded": "The week of 2026-12-27 laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them."
+}

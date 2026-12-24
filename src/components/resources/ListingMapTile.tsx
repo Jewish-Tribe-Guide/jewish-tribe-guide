@@ -7,6 +7,7 @@ import type { CategoryConfig } from '@/lib/categories'
 import { mapQueryString, routes } from '@/lib/routes'
 import { possessive, staticMapUrl } from '@/lib/staticMap'
 import { MapFoldIcon } from '@/components/icons'
+import { useMapColorScheme } from '@/lib/mapColorScheme'
 
 // ── The listing's map tile (board B1, Nov 16; built Nov 17) ──────────────
 // A small map at the top of the address box, where people already look
@@ -30,6 +31,8 @@ export default function ListingMapTile({ item, category, community }: { item: Di
     const w = box.current?.clientWidth
     if (w) setWidth(w)
   }, [])
+  // Dark where the device is, as the Map tab's map is (Dec 12).
+  const scheme = useMapColorScheme()
   const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
   if (!item.geo || !key || failed) return null
   const href = `${routes.map(community)}${mapQueryString({ categories: [category.id], place: item.id, from: category.id })}`
@@ -46,7 +49,7 @@ export default function ListingMapTile({ item, category, community }: { item: Di
           image service: Next's optimizer would fetch and keep it, which
           Google's terms don't allow. */}
       {width && <img
-        src={staticMapUrl(item.geo, key, { width, height: HEIGHT })}
+        src={staticMapUrl(item.geo, key, { width, height: HEIGHT }, 16, scheme)}
         alt=""
         loading="lazy"
         decoding="async"
@@ -55,7 +58,7 @@ export default function ListingMapTile({ item, category, community }: { item: Di
       />}
       {/* Top left, not the board's bottom left: Google's logo and its map
           credit sit along the bottom, and its terms say they stay visible. */}
-      <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[0.84375rem] font-bold text-primary shadow-sm">
+      <span className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[0.84375rem] font-bold text-ink shadow-sm">
         <MapFoldIcon className="h-4 w-4" />
         {label}
       </span>

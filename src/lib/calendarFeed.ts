@@ -312,15 +312,18 @@ const weekdayNumber = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay(
  *  (today, in this week), with that week's lines (calendarLines). */
 export type CalendarWeek = { sunday: string; from: string; to: string; lines: string[]; joins?: CalendarJoin[] }
 
-/** The weeks a calendar is read for (the user, Oct 20: "only read one week
- *  at a time so we just show this week's"): this week, from today to
- *  Shabbos, and from Thursday, when people plan for the next one, next
- *  week too. Each is read on its own, so each is that week's schedule. */
+/** The weeks a calendar is read for: this week, from today to Shabbos,
+ *  and next week, the whole of it. Each is read on its own (the user, Oct
+ *  20: "only read one week at a time"), so each is that week's schedule.
+ *  Next week came only from Thursday until Dec 20: a shul's page shows the
+ *  next seven days (Dec 16), and Rodeph Shalom's and Society Hill's had
+ *  none of next week's on a Sunday, as a shul's own page (PAGE_WEEKS) does. */
 export function calendarWeeks(today: string): Omit<CalendarWeek, 'lines'>[] {
   const sunday = addDays(today, -weekdayNumber(today))
-  const weeks = [{ sunday, from: today, to: addDays(sunday, 6) }]
-  if (weekdayNumber(today) >= 4) weeks.push({ sunday: addDays(sunday, 7), from: addDays(sunday, 7), to: addDays(sunday, 13) })
-  return weeks
+  return [
+    { sunday, from: today, to: addDays(sunday, 6) },
+    { sunday: addDays(sunday, 7), from: addDays(sunday, 7), to: addDays(sunday, 13) },
+  ]
 }
 
 /** The entries of an iCal feed between `from` and `to` inclusive. A weekly

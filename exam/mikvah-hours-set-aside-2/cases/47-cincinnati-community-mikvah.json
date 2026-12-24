@@ -1,0 +1,196 @@
+{
+ "id": "47-cincinnati-community-mikvah",
+ "place": "Cincinnati Community Mikvah",
+ "url": "http://cincinnatimikveh.org/wp/",
+ "capturedAt": 1798005529838,
+ "communityName": "Cincinnati Community Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-cincinnati-community-mikvah",
+  "category": "mikvah",
+  "name": "Cincinnati Community Mikvah",
+  "address": "2455B Section Rd., Cincinnati, OH 45237",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://cincinnatimikveh.org/wp/",
+  "text": "Skip to content\nCincinnati Mikveh\nWelcome to the Cincinnati Community Mikveh!\nWelcome to the Cincinnati Community Mikveh!\nWhat is Mikveh?\nWhat is Mikveh? Mikveh The word mikveh literally means “collection” and refers to a pool or gathering of water. The concept of using a mikveh for spiritual purposes is mentioned in the Torah “A spring or a cistern where there is a collection of water shall be pure” (Vayikra 11:36). While a river, large lake,…\nRead More\nParking and Directions\nParking and directions Men’s parking is accessed via Section Road entrance. Women’s parking and entrance is accessed via driveway off of Farm Acres Drive. (Accessible parking is available for men and women in the women’s parking lot.) View Larger Map\nAccessibility\nAccessibility We would like your immersion experience to be pleasant and positive. We will do our very best to accommodate your needs. When you make your appointment, please inform us if you require any accessibility equipment or special assistance during your time at the mikveh facility.\nThe Facility\nThe Facility “A spring or a cistern where there is a collection of water shall be pure.” (Vayikra 11:36) The waters of the mikveh are “living waters” and come from a natural source. The word mikveh means “collection” and refers to a pool or gathering of these “living waters”. Rivers, lakes, and even oceans…\nRead More\nWhy Mikveh\nWhy Mikveh? Immersion in a mikveh facilitates the transition to a new spiritual status and sensitizes our bodies to a higher level of holiness. The transformative powers of the mikveh’s waters….A woman descends in a state of ritual impurity, and emerges pure. A convert descends a gentile, and emerges a Jew. From the bride or groom before…\nRead More\nMikveh Immersion Procedure\nMikveh Immersion Procedure You will be greeted at the mikveh when you arrive for your immersion by one of our warm and friendly, trained mikveh attendants. The attendant will show you to your preparation room and will make sure you have everything you need to prepare for your immersion, including towels, a robe, and other…\nRead More\nSearch for:\nProudly powered by WordPress\n|\nTheme: Dyad by WordPress.com ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Parking and directions Men’s parking is accessed via Section Road entrance. Women’s parking and entrance is accessed vi…",
+   "Men's Notes: Parking and directions Men’s parking is accessed via Section Road entrance. Women’s parking and entrance is accessed vi…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Parking and directions Men’s parking is accessed via Section Road entrance. Women’s parking and entrance is accessed vi…",
+   "Men's Notes: Parking and directions Men’s parking is accessed via Section Road entrance. Women’s parking and entrance is accessed vi…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

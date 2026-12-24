@@ -6,6 +6,8 @@ import {
   formatDays,
   groupByTefillah,
   isMinyanim,
+  isSephardi,
+  isSomeWeeks,
   mergeSameDayTimes,
   parseTimeToMinutes,
   type Minyan,
@@ -408,3 +410,40 @@ describe('joining a minyan from home', () => {
     expect(formatMinyanimSummary([{ id: 'a', tefillah: 'shacharis', days: ['thu'], time: '8:10 AM', joinLink: 'https://upenn.zoom.us/j/97084263584' }])).toBe('Shacharis · Thu · 8:10 AM · Online: upenn.zoom.us/j/97084263584')
   })
 })
+
+describe('isSephardi (Dec 21)', () => {
+  it('reads a Sephardi minyan from its note, as shuls write it', () => {
+    for (const notes of ['Sephardic Minyan', 'Shacharit: / / (Sephardic Minyan) /', 'Sephardic Minyan, In the Chapel', 'Sefardi', 'Edot HaMizrach']) {
+      expect(isSephardi({ tefillah: 'shacharis', notes })).toBe(true)
+    }
+  })
+  it('not Nusach Sfard, which is Chassidic, and not when the note is the minyan’s name', () => {
+    for (const notes of ['Nusach Sfard', 'Sephard', 'Beis Midrash', undefined]) expect(isSephardi({ tefillah: 'shacharis', notes })).toBe(false)
+    expect(isSephardi({ tefillah: 'other', notes: 'Sephardic Minyan' })).toBe(false)
+  })
+})
+
+// The user, Dec 22: "a tag for minyanim that aren't all the time".
+describe('isSomeWeeks (Dec 22)', () => {
+  it('reads a minyan not held every week from its note, as shuls write it', () => {
+    for (const notes of [
+      'We hold two hybrid Friday night services per month followed by tea and cookies.',
+      'Twice a month',
+      'Once a month',
+      'Every other Shabbos',
+      'The first Friday of the month',
+      'Second Friday Night of the month followed by dinner',
+      'Some weeks: check the calendar',
+      'Some weeks',
+      'Alternating weeks',
+      'Monthly',
+    ]) {
+      expect(isSomeWeeks({ notes }), notes).toBe(true)
+    }
+  })
+
+  it('not a minyan held every week, whatever else its note says', () => {
+    for (const notes of ['Followed by bagels, lox, and Torah', 'Winter only', 'In the chapel', 'Two minyanim: 8:00 and 9:00', 'Summer months', undefined]) expect(isSomeWeeks({ notes }), String(notes)).toBe(false)
+  })
+})
+

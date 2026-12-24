@@ -1,0 +1,139 @@
+{
+ "id": "19-congregation-beth-hamedrosh",
+ "place": "Congregation Beth Hamedrosh",
+ "url": "https://www.bethhamedrosh.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Congregation Beth Hamedrosh",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-hamedrosh",
+  "category": "synagogue",
+  "name": "Congregation Beth Hamedrosh",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethhamedrosh.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\ncalendar\nHome\nCalendar\nAbout Us\nOur Rabbi\nFacilities\nMap\nDriving Directions\nJewish Exponent\nResources\nShopping\nEducational\nLinks\nEruv\nPhoto Gallery\nClasses/Shiurim\nContact Us\nDonate\nMonthly Donations\ncalendar\nHome\nWelcome to Congregation Beth Hamedrosh!\nCBH is a vibrant Orthodox synagogue located in Wynnewood just outside the city of Philadelphia.We are a diverse community of families from varied backgrounds and levels of observance bound together by our common desire to grow in our spiritual lives.\nWe welcome all Jews who share this desire. Led by Rabbi Yonah Gross, CBH is known for its warm, accepting and supportive environment. We invite you to visit us. For home hospitality please email Rabbi Gross . We look forward to meeting you!\nCongregation Beth Hamedrosh (CBH) was featured in The Jewish Exponent. You can read the article here .\nIf you would like to send a message to the president, Jeff Sandler, please click here .\nIf you would like to arrange a delivery to the Gemach, please send a message to Molly Wood .\nFor more information about our community please check out our resources page .\n12 Teves 5787\nHouse of Kosher Helps CBH\nHouse of Kosher has instituted a program that could be of great benefit to the shul. This will give our members an opportunity to help our congregation without added cost or effort.\nOn any amount that a member spends, House of Kosher will give 2% of the sale right back to the shul! All that is needed is to mention our synagogue’s unique Shopper Code and the discount is immediately applied as a credit to Beth Hamedrosh.\nCBH’s code is 6444,\neasy to remember, as it is the last four digits of the shul’s phone number.\nHoK has added an incentive for any first-time customer from Beth Hamedrosh. The member will receive a 10% discount on a\nshopping total over $100!\n• Address: 9806 Bustleton Av, Philadelphia\n• Phone: (000) 000-0000.\n• Website: HouseOfKosher.com\nSubscribe To Our Email List!\nCLICK BELOW TO GIVE\nDONATE TO CONGREGATION BETH HAMEDROSH OR TOTHE MAIN LINE ERUV CORP.\nToday's Calendar\nDaf Yomi : 5:45am\nEarliest Tallis - Tefillin : 6:25am\nShacharis : 6:40am\nMincha/Maariv : 4:25pm\nThis week's Torah portion is Parshas Vayechi\nShabbos, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:23pm\nHavdalah\nMotzei Shabbos, Dec 26, 5:27pm\nShabbos Mevarchim\nShabbos, Jan 2\nView Calendar\nThe Rabbi's Shirum\nTo listen to the Rabbi's classes on YU Torah.org click here.\nZmanim\nAlos Hashachar\n5:52am\nEarliest Tallis\n6:25am\nNetz (Sunrise)\n7:20am\nLatest Shema\n9:39am\nZman Tefillah\n10:26am\nChatzos (Midday)\n12:00pm\nMincha Gedola\n12:23pm\nMincha Ketana\n2:43pm\nPlag HaMincha\n3:41pm\nShkiah (Sunset)\n4:40pm\nTzais Hakochavim\n5:25pm\nMore >>\nJoin Our Mailing List\nEscrip Program\nSign up:\nChoose Beth Hamedrosh as your nonprofit.\nOver 800 online stores\nhttp://www.escrip.com/\nWe are an OU synagogue\nHome |\nAbout Us |\nResources |\nEruv |\nContact Us |\nClasses/Shiurim |\nSponsorships and Dedications\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Mincha & Maariv Tue Dec 22 4:25 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

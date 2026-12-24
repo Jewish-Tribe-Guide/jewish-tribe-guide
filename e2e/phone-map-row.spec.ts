@@ -141,7 +141,11 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
     await page.getByRole('button', { name: 'Expand nearby list' }).click()
     const list = page.getByTestId('sheet-scroll')
     await list.getByTestId('nearby-name').first().click()
-    await expect(page.getByRole('button', { name: 'Back to list' })).toBeVisible()
+    // The listing covers the screen now (Dec 13), ‹ included; closed,
+    // its entry goes with it, so ‹ still goes back to the category.
+    await expect(page.getByTestId('map-listing')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByTestId('map-listing')).toHaveCount(0)
 
     await page.getByTestId('map-back').click()
     await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))
@@ -175,10 +179,18 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
       await tile.scrollIntoViewIfNeeded()
       await tile.click()
       await expect(page).toHaveURL(new RegExp(`/${community}/map\\?`))
-      await expect(page.getByTestId('map-sheet').getByRole('heading').first()).toHaveText(name)
+      // The listing opens in a sheet of its own over the map (Dec 13),
+      // not in the map's list sheet, which goes out of sight under it.
+      await expect(page.getByTestId('map-listing').getByRole('heading').first()).toHaveText(name)
+      // Closed first: the map's own back arrow is under the listing's sheet.
+      await page.keyboard.press('Escape')
+      await expect(page.getByTestId('map-listing')).toHaveCount(0)
       await page.getByTestId('map-back').click()
       await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))
-      await page.keyboard.press('Escape')
+      // Back on the place's page it was opened from (job 18), then up to
+      // the list.
+      await expect(page.getByTestId('listing-page').getByRole('heading', { name, exact: true })).toBeVisible()
+      await page.locator('header').getByRole('button', { name: c.pluralLabel }).click()
     }
   })
 

@@ -1,0 +1,152 @@
+{
+ "id": "06-congregation-beth-yeshurun",
+ "place": "Congregation Beth Yeshurun",
+ "url": "https://www.bethyeshurun.org/",
+ "capturedAt": 1798061308206,
+ "communityName": "Congregation Beth Yeshurun",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-yeshurun",
+  "category": "synagogue",
+  "name": "Congregation Beth Yeshurun",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethyeshurun.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nJB Greenfield Chapel\nMuseum\nTransitions\nStreaming Video\nWelcome\nClergy\nStaff\nLeadership\nThe Mollie & Louis Kaplan Museum of Judaica\nCemetery\nSisterhood Gift Shop\nThe Message\nLocation\nCareers\nStay Connected\nCommunity\n100 Jewish Men\nFamily Programming\nInclusion\nWomen\nSocial Action\nYES Group\nYoung Adults\nLearning\nAdult Education\nReligious School\nPrayer\nJB Greenfield Chapel\nMuseum Minyan\nShabbat\nLifecycle\nLive Stream\nMembership\nGiving\nDonate Online\nShiva Minyan Fund\nYizkor Book\nCalendar\nJB Greenfield Chapel\nMuseum\nTransitions\nStreaming Video\nPrevious\nNext\nCivic Engagement Adult Learning\nJoin us as we launch our 2026/2027 The Marsha & Stanleyz\"l Turell Family Speaker Series.\nExplore the speaker series\n1\n2\n3\nHome\nOur new website is a work in progress. More content is on the way, so check back soon!\nShabbat Renewal\nBroadcast starts 12/25/26 at 6:50pm.\n2 days\n2 hours\n21 minutes\n28 seconds\nJoin us in-person or Virtually\nYour hub for live services and past recordings—watch now or explore the archive.\nShabbat Renewal - Every Friday at 6pm\nExplore our Congregation\nWhether you're looking for a spiritual home, educational opportunities, or a welcoming community, Beth Yeshurun is here for you.\n---- People ----\nSeniors\nWomen\nMen\nYoung Professionals\nKids\nCBY Team\n---- Categories ----\nMembership\nSocial Action\nReligious School\nLife Cycles\nPrayer\nAdult Learning\nBeth Yeshurun Highlights\nHappenings & Shabbat Sermons\nDecember 14th, 2026\nStay connected with what's happening, from upcoming events and important reminders to the latest Shabbat sermons. Read more\nCalendar & Events\nScroll through our highlighted upcoming events or click the Calendar to see the full suite of the goings-on at Beth Yeshurun.\nTuesday Tue ,\n12\nJan January ,\n2027\nLunch & Learn with Rabbi Steven Morgen\nTuesday, Jan 12th 12:00p to 1:00p Join Rabbi Morgen for a monthly Lunch & Learn featuring engaging conversations on a variety of Jewish topics. Each session offers something new, along with lunch and plenty of opportunity for discussion. $18 per person, per session, including lunch and the class.\nMORE INFO\nSunday Sun ,\n17\nJan January ,\n2027\nAdult Learning Opportunities\nSunday, Jan 17th 9:00a to 12:00p Our Adult Learning Opportunities offer a variety of spiritual, intellectual, and stimulating topics for you to choose from. We hope there is something for everyone!\nMORE INFO\nThursday Thu ,\n21\nJan January ,\n2027\nIntroduction to Mishnah: Entering the World of the Rabbis\nThursday, Jan 21st 2:30p to 3:30p The Mishnah is the foundational text of Rabbinic Judaism and one of the best places to begin exploring rabbinic literature. Together, we will enter the world of the early rabbis in Eretz Yisrael, studying a variety of Mishnayot that open windows into Jewish law, values, debate, and daily life. This class will use both Hebrew and English texts. Hebrew decoding is recommended.\nMORE INFO\n13 Tevet 5787\nToday's Calendar\nChapel Morning Service : 7:00am\nVoices of Torah with Rabbi David Mendelson : 7:45am\nChapel Afternoon/Evening Service : 5:00pm\nJewish Meditation Group : 7:00pm\nFriday Night\nChapel Afternoon Service : 5:00pm\nCandle Lighting : 5:12pm\nFourth Friday Happy Hour! : 5:15pm\nShabbat Renewal : 6:00pm\nBetter Together Singles 50+: Festivus : 6:00pm\nShabbat Day\nChapel Shabbat Service : 8:30am\nMain Sanctuary Service : 9:30am\nMuseum Minyan Shabbat Service : 9:30am\nShabbat Shalom for Young Children : 10:30am\nParsha Study : 11:30am\nShabbat Afternoon/Havdalah : 5:00pm\nHavdalah : 5:53pm\nUpcoming Programs & Events\nDec\n23\nJewish Meditation Group\nWednesday, Dec 23 7:00pm\nDec\n25\nFourth Friday Happy Hour!\nFriday, Dec 25 5:15pm\nDec\n25\nBetter Together Singles 50+: Festivus\nFriday, Dec 25 6:00pm\nDec\n29\nOpen Play Mahjong\nTuesday, Dec 29 12:00pm\nDec\n30\nJewish Meditation Group\nWednesday, Dec 30 7:00pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 5:12pm\nHavdalah\nMotzei Shabbat, Dec 26, 5:53pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nJoin Our Mailing List\nWhy ShulCloud?\nZmanim\nAlot Hashachar\n5:58am\nEarliest Tallit\n6:27am\nNetz (Sunrise)\n7:13am\nLatest Shema\n9:47am\nZman Tefillah\n10:39am\nChatzot (Midday)\n12:21pm\nMincha Gedola\n12:47pm\nMincha Ketana\n3:20pm\nPlag HaMincha\n4:25pm\nShkiah (Sunset)\n5:29pm\nTzeit Hakochavim\n6:07pm\nMore >>\nA vibrant Conservative Jewish community serving Houston, Texas for over 80 years.\nContact Us\n4525 Beechnut Street\nHouston, TX 77096\n(000) 000-0000\nname@example.org\nStay Connected\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 5:00 PM",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+   "Mincha Fri Dec 25 5:00 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary)",
+   "Shacharis Sat Dec 26 9:30 AM (Museum Minyan)",
+   "Mincha Sat Dec 26 5:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 7:00 AM",
+   "Mincha & Maariv Wed Dec 23 5:00 PM",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM",
+   "Mincha Fri Dec 25 5:00 PM",
+   "Shacharis Sat Dec 26 8:30 AM",
+   "Shacharis Sat Dec 26 9:30 AM (Main Sanctuary)",
+   "Shacharis Sat Dec 26 9:30 AM (Museum Minyan)",
+   "Mincha Sat Dec 26 5:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

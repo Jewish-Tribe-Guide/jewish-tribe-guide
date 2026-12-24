@@ -1,0 +1,152 @@
+{
+ "id": "08-green-road-synagogue",
+ "place": "Green Road Synagogue",
+ "url": "https://www.greenroadsynagogue.org/",
+ "capturedAt": 1797975369919,
+ "communityName": "Green Road Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-green-road-synagogue",
+  "category": "synagogue",
+  "name": "Green Road Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.greenroadsynagogue.org/",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate\nBecome a Member\nJewish Cleveland\nDonate\nBecome a Member\nJewish Cleveland\nHome\nDonate\nHow to Pay\nAbout Us\nCommunity Clergy\nRabbi Melvin Granatstein, Rabbi Emeritus\nRabbi Binyamin Blau, Senior Rabbi\nRabbi Ben Keil, Assistant Rabbi\nRabbi Josh Kaufman, Rosh Beit Midrash of the Community Beit Midrash\nRabbi Matthew Faigen, Teen Minyan Director\nAriella Broth, Yoetzet Halacha\nGRS Staff\nHistory\nBoard\nCalendar\nWeekly Announcements\nEvents\nZmanim\nLearning\nCommunity Beit Midrash\nRabbi Granatstein Classes\nDor L'Dor Classes\nRentals\nRent Our Venue\nHome\nBook a Kiddush\nSign Up for Our Newsletter\nRead the Latest Scoop\nCreating a Religious Zionist foundation based on Torah, Ahavat Yisrael, and Medinat Yisrael.\n12 Tevet 5787\nCHECK OUT OUR UPCOMING EVENTS!!\nToday's Calendar\nShacharit : 6:40am\nShacharit : 7:30am\nMincha/Maariv : 4:50pm\nLearning with the CBM : 8:30pm\nMaariv : 9:30pm\nTomorrow's Calendar\nShacharit : 6:40am\nShacharit : 7:30am\nMincha/Maariv : 4:50pm\nLearning with the CBM : 8:30pm\nMaariv : 9:30pm\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:43pm\nHavdalah\nMotzei Shabbat, Dec 26, 5:45pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nGreen Road Synagogue ♦ 2437 South Green Road, Beachwood, Ohio 44122 ♦ (000) 000-0000\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Mincha & Maariv Tue Dec 22 4:50 PM",
+   "Maariv Tue Dec 22 9:30 PM",
+   "Shacharis Wed Dec 23 6:40 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:50 PM",
+   "Maariv Wed Dec 23 9:30 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Shacharis Tue Dec 22 7:30 AM",
+   "Mincha & Maariv Tue Dec 22 4:50 PM",
+   "Maariv Tue Dec 22 9:30 PM",
+   "Shacharis Wed Dec 23 6:40 AM",
+   "Shacharis Wed Dec 23 7:30 AM",
+   "Mincha & Maariv Wed Dec 23 4:50 PM",
+   "Maariv Wed Dec 23 9:30 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

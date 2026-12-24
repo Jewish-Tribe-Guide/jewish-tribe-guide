@@ -1,0 +1,194 @@
+{
+ "id": "13-henderson-community-mikvah",
+ "place": "Henderson Community Mikvah",
+ "url": "https://jewishvegas.org/henderson-community-mikvah/",
+ "capturedAt": 1798035228360,
+ "communityName": "Henderson Community Mikvah",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-henderson-community-mikvah",
+  "category": "mikvah",
+  "name": "Henderson Community Mikvah",
+  "address": "1492 Arroyo Verde Dr, Henderson, Nevada 89012",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://jewishvegas.org/henderson-community-mikvah/",
+  "text": "Skip to content\nJewishVegas.org\nGuide to Jewish Life in Las Vegas\nHenderson Community Women’s Mikvah\n0\nBeautiful Women’s Mikvah in the Jewish Community of Henderson Nevada. By appointment only.\nEmail: [email protected]\nCall or Text: (000) 000-0000\nCompany: Henderson Community Mikvah\nAges: Any\nPrice: Free\nOpen by appointment\nInfo:\nHenderson, NV, USA\n(000) 000-0000\nMap:\nParking: Parking Lot\nReviewed on Jewish Las Vegas\nLeave a Reply Cancel reply\nYou must be logged in to post a comment.\n© 2026 JewishVegas • All Rights Reserved\n. Site by My Custom Software\nAdd Photos\nListing Shuva israel Las Vegas Play Playground Total Wine & More (Summerlin) David the Barber (Summerlin) Sofer Sieger Total Wine & More (Henderson) Schuler Maintenance Handyman EZ Sliding Doors Las Vegas ZC's Sweets NCSY Las Vegas DSL Catering Aaron Lelah Jewelers Shatnez Check (shipped off) Cadence Smith's Marketplace (Kosher Chicken & Meat) Zaytoon Prime Nosh Kosher Meat Delivered ONE STOP KOSHER MARKET Chaya Attal Desserts & Catering Or Bamidbar Sephardic Chabad East Las Vegas Bet Yossef Summerlin Eruv Henderson Eruv Desert Shores Chabad of Summerlin Henderson Shteibel Henderson Chabad Men’s Mikvah Henderson Chabad Keilim Mikvah Let's Meat (Ghost Kitchen Pickup or Delivery) Denise Kosher Catering Mount Charleston Cabin Rentals Bet Yossef Men's Mikvah Bet Yossef Women's Mikvah Desert Shores Chabad Women's Mikvah (Faigel Liba) The Hub Cyber Quest at Red Rock Casino Lee Canyon Winter Activities Josh's Sushi Mesivta of Las Vegas Boy's High School & Bais Medrash Henderson Community Women's Mikvah Aishel Avraham Ahavas Torah Center Chabad of Henderson Las Vegas Jewish Experience Ateres Bnos Ita Girl's High School Desert Torah Academy - Chabad Jewish Day School Community Kollel of Las Vegas Zucker Jewish Academy of Las Vegas Bais Tefilah of Henderson Arville Chabad Keilim Mikvah (Raizel) Arville Chabad Men's Mikvah (Raizel) Arville Chabad Women’s Mikvah (Raizel) Henderson Chabad Women's Mikvah Yeshiva Day School of Las Vegas - YDLV - Jewish Day School McKee Ranch Foundation Mary Jane Falls Trailhead Deer Creek Picnic Area Fossil Beds National Monument Floyd Lamb Park Hemenway Park Nevada State Railroad Museum Boulder City Zoo Lion Habitat Ranch INC Bouncy World Indoor Mega Playland & Cafe Rolling Skate Crystal Palace Skating Center Ice Skating City National Arena Ice Skating Las Vegas Ice Center Skating America First Center Once Upon an Escape Cinnamon Ridge Park Heritage Park Whitney Mesa Nature Preserve Cadence Central Park Trader Joe's Eastern Ave Trader Joe's Green Valley Pkwy Trader Joe's (Summerlin) Summa Dr Kosher Smith's in Henderson, NV Trader Joe's 5639 Centennial Center Blvd Trader Joe's (Summerlin) Washington Ave ABBA’S KOSHER KITCHEN Rafi's Place Glatt Kosher Catering 365 MOUNTAIN MARKET (KOSHER SUPER MARKET) Kosher Smith’s Food and Drug Kosher Albertsons Piccole Ranch Arissa Hummus Vegas Judit Mediterranean Cuisine Cafe Express Las Vegas Shawarma Vegas Italo pizza and kosher kitchen Casa Mia - Kosher Pizza Burnt Offerings - Where Foodies Dine! PITAS Shawarma Paradise Las Vegas Jerusalem Chef's Table Duck Creek Trailhead Clark County Wetlands Park Pittman Trail Legacy West Park Pebble Park Railroad Lake The Village at Lake Las Vegas Go Kart- Rex Center Lasser Tag at Rex Center Camel Safari Las Vegas Rex Center - GO-KARTS Wigglin’ Out Indoor Playground Weston Hills Park Wells Park and Pool Saguaro Park Reunion Trails Park & Amargosa Trailhead Paseo Vista Park Mission Hills Park Madeira Canyon Park Hidden Falls Park & Amargosa Trailhead Hayley Hendricks Park Esselmont Park North Dundee Jones Park Capriola Park Aventura Park Acacia Park Winding Trails Park Essex Circle Park/Volleyball court Trigono Hills Park Teton Trails Park Stupak Park Sunny Springs Park Rotary Park Raptor Play Park Rainbow Family Park Polly Gonzalez Memorial Park Patriot Park Lorenzi Park Kianga Isoke Palacio Park Justice Myron E. Leavitt & Jaycee Community Park Gilcrease Brothers Park Gary Dexter Park Estelle Neal Park East Las Vegas Family Park Douglas A. Selby Park and Trailhead Centennial Hills Park Bruce Trent Park Bob Baskin Park Bill Briare Park Baker Park Angel Park Alyn Beck Memorial Park All American Park Splash Pads The Smith Center for the Performing Arts Cafe Express (Dairy Cafe) Trampoline Park Slimey Good Time Mini Golf Illuminarium Rent Polaris Slingshot Las Vegas Indoor Skydiving Superkarts Real Bodies FlyOver Las Vegas Eat at Sugar Factory The Strat Observation Deck Bowling Zipline (Fly Linq) Fun Dungeon Las Vegas Monorail Eiffel Tower at Paris Las Vegas Bellagio Fountains Circus Acts Splash Zone & Pool Circus Circus Midway Ice Hockey Skate Anderson Dairy Farm Tour Ghost Tour Experience Haunted Museum Monster Museum Car Museum Nostalgia Street Rods Museum of the Movie Prop Experience Farm Tour Xplozone Trampoline Park Arcade Pink Wa Wa Velocity Esports Bowling Velocity Esports Arcade Bar Amusement Rides Games and Arcades Grand Prix Go Kart Area 15 Game Nest Arcade Pinball Trampoline Wall Climbing Zip Line Rope Course \"Aerial Ninja\" Rage Room Escape Rooms Axe Throwing Arcade Las Vegas Bus Tours Kids Empire Aquarium & Mermaid Swims HERSHEY’S CHOCOLATE WORLD Las Vegas Seven Magic Mountains Sky Jump Thrill Rides 1-Day Driving Experience Racing Car Zipline Dino Safari Las Vegas: A Walk-Thru Adventure The Mine Experience Madame Tussauds Las Vegas Rita Deanin Abbey Art Museum Park West Fine Art Museum & Gallery Las Vegas Clark County Museum Titanic: The Artifact Exhibition Hollywood Cars Museum & Liberace Garage Paradox Museum Las Vegas Arte Museum Las Vegas Museum of Illusions - Las Vegas Museum of Selfies Forever Auto Express Michael Jackson ONE by Cirque du Soleil Sea Turtle Feed Bird Viewing Canoeing & Kayaking Games and Arcade Rides and Slides Go Karts Red Rock Canyon Climbing Red Rock Canyon Hikes & Trails Red Rock Canyon Scenic Drive Ethel M Chocolate Factory Self-Guided Factory Viewing Chocolate and Wine Tasting Chocolate Tasting Botanical Cactus Garden Cowabunga Bay Water Park Coca Cola Store Golf Archery Paintball KÀ by Cirque du Soleil O by Cirque du Soleil at Bellagio River Mountains Loop Trail Shooting Downtown Container Park Imperial Spa M&M's World Sky Zone Trampoline Park Town Square Children's Park & Playground FoxHills Park in Summerlin Mt Charleston Archery Mt Charleston Axe Throwing Henderson Splash Pads Havasupai Falls Amador Vista Park Splash Pad Paseo Vista Park Splash Pad Camping Grand Canyon Arizona Cottonwood Cove Lee Canyon Summer Activities Mt Charleston Snow Play Mount Charleston Hiking Trails Mount Charleston Picnic Areas Grand Canyon Sloan Canyon National Conservation Area Spring Mountains National Recreation Area Bryce Canyon National Park. Joshua Tree California Death Valley Hike in Mt. Charleston T-Mobile Arena Las Vegas Ballpark Mandalay Bay Beach The Tank Pool at The Golden Nugget Big Apple Coaster at New York-New York Streetmosphere at the Venetian Tournament of Kings at The Excalibur Gondola Ride at The Venetian Bodies...The Exhibition at the Luxor Lake Mead Cruises Neon Museum Omega Mart at Area 15 Topgolf Helicopter Ride High Roller Jet skiing Animal Habitat at Flamingo Hotel Boating ATV The Botanical Gardens at the Bellagio Soccer Center Wreck Room Nevada State Railroad Museum Adventure Dome Shark Reef Aquarium Atomic Testing Museum Hoover Dam Hiking at Red Rock Kayaking Willow Beach Las Vegas Natural History Museum Uptown Jungle (Multiple Locations) Discovery Children's Museum Valley of Fire The Mob Museum Springs Preserve Horseback Riding Gilcrease Orchard Lion Watching Kids Town LV SeaQuest\nAdd Photos\nDrop files here or\nSelect files\nMax. file size: 100 MB.\nListing Name\nAdd Photos\nDrop files here or\nSelect files\nMax. file size: 100 MB.\nYour Phone Number\nRequired to verify real people only\nAdd a comment or review about this place\nAdd to this Listing"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Beautiful Women’s Mikvah in the Jewish Community of Henderson Nevada. By appointment only. Email: [email protected] Cal…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Beautiful Women’s Mikvah in the Jewish Community of Henderson Nevada. By appointment only. Email: [email protected] Cal…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

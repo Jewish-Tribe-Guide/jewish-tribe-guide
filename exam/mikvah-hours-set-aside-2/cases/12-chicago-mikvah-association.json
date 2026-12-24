@@ -1,0 +1,194 @@
+{
+ "id": "12-chicago-mikvah-association",
+ "place": "Chicago Mikvah Association",
+ "url": "https://www.chicagomikvah.com/",
+ "capturedAt": 1798005529838,
+ "communityName": "Chicago Mikvah Association",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-chicago-mikvah-association",
+  "category": "mikvah",
+  "name": "Chicago Mikvah Association",
+  "address": "3110 W Touhy Avenue, Chicago, IL 60645",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chicagomikvah.com/",
+  "text": "Select Page\nWelcome to\nChicago Mikvah Association\nbook a reservation\nTouhy Mikvah\nSkokie Mikvah\nPeterson Park\nKhal Chasidim\nBuy Membership\nabout our mikvah\nAn Ambiance of Kedusha and Comfort\nFrom the intuitive reservations to modern interior design, Fully stocked kits to the friendly attendants. We are truly making this Mitzvah feel as special and tranquil as it should. Designed with the discerning user in mind, our facility has spared no effort to create a pleasurable, comfortable and discreet experience.\nView Locations\nMikvah Features\nBeautiful Prep Rooms\n4 Chicagoland Locations\nFull Customer confidentiality\nQuick & Easy online reservations\nTaharas Hamishpacha Hotline\nFor all your Taharas Hamishpacha and Tevila related questions.\nCall: (000) 000-0000\nHours: 8:00 AM – 1:00 AM\nOne phone number. Multiple local Rabbonim.\nOur dedicated hotline connects you discreetly with knowledgeable, trusted local Rabbonim.\nGet in Touch\nTouhy Mikvah\n3110 W Touhy Ave\nChicago, 60645\n(000) 000-0000\nView Hours | reserve\nSkokie Mikvah\n4242 W Dempster Ave\nSkokie, 60076\n(000) 000-0000\nView Hours | reserve\nPeterson Park Friday Night Mikvah\n3541 W Peterson\nChicago, 60659\n(000) 000-0000\nView Hours | reserve\nKhal Chasidim Women’s Mikvah\n6756 N Richmond, Chicago\n(000) 000-0000\nView Hours | reserve\nWest Rogers Park Mikvah\nSkokie Mikvah\nPeterson Park Friday Night Mikvah\nKhal Chasidim\nAbout the mikvah\nHours\nLocations\n© 2026 Mikvah RSVP"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Women’s Notes: book a reservation Quick & Easy online reservations View Hours | reserve"
+  ],
+  "byClaude": [
+   "Women’s Notes: book a reservation Quick & Easy online reservations View Hours | reserve"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

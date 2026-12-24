@@ -163,7 +163,7 @@ export default function TagsInput({ field, value, onChange, sometimes = [], onCh
             </button>
           ))}
           {canAddNew && (
-            <button type="button" onClick={() => add(input)} className="text-xs bg-primary/10 text-primary rounded-full px-2.5 py-1 hover:bg-primary/20 transition-colors cursor-pointer">
+            <button type="button" onClick={() => add(input)} className="text-xs bg-slate-100 text-ink rounded-full px-2.5 py-1 hover:bg-slate-200 transition-colors cursor-pointer">
               + Add &ldquo;{input.trim()}&rdquo;
             </button>
           )}

@@ -1,0 +1,151 @@
+{
+ "id": "25-chabad-of-penn-wynne",
+ "place": "Chabad Of Penn Wynne",
+ "url": "https://www.chabadpennwynne.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Chabad Of Penn Wynne",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-of-penn-wynne",
+  "category": "synagogue",
+  "name": "Chabad Of Penn Wynne",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadpennwynne.org/",
+  "text": "Printed from ChabadPennWynne.org\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to online subscribers\nView all subscriptions »\nContact\nHome\nAbout\nChabad of Penn Wynne\nAbout Us\nWeekday & Shabbat Services\nChai Club\nMi Sheberach List\nYahrtzeit Memorial Board\nDevorah's Challah\nOur Shul\nRegister\nDates & Rates\nBar/Bat Mitzvah Club\nHebrew School\nJLI\nTorah Studies\nTorah Studies Registration\nAdult Education\nChanukah Gelt Drop and Menorah Lighting\nChanukah Comedy Lounge\nThe Magic Sukkah\n9th Annual Gala Reception 2026\nLag BaOmer 2026\nPurim 2026\nLag Ba'Omer 2025\nGala 2025\nChanukah 2025\nPurim 2025\nChabad 2024\nChabad 2023\nChabad 2022\nChabad 2021\nChabad 2020\nChabad 2019\nChabad 2018\nChabad 2017\nChabad 2015\nChabad 2014\nPhoto Gallery\nDonate\nAbout\nSearch\nContact\nYahrtzeit Memorial Board Chabad of Penn Wynne’s Memorial Wall is a lasting tribute to loved ones who have passed away.\nHonor Your Loved One Here!\nYahrtzeit Memorial Board Chabad of Penn Wynne’s Memorial Wall is a lasting tribute to loved ones who have passed away.\nHonor Your Loved One Here!\nWhat they are saying about Chabad of Penn Wynne\nClick here to read.\nShabbat Services Join us for Shabbat morning services at our Chabad Center. Prayer in a community setting, Torah reading, and of course a delicious kiddush. Services 10:00 AM, Kiddush 12:15 PM.\nFor more information, please click here\nPrevious Next\n1 2 3\nAbout\nChabad of Penn Wynne is a Jewish Organization that provides Judaism for all, regardless of background or affiliation.\nServing both individuals and families looking for a non-judgmental, accepting and personalized Jewish experience.\nOur mission is to be “Your Home for Everything Jewish,” offering material, emotional and spiritual support to anyone who walks through our doors.\nLearn More\nJoin our mailing list\nFirst Name\nLast Name\nEmail Address\nWeekly articles in your inbox\nSynagogue Services\nJoin us for regular services\nHoliday Celebrations\nExperience each holiday and the meaning behind it.\nAdult Education\nTo Learn is to Live!\nHebrew School\nWhere children learn and love their Judaism!\nPreschool\nWatch your child blossom!\nUpcoming Events\nStay in the loop of what happening\nPhoto Gallery\nView photos of our latest events\nDonate\nBecome a partner in our vital work\nI would like to...\nDonate\nConnect\nGet Involved\nLearn Online\nLatest Photos\nSee More Photos\nLearning & Inspiration\nG-d Proved the Doctors Wrong! Afte a spinal cord injury, the medical consensus was that she would be paralyzed for life.\nRead More\nG-d Proved the Doctors Wrong! Afte a spinal cord injury, the medical consensus was that she would be paralyzed for life.\nRead More\nHow to Free Yourself From Resentment Anxious Parshah\nRead More\nPrevious Next\n1 2\nUpcoming Events\nTue, December 22, 2026 - 6:45am\nMorning Services\nWed, December 23, 2026 - 6:45am\nMorning Services\nThu, December 24, 2026 - 6:45am\nMorning Services\nFri, December 25, 2026 - 6:45am\nMorning Services\nSat, December 26, 2026 - 6:45am\nMorning Services\nView more Upcoming Events\nShabbat & Holidays\nCandle Lighting Times\nChabad of Penn Wynne\nLight Candles at\n4:23 PM - Friday, December 25\nShabbat Ends\n5:27 PM - Shabbat, December 26\nWeekly Torah Portion\nVayechi\nUpcoming Holiday\n15 Shevat\nJan. 23\nDaily Thought\nJust Do Something\n“G-d will bless you in all you do.” But you have to do something.\nWhat you choose to do is not the issue. All that really matters is that you do your job honestly and as best you can using the talents and skills with which your Creator blessed...\nChabad of Penn Wynne\n7571 Haverford Avenue\nPhiladelphia, PA 1915(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:45 AM",
+   "Shacharis Wed Dec 23 6:45 AM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Shacharis Fri Dec 25 6:45 AM",
+   "Shacharis Sat Dec 26 6:45 AM",
+   "Shacharis Sat Dec 26 10:00 AM (Kiddush 12:15 PM)"
+  ],
+  "wrong": [],
+  "missed": [
+   "I agree with claude on both. not sure what to do about that"
+  ],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:45 AM",
+   "Shacharis Wed Dec 23 6:45 AM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Shacharis Fri Dec 25 6:45 AM",
+   "Shacharis Sat Dec 26 6:45 AM",
+   "Shacharis Sat Dec 26 10:00 AM (Kiddush 12:15 PM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

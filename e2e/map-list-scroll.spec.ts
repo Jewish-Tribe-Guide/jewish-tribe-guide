@@ -34,8 +34,11 @@ test('phone: Back from a place puts the sheet’s list where it was', { tag: '@m
   await expect(list.getByTestId('nearby-name').first()).toBeVisible()
 
   await scrollAndOpen(page, list, 400)
-  await expect(page.getByRole('button', { name: 'Back to list' })).toBeVisible()
-  await page.getByRole('button', { name: 'Back to list' }).click()
+  // The listing opens in its own sheet over the map (Dec 13); Escape
+  // closes it, as dragging it down or tapping the backdrop does.
+  await expect(page.getByTestId('map-listing')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('map-listing')).toHaveCount(0)
   await expect(list.getByTestId('nearby-name').first()).toBeAttached()
   await expect.poll(() => list.evaluate((el) => el.scrollTop), 'the list is where it was').toBe(400)
 })

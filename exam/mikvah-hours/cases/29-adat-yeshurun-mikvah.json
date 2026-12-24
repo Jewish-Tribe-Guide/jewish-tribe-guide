@@ -1,0 +1,194 @@
+{
+ "id": "29-adat-yeshurun-mikvah",
+ "place": "Adat Yeshurun Mikvah",
+ "url": "https://www.adatyeshurun.org/mikvahbooksandresources",
+ "capturedAt": 1797995483781,
+ "communityName": "Adat Yeshurun Mikvah",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-adat-yeshurun-mikvah",
+  "category": "mikvah",
+  "name": "Adat Yeshurun Mikvah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adatyeshurun.org/mikvahbooksandresources",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nAbout Us\nContact Us\nJoin Us\nEruv\nMikvah\nMikvah Checklist\nMikvah Books & Resources\nVisitors\nRegister to Attend Services\nLa Jolla The Jewel\nLocal Resources for Visitors\nKosher Food\nLa Jolla Hotels\nParking\nWalking Directions\nDonate\nChai Legacy Circle\nCalendar\nClasses\nEvents\nAdat Yeshurun Community\nSan Diego Jewish Community\nHolidays\nRosh Hashanah/Yom Kippur\nMelaveh Malka\nSukkot & Simchat Torah\nChanukah\nPurim\nPesach\nYom Haatzmaut\nLag BaOmer\nShavuos\nBulletins\nYouth\nYom Kippur Appeal 5787\nUnified Appeal\nHome\nAbout Us\nContact Us\nJoin Us\nEruv\nMikvah\nMikvah Checklist\nMikvah Books & Resources\nVisitors\nRegister to Attend Services\nLa Jolla The Jewel\nLocal Resources for Visitors\nKosher Food\nLa Jolla Hotels\nParking\nWalking Directions\nDonate\nChai Legacy Circle\nCalendar\nClasses\nEvents\nAdat Yeshurun Community\nSan Diego Jewish Community\nHolidays\nRosh Hashanah/Yom Kippur\nMelaveh Malka\nSukkot & Simchat Torah\nChanukah\nPurim\nPesach\nYom Haatzmaut\nLag BaOmer\nShavuos\nBulletins\nYouth\nYom Kippur Appeal 5787\nUnified Appeal\nHome\nDonate\nHome\n>\nMikvah\n>\nMikvah Books & Resources\nMikvah\nMikvah Books & Resources\nBooks\nFollowing are some suggestions for appropriate reading material about the laws and philosophy of mikvah. If you’d like to learn more about mikvah or take a refresher course on the laws and procedures, or are just mikvah-curious, please contact the Rebbetzin through the mikvah phone line by leaving a general message and she will get back to you.\nThe Secret of Jewish Femininity\nby Tehilla Abramov\nA Hedge of Roses\nby Rabbi Norman Lamm\nA Women’s Guide to the Laws of Niddah\n(Artscroll Halachah Series)\nby Rabbi Binyomin Forst\nWaters of Eden: The Mystery of the Mikvah\nby Aryeh Kaplan\nLinks\nOU Mikvah Directory\nfor mikvaot worldwide.\n12 Teves 5787\nAre you visiting our Community? Please use this link to register in order to attend services or access our premises. Thank you.\nhttps://forms.gle/DZtwQ5o7YK7jv49D9 (https://forms.gle/DZtwQ5o7YK7jv49D9)\nThe Eruv is up for\nShabbat Vayigash\nMazel Tov to David and Melody Hermel on the birth of their son!\nMazel Tov to Jerry and Sheila Hermel on the birth of their grandson to David and Melody!\nMazel Tov to Rabbi and Chaya Ertel on the birth of their granddaughter to Adir and Baila Haim!\nToday's Calendar\nShacharis : 6:45am\nMincha/Ma'ariv : 4:30pm\nTuesday Night Torah : 7:30pm\nFriday Night\nPlag : 3:46pm\nCandles : 4:30pm\nMincha/Kabbalat Shabbat : 4:30pm\nShabbos Day\nShacharis : 9:00am\nSh'ma: Latest Time : 9:19am\nOpen Beit Midrash : 3:10pm\nMincha : 4:10pm\nRabbi's Class : 4:35pm\nMa'ariv/Shabbat Ends : 5:31pm\nParent/Child Learning : 6:45pm\nShabbos Mevarchim\nShabbos, Jan 2\nView Calendar\nZmanim\nAlos Hashachar\n5:29am\nEarliest Tallis\n5:59am\nNetz (Sunrise)\n6:46am\nLatest Shema\n9:16am\nZman Tefillah\n10:07am\nChatzos (Midday)\n11:48am\nMincha Gedola\n12:13pm\nMincha Ketana\n2:43pm\nPlag HaMincha\n3:46pm\nShkiah (Sunset)\n4:49pm\nTzais Hakochavim\n5:29pm\nMore >>\nHome |\nDonate\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Women’s Notes: If you’d like to learn more about mikvah or take a refresher course on the laws and procedures, or are just mikvah-curi…"
+  ],
+  "byClaude": [
+   "Women’s Notes: If you’d like to learn more about mikvah or take a refresher course on the laws and procedures, or are just mikvah-curi…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}

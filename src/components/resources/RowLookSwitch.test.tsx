@@ -34,14 +34,20 @@ describe('RowLookSwitch', () => {
     expect(await screen.findByText('Rows: cards')).toBeInTheDocument()
   })
 
-  // The user, Dec 11: "can we default to have card view instead of list?"
-  it('starts on cards on a preview where no one has chosen', async () => {
+  // The user, Dec 12: "Let's have list be the default for dev."
+  it('starts on list on a preview where no one has chosen', async () => {
     await onDeployment('preview')
     await new Promise((r) => setTimeout(r, 0))
-    expect(screen.getByText('Rows: cards')).toBeInTheDocument()
+    expect(screen.getByText('Rows: list')).toBeInTheDocument()
   })
 
-  it('remembers List once it is chosen', async () => {
+  it('remembers Cards once it is chosen', async () => {
+    localStorage.setItem('jpc:row-look', 'cards')
+    await onDeployment('preview')
+    expect(await screen.findByText('Rows: cards')).toBeInTheDocument()
+  })
+
+  it('still reads List chosen before the default changed', async () => {
     localStorage.setItem('jpc:row-look', 'list')
     await onDeployment('preview')
     expect(await screen.findByText('Rows: list')).toBeInTheDocument()

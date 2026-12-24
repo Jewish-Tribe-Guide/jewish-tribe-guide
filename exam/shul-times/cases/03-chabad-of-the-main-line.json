@@ -1,0 +1,236 @@
+{
+ "id": "03-chabad-of-the-main-line",
+ "place": "Chabad of the Main Line",
+ "url": "https://www.chabadmainline.org/templates/articlecco_cdo/aid/1628794/jewish/Schedule.htm",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "7a69f0c2-633f-4b44-86c8-f5f14199a0f5",
+  "category": "synagogue",
+  "name": "Chabad of the Main Line",
+  "address": "625 Montgomery Ave, Merion Station, PA 19066, USA",
+  "website": "https://www.chabadmainline.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 40.009120599999996,
+   "lng": -75.2534118
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m2",
+    "days": [
+     "sun"
+    ],
+    "time": "8:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "time": "7:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m5",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "10 min before Sunset",
+    "anchor": "sunset",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -10
+   },
+   {
+    "id": "abcd9c55-05c7-4f52-bc30-533b601f6011",
+    "days": [
+     "rosh_chodesh"
+    ],
+    "time": "6:45AM",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "cc25c83d-dd33-40cd-b12e-606f6d881ee3",
+    "days": [
+     "sat"
+    ],
+    "time": "9:30AM",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "5dc84e1d-7511-4e84-b70c-382c49c34ab7",
+    "days": [
+     "sat"
+    ],
+    "time": "At Candle Lighting",
+    "anchor": "candle_lighting",
+    "season": "winter",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": 0
+   },
+   {
+    "id": "797730b7-0dea-44b1-ab96-9db2d02e7da2",
+    "days": [
+     "fri"
+    ],
+    "time": "7:00pm",
+    "season": "summer",
+    "tefillah": "mincha"
+   },
+   {
+    "id": "c331509d-79ee-436a-bc3e-8311e64b9cc3",
+    "days": [
+     "sat",
+     "fri"
+    ],
+    "time": "At Candle Lighting",
+    "anchor": "candle_lighting",
+    "season": "winter",
+    "tefillah": "mincha",
+    "offsetMinutes": 0
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.chabadmainline.org/templates/articlecco_cdo/aid/1628794/jewish/Schedule.htm",
+  "text": "Printed from ChabadMainline.org\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to ChabadMainline.org Updates\nView all subscriptions »\nContact\nHome\nAbout\nChabad of the Main Line\nThe Missing Piece\nTorah Studies 5787 | Season 2\nTalmund with Friends\nRosh Chodesh Society for Women\nJewish Wellness Institute\nThe Missing Piece\nLesson 1 - Generating a Universe\nLesson 2 - Engendering Evil\nLesson 3 - Emergent Shame\nLesson 4 - Divergence\nLesson 5 - Degeneration\nLesson 6 - Regenerating Society\nLesson 7 - Convergence\nAdult Education\nHebrew School\nKids\nTeens\nJewishKids.org\nAbout\nRegistration\nDates & Rates\nPhotos & Videos\nContact\nGet Your Letter\nJLI Teens\ncTeen Academy\nChildren's Videos\nGames\nHolidays\nFun Stuff\nStory Time\nJewish Music\nFeatures\nTzivos Hashem Club\nYouth Programs\nSchedule\nSponsorship\nWelcome to Kindershul!\nDonate to the Shul\nMembership\nSisterhood\nSponsorship Opportunities\nKiddush Sponsor\nChanukah Carnival\nShul Mini‑ Site\nRosh Hashana and Yom Kippur\nSukkot\nPurim\nPassover\nShavuot\nMore about Jewish Holidays\nYud Tes Kislev\nChanukah\nHigh Holiday Schedule of Services\nHigh Holiday Services Seating\nChabad's Family Community Services\nYizkor Book - Due by Tuesday, September 21, 2027\nMachzor Donation\nPre-Slichos Farbrengen and Niggunim\nHonoraria and Distinction for Rosh Hashanah & Yom Kippur\nRosh Hashanah Family Fun Fair\nSukkos Schedule 5788/2027\nSukkah Hop\nLulav & Esrog Order Form\nAn Evening in the Sukkah\nSimchas Beis Hashoevah\nSimchat Torah\nPurim in the Stadium\nOrder Shmurah Matzah\nCommunity Seder\nSale of Chametz\nShavuos Dairy Lunch and Ice Cream Party\nChabad Family Community Shavuot Celebration\nAbout Shavuot\nHigh Holidays 2027\nSukkot & Simchat Torah 2027\nChanukah - Hanukkah 2026\nAsarah B'Tevet (Tevet 10) 2026\n15 Shevat 2027\nPurim 2027\nPassover (Pesach) 2027\nPesach Sheni 2027\nLag BaOmer 2027\nShavuot 2027\nSefirat HaOmer\nTisha B’Av and the 3 Weeks 2027\n15th of Av - Tu B’Av 2027\nFeatures\nSpecial Years\nEruv Tavshilin\nChanukah in Winterland\nChanukah Car Menorah Parade\nHoliday Events\nAbout Chabad Lubavitch\nMyths and Facts\nThe Rebbe\nChabad Centers and Synagogue Directory\nAbout Chabad of The Main Line\nLife & Times\nWisdom & Teachings\nMultimedia\nImpact\nGlobal Directory\nEvent Directory\nCampus Directory\nHebrew Schools\nCamp Directory\nBar Mitzvah Services\nFind a Bat Mitzvah Club\nStaff\nContact us\nAbout Chabad\nDonate\nAbout\nSearch\nContact\nSchedule\n|\nSponsorship\nSponsorship Opportunities\nKiddush Sponsor\n|\nWelcome to Kindershul!\n|\nDonate to the Shul\n|\nMembership\n|\nSisterhood\nChanukah Carnival\nב\"ה\nSchedule\nDaily Minyan Services\nThis gives you the opportunity to say Kaddish on the Yahrzeit of a loved one\nor simply start off your day invigorated.\n8:00 AM\nShacharit - Morning services\nSunday\n7:00 AM\nShacharit - Morning services\nMonday - Friday\n(6:45 AM Rosh Chodesh)\n10 minutes before sunset\nMincha/Maariv - Afternoon services\nWeekdays and Sundays\nSHABBAT ~ at Chabad of the Mainline\nWe offer Shabbat and Holiday Services that are joyous, engaging and uplifting. You'll feel right at home with our warm and friendly atmosphere, with lively singing the continuous explanations and a delicious Kiddush following Services.\nCandle Lighting Time/Friday Night: Mincha followed by Kabbalat Shabbat.\nDuring the summer, Mincha/Kabbalat on Erev Shabbos is at 7:00 PM.\nShabbat Day:\n9:30 AM\nShacharit - Saturday morning\n(Shabbat morning)\n10:30 AM\nTorah Reading\n12:15 PM\nKiddush\nCandle Lighting Time\nMincha\nFollows Mincha\nMaariv\nKINDERSHUL available weekly for toddlers through ages 12 from 10:30 AM -12:00 PM.\nPrint Options:\nPrint without images\nPrint\nChabad of the Main Line\n625 Montgomery Avenue\nMerion Station, PA 19066\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy\nCustomized by"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun 8:00 AM",
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Rosh Chodesh 6:45 AM",
+   "Shacharis Sat 9:30 AM",
+   "Mincha Fri 7:00 PM · Summer",
+   "Mincha & Maariv Sun–Thu 10 min before Sunset",
+   "Mincha Fri At Candle Lighting · Winter"
+  ],
+  "wrong": [],
+  "missed": [
+   "missed hsabbos day mincha and maariv at candle lighting time"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

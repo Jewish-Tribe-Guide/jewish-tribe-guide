@@ -1,0 +1,194 @@
+{
+ "id": "76-the-plano-mikvah",
+ "place": "The Plano Mikvah",
+ "url": "https://www.chabadplano.org/templates/section_cdo/aid/1301836/jewish/The-Plano-Mikvah.htm",
+ "capturedAt": 1797996346553,
+ "communityName": "The Plano Mikvah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-plano-mikvah",
+  "category": "mikvah",
+  "name": "The Plano Mikvah",
+  "address": "3904 West Park Boulevard, Plano, TX 75075",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadplano.org/templates/section_cdo/aid/1301836/jewish/The-Plano-Mikvah.htm",
+  "text": "Printed from ChabadPlano.org\nSubscribe\nSubscribe\nSubscribe to Event Updates\nView all subscriptions »\nContact\nHome\nSign In\nChabad of Plano / Collin County Chabad of Plano / Collin County\nAbout Chabad of Plano\nMeet our Staff\nProgram Guide 2026-2027\nMembership 2026-2027\nFacility Tour\nThe Shul\nChabad Young Plano\nContact Information\nPhoto Galleries\nBranches of Chabad\nMikvah\nSecurity Guard Post\nThe Chabad Plano Eruv\nAnnual Matching Campaign\nWelcome Letter\nMembership Matters\nCurrent Members\nNew Members\nHH Seats For Family Members\nServices Schedule\nMemorial & Dedications\nJewish Burial\nYouth and Family\nL'chaim Club\nHigh Holidays\nSecurity Update #1\nAbout\nEvents\nConnect\nBelong Here\nDonate\nContact Us\nCooking demo with Busyinbrooklyn\nChanukah 2023\nSukkot Familiy Celebration\nPre-High Holiday Fair\nGan Gani Preschool 23-24\nHebrew School 22-23\nCamp Gan Izzy 2023\nA Historic Evening with Natan Sharansky\nJewish Women Circle with Rivky Slonim at the Angelika\nCteen Shabbaton\nPurim\nLatest Photos\nYear in Review January – December 2022\nChabad of Frisco\nChabad at Legacy West\nChabad of Allen McKinney\nChabad of Rockwall County\nAbout\nHigh Holidays\nSukkot\nChanukah\nPurim\nPesach\nShavuos\nJewish Birthday Campaign\nServices Schedule\nSeats\nYouth\nSukkah Drop-In\nServices\nArtisan Pizza in the Hut\nSimchat Torah\nSimchat Torah\nMenorah Lighting: Live at the Box Garden at Legacy Hall\nAdult Chanukah Membership Dinner\nChanukah Kids Club\nPurim Schedule\nThe Purim Experience\nMishloach Manot Project\nMatanot Levyonim form\nPurim 2026\nSeder RSVP\nServices\nTorah Cafe\nPassover Community Fund\nSchedule\nSponsorships\nDinner & Late Night Learning\nChildrens Program\nHolidays\nGan Gani Pre-school\nHebrew School 2026-2027\nKids Corner\nCTeen - Collin County\nCKids Club\nBar Mitzvah\nAdmissions\nContact Us\nLIVING JEWISH book for JEWQ\nHebrew School Shabbat Dinner\nAbout\nJoin CTeen\nEvents\nPhoto Gallery\nCTeen Newsletter\nLeadership\nChanukah LIT Club\nYouth\nJewish Learning Institute\nTefillin Club & Breakfast\nMentch Club\nThe Weekly Parsha\nThe Chassidic Parsha\nRosh Chodesh Society\nThe Missing Piece\nJLI Registration 2026-2027\nMentch Club RSVP\nStudy\nMen's Events\nWomen's Events\nChabad Young Plano\nThreads of Love\nPast Annual \"Evenings of Entertainment”\nThe Jimmy Shea Series\nTefillin Club & Breakfast\nMentch Club\nRosh Chodesh Society\nWomen's Mega Challah Bake\nWomen's Monthly Parsha Class\nWomen's Trip to Crown Heights\nAbout\nEvents\nConnect\nBelong Here\nDonate\nEvening of Inspiration\n2022 Event - Celebrating 30 Years\nThe Legacy of Elie Wiesel\n2020 Event - The Evening of Song\nAn Evening of Entertainment with Ben Seidman\nViolins of Hope\nEvening Of Entertainement\nAbout Jimmy Shea\nPast Events\nEvents\nDonate\nSearch\nContact\nHome\n|\nAbout\n|\nAppointments\n|\nTour\nEntry Room\nPreparation Room\nMikvah Room\n|\nArticles\nב\"ה\nwelcome\nThe tradition of Mikvah and the laws of Family Purity are central to Jewish life. Discover more about the tradition that can become a rich and fulfilling part of your marriage.\nMore...\nThe Plano Mikvah\nFor more information or to make an appointment call\n214. 403. 1362\nPhoto Gallery\nView more\nUpdates\nInterested in learning more about the Mitzvah of Mikvah and how it can so profoundly impact your life? Contact Rivkie Block at\nname@example.org to set up a private meeting to learn more about this time honored Mitzvah.\nPrint Options:\nPrint without images\nPrint\nChabad of Plano / Collin County\n3904 West Park Blvd.\nPlano, TX 75075\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: For more information or to make an appointment call 214. 403. 1362"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: For more information or to make an appointment call 214. 403. 1362"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

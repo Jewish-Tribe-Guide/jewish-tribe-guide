@@ -131,17 +131,22 @@ describe('what kind of place, and the facts that decide it', () => {
 })
 
 describe('listingDistance', () => {
+  // The way a row says it, always (the user, Dec 12: "either have distance
+  // or not… never say from central philadelphia").
   it('from the visitor when a location is set', () => {
-    expect(listingDistance(makeListing({ milesFromAddress: 3.46 }), 'Philadelphia')).toBe('3.5 mi away')
+    expect(listingDistance(makeListing({ milesFromAddress: 3.46, milesFromCenter: 9 }))).toBe('3.5 mi')
   })
-  it('in feet from somewhere on the same block, not "0 mi away"', () => {
-    expect(listingDistance(makeListing({ milesFromAddress: 0.04 }), 'Philadelphia')).toBe('200 ft away')
+  it('in feet from somewhere on the same block, not "0 mi"', () => {
+    expect(listingDistance(makeListing({ milesFromAddress: 0.04 }))).toBe('200 ft')
   })
-  it('from the centre otherwise, saying so', () => {
-    expect(listingDistance(makeListing({ milesFromCenter: 11.24 }), 'Philadelphia')).toBe('11.2 mi from central Philadelphia')
+  it('from the centre otherwise, without saying "from central"', () => {
+    expect(listingDistance(makeListing({ milesFromCenter: 11.24 }))).toBe('11.2 mi')
   })
-  it('nothing for a place in the centre itself', () => {
-    expect(listingDistance(makeListing({ milesFromCenter: 0.2 }), 'Philadelphia')).toBeNull()
+  it('for a place near the centre too: no half-mile cut-off', () => {
+    expect(listingDistance(makeListing({ milesFromCenter: 0.3 }))).toBe('0.3 mi')
+  })
+  it('nothing when there is nothing to measure', () => {
+    expect(listingDistance(makeListing())).toBeNull()
   })
 })
 
@@ -274,27 +279,34 @@ describe('nearbyListings', () => {
 })
 
 describe('listingActions', () => {
-  it('Directions, Call, then each link: Judah’s website and certificate', () => {
+  // Board whatsapp-plain-2 (Dec 12): five tiles at most, Save and Share
+  // among them. The certificate is the hechsher on the line under the
+  // name, its letter a row in the contact box; not a tile.
+  it('Directions, Call, then each link: Judah’s website; his certificate is for the details', () => {
     const judah = makeListing({ phone: '(215) 613-6110', website: 'http://judahgrill.com', k: 'https://keystone-k.org/judah' })
     const { buttons, extra } = listingActions(judah, food)
-    expect(buttons.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['directions', 'call', 'Website', 'Certificate'])
-    expect(extra).toEqual([])
+    expect(buttons.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['directions', 'call', 'Website'])
+    expect(extra.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['Certificate'])
   })
-  it('an email in a text field becomes a button; four at most, the rest kept for the details', () => {
+  it('an email is never a tile: it’s a contact line; three at most, the rest kept for the details', () => {
     const lmcm = makeListing({ phone: '(484) 808-5626', website: 'http://lmcmikvah.org', e: 'office@lmcmikvah.org', men_s_phone: '267.738.8995' })
-    const { buttons } = listingActions(lmcm, mikvah)
-    expect(buttons.map((b) => b.kind)).toEqual(['directions', 'call', 'link', 'email'])
-    const busy = makeListing({ phone: '1', website: 'http://a', k: 'http://b', e: 'x@y.org' })
-    const cat = makeCategory({ detailFields: [website, certLink, email] })
-    expect(listingActions(busy, cat).extra.map((a) => a.kind)).toEqual(['email'])
+    const { buttons, extra } = listingActions(lmcm, mikvah)
+    expect(buttons.map((b) => b.kind)).toEqual(['directions', 'call', 'link'])
+    expect(extra.map((a) => a.kind)).toEqual(['email'])
+    const other: CategoryField = { key: 'o', label: 'Menu', type: 'url' }
+    const busy = makeListing({ phone: '1', website: 'http://a', o: 'http://b' })
+    const cat = makeCategory({ detailFields: [website, other] })
+    expect(listingActions(busy, cat).buttons.map((a) => a.kind)).toEqual(['directions', 'call', 'link'])
+    expect(listingActions(busy, cat).extra.map((a) => (a.kind === 'link' ? a.field.label : a.kind))).toEqual(['Menu'])
   })
-  // Board S1 (Nov 30): an eruv has nowhere to go or call, so no round
-  // buttons, only its links, as rows in its contact box.
-  it('a page with no address has no buttons: its links are rows', () => {
+  // An eruv's links are tiles too (Dec 12): its page shows only what it
+  // has, Website and Email alerts beside Save and Share (board S1 made
+  // them rows, Nov 30).
+  it('a page with no address has its links as tiles, and no Directions or Call', () => {
     const eruv = makeCategory({ hasAddress: false, hasPhone: false, detailFields: [website, { key: 'alerts', label: 'Email alerts', type: 'url' }] })
     const { buttons, extra } = listingActions(makeListing({ address: '', website: 'https://eruv.org', alerts: 'https://eruv.org/alerts' }), eruv)
-    expect(buttons).toEqual([])
-    expect(extra.map((a) => (a.kind === 'link' ? a.field.label : a.kind))).toEqual(['Website', 'Email alerts'])
+    expect(buttons.map((a) => (a.kind === 'link' ? a.field.label : a.kind))).toEqual(['Website', 'Email alerts'])
+    expect(extra).toEqual([])
   })
   it('a WhatsApp group’s Join is not a button: it’s the main thing', () => {
     expect(listingActions(makeListing({ address: '', link: 'https://chat.whatsapp.com/x' }), whatsapp).buttons).toEqual([])
@@ -398,8 +410,9 @@ describe('a category’s own main card and Set as location', () => {
   })
   it('has every listing’s buttons, Set as location not among them (Oct 6: a row under the address); a link on the card isn’t a button too', () => {
     const { buttons, extra } = listingActions({ ...hup, who_site: 'https://bikurcholim.org' }, hospital)
-    expect(buttons.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['directions', 'call', 'Website', 'Refuah Link'])
-    expect(extra).toEqual([])
+    // Three before Save and Share (Dec 12): the Refuah page is a line.
+    expect(buttons.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['directions', 'call', 'Website'])
+    expect(extra.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['Refuah Link'])
   })
   it('a link the admin put with the address is a line there, never a button', () => {
     const inBox = makeCategory({ ...hospital, detailFields: hospital.detailFields.map((f) => (f.key === 'r' ? { ...f, linkInDetails: true } : f)) })
@@ -546,8 +559,8 @@ describe('leadBox', () => {
   })
 
   it('in place of Directions, and its link isn’t a button too', () => {
-    expect(listingActions(mikes(), cat).buttons.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['call', 'Website', 'Certificate'])
-    expect(listingActions(mikes(), cat).extra).toEqual([])
+    expect(listingActions(mikes(), cat).buttons.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['call', 'Website'])
+    expect(listingActions(mikes(), cat).extra.map((b) => (b.kind === 'link' ? b.field.label : b.kind))).toEqual(['Certificate'])
   })
 
   it('with only its text, or only its link', () => {

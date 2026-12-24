@@ -1,0 +1,198 @@
+{
+ "id": "69-mallor-walder-mikvah-center",
+ "place": "Mallor Walder Mikvah Center",
+ "url": "https://www.baischabad.com/article.asp?aid=6017741",
+ "capturedAt": 1798005529838,
+ "communityName": "Mallor Walder Mikvah Center",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mallor-walder-mikvah-center",
+  "category": "mikvah",
+  "name": "Mallor Walder Mikvah Center",
+  "address": "5595 West Maple Road, West Bloomfield, MI 48322",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.baischabad.com/templates/articlecco_cdo/aid/6017741/jewish/Saulson-Mens-Mikvah.htm",
+  "text": "« Back to Bais Chabad Torah Center\nHome\n|\nBook an Appointment\n|\nSaulson Men's Mikvah\n|\nMikvah Donation\n|\nWhy is Mikvah essential?\n|\nWho is this for?\nב\"ה\nSaulson Men's Mikvah\nMen's Mikvah Hours:\nSunday - Friday: 6:00am-9:30am\nFriday & Eruv Yom Tov: 2:00pm till 30 minutes before Shabbat.\nShabbat: 6:00am-10:00am\nWEEKLY USAGE: $15/MONTH\nDAILY USAGE: $50/MONTH\nONE TIME USE: $4\nANNUAL MEMBERSHIP: $360\nPrint Options:\nPrint without images\nPrint\nBais Chabad Torah Center\n5595 West Maple Road\nWest Bloomfield, MI 48322\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Men's Hours, Sun–Fri: 6:00 AM–9:30 AM",
+   "Men's Hours, Sat: 6:00 AM–10:00 AM",
+   "Men's Notes: Friday & Eruv Yom Tov: 2:00pm till 30 minutes before Shabbat. WEEKLY USAGE: $15/MONTH DAILY USAGE: $50/MONTH ONE TIME U…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Men's Hours, Sun–Fri: 6:00 AM–9:30 AM",
+   "Men's Hours, Sat: 6:00 AM–10:00 AM",
+   "Men's Notes: Friday & Eruv Yom Tov: 2:00pm till 30 minutes before Shabbat. WEEKLY USAGE: $15/MONTH DAILY USAGE: $50/MONTH ONE TIME U…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

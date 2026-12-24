@@ -87,7 +87,7 @@ export function HostInput({ id, label, labelClass, value, onChange }: { id: stri
           type="button"
           onClick={() => onChange(null)}
           aria-label={`${host.name}, take off`}
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-ink hover:bg-slate-200"
           data-testid="host-chosen"
         >
           {host.name}

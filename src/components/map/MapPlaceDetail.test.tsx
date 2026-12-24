@@ -239,8 +239,8 @@ describe('MapPlaceDetail', () => {
     expect(screen.queryByRole('button', { name: /more actions/i })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Suggest a correction' })).not.toBeInTheDocument()
 
-    // Share is one of the listing's own buttons, beside Directions and Call,
-    // and Save is the bookmark at the top — which is why the ••• fan that
+    // Share and Save are the listing's own tiles, beside Directions and
+    // Call (Dec 12) — which is why the ••• fan that
     // used to hold them, and Request removal, is gone (Oct 15).
     expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Save Goldi Market' })).toBeInTheDocument()

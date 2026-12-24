@@ -13,8 +13,9 @@ import { PAGE_COLUMN } from '@/lib/pageColumn'
 import { DEFAULT_MOBILE_TABS } from '@/lib/siteSettings'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import { useContributions } from '@/lib/communityContext'
+import { backOr } from '@/lib/backOnSite'
 
-const EYEBROW = 'mx-0.5 text-[0.8125rem] font-bold uppercase tracking-[0.06em] text-slate-500'
+const EYEBROW = 'mx-0.5 text-[1.0625rem] font-bold tracking-tight text-ink'
 
 // Feedback as a page (board Feedback, Nov 15): About and Privacy's look. On a
 // phone, "Know something we don't?" first, so a fix to a place goes into the
@@ -43,7 +44,7 @@ export default function FeedbackScreen({ email = null }: { email?: string | null
   // (useSetTabHeader, the user, Nov 16).
   const tab = settings.feedbackEnabled ? (settings.mobileTabs ?? DEFAULT_MOBILE_TABS).find((t) => t.target === 'feedback') : undefined
   const drillDown = isMobile && !tab
-  useSetScreenHeader(drillDown, 'Feedback', goHome)
+  useSetScreenHeader(drillDown, 'Feedback', backOr(goHome))
   useSetTabHeader(tab?.label?.trim() || 'Feedback', isMobile && !!tab)
 
   const tellUs = useContributions().add

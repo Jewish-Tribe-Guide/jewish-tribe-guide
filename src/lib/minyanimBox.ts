@@ -21,7 +21,7 @@ export type MinyanBox = 'weekday' | 'shabbos' | 'this_week'
 /** The days a row in the box can be put on, and a new row's first day. */
 export const BOX_DAYS: Record<MinyanBox, { choices: Minyan['days']; newRow: Minyan['days'] }> = {
   shabbos: { choices: ['fri', 'sat'], newRow: ['sat'] },
-  weekday: { choices: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'rosh_chodesh', 'holiday'], newRow: [] },
+  weekday: { choices: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'rosh_chodesh', 'fast_day', 'holiday'], newRow: [] },
   // Narrowed to the days the post covers (MinyanBoxEditor's dayChoices).
   this_week: { choices: ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], newRow: ['sat'] },
 }

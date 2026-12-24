@@ -1,0 +1,181 @@
+{
+ "id": "20-congregation-beth-hamedrosh",
+ "place": "Congregation Beth Hamedrosh",
+ "url": "https://www.bethhamedrosh.org/cal.php",
+ "capturedAt": 1797969113398,
+ "communityName": "Congregation Beth Hamedrosh",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-hamedrosh",
+  "category": "synagogue",
+  "name": "Congregation Beth Hamedrosh",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.bethhamedrosh.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\ncalendar\nHome\nCalendar\nAbout Us\nOur Rabbi\nFacilities\nMap\nDriving Directions\nJewish Exponent\nResources\nShopping\nEducational\nLinks\nEruv\nPhoto Gallery\nClasses/Shiurim\nContact Us\nDonate\nMonthly Donations\ncalendar\nCalendar of Events\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nMore Filters/Views\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Beth Hamedrosh\nPrevious Month\nDecember 2026 •\nKislev/Teves 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Teves 10\n5:51am Fast Begins\n7:00am Daf Yomi\n8:00am Shacharis\n4:00pm Mincha\n5:16pm Fast Ends\n21 Teves 11\n5:45am Daf Yomi\n6:25am Earliest Tallis - Tefillin\n6:30am Shacharis\n4:25pm Mincha/Maariv\n8:00pm Rabbi's Shulchan Aruch Shiur\n22 Teves 12\n5:45am Daf Yomi\n6:25am Earliest Tallis - Tefillin\n6:40am Shacharis\n4:25pm Mincha/Maariv\n23 Teves 13\n5:45am Daf Yomi\n6:26am Earliest Tallis - Tefillin\n6:40am Shacharis\n4:25pm Mincha/Maariv\nThursday, December 24, 2026:\n24 Teves 14\n5:45am Daf Yomi\n6:26am Earliest Tallis - Tefillin\n6:30am Shacharis\n4:25pm Mincha/Maariv\nFriday, December 25, 2026:\n25 Teves 15\n5:45am Daf Yomi\n6:27am Earliest Tallis - Tefillin\n6:40am Shacharis\n4:23pm Candle Lighting\n4:23pm Mincha\nSaturday, December 26, 2026:\n26 Teves 16\nVayechi\n8:00am Daf Yomi\n8:45am Shacharis\n9:42am Latest Shema\n4:15pm Mincha\n5:27pm Havdalah\nSunday, December 27, 2026:\n27 Teves 17\n7:15am Daf Yomi\n8:00am Shacharis\n4:30pm Mincha/Maariv\nMonday, December 28, 2026:\n28 Teves 18\n5:45am Daf Yomi\n6:28am Earliest Tallis - Tefillin\n6:30am Shacharis\n4:30pm Mincha/Maariv\n8:00pm Rabbi's Shulchan Aruch Shiur\nTuesday, December 29, 2026:\n29 Teves 19\n5:45am Daf Yomi\n6:28am Earliest Tallis - Tefillin\n6:40am Shacharis\n4:30pm Mincha/Maariv\nWednesday, December 30, 2026:\n30 Teves 20\n5:45am Daf Yomi\n6:28am Earliest Tallis - Tefillin\n6:40am Shacharis\n4:30pm Mincha/Maariv\nThursday, December 31, 2026:\n31 Teves 21\n5:45am Daf Yomi\n6:28am Earliest Tallis - Tefillin\n6:30am Shacharis\n4:30pm Mincha/Maariv\n1 Teves 22\n7:15am Daf Yomi\n8:00am Shacharis\n4:29pm Candle Lighting\n4:30pm Mincha/Maariv\n2 Teves 23\nShemos\n8:00am Daf Yomi\n8:45am Shacharis\n9:44am Latest Shema\n4:20pm Mincha\n5:32pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Teves 5787\n5:51am\nFast Begins\n7:00am\nDaf Yomi\n8:00am\nShacharis\n4:00pm\nMincha\n5:16pm\nFast Ends\n5:45am\nDaf Yomi\n6:25am\nEarliest Tallis - Tefillin\n6:30am\nShacharis\n4:25pm\nMincha/Maariv\n8:00pm\nRabbi's Shulchan Aruch Shiur\n5:45am\nDaf Yomi\n6:25am\nEarliest Tallis - Tefillin\n6:40am\nShacharis\n4:25pm\nMincha/Maariv\n5:45am\nDaf Yomi\n6:26am\nEarliest Tallis - Tefillin\n6:40am\nShacharis\n4:25pm\nMincha/Maariv\nThursday, December 24, 2026 • 14 Teves 5787\n5:45am\nDaf Yomi\n6:26am\nEarliest Tallis - Tefillin\n6:30am\nShacharis\n4:25pm\nMincha/Maariv\nFriday, December 25, 2026 • 15 Teves 5787\n5:45am\nDaf Yomi\n6:27am\nEarliest Tallis - Tefillin\n6:40am\nShacharis\n4:23pm\nCandle Lighting\n4:23pm\nMincha\nShabbos, December 26, 2026 • 16 Teves 5787\nParshas Vayechi\n8:00am\nDaf Yomi\n8:45am\nShacharis\n9:42am\nLatest Shema\n4:15pm\nMincha\n5:27pm\nHavdalah\nLast Week\nNext Week\nHome |\nAbout Us |\nResources |\nEruv |\nContact Us |\nClasses/Shiurim |\nSponsorships and Dedications\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nSaturday, January 2, 2027:\n2 Teves 23\nShemos\n8:00am Daf Yomi\n8:45am Shacharis\n9:44am Latest Shema\n4:20pm Mincha\n5:32pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 6:40 AM",
+   "Mincha & Maariv Wed Dec 30 4:30 PM",
+   "Mincha Sat Jan 2 4:20 PM",
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM",
+   "Mincha & Maariv Wed Dec 23 4:25 PM",
+   "Shacharis Thu Dec 24 6:30 AM",
+   "Mincha & Maariv Thu Dec 24 4:25 PM",
+   "Shacharis Fri Dec 25 6:40 AM",
+   "Mincha Fri Dec 25 4:23 PM",
+   "Shacharis Sat Dec 26 8:45 AM",
+   "Mincha Sat Dec 26 4:15 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:30 PM",
+   "Shacharis Mon Dec 28 6:30 AM",
+   "Mincha & Maariv Mon Dec 28 4:30 PM",
+   "Shacharis Tue Dec 29 6:40 AM",
+   "Mincha & Maariv Tue Dec 29 4:30 PM",
+   "Shacharis Wed Dec 30 6:40 AM",
+   "Shacharis Thu Dec 31 6:30 AM",
+   "Mincha & Maariv Thu Dec 31 4:30 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Mincha & Maariv Fri Jan 1 4:30 PM",
+   "Shacharis Sat Jan 2 8:45 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:40 AM",
+   "Mincha & Maariv Tue Dec 22 4:25 PM",
+   "Mincha & Maariv Wed Dec 23 4:25 PM",
+   "Shacharis Thu Dec 24 6:30 AM",
+   "Mincha & Maariv Thu Dec 24 4:25 PM",
+   "Shacharis Fri Dec 25 6:40 AM",
+   "Mincha Fri Dec 25 4:23 PM",
+   "Shacharis Sat Dec 26 8:45 AM",
+   "Mincha Sat Dec 26 4:15 PM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:30 PM",
+   "Shacharis Mon Dec 28 6:30 AM",
+   "Mincha & Maariv Mon Dec 28 4:30 PM",
+   "Shacharis Tue Dec 29 6:40 AM",
+   "Mincha & Maariv Tue Dec 29 4:30 PM",
+   "Shacharis Wed Dec 30 6:40 AM",
+   "Shacharis Thu Dec 31 6:30 AM",
+   "Mincha & Maariv Thu Dec 31 4:30 PM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Mincha & Maariv Fri Jan 1 4:30 PM",
+   "Shacharis Sat Jan 2 8:45 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

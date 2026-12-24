@@ -1,0 +1,184 @@
+{
+ "id": "36-kol-rinah",
+ "place": "Kol Rinah",
+ "url": "https://www.kolrinahstl.org/cal.php",
+ "capturedAt": 1798005458618,
+ "communityName": "Kol Rinah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-kol-rinah",
+  "category": "synagogue",
+  "name": "Kol Rinah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.kolrinahstl.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nCalendar\nFind Us\nJoin KR\nSupport KR\nAbout Us\nWelcome\nAbout Us\nAbout Us\nHistory\nHolocaust Torahs\nOur Staff\nOur Staff\nRabbi's Sermons\nRabbi's Weekly Message\nOur Leadership\nConnect\nJob Opportunities\nScholarship Resources\nList Sign-up\nEvents\nEvents & Promotions\nSTL/Israel Community\nLifecycle Events\nPhoto Gallery\nMusic Archive\nVideo Archive\nProgram/Education\nShabbat/Holiday\nKoREH School\nWelcome\nStaff\nMission & Curriculum\nLearning Together (online)\nRegistration Form\nSchedule\nKoREH Photo Gallery\nJob Opportunities\nContact KoREH\nEarly Childhood\nWelcome\nStaff\nParent Information\nEnrollment Application\nPhoto Gallery\nJob Opportunities\nContact\nSupport KR\nContributions\nMember Support\nGet Involved\nPlaques\nHigh Holiday Appeal\nLegacy Giving\nCalendar\nFind Us\nJoin KR\nSupport KR\nCalendar of Events\nCalendars to Show\nGeneral\nKol Rinah Family Programming_kolrinahstl.org\nKoREH_kolrinahstl.org\nMeetings_kolrinahstl.org\nPrograms_kolrinahstl.org\nRitual_kolrinahstl.org\nYahrzeits\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nUfrufs\nWeddings\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nKol Rinah\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\nSunday, December 20, 2026:\n20 Tevet 10\nFast of Tevet\nNo KoREH\nWinter Clothing Drive\n8:00am Shacharit on Zoom\n9:00am Communication Meeting\n1:30pm Just the Facts: How do Israeli Elections work? Information on the process and Parties\n6:00pm Mincha/Maariv on Zoom\n21 Tevet 11\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\n22 Tevet 12\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\n7:00pm Sisterhood Board meeting\n23 Tevet 13\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\n7:00pm Community Learning\nThursday, December 24, 2026:\n24 Tevet 14\nWinter Clothing Drive\n7:00am Shacharit in Guller Chapel\n10:00am KR/BA Book Group\n6:00pm Mincha/Maariv on Zoom\nFriday, December 25, 2026:\n25 Tevet 15\nKol Rinah Office Closed\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n4:28pm Candle Lighting\n6:00pm Kabbalat Shabbat/Ma'ariv in Person: See Shabbat Page\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\nWinter Clothing Drive\n9:00am Shabbat Shacharit in person\n5:31pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\nNo KoREH\nWinter Clothing Drive\n8:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\nMonday, December 28, 2026:\n28 Tevet 18\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\n7:30pm Capital Campaign Meeting\nTuesday, December 29, 2026:\n29 Tevet 19\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\nWednesday, December 30, 2026:\n30 Tevet 20\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n6:00pm Mincha/Maariv on Zoom\nThursday, December 31, 2026:\n31 Tevet 21\nWinter Clothing Drive\n8:00am Shacharit in Guller Chapel\n6:00pm Mincha/Maariv on Zoom\n1 Tevet 22\nKol Rinah Office Closed\nNew Year's Day\nWinter Clothing Drive\n7:00am Shacharit on Zoom\n4:33pm Candle Lighting\n6:00pm Kabbalat Shabbat/Ma'ariv in Person: See Shabbat Page\n2 Tevet 23\nShabbat Mevarchim\nShemot\nWinter Clothing Drive\n9:00am Shabbat Shacharit in person\n10:00am Kids Minyan\n10:45am Tot Shabbat\n12:00pm Kiddush\n12:00pm Lunch & Learn: Support for Older Adults at Home & In the Community\n5:37pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nSunday, December 20, 2026 • 10 Tevet 5787\nFast of Tevet\nAll\nDay\nNo KoREH\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n8:00am\nShacharit on Zoom\n9:00am\nCommunication Meeting\n1:30pm\n2:30pm\nJust the Facts: How do Israeli Elections work? Information on the process and Parties\nZoom\n6:00pm\nMincha/Maariv on Zoom\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n7:00am\nShacharit on Zoom\n6:00pm\nMincha/Maariv on Zoom\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n7:00am\nShacharit on Zoom\n6:00pm\nMincha/Maariv on Zoom\n7:00pm\nSisterhood Board meeting\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n7:00am\nShacharit on Zoom\n6:00pm\nMincha/Maariv on Zoom\n7:00pm\nCommunity Learning\nThursday, December 24, 2026 • 14 Tevet 5787\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n7:00am\nShacharit in Guller Chapel\n10:00am\nKR/BA Book Group\n6:00pm\nMincha/Maariv on Zoom\nFriday, December 25, 2026 • 15 Tevet 5787\nAll\nDay\nKol Rinah Office Closed\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n7:00am\nShacharit on Zoom\n4:28pm\nCandle Lighting\n6:00pm\nKabbalat Shabbat/Ma'ariv in Person: See Shabbat Page\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\nAll\nDay\nWinter Clothing Drive\nKol Rinah Lobby\n9:00am\nShabbat Shacharit in person\n5:31pm\nHavdalah\nLast Week\nNext Week\nKol Rinah: 7701 Maryland Avenue, Clayton, MO 63105\nOffice: (000) 000-0000 ; Message Our Office Staff or Rabbi Arnow\nMonica Lynne Neidorff Early Childhood Center: (000) 000-0000 ; Contact Director, Liz Collins\nKoREH Religious School: (000) 000-0000; Contact Director, Cindy Kalachek\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nKol Rinah Family Programming_kolrinahstl.org\nKoREH_kolrinahstl.org\nMeetings_kolrinahstl.org\nPrograms_kolrinahstl.org\nRitual_kolrinahstl.org\nLifecycles\nYahrzeits\nEnglish Birthdays\nAnniversaries\nBar/Bat Mitzvah\nUfrufs\nWeddings\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\nWinter Clothing Drive\n9:00am Shabbat Shacharit in person\n10:00am Kids Minyan\n10:45am Tot Shabbat\n12:00pm Kiddush\n12:00pm Lunch & Learn: Support for Older Adults at Home & In the Community\n5:37pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 7:00 AM (Zoom)",
+   "Mincha & Maariv Tue Dec 22 6:00 PM (Zoom)",
+   "Shacharis Wed Dec 23 7:00 AM (Zoom)",
+   "Mincha & Maariv Wed Dec 23 6:00 PM (Zoom)",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha & Maariv Thu Dec 24 6:00 PM (Zoom)",
+   "Shacharis Fri Dec 25 7:00 AM (Zoom)",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM (In Person; See Shabbat Page)",
+   "Shacharis Sat Dec 26 9:00 AM (In person)",
+   "Shacharis Sun Dec 27 8:00 AM (Zoom)",
+   "Mincha & Maariv Sun Dec 27 6:00 PM (Zoom)",
+   "Shacharis Mon Dec 28 7:00 AM (Zoom)",
+   "Mincha & Maariv Mon Dec 28 6:00 PM (Zoom)",
+   "Shacharis Tue Dec 29 7:00 AM (Zoom)",
+   "Mincha & Maariv Tue Dec 29 6:00 PM (Zoom)",
+   "Shacharis Wed Dec 30 7:00 AM (Zoom)",
+   "Mincha & Maariv Wed Dec 30 6:00 PM (Zoom)",
+   "Shacharis Thu Dec 31 8:00 AM",
+   "Mincha & Maariv Thu Dec 31 6:00 PM (Zoom)",
+   "Shacharis Fri Jan 1 7:00 AM (Zoom)",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM (In Person; See Shabbat Page)",
+   "Shacharis Sat Jan 2 9:00 AM (In person)",
+   "Other Sat Jan 2 10:00 AM (Kids Minyan)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Tue Dec 22 7:00 AM (Zoom)",
+   "Mincha & Maariv Tue Dec 22 6:00 PM (Zoom)",
+   "Shacharis Wed Dec 23 7:00 AM (Zoom)",
+   "Mincha & Maariv Wed Dec 23 6:00 PM (Zoom)",
+   "Shacharis Thu Dec 24 7:00 AM",
+   "Mincha & Maariv Thu Dec 24 6:00 PM (Zoom)",
+   "Shacharis Fri Dec 25 7:00 AM (Zoom)",
+   "Kabbalas Shabbos Fri Dec 25 6:00 PM (In Person)",
+   "Shacharis Sat Dec 26 9:00 AM (In person)",
+   "Shacharis Sun Dec 27 8:00 AM (Zoom)",
+   "Mincha & Maariv Sun Dec 27 6:00 PM (Zoom)",
+   "Shacharis Mon Dec 28 7:00 AM (Zoom)",
+   "Mincha & Maariv Mon Dec 28 6:00 PM (Zoom)",
+   "Shacharis Tue Dec 29 7:00 AM (Zoom)",
+   "Mincha & Maariv Tue Dec 29 6:00 PM (Zoom)",
+   "Shacharis Wed Dec 30 7:00 AM (Zoom)",
+   "Mincha & Maariv Wed Dec 30 6:00 PM (Zoom)",
+   "Shacharis Thu Dec 31 8:00 AM",
+   "Mincha & Maariv Thu Dec 31 6:00 PM (Zoom)",
+   "Shacharis Fri Jan 1 7:00 AM (Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:00 PM (In Person)",
+   "Shacharis Sat Jan 2 9:00 AM (In person)",
+   "Other Sat Jan 2 10:00 AM (Kids Minyan)",
+   "Kabbalas Shabbos & Maariv Fri Dec 25 6:00 PM (In Person; See Shabbat Page)",
+   "Kabbalas Shabbos & Maariv Fri Jan 1 6:00 PM (In Person; See Shabbat Page)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

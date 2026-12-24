@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { categoryWithHoursField, categoryWithListings, largestCategory, defaultCommunity, listingWithFourActions, openListingEditor, ready, settled, needs } from './helpers'
+import { categoryWithHoursField, categoryWithListings, largestCategory, defaultCommunity, defaultCommunitySlug, listingWithFullActions, openListingEditor, ready, settled, needs } from './helpers'
 import { madeByTests } from './testMadePages'
 
 // A screen opens at once; its address follows when Next's navigation to it
@@ -44,7 +44,7 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
   // the map beside it, 100px with the map hidden.
   test('keeps the action buttons a set gap apart, not spread across the column', async ({ page, request }) => {
     const community = await defaultCommunity(page)
-    const { category, item } = await listingWithFourActions(request, community)
+    const { category, item } = await listingWithFullActions(request, community)
 
     await page.goto(`/${community}/${category.id}/${item.id}`)
     await ready(page)
@@ -142,6 +142,15 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
     await expect(line).toBeVisible()
     const reloaded = await edges()
     expect(Math.abs(reloaded.map - reloaded.grid), 'the map reaches the right edge after a reload').toBeLessThan(1.5)
+
+    // And in a window a scrollbar's width narrower, where the list's and
+    // the map's smallest widths no longer both fit: the map gives way and
+    // still ends at the row's edge. CI's Linux browser keeps a 15px
+    // scrollbar and showed the map 15px past it at 1100 (Dec 24); a Mac's
+    // takes no room, so this is that case made here.
+    await page.setViewportSize({ width: 1085, height: 800 })
+    await expect(line).toBeVisible()
+    await expect.poll(async () => { const e = await edges(); return Math.abs(e.map - e.grid) }, { message: 'the map ends at the row’s edge in a narrower window' }).toBeLessThan(1.5)
   })
 
   test('lays out two columns at most, and one on a narrow window, with the map hidden', async ({ page, request }) => {
@@ -184,9 +193,11 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
 
     const column = page.getByTestId('listing-column')
     await expect(column).toBeVisible()
-    const headerBottom = (await page.locator('header').first().boundingBox())!
+    // No site header on a computer's category page since board P5
+    // (Dec 16): the listing starts in the window, not above its top.
+    await expect(page.locator('[data-site-header]')).toBeHidden()
     await expect(column.getByRole('heading', { level: 2 }).first()).toBeInViewport()
-    expect((await column.boundingBox())!.y, 'the listing starts below the site header').toBeGreaterThanOrEqual(headerBottom.y + headerBottom.height - 1)
+    expect((await column.boundingBox())!.y, 'the listing starts in the window').toBeGreaterThanOrEqual(-1)
 
     await column.getByTestId('listing-column-bar').getByRole('button', { name: /^All \d+ places?$/ }).click()
     await expect(column).toHaveCount(0)
@@ -324,47 +335,86 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
 
 test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
 
-  // The listing opens in the same sheet Add and Edit use, not inline. Here
-  // rather than only in the unit tests because the parts that matter need
-  // real layout: that it opens at half the screen with the list still
-  // showing above it, and that a real tap on that dimmed list closes it.
-  test('clicking a listing opens it in a sheet at half height, which a tap on the list closes', async ({ page, request }) => {
+  // From a list, a place opens as a page of its own (the user, Dec 15;
+  // job 18), not a sheet over the list: at the top of the screen, and
+  // Back brings the list back as it was, scrolled where it was. Forward
+  // opens the page again. Positional, so a real browser.
+  test('a listing tapped in the list opens as a page, and Back returns the list where it was', async ({ page, request }) => {
     const community = await defaultCommunity(page)
-    const { category } = await categoryWithListings(request, community)
+    // The longest list, so there is somewhere to scroll to. It took the
+    // first category with any listings until Dec 24, whose few rows barely
+    // filled a phone: on CI the page was one pixel taller than the screen,
+    // so "where it was" was a scroll of 1px, and the test proved nothing
+    // on a run where it passed and failed on one where that pixel was lost.
+    const { category } = await largestCategory(request, community)
 
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
+    const rows = page.getByRole('button', { name: /^Show details for / })
+    await expect(rows.first()).toBeVisible()
+    // Scrolled down as far as the list goes, up to a screen, so Back has
+    // somewhere to come back to.
+    await page.evaluate(() => window.scrollTo(0, Math.min(window.innerHeight, document.documentElement.scrollHeight - window.innerHeight)))
+    const scrolled = await page.evaluate(() => window.scrollY)
+    expect(scrolled, 'the list is long enough to be scrolled').toBeGreaterThan(100)
+    // A row that's on the screen, in its middle: tapping one that isn't
+    // scrolls the page to it first, and Back then returns there, not to
+    // where this test measured (it tapped the last row until Dec 24).
+    const label = await page.evaluate(() => {
+      const mid = window.innerHeight / 2
+      const rows = [...document.querySelectorAll('button[aria-label^="Show details for "]')].filter((b) => (b as HTMLElement).offsetParent !== null)
+      const near = (b: Element) => { const r = b.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid) }
+      return rows.sort((a, b) => near(a) - near(b))[0]?.getAttribute('aria-label') ?? null
+    })
+    expect(label, 'a row on the screen').not.toBeNull()
+    const name = label!.replace(/^Show details for /, '')
+    await page.getByRole('button', { name: label!, exact: true }).first().click()
+    expect(await page.evaluate(() => window.scrollY), 'the tap itself didn’t move the list').toBeLessThanOrEqual(scrolled + 1)
 
-    const trigger = page.getByRole('button', { name: /^Show details for / }).first()
-    const name = (await trigger.getAttribute('aria-label'))!.replace(/^Show details for /, '')
-    await trigger.click()
-
-    const sheet = page.getByRole('dialog', { name })
-    await expect(sheet).toBeVisible()
-    await expect(page.getByRole('button', { name: `Hide details for ${name}` })).toBeAttached()
-    // The listing view: Share is one of its own buttons whatever the
-    // category allows (the edit bar is left out where it can't be edited).
-    await expect(sheet.getByRole('button', { name: 'Share' }).first()).toBeAttached()
-
-    // Settled at half: the open transition is 280ms, so poll rather than
-    // snapshot the height mid-animation.
-    const viewport = page.viewportSize()!
-    await expect
-      .poll(async () => Math.round((await sheet.boundingBox())!.height), { message: 'sheet height at rest' })
-      .toBe(Math.round(viewport.height * 0.5))
-
-    // A tap on the dimmed list above it closes it, like Add and Edit.
-    await page.mouse.click(viewport.width / 2, 40)
+    const listing = page.getByTestId('listing-page')
+    await expect(listing).toBeVisible()
+    await expect(listing.getByRole('heading', { name, exact: true })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: `Show details for ${name}` })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY), 'the page starts at its top').toBe(0)
+
+    await page.goBack()
+    await expect(listing).toHaveCount(0)
+    await expect(page.getByRole('button', { name: `Show details for ${name}` }).first()).toBeVisible()
+    await expect.poll(() => page.evaluate(() => window.scrollY), 'the list where it was').toBe(scrolled)
+    await expect.poll(() => new URL(page.url()).searchParams.get('item')).toBeNull()
+
+    await page.goForward()
+    await expect(listing.getByRole('heading', { name, exact: true })).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
-  // A shared link (`?item=`) opens the sheet on arrival, and closing it has
-  // to clear the param, or a reload reopens a listing the visitor closed.
-  // Next keeps the previous URL's tree alive, hidden, so a copy of the open
-  // sheet can linger in the DOM under display:none; getByRole ignores
-  // hidden elements, which is what "closed" means to a visitor.
-  test('a listing opened from a shared link closes, and stays closed', async ({ page, request }) => {
+  // A search stays as it was under the page: Back is the same search, the
+  // typing still in the box.
+  test('a listing opened from a search goes back to the search', async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const { category } = await categoryWithListings(request, community)
+    const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
+    const item = (await res.json()).resources[0] as { id: string; name: string }
+    const typed = item.name.slice(0, 4)
+
+    await page.goto(`/${community}/${category.id}`)
+    await ready(page)
+    const search = page.getByRole('searchbox', { name: `Search ${category.pluralLabel}` })
+    await search.fill(typed)
+    await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
+    const listing = page.getByTestId('listing-page')
+    await expect(listing).toBeVisible()
+
+    await page.goBack()
+    await expect(listing).toHaveCount(0)
+    await expect(search).toHaveValue(typed)
+    await expect(page.getByRole('button', { name: `Show details for ${item.name}` }).first()).toBeVisible()
+  })
+
+  // A link with `?item=` (a reload of one opened from the list, or an old
+  // shared link) is the page too, and its ‹ goes up to the list and takes
+  // `item` out of the address, so a reload doesn't reopen it.
+  test('a listing named by ?item= opens as a page, and ‹ goes to the list', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const { category } = await categoryWithListings(request, community)
     const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
@@ -373,11 +423,12 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
     await page.goto(`/${community}/${category.id}?item=${item.id}`)
     await ready(page)
 
-    const sheet = page.getByRole('dialog', { name: item.name })
-    await expect(sheet).toBeVisible()
-    await page.mouse.click(page.viewportSize()!.width / 2, 40)
-
+    const listing = page.getByTestId('listing-page')
+    await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    await page.locator('header').getByRole('button', { name: category.pluralLabel }).click()
+
+    await expect(listing).toHaveCount(0)
     await expect.poll(() => new URL(page.url()).searchParams.get('item')).toBeNull()
     await expect(page.getByRole('button', { name: `Show details for ${item.name}` }).first()).toBeVisible()
   })
@@ -387,7 +438,9 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
   // sheet over a list the visitor never saw. Back goes to that list, at the
   // category's own address.
   test('a listing’s own link is a page of its own, and Back goes to its category', async ({ page, request }) => {
-    const community = await defaultCommunity(page)
+    // Opened as a shared link is: nothing of ours behind it (a listing
+    // opened from the site goes back there; listing-back.spec.ts).
+    const community = await defaultCommunitySlug(request)
     const { category } = await categoryWithListings(request, community)
     const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
     const item = (await res.json()).resources[0] as { id: string; name: string }
@@ -431,31 +484,6 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
-  // Back with a listing's sheet open left the category altogether (Nov 18);
-  // on the Map it closed the sheet. Now it closes the sheet here too, and
-  // Forward opens it again.
-  test('Back closes a listing’s sheet and stays on the list; Forward opens it again', async ({ page, request }) => {
-    const community = await defaultCommunity(page)
-    const { category } = await categoryWithListings(request, community)
-
-    await page.goto(`/${community}/${category.id}`)
-    await ready(page)
-    const trigger = page.getByRole('button', { name: /^Show details for / }).first()
-    const name = (await trigger.getAttribute('aria-label'))!.replace(/^Show details for /, '')
-    await trigger.click()
-    const sheet = page.getByRole('dialog', { name })
-    await expect(sheet).toBeVisible()
-
-    await page.goBack()
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: `Show details for ${name}` }).first()).toBeVisible()
-    await expect.poll(() => new URL(page.url()).pathname).toBe(`/${community}/${category.id}`)
-    expect(new URL(page.url()).searchParams.get('item')).toBeNull()
-
-    await page.goForward()
-    await expect(sheet).toBeVisible()
-  })
-
   // Back wrote the category's address behind Next's router (Nov 17): the
   // router still held the listing's, and wrote it back into the address on
   // its next commit. The test above caught that about 1 run in 13, whenever
@@ -467,7 +495,9 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
   // as changed, the throttle is let run out, and the return is dispatched
   // (Playwright's bringToFront() fires no events; see return-to-app.spec.ts).
   test('a listing’s own page keeps the category’s address after Back, through a refresh', async ({ page, request }) => {
-    const community = await defaultCommunity(page)
+    // Opened as a shared link is: nothing of ours behind it (a listing
+    // opened from the site goes back there; listing-back.spec.ts).
+    const community = await defaultCommunitySlug(request)
     const { category } = await categoryWithListings(request, community)
     const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
     const item = (await res.json()).resources[0] as { id: string; name: string }
@@ -502,36 +532,6 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
     await page.waitForTimeout(1_000)
     expect(new URL(page.url()).pathname).toBe(`/${community}/${category.id}`)
   })
-
-  // The page's content rises into place as it appears (fadeIn: a 6px
-  // transform, 180ms; Back slides it instead). An overlay drawn inside it
-  // was measured from that moving box, not the screen, for as long as it
-  // ran, and sat under the site header: the backdrop started below the
-  // header, so a tap at the top of the screen to close a listing hit the
-  // header's back button and went home instead. It failed this file's
-  // shared-link test under the full suite's load, where the page appeared
-  // late enough for the tap to land inside those 180ms. The transform is
-  // held here, so the moment can't be missed.
-  test('a tap at the top closes a listing even while the page is still sliding in', async ({ page, request }) => {
-    const community = await defaultCommunity(page)
-    const { category } = await categoryWithListings(request, community)
-    const res = await request.get(`/api/resources?category=${category.id}&community=${community}`)
-    const item = (await res.json()).resources[0] as { id: string; name: string }
-
-    await page.goto(`/${community}/${category.id}?item=${item.id}`)
-    await ready(page)
-    await expect(page.getByRole('dialog', { name: item.name })).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await page.locator('main').evaluate((main) => {
-      main.style.animation = 'none'
-      main.style.transform = 'translateY(6px)'
-    })
-    await expect(page.locator('header')).toBeInViewport()
-
-    await page.mouse.click(page.viewportSize()!.width / 2, 40)
-    await expect(page.getByRole('dialog')).toHaveCount(0)
-    expect(new URL(page.url()).pathname).toBe(`/${community}/${category.id}`)
-  })
 })
 
 // Asking for a place to come off is "Ask to remove it" under Edit
@@ -548,8 +548,8 @@ test('Ask to remove it is a step of its own inside Edit listing: Back, the brows
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
   await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-  // A sheet on a phone; the list's column on desktop.
-  const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
+  // A page on a phone (job 18); the list's column on desktop.
+  const listing = page.getByTestId(isMobile ? 'listing-page' : 'listing-column')
   await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
   needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
   const editing = () => new URL(page.url()).searchParams.get('editing')
@@ -607,7 +607,7 @@ test('the editor is an address of its own: a reload, Back, Forward, and Back fro
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
   await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-  const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
+  const listing = page.getByTestId(isMobile ? 'listing-page' : 'listing-column')
   const name = listing.getByRole('heading', { name: item.name, exact: true })
   await expect(name).toBeVisible()
   needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
@@ -643,36 +643,6 @@ test('the editor is an address of its own: a reload, Back, Forward, and Back fro
   await expect(editor).toHaveCount(0)
 })
 
-// Nov 19: the sheet closed (the dimmed list tapped) with its editor open
-// stepped back one entry, onto the listing's own: the sheet shut on an
-// address naming it, so the next Back did nothing anyone could see and a
-// reload opened the listing again.
-test('phone: closing the sheet with its editor open goes back to the list, address and all', { tag: '@mobile' }, async ({ page, request }) => {
-  const community = await defaultCommunity(page)
-  const { category, item } = await categoryWithHoursField(request, community)
-
-  await page.goto(`/${community}/${category.id}`)
-  await ready(page)
-  const listAddress = page.url()
-  await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-  const listing = page.getByRole('dialog', { name: item.name })
-  await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
-  needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
-  await openListingEditor(page, listing)
-  await expect(page.getByTestId('editor-list')).toBeVisible()
-  await expect.poll(() => new URL(page.url()).searchParams.get('editing')).toBe(`${item.id}~listing`)
-
-  await page.mouse.click(page.viewportSize()!.width / 2, 40)
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect.poll(() => page.url()).toBe(listAddress)
-
-  // A reload is the list, with no sheet over it.
-  await page.reload()
-  await ready(page)
-  await expect(page.getByRole('button', { name: `Show details for ${item.name}` }).first()).toBeVisible()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-})
-
 // A row of the editor (Oct 11) is a step inside it: the header's Back
 // closes the row, not the editor.
 test('Back steps out of an open row of the editor, not out of editing', async ({ page, request, isMobile }) => {
@@ -683,7 +653,7 @@ test('Back steps out of an open row of the editor, not out of editing', async ({
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
   await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-  const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
+  const listing = page.getByTestId(isMobile ? 'listing-page' : 'listing-column')
   await expect(listing).toBeVisible()
   await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
   const suggest = listing.getByRole('button', { name: 'Edit listing' })
@@ -724,7 +694,7 @@ test('a row’s own screen starts at its top, and Back returns to the row', asyn
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
     await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-    const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
+    const listing = page.getByTestId(isMobile ? 'listing-page' : 'listing-column')
     await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
     needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
     await openListingEditor(page, listing)
@@ -734,7 +704,7 @@ test('a row’s own screen starts at its top, and Back returns to the row', asyn
     needs((await rows.count()) > 0, `${item.name} has no row on a screen of its own`)
 
     // Read down to the end of the list first, as someone checking it has:
-    // the sheet's own scroll region on a phone, the page on desktop.
+    // the page on a phone as on desktop.
     await page.getByTestId('editor-list').evaluate((el) => {
       let region = el.parentElement
       while (region && !/^(auto|scroll)$/.test(getComputedStyle(region).overflowY)) region = region.parentElement
@@ -772,7 +742,7 @@ test('a long note grows its box rather than scrolling inside it', async ({ page,
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
   await page.getByRole('button', { name: `Show details for ${item.name}` }).first().click()
-  const listing = isMobile ? page.getByRole('dialog', { name: item.name }) : page.getByTestId('listing-column')
+  const listing = page.getByTestId(isMobile ? 'listing-page' : 'listing-column')
   await expect(listing.getByRole('heading', { name: item.name, exact: true })).toBeVisible()
   needs((await listing.getByRole('button', { name: 'Edit listing' }).count()) > 0, `${category.id} can't be edited`)
   await openListingEditor(page, listing)
@@ -804,7 +774,7 @@ test('an eruv’s editor is an address of its own: a reload, Back and Forward', 
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   needs((await row.count()) > 0, 'no eruvim listed')
   await row.click()
-  const opened = isMobile ? page.getByRole('dialog') : page.getByTestId('listing-column')
+  const opened = page.getByTestId(isMobile ? 'listing-page' : 'listing-column')
   await expect(opened).toBeVisible()
   const edit = opened.getByRole('button', { name: 'Edit listing' })
   needs((await edit.count()) > 0, 'the eruv can’t be edited')

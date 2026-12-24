@@ -1,19 +1,10 @@
 'use client'
 
-import Image, { getImageProps } from 'next/image'
-import { preload } from 'react-dom'
 import { useRef, useState, type ReactNode } from 'react'
 import { ui } from '@/lib/uiConfig'
 import type { SiteSettings } from '@/lib/siteSettings'
-import { photoProps } from '@/lib/imageHosts'
 import SearchBox from './SearchBox'
-import SearchPrompts from './SearchPrompts'
 import { useCloseOnTapAway } from '@/lib/useCloseOnTapAway'
-
-/** The `desktop:` variant's own media query (see globals.css) — the hero band is
- *  `hidden` outside it. Kept in sync by hand; it's a link `media` attribute, so
- *  it can't reference the Tailwind variant. */
-const DESKTOP_MEDIA = '(min-width: 640px) and (min-height: 640px)'
 
 type Props = {
   settings: Pick<
@@ -38,13 +29,18 @@ type Props = {
    *  show). Kept here when not given. */
   searchDismissed?: boolean
   onSearchDismissedChange?: (dismissed: boolean) => void
-  /** Questions to tap under the empty box, each known to go somewhere
-   *  right now (see searchPrompts.ts). Tapped, the page goes there, as on
-   *  Enter. */
-  searchPrompts?: string[]
-  onPickPrompt?: (prompt: string) => void
-  /** The phone's top line, who keeps the guide right (TrustBand). */
-  trust?: ReactNode
+  /** The phone's top: the guide's name, large, and how it stays current
+   *  (HomeTitle, board home-current-dec13). */
+  greeting?: ReactNode
+  /** On a phone, the search takes the screen (SearchScreen, boards S4–S7):
+   *  a tap on the box opens it, and nothing opens under the box. */
+  onPhoneOpen?: (box: HTMLInputElement) => void
+  /** Beside the computer's search: Set location and Tell us (board D4),
+   *  the header's own, which this page doesn't show. */
+  actions?: ReactNode
+  /** Classes for the pills' holder: the computer home hides it once its
+   *  rail carries them (board T6). */
+  actionsClassName?: string
 }
 
 // The home screen's heading, mission, and the filter box + "View Map" button
@@ -54,7 +50,8 @@ type Props = {
 //
 // Desktop gets a full-bleed photo band instead of mobile's plain block —
 // mobile has to stay practical in a narrow, scroll-cost-sensitive space, so
-// it leads with who keeps the guide right (TrustBand) and the search box
+// it leads with the guide's name, large (HomeTitle, Dec 13; a greeting
+// and the trust band before) and the search box
 // directly under it (Oct 17; it used to lead with `heroTitle` and the
 // mission, which a returning visitor reads past every time). The site's
 // actual name is already one small line in the sticky header above it.
@@ -91,37 +88,11 @@ export default function HeroHeading({
   searchPanel = null,
   searchDismissed,
   onSearchDismissedChange,
-  searchPrompts = [],
-  onPickPrompt,
-  trust = null,
+  greeting = null,
+  onPhoneOpen,
+  actions = null,
+  actionsClassName = '',
 }: Props) {
-  const { desktopHeroHeadline: headline, desktopHeroImage: heroImage } = settings
-
-  // Start fetching the hero photo from <head> — but only where it will be
-  // shown. The <img> below is deliberately lazy (a lazy image in a display:none
-  // box is skipped, so phones never download a photo they can't see), and a
-  // lazy image only starts once layout has run. On desktop, where this is the
-  // largest element on the page, that's a late start; this restores the early
-  // one, gated by `media` so it costs a phone nothing. The srcset/sizes come
-  // from getImageProps so the browser picks the same candidate the <img> will
-  // and reuses the preloaded bytes instead of fetching twice.
-  if (heroImage) {
-    const { props } = getImageProps({
-      src: heroImage.url,
-      alt: '',
-      fill: true,
-      sizes: '100vw',
-      ...photoProps(heroImage.url),
-    })
-    preload(props.src, {
-      as: 'image',
-      imageSrcSet: props.srcSet,
-      imageSizes: props.sizes,
-      media: DESKTOP_MEDIA,
-      fetchPriority: 'high',
-    })
-  }
-
   // The dropdown's own open/closed state — derived from `query` (open the
   // moment there's something to show), except for `dismissed`, which
   // Escape/an outside click/"See all" set to override that back closed
@@ -130,6 +101,7 @@ export default function HeroHeading({
   // exact moment would race the click.
   // The phone's results close the same way (the user, Oct 20: once they
   // showed, only the box's ✕ put the home back).
+  const { desktopHeroHeadline: headline } = settings
   const [ownDismissed, setOwnDismissed] = useState(false)
   const dismissed = searchDismissed ?? ownDismissed
   const setDismissed = (next: boolean) => {
@@ -149,107 +121,59 @@ export default function HeroHeading({
     onQueryChange(next)
   }
   // Only under an empty box: once something's typed, where it goes is the point.
-  const prompts = interactive && !trimmedQuery ? searchPrompts : []
-  const pickPrompt = (p: string) => onPickPrompt?.(p)
   // On a phone, right under the box, in the page's flow.
-  const phonePanel = dropdownOpen ? <div className="mt-2 text-left">{searchPanel}</div> : null
+  const phonePanel = dropdownOpen && !onPhoneOpen ? <div className="mt-2 text-left">{searchPanel}</div> : null
   const reopen = () => setDismissed(false)
-  // Board Q1 (Nov 14): on a phone, Try asking shows only while the box is
-  // being used, so at rest Right now sits straight under the search. The
-  // placeholder already gives two examples. Focus moving anywhere inside
-  // the box's own area (a chip, the results) keeps them; a tap on a chip
-  // doesn't take focus from the box at all (SearchPrompts).
-  const [phoneAsking, setPhoneAsking] = useState(false)
-  const phonePrompts = phoneAsking ? prompts : []
-  const phoneFocus = {
-    onFocus: () => setPhoneAsking(true),
-    onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
-      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPhoneAsking(false)
-    },
-  }
+  // A phone has no Try asking (the user, Dec 14: "drop on phone"). Tapping
+  // the box opens the search screen, which has Right now and Saved, and
+  // the placeholder gives two examples; the row only flashed under the box
+  // on the way there.
 
   return (
-    <>
-      {/* Mobile: who keeps the guide right (TrustBand), then the search
-          and what to try. No headline and no mission (the user, Oct 17):
+    // The name and how it works (`greeting`) once for both: over the search
+    // on a phone, under it on a computer (board D4), where the side column
+    // carries the name and HomeTitle hides its own. Once, so the How it
+    // works sheet (in the address) is one sheet.
+    <div className="flex flex-col">
+      {/* Mobile: the guide's name, large, and who started it (HomeTitle,
+          Dec 13; a greeting before, and the trust band before that), then
+          the search
+          No headline and no mission (the user, Oct 17):
           the header already names the guide, and a returning visitor came
           to find something, not to be told what this is. The big line stays
           as the page's heading for screen readers and search engines (the
           admin's separate Title for it went, Nov 4). */}
-      <section className="pt-4 desktop:hidden" data-testid="phone-hero" data-spot="top">
+      {greeting && <div className="order-1 pt-4 desktop:order-2 desktop:mt-3 desktop:pt-0">{greeting}</div>}
+      <section className={`order-2 desktop:hidden ${greeting ? '' : 'pt-4'}`} data-testid="phone-hero" data-spot="top">
         <h1 className="sr-only">{headline || settings.heroTitle}</h1>
-        {trust}
         {ui.search.landing && (
-          <div ref={phoneShellRef} className={trust ? 'mt-3' : undefined} {...phoneFocus}>
-            <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={reopen} look="box" />
+          <div ref={phoneShellRef} className={greeting ? 'mt-3' : undefined}>
+            <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={onPhoneOpen ?? reopen} look="box" />
             {phonePanel}
-            <SearchPrompts prompts={phonePrompts} onPick={pickPrompt} className="mt-2.5" oneLine />
           </div>
         )}
       </section>
 
-      {/* Desktop: the headline, the big search and what to try, centred
-          over the photo, dimmed (board C on the desk canvas, the user, Nov
-          11: "much calmer and more directs my attention"). Under the header,
-          not behind it: the header stays white, as the board drew it.
-          Browse Categories and View Map went with it: the header has
-          Categories and Map, and the grid is just below.
-
-          A full-bleed band: `w-page left-1/2 -translate-x-1/2` breaks out
-          of <main>'s column (the pattern ResourceMapView uses; globals.css
-          backstops it). No overflow property: `overflow-x: hidden` alone
-          turns `overflow-y` into `auto` and clips the search's results as
-          they spill over the page (it has, once). The photo has its own
-          clipping box. `z-30` puts the results over the page's next
-          sections and keeps them under the sticky header's z-40. */}
-      <section data-spot="top" data-testid="desktop-hero" className="hidden desktop:block relative z-30 left-1/2 isolate w-page -translate-x-1/2 bg-slate-800">
-        <div className="absolute inset-0 -z-10 overflow-hidden">
-          {heroImage ? (
-            // Decoration: the big line over it says what the page is, so
-            // the photo has an empty alt and a screen reader passes it by.
-            <Image
-              src={heroImage.url}
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-cover"
-              // Above the fold, so it should win the bandwidth race, but not
-              // `priority`: a preload has no media condition, and this band
-              // is `hidden` on a phone (the <head> preload above carries
-              // one). Lazy by default, so a phone never fetches it.
-              fetchPriority="high"
-              {...photoProps(heroImage.url)}
-            />
-          ) : (
-            // No photo set yet: a plain gradient, so a new community never
-            // renders broken.
-            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-slate-500 to-primary-dark" />
-          )}
-          {/* Dims the photo so white type reads anywhere on it. */}
-          <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(rgba(15,23,42,0.55),rgba(15,23,42,0.7))]" />
-        </div>
-        {/* Wider than the search (880 against 688) so the 48px headline sits on
-            one line, about the box's width, instead of wrapping (Nov 11). */}
-        <div className="mx-auto flex min-h-[360px] max-w-[880px] flex-col items-center px-4 pt-[72px] pb-14 text-center">
-          <h1 className="text-[3rem] font-extrabold leading-tight tracking-tight text-white text-balance">{headline}</h1>
+      {/* Computer (board D4, Dec 16): the search, grey, with Set location
+          and Tell us beside it, and no header over it (globals.css hides
+          it on this page). The photo, the headline and the questions to try
+          went with board D. `z-30` keeps the results over Right now. */}
+      <section data-spot="top" data-testid="desktop-hero" className="relative z-30 order-1 hidden pt-[34px] desktop:block">
+        {/* The phone's h1 is hidden here with its section. */}
+        <h1 className="sr-only">{headline || settings.heroTitle}</h1>
+        <div className="flex items-center gap-6">
           {ui.search.landing && (
-            <div ref={searchShellRef} className="relative mt-6 w-full max-w-[688px] text-left">
-              <SearchBox
-                query={query}
-                onQueryChange={handleQueryChange}
-                onSubmit={onSearchSubmit}
-                interactive={interactive}
-                placeholder={settings.searchPlaceholder}
-                onFocus={reopen}
-                className="pl-6 pr-2.5 py-3.5 shadow-[0_10px_30px_rgba(15,23,42,0.3)]"
-              />
+            <div ref={searchShellRef} className="relative min-w-0 flex-1">
+              <SearchBox query={query} onQueryChange={handleQueryChange} onSubmit={onSearchSubmit} interactive={interactive} placeholder={settings.searchPlaceholder} onFocus={reopen} look="box" />
               {/* Over the page, right under the box (canvas board 8b). */}
               {dropdownOpen && <div className="absolute left-0 right-0 top-[calc(100%+8px)] z-20">{searchPanel}</div>}
-              <SearchPrompts prompts={prompts} onPick={pickPrompt} className="mt-4 justify-center" onDark />
             </div>
           )}
+          {/* Board D4's pills: grey like the search, no outline or shadow (the
+              header's white ones are for a bar over a page). */}
+          {actions && <div className={`ml-auto flex shrink-0 ${actionsClassName} items-center gap-2 [&_button]:!border-0 [&_button]:!bg-slate-100 [&_button]:!px-4 [&_button]:!py-2.5 [&_button]:!shadow-none [&_button:hover]:!bg-slate-200`}>{actions}</div>}
         </div>
       </section>
-    </>
+    </div>
   )
 }

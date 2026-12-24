@@ -1,0 +1,194 @@
+{
+ "id": "03-mikvah-mei-menachem-of-boulder",
+ "place": "Mikvah Mei Menachem of Boulder",
+ "url": "https://www.jewishcu.com/templates/section_cdo/aid/7471356/jewish/Boulder-Mikvah.htm",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikvah Mei Menachem of Boulder",
+ "where": {
+  "timezone": "America/Denver",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-mei-menachem-of-boulder",
+  "category": "mikvah",
+  "name": "Mikvah Mei Menachem of Boulder",
+  "address": "Given Upon Request, Boulder, CO 80302",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishcu.com/templates/section_cdo/aid/7471356/jewish/Boulder-Mikvah.htm",
+  "text": "« Back to Rohr Chabad Center at the University of Colorado\nOur Mikvah\nAbout Mikvah\nTours\nReserve\nב\"ה\nA Sacred Space for Renewal\nBoulder Mikvah\nA beautiful, private and welcoming mikvah serving Jewish women in Boulder and the surrounding community. Thoughtfully designed for comfort and tranquility, and built with careful attention to halacha.\nReserve an Appointment\nLearn About Mikvah\nA Timeless Jewish Tradition\nMikvah is about\nrenewal.\nFor generations, Jewish women have marked the rhythms of married life through the mitzvah of Family Purity and immersion in the mikvah. It is an intimate moment of holiness and connection, linking each woman to a tradition that has been part of Jewish life for thousands of years.\nWhether mikvah has long been part of your life or you are exploring it for the first time, we are here to make the experience comfortable, private and meaningful.\nReserve an Appointment\nThe Boulder Mikvah\nBeautiful. Private.\nThoughtfully Designed.\nEvery detail of the Boulder Mikvah has been considered with both the beauty of the mitzvah and the comfort of each woman in mind.\nToday, the Boulder Mikvah is under the auspices of Mikvah USA and the Chabad Jewish Student Center at CU, and is managed by Rabbi Yisroel and Leah Wilhelm.\n2005\nEstablished by Yisroel Rosencrantz OBM and Golda Rochel Rosencrantz, together with the support of the Boulder Jewish community.\n2017\nWith the assistance of Mikvah USA, the property became the permanent home of the Boulder Mikvah, helping ensure its continuity for generations to come.\nReserve Your Visit\nYour visit. Your time.\nYour privacy.\nMikvah visits are available by appointment.\nPlease submit your request at least 24 hours in advance. We will do our best to accommodate your preferred time. As our attendants are volunteers, some flexibility may occasionally be necessary.\nRequest an Appointment →\nDiscover the Mikvah\nCurious about mikvah?\nCome see it for yourself.\nThe Boulder Mikvah welcomes educational tours for individuals, groups and organizations. Visit the mikvah, learn how it works, and discover the meaning and beauty behind this ancient Jewish tradition.\nVisit the Mikvah\nSchedule a private or group educational tour. To arrange a visit, contact Leah at\nname@example.org .\nSchedule a Tour →\nExplore Mikvah\nLearn about mikvah, Family Purity and the meaning behind the mitzvah at your own pace.\nLearn More About Mikvah →\nContact\nHere When You Need Us\nQuestions about the mikvah or your visit? We are here to help.\nname@example.org\nFor urgent matters only, text\n(000) 000-0000\nUnder the auspices of Mikvah USA and the\nChabad Jewish Student Center at CU . Managed by Rabbi Yisroel & Leah Wilhelm.\nOur Mikvah\nAbout Mikvah\nTours\nReserve\nA Project of Mikvah USA\n© Boulder Mikvah\nPowered by\nChabad.org\nDesign + Development:\nWebMK\nRequest an Appointment\n×\nPrint Options:\nPrint without images\nPrint\nRohr Chabad Center at the University of Colorado\n909 14th Street\nBoulder, CO 80302\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Mikvah visits are available by appointment. Please submit your request at least 24 hours in advance. We will do our bes…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Mikvah visits are available by appointment. Please submit your request at least 24 hours in advance. We will do our bes…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

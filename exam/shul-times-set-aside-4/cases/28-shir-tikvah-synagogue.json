@@ -1,0 +1,138 @@
+{
+ "id": "28-shir-tikvah-synagogue",
+ "place": "Shir Tikvah Synagogue",
+ "url": "https://shirtikvahmn.org/minyan",
+ "capturedAt": 1798062278309,
+ "communityName": "Shir Tikvah Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-shir-tikvah-synagogue",
+  "category": "synagogue",
+  "name": "Shir Tikvah Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://shirtikvahmn.org/minyan",
+  "text": "0\nSkip to Content\nGive\nOpen Menu\nClose Menu\nGive\nOpen Menu\nClose Menu\nMinyan\nFrom Andy Elfenbein, Our Rosh Minyan (Minyan Chair): Morning minyan gives participants a chance to deepen their engagement with the morning liturgy, with Jewish learning and spirituality, and (best of all) with other members of Shir Tikvah. It provides a welcoming space for learning, singing, praying, discussing, and thinking deeply. For B’Mitzvah, it also offers a wonderful opportunity for practicing their parashiyot and receiving blessings from members of the minyan.\nMinyan meets on Zoom on Thursdays at 7:45am\nOn weeks with a B’mitzvah service, minyan also meets in person at Shir Tikvah\nJoin us on zoom here\n(https://us02web.zoom.us/j/example1)\nShir Tikvah\n1360 West Minnehaha Parkway - Minneapolis, MN 55419\n(000) 000-0000 | Email Us\nFor lifecycle emergencies, call (000) 000-0000\nBecome a Member\nLearn more about membership at Shir Tikvah here !\nPastoral Care\nIf you have a joy, sorrow, life-cycle event, or concern visit here .\nCalendar + Events\nView our upcoming events and calendar here !\nNo results found"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Thu 7:45 AM (On weeks with a B’mitzvah service, minyan also meets in person at Shir Tikvah)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Thu 7:45 AM (On weeks with a B’mitzvah service, minyan also meets in person at Shir Tikvah)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

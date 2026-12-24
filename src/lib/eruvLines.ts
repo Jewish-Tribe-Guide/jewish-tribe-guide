@@ -17,9 +17,26 @@ import { publicFetch } from './menuReader'
 
 const TIMEOUT_MS = 15_000
 
+/** Where a My Maps link leads now, when that is another map id than the
+ *  one it was written with; null when it leads nowhere new. */
+async function currentMyMap(url: string, fetchImpl: typeof fetch): Promise<string | null> {
+  const mid = /[?&]mid=([\w.-]+)/.exec(url)?.[1]
+  if (!mid) return null
+  const res = await fetchImpl(`https://www.google.com/maps/d/embed?mid=${mid}`, { signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store', redirect: 'follow' }).catch(() => null)
+  const led = res?.url ? /[?&]mid=([\w-]+)/.exec(res.url)?.[1] : null
+  return led && led !== mid ? `https://www.google.com/maps/d/embed?mid=${led}` : null
+}
+
 export async function readLineFile(url: string, fetchImpl: typeof fetch = publicFetch): Promise<{ ok: true; file: EruvLineFile } | { ok: false; error: string }> {
   try {
-    const res = await fetchImpl(lineFetchUrl(url), { signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' })
+    let res = await fetchImpl(lineFetchUrl(url), { signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' })
+    // A Google My Maps map made years ago has an old kind of id, which its
+    // file no longer answers to; the map's own page sends on to the id it
+    // has now (Los Angeles's eruv, Dec 23).
+    if (res.status === 404 && lineFetchUrl(url) !== url) {
+      const now = await currentMyMap(url, fetchImpl)
+      if (now) res = await fetchImpl(lineFetchUrl(now), { signal: AbortSignal.timeout(TIMEOUT_MS), cache: 'no-store' })
+    }
     if (!res.ok) return { ok: false, error: `The map answered ${res.status}` }
     return { ok: true, file: parseLineFile(await res.text()) }
   } catch (err) {

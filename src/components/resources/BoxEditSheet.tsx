@@ -74,7 +74,7 @@ export default function BoxEditSheet({
 }) {
   const isMobile = useIsMobile()
   // A step inside the box (a shul's one minyan): its title, and Back to
-  // the box's list. The Back in a ref, as AddMinyanSheet keeps its own.
+  // the box's list. The Back in a ref, so the header's ‹ calls the latest.
   const [stepTitle, setStepTitle] = useState<string | null>(null)
   const stepBack = useRef<() => void>(() => {})
   const onStep = useCallback((step: { title: string; back: () => void } | null) => {
@@ -190,7 +190,7 @@ export function BoxEditor({
           Done
         </button>
         {onEditElse && (
-          <button type="button" onClick={onEditElse} className="min-h-11 cursor-pointer text-[0.9375rem] font-bold text-primary hover:underline">
+          <button type="button" onClick={onEditElse} className="min-h-11 cursor-pointer text-[0.9375rem] font-bold text-ink hover:underline">
             Edit something else here
           </button>
         )}

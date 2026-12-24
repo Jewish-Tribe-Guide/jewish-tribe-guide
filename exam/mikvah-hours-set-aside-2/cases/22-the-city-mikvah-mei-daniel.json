@@ -1,0 +1,194 @@
+{
+ "id": "22-the-city-mikvah-mei-daniel",
+ "place": "The City Mikvah - Mei Daniel",
+ "url": "https://www.jewishbucktown.com/article.asp?aid=5401968",
+ "capturedAt": 1798005529838,
+ "communityName": "The City Mikvah - Mei Daniel",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-the-city-mikvah-mei-daniel",
+  "category": "mikvah",
+  "name": "The City Mikvah - Mei Daniel",
+  "address": "1630 N Milwaukee Ave, Chicago, IL 60647",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishbucktown.com/templates/articlecco_cdo/aid/5401968/jewish/Mikvah-Facts.htm",
+  "text": "Home\n|\nAbout\nHistory\nMikvah Facts\nVideo\nGrand Opening Event\n|\nAppointments\n|\nDonate\n|\nPhotos\nב\"ה\nMikvah Facts\nWhat is a Mikvah?\nWhat is a Mikvah?\nA Mikvah is a natural body of water or a gathering of water that has a designated connection to natural water. The pool is designed specifically for immersion, according to the rules and customs of Jewish law. It contains about 200 gallons of water.\nWhat is special about the water in a Mikvah?\nWater is the primary source of all living things. It has the power to purify, to restore and replenish life. A Mikvah must be filled with living waters from a flowing source that has never been dormant, such as fresh spring water, rainwater, or even melted snow. The water is kept under strict hygienic control, cleaned daily and chlorinated.\nWhat is Taharas Hamishpacha, family sanctity?\nThe Jewish marriage sanctifies husband and wife. Taharas Hamishpacha observance introduces times of separation and reunion as part of a cycle in married life. Separation begins with the onset of the menstrual flow. It is a time when the depth of the husband-wife relationship is expressed without physical intimacy. It is a period of anticipation and preparation for Mikvah immersion. The reunion, which follows, holds the highest potential for sanctity in marriage.\nHow does one prepare for Mikvah immersion?\nFollowing one's monthly menstruation, a woman counts seven \"spotless\" days. During this entire time, from the onset of menstruation until Mikvah immersion, couples should refrain from marital relations. Prior to immersion, a woman must cleanse herself thoroughly. She immerses after nightfall.\nWhy should I go to the Mikvah?\nImmersion in the Mikvah is a biblical commandment of the highest ordinance, equated with mitzvos (commandments), such as Kashruth, Shabbos and fasting on Yom Kippur.\nImmersion is also a way of drawing G‑d into your marriage, by making Him an integral part of it. Mikvah helps create a husband-wife relationship that is in a state of continuous renewal. With marriages failing daily, the laws of Family Sanctity may help you find fulfillment within a sanctified marriage that is caring, romantic and strong enough to last a lifetime.\nIs the Mikvah only used by women?\nNo, the Mikvah is used for various things: It is the final stage of conversion to Judaism; it is used by men customarily at auspicious times, such as before Yom Kippur and a groom on his wedding day. Many men use it before Shabbat, while some chassidic men even use the Mikvah daily before prayer. Generally, new dishes should also be immersed in the Mikvah before use. Complete understanding and observance of these laws necessitates in-depth study and subsequent review on a woman-to-woman basis, in private or group settings, with open sharing of knowledge and experience. To learn more about the Mikvah, please contact Sara Moscowitz at name@example.org . She will be glad to discuss and study with you!\nWant to learn more?\nThis is a lot of information you can read on your own on our website .\n« Back to Jewish Bucktown\nSite by\nClick Consulting\nPrint Options:\nPrint without images\nPrint\nBucktown Wicker Park Chabad Jewish Center\n1630 North Milwaukee Avenue\nChicago, IL 60647-5412\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Women’s Notes: Following one's monthly menstruation, a woman counts seven \"spotless\" days. During this entire time, from the onset of …"
+  ],
+  "byClaude": [
+   "Women’s Notes: Following one's monthly menstruation, a woman counts seven \"spotless\" days. During this entire time, from the onset of …"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { knownParams } from '@/lib/knownCommunity'
 import type { Metadata } from 'next'
 import { listCategories } from '@/lib/categoryStore'
 import { listApprovedResources } from '@/lib/resourceStore'
@@ -13,6 +14,7 @@ import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildListingJsonLd } from '@/lib/structuredData'
 import SlugScreen from '../SlugScreen'
 import { loadEventLinks } from '@/lib/eventLinksLoad'
+import { placePreview, previewPhoto } from '@/lib/placePreview'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // One listing's own URL — /philly/grocery/goldi-a1b2c3 — the link worth
@@ -60,7 +62,7 @@ async function resolve(community: string, slug: string, id: string) {
 export async function generateMetadata(
   props: PageProps<'/[community]/[slug]/[id]'>,
 ): Promise<Metadata> {
-  const { community, slug, id } = await props.params
+  const { community, slug, id } = await knownParams(props.params)
   const communities = await listCommunities()
   const site = communities.find((c) => c.slug === community)
   const resolved = await resolve(community, slug, id)
@@ -72,7 +74,10 @@ export async function generateMetadata(
   // "Goldi · Grocery Stores · Philly Jewish Guide" — the listing first, since
   // that's what the link is actually about.
   const title = `${resolved.item.name} · ${resolved.category.pluralLabel} · ${siteName}`
-  const description = resolved.item.address || resolved.category.description || `${resolved.category.pluralLabel} in ${site.region}.`
+  // The answer, not only the address (job 18): a shul's usual times, a
+  // place's hours, what its row shows. See placePreview.ts.
+  const description = placePreview(resolved.item, resolved.category) || `${resolved.category.pluralLabel} in ${site.region}.`
+  const photo = previewPhoto(resolved.item)
 
   return {
     title,
@@ -86,8 +91,8 @@ export async function generateMetadata(
     alternates: {
       canonical: `${siteUrl()}${routes.listing(community, slug, listingSlug(resolved.item))}`,
     },
-    openGraph: { title, description, siteName, type: 'website' },
-    twitter: { card: 'summary', title, description },
+    openGraph: { title, description, siteName, type: 'website', ...(photo && { images: [{ url: photo, alt: resolved.item.name }] }) },
+    twitter: { card: 'summary', title, description, ...(photo && { images: [photo] }) },
   }
 }
 
@@ -121,7 +126,7 @@ export async function generateStaticParams() {
 export const instant = false
 
 export default async function ListingPage(props: PageProps<'/[community]/[slug]/[id]'>) {
-  const { community, slug, id } = await props.params
+  const { community, slug, id } = await knownParams(props.params)
   const resolved = await resolve(community, slug, id)
   if (!resolved) notFound()
   // A bare id (an older link) is sent to the friendly one by the proxy

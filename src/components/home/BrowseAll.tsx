@@ -120,7 +120,7 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
         <div data-spot="groups" className="desktop:mt-2 desktop:grid desktop:grid-cols-2 desktop:gap-x-8">
           {sections.map((section) => (
             <section key={section.title} data-testid={`browse-group-${section.title}`} className="mt-6">
-              <h2 className="text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500">{section.title}</h2>
+              <h2 className="text-[1.0625rem] font-bold tracking-tight text-ink">{section.title}</h2>
               <ul className="mt-1">
                 {section.cards.map((card) => {
                   const line = lineFor(card.id)
@@ -159,10 +159,12 @@ export function BrowseList({ communitySlug, listings, schedule, zmanim, timezone
  *  click"); pulled left by its padding so the words still line up with the
  *  list above. A little room under them, the page's last row, so the tab bar
  *  doesn't crowd them once scrolled to the end; not so much that they float
- *  (the user, Oct 15: 64px was "way too far"). */
+ *  (the user, Oct 15: 64px was "way too far"). Grey, as the computer's
+ *  footer is: a foot's links aren't the page's main thing (the user, Dec 12:
+ *  "about and privacy word button things are blue. should that change?"). */
 export function BrowseFoot({ communitySlug }: { communitySlug: string }) {
   return (
-    <nav aria-label="About the guide" className="mt-8 border-t border-slate-200 pt-1 pb-2 text-[0.9375rem] font-bold text-primary">
+    <nav aria-label="About the guide" className="mt-8 border-t border-slate-200 pt-1 pb-2 text-[0.9375rem] font-semibold text-slate-600">
       <div className="-mx-3 flex flex-wrap">
         <Link href={routes.about(communitySlug)} className={FOOT_LINK}>About</Link>
         <Link href={routes.privacy(communitySlug)} className={FOOT_LINK}>Privacy</Link>

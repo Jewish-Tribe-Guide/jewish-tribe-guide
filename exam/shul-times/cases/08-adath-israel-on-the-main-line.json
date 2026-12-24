@@ -1,0 +1,141 @@
+{
+ "id": "08-adath-israel-on-the-main-line",
+ "place": "Adath Israel On The Main Line",
+ "url": "https://www.adathisrael.org/minyan",
+ "capturedAt": 1797969113398,
+ "communityName": "Adath Israel On The Main Line",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-adath-israel-on-the-main-line",
+  "category": "synagogue",
+  "name": "Adath Israel On The Main Line",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.adathisrael.org/minyan",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate\nHome\nMembership\nOur History\nAll Ways and Always\nOur Clergy\nOur Staff\nOur Board\nHineni Campaign\nMarketing Submission Form\nDirections to Adath Israel\nLearn\nMakom\nRegistration\nCurriculum at a Glance\nHonors and Awards\nParent Handbook\nMakom Calendar\nMarom\nECLC\nB'nai Mitzvah\nConfirmation\nAdult Education\nScholar in Residence\nCenter City Lunch and Learn\nMemorial Torah Scrolls\nGoodblatt Academy\nGather\nAdath Israel Players\nAsnis Judaica Shop\nIda S. Mandell Event\nMen's Club\nMental Health Offerings\nPrograms and Committees\nSisterhood\nSponsor a Kiddush\nYouth and Family Programs\nPray\nShabbat Services and Programs\nDaily Minyan\nParticipate in Services\nHigh Holidays\nLife Cycle Events\nRemembrance\nSermons from Our Rabbis\nServe\nChesed Committee\nRecycling Projects\nWays to Support Israel\nCalendar\nDonate\nWays to Give\nAbout Our Funds\nAvoid Scams\nLivestream\nDonate\nHome\n>\nPray\n>\nDaily Minyan\nDaily Minyan Services\nDaily Minyan Services\nDaily Minyan\nAdath Israel is blessed to have a minyan every morning and every evening. Minyan offers both a spirit of camaraderie and the opportunity to say kaddish , when you have lost a loved one.\nIn addition, we offer a delicious complimentary breakfast made possible by the generosity of the Arthur Pottash Minyan Breakfast Fund and member sponsors. To sponsor a breakfast, please call the office at (000) 000-0000.\nMay you be blessed with a long life, filled with only \"the good stuff,\" and may you fulfill the mitzvah of helping others during their time of need.\nCurrent Minyan Schedule:\nHere is the Zoom link for Minyan https://zoom.us/j/example1 (https://zoom.us/j/example1)\nCoffee And Conversation With Rabbi Markowitz\nAfter Thursday morning minyan (7:15 AM), beginning in the fall, enjoy bagels, coffee, and an open forum for learning! Rabbi Andrew Markowitz will teach and answer your Jewish questions. Coffee and Conversation is free and open to the community.\nAdath Israel\n250 N Highland Ave\nMerion Station, PA 19066\n(000) 000-0000\nCONNECT WITH US ON SOCIAL MEDIA\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Thu 7:15 AM"
+  ],
+  "wrong": [],
+  "missed": [
+   "The only time on the page is in passing: \"After Thursday morning minyan (7:15 AM)\". The schedule itself is not on the page. True, but thin."
+  ],
+  "byClaude": [
+   "Shacharis Thu 7:15 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

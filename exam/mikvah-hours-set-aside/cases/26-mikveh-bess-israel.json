@@ -1,0 +1,196 @@
+{
+ "id": "26-mikveh-bess-israel",
+ "place": "Mikveh Bess Israel",
+ "url": "https://www.mikvehbessisrael.org/tevilat-keilim",
+ "capturedAt": 1797996346553,
+ "communityName": "Mikveh Bess Israel",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikveh-bess-israel",
+  "category": "mikvah",
+  "name": "Mikveh Bess Israel",
+  "address": "61 North Main Street, West Hartford, CT 06107",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.mikvehbessisrael.org/tevilat-keilim",
+  "text": "Skip to main content\nBook a Visit\nServices\nTevilat Kelim (Dishes)\nImmersing new dishes and utensils in the living waters. Schedule an appointment to immerse your kelim yourself.\nCall or WhatsApp Dalia Dalia Kulek · (000) 000-0000\nWhen\nTypically Mon & Wed, 10 AM – 4 PM\nAppointments\nBy appointment only · 15 minutes\nSuggested donation\n$1/item, capped at $36\nAdditional donations gratefully accepted.\nFor which items require tevila, see the Star-K guide — a printed copy is available at the mikveh.\nBefore Your Appointment\nRemove all stickers, tags, adhesives and packaging before your appointment.\nBring your own towels — we don't provide them for tevilat kelim.\nUse the kelim basket to protect the mikveh from small or broken parts.\nRemove your shoes before using the mikveh steps.\nNot sure an item needs tevila? Ask your local Rabbi.\nConcierge tevilat kelim ($36 flat + $1/item beyond 12 pieces) is not available until further notice while we transition to a new director. We apologize for the inconvenience.\nWe want kelim immersion to be as convenient and easy as possible. We are a small, largely volunteer-run organization and will do our best to meet your scheduling needs.\nCall or WhatsApp Dalia\nExplore\nHistory\nWomen's Immersion\nBridal Immersion\nMen's Immersion\nTevilat Keilim\nConversion\nAttendant Rotation FAQ\nSupport & More\nPayments & Donations\nAnnual Membership\nSacred Water Society\nEvents\nJoin Our Mailing List\nContact\nPrivacy Policy\nVisit\n61 North Main Street\nWest Hartford, CT 06107\n(000) 000-0000\nname@example.org Copy email address name@example.org\nBook a Visit\nProud beneficiary agency of\nYour visit is handled with complete privacy and dignity. · © 2026 Mikveh Bess Israel of Hartford, Inc. · Privacy Policy\nDonate"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Keilim Hours, Mon, Wed: 10:00 AM–4:00 PM",
+   "Keilim Notes: Immersing new dishes and utensils in the living waters. Schedule an appointment to immerse your kelim yourself. Call or…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Keilim Hours, Mon, Wed: 10:00 AM–4:00 PM",
+   "Keilim Notes: Immersing new dishes and utensils in the living waters. Schedule an appointment to immerse your kelim yourself. Call or…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-set-aside"
+ ]
+}

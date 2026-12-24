@@ -548,6 +548,19 @@ These were all real gaps at one point and are named in old commit history / memo
 
 **If you close a gap like this, update this section in the same commit** — this file is read as authoritative instructions, so a stale "still missing" claim here is actively worse than no claim at all.
 
+# The exam
+
+`npm run exam` runs today's reader over saved, judged pages and marks it
+(`exam/README.md`): how many of the lines a person judged right it still
+reads, how many judged wrong it still gives, and what changed since the
+accepted run. **Run it before calling a change to the reader done**
+(`src/lib/listingPageRun.ts`, `shulPageRead.ts`, `scheduleReader.ts`,
+`schedulePages.ts`, `renderPage.ts` and what they call), and say the score
+before and after. It asks the AI afresh each run, so two runs can differ by
+a line: run it twice before believing a small change. It needs
+`OPENAI_API_KEY` and never touches a database. After judging a trial,
+`npx tsx scripts/exam/marks.mts` copies the marks into `exam/judged/`.
+
 # The watches
 
 `docs/watches.md` says how each watch decides where it applies (field

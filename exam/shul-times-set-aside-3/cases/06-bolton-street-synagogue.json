@@ -1,0 +1,144 @@
+{
+ "id": "06-bolton-street-synagogue",
+ "place": "Bolton Street Synagogue",
+ "url": "https://www.boltonstreet.org/pray/shabbat/",
+ "capturedAt": 1798034685680,
+ "communityName": "Bolton Street Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bolton-street-synagogue",
+  "category": "synagogue",
+  "name": "Bolton Street Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.boltonstreet.org/pray/shabbat/",
+  "text": "Go\nClose\nCalendar\nMembership\nDonate\nMember Portal\nToggle navigation\nWelcome\nMission, Vision & Values\nOur Rabbi\nOur Staff\nOur Leadership\nMembership\nContact Us\nPray\nShabbat\nPastoral Care\nFestivals & Holidays\nPassover\nHanukkah\nHigh Holy Days\nSchedule High Holy Days 2026/5787\nHigh Holy Day Guest & Non-Member Registration\nBook of Remembrance 2026/5787\nConnect\nUpcoming Events\nConnect\nTikkun Olam\nEnvironmental Stewardship\nFamilies with Young Children\nBOLT – Young Professionals\nLGBTQ Chavurah\nBSS 6T+\nCommittees\nCelebrate\nBris & Baby Naming\nB’nai Mitzvah\nWeddings\nRent Our Space\nLearn\nReligious School\nAdult Education\nBecoming Jewish\nGive\nL’dor V’dor – 40th Anniversary Campaign\nGive\nEtz Chaim Legacy Society\nBSS Apparel Shop\nCalendar\nMembership\nDonate\nMember Portal\nShabbat\nWe celebrate spirituality, Jewish tradition, Jewish learning, and Jewish life through Shabbat and holiday services that are rich in song and prayer. We encourage thoughtful exploration of the significance and expression of spirituality.\nPrayer is an opportunity to celebrate, strive to better ourselves, and deepen our connection with one another. Our Friday evening services, holiday celebrations, and High Holy Days celebrations are all informal and welcoming.\nOur services are family-friendly and children are always welcome. One of our greatest joys is welcoming multiple generations from the same family.\nOur sanctuary is designed in compliance with the Americans with Disabilities (ADA) regulations. Devices to augment hearing and large-print prayer books are available. Please contact our Executive Director, Sarah Jacobs , for additional accommodations. We celebrate inclusivity.\nAll of our Friday Shabbat Evening Services throughout the year begin at 6:30pm unless otherwise noted.\nFirst Friday Potluck Dinner—On the first Friday of each month, after Shabbat services, we have our monthly potluck dinner. It’s a wonderful way to share a meal with old and new friends. Everyone is encouraged to bring a veggie/dairy side dish, salad, or main course for six to eight people.\nTot Shabbat – Once a month September through April, at 5:30 pm , we gather in our sanctuary for a service geared for babies – 7-year-olds and their families. Our Tot Shabbats include singing and a short service and are filled with joy! Afterwards, we gather in our Social Hall for a pizza dinner. All are welcome!\nTot Shabbat Summers – During the nicer months of the year, we transition Tot Shabbat to Saturday mornings beginning at 9:00am , we gather in our meadow for a service geared for babies – 7-year-olds and their families. Our Tot Shabbats include singing and a short service and are filled with joy! All are welcome.\nSaturday Mornings – Throughout the year, we gather on Saturday mornings for Shabbat services in celebration of B’nai Mitzvah as well as for community gatherings these services begin at 10:30am and all are welcome to attend. We chant from the Torah and join together in prayer and friendship. Please consult the Bolton Street Synagogue calendar for dates of our upcoming Shabbat morning services.\nOur Siddur\nBolton Street Synagogue recently purchased new copies of Mishkan T’filah , the Shabbat prayer book of the Reform Movement, published by the Central Conference of American Rabbis. It is beautifully rendered with lovely transliterations and poetic readings.\nWe were the fortunate recipients, in 2020, of a gift of the companion High Holy Day prayerbooks, Mishkan Hanefesh .\nIn This Section\nShabbat\nPastoral Care\nFestivals & Holidays\nHanukkah\nHanukkah Blessings\nPassover\nHigh Holy Days\nSchedule High Holy Days 2026/5787\nHigh Holy Day Guest & Non-Member Registration\nBook of Remembrance 2026/5787\nBolton Street Synagogue\n212 W. Cold Spring Lane, Baltimore, MD 21210\nPhone: (000) 000-0000\nStay Connected\nOffice Hours\nTuesday through Friday, 10am - 4pm\nHome\nWelcome\nPray\nConnect\nCelebrate\nLearn\nCopyright &copy; 2026 Bolton Street Synagogue. All rights reserved. Website designed by Addicott Web ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Kabbalas Shabbos Fri 6:30 PM"
+  ],
+  "wrong": [
+   "Shacharis Sat 9:00 AM · Summer (Tot Shabbat Summers)"
+  ],
+  "missed": [
+   "Shacharis Sat 10:30 AM (Saturday mornings, for B'nai Mitzvah and community gatherings)"
+  ],
+  "byClaude": [
+   "Shacharis Sat 9:00 AM · Summer (Tot Shabbat Summers)",
+   "Kabbalas Shabbos Fri 6:30 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

@@ -148,7 +148,7 @@ describe('Places', () => {
     renderPlaces()
     await user.click(await screen.findByRole('button', { name: 'Filters' }))
     const sheet = screen.getByRole('dialog', { name: 'Filters' })
-    expect(within(sheet).getAllByRole('combobox').map((c) => c.closest('label')?.firstChild?.textContent)).toEqual(['On the site', 'Category', 'Watch', 'Source'])
+    expect(within(sheet).getAllByRole('combobox').map((c) => c.closest('label')?.firstChild?.textContent)).toEqual(['On the site', 'Category', 'Checked'])
     expect(within(sheet).getByRole('button', { name: 'Show 2 places' })).toBeInTheDocument()
     await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Category' }), 'networking')
     expect(screen.getByRole('button', { name: 'Open Goldie' })).toBeInTheDocument()
@@ -226,7 +226,10 @@ describe('Places', () => {
     expect(screen.getAllByRole('menuitemradio').map((o) => o.textContent)).toEqual(['All categories', 'Food (1)'])
   })
 
-  describe('Watch and Source', () => {
+  // The Watch and Source menus went Dec 24 (boards L0-L6; the user: "do we
+  // want watches and source anymore? does an admin think like that"). One
+  // filter is left: Not checked.
+  describe('Not checked, and no Watch or Source menu', () => {
     const shul = makeCategory({ id: 'food', label: 'Shul', pluralLabel: 'Shuls', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
     const shuls = [place('Alpha'), place('Bravo'), place('Charlie')]
     const everyJob = (times: unknown[]): [string, Record<string, unknown>][] => [
@@ -260,13 +263,13 @@ describe('Places', () => {
       renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
     }
 
-    // A job page's From rows land here (?watch=times&source=website).
-    it('lands from a job’s From row on its places, each saying its jobs', async () => {
+    it('has no Watch or Source menu, and a row doesn’t say which watch checks it', async () => {
       renderShuls('?watch=times&source=website')
-      expect(await screen.findByRole('button', { name: 'Open Alpha' })).toHaveTextContent(/^AlphaMinyan timesShul$/)
-      await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Bravo' })).toBeNull())
-      expect(menu(/^Watch: Minyan times/)).toBeInTheDocument()
-      expect(menu(/^Source: Website/)).toBeInTheDocument()
+      expect(await screen.findByRole('button', { name: 'Open Alpha' })).toHaveTextContent(/^AlphaShul$/)
+      // An old link to one job's places lands on every place.
+      expect(screen.getByRole('button', { name: 'Open Bravo' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /^Watch/ })).toBeNull()
+      expect(screen.queryByRole('button', { name: /^Source/ })).toBeNull()
     })
 
     it('Nothing: what isn’t checked, saying what isn’t', async () => {
@@ -276,21 +279,21 @@ describe('Places', () => {
       expect(screen.getByText('2 places')).toBeInTheDocument()
     })
 
-    it('narrows by job and by source, with counts, and keeps both in the address', async () => {
+    it('Not checked is one tap: the places nothing checks, kept in the address, and off again', async () => {
       const user = userEvent.setup()
       renderShuls()
       await screen.findByRole('button', { name: 'Open Alpha' })
-      await waitFor(() => expect(menu(/^Watch/)).toBeEnabled())
-      await user.click(menu(/^Watch/))
-      expect(screen.getAllByRole('menuitemradio').map((o) => o.textContent)).toEqual(['Any watch', 'Nothing (2)Something on it isn’t checked', 'Minyan times (1)'])
-      await user.click(screen.getByRole('menuitemradio', { name: /^Minyan times/ }))
-      expect(screen.queryByRole('button', { name: 'Open Bravo' })).toBeNull()
-      expect(window.location.search).toBe('?watch=times')
-      await user.click(menu(/^Source/))
-      expect(screen.getAllByRole('menuitemradio').map((o) => o.textContent)).toEqual(['Any source', 'Website (1)'])
-      await user.click(screen.getByRole('menuitemradio', { name: /^Website/ }))
-      expect(window.location.search).toBe('?watch=times&source=website')
+      const pill = screen.getByRole('button', { name: 'Not checked' })
+      await waitFor(() => expect(pill).toBeEnabled())
+      expect(pill).toHaveAttribute('aria-pressed', 'false')
+      await user.click(pill)
+      expect(pill).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.queryByRole('button', { name: 'Open Alpha' })).toBeNull()
+      expect(screen.getByRole('button', { name: 'Open Bravo' })).toHaveTextContent('Not checked: minyan times')
+      expect(window.location.search).toBe('?watch=nothing')
+      await user.click(pill)
       expect(screen.getByRole('button', { name: 'Open Alpha' })).toBeInTheDocument()
+      expect(window.location.search).toBe('')
     })
 
     it('has no Checked by any more', async () => {
@@ -303,10 +306,116 @@ describe('Places', () => {
     it('an opened place’s rows name only the job that reads them', async () => {
       const user = userEvent.setup()
       renderShuls()
-      await waitFor(() => expect(menu(/^Watch/)).toBeEnabled())
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Not checked' })).toBeEnabled())
       await user.click(screen.getByRole('button', { name: 'Open Bravo' }))
       renderWithProviders(editor.props!.rowAside!({ id: 'minyans:weekday', title: 'x', kind: 'minyans', fields: [], box: 'weekday' }) as React.ReactElement)
       expect(screen.getByTestId('row-job')).toHaveAttribute('data-job', 'Nothing')
+    })
+  })
+
+  // Lists (boards L3, L4, Dec 24): the lists added to the site, where their
+  // places are. Nothing says "watch" or when one was read.
+  describe('Lists', () => {
+    const food = makeCategory({ id: 'food', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'kosherCert', label: 'Hechsher', type: 'select', holds: 'hechsher', options: [] }] })
+    const eats = [place('Alpha'), place('Bravo'), place('Charlie')]
+    const kinds = (bad = false) => [{ id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Keystone-K', status: bad ? 'Not loading since Dec 20' : 'Read Dec 23', bad, page: '', watch: { id: 'w1', active: true, url: 'https://keystone.example/list' } }, { name: 'An old list', status: 'Stopped', bad: false, page: '', watch: { id: 'w0', active: false, url: 'https://old.example/' } }], fixes: [], lastAt: null }]
+    const eventsPage = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when', renderAs: 'row' }] } as never)
+    function renderFood(address = '', bad = false, calendars: unknown[] | null = null) {
+      window.history.replaceState(null, '', `/philly/admin/places${address}`)
+      vi.mocked(fetchJson).mockImplementation(async (url, init) => {
+        const u = String(url)
+        if (init?.method) return { ok: true }
+        const pages = calendars ? [food, eventsPage] : [food]
+        if (u.includes('/api/admin/listings')) return { ok: true, places: eats, categories: pages }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: pages }
+        if (u.includes('watches/events')) return { ok: true, sources: calendars ?? [] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [{ id: eats[0].listing.id, on: [{ list: 'keystone' }] }, { id: eats[1].listing.id, on: [{ list: 'keystone' }] }] }
+        if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
+        if (u.includes('watches/runs')) return { ok: true, available: true, kinds: kinds(bad), off: [] }
+        return { ok: true, available: true, kinds: kinds(bad), off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
+      })
+      renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
+    }
+
+    it('a row over the places opens them, each with what it’s a list of and how many; a stopped one isn’t listed', async () => {
+      const user = userEvent.setup()
+      renderFood()
+      const row = await screen.findByTestId('lists-row')
+      expect(row).toHaveTextContent(/^Lists1$/)
+      await user.click(within(row).getByRole('button'))
+      expect(window.location.search).toBe('?lists=')
+      const lists = within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button')
+      await waitFor(() => expect(lists.map((b) => b.textContent)).toEqual(['Keystone-KFood · 2 places']))
+      expect(screen.getByTestId('lists-screen')).not.toHaveTextContent(/read|watch/i)
+    })
+
+    it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {
+      const user = userEvent.setup()
+      renderFood('?lists=Keystone-K')
+      const head = await screen.findByTestId('one-list')
+      await waitFor(() => expect(screen.getByText('2 places')).toBeInTheDocument())
+      expect(screen.getByRole('button', { name: 'Open Alpha' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Open Charlie' })).toBeNull()
+      expect(within(head).getByRole('link', { name: 'keystone.example/list' })).toHaveAttribute('href', 'https://keystone.example/list')
+      expect(head).not.toHaveTextContent(/read|watch|Dec 23/i)
+      // No search or filters here: it's the list's own screen.
+      expect(screen.queryByRole('searchbox')).toBeNull()
+      const posted = () => vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))
+      // One button, no question: it's removed, and Undo puts it back.
+      expect(within(head).getAllByRole('button').map((b) => b.textContent)).toEqual(['‹ Lists', 'Remove'])
+      await user.click(within(head).getByRole('button', { name: 'Remove' }))
+      expect(posted()).toEqual([{ action: 'remove', id: 'w1' }])
+      expect(await within(head).findByTestId('list-removed')).toHaveTextContent('Removed')
+      await user.click(within(head).getByRole('button', { name: 'Undo' }))
+      expect(posted()[1]).toEqual({ action: 'add', url: 'https://keystone.example/list', purpose: 'kosher' })
+      expect(await within(head).findByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    })
+
+    it('a list that can’t be opened says so; Back goes from a list to Lists to Places', async () => {
+      const user = userEvent.setup()
+      renderFood('', true)
+      await user.click(within(await screen.findByTestId('lists-row')).getByRole('button'))
+      const one = within(screen.getByRole('region', { name: 'Lists added' })).getByRole('button')
+      expect(one).toHaveTextContent('Not loading since Dec 20')
+      await user.click(one)
+      expect(window.location.search).toBe('?lists=Keystone-K')
+      expect(await screen.findByTestId('one-list')).toHaveTextContent('Not loading since Dec 20')
+      await user.click(screen.getByRole('button', { name: /Lists/ }))
+      expect(await screen.findByTestId('lists-screen')).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: /Places/ }))
+      expect(await screen.findByTestId('lists-row')).toBeInTheDocument()
+    })
+
+    it('a calendar is a list too: of events, with Remove and Undo', async () => {
+      const user = userEvent.setup()
+      renderFood('', false, [{ id: 'c1', url: 'https://shul.example/calendar', label: 'Made-up Shul’s calendar', active: true, lastRunAt: null, lastError: null, read: 'calendar' }, { id: 'c2', url: 'https://old.example/cal', label: 'A stopped one', active: false, lastRunAt: null, lastError: null, read: null }])
+      const row = await screen.findByTestId('lists-row')
+      await waitFor(() => expect(row).toHaveTextContent(/^Lists2$/))
+      await user.click(within(row).getByRole('button'))
+      await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Keystone-KFood · 2 places', 'Made-up Shul’s calendarEvents']))
+      await user.click(screen.getByRole('button', { name: /Made-up Shul’s calendar/ }))
+      const head = await screen.findByTestId('one-list')
+      expect(within(head).getByRole('link', { name: 'shul.example/calendar' })).toHaveAttribute('href', 'https://shul.example/calendar')
+      // No count and no rows: an event doesn't keep which calendar it came from.
+      expect(screen.queryByText(/^\d+ places?$/)).toBeNull()
+      await user.click(within(head).getByRole('button', { name: 'Remove' }))
+      await user.click(await within(head).findByRole('button', { name: 'Undo' }))
+      expect(vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ action: 'remove', id: 'c1' }, { action: 'add', url: 'https://shul.example/calendar', label: 'Made-up Shul’s calendar' }])
+    })
+
+    it('has no Add of its own: a list or a calendar is added in Add’s box, as a place is', async () => {
+      const user = userEvent.setup()
+      renderFood()
+      await user.click(within(await screen.findByTestId('lists-row')).getByRole('button'))
+      expect(within(screen.getByTestId('lists-screen')).queryByRole('button', { name: /Add/ })).toBeNull()
+    })
+
+    it('with a search or a filter on, the row is out of the way', async () => {
+      const user = userEvent.setup()
+      renderFood()
+      await screen.findByTestId('lists-row')
+      await user.type(screen.getByRole('searchbox', { name: 'Find a place by name' }), 'Al')
+      expect(screen.queryByTestId('lists-row')).toBeNull()
     })
   })
 
@@ -413,17 +522,12 @@ describe('Places', () => {
 
     // Nov 28 (the user): Source: Email is a shul's emails and an eruv's.
     // An eruv read only from its emails used to count as watched by nothing.
-    it('an eruv whose status is emailed is the eruv watch’s, under Source: Email', async () => {
+    it('an eruv whose status is emailed is checked: it isn’t under Not checked', async () => {
       const emailed = { ...eruv, statusEmail: 'eruv@cceruv.org' }
-      const serveWith = (address: string) => serveEruv(emailed, address)
-      serveWith('?source=email')
-      await waitFor(() => expect(screen.getByRole('button', { name: 'Open Center City Eruv' })).toHaveTextContent('Eruv status and map'))
-      expect(screen.getByText('1 place')).toBeInTheDocument()
-      cleanup()
-      serveWith('?watch=eruvs&source=email')
+      serveEruv(emailed, '')
       expect(await screen.findByRole('button', { name: 'Open Center City Eruv' })).toBeInTheDocument()
       cleanup()
-      serveWith('?watch=nothing')
+      serveEruv(emailed, '?watch=nothing')
       await screen.findByText(/places?$/)
       await waitFor(() => expect(screen.queryByRole('button', { name: 'Open Center City Eruv' })).toBeNull())
     })

@@ -10,7 +10,9 @@ import { eruvView, type Eruv, type EruvView } from '@/lib/eruv'
 import { useAllListings } from '@/lib/useAllListings'
 import { useCategories } from '@/lib/useCategories'
 import { haversineMiles, type LatLng } from '@/lib/geo'
-import { initialsOf, type RowFact } from '@/lib/listingRow'
+import { TONE_WORDS } from '@/lib/eruvTone'
+import type { ShulRowStatus } from '@/lib/upcomingDavening'
+import { initialsOf, listingRowFacts, type RowFact } from '@/lib/listingRow'
 import { listingSlug } from '@/lib/listingSlug'
 import { routes } from '@/lib/routes'
 import CategoryIcon from '@/components/CategoryIcon'
@@ -93,6 +95,40 @@ export const davensHere = (c: CategoryConfig, item: DirectoryResource) =>
     const v = item[f.key]
     return f.type === 'minyanim' && isMinyanim(v) && v.length > 0
   })
+/** A saved place's one line, as You and the computer home's rail say it:
+ *  an eruv's status and who says so; a shul's next minyan; anything else's
+ *  first fact about what it's doing now (open until, closed). */
+export function placeStatus(place: PinnedPlace, now: number | null, shul: ShulRowStatus | null): { text: string; className: string; tone?: string }[] {
+  const { category } = place
+  if (place.status) {
+    const eruv = statusView(place, now)
+    return eruv ? [{ text: eruv.label, className: `font-semibold ${TONE_WORDS[eruv.tone]}`, tone: eruv.tone }, ...(eruv.from ? [{ text: eruv.from, className: '' }] : [])] : []
+  }
+  if (davensHere(category, place.item)) return shul ? [{ text: shul.text, className: TONE[shul.tone] }] : []
+  return listingRowFacts(place.item, category, now === null ? null : new Date(now), { shul })
+    .filter((f) => !f.ownLine && ['open', 'caution', 'closed', 'opens'].includes(f.tone))
+    .slice(0, 1)
+    .map((f) => ({ text: f.text, className: TONE[f.tone] }))
+}
+
+/** Where "Pick your shul" goes (job 20): the page whose places most often
+ *  list minyanim, by field type, never by name. Null when none do. */
+export function shulPage(categories: CategoryConfig[], listings: DirectoryResource[]): CategoryConfig | null {
+  let best: CategoryConfig | null = null
+  let most = 0
+  for (const c of categories) {
+    if (!c.detailFields.some((f) => f.type === 'minyanim')) continue
+    const n = listings.filter((l) => l.category === c.id && davensHere(c, l)).length
+    if (n > most) [best, most] = [c, n]
+  }
+  return best
+}
+/** Your shul first (job 20, ESPN's "my teams"): saved places that daven,
+ *  newest first, then the rest as they were. */
+export const shulsFirst = (places: PinnedPlace[]) => [
+  ...places.filter((p) => davensHere(p.category, p.item)),
+  ...places.filter((p) => !davensHere(p.category, p.item)),
+]
 export const milesFrom = (from: LatLng, item: DirectoryResource) => (item.geo ? haversineMiles(from, item.geo) : null)
 export const photoOf = (item: DirectoryResource) => (typeof item.photo === 'string' && item.photo.trim() ? item.photo : undefined)
 

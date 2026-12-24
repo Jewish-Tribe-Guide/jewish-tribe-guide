@@ -24,7 +24,8 @@ export function EruvStatusLine({ eruv, now, timezone, candles, noChecked = false
 }
 
 /** A row's answer on a page with a Status field (board P3, Nov 30):
- *  "● Up", and under it when it was checked, never where (that's the
+ *  "● Up · Checked 8:21 PM", one line (the user, Dec 12: the check time
+ *  beside the status, not a line of its own), never where (that's the
  *  listing's). Nothing until the status and the clock are known. */
 export function StatusRowLines({ itemId }: { itemId: string }) {
   const community = useCommunitySlug()
@@ -37,11 +38,16 @@ export function StatusRowLines({ itemId }: { itemId: string }) {
   const line = eruvRowLine(eruv, now, live.timezone)
   return (
     <div data-testid="eruv-status" data-tone={view.tone}>
-      <p className="flex items-baseline gap-2">
+      <p className="flex min-w-0 items-baseline gap-2">
         <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${TONE_DOT[view.tone]}`} />
-        <span className={`text-[0.90625rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
+        <span className={`shrink-0 text-[0.90625rem] font-extrabold ${TONE_WORDS[view.tone]}`}>{view.label}</span>
+        {line && (
+          <span className="min-w-0 truncate text-[0.8125rem] text-muted" data-testid="row-checked">
+            <span aria-hidden="true" className="text-slate-400">{' · '}</span>
+            {line}
+          </span>
+        )}
       </p>
-      {line && <p className="text-[0.8125rem] text-muted" data-testid="row-checked">{line}</p>}
     </div>
   )
 }

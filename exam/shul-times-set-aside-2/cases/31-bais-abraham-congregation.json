@@ -1,0 +1,153 @@
+{
+ "id": "31-bais-abraham-congregation",
+ "place": "Bais Abraham Congregation",
+ "url": "https://www.baisabe.com/services",
+ "capturedAt": 1798005458618,
+ "communityName": "Bais Abraham Congregation",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bais-abraham-congregation",
+  "category": "synagogue",
+  "name": "Bais Abraham Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.baisabe.com/services-schedule.html",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nAbout Us\nVision\nAnti-Racism Statement\nMembership\nHistory\nIn the News\nPhoto Galleries\nMeet the Staff\nBoard Of Directors\nThe Weekly Shmooze\nThe Shofar\nContact Us\nServices\nShabbat Services Information\nShabbat Services on First Floor\nServices Schedule\nWomen’s Tefillah Group\nCommunity\nCommunity Event Calendar\nHospitality\nUniversity Students\nSt Louis Community Eruv\nCommunity Kashrut Standards\nMental Health Resource List\nUpcoming Events\nScience and Judaism Shabbat with Rabbi Dr. Mois Navon (01/09/2027)\nTu B'Shevat for Tots at Bais Abe (01/24/2027)\nClasses and Learning Opportunities\nDonate\nHigh Holiday Appeal 2026\nHome\nDonate\nHome\n>\nServices\n>\nServices Schedule\nServices Schedule\nServices Schedule\nWe look forward to seeing you at Bais Abe!\nPlease sign up for minyanim here so that we can ensure accurate numbers.\nService\nTime\nFriday\nMinchah/Maariv\nWinter - candlelighting time, Summer - 7:00 pm\nShabbat\nMorning Shacharit\n9:00 a.m.\nShabbat\nAfternoon Minchah\nTime is based on that week's candlelighting time.\nMonday\nMorning Shacharit\n6:30 am\nThursday\nMorning Shacharit\n6:30 am\nRosh Chodesh\nMorning Shacharit\n6:30 am\n13 Tevet 5787\nToday's Calendar\nTorah & Togetherness: Weekly Wisdom with Rabbi Finkelstein : 11:00am\nOpen Learning Seder at Bais Abe : 7:30pm\nIntro to Talmud: Tractate Megillah : 8:00pm\nFriday Night\nCandle Lighting : 4:27pm\nKabbalat Shabbat (at Candlelighting time) : 4:30pm\nShabbat Day\nMincha, Kabbalas Shabbos, and Maariv at Shul - Time based on that week's Candle Lighting Time\nVehaaretz Natan Livnei Adam - Jewish Values in a Changing World\nIn-Person Shacharit Services : 9:00am\nHavdalah : 5:30pm\nUpcoming Programs & Events\nDec\n23\nTorah & Togetherness: Weekly Wisdom with Rabbi Finkelstein\nWednesday, Dec 23 11:00am\nDec\n23\nOpen Learning Seder at Bais Abe\nWednesday, Dec 23 7:30pm\nDec\n23\nIntro to Talmud: Tractate Megillah\nWednesday, Dec 23 8:00pm\nDec\n26\nVehaaretz Natan Livnei Adam - Jewish Values in a Changing World\nSaturday, Dec 26\nDec\n27\nFind Your Place in Jewish History! - A Jewish History Survey\nSunday, Dec 27 9:00am\nThis week's Torah portion is Parshat Vayechi\nShabbat, Dec 26\nCandle Lighting\nFriday, Dec 25, 4:27pm\nHavdalah\nMotzei Shabbat, Dec 26, 5:30pm\nShabbat Mevarchim\nShabbat, Jan 2\nView Calendar\nThe Shmooze\nGet the most up to date Bais Abe information via our weekly newsletter. Read and/or download the latest here or sign up below.\nSupport Bais Abe\nMake a Secure Donation to Bais Abe.\nFacebook\nFor photos and online invitations to upcoming events!\nZmanim for Today\nAlot Hashachar\n5:51am\nEarliest Tallit\n6:23am\nNetz (Sunrise)\n7:14am\nLatest Shema\n9:38am\nZman Tefillah\n10:26am\nChatzot (Midday)\n12:00pm\nMincha Gedola\n12:24pm\nMincha Ketana\n2:46pm\nPlag HaMincha\n3:47pm\nShkiah (Sunset)\n4:47pm\nTzeit Hakochavim\n5:28pm\nMore >>\nBais Abraham Congregation\nRabbi Eliezer Finkelstein\n6910 Delmar Blvd., University City, MO 63130\nOffice: name@example.org\nPhone: (000) 000-0000\n© 2016\nMember Synagogue of the Orthodox Union\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon, Thu, Rosh Chodesh 6:30 AM",
+   "Shacharis Sat 9:00 AM",
+   "Mincha & Maariv Fri 7:00 PM · Summer",
+   "Mincha & Maariv Fri candlelighting time · Winter",
+   "Mincha Sat Time is based on that week's candlelighting time.",
+   "Kabbalas Shabbos Fri Dec 25 4:30 PM",
+   "Shacharis Sat Dec 26 9:00 AM (In-Person)"
+  ],
+  "wrong": [
+   "Mincha & Kabbalas Shabbos Sat Dec 26 Time based on that week's Candle Lighting Time"
+  ],
+  "byClaude": [
+   "Shacharis Mon, Thu, Rosh Chodesh 6:30 AM",
+   "Shacharis Sat 9:00 AM",
+   "Mincha & Maariv Fri 7:00 PM · Summer",
+   "Mincha & Maariv Fri candlelighting time · Winter",
+   "Mincha Sat Time is based on that week's candlelighting time.",
+   "Kabbalas Shabbos Fri Dec 25 4:30 PM",
+   "Shacharis Sat Dec 26 9:00 AM (In-Person)",
+   "Mincha & Kabbalas Shabbos Sat Dec 26 Time based on that week's Candle Lighting Time"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

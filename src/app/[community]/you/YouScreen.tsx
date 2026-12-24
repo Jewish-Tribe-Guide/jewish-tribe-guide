@@ -8,8 +8,7 @@ import SearchLines from '@/components/home/SearchLines'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import SaveButton from '@/components/SaveButton'
 import { BookmarkIcon } from '@/components/icons'
-import { PlaceIcon, TONE, WithMinyans, statusView, davensHere, milesFrom, placeHref, placeName, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
-import { TONE_WORDS } from '@/lib/eruvTone'
+import { PlaceIcon, WithMinyans, placeStatus, milesFrom, placeHref, placeName, shulPage, shulsFirst, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
 import { useNextMinyan } from '@/components/resources/nextMinyans'
 import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
 import { useLocation } from '@/lib/locationContext'
@@ -24,18 +23,22 @@ import { useHomeSearch } from '@/lib/useHomeSearch'
 import { landSub, savedLand, type SearchLine } from '@/lib/searchLands'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
-import { listingRowFacts } from '@/lib/listingRow'
 import { milesText, type LatLng } from '@/lib/geo'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import PhotoHeader from '@/components/PhotoHeader'
 import MobileSheet from '@/components/resources/MobileSheet'
 import ActionDialog from '@/components/resources/ActionDialog'
 import { useSetTabHeader } from '@/lib/headerVisibility'
+import { routes } from '@/lib/routes'
 import { useTabLabel } from '@/lib/useTabLabel'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 import { openSiteAdd } from '@/lib/addHere'
 import { useYourUpdates } from '@/lib/useYourUpdates'
-import type { UpdateStatus, YourUpdate } from '@/lib/yourUpdates'
+import { useNow } from '@/lib/useNow'
+import { markSeenLive, partlyLive, postName, removeUpdate, restoreUpdate, type PartStatus, type UpdateStatus, type YourUpdate } from '@/lib/yourUpdates'
+import { useSheetForInAddress } from '@/components/resources/useSheetInAddress'
+import { useUndoToast } from '@/components/UndoToast'
+import { takeBack, type TakeBackTarget } from '@/lib/takeBack'
 
 // ── You (Oct 14, canvas page "you") ──────────────────────────────────────────
 // Saved places and saved searches, each with one live fact: a place's is its
@@ -62,7 +65,8 @@ export default function YouScreen() {
   const { coords } = useLocation()
   const from = coords ?? community.mapCenter
   const home = useHomeSearch(coords)
-  const places = usePinnedPlaces()
+  const pinnedPlaces = usePinnedPlaces()
+  const places = useMemo(() => (pinnedPlaces ? shulsFirst(pinnedPlaces) : null), [pinnedPlaces])
   const saved = useSavedSearches()
   const { toggle: togglePlace } = usePinned()
   const changeLog = useChangeLog()
@@ -105,7 +109,38 @@ export default function YouScreen() {
   // something has been sent.
   const yours = useYourUpdates(community.slug)
   const updates = yours?.updates ?? []
+  // Take 2 (Dec 11): a live one leaves a week after You first shows it.
+  const liveIds = updates.filter((u) => yours?.statuses[u.id]?.state === 'live').map((u) => u.id).join(',')
+  useEffect(() => {
+    if (liveIds) markSeenLive(community.slug, liveIds.split(','))
+  }, [community.slug, liveIds])
+  // Tapping one opens "What you sent", a screen of its own (?sheet=update/<id>).
+  const { which: openId, setWhich: setOpenId } = useSheetForInAddress('update')
+  const opened = openId ? (updates.find((u) => u.id === openId) ?? null) : null
+  // Remove, on Live and Not used only: off this phone's list, with Undo.
+  // The admin isn't told.
+  const toast = useUndoToast()
+  const removeOne = (u: YourUpdate) => {
+    const gone = removeUpdate(community.slug, u.id)
+    if (gone) toast.show('Removed from You', () => restoreUpdate(community.slug, gone), false)
+  }
+  // Take back (Dec 12, board take-back), on what still waits: at once,
+  // with Undo, as Remove. If an admin decided it first, it says so and
+  // the part shows how.
+  const [takingBack, setTakingBack] = useState(false)
+  const takeBackOne = async (target: TakeBackTarget) => {
+    if (takingBack) return
+    setTakingBack(true)
+    const result = await takeBack(community.slug, target)
+    setTakingBack(false)
+    if (result === 'ok') toast.show('Taken back', () => void takeBack(community.slug, target, true), null, true)
+    else toast.show(result === 'decided' ? 'Already looked at' : 'Couldn’t take it back. Try again.', null, null, true)
+  }
   const empty = places !== null && places.length === 0 && searches.length === 0 && updates.length === 0
+  // Nothing saved: "Pick your shul" (job 20), a light start with nothing
+  // to fill in; saving is how you pick. The page of shuls, by field type.
+  const shuls = empty && home.categories && home.listings ? shulPage(home.categories, home.listings) : null
+  const shulsHref = shuls ? routes.slug(community.slug, shuls.id) : null
 
   // "Add to You": the home's lines for what's typed (useHomeSearch). Enter
   // goes where the first line does. Opened empty each time.
@@ -162,16 +197,26 @@ export default function YouScreen() {
               <button type="button" data-testid="you-add" onClick={startAdding} aria-label="Add a place" className={`${ADD_TINT} flex h-14 w-14 items-center justify-center rounded-full`}>
                 <Plus className="h-6 w-6" />
               </button>
-              <p className="mt-4 text-[1.1875rem] font-extrabold text-ink">Nothing saved yet</p>
+              {shulsHref ? (
+                <Link href={shulsHref} data-testid="you-pick-shul" className="mt-4 text-[1.1875rem] font-extrabold text-primary">
+                  Pick your shul
+                </Link>
+              ) : (
+                <p className="mt-4 text-[1.1875rem] font-extrabold text-ink">Nothing saved yet</p>
+              )}
               <p className="mt-1 text-[0.9375rem] text-slate-500">
                 Tap <BookmarkIcon className="inline h-4 w-4 align-[-3px]" />
-                <span className="sr-only">the bookmark</span> on any place or search.
+                <span className="sr-only">the bookmark</span> on any place.
               </p>
             </div>
             {/* A computer (board you-add-3, a): where the cards will go,
                 drawn as dashed outlines, the first of them the add card. */}
             <div data-testid="you-empty-cards" className="hidden grid-cols-3 gap-5 desktop:grid">
-              <AddCard onClick={startAdding} title="Find a place to save" sub="or tap the bookmark on any place" />
+              {shulsHref ? (
+                <AddCard onClick={() => router.push(shulsHref)} title="Pick your shul" sub="or tap the bookmark on any place" />
+              ) : (
+                <AddCard onClick={startAdding} title="Find a place to save" sub="or tap the bookmark on any place" />
+              )}
               <div aria-hidden="true" className={EMPTY_CARD} />
               <div aria-hidden="true" className={EMPTY_CARD} />
             </div>
@@ -217,7 +262,15 @@ export default function YouScreen() {
                   {updates.length > 0 && (
                     <Section title="Your updates" testId="you-updates" className={hasSaves ? 'mt-6 desktop:mt-9' : 'desktop:mt-9'}>
                       {updates.map((u) => (
-                        <UpdateRow key={u.id} update={u} status={yours?.statuses[u.id] ?? null} since={since ?? null} timezone={timezone} />
+                        <UpdateRow
+                          key={u.id}
+                          update={u}
+                          status={yours?.statuses[u.id] ?? null}
+                          since={since ?? null}
+                          timezone={timezone}
+                          onOpen={() => setOpenId(u.id)}
+                          onRemove={() => removeOne(u)}
+                        />
                       ))}
                     </Section>
                   )}
@@ -231,6 +284,18 @@ export default function YouScreen() {
           )
         )}
       </PhotoHeader>
+      <UpdateSheet
+        update={opened}
+        status={opened ? (yours?.statuses[opened.id] ?? null) : null}
+        timezone={timezone}
+        onClose={() => setOpenId(null)}
+        onRemove={(u) => {
+          setOpenId(null)
+          removeOne(u)
+        }}
+        onTakeBack={takeBackOne}
+        takingBack={takingBack}
+      />
       <AddToYou
         isOpen={adding}
         onClose={() => setAdding(false)}
@@ -239,7 +304,7 @@ export default function YouScreen() {
         onSubmit={() => lines[0] && goTo(lines[0])}
         body={
           <>
-            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} typed={q} onPick={goTo} roundSave className="mt-2" />}
+            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} onPick={goTo} roundSave className="mt-2" />}
             {asked && lines.length === 0 && (
               <p data-testid="you-search-nothing" className="mt-2 px-1 text-[0.875rem] text-slate-500">
                 Nothing in the guide for “{q}”
@@ -254,8 +319,10 @@ export default function YouScreen() {
 }
 
 /** Adding is the second way to save (the bookmark on a place is the
- *  first), so the light tint, not a main action's solid blue (you-add-3). */
-const ADD_TINT = 'cursor-pointer bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20'
+ *  first), so a quiet fill, not a main action's solid blue (you-add-3).
+ *  Grey with ink, as the Filters and Map pills are (the user, Dec 12:
+ *  "Grey icons, keep Send"). */
+const ADD_TINT = 'cursor-pointer bg-slate-100 text-ink hover:bg-slate-200 active:bg-slate-200'
 const EMPTY_CARD = 'flex h-24 items-center gap-4 rounded-2xl border-2 border-dashed border-slate-300 px-5'
 
 function Plus({ className }: { className?: string }) {
@@ -294,13 +361,13 @@ function AddCard({ onClick, title, sub }: { onClick: () => void; title: string; 
 function AddToYou({ isOpen, onClose, query, onQueryChange, onSubmit, body }: { isOpen: boolean; onClose: () => void; query: string; onQueryChange: (q: string) => void; onSubmit: () => void; body: React.ReactNode }) {
   const isMobile = useIsMobile()
   const done = (
-    <button type="button" onClick={onClose} className="-my-2 -mr-2 cursor-pointer rounded-full px-3 py-2 text-[0.9375rem] font-bold text-primary hover:bg-primary/10">
+    <button type="button" onClick={onClose} className="-my-2 -mr-2 cursor-pointer rounded-full px-3 py-2 text-[0.9375rem] font-bold text-ink hover:bg-slate-100">
       Done
     </button>
   )
   const inside = (
     <div data-testid="you-search">
-      <SearchBox look="box" autoFocus label="Find a place or a search to save" placeholder="Find a place or a search" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
+      <SearchBox look="box" autoFocus label="Find a place to save" placeholder="Find a place" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
       {body}
     </div>
   )
@@ -323,7 +390,7 @@ const ROW_LINK = 'flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 desktop:px-
 function Section({ title, testId, className = '', children }: { title: string; testId: string; className?: string; children: React.ReactNode }) {
   return (
     <section data-testid={testId} className={className}>
-      <h2 className="mb-2 text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500 desktop:mb-3">{title}</h2>
+      <h2 className="mb-2 text-[1.0625rem] font-bold tracking-tight text-ink desktop:mb-3">{title}</h2>
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white desktop:grid desktop:grid-cols-3 desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:border-0 desktop:bg-transparent">{children}</div>
     </section>
   )
@@ -365,21 +432,8 @@ function PlaceRow({
   const isMobile = useIsMobile()
   // The category row's own facts, the first that says what it's doing now
   // (open until, the next minyan) first: one line. An eruv's: whether it's
-  // up, and when the guide checked.
-  const eruv = statusView(place, now)
-  const status: { text: string; className: string }[] =
-    place.status
-      ? eruv
-        ? [{ text: eruv.label, className: `font-semibold ${TONE_WORDS[eruv.tone]}` }, ...(eruv.checked ? [{ text: eruv.checked.split(' · ')[0], className: '' }] : [])]
-        : []
-      : davensHere(category, place.item)
-        ? shul
-          ? [{ text: shul.text, className: TONE[shul.tone] }]
-          : []
-        : listingRowFacts(place.item, category, now === null ? null : new Date(now), { shul })
-            .filter((f) => !f.ownLine && ['open', 'caution', 'closed', 'opens'].includes(f.tone))
-            .slice(0, 1)
-            .map((f) => ({ text: f.text, className: TONE[f.tone] }))
+  // up, and who says so.
+  const status = placeStatus(place, now, shul)
   const miles = category.hasAddress === false ? null : milesFrom(from, place.item)
   return (
     <div className={ROW}>
@@ -402,7 +456,7 @@ function PlaceRow({
               {[
                 ...(changed ? [<span key="changed" className="font-semibold text-primary">{changed}</span>] : []),
                 ...status.map((f, i) => (
-                  <span key={`s${i}`} className={f.className} data-tone={i === 0 ? eruv?.tone : undefined}>
+                  <span key={`s${i}`} className={f.className} data-tone={i === 0 ? f.tone : undefined}>
                     {f.text}
                   </span>
                 )),
@@ -450,44 +504,273 @@ function SearchRow({ search, sub, href, onRemove }: { search: SavedSearch; sub: 
 const UPDATE_WORDS: Record<UpdateStatus['state'], { text: string; className: string }> = {
   live: { text: 'Live', className: 'text-emerald-700' },
   waiting: { text: 'Waiting', className: 'text-amber-700' },
-  not_changed: { text: 'Not changed', className: 'text-slate-500' },
+  // Take 2 (Dec 11): "Not changed" read as "not changed yet".
+  not_changed: { text: 'Not used', className: 'text-slate-500' },
+  // Dec 12, board take-back.
+  taken_back: { text: 'Taken back', className: 'text-slate-500' },
 }
 
-/** One update this phone sent (board S4c): its place, what it was and
- *  when, and where it stands. Live opens the listing; "Not changed" is as
- *  far as a rejection goes. A blue dot when it went live since You was
- *  last opened here. */
-function UpdateRow({ update, status, since, timezone }: { update: YourUpdate; status: UpdateStatus | null; since: number | null; timezone: string }) {
-  const words = status ? UPDATE_WORDS[status.state] : null
+/** A post some of which went on the site and some not (Dec 12). */
+const PARTLY = { text: 'Partly live', className: 'text-amber-700' }
+const wordsFor = (status: UpdateStatus | null) => (!status ? null : partlyLive(status) ? PARTLY : UPDATE_WORDS[status.state])
+
+/** Live, Not used and Taken back can be taken off the list; Waiting
+ *  can't (take 2). A post with a part still waiting stays until every
+ *  part is decided (Dec 12, board take-back). */
+const removable = (status: UpdateStatus | null) => !!status && status.state !== 'waiting' && !status.parts?.some((p) => p.state === 'waiting')
+
+/** The listings a decided one was about. */
+const decidedNames = (status: UpdateStatus | null) => (status?.state === 'live' || status?.state === 'not_changed' ? (status.names ?? []) : [])
+
+/** What a row is called (take 2): a post once read is named after the
+ *  listing it changed ("Shalom Bakery and 1 more", "Post · Dec 10"); one
+ *  still waiting is "Your post", its first words under it. A post sent from
+ *  a listing kept that listing's name when it was sent. */
+export function updateTitle(update: YourUpdate, status: UpdateStatus | null, day: string): { title: string; sub: string; post: boolean } {
+  if (update.kind !== 'message') return { title: update.name, sub: `${update.what} · ${day}`, post: false }
+  const names = decidedNames(status)
+  if (names.length > 0) return { title: names.length > 1 ? `${names[0]} and ${names.length - 1} more` : names[0], sub: `${update.what} · ${day}`, post: true }
+  const text = update.sent?.text
+  // Its first words, unless it was sent from a listing and kept that name.
+  if (text && !postName(text).startsWith(update.name.replace(/…$/, ''))) return { title: update.name, sub: `${update.what} · ${day}`, post: true }
+  if (update.what === 'Photo' && !text) return { title: 'Your photo', sub: day, post: true }
+  // Short enough that the date still shows on a phone.
+  const words = (text ?? update.name).replace(/…$/, '').trim()
+  const quote = words.length > 26 ? `${words.slice(0, 26).replace(/[\s,.;:]+\S*$/, '').trimEnd()}…` : words
+  return { title: 'Your post', sub: `“${quote}” · ${day}`, post: true }
+}
+
+const dayIn = (timezone: string, at: number | string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: timezone }).format(new Date(at))
+
+/** One update this phone sent (board S4c, take 2): what it's about, what
+ *  it was and when, and where it stands. Tapping it opens what was sent.
+ *  A blue dot when it went live since You was last opened here. Live and
+ *  Not used ones come off with a swipe on a phone, or the × in the
+ *  corner on a computer (always showing, not on hover). */
+function UpdateRow({ update, status, since, timezone, onOpen, onRemove }: { update: YourUpdate; status: UpdateStatus | null; since: number | null; timezone: string; onOpen: () => void; onRemove: () => void }) {
+  const isMobile = useIsMobile()
+  const words = wordsFor(status)
   const isNew = status?.state === 'live' && Date.parse(status.at) > (since ?? 0)
-  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: timezone }).format(update.at)
-  const inner = (
-    <>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate text-[0.96875rem] font-bold text-ink">{update.name}</span>
-          {isNew && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-primary" data-testid="you-update-dot" />}
-        </span>
-        <span className="mt-0.5 block truncate text-[0.84375rem] text-slate-600">
-          {update.what} · {day}
-        </span>
-      </span>
-      {words && (
-        <span className={`shrink-0 text-[0.84375rem] font-bold ${words.className}`} data-testid="you-update-state">
-          {words.text}
-        </span>
-      )}
-    </>
-  )
+  const { title, sub } = updateTitle(update, status, dayIn(timezone, update.at))
+  const canRemove = removable(status)
   return (
-    <div className={ROW} data-testid="you-update">
-      {status?.state === 'live' && status.href ? (
-        <Link href={status.href} prefetch={false} className={`${ROW_LINK} desktop:group-hover:bg-slate-50`}>
-          {inner}
-        </Link>
-      ) : (
-        <div className={ROW_LINK}>{inner}</div>
+    <div className={`${ROW} relative`} data-testid="you-update">
+      <SwipeRow
+        rowId={`update:${update.id}`}
+        enabled={isMobile && canRemove}
+        actions={[{ id: 'remove', label: 'Remove', ariaLabel: `Remove ${title}`, active: false, onSelect: onRemove }]}
+        className="bg-white"
+        contentClassName="relative flex items-center bg-white touch-pan-y desktop:group-hover:bg-slate-50"
+      >
+        <button type="button" onClick={onOpen} data-testid="you-update-open" className={`${ROW_LINK} cursor-pointer text-left`}>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-center gap-2">
+              <span className="truncate text-[0.96875rem] font-bold text-ink">{title}</span>
+              {isNew && <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-primary" data-testid="you-update-dot" />}
+            </span>
+            <span className="mt-0.5 block truncate text-[0.84375rem] text-slate-600">{sub}</span>
+          </span>
+          {words && (
+            <span className={`shrink-0 text-[0.84375rem] font-bold ${words.className}`} data-testid="you-update-state">
+              {words.text}
+            </span>
+          )}
+        </button>
+      </SwipeRow>
+      {canRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remove ${title} from this list`}
+          data-testid="you-update-remove"
+          className="absolute right-1.5 top-1.5 hidden h-7 w-7 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 desktop:flex"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="h-3.5 w-3.5">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
       )}
     </div>
+  )
+}
+
+const SHEET_HEAD = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
+
+/** Label-and-value rows in a box, the new values lightly marked. */
+function SentRows({ rows, testId }: { rows: { label: string; value: string }[]; testId: string }) {
+  return (
+    <div data-testid={testId} className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4">
+      {rows.map((r, i) => (
+        <div key={i} className="py-3">
+          {r.label && <div className="text-[0.8125rem] font-semibold text-slate-500">{r.label}</div>}
+          <div className="mt-1 text-[1rem] text-ink">
+            <span className="rounded-md bg-primary/10 px-1.5 py-0.5 [box-decoration-break:clone]">{r.value}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** "What we read from it" (Dec 12, board take-back): a post read into
+ *  several suggestions, one line each: the listing, what it changed, and
+ *  where that part stands. A Live or Not used part opens its listing. */
+function PostParts({ parts, onTakeBack, busy }: { parts: PartStatus[]; onTakeBack: (part: string) => void; busy: boolean }) {
+  return (
+    <section className="mt-5">
+      <h3 className={SHEET_HEAD}>What we read from it</h3>
+      <ul data-testid="you-update-parts" className="overflow-hidden divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white px-4">
+        {parts.map((p, i) => {
+          const words = UPDATE_WORDS[p.state]
+          const body = (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.96875rem] font-bold text-ink">{p.name}</span>
+                {p.change && <span className="mt-0.5 block text-[0.9375rem] text-slate-600">{p.change}</span>}
+                {p.state === 'waiting' && p.id && (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onTakeBack(p.id!)}
+                    data-testid="you-update-part-take-back"
+                    className="mt-2 flex h-8 cursor-pointer items-center rounded-full border border-slate-300 px-3.5 text-[0.875rem] font-semibold text-ink hover:bg-slate-50 disabled:cursor-default disabled:opacity-60"
+                  >
+                    Take back
+                  </button>
+                )}
+              </span>
+              <span className={`flex shrink-0 items-center gap-1 text-[0.84375rem] font-bold ${words.className}`} data-testid="you-update-part-state">
+                {words.text}
+                {p.href && (
+                  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-slate-400">
+                    <path d="m9 6 6 6-6 6" />
+                  </svg>
+                )}
+              </span>
+            </>
+          )
+          return (
+            <li key={i} data-testid="you-update-part">
+              {p.href && p.state !== 'waiting' ? (
+                <Link href={p.href} prefetch={false} className="-mx-4 flex items-start gap-3 px-4 py-3 hover:bg-slate-50">
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex items-start gap-3 py-3">{body}</div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+/** "What you sent" (take 2, Dec 11): what it was and where it stands,
+ *  what was sent as it was kept on this phone, and for a post what went
+ *  on the site. "See the listing" while there is one; Remove on Live and
+ *  Not used. A sheet on a phone, a window on a computer. */
+function UpdateSheet({
+  update,
+  status,
+  timezone,
+  onClose,
+  onRemove,
+  onTakeBack,
+  takingBack,
+}: {
+  update: YourUpdate | null
+  status: UpdateStatus | null
+  timezone: string
+  onClose: () => void
+  onRemove: (u: YourUpdate) => void
+  onTakeBack: (target: TakeBackTarget) => void
+  takingBack: boolean
+}) {
+  const isMobile = useIsMobile()
+  const now = useNow()
+  // Kept while closing, so the sheet doesn't empty as it slides away.
+  const [shown, setShown] = useState<{ update: YourUpdate; status: UpdateStatus | null } | null>(null)
+  if (update && (shown?.update !== update || shown.status !== status)) setShown({ update, status })
+  const u = update ?? shown?.update ?? null
+  const st = update ? status : (shown?.status ?? null)
+  if (!u) return null
+  const sentDay = dayIn(timezone, u.at)
+  const { title, post } = updateTitle(u, st, sentDay)
+  const today = now === null ? null : dayIn(timezone, now)
+  const words = wordsFor(st)
+  const parts = post && st?.parts && st.parts.length > 1 ? st.parts : null
+  const when = st?.state === 'live' && st.at && !partlyLive(st) ? ` ${dayIn(timezone, st.at) === today ? 'today' : dayIn(timezone, st.at)}` : ''
+  const href = (st?.state === 'live' || st?.state === 'not_changed') && !parts ? (st.href ?? null) : null
+  const names = decidedNames(st)
+  // A suggestion, or a post shown as one: by its own id.
+  const whole: TakeBackTarget = u.kind === 'message' ? { message: u.id } : { submission: u.id }
+  const onSite = post && st?.state === 'live' && !parts ? (st.onSite ?? []) : []
+  const lead = (
+    <span data-testid="you-update-lead">
+      {post ? 'Your post' : u.what}, sent {sentDay}
+      {words && (
+        <>
+          {' · '}
+          <span className={`font-bold ${words.className}`}>
+            {words.text}
+            {when}
+          </span>
+        </>
+      )}
+    </span>
+  )
+  const inside = (
+    <div data-testid="you-update-sheet" className="pb-2">
+      {(u.sent?.text || u.sent?.rows?.length) && (
+        <section className="mt-1">
+          <h3 className={SHEET_HEAD}>What you sent</h3>
+          {u.sent?.text && <p className="whitespace-pre-line text-[1rem] leading-relaxed text-ink">{u.sent.text}</p>}
+          {u.sent?.rows?.length ? <SentRows rows={u.sent.rows} testId="you-update-sent" /> : null}
+        </section>
+      )}
+      {onSite.length > 0 && (
+        <section className="mt-5">
+          <h3 className={SHEET_HEAD}>On the site</h3>
+          <SentRows rows={onSite.map((r) => (names.length === 1 && r.label ? { ...r, label: `${names[0]} · ${r.label}` } : r))} testId="you-update-onsite" />
+        </section>
+      )}
+      {parts && <PostParts parts={parts} busy={takingBack} onTakeBack={(part) => onTakeBack({ message: u.id, part })} />}
+      {st?.state === 'not_changed' && !parts && (
+        <p className="mt-5 text-[0.9375rem] text-slate-600">A person looked at this{st.at ? ` on ${dayIn(timezone, st.at)}` : ''} and left the listing as it was.</p>
+      )}
+      {st?.state === 'waiting' && !parts && <p className="mt-5 text-[0.9375rem] text-slate-600">A person checks it before it shows.</p>}
+      {st?.state === 'taken_back' && !parts && <p className="mt-5 text-[0.9375rem] text-slate-600">You took this back. Nobody will look at it.</p>}
+      {st?.state === 'waiting' && !parts && (
+        <button
+          type="button"
+          disabled={takingBack}
+          onClick={() => onTakeBack(whole)}
+          data-testid="you-update-take-back"
+          className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-[0.9375rem] font-bold text-red-700 hover:bg-red-50 disabled:cursor-default disabled:opacity-60"
+        >
+          Take back
+        </button>
+      )}
+      {href && (
+        <Link href={href} prefetch={false} data-testid="you-update-see" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-[1rem] font-bold text-white hover:bg-primary/90">
+          {post && names.length === 1 ? `See ${names[0]}` : 'See the listing'}
+        </Link>
+      )}
+      {removable(st) && (
+        <button type="button" onClick={() => onRemove(u)} data-testid="you-update-sheet-remove" className={`${href ? 'mt-2' : 'mt-6'} flex h-11 w-full cursor-pointer items-center justify-center rounded-full text-[0.9375rem] font-bold text-red-700 hover:bg-red-50`}>
+          Remove from this list
+        </button>
+      )}
+    </div>
+  )
+  return isMobile ? (
+    <MobileSheet isOpen={!!update} onClose={onClose} title={title} lead={lead} fit draggable>
+      {inside}
+    </MobileSheet>
+  ) : (
+    <ActionDialog isOpen={!!update} onClose={onClose} title={title} lead={lead}>
+      {inside}
+    </ActionDialog>
   )
 }

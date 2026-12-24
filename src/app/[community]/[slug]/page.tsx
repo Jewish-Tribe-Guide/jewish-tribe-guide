@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { knownParams } from '@/lib/knownCommunity'
 import type { Metadata } from 'next'
 import { listCategories } from '@/lib/categoryStore'
 import { listPublishedForms } from '@/lib/formStore'
@@ -84,7 +85,7 @@ async function resolveSlug(community: string, slug: string): Promise<Resolved | 
 }
 
 export async function generateMetadata(props: PageProps<'/[community]/[slug]'>): Promise<Metadata> {
-  const { community, slug } = await props.params
+  const { community, slug } = await knownParams(props.params)
   const communities = await listCommunities()
   const site = communities.find((c) => c.slug === community)
   const resolved = await resolveSlug(community, slug)
@@ -153,7 +154,7 @@ export async function generateStaticParams() {
 export const instant = false
 
 export default async function SlugPage(props: PageProps<'/[community]/[slug]'>) {
-  const { community, slug } = await props.params
+  const { community, slug } = await knownParams(props.params)
   const resolved = await resolveSlug(community, slug)
   if (!resolved) notFound()
 

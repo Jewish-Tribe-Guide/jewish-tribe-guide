@@ -1,0 +1,142 @@
+{
+ "id": "15-herzl-ner-tamid-conservative-congregation",
+ "place": "Herzl-Ner Tamid Conservative Congregation",
+ "url": "https://h-nt.org/shabbat/",
+ "capturedAt": 1798061632742,
+ "communityName": "Herzl-Ner Tamid Conservative Congregation",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-herzl-ner-tamid-conservative-congregation",
+  "category": "synagogue",
+  "name": "Herzl-Ner Tamid Conservative Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://h-nt.org/shabbat/",
+  "text": "All You Need\nIn One Single\nTheme.\nLorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat\nSearch for:\nSearch here:\nSearch\nShabbat\nWe welcome families of every configuration to share in the Shabbat experience, whether they be families with or without children, traditional or nontraditional. Shabbat services begin at 6:00 PM on Fridays and 10:00 AM on Saturdays (or 9:30 AM on B’nai Mitzvah weekends).\nPlease check the calendar to confirm starting times and dates of upcoming simchas.\nIn-Person & Virtual Services\nAll of our Shabbat and holiday prayer services are available both in-person and virtually at h-nt.org/YouTube . For Morning Minyan details, see our Minyan page .\nRhythm & Jews Musical Services\nThis Kabbalat Shabbat service with guitars and drumming will get your toes tapping, your hands clapping, and your voice singing! Look for dates between March and September on the calendar.\nTGIS: Thank G-d It’s Shabbat\nThis interactive Friday night experience brings all members of our community together for Shabbat several times per year. Most congregants welcome Shabbat in the main sanctuary at Friday night services, followed by dinner in the Feinberg Social Hall.\nContact : Jonathan – Clergy Assistant\nEmail Jonathan\n3700 East Mercer Way, Mercer Island, WA 98040 | (000) 000-0000 | name@example.org | uscj.org\nCOPYRIGHT © 2022 Herzl-Ner Tamid. All Rights Reserved."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:30 AM (on B’nai Mitzvah weekends; In-person and virtual)",
+   "Shacharis Sat 10:00 AM (In-person and virtual)",
+   "Kabbalas Shabbos Fri 6:00 PM (In-person and virtual)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:30 AM (on B’nai Mitzvah weekends; In-person and virtual)",
+   "Shacharis Sat 10:00 AM (In-person and virtual)",
+   "Kabbalas Shabbos Fri 6:00 PM (In-person and virtual)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

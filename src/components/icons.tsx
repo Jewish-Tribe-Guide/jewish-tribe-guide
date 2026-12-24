@@ -1,7 +1,12 @@
+import { useId } from 'react'
+
 // Small shared line icons (1.8 stroke) so UI actions read consistently instead
 // of relying on emoji, which render differently across platforms. Match the
 // inline-SVG style already used in SiteHeader / LocationControl.
 type IconProps = { className?: string }
+/** A tab bar icon is filled on the tab you're on, as WhatsApp's are
+ *  (board listing-pictures-dec13; the user, Dec 13). */
+type TabIconProps = IconProps & { filled?: boolean }
 
 const base = {
   viewBox: '0 0 24 24',
@@ -57,8 +62,20 @@ export function ClockIcon({ className }: IconProps) {
 export function PinIcon({ className, filled }: IconProps & { filled?: boolean }) {
   return (
     <svg {...base} fill={filled ? 'currentColor' : 'none'} className={className}>
-      <path d="M12 21c-4.4-3.9-7-7.4-7-10.8A7 7 0 0 1 12 3a7 7 0 0 1 7 7.2c0 3.4-2.6 6.9-7 10.8z" />
-      <circle cx="12" cy="10" r="2.6" {...(filled ? { fill: 'white', stroke: 'none' } : {})} />
+      {/* Filled, the centre is cut out (evenodd), not painted white: in dark
+          mode the pin itself is white, and a white dot vanished into it
+          (the user, Dec 12: "filled in on dark mode doesn't look right"). */}
+      {filled ? (
+        <path
+          fillRule="evenodd"
+          d="M12 21c-4.4-3.9-7-7.4-7-10.8A7 7 0 0 1 12 3a7 7 0 0 1 7 7.2c0 3.4-2.6 6.9-7 10.8zM14.6 10a2.6 2.6 0 1 0-5.2 0a2.6 2.6 0 1 0 5.2 0z"
+        />
+      ) : (
+        <>
+          <path d="M12 21c-4.4-3.9-7-7.4-7-10.8A7 7 0 0 1 12 3a7 7 0 0 1 7 7.2c0 3.4-2.6 6.9-7 10.8z" />
+          <circle cx="12" cy="10" r="2.6" />
+        </>
+      )}
     </svg>
   )
 }
@@ -107,9 +124,9 @@ export function ExternalIcon({ className = 'h-3.5 w-3.5' }: IconProps) {
 }
 
 // 2x2 grid — the mobile tab bar's "Categories" tab.
-export function GridIcon({ className }: IconProps) {
+export function GridIcon({ className, filled }: TabIconProps) {
   return (
-    <svg {...base} className={className}>
+    <svg {...base} fill={filled ? 'currentColor' : 'none'} className={className}>
       <rect x="3" y="3" width="7" height="7" rx="1.5" />
       <rect x="14" y="3" width="7" height="7" rx="1.5" />
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -119,7 +136,15 @@ export function GridIcon({ className }: IconProps) {
 }
 
 // A house — the home tab, when the grid has moved to its own Browse tab.
-export function HomeIcon({ className }: IconProps) {
+export function HomeIcon({ className, filled }: TabIconProps) {
+  if (filled)
+    return (
+      <svg {...base} className={className}>
+        {/* The same house, solid, its door a notch at the bottom. */}
+        <path d="M4 10.5 12 4l8 6.5" />
+        <path fill="currentColor" d="M6 9.4 12 4.6l6 4.8V20h-4v-5h-4v5H6z" />
+      </svg>
+    )
   return (
     <svg {...base} className={className}>
       <path d="M4 10.5 12 4l8 6.5" />
@@ -130,30 +155,38 @@ export function HomeIcon({ className }: IconProps) {
 }
 
 // Folded map — the mobile tab bar's "Map" tab.
-export function MapFoldIcon({ className }: IconProps) {
+// Filled, its folds are cut out of the shape rather than drawn over it:
+// drawn in the fill's own colour they vanished (the user, Dec 14: "when
+// it's clicked and filled in it loses those lines"). A cut shows whatever
+// is behind it, so it holds on the grey pill and in dark mode alike.
+export function MapFoldIcon({ className, filled }: TabIconProps) {
+  const id = useId()
+  const sheet = 'M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'
+  if (!filled) {
+    return (
+      <svg {...base} className={className}>
+        <path d={sheet} />
+        <path d="M9 4v14" />
+        <path d="M15 6v14" />
+      </svg>
+    )
+  }
   return (
     <svg {...base} className={className}>
-      <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" />
-      <path d="M9 4v14" />
-      <path d="M15 6v14" />
+      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="white" />
+        <path d="M9 2v20M15 2v20" stroke="black" strokeWidth={1.6} strokeLinecap="butt" data-fold />
+      </mask>
+      <path d={sheet} fill="currentColor" mask={`url(#${id})`} />
     </svg>
   )
 }
 
 // Speech bubble — the mobile tab bar's "Feedback" tab.
-export function MessageIcon({ className }: IconProps) {
+export function MessageIcon({ className, filled }: TabIconProps) {
   return (
-    <svg {...base} className={className}>
+    <svg {...base} fill={filled ? 'currentColor' : 'none'} className={className}>
       <path d="M4 5h16v11H8l-4 4V5z" />
-    </svg>
-  )
-}
-
-// A pulse line — the What changed tab (the guide's activity).
-export function PulseIcon({ className }: IconProps) {
-  return (
-    <svg {...base} className={className}>
-      <path d="M3 12h4l3-7 4 14 3-7h4" />
     </svg>
   )
 }
@@ -298,31 +331,6 @@ export function CheckIcon({ className }: IconProps) {
   return (
     <svg {...base} className={className}>
       <path d="M20 6 9 17l-5-5" />
-    </svg>
-  )
-}
-
-// A simple city-skyline silhouette — filled shapes, not stroked lines like
-// every icon above, since a skyline reads as solid rooftops against sky
-// rather than an outlined pictogram. A row of plain rectangle "rooftops"
-// flanking one taller, stepped tower loosely standing in for Philadelphia
-// City Hall's own silhouette, without depicting the real building closely
-// enough to need a licensed asset. Purely decorative wherever it's used
-// (HeroHeading, SiteFooter) — callers render it aria-hidden.
-export function SkylineIcon({ className }: IconProps) {
-  return (
-    <svg viewBox="0 -14 200 104" fill="currentColor" aria-hidden="true" className={className}>
-      <rect x="0" y="46" width="22" height="44" />
-      <rect x="26" y="30" width="18" height="60" />
-      <rect x="48" y="54" width="16" height="36" />
-      {/* The stepped tower, with a slim spire on top. */}
-      <rect x="86" y="10" width="28" height="80" />
-      <rect x="92" y="0" width="16" height="14" />
-      <rect x="97" y="-14" width="6" height="16" />
-      <rect x="118" y="38" width="20" height="52" />
-      <rect x="142" y="24" width="18" height="66" />
-      <rect x="164" y="50" width="16" height="40" />
-      <rect x="184" y="36" width="16" height="54" />
     </svg>
   )
 }

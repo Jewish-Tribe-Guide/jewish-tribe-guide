@@ -147,8 +147,41 @@ const CLOSED_DAY = /\b(?:building|office|offices|synagogue|shul|temple)\s+(?:is\
 /** Whether an entry is a community event the watch keeps: not a service or
  *  a minyan, not for members only, and not a day the place is closed. */
 export function isCommunityEvent(title: string): boolean {
-  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title) && !CLOSED_DAY.test(title)
+  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title) && !CLOSED_DAY.test(title) && !CALENDAR_NOTE.test(title.trim()) && !isPersonsOccasion(title)
 }
+
+const MITZVAH = "(?:bar|bat|b[’']?nei|b[’']?nai|b[’']?not|brit|b)[\\s-]+mitzvah"
+const OCCASION = new RegExp(`\\b${MITZVAH}\\s+of\\b|[’']s?\\s+${MITZVAH}\\b|\\b(?:aufruf|auf\\s+ruf|baby\\s+naming|bris|brit\\s+milah|simchat\\s+bat|shiva|unveiling)\\b`, 'i')
+/** A name and then "Haftorah": whose turn it is to read ("Dana Levi Haftorah"). */
+const NAMED_READING = /^[A-Z][\w’'.-]+(?:\s+[A-Z][\w’'.-]+){1,2}\s+[Hh]aft[oa]rah?$/
+
+/** A person's or a family's own occasion on a shul's calendar: a named
+ *  child's bar or bat mitzvah, an aufruf, a bris, a baby naming, a
+ *  shiva, whose haftorah it is. Not a public event, and a person's name
+ *  the guide has no business listing (the user, Dec 23: "Yes, leave
+ *  off"). A class or a group with no name stays ("Adult B'nei Mitzvah"). */
+export function isPersonsOccasion(title: string): boolean {
+  return OCCASION.test(title) || NAMED_READING.test(title.trim())
+}
+
+/** What a calendar notes about a day, and nobody goes to (a city never
+ *  read before, Dec 23): the week's parsha, Rosh Chodesh and Shabbat
+ *  Mevarchim on their own, a civil holiday by name, a school's breaks
+ *  and the days its classes start again, a day of shorter hours. A name
+ *  with more to it stays ("Rosh Chodesh Women's Circle"). */
+const MONTHS_HEB = 'nisan|nissan|iyar|iyyar|sivan|tammuz|tamuz|av|elul|tishrei|tishri|cheshvan|marcheshvan|kislev|tevet|teves|shevat|shvat|adar(?:\\s+(?:i|ii|1|2|alef|bet))?'
+const CALENDAR_NOTE = new RegExp(
+  [
+    "^(?:parsha[ts]?|parashat|parshas)\\s+[\\w'’-]+(?:[\\s-]+[\\w'’-]+)?$",
+    `^rosh\\s+chodesh(?:\\s+(?:${MONTHS_HEB}))?$`,
+    '^shabbat?\\s+mevarchim$|^shabbos\\s+mevarchim$',
+    "^(?:christmas(?:\\s+(?:day|eve))?|new\\s+year[’']?s(?:\\s+(?:day|eve))?|thanksgiving(?:\\s+day)?|labor\\s+day|memorial\\s+day|independence\\s+day|presidents[’']?\\s+day|mlk\\s+day|martin\\s+luther\\s+king(?:,?\\s+jr\\.?)?\\s+day|veterans\\s+day|columbus\\s+day|juneteenth)$",
+    '\\b(?:winter|spring|summer|fall|mid-?winter)\\s+break\\b',
+    '\\b(?:classes|school)\\s+resumes?\\b|\\bno\\s+(?:school|classes|religious\\s+school|hebrew\\s+school)\\b',
+    '\\b(?:abridged|holiday|modified|shortened|reduced)\\s+hours\\b',
+  ].join('|'),
+  'i',
+)
 
 /** A title as compared: lower case, letters and digits. */
 export const titleKey = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -188,7 +221,28 @@ const clockKey = (t: string | null) => {
 
 /** An entry's When field. */
 export function entryWhen(e: Pick<CalendarEntry, 'date' | 'time' | 'end'>): When {
-  return readWhen({ date: e.date, start: e.time ?? undefined, end: e.end ?? undefined }) ?? { date: e.date }
+  const { start, end } = saidTimes(e.time ?? null, e.end ?? null)
+  return readWhen({ date: e.date, start: start ?? undefined, end: end ?? undefined }) ?? { date: e.date }
+}
+
+const HALF = /\b([ap])\.?\s*m?\.?\s*$/i
+const bare = (t: string) => /^\s*(\d{1,2})(?::\d{2})?\s*$/.exec(t)
+
+/** An entry's times as far as they were really said (a city never read
+ *  before, Dec 23). A start written without its half of the day ("7:30")
+ *  takes the end's ("7:30 – 9:00 pm"), and is no time at all without one:
+ *  it was being filed as 7:30 in the morning. A start of midnight with no
+ *  end, or running the whole day, is how a calendar writes an all-day
+ *  entry, not an event at midnight. */
+export function saidTimes(start: string | null, end: string | null): { start: string | null; end: string | null } {
+  if (start && /^\s*12:00\s*a\.?m\.?\s*$/i.test(start) && (!end || /^\s*(?:12:00\s*a\.?m\.?|11:59\s*p\.?m\.?)\s*$/i.test(end))) return { start: null, end: null }
+  const b = start ? bare(start) : null
+  if (start && b && Number(b[1]) <= 12) {
+    const half = end ? HALF.exec(end)?.[1] : null
+    if (!half) return { start: null, end: null }
+    return { start: `${start.trim()} ${half.toLowerCase()}m`, end }
+  }
+  return { start, end: end && bare(end) && Number(bare(end)![1]) <= 12 ? null : end }
 }
 
 /** The bare host of a web address, "bzbi.org". */

@@ -27,6 +27,9 @@ export type SiteFound = { status: string | null; map: string | null; phone: stri
 
 export type SiteReach = {
   fetchHome?: (url: string) => Promise<{ url: string; body: string } | { error: string }>
+  /** Draws a page in a browser, as the watches do (renderPage.ts), for a
+   *  site that turns a plain request away or builds its page late. */
+  render?: (url: string) => Promise<{ url: string; body: string } | null>
   readPage?: (url: string, now: Date) => Promise<StatusWrite>
   readMap?: (url: string) => Promise<{ ok: true; file: EruvLineFile } | { ok: false; error: string }>
 }
@@ -55,7 +58,14 @@ function mapPages(homeUrl: string, html: string): string[] {
  *  phone (only when it gives one) and an alerts link (only when it gives
  *  one). `error` when the website wouldn't open. */
 export async function findOnWebsite(website: string, reach: SiteReach = {}, now = new Date()): Promise<SiteFound | { error: string }> {
-  const get = reach.fetchHome ?? fetchHome
+  const plain = reach.fetchHome ?? fetchHome
+  // A site that turns a plain request away is drawn in a browser, where
+  // one is given (a shul's site on ShulCloud answers 406; Dec 23).
+  const get = async (url: string) => {
+    const page = await plain(url)
+    if (!('error' in page) || !reach.render) return page
+    return (await reach.render(url).catch(() => null)) ?? page
+  }
   const home = await get(website)
   if ('error' in home) return home
 

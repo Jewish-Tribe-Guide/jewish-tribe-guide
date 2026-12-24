@@ -5,14 +5,14 @@ import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { useCategories } from '@/lib/useCategories'
 import { useNow } from '@/lib/useNow'
-import { routes } from '@/lib/routes'
 import { changeDay, changeTime, type Change } from '@/lib/whatChanged'
 import ChangeRow from '@/components/changes/ChangeRow'
 import { useAdminApi } from './useAdminApi'
 
 // ── What changed, for the admin (step 7a) ───────────────────────────────────
-// Every change visitors see on What changed and Today's "This week", and the
-// hidden ones, newest first. Hide one that shouldn't be shown, e.g. an
+// Every change to a place, and the hidden ones, newest first. Visitors see
+// a change only as a dot on a place they saved (the public feed went, job
+// 15, Dec 16). Hide one that shouldn't be shown, e.g. an
 // approval made by mistake and then fixed; Show again undoes it. Hiding
 // changes only what's shown: the listing and the log are untouched.
 
@@ -65,11 +65,7 @@ export default function WhatChangedAdmin({ token }: { token: string }) {
   return (
     <div className="space-y-4" data-testid="what-changed-admin">
       <p className="text-sm text-muted">
-        Every change visitors can see on{' '}
-        <a href={routes.changes(community)} target="_blank" rel="noreferrer" className="text-primary hover:underline">
-          What changed
-        </a>{' '}
-        and on Today, newest first: places added, edited or taken out. Hide one that shouldn&rsquo;t be shown, e.g. an approval you made by mistake and then fixed. Hiding changes only what&rsquo;s shown; the listing itself is untouched. Show again undoes it.
+        Every change to a place, newest first. Visitors see one only as a dot on a place they saved. Hide a mistake; Show again undoes it.
       </p>
       {saveError && <p className="bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">{saveError}</p>}
       {days.length === 0 ? (

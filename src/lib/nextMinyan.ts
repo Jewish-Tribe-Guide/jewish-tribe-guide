@@ -1,4 +1,4 @@
-import { nextUpcomingDavening, type UpcomingDavening } from './upcomingDavening'
+import { minyanimLeftToday, nextUpcomingDavening, type UpcomingDavening } from './upcomingDavening'
 import { secularHolidayTomorrow } from './secularHolidays'
 import { routes } from './routes'
 import type { MinyanSchedule } from './useMinyanSchedule'
@@ -12,6 +12,17 @@ export function nextMinyan(schedule: MinyanSchedule): UpcomingDavening | null {
     today: schedule.todayDayKeys,
     tomorrow: schedule.tomorrowDayKeys,
     nowMinutes: schedule.nowMinutes,
+    season: schedule.season,
+    anchors: schedule.anchors,
+  })
+}
+
+/** How many of the next tefillah are left today (Right now's minyan row);
+ *  with `tomorrow`, how many of tomorrow's first tefillah there are. */
+export function minyanimLeft(schedule: MinyanSchedule, tomorrow = false) {
+  return minyanimLeftToday(schedule.shuls, {
+    today: tomorrow ? schedule.tomorrowDayKeys : schedule.todayDayKeys,
+    nowMinutes: tomorrow ? 0 : schedule.nowMinutes,
     season: schedule.season,
     anchors: schedule.anchors,
   })

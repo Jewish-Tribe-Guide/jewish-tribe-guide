@@ -1,0 +1,1609 @@
+{
+ "id": "27-south-philadelphia-shtiebel",
+ "place": "South Philadelphia Shtiebel",
+ "url": "https://www.southphiladelphiashtiebel.org/calendar",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "f8192829-55cb-47cd-be7b-cbe0d8f12110",
+  "category": "synagogue",
+  "name": "South Philadelphia Shtiebel",
+  "address": "1311 S Juniper St, Philadelphia, PA 19147, USA",
+  "website": "http://www.southphiladelphiashtiebel.org/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9335208,
+   "lng": -75.1664772
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "tue",
+     "wed",
+     "fri"
+    ],
+    "time": "7:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m2",
+    "days": [
+     "mon",
+     "thu"
+    ],
+    "time": "7:15am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "sun"
+    ],
+    "time": "8:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m4",
+    "days": [
+     "sat"
+    ],
+    "time": "9:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "92f3d1d9-5062-4167-95a9-245967d450f3",
+    "days": [
+     "fri"
+    ],
+    "time": "At Candle Lighting (between 5:00 PM and 7:00 PM)",
+    "anchor": "candle_lighting",
+    "notAfter": "19:00",
+    "tefillah": "kabbalas_shabbos",
+    "notBefore": "17:00",
+    "offsetMinutes": 0
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "01864e16-9874-45e4-98e8-87cf5947cca7",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 18 – Oct 24",
+    "minyanim": [
+     {
+      "id": "76c20eee-9ab1-43e0-bc2a-2fb3ddc125e8",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1ac6a114-3768-4452-93f5-52f77245dce0",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1745cd67-aa96-4019-a911-a610044f5e1a",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "5:51 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "f470ebc9-6e6c-4916-a182-1bfc10e31f06",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a4cc4840-6988-47e5-9cdc-f3a31ef493e4",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "5:35 PM",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-10-23T00:41:59.461Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "22046dde-37bb-4c87-8e2b-793391d11f99",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "minyanim": [
+     {
+      "id": "c0cf79f4-c7ab-4784-b932-8d74bb1a001b",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5efcb5a6-d11d-472e-a201-358c5ff20f39",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b5c61a94-3da6-4612-9fd9-2b242cdb83f0",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "6:30 PM",
+      "notes": "Shiur with Rabbinic Intern Emily Bell l'ilui Nishmat Batsheva bat Yosef Dov'Zissel; until 7:45 PM",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "015e0bdd-d7b1-4840-8afb-0f1df43a18f2",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "79b1a090-0068-46c0-b75d-49457e6f997f",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5fda6770-d3b8-4a06-a9c8-035fb6857bff",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "5:42 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "1f5aa995-ec16-49f2-8f14-ee2b5d2deae3",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7131667b-d9f4-49c7-a77b-c43f98b7dee6",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "5:25 PM",
+      "notes": "until 6:41 PM; seudah shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-10-29T07:48:45.787Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "bcf374d3-0932-4f4b-bf50-caad65de8555",
+    "to": "2026-11-07",
+    "from": "2026-11-01",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 1 – Nov 7",
+    "minyanim": [
+     {
+      "id": "bfcd2c15-2a97-43c4-a9f0-ed593697257b",
+      "on": [
+       "2026-11-01"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d6bd71ed-14c8-48d7-81d0-4ecc08c269fe",
+      "on": [
+       "2026-11-02"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f34484e5-551b-4b26-8ded-4257df3c40b4",
+      "on": [
+       "2026-11-03"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5be7ecab-8a47-4066-ade2-779b004d8443",
+      "on": [
+       "2026-11-04"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "188747f6-8173-49fe-bdb6-ab2f6051be85",
+      "on": [
+       "2026-11-05"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ffd15055-aafe-44b8-af11-65441b21a62a",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "de758a65-a8db-4a06-b04b-3b179aab3f67",
+      "on": [
+       "2026-11-06"
+      ],
+      "time": "5:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "8f7bfad3-eb07-48b3-8b95-f4c8bb1742a7",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "9:00am",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "80f01918-f584-460f-a775-2ed72a24cde5",
+      "on": [
+       "2026-11-07"
+      ],
+      "time": "4:15 PM",
+      "notes": "Seudah Shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-07T07:48:27.316Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "360fcf19-8b49-491f-b0da-963d90491e00",
+    "to": "2026-11-14",
+    "from": "2026-11-08",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 8 – Nov 14",
+    "minyanim": [
+     {
+      "id": "8c7bfa68-55dc-4c82-b5b0-767dc07ae8ad",
+      "on": [
+       "2026-11-08"
+      ],
+      "time": "8:00am",
+      "notes": "until 8:45 AM; coffee",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d0c43cf0-fe13-470e-9c4e-b96b0847daa3",
+      "on": [
+       "2026-11-09"
+      ],
+      "time": "7:15am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6c28d359-1357-4ca2-8a42-a3a990dba895",
+      "on": [
+       "2026-11-10"
+      ],
+      "time": "7:30am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c908c718-286f-47a9-9995-f40719b6a8c9",
+      "on": [
+       "2026-11-11"
+      ],
+      "time": "7:30am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "63a587cb-063e-4866-8e68-dff6233d3596",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "7:15am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f2f58c27-1e0f-4eba-8a07-101cbd6a7039",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "7:30am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "190fb361-7c48-4b84-b8ea-f5408feb5d92",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "5:00 PM",
+      "notes": "until 6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "c4225ac5-a4b4-40ad-a860-c59a344da1e0",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:00am",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0621e2a0-f40c-4976-8f4c-665086767750",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "4:15 PM",
+      "notes": "until 5:28 PM; seudah shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-07T07:48:36.756Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "3afffafb-d346-4e6a-9245-1317b6a28457",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "minyanim": [
+     {
+      "id": "0809a4d3-a255-4903-abf2-e88055387287",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "8:00am",
+      "notes": "until 8:45 AM; coffee",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a87a2ff2-88a8-4d78-9dd6-f2eb4d00322e",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "7:15am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "838bec0b-56a1-4984-bfdb-d77580d658a8",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "7:30am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "89203f06-ddcd-4e04-8506-47e4928d608e",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "7:30am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "64f7ddb8-f114-424f-b5e1-4937fe1f7f45",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "7:15am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "71fa10b1-b00d-4ac7-bfed-275d9250b785",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "7:30am",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4f422e48-0984-4f08-a172-29aa0de382d3",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "5:00 PM",
+      "notes": "until 6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "2c8e1472-7ad9-49cf-a6a0-3ed00f383ba9",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:00am",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "0d9e1c21-50df-4d1b-a6a6-ff39b055cd87",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "4:10 PM",
+      "notes": "until 5:24 PM; seudah shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-12T07:48:48.465Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "5825550f-bf89-4860-946c-d62da977f6d0",
+    "to": "2026-11-27",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 27",
+    "minyanim": [
+     {
+      "id": "ba6a0d5b-e57f-48e0-88f7-90e37751378d",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d2dd4056-3da9-4411-abf1-8e7ba7d5a12d",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "7:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6eb386be-337e-43a0-af04-f4a66e4eebad",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "647b0bb2-c18c-40b2-9644-41fafa324097",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "fc9cfff8-9bc2-43b2-b52a-0b7e46a17121",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e08c5983-b105-4361-9ef7-317445b6897b",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "7:30am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-23T01:09:21.338Z"
+   },
+   {
+    "id": "8f41de1f-5527-44cc-9a67-a04159734741",
+    "to": "2026-11-28",
+    "from": "2026-11-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "parts": [
+     "weekdays"
+    ],
+    "minyanim": [
+     {
+      "id": "d7c050b7-434d-4fc3-af60-72cfc4f99d13",
+      "on": [
+       "2026-11-22"
+      ],
+      "time": "8:00am",
+      "notes": "coffee",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "10bc4fc0-d236-4993-83e0-6cac012c0287",
+      "on": [
+       "2026-11-23"
+      ],
+      "time": "7:15am",
+      "notes": "coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "de2dee19-d031-49ab-89a7-58818578e52c",
+      "on": [
+       "2026-11-24"
+      ],
+      "time": "7:30am",
+      "notes": "coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5c30861c-73ec-48e3-87c1-d7f39f9e9c91",
+      "on": [
+       "2026-11-25"
+      ],
+      "time": "7:30am",
+      "notes": "coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "46b38229-37ff-471a-9cf7-d87611dce874",
+      "on": [
+       "2026-11-26"
+      ],
+      "time": "7:15am",
+      "notes": "coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cea8ed60-fb28-4cb2-8943-e85f7a4884d4",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "7:30am",
+      "notes": "coffee and learning",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-19T07:01:46.201Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "8062c58a-15b8-4e9b-a2c3-1687a015abc8",
+    "to": "2026-11-28",
+    "from": "2026-11-27",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "67db12bd-6025-4f89-918a-bcfbe46ad18b",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "5:00 PM",
+      "notes": "until 6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "6d7c48c8-edd5-4a13-8214-eb7f5464f98d",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "df8afe92-e9c4-4fb4-8022-4be279ebbb45",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "4:00 PM",
+      "notes": "until 5:21 PM; seudah shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-11-23T07:00:53.176Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "5f4975c1-62d8-47fd-8413-9793bae39364",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "c2f9fc76-1789-4124-85d0-06bfeb3e430d",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "8:00 AM",
+      "notes": "until 8:45 AM; coffee",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b6b59885-8941-47e9-a0c1-2cfa55c7f80f",
+      "on": [
+       "2026-11-30",
+       "2026-12-03"
+      ],
+      "time": "7:15 AM",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4aba938d-f3ee-42e5-99ab-d9a91e1c7932",
+      "on": [
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-04"
+      ],
+      "time": "7:30 AM",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-26T07:01:01.745Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b3f9c7a4-5b92-4221-85a0-123a60fbc6db",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "a5757635-001b-4864-bd90-06819920c6f2",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "5:00 PM",
+      "notes": "until 6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "e44c9c13-c216-4e7a-9ed4-19c87620c967",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1c0ba9f4-0a4a-4ad9-bbaf-550fa4d2df74",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "4:05 PM",
+      "notes": "until 5:20 PM; followed by seudah shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-03T07:00:57.046Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "a30d7993-3a75-4c80-af54-3482e5d183f2",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "31126ac8-da5b-4e70-b085-04438584f35b",
+      "on": [
+       "2026-12-10"
+      ],
+      "time": "7:15 AM",
+      "notes": "coffee and learning; until 8:00 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6869c28e-1d97-4365-96d9-895a5441774e",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "7:30 AM",
+      "notes": "coffee and learning; until 8:00 AM",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:57.479Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "b48d1894-26a5-4f6f-b5ce-5f1e51a26c93",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "250b7c46-0cc1-4fe4-9047-109db5376226",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "5:00 PM",
+      "notes": "until 6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "47ddfc93-f170-4d33-981a-01ab35477d70",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "3a13d2ab-528a-45bb-a073-65df6072abe1",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "4:05 PM",
+      "notes": "and seudah shlishit; until 5:21 PM",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:57.479Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "009ef6c1-c2f0-4d0a-a179-1d13deebec9f",
+    "to": "2026-12-18",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "a5b414cf-4b6f-4af1-b128-d828937c2113",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "8:00 AM",
+      "notes": "until 8:45 AM; coffee",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "ca6e72fa-1b4a-4ce4-922d-3d231aa50cd7",
+      "on": [
+       "2026-12-14",
+       "2026-12-17"
+      ],
+      "time": "7:15 AM",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "206551f8-b153-4346-af1b-dc6b708a5ac4",
+      "on": [
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-18"
+      ],
+      "time": "7:30 AM",
+      "notes": "until 8:00 AM; coffee and learning",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:57.479Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "c07e9385-1117-4722-a8a1-ddbd90c342c4",
+    "to": "2026-12-19",
+    "from": "2026-12-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "11d9107f-e6f9-47df-ab1a-3b0a97cd8291",
+      "on": [
+       "2026-12-18"
+      ],
+      "time": "5:00 PM",
+      "notes": "until 6:00 PM",
+      "tefillah": "kabbalas_shabbos"
+     },
+     {
+      "id": "ea82d4e8-a41f-47da-9b76-b1a466b7d1f9",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "9:00 AM",
+      "notes": "until 11:15 AM",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e27dd5ee-fee4-461a-ab4f-5c50fb62d48c",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "4:05 PM",
+      "notes": "until 5:23 PM; seudah shlishit",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-12-10T07:00:57.479Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.southphiladelphiashtiebel.org/calendar",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee\n2026-12-20 (Sun) 8:45 AM–9:45 AM: Daf Yomi\n2026-12-21 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-21 (Mon) 12:00 PM–1:00 PM: RELICs (Retirees Eating and Learning in Chabura)\n2026-12-21 (Mon) 6:00 PM–6:45 PM: Monday Tot Simcha Dance Party\n2026-12-21 (Mon) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-22 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-22 (Tue) 6:00 PM–7:30 PM: Foundations of Mussar (RSVP) with Rabbi Tim Tomer Yitzchok Cravens\n2026-12-22 (Tue) 8:00 PM–9:15 PM: Newcomers to Halacha Series with R' Aviya Eschenazi\n2026-12-22 (Tue) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-23 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-23 (Wed) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-24 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-24 (Thu) 8:00 PM–8:30 PM: Mishna Yomit\n2026-12-25 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning\n2026-12-25 (Fri) 11:00 AM–11:45 AM: Baby and Me Shabbat Sing\n2026-12-25 (Fri) 4:23 PM: Candle lighting\n2026-12-25 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat\n2026-12-26 (Sat) 8:00 AM–8:45 AM: Daf Yomi\n2026-12-26 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening\n2026-12-26 (Sat) 11:30 AM–12:30 PM: Kiddush lunch\n2026-12-26 (Sat) 12:30 PM–1:30 PM: Post Kiddush Learning\n2026-12-26 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter\n2026-12-26 (Sat) 4:10 PM–5:27 PM: Mincha and seudah shlishit\n2026-12-26 (Sat) 5:27 PM: Havdalah\n\nJoin links:\n2026-12-20 8:45 AM: https://us02web.zoom.us/j/example1\n2026-12-21 8:00 PM: https://zoom.us/j/example1\n2026-12-22 8:00 PM: https://zoom.us/j/example1\n2026-12-23 8:00 PM: https://zoom.us/j/example1\n2026-12-24 8:00 PM: https://zoom.us/j/example1\n\ntop of page\nOur Calendar\nThere are many happenings at the Shtiebel—virtual and in-person—during Shabbat and during the week, including small groups and larger gatherings. Take a look at our calendar below, or click the link below to add our Google Calendar to yours.\nAdd our Calendar\nYou are seconds away from getting this done. 🤩\n⚙️Google Calendar Connector\nand add your Google Calendar URL to connect.\nOpen the\nAbout us\nThe Shtiebel is a center for Jewish gathering, buzzing with spirited Jewish learning, kids playing, new friendships forming, and lively prayer services.\nAddress\n​​\n1311 S. Juniper Street\nPhiladelphia, PA 19147\nname@example.org\nSubscribe for emails\nThanks for submitting!\n&copy; 2025 by South Philadelphia Shtiebel\nbottom of page",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-20",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-20 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee",
+     "2026-12-20 (Sun) 8:45 AM–9:45 AM: Daf Yomi",
+     "2026-12-21 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-21 (Mon) 12:00 PM–1:00 PM: RELICs (Retirees Eating and Learning in Chabura)",
+     "2026-12-21 (Mon) 6:00 PM–6:45 PM: Monday Tot Simcha Dance Party",
+     "2026-12-21 (Mon) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-22 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-22 (Tue) 6:00 PM–7:30 PM: Foundations of Mussar (RSVP) with Rabbi Tim Tomer Yitzchok Cravens",
+     "2026-12-22 (Tue) 8:00 PM–9:15 PM: Newcomers to Halacha Series with R' Aviya Eschenazi",
+     "2026-12-22 (Tue) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-23 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-23 (Wed) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-24 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-24 (Thu) 8:00 PM–8:30 PM: Mishna Yomit",
+     "2026-12-25 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-25 (Fri) 11:00 AM–11:45 AM: Baby and Me Shabbat Sing",
+     "2026-12-25 (Fri) 4:23 PM: Candle lighting",
+     "2026-12-25 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat",
+     "2026-12-26 (Sat) 8:00 AM–8:45 AM: Daf Yomi",
+     "2026-12-26 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening",
+     "2026-12-26 (Sat) 11:30 AM–12:30 PM: Kiddush lunch",
+     "2026-12-26 (Sat) 12:30 PM–1:30 PM: Post Kiddush Learning",
+     "2026-12-26 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter",
+     "2026-12-26 (Sat) 4:10 PM–5:27 PM: Mincha and seudah shlishit",
+     "2026-12-26 (Sat) 5:27 PM: Havdalah"
+    ],
+    "joins": [
+     {
+      "date": "2026-12-20",
+      "time": "8:45 AM",
+      "link": "https://us02web.zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-21",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-22",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-23",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     },
+     {
+      "date": "2026-12-24",
+      "time": "8:00 PM",
+      "link": "https://zoom.us/j/example1"
+     }
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 8:00 AM–8:45 AM: Shacharit and coffee",
+     "2026-12-28 (Mon) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-29 (Tue) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-30 (Wed) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2026-12-31 (Thu) 7:15 AM–8:00 AM: Shacharit, coffee and learning",
+     "2027-01-01 (Fri) 7:30 AM–8:00 AM: Shacharit, coffee and learning",
+     "2027-01-01 (Fri) 5:00 PM–6:00 PM: Kabbalat Shabbat",
+     "2027-01-02 (Sat) 9:00 AM–11:15 AM: Shabbat Morning Davening",
+     "2027-01-02 (Sat) 3:15 PM–4:00 PM: Shtiebel Davening Customs with Rabbanit Dasi Fruchter"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-20",
+     "to": "2026-12-26"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-01-02",
+     "time": "3:15 PM",
+     "end": "4:00 PM",
+     "title": "Shtiebel Davening Customs with Rabbanit Dasi Fruchter"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "5:27 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2026-12-22",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-23",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-29",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-30",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-05",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-06",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-12",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-13",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-19",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-20",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-26",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-27",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-02",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-03",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-05",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-09",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-10",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-16",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-17",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-19",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-23",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-24",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "7:30 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-21",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-24",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-28",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-31",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-04",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-07",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-11",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-14",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-18",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-21",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-25",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-01-28",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-01",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-04",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-08",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-11",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-15",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-18",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-22",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2027-02-25",
+     "time": "7:15 AM",
+     "end": "8:00 AM",
+     "title": "Shacharit, coffee and learning"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-02-06",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-02-13",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "9:00 AM",
+     "end": "11:15 AM",
+     "title": "Shabbat Morning Davening"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "3:15 PM",
+     "end": "4:00 PM",
+     "title": "Shtiebel Davening Customs with Rabbanit Dasi Fruchter"
+    },
+    {
+     "date": "2026-12-20",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2026-12-27",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-03",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-10",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-17",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-24",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-01-31",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-02-07",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-02-14",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2027-02-21",
+     "time": "8:00 AM",
+     "end": "8:45 AM",
+     "title": "Shacharit and coffee"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "4:10 PM",
+     "end": "5:27 PM",
+     "title": "Mincha and seudah shlishit"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-05",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-12",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-19",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    },
+    {
+     "date": "2027-02-26",
+     "time": "5:00 PM",
+     "end": "6:00 PM",
+     "title": "Kabbalat Shabbat"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [],
+  "missed": [
+   "what you're showing as times is different from the screenshot I'm seeing. But the screenshot I'm seeing doesn't look right at all so I assume you're right idk"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ],
+ "weeksAdded": "The week of 2026-12-27 laid out from the calendar’s services saved with the page, as a page saved since Dec 20 has them."
+}

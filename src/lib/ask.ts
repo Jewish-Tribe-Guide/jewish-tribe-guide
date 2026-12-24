@@ -116,7 +116,8 @@ const CONCEPTS: Record<Concept, { words: string[]; category: string[] }> = {
   },
   synagogue: {
     words: ['shul', 'synagogue', 'synagogues', 'daven', 'minyan', 'mincha', 'maariv', 'shacharis', 'pray',
-      'praying', 'prayer', 'prayers', 'mussaf', 'musaf', 'service', 'services'],
+      'praying', 'prayer', 'prayers', 'mussaf', 'musaf', 'service', 'services', 'selichos', 'selichot', 'slichot',
+      'nidre', 'nidrei', 'neilah', 'neila', 'shofar', 'megillah', 'megilla'],
     category: ['synagogue', 'shul'],
   },
   grocery: {
@@ -168,6 +169,9 @@ function plainWords(text: string): string[] {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/['’‘`]/g, '')
+    // Initials written with periods are the letters: "P.S. & Co." is
+    // "ps co", so "ps" finds it (Dec 15).
+    .replace(/\b(?:[a-z]\.){2,}/g, (m) => `${m.replace(/\./g, '')} `)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
   return plain ? plain.split(' ') : []
@@ -259,6 +263,12 @@ export type AskQuery = {
    *  time today the place has to be open around. Never set together with
    *  `openNow` or `openToday`. */
   openAt: OpenAt | null
+  /** "open sunday", "what's open on Friday": a weekday the place has to be
+   *  open on at some point, rather than now (Dec 14: "dairy open sunday"
+   *  was read as open right now). Never set with `openNow` or `openToday`;
+   *  with `openAt`, the time is on that day. The day it is today is read
+   *  as today by the search, which knows the clock. */
+  openOn: OpenOn | null
   /** "best", "better", "top", "favorite", "most popular", "recommend": a
    *  ranking, which the guide can only give from neighbors' upvotes. */
   best: boolean
@@ -293,6 +303,9 @@ export type AskQuery = {
    *  must not lose Trader Joe's for want of three letters, and "challah th"
    *  (on its way to "the") must not lose every store with challah. */
   partial: string | null
+  /** The last term while it's still being typed, alone or not: a lone word
+   *  still being typed finds names from two letters ("sa", Say She Ate). */
+  typing?: string | null
 }
 
 export type MinyanAsk = {
@@ -322,8 +335,8 @@ export type MinyanWhen = { day: 'tomorrow' | DayKey | CalendarAsk; label: string
 export type CalendarAsk = { name: string; festival: boolean; night: boolean }
 
 const MORNING: Tefillah[] = ['shacharis', 'shabbos_mussaf']
-const AFTERNOON: Tefillah[] = ['mincha', 'mincha_maariv']
-const EVENING: Tefillah[] = ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos']
+const AFTERNOON: Tefillah[] = ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv']
+const EVENING: Tefillah[] = ['mincha', 'mincha_maariv', 'maariv', 'kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv']
 const PARTS: Record<string, { label: string; tefillos: Tefillah[] }> = {
   morning: { label: 'morning', tefillos: MORNING },
   afternoon: { label: 'afternoon', tefillos: AFTERNOON },
@@ -377,7 +390,7 @@ function readMinyanWhen(text: string): { when: MinyanWhen[] | null; rest: string
     [/\bmotzei (?:shabbos|shabbat)\b/, () => [{ day: 'sat', label: 'Motzei Shabbos', tefillos: ['maariv', 'mincha_maariv'] }]],
     [/\b(?:shabbos|shabbat|saturday) (?:morning|day)\b/, () => [{ day: 'sat', label: 'Shabbos morning', tefillos: MORNING }]],
     [/\b(?:shabbos|shabbat) (afternoon|mincha)\b/, () => [{ day: 'sat', label: 'Shabbos afternoon', tefillos: AFTERNOON }]],
-    [/\b(?:shabbos|shabbat)\b/, () => [{ day: 'fri', label: 'Friday night', tefillos: ['kabbalas_shabbos', 'maariv', 'mincha_maariv'] }, { day: 'sat', label: 'Shabbos', tefillos: null }]],
+    [/\b(?:shabbos|shabbat)\b/, () => [{ day: 'fri', label: 'Friday night', tefillos: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv', 'maariv', 'mincha_maariv'] }, { day: 'sat', label: 'Shabbos', tefillos: null }]],
     [new RegExp(`\\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday)${part}\\b`), (m) => [{ day: WEEKDAYS[m[1]], label: m[2] ? `${capital(m[1])} ${PARTS[m[2]].label}` : capital(m[1]), tefillos: m[2] ? PARTS[m[2]].tefillos : null }]],
     [new RegExp(`\\btomorrow${part}\\b`), (m) => [{ day: 'tomorrow', label: m[1] ? `tomorrow ${PARTS[m[1]].label}` : 'tomorrow', tefillos: m[1] ? PARTS[m[1]].tefillos : null }]],
   ]
@@ -393,19 +406,35 @@ function readMinyanWhen(text: string): { when: MinyanWhen[] | null; rest: string
 
 const TEFILLAH_WORDS: Record<string, Tefillah[] | null> = {
   shacharis: ['shacharis'],
-  mincha: ['mincha', 'mincha_maariv'],
-  maariv: ['maariv', 'mincha_maariv'],
-  mussaf: ['shabbos_mussaf'],
-  musaf: ['shabbos_mussaf'],
+  mincha: ['mincha', 'mincha_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
+  maariv: ['maariv', 'mincha_maariv', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos_maariv'],
+  // Shabbos's Mussaf and a Yom Tov's (Dec 21).
+  mussaf: ['shabbos_mussaf', 'mussaf'],
+  musaf: ['shabbos_mussaf', 'mussaf'],
+  // The holiday services, by name (Dec 21). "Kol" alone is no prayer
+  // (Kol Tzedek is a shul): "kol nidre" is read as one word first.
+  selicho: ['selichos'],
+  selichot: ['selichos'],
+  slicho: ['selichos'],
+  slichot: ['selichos'],
+  kolnidre: ['kol_nidre'],
+  nidre: ['kol_nidre'],
+  nidrei: ['kol_nidre'],
+  neilah: ['neilah'],
+  neila: ['neilah'],
+  shofar: ['shofar'],
+  megillah: ['megillah'],
+  megilla: ['megillah'],
+  megila: ['megillah'],
   minyan: null,
   minyanim: null,
   daven: null,
   davening: null,
   service: null,
   // "kabbalas" and "kabbalat" as fold() leaves them.
-  kabbala: ['kabbalas_shabbos'],
-  kabbalat: ['kabbalas_shabbos'],
-  kabbolas: ['kabbalas_shabbos'],
+  kabbala: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
+  kabbalat: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
+  kabbolas: ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'mincha_kabbalas_shabbos', 'mincha_kabbalas_shabbos_maariv'],
 }
 
 // A time someone typed: "6:45", "6:45pm", "7 pm", "at 7". A bare number
@@ -423,6 +452,18 @@ function readClock(input: string): { at: MinyanAsk['at']; rest: string } {
   return { at: { hour: hour > 12 ? hour - 12 : hour, minute, meridiem }, rest: input.replace(m[0], ' ') }
 }
 
+/** Minutes since midnight for a time someone typed. With no am/pm said, the
+ *  tefillah decides (Shacharis is morning; Mincha and Maariv afternoon or
+ *  evening), and failing that the next time that clock reading comes round. */
+export function minutesAsked(at: NonNullable<MinyanAsk['at']>, tefillos: Tefillah[] | null, nowMinutes: number): number {
+  const base = (at.hour % 12) * 60 + at.minute
+  if (at.meridiem === 'am') return base
+  if (at.meridiem === 'pm') return base + 12 * 60
+  if (tefillos && tefillos.every((t) => t === 'shacharis')) return base
+  if (tefillos && tefillos.every((t) => t === 'mincha' || t === 'maariv' || t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' || t === 'mincha_kabbalas_shabbos_maariv')) return base + 12 * 60
+  return base >= nowMinutes ? base : base + 12 * 60 >= nowMinutes ? base + 12 * 60 : base
+}
+
 /** "open after 6" and its kin: how the time was asked, and the time. */
 export type OpenAt = {
   /** after: open at some point after it ("open after 6", "open past 9").
@@ -436,6 +477,25 @@ export type OpenAt = {
 
 const OPEN_AT =
   /\b(?:(?:whats|what's|what is|anything|something|who is|whos|who's|is there anything|still)\s+)*open(?:s|ed)?\s+(past|after|later than|until|till|til|at|by|around|before)\s+(?:(midnight|noon)|(\d{1,2})(?::(\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?)(?:\s+(?:today|tonight|this evening))?\b/i
+
+export type OpenOn = { day: DayKey; label: string }
+
+const WEEKDAY = '(sunday|monday|tuesday|wednesday|thursday|friday|saturday)s?'
+// "open sunday", "open on sundays", "open this friday", "sunday open".
+// Only beside "open": "mincha sunday" is a minyan's day, not hours.
+const OPEN_ON = new RegExp(`\\b(?:open (?:on |this |next )*${WEEKDAY}|(?:on )?${WEEKDAY} open)\\b`)
+
+const ON_DAY = new RegExp(`\\b(?:on |this |next )*${WEEKDAY}\\b`)
+
+/** The weekday in "open sunday", read off the plain words. */
+function readOpenOn(input: string, timeSaid = false): { openOn: OpenOn | null; rest: string } {
+  // With a time already read ("open after 6 on sunday"), the day needs no
+  // "open" of its own.
+  const m = input.match(OPEN_ON) ?? (timeSaid ? input.match(ON_DAY) : null)
+  if (!m) return { openOn: null, rest: input }
+  const name = m[1] ?? m[2]
+  return { openOn: { day: WEEKDAYS[name], label: capital(name) }, rest: input.replace(m[0], ' ') }
+}
 
 const OPEN_HOW: Record<string, OpenAt['how']> = {
   past: 'after', after: 'after', 'later than': 'after',
@@ -571,9 +631,12 @@ const TIMES_CONTEXT = new Set([
 function readTimes(terms: readonly string[], plain: string): TimesAsk | null {
   if (terms.length === 0 || !terms.every((t) => TIMES_CONTEXT.has(t) || t in DAILY_ZMAN)) return null
   const has = (...ws: string[]) => ws.some((w) => terms.includes(w))
-  // Candles without the lighting are the candles: "havdalah candles" is
-  // something to buy, not a time.
-  if (has('candle') && !has('lighting', 'licht', 'bentchen', 'bentching', 'benching')) return null
+  // "Candles" on its own, or with only "when" or a day, is the time (Dec
+  // 16: it found a mikvah that mentions candles). With "havdalah",
+  // "shabbos" or "buy" it is something to buy.
+  if (has('candle') && !has('lighting', 'licht', 'bentchen', 'bentching', 'benching')) {
+    return has('havdalah', 'havdala', 'shabbos') || /\b(buy|get|sell|sells|store|shop|where)\b/.test(plain) ? null : 'candles'
+  }
   const daily = terms.find((t) => t in DAILY_ZMAN)
   if (daily) return DAILY_ZMAN[daily]
   if (has('havdalah', 'havdala', 'motzei', 'motzash') || (has('shabbos') && has('end', 'over', 'out'))) return 'havdalah'
@@ -645,12 +708,12 @@ const SORT_POPULAR =
 const BEST_WORDS = /\b(?:most popular|highest rated|highly rated|top rated|best|better|top|favou?rite|recommend(?:ed|ation|ations)?)\b/g
 export const NEAR_ME = /\b(?:(?:near|close to|closest to|nearest to|around|by|next to) (?:me|here|us)|nearby|near by|close by)\b/g
 const OPEN_TODAY = /\b(?:open (?:today|tonight|later(?: today| tonight)?|this (?:evening|afternoon))|still open (?:today|tonight))\b/g
-const OPEN_NOW = /\b(?:open (?:right now|now|late|on sunday|on friday)|(?:whats|what is|anything|something|who is|whos) open|open)\b/g
+const OPEN_NOW = /\b(?:open (?:right now|now|late)|(?:whats|what is|anything|something|who is|whos) open|open)\b/g
 
 /** The question with "open now" / "open today" taken out, for judging it
  *  without the clock: what the guide has, whatever the hour. */
 export function withoutOpenWords(input: string): string {
-  return plainWords(readOpenAt(input).rest).join(' ').replace(OPEN_TODAY, ' ').replace(OPEN_NOW, ' ').replace(/\s+/g, ' ').trim()
+  return readOpenOn(plainWords(readOpenAt(input).rest).join(' ')).rest.replace(OPEN_TODAY, ' ').replace(OPEN_NOW, ' ').replace(/\s+/g, ' ').trim()
 }
 
 /** The question without the words that set its order, for when the Sort
@@ -680,7 +743,7 @@ export function parseAsk(input: string): AskQuery {
   // Compared by what `replace` removed rather than with `.test()`: both
   // patterns are global, and a global regex's `.test()` keeps its position
   // between calls, so the next query would be checked from the wrong place.
-  const typed = plainWords(clock.rest).join(' ')
+  const typed = plainWords(clock.rest).join(' ').replace(/\bkol (nidrei?)\b/g, 'kolnidre')
   // "Sort by distance", "nearest first": the order, not words to find, and
   // the same order as "near me" (fixes table, Sep 28: it found nothing).
   const sortedNear = typed.replace(SORT_NEAREST, ' ')
@@ -688,10 +751,11 @@ export function parseAsk(input: string): AskQuery {
   const asksPopular = unsorted !== sortedNear
   const withoutNear = unsorted.replace(NEAR_ME, ' ').replace(NEAREST, ' ')
   const nearMe = sortedNear !== typed || withoutNear !== unsorted
-  const withoutToday = withoutNear.replace(OPEN_TODAY, ' ')
-  const openToday = !openAt && withoutToday !== withoutNear
+  const { openOn, rest: withoutDay } = readOpenOn(withoutNear, !!openAt)
+  const withoutToday = withoutDay.replace(OPEN_TODAY, ' ')
+  const openToday = !openAt && !openOn && withoutToday !== withoutDay
   const withoutOpen = withoutToday.replace(OPEN_NOW, ' ')
-  const openNow = !openAt && !openToday && withoutOpen !== withoutToday
+  const openNow = !openAt && !openOn && !openToday && withoutOpen !== withoutToday
   const { excluding, rest: excludedOut } = readExcluding(withoutOpen.replace(/\s+/g, ' ').trim())
   // "A date restaurant", "for a date", "date night": a kind of outing, not
   // the fruit, and nothing a listing says — "date" alone is still dates.
@@ -755,13 +819,14 @@ export function parseAsk(input: string): AskQuery {
   const last = plainWords(raw).at(-1)
   // "Best", "sort by popularity" on its own: every place, in that order,
   // as "near me" on its own already was.
-  if (terms.length === 0 && concepts.length === 0 && !nearMe && !best && !openNow && !openToday && !openAt && !eruv && !times && !meta) {
+  if (terms.length === 0 && concepts.length === 0 && !nearMe && !best && !openNow && !openToday && !openAt && !openOn && !eruv && !times && !meta) {
     const all = words(raw)
-    return { raw, terms: all, concepts, nearMe, openNow, openToday, openAt, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial: typing && all.length > 1 ? (all.at(-1) ?? null) : null }
+    return { raw, terms: all, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial: typing && all.length > 1 ? (all.at(-1) ?? null) : null, typing: typing && last !== undefined && all.at(-1) === fold(last) ? fold(last) : null }
   }
   // Only the word under the cursor, and only if it survived as a term.
-  const partial = typing && last !== undefined && terms.at(-1) === fold(last) && terms.length > 1 ? (terms.at(-1) ?? null) : null
-  return { raw, terms, concepts, nearMe, openNow, openToday, openAt, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial }
+  const stillTyping = typing && last !== undefined && terms.at(-1) === fold(last) ? fold(last) : null
+  const partial = stillTyping && terms.length > 1 ? stillTyping : null
+  return { raw, terms, concepts, nearMe, openNow, openToday, openAt, openOn, best, eruv, times, meta, excluding, within: withinAsked, minyan, partial, typing: stillTyping }
 }
 
 /** The categories a concept stands for in this community: those whose

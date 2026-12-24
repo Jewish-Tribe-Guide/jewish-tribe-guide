@@ -1,17 +1,19 @@
+import { clockMinutes } from '@/lib/clockMinutes'
 import type { CategoryConfig } from './categories'
 import type { FieldRead } from './fieldChanges'
 import type { Proposal } from './messageReader'
 import type { SubmissionSource } from './submissionSource'
 import type { CheckFound, Watch } from './watches'
 import type { MenuSource } from './menuReader'
-import { seasonOf, type UpdateRow } from './scheduleUpdate'
+import { seasonFromNotes, seasonOf, type UpdateRow } from './scheduleUpdate'
 import { CALENDAR_HEADING } from './calendarFeed'
-import { formatDays, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type MinyanDayKey } from './davening'
+import { formatDays, isUsualDayKey, parseTimeToMinutes, TEFILLAH_LABELS, TEFILLAH_ORDER, type MinyanDayKey } from './davening'
 import { DAY_KEYS, fmt12, formatHoursSummary } from './hours'
 import { dateText } from './schedules'
 import { hoursSections } from './hoursSections'
 import { CONTACT_SECTION, googleKeeps } from './contactRead'
 import { THIS_WEEK_SECTION } from './boxDates'
+import { THEIR_WEBSITE } from './sourceNames'
 
 // ── Watching a listing's own web page (the user, Oct 19) ────────────────────
 // A shul's page of its usual minyan times, or a mikvah's page of its hours,
@@ -45,8 +47,10 @@ export const LISTING_PAGE_WATCH_CREATOR = 'listing pages'
 /** Who files its suggestions, as the queue says it. */
 export const LISTING_PAGE_WATCH_NAME = 'Their website (automated)'
 
-/** The longest page text the readers are given. */
-export const MAX_PAGE_TEXT = 8_000
+/** The longest page text the readers are given: the events reader's
+ *  (eventsPageReader.ts). 8,000 cut a month calendar, whose text runs from
+ *  the 1st, before this week (New Rochelle's and Plainview's, Dec 19). */
+export const MAX_PAGE_TEXT = 40_000
 
 /** The `created_by` of a page found from the listing's website by the
  *  morning's search (hoursJob.ts), not given by an admin. Read the same. */
@@ -122,10 +126,20 @@ export function hoursNowIntro(name: string, category: Pick<CategoryConfig, 'deta
   return [
     `What the guide lists for ${name} now, only so you can tell which hours the page gives:`,
     ...lines,
-    'Give every weekly hours the page states, the ones that match the guide too, and only what the page says. Leave out a day whose time is set by candle lighting, sunset or appointment: weekly hours can’t hold it.',
+    'Give every weekly hours the page states, the ones that match the guide too, and only what the page says. Leave out a day whose time is set by sunrise, sunset, candle lighting or appointment: weekly hours can’t hold it.',
+    // Mikvahs that say what they don't do (Dec 20): Scarsdale's "We do not
+    // allow Toiveling" read as a keilim note, Adat Yeshurun's "exclusively
+    // a women's mikvah" as a men's one; either would show the section as
+    // offered. Beth Jacob's community mikvah page gave its women's mikvah
+    // men's and keilim notes. Dec 22, the user: a place is where it is
+    // ("it's not about what the shul names, it's about where it is"), and
+    // Beth Jacob's community mikvah is in the same building, 3778 Park
+    // Blvd, so its men's and keilim hours are this listing's after all.
+    'When the page says the mikvah doesn’t offer a section (no keilim, women only), give nothing for that section, not even a note.',
+    `A mikvah is where it is, not what the shul calls it: hours for a mikvah at ${typeof listing.address === 'string' && listing.address.trim() ? `${name}’s address (${listing.address.trim()})` : `${name}’s address`} or in its building are ${name}’s, whatever the page names it. A page about a mikvah at another address gives nothing.`,
     ...(notes.length
       ? [
-          'Give each section’s notes too: what its hours can’t hold (by appointment, how far ahead to book, times set by candle lighting, Motzei Shabbos, where the entrance is), in the page’s own words. When the guide’s note already says what the page says, give the guide’s note unchanged.',
+          'Give each section’s notes too: what its hours can’t hold (by appointment, how far ahead to book, times set by sunrise, sunset or candle lighting, Motzei Shabbos, where the entrance is, a door code), all of them together in one note, in the page’s own words. When the guide’s note already says what the page says, give the guide’s note unchanged.',
         ]
       : []),
   ].join('\n')
@@ -138,14 +152,44 @@ export function listingPageLabel(name: string, reads: PageReads): string {
 /** The hours changes the message reader read for this listing, and only
  *  hours: a page's phone or address is for another day. A page that names
  *  no other place is about this one, so a proposal for no place counts. */
+/** Hours with both ends, or closed. One end only is half of what the
+ *  page said: Denver's "Sun-Thu: Sunrise to Noon" read as "closes 12:00
+ *  PM" (Dec 20). Its notes carry it in the page's words instead. */
+const wholeHours = (h: { open?: string | null; close?: string | null; closed?: boolean }) => h.closed || (!!h.open && !!h.close)
+
 export function hoursReads(proposals: Proposal[], listingId: string, keys: readonly string[], notes: readonly string[] = []): FieldRead[] {
   const wanted = new Set(keys)
   const noted = new Set(notes)
   return proposals.flatMap((p) =>
     p.kind === 'fields' && (p.listingId === listingId || (p.listingId === null && !p.ask))
-      ? p.changes.filter((c) => (wanted.has(c.key) && c.hours) || (noted.has(c.key) && typeof c.value === 'string' && c.value.trim() !== ''))
+      ? p.changes.filter((c) => (wanted.has(c.key) && c.hours && wholeHours(c.hours)) || (noted.has(c.key) && typeof c.value === 'string' && c.value.trim() !== ''))
       : [],
   )
+}
+
+/** A section's notes come from the page that gives its hours (the user,
+ *  Dec 21). Lower Merion's home page gives the women's hours and notes,
+ *  and its appointments and FAQ pages each gave the women's notes again
+ *  in other words, so every read replaced the last one's. A page that
+ *  doesn't give a section's hours drops its notes for that section when
+ *  another of the place's pages last gave them; with no such page its
+ *  notes stand. `left`: what it dropped, and to which page. */
+export function notesFromHoursPage(
+  changes: FieldRead[],
+  sections: readonly { label: string; hours: string | null; notes: string | null }[],
+  elsewhere: readonly { url: string; hours: readonly string[] }[],
+): { changes: FieldRead[]; given: string[]; left: { label: string; url: string }[] } {
+  const given = sections.flatMap((s) => (s.hours && changes.some((c) => c.key === s.hours) ? [s.hours] : []))
+  const left: { label: string; url: string }[] = []
+  const drop = new Set<string>()
+  for (const s of sections) {
+    if (!s.notes || !s.hours || given.includes(s.hours) || !changes.some((c) => c.key === s.notes)) continue
+    const owner = elsewhere.find((p) => p.hours.includes(s.hours!))
+    if (!owner) continue
+    drop.add(s.notes)
+    left.push({ label: s.label, url: owner.url })
+  }
+  return { changes: changes.filter((c) => !drop.has(c.key)), given, left }
 }
 
 /** A section's note as read, or the listing's own when the two say the
@@ -191,9 +235,13 @@ export function checkFrom(source: Pick<MenuSource, 'text' | 'pdf'>, opts: { pict
 
 /** A clock time as the site writes it ("6:45am" → "6:45 AM"); a time
  *  that isn't a clock ("15 min before sunset") as the page wrote it. */
-function clockText(time: string): string {
-  if (!/^\d{1,2}:\d{2}\s*(am|pm)?$/i.test(time.trim())) return time
-  const m = parseTimeToMinutes(time)
+export function clockText(time: string): string {
+  // A calendar's "6:00p" and a page's "6:00 p.m." are one time, written
+  // one way: left as written, The Temple's Friday service came from two
+  // pages as "6:00p" and "6:00 PM" and was listed twice (Dec 23).
+  if (!/^\d{1,2}:\d{2}\s*(am|pm|a\.m\.|p\.m\.|a|p)?$/i.test(time.trim())) return time
+  const m = clockMinutes(time)
+  if (m === null) return time
   return fmt12(`${Math.floor(m / 60)}:${m % 60}`)
 }
 
@@ -216,11 +264,21 @@ function dayRuns(days: readonly MinyanDayKey[]): string {
  *  what the page gives, never the listing's times it left alone. */
 
 export function timesReadLines(rows: readonly UpdateRow[]): string[] {
-  const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; days: MinyanDayKey[] }>()
+  // Two minyanim at one time on one day are two lines, not one.
+  // Its notes too, so two at one time say what tells them apart (Shomrai
+  // Emunah's two rooms, Dec 19); a season in them is said as the season.
+  const noted = (notes: string | undefined) => {
+    const n = seasonFromNotes({ notes }).notes
+    if (!n) return ''
+    // A mark the page writes in brackets, "(BM)", keeps its own (Teaneck,
+    // Dec 20: "((BM))").
+    return /^\(/.test(n) ? ` ${n}` : ` (${n})`
+  }
+  const weekly = new Map<string, { tefillah: UpdateRow['tefillah']; time: string; season: string; note: string; days: MinyanDayKey[] }[]>()
   const dated: UpdateRow[] = []
   for (const r of rows) {
     if (r.status === 'gone' || r.status === 'kept') continue
-    if (!(DAY_KEYS as readonly string[]).includes(r.day)) {
+    if (!isUsualDayKey(r.day)) {
       dated.push(r)
       continue
     }
@@ -228,18 +286,22 @@ export function timesReadLines(rows: readonly UpdateRow[]): string[] {
     // "· Summer": a page that gives both seasons says which is which.
     const s = r.season ?? seasonOf({ notes: r.notes })
     const season = s ? ` · ${s === 'summer' ? 'Summer' : 'Winter'}` : ''
-    const key = `${r.tefillah} ${time}${season}`
-    const g = weekly.get(key) ?? { tefillah: r.tefillah, time, season, days: [] }
-    if (!g.days.includes(r.day as MinyanDayKey)) g.days.push(r.day as MinyanDayKey)
-    weekly.set(key, g)
+    const note = noted(r.notes)
+    const key = `${r.tefillah} ${time}${season}${note}`
+    const groups = weekly.get(key) ?? []
+    let g = groups.find((x) => !x.days.includes(r.day as MinyanDayKey))
+    if (!g) groups.push((g = { tefillah: r.tefillah, time, season, note, days: [] }))
+    g.days.push(r.day as MinyanDayKey)
+    weekly.set(key, groups)
   }
   const order = (t: UpdateRow['tefillah'], time: string) => TEFILLAH_ORDER.indexOf(t) * 10_000 + (parseTimeToMinutes(time) || 0)
   const lines = [...weekly.values()]
+    .flat()
     .sort((a, b) => order(a.tefillah, a.time) - order(b.tefillah, b.time))
-    .map((g) => `${TEFILLAH_LABELS[g.tefillah]} ${dayRuns(g.days)} ${g.time}${g.season}`)
+    .map((g) => `${TEFILLAH_LABELS[g.tefillah]} ${dayRuns(g.days)} ${g.time}${g.season}${g.note}`)
   const once = [...dated]
     .sort((a, b) => a.day.localeCompare(b.day) || order(a.tefillah, a.time) - order(b.tefillah, b.time))
-    .map((r) => `${TEFILLAH_LABELS[r.tefillah]} ${dateText(r.day, { weekday: true })}${r.occasion ? ` (${r.occasion})` : ''} ${clockText(r.time)}`)
+    .map((r) => `${TEFILLAH_LABELS[r.tefillah]} ${dateText(r.day, { weekday: true })}${r.occasion ? ` (${r.occasion})` : ''} ${clockText(r.time)}${noted(r.notes)}`)
   return [...lines, ...once]
 }
 
@@ -294,7 +356,7 @@ export function listingPageSource(listingName: string, url: string, on: string, 
   return {
     readBy: 'ai',
     from: `${listingName}’s website`,
-    named: listingName,
+    named: THEIR_WEBSITE,
     note: `From their website, ${seen} ${on}: ${url}`,
     ...(text ? { original: text.slice(0, MAX_PAGE_TEXT) } : {}),
   }

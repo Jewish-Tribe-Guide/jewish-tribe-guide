@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Phone and website: underlined or not, Dec 13</title><style>
+*{box-sizing:border-box}body{font-family:-apple-system,system-ui,sans-serif;background:#e5e5ea;margin:0;padding:24px;color:#1c1c1e}
+main{max-width:1500px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:36px 0 8px}
+p,li{font-size:15px;color:#3a3a3c;line-height:1.5}p{margin:0 0 12px;max-width:940px}
+.row{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-start}
+.lab{font-size:15px;font-weight:800;margin:0 0 6px}.lab small{display:block;font-weight:500;color:#6e6e73;font-size:13.5px;margin-top:3px}
+.card{background:#fff;border-radius:14px;border:1px solid #8e8e93;padding:12px}.card img{display:block}.ph img{width:330px}.pc img{width:520px}
+.box{background:#fff;border-radius:10px;padding:14px 18px;margin-top:18px;max-width:940px}.box ul{margin:6px 0;padding-left:20px}
+</style></head><body><main>
+<h1>Phone and website: underlined, or the icon alone</h1>
+<p>The dev site (Dec 13). Every phone, website and email already has its icon beside it. A (today): the words are underlined too. B: the same row with no underline; the icon and the row's height say it's tappable. On a phone the Call and Website buttons at the top are unchanged either way.</p>
+<h2>A listing's details (Fitz on 4th)</h2>
+<div class="row">
+ <div><div class="lab">A · today<small>Phone</small></div><div class="card ph"><img src="contacts-underline-dec13/phone-restaurant-today.png"></div></div>
+ <div><div class="lab">B · no underline<small>Phone</small></div><div class="card ph"><img src="contacts-underline-dec13/phone-restaurant-icons.png"></div></div>
+</div>
+<div class="row" style="margin-top:22px">
+ <div><div class="lab">A · today<small>Computer</small></div><div class="card pc"><img src="contacts-underline-dec13/computer-restaurant-today.png"></div></div>
+ <div><div class="lab">B · no underline<small>Computer</small></div><div class="card pc"><img src="contacts-underline-dec13/computer-restaurant-icons.png"></div></div>
+</div>
+<h2>A hospital's contacts (HUP, Bikur cholim help)</h2>
+<div class="row">
+ <div><div class="lab">A · today<small>Phone</small></div><div class="card ph"><img src="contacts-underline-dec13/phone-hospital-today.png"></div></div>
+ <div><div class="lab">B · no underline<small>Phone</small></div><div class="card ph"><img src="contacts-underline-dec13/phone-hospital-icons.png"></div></div>
+</div>
+<div class="row" style="margin-top:22px">
+ <div><div class="lab">A · today<small>Computer</small></div><div class="card pc"><img src="contacts-underline-dec13/computer-hospital-today.png"></div></div>
+ <div><div class="lab">B · no underline<small>Computer</small></div><div class="card pc"><img src="contacts-underline-dec13/computer-hospital-icons.png"></div></div>
+</div>
+<div class="box"><b>Checked against the decisions</b><ul>
+<li>Changes Dec 12's "a listing's links are underlined ink" (lessBlue.test.ts pins it); B would undo that part only, ink stays.</li>
+<li>No clutter: B is quieter, one mark (the icon) instead of two.</li>
+<li>Risk in B, seen above: in a listing's details the phone and website then look exactly like the address, which isn't tappable. In the hospital contacts every icon row is a link, so B reads fine there.</li>
+<li>Also in B: a website in a sentence, or a row whose icon isn't a phone or globe (Certification), reads as plain text. The underline is what tells those apart.</li>
+<li>Whole-text links and 44px rows: unchanged.</li>
+</ul></div>
+</main></body></html>

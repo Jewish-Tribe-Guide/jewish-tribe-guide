@@ -18,7 +18,6 @@ import { resolveCapabilities, bandImageFor, holdsListings } from '@/lib/categori
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useIsMobile } from '@/lib/useIsMobile'
 import type { ParamsOpts } from '@/components/resources/GenericDirectory'
-import { parseTappedMinyan } from '@/components/resources/TappedMinyan'
 
 // Loaded when Edit is opened, not with the page: it was ~55 KB of every
 // category page's first download (Nov 22), for a screen few visitors open.
@@ -72,9 +71,6 @@ export type FindResourcesProps = {
   /** `?match=` — the search that found `?item=`, for its listing to mark
    *  what matched. */
   searchMatch?: string | null
-  /** `?minyan=` — the minyan in Minyanim by time that opened `?item=` or
-   *  this listing's own link, for its listing to open on (TappedMinyan). */
-  searchMinyan?: string | null
   /** `?q=` */
   searchQuery?: string | null
   /** `?openNow=1` */
@@ -93,6 +89,7 @@ export type FindResourcesProps = {
   /** `?day=` — the day the Minyanim view opens on. See
    *  GenericDirectory's own doc on `initialDaveningDay`, which this becomes. */
   searchDaveningDay?: string | null
+  searchDaveningTime?: string | null
   /** Pushes a change to these query params, keeping the path — a no-op
    *  default is safe: nothing in the fallback render (no query string yet)
    *  can be interacted with before hydration swaps in the real, connected
@@ -114,13 +111,13 @@ export default function FindResources({
   onUp,
   searchItem = null,
   searchMatch = null,
-  searchMinyan = null,
   searchQuery = null,
   searchOpenNow = null,
   searchFilters = null,
   searchForm = null,
   searchDavening = null,
   searchDaveningDay = null,
+  searchDaveningTime = null,
   onParamsChange = () => {},
 }: FindResourcesProps) {
   // Zmanim is a city-wide resource. It anchors on the visitor's typed address
@@ -171,6 +168,7 @@ export default function FindResources({
   const initialOpenNow = searchOpenNow === '1'
   const openMinyanimView = searchDavening === '1'
   const initialDaveningDay = searchDaveningDay ?? undefined
+  const initialDaveningTime = searchDaveningTime ?? undefined
 
   const setParams = onParamsChange
 
@@ -371,7 +369,7 @@ export default function FindResources({
       <>
         {sharedTurnstileWidget}
         <ResourceLoader
-          key={category.id + (openMinyanimView ? `-davening${initialDaveningDay ?? ''}` : '')}
+          key={category.id + (openMinyanimView ? `-davening${initialDaveningDay ?? ''}${initialDaveningTime ?? ''}` : '')}
           category={category}
           items={listings}
           anchor={anchor}
@@ -380,12 +378,12 @@ export default function FindResources({
           // phone shows it as a page of its own (see GenericDirectory).
           linkedItemId={initialItemId && !searchItem ? initialItemId : null}
           reopenMatch={searchMatch}
-          tappedMinyan={parseTappedMinyan(searchMinyan, searchItem ?? initialItemId)}
           initialSearch={initialSearch ?? undefined}
           initialOpenNow={initialOpenNow}
           initialFilters={searchFilters}
           openMinyanimView={openMinyanimView}
           initialDaveningDay={initialDaveningDay}
+          initialDaveningTime={initialDaveningTime}
           onUp={onUp}
           upLabel="Home"
           onAdd={() => openAction({ mode: 'create' })}

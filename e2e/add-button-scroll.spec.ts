@@ -24,7 +24,8 @@ async function open(page: Page, path: string) {
 }
 
 async function wheel(page: Page, dy: number) {
-  await page.mouse.move(100, 300)
+  // Right of the computer's side column, which scrolls on its own.
+  await page.mouse.move(page.viewportSize()!.width - 60, 300)
   await page.mouse.wheel(0, dy)
 }
 
@@ -56,12 +57,26 @@ test('a phone’s category page has Tell us in the header', { tag: '@mobile' }, 
   await checkPhone(page, `/philly/${category.id}`)
 })
 
-test('a computer keeps Tell us in the header while scrolling', { tag: '@desktop' }, async ({ page }) => {
-  await open(page, '/philly')
-  await expect(add(page)).toHaveAttribute('data-testid', 'header-add')
-  await wheel(page, 400)
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100)
-  await expect(add(page)).toBeVisible()
+// A computer's home (board D4) and category pages (board P5, Dec 16) have
+// no top bar: Tell us and Set location sit across from the search, as
+// Slack's and Gmail's views start at their search. A window too short for
+// that layout (under 640px tall) keeps the header, and its Tell us.
+test('a computer’s category page has no header: Tell us is across from the search', { tag: '@desktop' }, async ({ page, request }) => {
+  const { category } = await largestCategory(request, 'philly')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await open(page, `/philly/${category.id}`)
+  await expect(page.locator('[data-site-header]')).toBeHidden()
+  const top = page.getByTestId('category-top-actions')
+  await expect(top.getByTestId('header-add')).toBeVisible()
+  await expect(top.getByRole('button', { name: /location|Live/i })).toBeVisible()
+  const [search, tell] = await Promise.all([page.getByTestId('category-ask-box').boundingBox(), top.boundingBox()])
+  expect(Math.abs(search!.y - tell!.y), 'on the search’s line').toBeLessThanOrEqual(2)
+  expect(Math.round(search!.y), 'at the top of the page').toBeLessThan(48)
+  // The sr-only h1 still names the page.
+  await expect(page.getByRole('heading', { level: 1, name: category.pluralLabel })).toHaveCount(1)
+
+  await page.setViewportSize({ width: 1280, height: 600 })
+  await expect(page.locator('[data-site-header]')).toBeVisible()
 })
 
 // The header's Tell us (D1) beside the nav and Set location pushed a

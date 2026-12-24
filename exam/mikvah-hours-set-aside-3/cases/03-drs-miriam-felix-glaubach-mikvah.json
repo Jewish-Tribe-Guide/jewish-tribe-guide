@@ -1,0 +1,196 @@
+{
+ "id": "03-drs-miriam-felix-glaubach-mikvah",
+ "place": "Drs. Miriam & Felix Glaubach Mikvah",
+ "url": "https://www.dortikvah.org/mikvah/campaign",
+ "capturedAt": 1798035228360,
+ "communityName": "Drs. Miriam & Felix Glaubach Mikvah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-drs-miriam-felix-glaubach-mikvah",
+  "category": "mikvah",
+  "name": "Drs. Miriam & Felix Glaubach Mikvah",
+  "address": "1645 Raoul Wallenberg Blvd, Charleston, SC, Charleston, SC 29407",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.dortikvah.org/mikvah/campaign",
+  "text": "top of page\nב\"ה\nA Spa for the Soul\nTHE ​CHARLESTON MIKVAH CAMPAIGN\nThis page provides details about the Charleston Mikvah Campaign, timeline, construction, and educational resources.\nFor current information about the Drs. Miriam & Felix Glaubach Mikvah or for appointment details, visit dortikvah.org/mikvah\nTOGETHER WE BUILT IT!\nOur new Mikvah is a 21st-century, state-of-the-art creation rooted in ancient tradition. A spa for the soul, designed to serve the Jewish community of today.\n​\nThe Mikvah was built to meet the urgent needs of the Jewish community in Charleston, South Carolina. It is a stunning facility where women from throughout the community and beyond can fulfill this most special and beautiful mitzvah. It will also serve to promote the observance of the laws of family purity (Taharat Hamishpacha).\nTIMELINE & CONSTRUCTION\nFloor plan\nFirst stage of building\nThe Mikvah construction zone\nGROUNDBREAKING CEREMONY\nWith gratitude to the Almighty, on Wednesday, May 15, 2024, (ז' אייר תשפ\"ד) we poured the concrete for the Mikvah pools. This special procedure was supervised by Reb Chaim Eichenstein, a visiting expert from MikvahUSA.\nView the full groundbreaking event album here\nGRAND MIKVAH OPENING RECEPTION\n​\nOn Sunday, September 14, 2025, (כ\"א אלול תשפ\"ה), we held a special dedication reception with our partners, donors, MikvahUSA Rabbanim, and community members to celebrate the historic Grand Opening of the Drs. Miriam & Felix Glaubach Mikvah at a special dedication reception!\nView the full grand opening event album here\nMIKVAH CAMPAIGN PROGRESS\n$1,211,475\n$1,200,000\n100.96% of capital goal\nDonate Now!\nCAUSEMATCH FUNDRAISER\nThank you to the dedicated ambassadors, the 300+ donors, the anonymous matcher, and of course, the early partners , who made our June 2–3, 2024 crowdfunding campaign such a success.\nWe were challenged to raise $150,000 in just 36 hours. In the end, we SMASHED that goal!\nView our campaign at causematch.com/mikvah\nDEDICATION OPPORTUNITIES\nSEE THE DONOR INTEREST FORM BELOW\n​\nEach dedication opportunity will have a place of permanent acknowledgment.\nPledges may be paid over multiple years and can be made via check, cash, or credit card.\nDEDICATION\nDONATION\nSTATUS\nMikvah Name\n$200,000\nRESERVED\nMikvah Pool (Bor Tevilah)\n$150,000\nRESERVED\nPreparation Room 1\n$150,000\nRESERVED\nPreparation Room 2\n$150,000\nRESERVED\nWaiting Room\n$100,000\nAvailable\nReception Area\n$50,000\nRESERVED\nבור השקה / Reservoir Pool\n$50,000\nRESERVED\nבור זריעה / Seeding Pool\n$50,000\nRESERVED\nWraparound Corridor\n$25,000\nRESERVED\nEntrance Garden\n$15,000\nRESERVED\nCourtyard\n$18,000\nRESERVED\nHousekeeping Room\n$15,000\nRESERVED\nKeilim Mikvah\n$12,500\nRESERVED\nMaintenance Room (Water Storage & Hoist)\n$10,000\nAvailable\nADA Handicap Hoist\n$7,500\nAvailable\nRitual Washing Station\n$7,500\nRESERVED\nCourtyard Gates\n$3,600\nRESERVED\nMezuza (Front Entrance)\n$1,800\nRESERVED\nMezuza (Corridor)\n$1,800\nRESERVED\nMezuza (Reception)\n$1,800\nRESERVED\nCHODESH HONORS\nUpkeep made possible by monthly sponsors\nTIER\nDONATION\nGold\n$3,600\nSilver\n$1,800\nBronze\n$360\nDONOR INTEREST FORM\nFirst Name\nLast Name\nEmail\nDedication Opportunities List\nChodesh Honors List\nOther Donation $\nDedication or Honor Details\nCount me in!\nTHE MIKVAH COMMITTEE\nThe Mikvah Committee was formed to assist with the interior design, educational programming, and ongoing running of the Mikvah.\nCommittee details can be found at dortikvah.org/leadership\nPlanning the interior design\nThe committee visiting the construction site\nPARTNERS AND DONORS\nWe are grateful to Mikvah USA for their financial support, practical assistance, and halachic guidance throughout this special project.\nWith deep gratitude to Anita Zucker, Jonathan Zucker, and family for their extraordinary generosity in contributing the Mikvah property, funding the architecture team & more, and for their unwavering support as dedicated financial patrons.\n-\n• Shevet Glaubach - Mikvah Naming: Drs. Miriam & Felix Glaubach Mikvah\n-\n• Rubin Family Endowment - Preparation Room One, dedicated with love to the Charleston Jewish Community\nלעילוי נשמת אבי מורי אברם בן יוסף נפטר י׳ שבט תשל״ג\n• Linda and David Gilston - Preparation Room Two\n• Family Scher (MikvahUSA) - בור טבילה / Mikvah Pool ,\nלע ״ נ האשה החשובה מרת גיטל ע ״ ה בת יבלחט ״ א הרה ״ ג ר ׳ אהרן מנחם שליט ״ א, נפטרה כ ׳ ניסן תשפ ״ ה, זכות טהרת ישראל יגן בעדה סלה\n• Yossi and Estie Snyder and Rafi and Suri Weiss of Brooklyn, NY (MikvahUSA) - whose generosity ensured the mikvah’s completion\n-\n• Kahal Kol Torah of Brooklyn, NY, Rav Lipa Geldwerth Shlita and congregants (MikvahUSA) - גומר המקוה / Gomer Hamikvah (completing the mikvah), as a zechus for their entire Kehilla, may Hashem grant them boundless Bracha and Hatzlacha\n• Mr. and Mrs. Shimon Greisman (MikvahUSA)\nלע״נ ר׳ ראובן בן הרב ישעיהו אליהו ואת חוואליא לאה בת הרב דוד הוכברג ולע״נ ר׳ ברוך בן הרב יעקב גרייזמאן\n• Anonymous (MikvahUSA) - בור מי גשמים / Rainwater Pool\nלע״נ האשה החשובה נחמה ע״ה בת ר׳ אהרן הכהן נחמה (פאם) שוורצמאן ג׳ תמוז תשע״ז\n• Nussi and Chayale Kaufman, Lakewood, NJ (MikvahUSA) - בור מי גשמים / Rainwater Pool\nלזכות הצלחת בניהם ובנותיהם בתורה ויראת שמים\n• Barbie and Lenny Zucker - Reception Area, in honor of Rabbi Sholom S. Mimran and Family\n• Family R. Wolf (MikvahUSA), ברכת הטבילה / Birchat Hatevilah\nלזכות בנינו היקרים מרדכי וחיים ישראל ני״ו ע״י משפחת וואלף\n• Drs. Miriam and Felix Glaubach - Mikvah Courtyard\n• Jennifer and Yonah Barger - Entrance Garden\n• Barbara and Lowell Epstein, Lynn and Paul Rundbaken, Lynn and Mark Hunsinger, and Susan Chase & family - Housekeeping Room, in memory of Phyllis Shorago\n• Marcie and David Rosenberg - Keilim Mikvah\n• Ezra and Lauren Kest (MikvahUSA)\n• Susan, Ben, Sam, and Hannah Chase - Wraparound Corridor\n-\n• Andrea and Ira Berendt - Ritual Washing Station\n• Lori and Slade Gleaton - Mezuza (Housekeeping Room)\n• Ashley and Michael Kirshtein - Mezuza (Maintenance Room), in memory of Uncle Allan Levin\n• The Danesh, Chadorchi, and Zahabian Families\n• Henry and Sylvia Yaschik Foundation\n• Jason, Samantha, Harry & Felix Goldberg\n• Nathan Kirshstein\n• Jennifer Schager - Courtyard Gates, to all the Jewish women in the past, present, and future\n• Arlene and Peter Rosenthal\n• Michelle Waters and Elie Avrahami\n• Anonymous - Mezuza (Corridor), in honor of a Woman of Valor\n• Anonymous - Mezuza (Reception), in memory of Linda Kirshstein\n• Anonymous\n• Anonymous\n• Esther and David Beckman - Mezuza (Entrance)\n• Susan Addlestone and Nico Berlijn\n• Debbie, Greg, and Truere Rothschild\n• Katie Bielsky\n• Leeron and Raanan Dobkin\n• Stuart Feldman\n• The Lester M & Sally Entin Foundation\n• Charles Lipman\n• Josh Nass\n• The Stonefield Family\n• Ruth and Barry Warren - Mezuza (Exit)\n-\nAnd many other contributions under $1,800...\nSee also causematch.com/mikvah\nObserving Taharat Hamishpacha is a time-tested segula for children, health, and prosperity.\nBy partnering to create this space for Charleston Jewish women, you join a dedicated group building for ourselves and for future generations.\nVISIT\n1645 Raoul Wallenberg Blvd.\nCharleston, SC 29407\nCONNECT\nCONTACT\n​ Phone: (000) 000-0000\nEmail: name@example.org\n&copy; 2026 Congregation Dor Tikvah\nbottom of page"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [
+   "Women’s Notes: For current information about the Drs. Miriam & Felix Glaubach Mikvah or for appointment details, visit dortikvah.org/m…",
+   "Keilim Notes: For current information about the Drs. Miriam & Felix Glaubach Mikvah or for appointment details, visit dortikvah.org/m…"
+  ],
+  "byClaude": [
+   "Women’s Notes: For current information about the Drs. Miriam & Felix Glaubach Mikvah or for appointment details, visit dortikvah.org/m…",
+   "Keilim Notes: For current information about the Drs. Miriam & Felix Glaubach Mikvah or for appointment details, visit dortikvah.org/m…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

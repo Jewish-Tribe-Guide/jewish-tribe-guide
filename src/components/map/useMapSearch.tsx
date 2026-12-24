@@ -130,7 +130,6 @@ export function useMapSearch({
     countCommunity ? (
       <AskTheGroup
         query={text.trim()}
-        nothingClose
         sharePath={routes.ask(countCommunity, text.trim())}
         // The same Add as the home search's (tracker 115, one path for
         // every Add): "Add a place", the words in "What's it called?".

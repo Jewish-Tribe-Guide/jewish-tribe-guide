@@ -1,0 +1,194 @@
+{
+ "id": "23-mikvah-congregation-beth-jehudah",
+ "place": "Mikvah Congregation Beth Jehudah",
+ "url": "https://bethjehudah.org/information/",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah Congregation Beth Jehudah",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-congregation-beth-jehudah",
+  "category": "mikvah",
+  "name": "Mikvah Congregation Beth Jehudah",
+  "address": "3100 North 52nd Street, Milwaukee, WI 53216",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://bethjehudah.org/information/",
+  "text": "The Vibrant Force of Yiddishkeit in Milwaukee, WI - Rabbi Michel Twerski\nShul Information\nHow to Contact Us:\nCongregation Beth Jehudah\n3100 North 52 nd Street\nMilwaukee, WI 53216-3280\n(000) 000-0000 (Voice)\n(000) 000-0000 (FAX)\nE-Mail the Shul Office at: name@example.org\nE-Mail the Webmaster at: name@example.org with suggestions, corrections, comments.\nEruv status line: (414) 444-ERUV (3788)\nMikvah line: (000) 000-0000 (To make appointments)\nWhere We Are:\nClick here “ View on Google Maps ” or on the map and then use the Google Maps “Directions” button to get to us from where you are.\nTo Join our E-Mail List:\nTo subscribe to our shul e-mail notification list please e-mail: name@example.org , and then wait for the confirmation e-mail from Google and then reply to that confirmation e-mail. This e-mail list is intended mainly for the members, family and friends of the CBJ community. The list owner will make the final decision on requests to join.\nDUE TO SERIOUS HEALTH CONCERNS, ANY KIND OF NUTS, NUT PRODUCT OR PEANUT PRODUCTS, INCLUDING GRANOLA BARS ARE BANNED IN THE SHUL. THIS INCLUDES EATING, SERVING, ETC. NO NUTS ALLOWED IN SHUL AT ANYTIME!\nOut of respect for those people in our shul who have sensitivities and allergies, we ask individuals to refrain from wearing scented products. “No scents make good sense!”\nHaRav Michel Twerski Shli’ta respectfully requests that you turn off or silence your cell phone during davening so your calls, texts, or other notifications do not bother those trying to daven with concentration. Thank you for your cooperation!\nYou must obtain permission to park on Milwaukee City streets on weeknights. Night parking permission is not required for Saturday night / Sunday morning. If you do not have permission, you risk getting a parking ticket. Obtain permission on-line: mpw.Milwaukee.gov/services/np_permission or call Milwaukee City Night Parking Permission – (000) 000-0000.\nOur Rabbis and Officers – 2026/7 – 5786/7\nRabbi Michel Twerski\nRabbi\nRabbi Benzion Twerski\nAssistant Rabbi\nRabbi Chaim Twerski\nAssistant Rabbi\nMr. Gerardo Krisztal\nPresident\nMr. Julius Ertel, Z”L\nPast-President\nMr. Daniel Hyman\nVice President\nMs. Debra Askotzky\nSecretary\nMrs. Judith Lensky\nTreasurer\nRabbi Yitzchak Lubchansky\nGabbai\nRabbi Shlomo Jarcaig\nGabbai Sheni\nMrs. Miriam Yarmush\nAdministrator\nMr. Marty Bryskier\nWebmaster\nBoard of Trustees\nMs. Debra Askotzky\nMr. Mordechai Bates\nMr. Yitzchok Fox\nMr. Gavi Krinski\nRabbi Yehoshua Sadowski\nMrs. Marni Scott\nMrs, Chani Skier\nMr. Joseph Wise\nMr. Zach Zussman\nTop of page ↑\nDonate\nPlease see the Shul Calendar page for CBJ specific times.\nCopyright 1999-2026, Congregation Beth Jehudah, all rights reserved."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Mikvah line: (000) 000-0000 (To make appointments)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Mikvah line: (000) 000-0000 (To make appointments)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

@@ -1,0 +1,720 @@
+{
+ "id": "13-beachwood-kehilla",
+ "place": "Beachwood Kehilla",
+ "url": "https://www.beachwoodkehilla.com/",
+ "capturedAt": 1797975369919,
+ "communityName": "Beachwood Kehilla",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-beachwood-kehilla",
+  "category": "synagogue",
+  "name": "Beachwood Kehilla",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.beachwoodkehilla.com/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-20 (Sun): Asarah B'Tevet\n2026-12-20 (Sun) 6:18 AM: Fast Begins\n2026-12-20 (Sun) 7:30 AM: Shacharit\n2026-12-20 (Sun) 4:30 PM: Mincha/Maariv\n2026-12-20 (Sun) 5:38 PM: Fast Concludes\n2026-12-21 (Mon) 6:45 AM: Shacharit\n2026-12-21 (Mon) 7:45 PM: Maariv\n2026-12-22 (Tue) 6:55 AM: Shacharit\n2026-12-22 (Tue) 7:45 PM: Maariv\n2026-12-23 (Wed) 6:55 AM: Shacharit\n2026-12-23 (Wed) 7:45 PM: Maariv\n2026-12-24 (Thu) 6:45 AM: Shacharit\n2026-12-24 (Thu) 4:45 PM: Mincha/Maariv\n2026-12-25 (Fri) 7:30 AM: Shacharit\n2026-12-25 (Fri) 4:43 PM: Candle Lighting\n2026-12-25 (Fri) 4:43 PM: Mincha/Kabbalat Shabbat/Maariv\n2026-12-26 (Sat): Parshat VaYChi\n2026-12-26 (Sat) 8:30 AM: Tehillim Class\n2026-12-26 (Sat) 9:00 AM: Shacharit\n2026-12-26 (Sat) 4:00 PM: Study Group\n2026-12-26 (Sat) 4:40 PM: Mincha\n2026-12-26 (Sat) 5:49 PM: Havdalah\n2026-12-27 (Sun) 7:30 AM: Shacharit\n2026-12-27 (Sun) 4:45 PM: Mincha/Maariv\n2026-12-28 (Mon) 6:45 AM: Shacharit\n2026-12-28 (Mon) 7:45 PM: Maariv\n2026-12-29 (Tue) 6:55 AM: Shacharit\n2026-12-29 (Tue) 7:45 PM: Maariv\n2026-12-30 (Wed) 6:55 AM: Shacharit\n2026-12-30 (Wed) 7:45 PM: Maariv\n2026-12-31 (Thu) 6:45 AM: Shacharit\n2026-12-31 (Thu) 4:50 PM: Mincha/Maariv\n2027-01-01 (Fri) 7:30 AM: Shacharit\n2027-01-01 (Fri) 4:48 PM: Mincha/Kabbalat Shabbat/Maariv\n2027-01-01 (Fri) 4:48 PM: Candle Lighting\n2027-01-02 (Sat): Parshat Sh'mot\n2027-01-02 (Sat) 8:30 AM: Tehillim Class\n2027-01-02 (Sat) 9:00 AM: Shacharit\n2027-01-02 (Sat) 4:00 PM: Study Group\n2027-01-02 (Sat) 4:45 PM: Mincha\n2027-01-02 (Sat) 5:54 PM: Havdalah\n\nBuilt on a foundation of Torah values and fostering of personal growth, Beachwood Kehilla is unique in its mission, embracing both those who have traveled the path of Torah observance their entire lives as well as those just beginning the journey.\nDavening Schedule\nPayments & Donations\nSponsor a Kiddush\nJoin Beachwood Kehilla\nContact Us\nZ'man Kehilla LaKol\nUpcoming Events\nThere are no events scheduled\n&copy;2026 Beachwood Kehilla",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-22",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-22 (Tue) 6:55 AM: Shacharit",
+     "2026-12-22 (Tue) 7:45 PM: Maariv",
+     "2026-12-23 (Wed) 6:55 AM: Shacharit",
+     "2026-12-23 (Wed) 7:45 PM: Maariv",
+     "2026-12-24 (Thu) 6:45 AM: Shacharit",
+     "2026-12-24 (Thu) 4:45 PM: Mincha/Maariv",
+     "2026-12-25 (Fri) 7:30 AM: Shacharit",
+     "2026-12-25 (Fri) 4:43 PM: Candle Lighting",
+     "2026-12-25 (Fri) 4:43 PM: Mincha/Kabbalat Shabbat/Maariv",
+     "2026-12-26 (Sat): Parshat VaYChi",
+     "2026-12-26 (Sat) 8:30 AM: Tehillim Class",
+     "2026-12-26 (Sat) 9:00 AM: Shacharit",
+     "2026-12-26 (Sat) 4:00 PM: Study Group",
+     "2026-12-26 (Sat) 4:40 PM: Mincha",
+     "2026-12-26 (Sat) 5:49 PM: Havdalah"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2026-12-27 (Sun) 7:30 AM: Shacharit",
+     "2026-12-27 (Sun) 4:45 PM: Mincha/Maariv",
+     "2026-12-28 (Mon) 6:45 AM: Shacharit",
+     "2026-12-28 (Mon) 7:45 PM: Maariv",
+     "2026-12-29 (Tue) 6:55 AM: Shacharit",
+     "2026-12-29 (Tue) 7:45 PM: Maariv",
+     "2026-12-30 (Wed) 6:55 AM: Shacharit",
+     "2026-12-30 (Wed) 7:45 PM: Maariv",
+     "2026-12-31 (Thu) 6:45 AM: Shacharit",
+     "2026-12-31 (Thu) 4:50 PM: Mincha/Maariv",
+     "2027-01-01 (Fri) 7:30 AM: Shacharit",
+     "2027-01-01 (Fri) 4:48 PM: Mincha/Kabbalat Shabbat/Maariv",
+     "2027-01-01 (Fri) 4:48 PM: Candle Lighting",
+     "2027-01-02 (Sat): Parshat Sh'mot",
+     "2027-01-02 (Sat) 8:30 AM: Tehillim Class",
+     "2027-01-02 (Sat) 9:00 AM: Shacharit",
+     "2027-01-02 (Sat) 4:00 PM: Study Group",
+     "2027-01-02 (Sat) 4:45 PM: Mincha",
+     "2027-01-02 (Sat) 5:54 PM: Havdalah"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-22",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2027-01-19",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-14",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-04",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-12",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-13",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "6:00 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2027-01-07",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "5:00 PM",
+     "title": "Mincha"
+    },
+    {
+     "date": "2027-01-19",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-29",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "5:49 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2026-12-27",
+     "time": "4:45 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-25",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2026-12-24",
+     "time": "4:45 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "6:08 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2027-01-12",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-28",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-11",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-06",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-24",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-11",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-17",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-22",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-21",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-31",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-24",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "6:15 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "9:00 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-05",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "9:00 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "4:43 PM",
+     "title": "Mincha/Kabbalat Shabbat/Maariv"
+    },
+    {
+     "date": "2026-12-23",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-03",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-29",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "9:00 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-21",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-24",
+     "time": "5:15 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2026-12-21",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-07",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "6:23 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2026-12-30",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-28",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "4:48 PM",
+     "title": "Mincha/Kabbalat Shabbat/Maariv"
+    },
+    {
+     "date": "2027-01-10",
+     "time": "5:00 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2026-12-20",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-03",
+     "time": "4:50 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-20",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-27",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "4:45 PM",
+     "title": "Mincha"
+    },
+    {
+     "date": "2026-12-25",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-18",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "5:05 PM",
+     "title": "Mincha"
+    },
+    {
+     "date": "2027-01-01",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-25",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-22",
+     "time": "5:11 PM",
+     "title": "Mincha/Kabbalat Shabbat/Maariv"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "5:54 PM",
+     "title": "Havdalah"
+    },
+    {
+     "date": "2027-01-13",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-17",
+     "time": "5:05 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-29",
+     "time": "5:20 PM",
+     "title": "Mincha/Kabbalat Shabbat/Maariv"
+    },
+    {
+     "date": "2027-01-26",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2026-12-22",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-21",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-27",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-31",
+     "time": "5:25 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2026-12-20",
+     "time": "4:30 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "5:15 PM",
+     "title": "Mincha"
+    },
+    {
+     "date": "2027-01-20",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-26",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "4:50 PM",
+     "title": "Mincha"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-08",
+     "time": "4:55 PM",
+     "title": "Mincha/Kabbalat Shabbat/Maariv"
+    },
+    {
+     "date": "2027-01-28",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-10",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-27",
+     "time": "7:30 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-06",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-18",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "4:40 PM",
+     "title": "Mincha"
+    },
+    {
+     "date": "2026-12-31",
+     "time": "4:50 PM",
+     "title": "Mincha/Maariv"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:00 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-23",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-28",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-04",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-15",
+     "time": "5:03 PM",
+     "title": "Mincha/Kabbalat Shabbat/Maariv"
+    },
+    {
+     "date": "2026-12-26",
+     "time": "9:00 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-31",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "9:00 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2027-01-14",
+     "time": "6:45 AM",
+     "title": "Shacharit"
+    },
+    {
+     "date": "2026-12-30",
+     "time": "7:45 PM",
+     "title": "Maariv"
+    },
+    {
+     "date": "2027-01-05",
+     "time": "6:55 AM",
+     "title": "Shacharit"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Tue Dec 22 6:55 AM",
+   "Maariv Tue Dec 22 7:45 PM",
+   "Shacharis Wed Dec 23 6:55 AM",
+   "Maariv Wed Dec 23 7:45 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Mincha & Maariv Thu Dec 24 4:45 PM",
+   "Shacharis Fri Dec 25 7:30 AM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:43 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 4:40 PM",
+   "Shacharis Sun Dec 27 7:30 AM",
+   "Mincha & Maariv Sun Dec 27 4:45 PM",
+   "Shacharis Mon Dec 28 6:45 AM",
+   "Maariv Mon Dec 28 7:45 PM",
+   "Shacharis Tue Dec 29 6:55 AM",
+   "Maariv Tue Dec 29 7:45 PM",
+   "Shacharis Wed Dec 30 6:55 AM",
+   "Maariv Wed Dec 30 7:45 PM",
+   "Shacharis Thu Dec 31 6:45 AM",
+   "Mincha & Maariv Thu Dec 31 4:50 PM",
+   "Shacharis Fri Jan 1 7:30 AM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:48 PM",
+   "Shacharis Sat Jan 2 9:00 AM"
+  ],
+  "wrong": [
+   "Mincha & Maariv Sat Jan 2 4:45 PM"
+  ],
+  "rightElsewhere": [
+   "Mincha Sat Jan 2 4:45 PM"
+  ],
+  "missed": [
+   "Mincha Sat Jan 2 4:45 PM"
+  ],
+  "byClaude": [
+   "Shacharis Tue Dec 22 6:55 AM",
+   "Maariv Tue Dec 22 7:45 PM",
+   "Shacharis Wed Dec 23 6:55 AM",
+   "Maariv Wed Dec 23 7:45 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Mincha & Maariv Thu Dec 24 4:45 PM",
+   "Shacharis Fri Dec 25 7:30 AM",
+   "Mincha & Kabbalas Shabbos Fri Dec 25 4:43 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 4:40 PM",
+   "Shacharis Sun Dec 27 7:30 AM",
+   "Mincha & Maariv Sun Dec 27 4:45 PM",
+   "Shacharis Mon Dec 28 6:45 AM",
+   "Maariv Mon Dec 28 7:45 PM",
+   "Shacharis Tue Dec 29 6:55 AM",
+   "Maariv Tue Dec 29 7:45 PM",
+   "Shacharis Wed Dec 30 6:55 AM",
+   "Maariv Wed Dec 30 7:45 PM",
+   "Shacharis Thu Dec 31 6:45 AM",
+   "Mincha & Maariv Thu Dec 31 4:50 PM",
+   "Shacharis Fri Jan 1 7:30 AM",
+   "Mincha & Kabbalas Shabbos Fri Jan 1 4:48 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Mincha & Maariv Sat Jan 2 4:45 PM",
+   "Mincha Sat Jan 2 4:45 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:43 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:48 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

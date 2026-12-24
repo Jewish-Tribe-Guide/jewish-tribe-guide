@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
 import dynamic from 'next/dynamic'
 import { OPEN_ADD, type OpenAddDetail } from '@/lib/addHere'
 import { useOptionalCommunitySlug, useContributions } from '@/lib/communityContext'
@@ -17,7 +18,10 @@ const TellUsSheet = dynamic(() => import('@/components/TellUsSheet'), { loading:
 
 export default function SiteAddButton() {
   const community = useOptionalCommunitySlug()
-  const [open, setOpen] = useState(false)
+  // In the address (?sheet=tell-us), so the phone's Back closes the box and
+  // stays on the page (the user, Dec 14). A screen with a box of its own
+  // names it differently, so a reload never opens two.
+  const { open, setOpen } = useSheetInAddress('tell-us')
   // Opened on "Add a place" (an Add), and what's already typed in
   // "What's it called?": a search that found nothing.
   const [add, setAdd] = useState(false)
@@ -39,7 +43,7 @@ export default function SiteAddButton() {
     }
     document.addEventListener(OPEN_ADD, onOpen)
     return () => document.removeEventListener(OPEN_ADD, onOpen)
-  }, [])
+  }, [setOpen])
   const contributions = useContributions()
   if (!community || !contributions.add) return null
   return (

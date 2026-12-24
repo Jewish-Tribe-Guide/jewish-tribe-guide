@@ -1,4 +1,5 @@
 import type { ConfirmedBy, ConfirmedFrom, DirectoryResource } from '@/types'
+import { THEIR_WEBSITE } from './sourceNames'
 
 // ── Each box dates what it shows (the user, Oct 23) ─────────────────────────
 // "We're dating what we're checking. We're not dating a whole listing." A
@@ -52,7 +53,11 @@ export function sectionConfirmedAt(item: DirectoryResource, key: string): string
 export function sectionSource(item: DirectoryResource, key: string): ConfirmedFrom | undefined {
   const mine = own(item, key)
   const from = item.sectionFrom?.[key]
-  return mine && from?.at === mine && sectionConfirmedAt(item, key) === mine ? from : undefined
+  if (!(mine && from?.at === mine && sectionConfirmedAt(item, key) === mine)) return undefined
+  // A read of the place's own website was named for the place until Dec 16
+  // ("Confirmed by Mekor Habracha"); it says what it was until it's read
+  // again: only a person confirms (AI rule 5).
+  return from.from === item.name ? { ...from, from: THEIR_WEBSITE } : from
 }
 
 /** Who gave the date a box shows (sectionConfirmedAt), when a person did:

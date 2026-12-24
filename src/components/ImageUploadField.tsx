@@ -408,7 +408,7 @@ export default function ImageUploadField({
                 aria-label="Paste URL"
                 className={`text-sm font-medium rounded-md border px-3 py-1.5 transition-colors cursor-pointer ${
                   urlInputOpen
-                    ? 'border-primary bg-primary text-white hover:bg-primary/90'
+                    ? 'border-ink bg-ink text-(--color-white) hover:opacity-90'
                     : 'border-slate-300 text-slate-600 hover:bg-slate-50'
                 }`}
               >

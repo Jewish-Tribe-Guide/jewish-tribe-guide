@@ -1,0 +1,209 @@
+{
+ "id": "26-aju-community-mikvah",
+ "place": "AJU Community Mikvah",
+ "url": "https://ajumikvah.as.me/schedule/b42c0613",
+ "capturedAt": 1797995483781,
+ "communityName": "AJU Community Mikvah",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-aju-community-mikvah",
+  "category": "mikvah",
+  "name": "AJU Community Mikvah",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://ajumikvah.as.me/schedule/b42c0613",
+  "text": "Sign Up\nLogin\nAJU Community Mikvah\nWelcome to the AJU Community Mikvah!\nMIKVAH HOURS\nMon &Wed: 2:00pm –7:00pm // Tues & Thurs: 4:00pm-7:00pm // FRI: Closed // SUN:9:00am-4:00pm\nMikvah hours will be changing on August 24 . Stay tuned for those updates via email and here on the scheduling page. Email us at name@example.org if you have any questions regarding future scheduling.\n*If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.org . We’ll check availability and let you know if we’re able to accommodate your request.\nPlease plan to arrive 20 minutes prior to your appointment as construction at the Milken Community East Campus may impact parking and entrance to the Mikvah, beginning AUG 2025.\nPlease note the following:\nAppointments are one-per-person unless otherwise stated.\nWe do not book more than 90 days in advance online. If you would like to book further out, please email us.\nIf you are looking for an appointment before a certain unmovable date (ie. wedding, B Mitzvah) and are unable to find an appointment, please email us.\n30 minute Niddah appointments are available to purchase individually. Please contact our Mikvah Coordinator at name@example.org for assistance.\nIf you are in need of Rabbinical Assembly or Sandra Caplan Beit Din appointments, please email us.\nIf you would like to book an appointment directly with our Vice President, Rabbi Tarlan Rabizadeh, please email us at name@example.org .\nCancellation Policy:\nFor cancellations made more than two weeks before your appointment, you will receive a full refund. Cancellations made within 2 weeks of your appointment are non-refundable. In these cases, your payment will be received as a donation to support the AJU Mikvah, a mitzvah that helps sustain this sacred community resource. If you are cancelling due to a contagious illness or menstrual cycle, we offer a one-time rescheduling at no additional cost.We are deeply grateful for your support, which helps keep the Mikvah accessible and meaningful for all who seek its waters.\nIf you have any questions, view our Frequently Asked Questions page and please feel free to reach out at any time.\nConversion\nSelect\nLife Cycle Passages\nSelect\nShow All Appointments\nSelect Products & Packages Category\nGift Certificates & Packages\nSelect\nShow All Products & Packages\nCheck Code Balance"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Hours, Mon, Wed: 2:00 PM–7:00 PM",
+   "Women’s Hours, Tue, Thu: 4:00 PM–7:00 PM",
+   "Women’s Hours, Fri: closed",
+   "Women’s Hours, Sun: 9:00 AM–4:00 PM"
+  ],
+  "wrong": [
+   "Women’s Notes: Mikvah hours will be changing on August 24 . Stay tuned for those updates via email and here on the scheduling page. Em…",
+   "Men's Notes: *If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.org…"
+  ],
+  "rightElsewhere": [
+   "Women’s Notes: *If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.org…"
+  ],
+  "byClaude": [
+   "Women’s Hours, Mon, Wed: 2:00 PM–7:00 PM",
+   "Women’s Hours, Tue, Thu: 4:00 PM–7:00 PM",
+   "Women’s Hours, Fri: closed",
+   "Women’s Hours, Sun: 9:00 AM–4:00 PM",
+   "Women’s Notes: *If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.org…",
+   "Women’s Notes: Mikvah hours will be changing on August 24 . Stay tuned for those updates via email and here on the scheduling page. Em…",
+   "Men's Notes: *If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.org…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-mikvah-exam-tuned"
+ ]
+}

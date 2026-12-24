@@ -1,0 +1,144 @@
+{
+ "id": "09-temple-sholom",
+ "place": "Temple Sholom",
+ "url": "https://www.sholomchicago.org/shabbat-study",
+ "capturedAt": 1798005458618,
+ "communityName": "Temple Sholom",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-temple-sholom",
+  "category": "synagogue",
+  "name": "Temple Sholom",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.sholomchicago.org/shabbat-study",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nDonate Page\nDonate Page\nHome\nWho We Are\nA Message From Rabbi Conover\nHistory\nOur Clergy\nStaff\nPresident & Board\nInclusion\nContact Us\nMagazine\nCode of Ethics\nPrayer\nHigh Holy Days\nShabbat and Study\nFestivals and Holidays\nLife Cycle\nBirth, Baby Naming, Brit Milah\nB'nai Mitzvah\nConversion\nWeddings\nIllness & Health\nMourning & Loss\nMikvah Immersion\nLifelong Learning\nMission Statement\nGan Shalom\nReligious School\nYouth Engagement\nTeen Experiences\nFamily Engagement\nAdult Education\nJewish Camping\nLibrary\nDistinguished Speaker Series\nGet Involved\nMembership\nCommunity Groups\nSocial Justice\nSynagogue of Service\nDonate\nBe The Flame\nCalendar\nHome\n>\nPrayer\n>\nShabbat and Study\nShabbat and Study\nShabbat and Study\nWe offer regular study and prayer sessions featuring clergy and staff throughout the year. Visit our monthly calendar overview to see our current offerings. If you would like to receive weekly emails highlighting all of our upcoming events, contact stacy@sholomchicago to be added to our mailing list.\nTo see the upcoming the Shabbat services, dates and times, visit our calendar page .\nEvery Friday we stream Shabbat Services to our Facebook, follow us for more live events.\nFriday Night Services\n6:15 PM\nPray, sing and engage with the Temple Sholom community as we celebrate Shabbat together. We pray in English and Hebrew (with transliteration available). All of our Shabbat services are hosted in person and online (Zoom and Facebook Live ).\nSaturday Morning Prayer & Study\n9:00 AM\nEvery Saturday morning, from 9:00 AM – 9:45 AM, Temple Sholom offers a warm minyan service with Torah reading, accessible to “beginners” and “veterans” alike. Following the service, from 9:50 AM – 10:30 AM, one of our rabbis offers an interactive exploration of the Torah portion for the week.\nTot Shabbat\n5:00 PM\nTot Services are perfectly designed for families with children under 5 years old to engage with tradition through favorite songs, fun stories, and meaningful moments. We invite Chicagoland families to join our youngest congregants and Gan Shalom students from 5:00 PM – 5:30 PM to celebrate Shabbat and holidays with our Clergy-Education Team and favorite Gan Shalom teachers!\nMonday Morning Musical Meditation\n9:00 AM\nJoin us for about half an hour. Begin your week in a calm, peaceful way with some of Temple Sholom’s talented Clergy and treasured musicians.\nSpecial Shabbat Services\nShabbat Mishpacha\n(Family-Friendly Shabbat Service—Fun for ALL Ages from 0-120 Years-Old)\nSeveral times a year, ALL are welcome to a Family-Friendly Shabbat experience including dinner and worship. Children under the age of 8 are invited to engage in special Shabbat activities and crafts while older children participate in a festive, musical service with a special story in the Sanctuary. Folks of ALL ages enjoy this very special Shabbat .\nLearn more about Mishpacha.\nMakom 20s & 30s Shabbat\nEvery third Friday, Jewish 20’s and 30’s come together at our synagogue around 6:30 pm for tasty appetizers before a Kabbalat Shabbat Service at 7:15 pm. Inspiring music, opportunities to get to know your neighbors, and relevant teachings from our tradition fill the worship experience with fun and meaning.\nThe Oneg afterward provides another opportunity to get to know other Chicago-area Jewish 20s & 30s. Come alone or with a crew, either way, you’ll find a welcoming atmosphere to meet great new people.\nLearn more about Makom .\nOr Chadash Shabbat\nOnce a month, Or Chadash (New Light), Temple Sholom's community group for LGBTQ+ members and allies, hosts a very special Shabbat experience. A warm and musical Shabbat service at 7:30 pm follows a special Shabbat meal at 6:30 pm enjoyed with old friends and new.\nLearn more about Or Chadash .\nTemple Sholom\n3480 North Lake Shore Drive\nChicago, IL 60657\n(000) 000-0000\nContact Us • Privacy Policy • Member Terms\nWestlawn Cemetery & Mausoleum and Westlawn Jewish Funerals are part of the Temple Sholom family.\n↑\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:00 AM (Until 9:45 AM; in person and online (Zoom and Facebook Live))",
+   "Kabbalas Shabbos Fri 6:15 PM (In person and online (Zoom and Facebook Live))",
+   "Kabbalas Shabbos Fri 7:15 PM (Makom 20s & 30s; Every third Friday; in person and online (Zoom and Facebook Live))",
+   "Kabbalas Shabbos Fri 7:30 PM (Once a month; Or Chadash (New Light), Temple Sholom's community group for LGBTQ+ members and allies; in person and…)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:00 AM (Until 9:45 AM; in person and online (Zoom and Facebook Live))",
+   "Kabbalas Shabbos Fri 6:15 PM (In person and online (Zoom and Facebook Live))",
+   "Kabbalas Shabbos Fri 7:15 PM (Makom 20s & 30s; Every third Friday; in person and online (Zoom and Facebook Live))",
+   "Kabbalas Shabbos Fri 7:30 PM (Once a month; Or Chadash (New Light), Temple Sholom's community group for LGBTQ+ members and allies; in person and…)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

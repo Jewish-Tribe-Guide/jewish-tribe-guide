@@ -1,0 +1,169 @@
+{
+ "id": "32-dovid-ben-nuchim-aish-kodesh",
+ "place": "Dovid ben Nuchim - Aish Kodesh",
+ "url": "https://dbndetroit.org/print-winter-luach",
+ "capturedAt": 1797975369919,
+ "communityName": "Dovid ben Nuchim - Aish Kodesh",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-dovid-ben-nuchim-aish-kodesh",
+  "category": "synagogue",
+  "name": "Dovid ben Nuchim - Aish Kodesh",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://dbndetroit.org/print-winter-luach",
+  "text": "Congregation Dovid Ben Nuchim · Aish Kodesh\nDavening Schedule · Winter 2026–27\nOctober 11, 2026 – March 13, 2027 · Oak Park, Michigan\n← Back to Davening Times Print Winter Luach For a one-page printout, choose Landscape orientation and Fit to Page. Or use Ctrl+P.\nOctober – December 2026\nParsha Noach Lech Lecha Vayeira Chayei Sarah Toldos Vayeitzei Vayishlach Vayeishev Mikeitz Vayigash Vayechi\nWeek of Oct 11–17 Oct 18–24 Oct 25–31 Nov 1–7 Nov 8–14 Nov 15–21 Nov 22–28 Nov 29 – Dec 5 Dec 6–12 Dec 13–19 Dec 20–26\nWeekday Mincha / Maariv 6:45 PM 6:30 PM 6:20 PM 5:10 PM 5:00 PM 4:55 PM 4:50 PM 4:50 PM 4:50 PM 4:50 PM 4:50 PM\nCandle Lighting 6:31 PM 6:20 PM 6:10 PM 5:01 PM 4:54 PM 4:48 PM 4:44 PM 4:42 PM 4:41 PM 4:43 PM 4:47 PM\nFriday Mincha 6:41 PM 6:30 PM 6:20 PM 5:11 PM 5:04 PM 4:58 PM 4:54 PM 4:52 PM 4:51 PM 4:53 PM 4:57 PM\nShabbos Shacharis 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM\nSof Zman Krias Shema 9:57 / 10:33 10:01 / 10:37 10:05 / 10:41 9:09 / 9:45 9:14 / 9:50 9:19 / 9:55 9:24 / 10:00 9:29 / 10:05 9:34 / 10:10 9:38 / 10:14 9:42 / 10:18\nShabbos Mincha 6:16 PM 6:05 PM 5:55 PM 4:46 PM 4:39 PM 4:33 PM 4:29 PM 4:27 PM 4:26 PM 4:28 PM 4:32 PM\nMotzaei Shabbos Maariv 7:39 PM 7:28 PM 7:18 PM 6:09 PM 6:02 PM 5:56 PM 5:52 PM 5:50 PM 5:49 PM 5:51 PM 5:55 PM\nShabbos Concludes 7:49 PM 7:38 PM 7:28 PM 6:19 PM 6:12 PM 6:06 PM 6:02 PM 6:00 PM 5:59 PM 6:01 PM 6:05 PM\nDecember 2026 – March 2027\nParsha Shemos Va'eira Bo Beshalach Yisro Mishpatim Terumah Tetzaveh Ki Sisa Vayakhel Pekudei\nWeek of Dec 27 – Jan 2 Jan 3–9 Jan 10–16 Jan 17–23 Jan 24–30 Jan 31 – Feb 6 Feb 7–13 Feb 14–20 Feb 21–27 Feb 28 – Mar 6 Mar 7–13\nWeekday Mincha / Maariv 4:55 PM 5:00 PM 5:10 PM 5:20 PM 5:25 PM 5:35 PM 5:45 PM 5:55 PM 6:00 PM 6:10 PM 6:20 PM\nCandle Lighting 4:52 PM 4:59 PM 5:07 PM 5:15 PM 5:24 PM 5:33 PM 5:43 PM 5:52 PM 6:00 PM 6:09 PM 6:17 PM\nFriday Mincha 5:02 PM 5:09 PM 5:17 PM 5:25 PM 5:34 PM 5:43 PM 5:53 PM 6:02 PM 6:10 PM 6:19 PM 6:27 PM\nShabbos Shacharis 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM 9:00 AM\nSof Zman Krias Shema 9:44 / 10:20 9:45 / 10:21 9:45 / 10:21 9:44 / 10:20 9:42 / 10:18 9:38 / 10:14 9:34 / 10:10 9:29 / 10:05 9:23 / 9:59 9:17 / 9:53 9:10 / 9:46\nShabbos Mincha 4:37 PM 4:44 PM 4:52 PM 5:00 PM 5:09 PM 5:18 PM 5:28 PM 5:37 PM 5:45 PM 5:54 PM 6:02 PM\nMotzaei Shabbos Maariv 6:00 PM 6:07 PM 6:15 PM 6:23 PM 6:32 PM 6:41 PM 6:51 PM 7:00 PM 7:08 PM 7:17 PM 7:25 PM\nShabbos Concludes 6:10 PM 6:17 PM 6:25 PM 6:33 PM 6:42 PM 6:51 PM 7:01 PM 7:10 PM 7:18 PM 7:27 PM 7:35 PM\nCongregation Dovid Ben Nuchim · 14800 W. Lincoln Avenue, Oak Park, MI 48237 · dbndetroit.org"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Mincha & Maariv Tue Dec 22 4:50 PM",
+   "Mincha & Maariv Wed Dec 23 4:50 PM",
+   "Mincha & Maariv Thu Dec 24 4:50 PM",
+   "Mincha Fri Dec 25 4:57 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 4:32 PM",
+   "Maariv Sat Dec 26 5:55 PM",
+   "Mincha & Maariv Mon Dec 28 4:55 PM",
+   "Mincha & Maariv Tue Dec 29 4:55 PM",
+   "Mincha & Maariv Wed Dec 30 4:55 PM",
+   "Mincha & Maariv Thu Dec 31 4:55 PM",
+   "Mincha Fri Jan 1 5:02 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Mincha Sat Jan 2 4:37 PM",
+   "Maariv Sat Jan 2 6:00 PM"
+  ],
+  "wrong": [],
+  "missed": [
+   "A year’s table by week. Dec 22 to Jan 2 checked column by column; candle lighting matches Shaarey Zedek’s for the same Fridays."
+  ],
+  "byClaude": [
+   "Mincha & Maariv Tue Dec 22 4:50 PM",
+   "Mincha & Maariv Wed Dec 23 4:50 PM",
+   "Mincha & Maariv Thu Dec 24 4:50 PM",
+   "Mincha Fri Dec 25 4:57 PM",
+   "Shacharis Sat Dec 26 9:00 AM",
+   "Mincha Sat Dec 26 4:32 PM",
+   "Maariv Sat Dec 26 5:55 PM",
+   "Mincha & Maariv Mon Dec 28 4:55 PM",
+   "Mincha & Maariv Tue Dec 29 4:55 PM",
+   "Mincha & Maariv Wed Dec 30 4:55 PM",
+   "Mincha & Maariv Thu Dec 31 4:55 PM",
+   "Mincha Fri Jan 1 5:02 PM",
+   "Shacharis Sat Jan 2 9:00 AM",
+   "Mincha Sat Jan 2 4:37 PM",
+   "Maariv Sat Jan 2 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

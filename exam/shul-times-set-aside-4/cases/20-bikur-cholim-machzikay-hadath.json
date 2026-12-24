@@ -1,0 +1,162 @@
+{
+ "id": "20-bikur-cholim-machzikay-hadath",
+ "place": "Bikur Cholim Machzikay Hadath",
+ "url": "https://bcmhseattle.org/shabbos-weekday-schedule/",
+ "capturedAt": 1798061963883,
+ "communityName": "Bikur Cholim Machzikay Hadath",
+ "where": {
+  "timezone": "America/Los_Angeles",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bikur-cholim-machzikay-hadath",
+  "category": "synagogue",
+  "name": "Bikur Cholim Machzikay Hadath",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://bcmhseattle.org/shabbos-weekday-schedule/",
+  "text": "(000) 000-0000\nname@example.org\nFacebook\nX\nRSS\nFacebook\nX\nRSS\nDonate\nDonate\nChesed Fund\nMemorial Donations\n2026 Annual Gala Dinner\nHigh Holiday Appeal\nHelp Rebuild the Tahara Building\nPay\nFuneral / Cemetery Payments\nMikvah\n0 Items\nSelect Page\nShabbos Weekday Schedule December 2026 - Jan 9, 2026\nDate\nSidra\nRegular Candles\nRegular Mincha\nLatest Shema\nShabbos Mincha*\nShabbos Ends**\nDec 4-5; Kislev 25\nVayeishev, Chanukah, Mevarchim\n4:01PM\n4:00PM\n9:50AM\n3:45PM\n5:03PM\nDec 11-12; Teves 2\nMikeitz, Chanukah\n4:00PM\n4:00PM\n9:56AM\n3:45PM\n5:03PM\nDec 18-19; Teves 9\nVayigash\n4:01PM\n4:05PM\n10:00AM\n3:45PM\n5:04PM\nDec 25-26; Teves 16\nVayechi\n4:05PM\n4:10PM\n10:03AM\n3:50PM\n5:08PM\nJan 1-2; Teves 23\nShemos, Mevarchim\n4:10PM\n4:15PM\n10:05AM\n3:55PM\n5:14PM\nJan 8-9; Shevat 1\nVaeira\n4:18PM\n4:25PM\n10:06AM\n4:00PM\n5:22PM\n*Or later if there is Shalosh Seudos\n**Ma’ariv five minutes earlier.\n***See Holiday Schedule\nWeekday Mincha/Ma’ariv\nMa’ariv follows Mincha, after a short D’var Torah\nDates\nMincha\nNov 29- Dec 3\n4:05\nDec 6-10, Chanukah\n4:05\nDec 13-17\n4:05\nDec 20-23\n4:05\nDec 24\n4:10\nDec 27-29\n4:10\nDec 30-31\n4:15\nJan 3-4\n4:15\nJan 5-7\n4:20\nMorning Services\nSunday..............................................................8:00\nMon.- Fri......................................................... .7:00\nMajor Public Holiday.................................. 8:00\nWeekday Rosh Chodesh/Fast Day........ 6:50\nShabbos, main shul.................................. *9:00\n*Earlier in the summer due to Sof Zman Krias Shema\nSunday, December 20, Fast of Teves\n6:12 am: Last time to eat (6:12 am is the latest time to begin a meal (bread or Mezonos) – due to the prohibition on eating before Shacharis – but you may drink and continue to eat food until the fast begins at 6:42 am.\n6:42 am: Fast Begins\n8:00 am: Shacharis\n3:45 pm: Mincha\n5:02 pm: Fast Ends\nEarly Morning Tallis and Tefillin (50 Minutes before Sunrise)\nAlthough one can don tallis and tefillin after daybreak, one should not make a bracha on tallis and tefillin until after the times below\nDEC 7 - 11\n6:53 am: Monday\n6:54 am: Tuesday\n6:55 am: Wednesday\n6:56 am: Thursday\n6:57 am: Friday\nDEC 14 - 18\n7:00 am: Monday\n7:00 am: Tuesday\n7:01 am: Wednesday\n7:02 am: Thursday\n7:03 am: Friday\nDEC 21 - 25\n7:04 am: Monday\n7:05 am: Tuesday\n7:05 am: Wednesday\n7:06 am: Thursday\n7:06 am: Friday\nDEC 28, 2026 – JAN 1, 2027\n7:07 am: Monday\n7:07 am: Tuesday\n7:07 am: Wednesday\n7:07 am: Thursday\n7:07 am: Friday\nJAN 3 – JAN 8\n7:07 am: Monday\n7:07 am: Tuesday\n7:06 am : Wednesday\n7:06 am : Thursday\n7:06 am : Friday\nPhone Number\n(000) 000-0000\nShul Location\n5145 S Morgan St, Seattle, WA 98118\nOffice Email\nname@example.org\nFollow\nFollow\nFollow\nBCMH Seattle &copy;2026. All Rights Reserved.\nWebsite by StressLessWeb ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Rosh Chodesh, Fast days 6:50 AM",
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat 9:00 AM (Earlier in the summer due to Sof Zman Krias Shema)",
+   "Mincha & Maariv Wed Dec 23 4:05 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Thu Dec 24 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Sun Dec 27 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Mon Dec 28 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Tue Dec 29 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Wed Dec 30 4:15 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Thu Dec 31 4:15 PM (Ma’ariv follows Mincha, after a short D’var Torah)"
+  ],
+  "wrong": [],
+  "missed": [
+   "Mincha Fri Dec 25 4:10 PM (the Shabbos table's \"Regular Mincha\")\nMincha Sat Dec 26 3:50 PM\nMaariv Sat Dec 26 5:08 PM (the table's last column; may be when Shabbos ends)",
+   "The weekday Mincha table and the morning services were read; the Shabbos table, a row a week, was not."
+  ],
+  "byClaude": [
+   "Shacharis Rosh Chodesh, Fast days 6:50 AM",
+   "Shacharis Mon–Fri 7:00 AM",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat 9:00 AM (Earlier in the summer due to Sof Zman Krias Shema)",
+   "Mincha & Maariv Wed Dec 23 4:05 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Thu Dec 24 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Sun Dec 27 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Mon Dec 28 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Tue Dec 29 4:10 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Wed Dec 30 4:15 PM (Ma’ariv follows Mincha, after a short D’var Torah)",
+   "Mincha & Maariv Thu Dec 31 4:15 PM (Ma’ariv follows Mincha, after a short D’var Torah)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

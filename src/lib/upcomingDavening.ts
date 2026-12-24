@@ -1,6 +1,6 @@
 import type { Season } from './season'
 import { outOfSeason } from './seasonPairs'
-import { fridayIsShabbos, isShabbosDay, parseTimeToMinutes, SIGN_UP_MARK, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
+import { fridayIsShabbos, isShabbosDay, isSomeWeeks, joinAction, parseTimeToMinutes, stepsAsideOn, TEFILLAH_LABELS, type Minyan, type MinyanDayKey, type Tefillah } from './davening'
 import { anchorKey, resolveAnchorTime, type AnchorTimes } from './useZmanAnchors'
 import type { LatLng } from './geo'
 import type { ScheduledMinyan } from './schedules'
@@ -45,6 +45,10 @@ export type UpcomingDavening = {
    *  one if it wants to show a distance — this function has no visitor
    *  location to do that itself. */
   shulGeos: Array<LatLng | null | undefined>
+  /** The listing ids of the shuls in the tied group, once each, in the
+   *  order the shuls were given (the admin's): Right now pictures one of
+   *  them (board right-now-photos-dec14, C, for the minyan row). */
+  shulIds: string[]
 }
 
 type Candidate = {
@@ -64,6 +68,12 @@ type Candidate = {
   minyanId?: string
   /** It only runs on days enough people sign up (davening.ts). */
   signUp?: boolean
+  /** It can be joined from home (a link joinAction reads): the board's
+   *  grey Online mark. */
+  online?: boolean
+  /** Its note says it isn't held every week (isSomeWeeks): the board's
+   *  grey Some weeks mark. */
+  someWeeks?: boolean
 }
 
 /**
@@ -134,12 +144,18 @@ function collectCandidates(
 ): Candidate[] {
   const out: Candidate[] = []
   for (const shul of shuls) {
-    for (const row of shul.minyanim) {
-      if (!row.days.some((d) => dayKeys.includes(d))) continue
-      // A regular minyan a special schedule replaces on this date.
-      if (row.skipDates?.some((date) => dayKeys.includes(`date:${date}` as MinyanDayKey))) continue
-      // A summer/winter pair goes by its zman (seasonPairs.ts).
-      if (outOfSeason(row, shul.minyanim, season, anchors[anchorKey(shul.geo)])) continue
+    // The rows that could be held this date: its keys, no schedule
+    // replacing them, in season (a summer/winter pair goes by its zman,
+    // seasonPairs.ts).
+    const held = shul.minyanim.filter(
+      (row) =>
+        row.days.some((d) => dayKeys.includes(d)) &&
+        !row.skipDates?.some((date) => dayKeys.includes(`date:${date}` as MinyanDayKey)) &&
+        !outOfSeason(row, shul.minyanim, season, anchors[anchorKey(shul.geo)]),
+    )
+    for (const row of held) {
+      // A Rosh Chodesh, holiday or fast-day time stands in for the weekday's.
+      if (stepsAsideOn(row, held, dayKeys)) continue
 
       let time: string | null = null
       if (row.anchor) {
@@ -164,6 +180,8 @@ function collectCandidates(
         ...(row.schedule ? { schedule: row.schedule } : {}),
         ...(row.id ? { minyanId: row.id } : {}),
         ...(row.signUp ? { signUp: true } : {}),
+        ...(joinAction(row.joinLink) ? { online: true } : {}),
+        ...(isSomeWeeks(row) ? { someWeeks: true } : {}),
       })
     }
   }
@@ -191,6 +209,7 @@ function buildResult(candidates: Candidate[], isTomorrow: boolean): UpcomingDave
     shul: shulNames.length === 1 ? { name: shulNames[0], geo: group[0].shulGeo } : null,
     shulCount: shulNames.length,
     shulGeos: group.map((c) => c.shulGeo),
+    shulIds: [...new Set(group.flatMap((c) => (c.shulId ? [c.shulId] : [])))],
   }
 }
 
@@ -214,6 +233,12 @@ export type MinyanSlot = {
   minyanId?: string
   /** It only runs on days enough people sign up (davening.ts). */
   signUp?: boolean
+  /** It can be joined from home (a link joinAction reads): the board's
+   *  grey Online mark. */
+  online?: boolean
+  /** Its note says it isn't held every week (isSomeWeeks): the board's
+   *  grey Some weeks mark. */
+  someWeeks?: boolean
 }
 
 /**
@@ -231,6 +256,32 @@ export type MinyanSlot = {
  *  two early or late, which the answer says (see askAnswer's minyanDays). */
 export function minyanimOn(shuls: ShulMinyanim[], day: MinyanDayKey[], season: Season | null, anchors: Record<string, AnchorTimes>): MinyanSlot[] {
   return collectCandidates(shuls, day, season, anchors).sort((a, b) => a.minutes - b.minutes || a.shulName.localeCompare(b.shulName))
+}
+
+/** The tefillah a minyan counts as on Right now: a shul's combined
+ *  "Mincha & Maariv" or "Mincha & Kabbalas Shabbos" starts with Mincha,
+ *  so it is one. */
+function countsAs(t: Tefillah): Tefillah {
+  // "Kabbalas Shabbos & Maariv" starts with Kabbalas Shabbos.
+  if (t === 'kabbalas_shabbos_maariv') return 'kabbalas_shabbos'
+  return t === 'mincha_maariv' || t === 'mincha_kabbalas_shabbos' || t === 'mincha_kabbalas_shabbos_maariv' ? 'mincha' : t
+}
+
+/** Right now's minyan row (board right-now-minyan-count-dec13; the user,
+ *  Dec 13: "these are the remaining open minyanim"): the tefillah that's
+ *  next today, and how many of it are still to come, the next one
+ *  included ("Mincha · 3 more today"). A combined Mincha & Maariv counts
+ *  as a Mincha, and as a Maariv too when Maariv is what's next. Null when
+ *  nothing is left today. */
+export function minyanimLeftToday(
+  shuls: ShulMinyanim[],
+  opts: { today: MinyanDayKey[]; nowMinutes: number; season: Season | null; anchors: Record<string, AnchorTimes> },
+): { tefillah: Tefillah; count: number } | null {
+  const left = minyanimOn(shuls, opts.today, opts.season, opts.anchors).filter((m) => m.minutes >= opts.nowMinutes)
+  if (left.length === 0) return null
+  const tefillah = countsAs(left[0].tefillah)
+  const count = left.filter((m) => countsAs(m.tefillah) === tefillah || (tefillah === 'maariv' && m.tefillah === 'mincha_maariv')).length
+  return { tefillah, count }
 }
 
 export function listMinyanim(
@@ -317,13 +368,10 @@ function shulRowStatus(shul: ShulMinyanim, opts: Parameters<typeof nextUpcomingD
     const day = next.isTomorrow ? opts.tomorrow : opts.today
     const at = collectCandidates([shul], day, opts.season, opts.anchors).filter((c) => c.minutes === next.minutes)
     const own = at.find((c) => c.notes)?.notes
-    // One that only runs when enough sign up says so, before anything else
-    // about it (davening.ts).
-    const signUp = at.length > 0 && at.every((c) => c.signUp)
     return {
       text: `${next.label} ${clockTime(next.minutes)}${next.isTomorrow ? ' tomorrow' : ''}`,
       tone: 'minyan',
-      note: signUp ? [SIGN_UP_MARK, wordedNote ?? own].filter(Boolean).join(' · ') : (wordedNote ?? own),
+      note: wordedNote ?? own,
     }
   }
 
@@ -426,12 +474,12 @@ export function nextMinyansAcross(
 // "Call to Confirm" reads mid-sentence as "call to confirm".
 const lowerFirst = (s: string) => s.toLowerCase()
 
-/** Minutes since midnight → "7 AM" / "6:34 PM". A fixed-time row stores its
+/** Minutes since midnight → "7:00 AM" / "6:34 PM". A fixed-time row stores its
  *  own text ("7:00am"), a sunset-based one a formatted time ("6:34 PM"); a
  *  list of rows reads better in one style. */
 export function clockTime(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24
   const m = minutes % 60
   const hour = h % 12 || 12
-  return `${m === 0 ? hour : `${hour}:${String(m).padStart(2, '0')}`} ${h < 12 ? 'AM' : 'PM'}`
+  return `${hour}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }

@@ -412,7 +412,7 @@ describe('ListingEditor — boxes with their own editors', () => {
     const u = user()
     const shul = makeListing({ id: 'mi', category: 'synagogue', name: 'Mikveh Israel', minyanim: [{ id: 'a', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }] })
     renderWithProviders(<ListingEditor item={shul} category={SHUL} onClose={() => {}} />)
-    expect(row('minyans:shabbos')).toHaveTextContent('Shacharis 9 AM')
+    expect(row('minyans:shabbos')).toHaveTextContent('Shacharis 9:00 AM')
     expect(within(screen.getByTestId('editor-empty')).getByRole('button', { name: 'Usual weekday times' })).toBeInTheDocument()
     await u.click(row('minyans:shabbos'))
     expect(screen.getByTestId('minyan-box-list')).toBeInTheDocument()
@@ -490,7 +490,7 @@ describe('ListingEditor — boxes with their own editors', () => {
     await u.click(within(screen.getByTestId('editor-empty')).getByRole('button', { name: 'This week’s schedule' }))
     expect(screen.getByText('Oct 11 – Oct 17')).toBeInTheDocument()
     // A week holds its own times, never the usual ones (the user, Oct 31).
-    expect(screen.getByTestId('minyan-box-list')).not.toHaveTextContent('9 AM')
+    expect(screen.getByTestId('minyan-box-list')).not.toHaveTextContent('9:00 AM')
     await u.click(done())
     expect(sendButton()).toHaveTextContent('No changes yet')
 

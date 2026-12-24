@@ -62,7 +62,10 @@ import type { DirectoryResource } from '@/types'
 //      "Read it again": a stopped page, read from now on as one given by
 //      hand, and straight away.
 
-export const maxDuration = 60
+// 300: a calendar PDF with a band across its days is read again a week at
+// a time, after its whole read (calendarRows.ts): Hillcrest took ~56s here
+// and ran out of 60 on a Vercel preview (Dec 20).
+export const maxDuration = 300
 
 const CHECK_LIMIT = { limit: 20, windowSec: 600 }
 
@@ -133,7 +136,7 @@ async function searchFor(slug: string, place: DirectoryResource, watches: readon
     if (w) added.push(w)
   }
   const reason = searchReason(website, got, has + added.length, job)
-  await recordSearch(slug, place, job, reason, watches)
+  await recordSearch(slug, place, job, reason, watches, website)
   return { added, reason }
 }
 

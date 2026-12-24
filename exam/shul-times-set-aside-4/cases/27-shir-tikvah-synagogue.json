@@ -1,0 +1,146 @@
+{
+ "id": "27-shir-tikvah-synagogue",
+ "place": "Shir Tikvah Synagogue",
+ "url": "https://shirtikvahmn.org/",
+ "capturedAt": 1798062264972,
+ "communityName": "Shir Tikvah Synagogue",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-shir-tikvah-synagogue",
+  "category": "synagogue",
+  "name": "Shir Tikvah Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://shirtikvahmn.org/",
+  "text": "0\nSkip to Content\nGive\nOpen Menu\nClose Menu\nGive\nOpen Menu\nClose Menu\nLearn more about shir tikvah membership here\nLearn more about youth and family education here\nJoin us for Shabbat Services\nLearn more here\nShir Tikvah is a fiercely loving, affirming, joyful, and inclusive Jewish community.\nWe are energized by the intersections of prayer, the pursuit of social justice, and innovative Jewish Lifelong Learning. We welcome, nurture, and celebrate our diversity in identity, gender, race, ability, and familial structure.\nWe believe who you are, who we are, and how we come together is a blessing that transforms the world.\nשיר תקווה | Shir Tikvah | Song of Hope\nWEEKLY SERVICES\nMinyan\nThursdays at 7:45am\nJoin Us on Zoom\nKabbalat Shabbat\nFridays at 6:30pm\nJoin us In Person, On Livestream, or Zoom\nHavdalah\nSaturdays at 8:00pm\nJoin us on Zoom\nOUR VISION\nShir Tikvah is a k’hilah k’doshah (holy community), joyfully revealing the intersections of talmud torah (lifelong Torah study), t’filah (prayer), tzedakah (justice), and hachnasat orchim (radical hospitality). We creatively wrestle with tradition and innovation as we invigorate Jewish spiritual life and transform the world.\nUpcoming Events\nFeatured\nDecember 20, 2026 – January 3, 2027\n12:01 AM 00:01 12:01 AM\nOffice Closed/Staff Off\nDecember 20, 2026 – January 3, 2027\n12:01 AM 00:01 12:01 AM\nRead more →\nDecember 20, 2026 – January 3, 2027\n12:01 AM 00:01 12:01 AM\nDecember 20, 2026 – January 2, 2027\n5:30 AM 05:30 5:30 AM\nNo JAMI - Winter Break\nDecember 20, 2026 – January 2, 2027\n5:30 AM 05:30 5:30 AM\nRead more →\nDecember 20, 2026 – January 2, 2027\n5:30 AM 05:30 5:30 AM\n7:15 PM – 8:15 PM 19:15 – 20:15 7:15 PM – 8:15 PM\nCaregivers' Circle\n7:15 PM – 8:15 PM 19:15 – 20:15 7:15 PM – 8:15 PM\nRead more →\n7:15 PM – 8:15 PM 19:15 – 20:15 7:15 PM – 8:15 PM\n7:45 AM – 8:45 AM 07:45 – 08:45 7:45 AM – 8:45 AM\nMinyan\n7:45 AM – 8:45 AM 07:45 – 08:45 7:45 AM – 8:45 AM\nRead more →\n7:45 AM – 8:45 AM 07:45 – 08:45 7:45 AM – 8:45 AM\n6:00 PM – 7:00 PM 18:00 – 19:00 6:00 PM – 7:00 PM\nChinese Food & Movie Night\n6:00 PM – 7:00 PM 18:00 – 19:00 6:00 PM – 7:00 PM\nRead more →\n6:00 PM – 7:00 PM 18:00 – 19:00 6:00 PM – 7:00 PM\nDecember 25, 2026\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nKabbalat Shabbat\nDecember 25, 2026\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nRead more →\nDecember 25, 2026\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nDecember 27, 2026\n6:30 PM – 8:30 PM 18:30 – 20:30 6:30 PM – 8:30 PM\nLullaby Choir Rehearsal\nDecember 27, 2026\n6:30 PM – 8:30 PM 18:30 – 20:30 6:30 PM – 8:30 PM\nRead more →\nDecember 27, 2026\n6:30 PM – 8:30 PM 18:30 – 20:30 6:30 PM – 8:30 PM\nDecember 31, 2026\n7:45 AM – 8:45 AM 07:45 – 08:45 7:45 AM – 8:45 AM\nMinyan\nDecember 31, 2026\n7:45 AM – 8:45 AM 07:45 – 08:45 7:45 AM – 8:45 AM\nRead more →\nDecember 31, 2026\n7:45 AM – 8:45 AM 07:45 – 08:45 7:45 AM – 8:45 AM\nJanuary 1, 2027\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nKabbalat Shabbat\nJanuary 1, 2027\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nRead more →\nJanuary 1, 2027\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nJanuary 3, 2027\n9:30 AM – 11:30 AM 09:30 – 11:30 9:30 AM – 11:30 AM\nJAMI (Pre-K-7th Grade)\nJanuary 3, 2027\n9:30 AM – 11:30 AM 09:30 – 11:30 9:30 AM – 11:30 AM\nRead more →\nJanuary 3, 2027\n9:30 AM – 11:30 AM 09:30 – 11:30 9:30 AM – 11:30 AM\nJanuary 3, 2027\n1:00 PM – 11:00 PM 13:00 – 23:00 1:00 PM – 11:00 PM\nLullaby Sharing Workshop at San Pablo/St. Paul's\nJanuary 3, 2027\n1:00 PM – 11:00 PM 13:00 – 23:00 1:00 PM – 11:00 PM\nRead more →\nJanuary 3, 2027\n1:00 PM – 11:00 PM 13:00 – 23:00 1:00 PM – 11:00 PM\nJanuary 5, 2027\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nLullaby Choir Rehearsal\nJanuary 5, 2027\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nRead more →\nJanuary 5, 2027\n6:30 PM – 7:30 PM 18:30 – 19:30 6:30 PM – 7:30 PM\nCALENDAR\nLIFELONG LEARNING\nAdult Education\nAdult learning invites us to ask questions, deepen our relationship with Jewish tradition, and grow in the spirit of ahavat olam — love of Torah for the sake of love of life.\nLearn More\nYouth & Family Education\nChildren, teens, and their families learn, pray, build friendships, ask big questions, and grow within Jewish tradition as they imagine and discover ways they can help create a better world.\nLearn More\nB'Mitzvah\nBecoming B’Mitzvah is a communal journey of learning with peers and mentors, celebrating one another, and growing into continued Jewish learning and leadership.\nLearn More\nNewsletter\nSign up to receive the weekly Shir Tikvah eNews and special email updates!\nNewsletter Block\nThis newsletter signup form needs a storage option. Edit the block and enter a storage location via the Storage tab.\nFirst Name\nLast Name\nEmail Address\nSign Up\nThank you!\nAt the burning bush, Moses heard, “Take off your shoes, because the place where you stand is holy ground.” Everywhere we pray is holy ground. All land is sacred land.\nShir Tikvah is located in Mni Sota Makhoche, the homeland of the Dakhota people, who provided sanctuary to Anishinabe people after they were pushed west by Europeans. This land acknowledgement is one step in our journey towards tikkun olam, healing the world.\nShir Tikvah\n1360 West Minnehaha Parkway - Minneapolis, MN 55419\n(000) 000-0000 | Email Us\nFor lifecycle emergencies, call (000) 000-0000\nBecome a Member\nLearn more about membership at Shir Tikvah here !\nPastoral Care\nIf you have a joy, sorrow, life-cycle event, or concern visit here .\nCalendar + Events\nView our upcoming events and calendar here !\nNo results found"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Thu 7:45 AM",
+   "Kabbalas Shabbos Fri 6:30 PM (In Person, On Livestream, or Zoom)",
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (In Person, On Livestream, or Zoom; until 7:30 PM)",
+   "Shacharis Thu Dec 31 7:45 AM (until 8:45 AM; Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (In Person, On Livestream, or Zoom; until 7:30 PM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Thu 7:45 AM",
+   "Kabbalas Shabbos Fri 6:30 PM (In Person, On Livestream, or Zoom)",
+   "Kabbalas Shabbos Fri Dec 25 6:30 PM (In Person, On Livestream, or Zoom; until 7:30 PM)",
+   "Shacharis Thu Dec 31 7:45 AM (until 8:45 AM; Zoom)",
+   "Kabbalas Shabbos Fri Jan 1 6:30 PM (In Person, On Livestream, or Zoom; until 7:30 PM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-4"
+ ]
+}

@@ -1,0 +1,1451 @@
+{
+ "id": "09-congregation-sons-of-israel",
+ "place": "Congregation Sons of Israel",
+ "url": "https://www.soicherryhill.org/cal.php",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "4a7a7af4-724c-4667-823b-df037f06cb00",
+  "category": "synagogue",
+  "name": "Congregation Sons of Israel",
+  "address": "720 Cooper Landing Rd, Cherry Hill Township, NJ 08002, USA",
+  "website": "http://www.sonsofisraelnj.com/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.932857,
+   "lng": -75.0126475
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "sun"
+    ],
+    "time": "7:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "time": "6:45am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m4",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri",
+     "rosh_chodesh"
+    ],
+    "time": "8:15am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m5",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "15 min before Sunset",
+    "anchor": "sunset",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -15
+   },
+   {
+    "id": "6dda35dd-4da9-4003-b017-91242d6d0e1c",
+    "days": [
+     "sat"
+    ],
+    "time": "45 min before Sunset",
+    "notes": "Followed by Seudah Shlishit.",
+    "anchor": "sunset",
+    "tefillah": "mincha",
+    "offsetMinutes": -45
+   },
+   {
+    "id": "1f2a895e-6c9f-44f4-a154-0949cc5fe33e",
+    "days": [
+     "rosh_chodesh"
+    ],
+    "time": "6:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "64dbc134-b392-432a-a3c8-7177bcffb9a8",
+    "days": [
+     "sat"
+    ],
+    "time": "8:00am",
+    "notes": "In the Kiddush Room",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "400f22b1-582d-4f11-b28b-6e8ed4e969e7",
+    "days": [
+     "sat"
+    ],
+    "time": "8:30am",
+    "notes": "Sephardic Minyan, In the Chapel",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "bf0e9be4-d970-4998-acf1-bdbb1f2294a1",
+    "days": [
+     "fri"
+    ],
+    "time": "5 min before Candle Lighting",
+    "anchor": "candle_lighting",
+    "season": "winter",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -5
+   },
+   {
+    "id": "0fbad2f5-fc24-4c6e-8b25-4e7cd8eb6cac",
+    "days": [
+     "sat"
+    ],
+    "time": "5 min before Havdalah",
+    "anchor": "havdalah",
+    "tefillah": "maariv",
+    "offsetMinutes": -5
+   },
+   {
+    "id": "bd2a4055-2c20-409e-a401-534b4468ffbe",
+    "days": [
+     "sat"
+    ],
+    "time": "45 min before Sunset",
+    "notes": "Teen Mincha",
+    "anchor": "sunset",
+    "tefillah": "mincha",
+    "offsetMinutes": -45
+   },
+   {
+    "id": "da1c698e-a740-482b-942d-d6ad8dbfe868",
+    "days": [
+     "sun"
+    ],
+    "time": "8:00am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "f3f4ebc3-741a-4af9-b364-e88a3458c3cc",
+    "days": [
+     "fri"
+    ],
+    "time": "7:00pm",
+    "season": "summer",
+    "tefillah": "mincha_maariv"
+   },
+   {
+    "id": "17bcd730-5d8b-4488-a485-84d61053208f",
+    "days": [
+     "sat"
+    ],
+    "time": "9:00am",
+    "notes": "Main sanctuary minyan",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "958cb40e-b8c0-42af-b24f-14f5cfdc382a",
+    "days": [
+     "sat"
+    ],
+    "time": "5 min before Havdalah",
+    "notes": "Teen Maariv",
+    "anchor": "havdalah",
+    "tefillah": "maariv",
+    "offsetMinutes": -5
+   }
+  ],
+  "minyanim_schedules": [
+   {
+    "id": "bbf26e3e-9092-486d-a25a-819c0f0b529b",
+    "to": "2026-10-24",
+    "from": "2026-10-22",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 22 – Oct 24",
+    "minyanim": [
+     {
+      "id": "4621f560-85a4-4d14-86d5-b9c637f4e918",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "285a4d22-f5dc-4bfe-94e1-645f2c88f1b0",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "037727dd-9e58-42d9-a56f-db605bf06a3e",
+      "on": [
+       "2026-10-22"
+      ],
+      "time": "5:55pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "eff259e9-ac04-4c48-bd48-10ea54d193e3",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "008981ab-a54d-4e50-b9a9-be9492c455a1",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "949dddc3-ce17-4135-8f00-6a4a33e38437",
+      "on": [
+       "2026-10-23"
+      ],
+      "time": "5:50pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "05d41648-efad-4bbb-9799-a500f21ca8a1",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "8:00am",
+      "notes": "In the Kiddush Room",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6263f2e6-7394-4744-aafe-fb8456654a9d",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:00am",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "32c7f2b3-1b87-4907-8259-21a7f824c07f",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "5:35pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "a5f2e300-5b47-4c07-8e4d-12135b07de02",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "6:45pm",
+      "tefillah": "maariv"
+     },
+     {
+      "id": "6aacd300-91f9-48a8-8ea9-e694196ebfd9",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "9:00AM",
+      "notes": "Main Sanctuary",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e5ea6934-0272-46f1-889e-088ef214cb7e",
+      "on": [
+       "2026-10-24"
+      ],
+      "time": "5:35PM",
+      "notes": "Teen Minyan",
+      "tefillah": "mincha"
+     }
+    ],
+    "postedAt": "2026-10-22T23:14:32.199Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "ed3174b6-a7c7-4f58-ab1e-0ea3b4c2d8f6",
+    "to": "2026-10-31",
+    "from": "2026-10-25",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Oct 25 – Oct 31",
+    "minyanim": [
+     {
+      "id": "bf028c2e-abe0-4d8b-b709-bf0206b8eb84",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a84bae89-8b9a-4a77-8ad8-b2a6338adff5",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bb3e940e-1938-47c7-bd57-d494526b8fa8",
+      "on": [
+       "2026-10-25"
+      ],
+      "time": "15 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -15
+     },
+     {
+      "id": "9a3199a6-5ac7-402c-a689-3e970311c1d8",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4b2a5029-c625-4c0a-ab4d-22b3e60477bf",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d4fbb632-2dd2-4374-809a-c297195d2a6d",
+      "on": [
+       "2026-10-26"
+      ],
+      "time": "15 min before Sunset",
+      "anchor": "sunset",
+      "tefillah": "mincha_maariv",
+      "offsetMinutes": -15
+     },
+     {
+      "id": "21e2982a-bba7-4b75-b22a-31565487d56d",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "dba77765-4cab-476f-9d49-a8d294d33ecc",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b812f9d7-f1b6-4691-98e3-82cab79e587d",
+      "on": [
+       "2026-10-27"
+      ],
+      "time": "5:45pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "b2bc7a83-cc57-426b-84f5-3db676e1e941",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4aac3fe4-6793-4085-8c05-53529df2d479",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f5c95fea-4f39-4944-b753-f131c3cb4390",
+      "on": [
+       "2026-10-28"
+      ],
+      "time": "5:45pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "50df6062-ad57-44b8-b449-cee6c2aac024",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d3f2236b-e22f-45b4-9d12-fbb9e1b87d49",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "21cb0185-7c4a-47d0-8f42-0d779c5d559d",
+      "on": [
+       "2026-10-29"
+      ],
+      "time": "5:45pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "4f7cefa8-47af-4018-b207-25d21a75db09",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "51b398ef-126a-4c14-8f42-2f9af03930d1",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6bec4d98-723b-4c2e-a915-49117155cf45",
+      "on": [
+       "2026-10-30"
+      ],
+      "time": "5:45pm",
+      "notes": "Winter only",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "2cae91c0-0a23-4c96-abb0-710b338e8bc2",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "8:00am",
+      "notes": "In the Kiddush Room",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b2e6bbea-1e67-4648-96c1-e567cb2a83d8",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "9:00am",
+      "notes": "Sephardic Minyan, In the Chapel",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5cce1481-2eb6-4fb2-b821-5c3ad6087269",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "5:25pm",
+      "notes": "Join for Mincha, stay for special Seudah Shlishit just for teens. Weekly at the same time as Shabbat Mincha at SOI.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "edfa43c9-c341-4cc6-86df-e32d374b87d4",
+      "on": [
+       "2026-10-31"
+      ],
+      "time": "6:40pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-10-29T07:49:12.929Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "0467eab8-3d29-434f-95c1-84ba1f52147d",
+    "to": "2026-11-14",
+    "from": "2026-11-12",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 12 – Nov 14",
+    "minyanim": [
+     {
+      "id": "5146785b-c39b-43dc-b46c-61f7f4eddf46",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "710128f4-6b0d-4cac-8373-3878657decad",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "03794fa2-f03d-48bc-835b-5e95be68706b",
+      "on": [
+       "2026-11-12"
+      ],
+      "time": "4:30pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "c4c402f4-b006-4aa0-bf38-a7d50304dd9b",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d45637ef-75c4-4c84-b03d-9039f0d80471",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "53536a7d-9b49-47a4-80fc-bcf935efd5ee",
+      "on": [
+       "2026-11-13"
+      ],
+      "time": "4:30pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "7a31e571-84bd-418d-8d3c-0235b18c2902",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "683384cf-41d5-4ca3-afe2-497209e50b7c",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e50a14bb-ef87-4028-9f64-b328640b3c76",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "4:10pm",
+      "notes": "Join for Mincha, stay for special Seudah Shlishit just for teens. Weekly at the same time as Shabbat Mincha at SOI.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "182e43d1-835d-4b60-ae4f-e72e707415fe",
+      "on": [
+       "2026-11-14"
+      ],
+      "time": "5:25pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-12T07:49:58.175Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "12138570-a9e7-49aa-977f-9f0796818b29",
+    "to": "2026-11-21",
+    "from": "2026-11-15",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 15 – Nov 21",
+    "minyanim": [
+     {
+      "id": "227a3333-9e7e-4ffa-967a-c801ba0237b8",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7e5eeddf-4132-4787-9665-276e9a16feee",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bcedf220-0987-42e9-8ab1-942f160c5172",
+      "on": [
+       "2026-11-15"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "afd38ce9-0b6f-461b-8880-6f6a5bfcf967",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f83cb336-1e7e-457f-9ac8-984e69461723",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6fa0dd08-9d39-4743-b45b-7ea2649fcc3f",
+      "on": [
+       "2026-11-16"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "66e9b5cc-f63d-4bcc-bf8a-819b440497e2",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4f5e685e-5941-4e15-b663-f9e4f5462ac3",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "efddec3c-51d0-4367-b69e-bbbfa8ce7439",
+      "on": [
+       "2026-11-17"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "42ff330f-5e53-42fe-a615-626f32bfc06f",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "256fe30b-8e83-4418-abf2-82c1a59ac745",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "4cc0f1ba-0541-40eb-a0ec-206e880d7f25",
+      "on": [
+       "2026-11-18"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "6dc450ff-fa76-4285-8da2-a0fedc766fde",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "91664edf-b2af-4910-935a-838707f51c50",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "87eef317-273b-4dc1-83b9-62334def61ea",
+      "on": [
+       "2026-11-19"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "369aeee6-8c2a-4f7e-a7c6-612e27970c2b",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "5fe5e48b-e568-48c1-9c8a-a90714028d1f",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e619544c-7409-42ec-83d0-18e4fabd4ed5",
+      "on": [
+       "2026-11-20"
+      ],
+      "time": "4:25pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "234b5e5b-b793-4638-b3e8-51fa1ea9bc0e",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "646d1878-8c2b-492c-be32-3c4e5437c896",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "9:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "346f071c-79a8-49ac-846f-5fed5073c5b8",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "4:05pm",
+      "notes": "Teen Minyan; Join for Mincha, stay for special Seudah Shlishit just for teens.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "a7fb9a4d-25ab-4e45-ac3a-5355974fa49e",
+      "on": [
+       "2026-11-21"
+      ],
+      "time": "5:20pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-18T07:02:41.830Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "5ade1a59-2866-4788-92d0-c486869d25c3",
+    "to": "2026-11-28",
+    "from": "2026-11-27",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 22 – Nov 28",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "aff68333-6b31-4fb1-8f50-2c580901813e",
+      "on": [
+       "2026-11-27"
+      ],
+      "time": "4:20pm",
+      "notes": "Winter only",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "40a50d77-8848-4dbb-bd05-11a59f136df4",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "66d58d1c-fcf9-42d5-a6e1-298b8a2bf5b5",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:00am",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "7454b2dd-12b4-4b94-a112-010bc1c02521",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "9:00am",
+      "notes": "Main Sanctuary Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f11a97cc-7232-49a9-90c0-d8897d5d3b5b",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "4:00pm",
+      "notes": "Teen Minyan",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "93871362-475a-4511-bb35-83018d0a369f",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "4:00pm",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "9f36ee55-a0ce-45d7-8dba-c89aea571fbb",
+      "on": [
+       "2026-11-28"
+      ],
+      "time": "5:20pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-27T07:01:42.436Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "315c949d-3afc-40b8-9cc1-e98ef1cc9037",
+    "to": "2026-12-04",
+    "from": "2026-11-29",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "5eeb3210-5919-4745-b636-ac484da06f97",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a680b196-cbce-4606-a802-b9e8a8e3c649",
+      "on": [
+       "2026-11-29"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "11fede6c-0b73-4e30-8aa4-bd02ee136c00",
+      "on": [
+       "2026-11-29",
+       "2026-11-30",
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-03"
+      ],
+      "time": "4:20pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "c63aee88-b259-4c1c-9f86-ec8d72873f0d",
+      "on": [
+       "2026-11-30",
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-03",
+       "2026-12-04"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "617b9f43-aa8a-48b9-abb6-f1e2ef7b302d",
+      "on": [
+       "2026-11-30",
+       "2026-12-01",
+       "2026-12-02",
+       "2026-12-03",
+       "2026-12-04"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-11-29T07:01:00.392Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "ef1c3e82-6a5a-4a32-9af0-f0bb9df81ee1",
+    "to": "2026-12-05",
+    "from": "2026-12-04",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Nov 29 – Dec 5",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "e46c0bea-eb38-48a8-988e-05c0029f77b8",
+      "on": [
+       "2026-12-04"
+      ],
+      "time": "4:20pm",
+      "notes": "Winter only",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "0c474314-f790-478f-86aa-7e159ca05b6a",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "a2bc8a2c-cb48-4a16-a323-db591b21d231",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:00am",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "baaa110f-e4f9-4460-9258-378b88c4ecc7",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "9:00am",
+      "notes": "Main Sanctuary Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "fd2cdcbc-9383-45c7-9904-631f6e760994",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "4:00pm",
+      "notes": "Join for Mincha, stay for special Seudah Shlishit just for teens. Weekly at the same time as Shabbat Mincha at SOI.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "8aa1e596-6de7-493f-8b7b-16fef2be5733",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "4:00pm",
+      "notes": "Mincha on Shabbat when there is Seudah Shlishit (without Seudah Shlishit it would be 10 min. later)",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "4c71caa0-309b-4e63-83cb-515de599ac12",
+      "on": [
+       "2026-12-05"
+      ],
+      "time": "5:15pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-11-29T07:01:00.392Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "67cfc863-7876-4c4b-bc96-1dcfd5a2c60e",
+    "to": "2026-12-11",
+    "from": "2026-12-06",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "9060634e-9eac-436f-9990-4f4a7d7b2233",
+      "on": [
+       "2026-12-06",
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09",
+       "2026-12-10"
+      ],
+      "time": "4:15pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "2754810d-5afe-4bd5-83c1-1424738c0e00",
+      "on": [
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "e3a666d2-8e40-473a-a33e-a3a2da08815d",
+      "on": [
+       "2026-12-07",
+       "2026-12-08",
+       "2026-12-09",
+       "2026-12-10",
+       "2026-12-11"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "f01afff6-10a6-4916-8acd-b4305bc166ae",
+      "on": [
+       "2026-12-10",
+       "2026-12-11"
+      ],
+      "time": "6:30am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-06T07:01:16.464Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "8f54661c-6ec5-4d04-b4d2-637d5e8f9674",
+    "to": "2026-12-12",
+    "from": "2026-12-11",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 6 – Dec 12",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "568733f9-2621-42a9-aedd-588768846770",
+      "on": [
+       "2026-12-11"
+      ],
+      "time": "4:15pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "de96f16f-3b5c-48c0-bd11-44f292e8c63e",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "bee3e42a-5f3f-4194-94fe-9172ad75e846",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:00am",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "c3debc50-c12b-461d-811a-e0aa1f2bf7aa",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "9:00am",
+      "notes": "Main Sanctuary Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "1f3753ab-c6e6-445d-a1a3-2a23c3efc909",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "4:00pm",
+      "notes": "Join for Mincha, stay for special Seudah Shlishit just for teens. Weekly at the same time as Shabbat Mincha at SOI.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "4fb64723-c962-48d3-b904-421784436bf6",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "4:00pm",
+      "notes": "Mincha on Shabbat when there is Seudah Shlishit (without Seudah Shlishit it would be 10 min. later)",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "c0eeb3f4-37f4-41bc-b8f6-ce3e8312eefb",
+      "on": [
+       "2026-12-12"
+      ],
+      "time": "5:15pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-12-06T07:01:16.464Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "802b63bf-e87b-41e8-8d6d-ddf015be1103",
+    "to": "2026-12-18",
+    "from": "2026-12-13",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "weekdays"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "cabc1ab9-2e37-4b4e-910c-0aaeea6589ba",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "7:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "36eb3102-6c13-4895-a300-e01da7d67c1d",
+      "on": [
+       "2026-12-13"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "d174c682-98d4-4331-8697-4cb4e906c5ea",
+      "on": [
+       "2026-12-13",
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-17"
+      ],
+      "time": "4:20pm",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "ab600ecc-7229-4f6c-a864-77378cea21a8",
+      "on": [
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-17",
+       "2026-12-18"
+      ],
+      "time": "6:45am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "b44d4f4f-989e-4b8c-9fc9-53f87aff8b06",
+      "on": [
+       "2026-12-14",
+       "2026-12-15",
+       "2026-12-16",
+       "2026-12-17",
+       "2026-12-18"
+      ],
+      "time": "8:15am",
+      "tefillah": "shacharis"
+     }
+    ],
+    "postedAt": "2026-12-13T07:01:01.071Z",
+    "postedBy": "website"
+   },
+   {
+    "id": "e8830e87-cb3a-4c17-8f78-4c81879b16c4",
+    "to": "2026-12-19",
+    "from": "2026-12-18",
+    "kind": "week",
+    "mode": "replace",
+    "name": "Times for Dec 13 – Dec 19",
+    "parts": [
+     "shabbos"
+    ],
+    "whole": true,
+    "minyanim": [
+     {
+      "id": "b5a94144-be18-4519-b340-b2e464297b44",
+      "on": [
+       "2026-12-18"
+      ],
+      "time": "4:20pm",
+      "notes": "Winter only",
+      "tefillah": "mincha_maariv"
+     },
+     {
+      "id": "45004510-1c8c-4213-a5a8-89c6f591a5ed",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "8:00am",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "86bf29d8-d75a-4f8f-9a29-4bba1441cf81",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "9:00am",
+      "notes": "Sephardic Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "6f0d416a-c358-4e19-b136-4ba58e76e34e",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "9:00am",
+      "notes": "Main Sanctuary Minyan",
+      "tefillah": "shacharis"
+     },
+     {
+      "id": "cb03344b-bb3c-4957-8f38-3c7b41a5e165",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "4:00pm",
+      "notes": "Join for Mincha, stay for special Seudah Shlishit just for teens. Weekly at the same time as Shabbat Mincha at SOI.",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "6a30dca8-f8fc-4a4c-9c91-8e3a6508ba3b",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "4:00pm",
+      "notes": "Mincha on Shabbat when there is Seudah Shlishit (without Seudah Shlishit it would be 10 min. later)",
+      "tefillah": "mincha"
+     },
+     {
+      "id": "9c08cb07-1860-4a4d-99bf-09639ed507f1",
+      "on": [
+       "2026-12-19"
+      ],
+      "time": "5:20pm",
+      "tefillah": "maariv"
+     }
+    ],
+    "postedAt": "2026-12-13T07:01:01.071Z",
+    "postedBy": "website"
+   }
+  ]
+ },
+ "source": {
+  "url": "https://www.soicherryhill.org/calendar",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nor Sign In With\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nHome\nDonate\nAbout Us\nAbout our Shul\nMeet our Spiritual Leadership\nMeet our Board\nOffice & Contact Information\nWhat's Happening\nCalendar\nLearning Opportunities\nPrograms\nSOI Youth\nWeekly Newslinks\nRitual\nShabbat at SOI\nSchedule of Tefillot\nTefillot For Those in Need\nMikvaot\nEruv\nChevra Kadisha\nJoin Us\nVisit SOI\nBecome a Member\nConnect with us\nGet Involved\nSupport SOI\nDonate\nRent Our Venue\nSponsor Learning\nSponsor a Kiddush\nSponsor 8AM Kiddush\nSponsor Seudah Shilishit\nOther Sponsorships\nEasy Ways to Support SOI\nCalendar of Events\nCalendars to Show\nGeneral\nCommunity\nEducation\nKiddush Sponsorship\nProgramming\nRitual\nVintage\nYouth\nYahrzeits\nFilter Calendar\nMore Filters/Views\nDate\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nThrough another date\nnone\ntoday\nspecific date\nbeginning of this month\nend of this month\nbeginning of this year\nend of this year\nbeginning of fiscal year\nend of fiscal year\n_ days from now\n_ days ago\n_ months from now\nbeginning of _ months from now\nend of _ months from now\n_ months ago\nbeginning of _ months ago\nend of _ months ago\n_ years from now\nbeginning of _ years from now\nend of _ years from now\n_ years ago\nbeginning of _ years ago\nend of _ years ago\nEarliest date in use\nLast date in use\nLayout\nMonth\nWeek\nDay\nRegular\nCompressed\nScreen\nPDF\nWord Document\nInformation to Include\nSunrise & Sunset Times\nPrint\nClear\nCongregation Sons of Israel\nPrevious Month\nDecember 2026 •\nKislev/Tevet 5787\nNext Month\nSun\nMon\nTues\nWed\nThu\nFri\nSat\n20 Tevet 10\nFast of Tevet\n5:50am Fast begins\n7:00am Shacharit\n8:00am Shacharit\n4:05pm Mincha/Maariv\n5:15pm Fast ends\n21 Tevet 11\n6:45am Shacharit\n8:15am Shacharit\n4:20pm Mincha/Maariv\nTuesday, December 22, 2026:\n22 Tevet 12\n6:45am Shacharit\n8:15am Shacharit\n4:20pm Mincha/Maariv\nWednesday, December 23, 2026:\n23 Tevet 13\n6:45am Shacharit\n8:15am Shacharit\n4:20pm Mincha/Maariv\nThursday, December 24, 2026:\n24 Tevet 14\n6:45am Shacharit\n8:15am Shacharit\n4:20pm Mincha/Maariv\nFriday, December 25, 2026:\n25 Tevet 15\n6:45am Shacharit\n8:15am Shacharit\n4:22pm Candle Lighting\n4:25pm Mincha/Kabbalat Shabbat/Maariv\n5:30pm Scholar in Residence Friday Night Dinner\nSaturday, December 26, 2026:\n26 Tevet 16\nVayechi\n8:00am 8AM Minyan\n9:00am Sephardic Minyan\n9:00am Main Sanctuary Minyan\n9:40am Latest Shema\n10:00am Youth Groups\n10:45am Tot Shabbat\n4:05pm Teen Minyan\n4:05pm Mincha\n4:30pm Seudah Shlishit\n5:25pm Maariv\n5:26pm Havdalah\nSunday, December 27, 2026:\n27 Tevet 17\n7:00am Shacharit\n8:00am Shacharit\n4:25pm Mincha/Maariv\n7:30pm In Depth Gemara Shiur\nMonday, December 28, 2026:\n28 Tevet 18\n6:45am Shacharit\n8:15am Shacharit\n4:25pm Mincha/Maariv\nTuesday, December 29, 2026:\n29 Tevet 19\n6:45am Shacharit\n8:15am Shacharit\n4:25pm Mincha/Maariv\nWednesday, December 30, 2026:\n30 Tevet 20\n6:45am Shacharit\n8:15am Shacharit\n4:25pm Mincha/Maariv\nThursday, December 31, 2026:\n31 Tevet 21\n6:45am Shacharit\n8:15am Shacharit\n4:25pm Mincha/Maariv\n1 Tevet 22\n7:00am Shacharit\n8:00am Shacharit\n4:27pm Candle Lighting\n4:30pm Mincha/Kabbalat Shabbat/Maariv\n2 Tevet 23\nShabbat Mevarchim\nShemot\n8:00am 8AM Minyan\n9:00am Sephardic Minyan\n9:00am Main Sanctuary Minyan\n9:43am Latest Shema\n10:00am Youth Groups\n10:30am Donuts and Discussion\n10:45am Tot Shabbat\n4:10pm Teen Minyan\n4:10pm Mincha\n4:35pm Seudah Shlishit\n5:30pm Maariv\n5:32pm Havdalah\nPrevious Month\nNext Month\nLast Week\nNext Week\nFast of Tevet\n5:50am\nFast begins\n7:00am\nShacharit\n8:00am\nShacharit\n4:05pm\nMincha/Maariv\nMincha on Fast Days\n5:15pm\nFast ends\n6:45am\nShacharit\n8:15am\nShacharit\n4:20pm\nMincha/Maariv\nTuesday, December 22, 2026 • 12 Tevet 5787\n6:45am\nShacharit\n8:15am\nShacharit\n4:20pm\nMincha/Maariv\nWednesday, December 23, 2026 • 13 Tevet 5787\n6:45am\nShacharit\n8:15am\nShacharit\n4:20pm\nMincha/Maariv\nThursday, December 24, 2026 • 14 Tevet 5787\n6:45am\nShacharit\n8:15am\nShacharit\n4:20pm\nMincha/Maariv\nFriday, December 25, 2026 • 15 Tevet 5787\n6:45am\nShacharit\n8:15am\nShacharit\n4:22pm\nCandle Lighting\n4:25pm\nMincha/Kabbalat Shabbat/Maariv\nMincha/Kabbalas Shabbat/Maariv - Winter Schedule\n5:30pm\n8:00pm\nScholar in Residence Friday Night Dinner\nSOI\nShabbat, December 26, 2026 • 16 Tevet 5787\nParshat Vayechi\n8:00am\n8AM Minyan\n9:00am\nSephardic Minyan\nSephardic Minyan\n9:00am\nMain Sanctuary Minyan\n9:40am\nLatest Shema\n10:00am\nYouth Groups\n10:45am\nTot Shabbat\n4:05pm\nTeen Minyan\nJoin for Mincha, stay for special Seudah Shlishit just for teens. Weekly at the same time as Shabbat Mincha at SOI. For more information contact Eric Klein.\n4:05pm\nMincha\nMincha on Shabbat when there is Seudah Shlishit (without Seudah Shlishit it would be 10 min. later)\n4:30pm\nSeudah Shlishit\n5:25pm\nMaariv\n5:26pm\nHavdalah\nLast Week\nNext Week\nCongregation Sons of Israel\n720 Cooper Landing Road | Cherry Hill | New Jersey 08002\nname@example.org | (000) 000-0000\nWebsite design supported by The Jewish Community Foundation of Southern New Jersey\nMember of the Orthodox Union\nPrivacy Settings\n|\nShulCloud Privacy Policy\n|\nShulCloud Member Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud\nCheck All\nUncheck All\nCalendars\nGeneral\nCommunity\nEducation\nKiddush Sponsorship\nProgramming\nRitual\nVintage\nYouth\nLifecycles\nYahrzeits\nSaturday, January 2, 2027:\n2 Tevet 23\nShabbat Mevarchim\nShemot\n8:00am 8AM Minyan\n9:00am Sephardic Minyan\n9:00am Main Sanctuary Minyan\n9:43am Latest Shema\n10:00am Youth Groups\n10:30am Donuts and Discussion\n10:45am Tot Shabbat\n4:10pm Teen Minyan\n4:10pm Mincha\n4:35pm Seudah Shlishit\n5:30pm Maariv\n5:32pm Havdalah"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun Dec 20 7:00 AM",
+   "Shacharis Sun Dec 20 8:00 AM",
+   "Mincha & Maariv Sun Dec 20 4:05 PM (Mincha on Fast Days)",
+   "Shacharis Mon Dec 21 6:45 AM",
+   "Shacharis Mon Dec 21 8:15 AM",
+   "Mincha & Maariv Mon Dec 21 4:20 PM",
+   "Shacharis Tue Dec 22 6:45 AM",
+   "Shacharis Tue Dec 22 8:15 AM",
+   "Mincha & Maariv Tue Dec 22 4:20 PM",
+   "Shacharis Wed Dec 23 6:45 AM",
+   "Shacharis Wed Dec 23 8:15 AM",
+   "Mincha & Maariv Wed Dec 23 4:20 PM",
+   "Shacharis Thu Dec 24 6:45 AM",
+   "Shacharis Thu Dec 24 8:15 AM",
+   "Mincha & Maariv Thu Dec 24 4:20 PM",
+   "Shacharis Fri Dec 25 6:45 AM",
+   "Shacharis Fri Dec 25 8:15 AM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:25 PM",
+   "Shacharis Sat Dec 26 8:00 AM (8AM Minyan)",
+   "Shacharis Sat Dec 26 9:00 AM (Sephardic)",
+   "Shacharis Sat Dec 26 9:00 AM (Main Sanctuary)",
+   "Mincha Sat Dec 26 4:05 PM (Teen Minyan)",
+   "Maariv Sat Dec 26 5:25 PM",
+   "Shacharis Sun Dec 27 7:00 AM",
+   "Shacharis Sun Dec 27 8:00 AM",
+   "Mincha & Maariv Sun Dec 27 4:25 PM",
+   "Shacharis Mon Dec 28 6:45 AM",
+   "Shacharis Mon Dec 28 8:15 AM",
+   "Mincha & Maariv Mon Dec 28 4:25 PM",
+   "Shacharis Tue Dec 29 6:45 AM",
+   "Shacharis Tue Dec 29 8:15 AM",
+   "Mincha & Maariv Tue Dec 29 4:25 PM",
+   "Shacharis Wed Dec 30 6:45 AM",
+   "Shacharis Wed Dec 30 8:15 AM",
+   "Mincha & Maariv Wed Dec 30 4:25 PM",
+   "Shacharis Thu Dec 31 6:45 AM",
+   "Shacharis Thu Dec 31 8:15 AM",
+   "Mincha & Maariv Thu Dec 31 4:25 PM",
+   "Shacharis Fri Jan 1 7:00 AM",
+   "Shacharis Fri Jan 1 8:00 AM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:30 PM",
+   "Shacharis Sat Jan 2 8:00 AM (8AM Minyan)",
+   "Shacharis Sat Jan 2 9:00 AM (Sephardic)",
+   "Shacharis Sat Jan 2 9:00 AM (Main Sanctuary)",
+   "Mincha Sat Jan 2 4:10 PM (Teen Minyan)",
+   "Mincha Sat Jan 2 4:10 PM",
+   "Maariv Sat Jan 2 5:30 PM"
+  ],
+  "wrong": [
+   "Mincha & Maariv Sun Dec 20 4:05 PM"
+  ],
+  "rightElsewhere": [
+   "Mincha Sat Dec 26 4:05 PM"
+  ],
+  "missed": [
+   "we don't seem to be hitting sat double mincha. one is regular and one is teen",
+   "seems like we duplicated"
+  ],
+  "byClaude": [
+   "Mincha, Kabbalas Shabbos & Maariv Fri Dec 25 4:25 PM",
+   "Mincha, Kabbalas Shabbos & Maariv Fri Jan 1 4:30 PM",
+   "Mincha Sat Dec 26 4:05 PM (Teen Minyan)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

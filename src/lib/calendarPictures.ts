@@ -12,6 +12,19 @@ export const MAX_CALENDAR_PICTURES = 2
 /** What a calendar's file name or alt text calls it. Not "minyan": that's
  *  as likely a photo of one. */
 const SAYS_CALENDAR = /calendar|schedule|davening|zmanim|luach/i
+/** On the shul's own page of minyanim, a picture called "minyanim" is the
+ *  schedule: Kehillas B'nai Shalom's /minyonim is one picture,
+ *  "minyanim.JPG", and no words (Dec 22). */
+const SAYS_MINYAN = /minyan|minyon|tefill?[ao]|prayer/i
+const TIMES_PAGE = /minyan|minyon|daven|tefill?[ao]|prayer|schedule|services|zmanim/i
+/** The page is the one its shul keeps for its times: by its address. */
+function isTimesPage(base: string): boolean {
+  try {
+    return TIMES_PAGE.test(decodeURIComponent(new URL(base).pathname))
+  } catch {
+    return false
+  }
+}
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 /** A month named in a file name ("Calendar September 2026", "oct_2026"),
@@ -45,13 +58,15 @@ function forTheseDays(name: string, days: readonly string[]): boolean {
  * The pictures on a shul's page that may be its calendar for `days` (the
  * weeks it's read for, first and last of each), best first, at most
  * MAX_CALENDAR_PICTURES: one its file name or alt text calls a calendar or
- * schedule, then one the shape of a printed page. Never a logo or a photo,
+ * schedule (or, on the shul's own page of minyanim, minyanim), then one the
+ * shape of a printed page. Never a logo or a photo,
  * nor one naming a month the days aren't in. For a page whose words give
  * no davening time (listingPageRun.ts).
  */
 export function calendarPictures(html: string, base: string, days: readonly string[]): string[] {
   const all = pagePictures(html, base).filter((p) => forTheseDays(nameOf(p), days))
-  const named = all.filter((p) => SAYS_CALENDAR.test(nameOf(p)))
+  const timesPage = isTimesPage(base)
+  const named = all.filter((p) => SAYS_CALENDAR.test(nameOf(p)) || (timesPage && SAYS_MINYAN.test(nameOf(p))))
   const shaped = all.filter((p) => !named.includes(p) && pageShaped(p))
   return [...named, ...shaped].slice(0, MAX_CALENDAR_PICTURES).map((p) => p.url)
 }

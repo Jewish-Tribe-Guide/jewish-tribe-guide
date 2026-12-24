@@ -1,5 +1,6 @@
 import { useRouter } from 'next/navigation'
 import { screenHref, type EditorScreen } from '@/lib/editorScreenUrl'
+import { currentRound, emptiedSince, next } from './moveQueue'
 
 // A screen's moves through the history, one at a time. Next's router writes
 // an entry only once its navigation lands, and drops a navigation a newer
@@ -9,22 +10,11 @@ import { screenHref, type EditorScreen } from '@/lib/editorScreenUrl'
 // waits for the one before to land. What shows changes at once regardless;
 // only the address follows.
 //
-// One queue for the whole page, not one per screen: a place and the editor
+// One queue for the whole page (moveQueue.ts), not one per screen: a place and the editor
 // inside it move together (closing a row, then the place), and two queues
 // would let the second overtake the first.
 
 const LANDING_LIMIT_MS = 4000
-
-let queue: Promise<void> = Promise.resolve()
-function next(move: () => Promise<void>): Promise<void> {
-  // The page gone (a test torn down mid-move): nothing left to move, and
-  // working out an address would throw after the file had passed.
-  const run = queue.then(() => (typeof window === 'undefined' ? undefined : move()))
-  // A move that fails is its caller's to hear about; the ones after it
-  // still run.
-  queue = run.catch(() => undefined)
-  return run
-}
 
 // Set while a step back of ours is on its way, so the screens listening for
 // Back and Forward don't take it for the admin's own.
@@ -36,9 +26,10 @@ const here = () => window.location.pathname + window.location.search
 function landedOn(href: string): Promise<void> {
   return new Promise((done) => {
     const start = Date.now()
+    const at = currentRound()
     const check = () => {
       // The page gone (a test torn down mid-move): nothing to wait for.
-      if (typeof window === 'undefined' || here() === href || Date.now() - start > LANDING_LIMIT_MS) done()
+      if (typeof window === 'undefined' || emptiedSince(at) || here() === href || Date.now() - start > LANDING_LIMIT_MS) done()
       else setTimeout(check, 20)
     }
     check()

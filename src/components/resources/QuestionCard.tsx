@@ -198,7 +198,7 @@ export default function QuestionCard({ category, shown = [], all = [], place = (
 
   return (
     <section aria-labelledby={titleId} data-testid={listing ? 'listing-question' : 'question-card'} className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
-      <h2 id={titleId} className="text-xs font-bold uppercase tracking-[0.06em] text-slate-500">
+      <h2 id={titleId} className="text-[1.0625rem] font-bold tracking-tight text-ink">
         {q.kind === 'field' ? 'Quick question' : 'Been there lately?'}
       </h2>
       <p className="mt-1 text-[0.96875rem] font-semibold text-ink">{q.question}</p>
@@ -207,7 +207,7 @@ export default function QuestionCard({ category, shown = [], all = [], place = (
         <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
           <span className="text-[0.875rem] text-green-700">{phase.text}</span>
           {picked && !listing && (
-            <button type="button" onClick={next} className="cursor-pointer text-[0.875rem] font-bold text-primary hover:underline">
+            <button type="button" onClick={next} className="cursor-pointer text-[0.875rem] font-bold text-ink hover:underline">
               Next question
             </button>
           )}
@@ -295,7 +295,7 @@ function ItemQuestion({
 
   return (
     <section aria-labelledby={titleId} data-testid="listing-question" className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5">
-      <h2 id={titleId} className="text-xs font-bold uppercase tracking-[0.06em] text-slate-500">
+      <h2 id={titleId} className="text-[1.0625rem] font-bold tracking-tight text-ink">
         Quick question
       </h2>
       <p className="mt-1 text-[0.96875rem] font-semibold text-ink">{say.question(phrase)}</p>

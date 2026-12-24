@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, selectValues, type CategoryConfig } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
@@ -9,10 +9,12 @@ import type { Minyan } from '@/lib/davening'
 import DirectoryHeader from './DirectoryHeader'
 import { TellAboutContext } from './tellAbout'
 import { NextMinyans } from './nextMinyans'
-import { CategoryBandFrame } from './CategoryBandFrame'
+import LocationControl from '@/components/home/LocationControl'
+import { useOptionalLocation } from '@/lib/locationContext'
+import { HeaderAddButton } from '@/components/SiteHeader'
 import FiltersSheet from './FiltersSheet'
-import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import { kindText } from '@/lib/listingView'
+import { milesChosen, tefillosChosen } from '@/lib/minyanimFilters'
 import ListHeading, { ClosedGroupLine, GroupHeading } from './ListHeading'
 import { groupListings, parseGroupBy } from '@/lib/listGroups'
 import { badgeOrderByShare, isVouchedFor } from '@/lib/listingRow'
@@ -20,7 +22,8 @@ import MinyanimView from './MinyanimView'
 import { useAddHere } from '@/lib/addHere'
 import { useIsMobile, useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { useScrollShowHide, useSetScreenHeader } from '@/lib/headerVisibility'
-import { foundFor, searchAsk } from '@/lib/askSearch'
+import { foundFor, namedElsewhere, searchAsk } from '@/lib/askSearch'
+import ElsewhereList from './ElsewhereList'
 import { readMinyanimSearch } from '@/lib/minyanimSearch'
 import { withoutSortWords } from '@/lib/ask'
 import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
@@ -33,27 +36,27 @@ import ListingColumn from './ListingColumn'
 import UpvoteButton from './UpvoteButton'
 import { useActiveCommunity, useOptionalCommunitySlug, useContributions, useCommunityTimezone } from '@/lib/communityContext'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
-import CategoryAsk from './CategoryAsk'
-import { CloseIcon, PlusIcon } from '@/components/icons'
+import CategoryAsk, { CategoryFoundNothing } from './CategoryAsk'
+import { CloseIcon } from '@/components/icons'
 import { dayInTimezone } from '@/lib/isoDay'
 import { hostFieldsOf, readHost, whenFieldOf } from '@/lib/whenField'
 import MinyanSwitch from './MinyanSwitch'
 import { WalkOnMapContext } from './walkOnMap'
 import RowLookSwitch from './RowLookSwitch'
 import { routes } from '@/lib/routes'
+import { canGoBackOnSite } from '@/lib/backOnSite'
 import { ui } from '@/lib/uiConfig'
 import { useCategories } from '@/lib/useCategories'
-import { getCategoryColor, getCategoryBannerPhoto } from '@/lib/categoryColor'
+import { getCategoryColor } from '@/lib/categoryColor'
 import dynamic from 'next/dynamic'
 import { tellUsPlaceholder } from '@/lib/tellUs'
-import { TappedMinyanContext, type TappedMinyan } from './TappedMinyan'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 
 import { LISTING_STEP, type ParamsOpts } from './directoryAddress'
 export type { ParamsOpts } from './directoryAddress'
 import { useDirectorySearch } from './useDirectorySearch'
 import { useMinyanimView } from './useMinyanimView'
-import { useSheetInAddress } from './useSheetInAddress'
+import { useSheetForInAddress, useSheetInAddress } from './useSheetInAddress'
 import { useFiltersInAddress } from './useFiltersInAddress'
 import { useControlsStuck } from './useControlsStuck'
 import { useRowScroller } from './useRowScroller'
@@ -63,14 +66,12 @@ import { filterDirectory } from './filterDirectory'
 import { useTellUs } from './useTellUs'
 import { useMapBeside } from './useMapBeside'
 import ControlsBar from './ControlsBar'
-import CategoryHero from './CategoryHero'
 import EmptyList from './EmptyList'
 import MapBeside from './MapBeside'
+import BoardMinyanSheet from './BoardMinyanSheet'
 import { AreaMap, useWide } from './CategoryMap'
 import MapBoundary from '@/components/map/MapBoundary'
 import { sheetFilters } from './sheetFilters'
-import { useSearchSave } from './useSearchSave'
-import { useQuestionCard } from './useQuestionCard'
 import { rowExpanded } from './rowExpanded'
 import DirectoryList from './DirectoryList'
 import { useMinyanQuestion } from './useMinyanQuestion'
@@ -98,9 +99,6 @@ type Props = {
    *  `?match=`). Doesn't filter this list; only marks, in that listing,
    *  what the search matched. */
   reopenMatch?: string | null
-  /** The minyan in Minyanim by time that opened a listing here, for that
-   *  listing to open on (TappedMinyan). */
-  tappedMinyan?: TappedMinyan | null
   /** Seed the search box (e.g. "cheese" from a landing "Places" result). */
   initialSearch?: string
   /** Seed the "Open now" filter — `?openNow=1`, see onParamsChange below. */
@@ -129,6 +127,8 @@ type Props = {
    *  Only applied on arrival (see the `key` this feeds in
    *  FindResources.tsx). */
   initialDaveningDay?: string
+  /** The Minyanim view's From time, from `?at=`. */
+  initialDaveningTime?: string
   onUp: () => void
   /** Unused since Oct 5: every Add on the page opens the "+ Add" box. Still
    *  handed in by FindResources, whose `?form=create` links open the older
@@ -149,7 +149,7 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, tappedMinyan = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, onUp, onEdit, onParamsChange }: Props) {
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -208,6 +208,23 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // a time; and how many minyanim it shows, for the sheet's Show button.
   const [minyanTefillos, setMinyanTefillos] = useState<string[]>([])
   const [minyanWithin, setMinyanWithin] = useState<string | null>(null)
+  // The day tab tapped (board F7, Dec 16), in the address as `?day=`: a
+  // shul opened from the list is a page of its own, and Back comes back on
+  // that day (the user's note 10, Oct 10).
+  const [minyanDay, setMinyanDayState] = useState<string | null>(initialDaveningDay ?? null)
+  const setMinyanDay = (weekday: string | null) => {
+    setMinyanDayState(weekday)
+    onParamsChange?.({ day: weekday }, { replace: true })
+  }
+  // Its From time (job 13, Dec 16), in the address as `?at=` beside the
+  // day, so Back from a shul lands on the same board.
+  const [minyanTime, setMinyanTimeState] = useState<string | null>(initialDaveningTime ?? null)
+  // Go to (board F12) sets a time on the day being looked at: both at once.
+  const setMinyanTime = (time: string | null, weekday: string | null) => {
+    setMinyanTimeState(time)
+    setMinyanDayState(weekday)
+    onParamsChange?.({ at: time, day: weekday }, { replace: true })
+  }
   const [minyanimShowing, setMinyanimShowing] = useState(0)
   const isMobile = useIsMobile()
   // For getCategoryColor and the tile's picture below, as the home reads them.
@@ -246,6 +263,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Per-category capabilities layered under the global `ui.*` master switches.
   const caps = resolveCapabilities(category.capabilities)
   const contributions = useContributions()
+  // None in the admin's preview, which has no location (useOptionalLocation).
+  const location = useOptionalLocation()?.controls ?? null
   const canAdd = contributions.add && caps.add
   const { tellOpen, setTellOpen, tellMounted, openItem, editYourself, tellTimes, tellMenu, tellAbout, findQuery, tellAdd, tellWrite } = useTellUs()
   // Adding to a shul's times is an edit to the shul ("+ Add a minyan").
@@ -274,7 +293,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Each match keeps what it matched on (see SearchFound), for the card to
   // say why it's here and the listing to mark it once opened.
   const todayResult = useMemo(
-    () => (q ? searchAsk(items, [category], searchedFor, { categoryId: category.id, places: neighborhoodsFor(communitySlug) }) : null),
+    // One letter isn't a search yet: the search reads words of two letters
+    // and up, so "t" found nothing and offered "Add t" (the user, Dec 24).
+    () => (q.length >= 2 ? searchAsk(items, [category], searchedFor, { categoryId: category.id, places: neighborhoodsFor(communitySlug) }) : null),
     [q, items, category, searchedFor, communitySlug],
   )
   // The Minyanim view's search, past its tefillos, days and "near me"
@@ -291,6 +312,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     () => (minyanShulWords ? searchAsk(items, [category], minyanShulWords, { categoryId: category.id, places: neighborhoodsFor(communitySlug) }) : null),
     [minyanShulWords, items, category, communitySlug],
   )
+  // "mikvah" on Food: another kind of place, offered instead of a list
+  // that matched everything here (board P6, namedElsewhere).
+  const elsewhere = useMemo(() => {
+    if (!todayResult || !categories || (hasMinyanim && minyanimViewOn)) return []
+    const ids = namedElsewhere(todayResult, categories, category.id)
+    return categories.filter((c) => ids.includes(c.id))
+  }, [todayResult, categories, category.id, hasMinyanim, minyanimViewOn])
   const todayMatches = useMemo(
     () => (todayResult ? new Map(todayResult.hits.map((h) => [h.item.id, foundFor(h, todayResult)])) : null),
     [todayResult],
@@ -311,7 +339,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const askedOrder: 'nearest' | 'popular' | null = askedQuery?.nearMe ? 'nearest' : askedQuery?.best && upvotes ? 'popular' : null
   const byPopular = askedOrder ? askedOrder === 'popular' : sortByPopular
   const askMatches = todayMatches
-  const matchesSearch = (item: DirectoryResource) => askMatches === null || askMatches.has(item.id)
+  const matchesSearch = (item: DirectoryResource) => elsewhere.length === 0 && (askMatches === null || askMatches.has(item.id))
   // A listing opened from the home search: what that search matched in it.
   // Until that listing is closed — reopened later, it's just the listing.
   const [closedMatchFor, setClosedMatchFor] = useState<string | null>(null)
@@ -480,7 +508,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const omitKey = groupedBy?.kind === 'field' ? groupedBy.key : null
   // The row's facts, the one most places here share last (listingRow.ts).
   const badgeOrder = useMemo(() => badgeOrderByShare(category, items), [category, items])
-  // "Not confirmed by anyone yet" only where most of the list is vouched for
+  // "Not checked yet" only where most of the list is vouched for
   // (see listingRowNote).
   const flagUnconfirmed = !!now && items.length > 0 && items.filter((i) => isVouchedFor(i, now)).length * 2 >= items.length
 
@@ -499,6 +527,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // narrows the minyanim (the user's note 4, agreed Oct 2). It used to drop
   // back to the list of shuls.
   const minyanimView = hasMinyanim && minyanimViewOn
+  // A minyan tapped on the board: its day's sheet, in the address
+  // (?sheet=minyan/<shul>_<minyan>_<date>), so Back closes it and a reload
+  // keeps it (BoardMinyanSheet).
+  const { which: openMinyan, setWhich: setOpenMinyan } = useSheetForInAddress('minyan')
   // A line in that card opens its shul, as next/previous does, and opens
   // the closed group it sits in until it's closed again.
   const openListing = (id: string) => {
@@ -556,18 +588,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     filterableBooleans,
     filterableSelects,
   })
-  const searchSave = useSearchSave({ category, communitySlug, search, minyanimView, openNow, boolFilters, selectFilters, hasFilters, landedSearch })
 
   // The page's colour: the band's when the category has no picture, and
   // the listings' initials. Called as the home calls it, so the two match.
   const bandColor = getCategoryColor(categories, category.id)
-
-  // Board H4/H5 (Nov 11): the page opens on the same picture as its tile
-  // on the home, so the two read as one place (the banner's wide crop of it
-  // when the admin made one). Null for a category with no
-  // picture of its own: the computer's band is then its colour, and a
-  // phone shows none.
-  const tilePhoto = getCategoryBannerPhoto(categories, category.id)
 
   // What the list is drawn as: one section per group, each with what goes
   // above its rows (a closed group's line, a later open group's heading)
@@ -634,7 +658,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     scrollItemIntoViewWhenSettled,
   })
 
-  const { questionSpot, questionCard } = useQuestionCard({ category, items, filtered, shownItems, typed, sections, rowPlaces, onEdit })
   // ── A listing opened on desktop takes the list's column (ListingColumn) ──
   // The list stays mounted underneath, hidden, so its cards (and what's
   // open or scrolled) are where they were when Back brings it back.
@@ -643,9 +666,35 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // page was first opened with, until it's closed (agreed Sep 30). Opened
   // from the list, a listing is the sheet as always.
   const [pagedItemId, setPagedItemId] = useState<string | null>(linkedItemId)
+  // A phone's listing page opened from the list, and where the list was
+  // scrolled to when it opened (see onRowExpanded).
+  const listPageRef = useRef<{ id: string; scrollY: number } | null>(null)
+  const restoreScrollRef = useRef<number | null>(null)
+  const scrollTopRef = useRef(false)
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  // Arriving with `?item=` (a reload, Forward after one, the home search's
+  // answer): on a phone that listing is a page as well, not a sheet.
+  useEffect(() => {
+    if (!isMobile || !openDialogItemId || openDialogItemId === pagedItemId) return
+    if (new URLSearchParams(window.location.search).get('item') !== openDialogItemId) return
+    if (listPageRef.current?.id === openDialogItemId) return
+    listPageRef.current = { id: openDialogItemId, scrollY: 0 }
+    scrollTopRef.current = true
+    setPagedItemId(openDialogItemId)
+  }, [isMobile, openDialogItemId, pagedItemId])
+  // Before paint, so neither the page nor the list shows at the other's
+  // scroll for a frame.
+  useLayoutEffect(() => {
+    if (phonePage && scrollTopRef.current) {
+      scrollTopRef.current = false
+      window.scrollTo(0, 0)
+    } else if (!phonePage && restoreScrollRef.current !== null) {
+      window.scrollTo(0, restoreScrollRef.current)
+      restoreScrollRef.current = null
+    }
+  }, [phonePage])
   // Tell us (tracker 115, boards P1, D1): the page's own box, which knows
   // the category, and the listing open on it, which comes along (L2).
   const shownItem = openDialogItemId ? (items.find((i) => i.id === openDialogItemId) ?? null) : null
@@ -673,9 +722,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Minyanim tab there are no shul rows, and closing through the row alone
   // left the listing stuck open (found Oct 2).
   const closeOpenListing = (id: string) => {
+    releaseListPage(listPageRef, restoreScrollRef, id)
     cardRefs.current.get(id)?.close()
     setOpenDialogItemId((prev) => (prev === id ? null : prev))
-    onParamsChange?.({ item: null, match: null }, { replace: true })
+    // An editor the address names goes with the listing: arrived at mid-edit
+    // there is no entry of its own to step back over (Nov 19).
+    const editing = new URLSearchParams(window.location.search).has('editing')
+    onParamsChange?.({ item: null, match: null, ...(editing ? { editing: null } : {}) }, { replace: true })
     setPagedItemId(null)
     // Closing the listing the address names: the address becomes the
     // category's, as it would have been had it been opened from the list.
@@ -710,9 +763,19 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const onPop = useEffectEvent(() => {
     const params = new URLSearchParams(window.location.search)
     setMinyanimViewOn(params.get('davening') === '1')
-    if (hostedId && !isMobile && !params.get('item')) {
+    // A listing at its own address (/philly/synagogue/mekor-…) has no
+    // ?item: Back from a sheet over it (Edit, a day of its minyanim) lands
+    // on that address and the listing stays (Dec 16: it closed, and the
+    // address became the category's).
+    const ownAddress = hostedId === linkedItemId && window.location.pathname !== routes.slug(activeCommunity.slug, category.id)
+    if (hostedId && !isMobile && !params.get('item') && !ownAddress) {
       closeOpenListing(hostedId)
       findRow(hostedId)
+    }
+    // A phone's page opened from the list: Back closes it, and the list
+    // comes back as it was.
+    if (isMobile && listPageRef.current && params.get('item') !== listPageRef.current.id) {
+      closeOpenListing(listPageRef.current.id)
     }
     // A phone's sheet, Back from its step (Nov 18).
     if (isMobile) {
@@ -726,14 +789,27 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     window.addEventListener('popstate', listener)
     return () => window.removeEventListener('popstate', listener)
   }, [])
-  // The header's back arrow: home, or from a listing's own page, the list;
-  // in the Minyanim view, which it names, Synagogues (Oct 6: it was a second
-  // "‹ Synagogues" under the header).
+  // A phone's listing page, opened by its own address (from search, the
+  // map, home's Right now, Saved): ‹ goes back to where the visitor was, as
+  // an app's does, the search with its typing still in it (Dec 14). Opened
+  // from outside the site (a shared link), there's nothing of ours behind
+  // it, and ‹ goes up to the list.
+  const backFromListing = (id: string) => {
+    const step = (window.history.state as { step?: string } | null)?.step === LISTING_STEP
+    if (!step && id === linkedItemId && canGoBackOnSite()) {
+      window.history.back()
+      return
+    }
+    closeColumn(id)
+  }
+  // The header's back arrow: home, or from a listing's own page, back (or
+  // the list); in the Minyanim view, which it names, Synagogues (Oct 6: it
+  // was a second "‹ Synagogues" under the header).
   const minyanimTitle = 'Minyanim by time'
   useSetScreenHeader(
     true,
     category.pluralLabel,
-    phonePage && columnItem ? () => closeColumn(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
+    phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
     { named: phonePage },
   )
   // A computer's opened listing. It had the top of the page (Oct 6, B), and
@@ -744,8 +820,28 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // to the list: a search over a listing would narrow a list no one can see.
   const deskListing = !!columnItem && !phonePage
 
-  const onRowExpanded = (item: DirectoryResource, expanded: boolean) =>
-    rowExpanded(item, expanded, { openCardIdsRef, isMobile, linkedItemId, activeCommunity, category, onParamsChange, hostedId, pagedItemId, reopenItemId, revealedId, setRevealedId, setClosedMatchFor, reopenKey, setReopenClosedId, setOpenDialogItemId })
+  // From a list, a place opens as its own page (the user, Dec 15; job
+  // 18): on a phone, a tapped row's listing takes the screen as the
+  // listing's own link does, at the top, and Back brings the list back
+  // where it was, its search and filters untouched (the list stays
+  // mounted, hidden, under the page). The map keeps its sheet.
+  const onRowExpanded = (item: DirectoryResource, expanded: boolean) => {
+    if (isMobile && expanded && item.id !== pagedItemId) {
+      holdListPage(listPageRef, scrollTopRef, item.id)
+      setPagedItemId(item.id)
+    }
+    openRow(item, expanded)
+  }
+  // The linked listing's first opening since the route named it
+  // (rowExpanded's `arriving`): once per listing the route names.
+  const arrivedForRef = useRef<string | null>(null)
+  const openRow = (item: DirectoryResource, expanded: boolean) => {
+    const arriving = expanded && !!linkedItemId && item.id === linkedItemId && arrivedForRef.current !== linkedItemId
+    if (arriving) arrivedForRef.current = linkedItemId
+    return rowExpandedWith(item, expanded, arriving)
+  }
+  const rowExpandedWith = (item: DirectoryResource, expanded: boolean, arriving: boolean) =>
+    rowExpanded(item, expanded, { openCardIdsRef, isMobile, linkedItemId, arriving, activeCommunity, category, onParamsChange, hostedId, pagedItemId, reopenItemId, revealedId, setRevealedId, setClosedMatchFor, reopenKey, setReopenClosedId, setOpenDialogItemId })
 
   // An opened listing's last part: the places near it in the list as it's
   // filtered now, and the way back to all of them (ListingView's onward).
@@ -754,6 +850,37 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     place: (item) => rowPlaces.get(item.id) ?? null,
     open: openListing,
     allLabel: `See all ${items.length} in ${category.pluralLabel}`,
+  }
+
+  // The listing column's props: a phone's page, or a computer's column.
+  const columnProps = columnItem && {
+    item: columnItem,
+    category,
+    color: bandColor,
+    place: rowPlaces.get(columnItem.id) ?? null,
+    found: foundOn(columnItem),
+    upvote: upvotes ? (
+      <UpvoteButton
+        name={columnItem.name}
+        resourceId={columnItem.id}
+        count={liveCount(columnItem)}
+        onCountChange={(c) => setVoteCounts((prev) => ({ ...prev, [columnItem.id]: c }))}
+      />
+    ) : undefined,
+    onward: {
+      items: filtered,
+      place: (i: DirectoryResource) => rowPlaces.get(i.id) ?? null,
+      onOpen: (other: DirectoryResource) => switchListing(columnItem.id, other.id),
+      seeAll: { label: onwardSource.allLabel, onClick: () => closeColumn(columnItem.id) },
+    },
+    // "‹ All 71 places", across from "2 of 71": the title is on the
+    // photo right above it, so "‹ Food" said it twice (Nov 15).
+    backLabel: minyanimView ? minyanimTitle : `All ${shownItems.length} ${shownItems.length === 1 ? 'place' : 'places'}`,
+    onBack: () => closeColumn(columnItem.id),
+    position: { index: Math.max(0, shownIndex.get(columnItem.id) ?? 0), total: shownItems.length },
+    onStep: (direction: 1 | -1) => navigateFromCard(columnItem.id, direction),
+    alone: !mapBeside,
+    onShowMap: hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined,
   }
 
 
@@ -769,7 +896,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // (useLearnAfterPause). Not a search a shared link arrived with.
   useLearnAfterPause({
     query: search,
-    foundNothing: !!searchFoundNothing && !minyanimView && !minyanQuestion,
+    foundNothing: !!searchFoundNothing && !minyanimView && !minyanQuestion && elsewhere.length === 0,
     ready: search !== (initialSearch ?? ''),
     community: communitySlug,
   })
@@ -780,7 +907,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         type="button"
         onClick={() => onParamsChange?.({ host: null }, { replace: true, router: true })}
         aria-label={`${hostName ?? 'One place'}'s only, show all`}
-        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-primary hover:bg-primary/15"
+        className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-semibold text-ink hover:bg-slate-200"
         data-testid="host-filter"
       >
         {hostName ? `At ${hostName}` : 'At one place'}
@@ -788,7 +915,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       </button>
     </div>
   )
-  const listHeading = searchFoundNothing ? null : (
+  const listHeading = searchFoundNothing && elsewhere.length === 0 ? null : (
     <>
       {hostChip}
       <ListHeading
@@ -796,6 +923,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         // now · 57"), saving a line above the first place on a phone.
         // Closed groups: what they're grouped by and the whole count.
         label={grouping ? (grouping.closed ? grouping.title : grouping.groups[0]?.label) : undefined}
+        title={elsewhere.length ? `Nothing in ${category.pluralLabel}` : undefined}
         count={grouping && !grouping.closed ? (grouping.groups[0]?.items.length ?? 0) : filtered.length}
         noun={!grouping || grouping.closed}
         total={filtered.length}
@@ -811,30 +939,22 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // The categories with no map keep the list's heading under the search,
   // as the toolbar's last line.
   const headingInToolbar = !hasMapColumn && !columnItem && !minyanimView && listHeading !== null
-  // The search rides up onto the computer's photo (board H4), which leaves
-  // the photo's last 44px under it (HERO_PHOTO_UNDER_SEARCH_PX): the list starts 28px below that, as
-  // drawn. Where the list's heading is in the sticky bar, that space is
-  // inside the bar until it docks, then under it, so the list doesn't jump.
-  const heroOverlap = showSearch && !phonePage
-  // Each 22px more since Nov 15, when the photo under the search grew from
-  // 22px to 44: the list keeps its distance from the photo's edge.
-  const heroGap = heroOverlap ? (headingInToolbar ? '' : 'desktop:mb-[56px]') : ''
-
   return (
     <TellAboutContext.Provider value={canAdd || canEdit ? tellAbout : null}>
     <WalkOnMapContext.Provider value={walkOnMap}>
-    <TappedMinyanContext.Provider value={tappedMinyan}>
     <div>
       {/* No "Distances from central Philadelphia" line on a phone (the
           user, Dec 11): the location sheet behind the header's pin says it,
           in its address box (LocationControl). A computer keeps the line
           under the title (DirectoryHeader). */}
-      <CategoryBandFrame
-        color={bandColor}
-        imageUrl={tilePhoto}
-        heroOverlap={heroOverlap}
-        hero={<CategoryHero count={items.length} title={category.pluralLabel} anchorLabel={anchorLabel} addressPrompt={addressPrompt} />}
-      >
+      {/* Board P5 (Dec 16): a computer's category page has no photo, no
+          title and no top bar, as the home has none: the search box is the
+          first thing, in the home's spot and the home's grey, with Set
+          location and Tell us across from it (globals.css hides the site
+          header under `data-category-top`). The title is for a screen
+          reader only; the side column already marks the page. */}
+      <div className="bleed-x" data-category-top="">
+      <div className="mx-auto max-w-6xl px-4">
           {/* Mobile used to have its own "‹ {upLabel}" row here (UpButton,
               desktop:hidden). It's gone now that useSetScreenHeader (above)
               puts the same "‹ {title}" control directly in SiteHeader on
@@ -844,8 +964,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
               here) and still doesn't. */}
 
           {/* A phone's title (sr-only: the site header shows it). A
-              computer's is the photo's (the band's `hero` above), so this
-              isn't drawn there at all: one h1 either way. */}
+              computer's is for a screen reader alone (board P5): one h1
+              either way. */}
+          {!isMobile && <h1 className="sr-only">{category.pluralLabel}</h1>}
           {isMobile && (
           <div hidden={phonePage}>
           <DirectoryHeader
@@ -864,7 +985,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         hidden={phonePage}
         phoneHidden={linkedUnmeasured}
         headingInToolbar={headingInToolbar}
-        heroOverlap={heroOverlap}
         controlsStuck={controlsStuck}
         hasMapColumn={hasMapColumn}
         controlsVisible={controlsVisible}
@@ -872,11 +992,16 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         {/* The page's one search box, limited to this category, with example searches under it and,
             once something is typed, the sentence answering it (see
             CategoryAsk). */}
-        <div onFocusCapture={deskListing ? () => closeColumn(columnItem.id) : undefined}>
+        {/* Into the search goes back to the list; Tell us and Set
+            location beside it keep the listing (Tell us is about it). */}
+        <div onFocusCapture={deskListing ? (e) => { if (!(e.target as Element).closest('[data-testid="category-top-actions"]')) closeColumn(columnItem.id) } : undefined}>
+          {/* The search, with Set location and Tell us across from it on
+              a computer, where the home has them (board P5). */}
+          <div className={`desktop:flex desktop:items-start desktop:gap-4 ${headingInToolbar ? '' : 'desktop:mb-[6px]'}`}>
           {showSearch && (
-            <div className={`desktop:max-w-[688px] ${heroGap}`}>
+            <div className="min-w-0 desktop:max-w-[544px] desktop:flex-1">
               <CategoryAsk
-                onPhoto
+                placeholder={isMobile ? undefined : `Search ${category.pluralLabel}`}
                 category={category}
                 search={search}
                 onSearch={setSearch}
@@ -884,18 +1009,25 @@ export default function GenericDirectory({ category, items, anchorLabel, address
                 onSubmit={() => {
                   if (minyanQuestion) setMinyanimViewOn(true)
                   // Read in the background for Read questions (learnFrom).
-                  else if (searchFoundNothing) learnFrom(search, communitySlug)
+                  else if (searchFoundNothing && elsewhere.length === 0) learnFrom(search, communitySlug)
                 }}
-                foundNothing={!minyanimView && searchFoundNothing}
+                // With the map beside the list it's said in the list's column, below.
+                foundNothing={!mapBeside && !minyanimView && searchFoundNothing && elsewhere.length === 0}
                 onAdd={canAdd ? (q) => tellAdd(q) : undefined}
-                save={searchSave}
               />
             </div>
           )}
+          {!isMobile && (
+            <div className="ml-auto hidden shrink-0 items-center gap-2 desktop:flex" data-testid="category-top-actions">
+              {location && <LocationControl controls={location} />}
+              {contributions.add && <HeaderAddButton />}
+            </div>
+          )}
+          </div>
           {/* What the search found, for a screen reader (SearchAnnouncer). */}
           <SearchAnnouncer query={search} count={typed && !minyanimView ? filtered.length : null} units={['listing', 'listings']} />
         </div>
-        {headingInToolbar && (heroOverlap ? <div className={`desktop:pt-[48px] ${controlsStuck ? 'lg:pt-0' : ''}`}>{listHeading}</div> : listHeading)}
+        {headingInToolbar && listHeading}
       </ControlsBar>
 
       <div ref={splitRef} className={mapBeside ? 'group/split lg:grid lg:items-start' : undefined} style={mapBeside ? splitStyle : undefined}>
@@ -905,50 +1037,18 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           {/* Each shul's next minyan, for the listing's status and the
               shuls near it, as the list has. */}
           <NextMinyans enabled={hasMinyanim} items={items}>
-          {(() => {
-            const column = (phone: boolean) => (
-              <ListingColumn
-                phone={phone}
-                item={columnItem}
-                category={category}
-                color={bandColor}
-                place={rowPlaces.get(columnItem.id) ?? null}
-                found={foundOn(columnItem)}
-                upvote={
-                  upvotes ? (
-                    <UpvoteButton
-                      name={columnItem.name}
-                      resourceId={columnItem.id}
-                      count={liveCount(columnItem)}
-                      onCountChange={(c) => setVoteCounts((prev) => ({ ...prev, [columnItem.id]: c }))}
-                    />
-                  ) : undefined
-                }
-                onward={{
-                  items: filtered,
-                  place: (i) => rowPlaces.get(i.id) ?? null,
-                  onOpen: (other) => switchListing(columnItem.id, other.id),
-                  seeAll: { label: onwardSource.allLabel, onClick: () => closeColumn(columnItem.id) },
-                }}
-                // "‹ All 71 places", across from "2 of 71": the title is on the
-                // photo right above it, so "‹ Food" said it twice (Nov 15).
-                backLabel={minyanimView ? minyanimTitle : `All ${shownItems.length} ${shownItems.length === 1 ? 'place' : 'places'}`}
-                onBack={() => closeColumn(columnItem.id)}
-                position={{ index: Math.max(0, shownIndex.get(columnItem.id) ?? 0), total: shownItems.length }}
-                onStep={(direction) => navigateFromCard(columnItem.id, direction)}
-                alone={!mapBeside}
-                onShowMap={hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined}
-              />
-            )
-            return linkedUnmeasured ? (
-              <>
-                <div className="desktop:hidden">{column(true)}</div>
-                <div className="hidden desktop:block">{column(false)}</div>
-              </>
-            ) : (
-              column(phonePage)
-            )
-          })()}
+          {linkedUnmeasured ? (
+            <>
+              <div className="desktop:hidden">
+                <ListingColumn phone {...columnProps!} />
+              </div>
+              <div className="hidden desktop:block">
+                <ListingColumn phone={false} {...columnProps!} />
+              </div>
+            </>
+          ) : (
+            <ListingColumn phone={phonePage} {...columnProps!} />
+          )}
           </NextMinyans>
         </div>
       )}
@@ -967,8 +1067,11 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         <MinyanimView
           items={filtered}
           categoryId={category.id}
-          initialDay={initialDaveningDay}
-          onDayChange={(day) => onParamsChange?.({ day }, { replace: true })}
+          chosenDay={minyanDay}
+          chosenTime={minyanTime}
+          onChooseDay={setMinyanDay}
+          onChooseTime={setMinyanTime}
+          kindOf={(item) => kindText(item, category)}
           // A minyan and its shul's pin light up together, as a shul's row does.
           onHoverShul={mapBeside ? highlight.set : undefined}
           search={search}
@@ -979,15 +1082,18 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           withinMiles={milesChosen(minyanWithin)}
           filters={{ active: sheetFilterCount + minyanFilterCount, onOpen: () => setFiltersOpen(true) }}
           onShowing={setMinyanimShowing}
-          kindOf={(item) => kindText(item, category)}
           heading={minyanSwitch(true)}
           mapHref={phoneMapHref}
+          openMinyan={openMinyan}
+          // Its row again closes the box, as a menu's button does.
+          onOpenMinyan={(key) => setOpenMinyan(key === openMinyan ? null : key)}
         />
       ) : searchFoundNothing ? (
         // The search found nothing: the box under the search says so, with
         // one way to ask (AskTheGroup). A second "No groceries match your
         // search" with its own buttons was more to read (the user, Oct 10).
-        null
+        // Another kind of place searched for: where it is (board P6).
+        elsewhere.length && communitySlug ? <ElsewhereList community={communitySlug} categories={elsewhere} query={search.trim()} /> : mapBeside ? <CategoryFoundNothing category={category} search={search} onAdd={canAdd ? (q) => tellAdd(q) : undefined} /> : null
       ) : filtered.length === 0 ? (
         <EmptyList
           hiddenByFilters={hiddenByFilters}
@@ -1029,14 +1135,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           foundOn={foundOn}
           onRowExpanded={onRowExpanded}
           onVote={(item, c) => setVoteCounts((prev) => ({ ...prev, [item.id]: c }))}
-          questionSpot={questionSpot}
-          questionCard={questionCard}
         />
       )}
-      {/* The end of search results (Nov 27, board R1): what was typed may
-          be a place that could be here. One more row, dashed, the whole
-          row the tap, no chevron. */}
-      {canAdd && typed && filtered.length > 0 && !minyanimView && <AddTypedRow typed={search.trim()} onAdd={() => tellAdd(search.trim())} />}
       {/* A link an admin set for what this guide doesn't list ("Other
           Mikvahs" → mikvah.org's directory). After the last row, where
           someone who hasn't found it here has just finished looking, and
@@ -1068,8 +1168,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           }}
         />
       )}
+      {minyanimView && <BoardMinyanSheet openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} />}
       </div>
-      </CategoryBandFrame>
+      </div>
+      </div>
 
       {filtered.length > 0 && !openDialogItemId && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
 
@@ -1127,31 +1229,21 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       )}
 
     </div>
-    </TappedMinyanContext.Provider>
     </WalkOnMapContext.Provider>
     </TellAboutContext.Provider>
   )
 }
 
-/** "Add Bagel Factory · Not in the list? Add it to the guide": the last row
- *  of a search's results (board R1). */
-export function AddTypedRow({ typed, onAdd }: { typed: string; onAdd: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onAdd}
-      data-testid="add-typed"
-      // Room under it to scroll clear of the floating Add and the
-      // Cards/List switch, which sit over the page's foot.
-      className="mt-3 mb-20 flex w-full cursor-pointer items-center gap-3 rounded-2xl border-2 border-dashed border-slate-300 px-4 py-3 text-left hover:bg-slate-50"
-    >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-primary">
-        <PlusIcon className="h-5 w-5" />
-      </span>
-      <span className="min-w-0">
-        <span className="block truncate text-[1rem] font-bold text-ink">Add {typed}</span>
-        <span className="block text-[0.84375rem] text-slate-600">Not in the list? Add it to the guide</span>
-      </span>
-    </button>
-  )
+/** A phone's listing page closing: where the list was scrolled to, kept
+ *  for the layout effect that puts it back. */
+function releaseListPage(page: { current: { id: string; scrollY: number } | null }, restore: { current: number | null }, id: string) {
+  if (page.current?.id !== id) return
+  restore.current = page.current.scrollY
+  page.current = null
+}
+/** A phone's listing page opening from the list: the list's scroll, kept
+ *  from the first page of a run (one place's onward link to the next). */
+function holdListPage(page: { current: { id: string; scrollY: number } | null }, toTop: { current: boolean }, id: string) {
+  page.current = { id, scrollY: page.current?.scrollY ?? window.scrollY }
+  toTop.current = true
 }

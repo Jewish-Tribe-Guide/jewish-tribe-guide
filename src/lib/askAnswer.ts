@@ -5,8 +5,8 @@ import { describedByItsText, type AskHit, type DayWindow, type AskResult, type H
 import { itemEntry, itemWords } from '@/lib/itemNames'
 import { itemDateFor, itemDateText, itemWording, seenAtFor } from '@/lib/itemMarks'
 import { itemsField } from '@/lib/listingView'
-import { formatOpenAtTime, termMatches, termsAsTyped, words, type MetaAsk, type MinyanAsk, type MinyanWhen, type TimesAsk } from '@/lib/ask'
-import { SIGN_UP_MARK, TEFILLAH_LABELS, type Tefillah } from '@/lib/davening'
+import { formatOpenAtTime, minutesAsked, termMatches, termsAsTyped, words, type MetaAsk, type MinyanAsk, type MinyanWhen, type TimesAsk } from '@/lib/ask'
+import { TEFILLAH_LABELS, type Tefillah } from '@/lib/davening'
 import type { MinyanSlot } from '@/lib/upcomingDavening'
 import { haversineMiles, milesText, roundMiles, type LatLng } from '@/lib/geo'
 import { dayLabel, type DayKey } from '@/lib/hours'
@@ -108,20 +108,8 @@ function tefillahWords(tefillos: Tefillah[] | null): string {
   if (!tefillos) return 'minyan'
   // Asked for Maariv: the combined Mincha & Maariv is included as an answer,
   // but the question was about Maariv.
-  const asked = tefillos.filter((t) => t !== 'mincha_maariv')
+  const asked = tefillos.filter((t) => t !== 'mincha_maariv' && t !== 'mincha_kabbalas_shabbos' && t !== 'kabbalas_shabbos_maariv' && t !== 'mincha_kabbalas_shabbos_maariv')
   return (asked.length ? asked : tefillos).map((t) => TEFILLAH_LABELS[t]).join(' or ')
-}
-
-/** Minutes since midnight for a time someone typed. With no am/pm said, the
- *  tefillah decides (Shacharis is morning; Mincha and Maariv afternoon or
- *  evening), and failing that the next time that clock reading comes round. */
-function resolveAt(at: NonNullable<MinyanAsk['at']>, tefillos: Tefillah[] | null, nowMinutes: number): number {
-  const base = (at.hour % 12) * 60 + at.minute
-  if (at.meridiem === 'am') return base
-  if (at.meridiem === 'pm') return base + 12 * 60
-  if (tefillos && tefillos.every((t) => t === 'shacharis')) return base
-  if (tefillos && tefillos.every((t) => t === 'mincha' || t === 'maariv' || t === 'mincha_maariv')) return base + 12 * 60
-  return base >= nowMinutes ? base : base + 12 * 60 >= nowMinutes ? base + 12 * 60 : base
 }
 
 function minyanAnswer(
@@ -157,7 +145,7 @@ function minyanAnswer(
   const from = origin ?? center
   const away = (s: MinyanSlot) => (from && s.shulGeo ? haversineMiles(from, s.shulGeo) : Infinity)
   const byTime = (a: MinyanSlot, b: MinyanSlot) => a.minutes - b.minutes || away(a) - away(b)
-  const where = (r: AnswerRow) => `${r.shulName}${r.miles != null ? ` (${r.miles} mi)` : ''}${r.signUp ? `, ${SIGN_UP_MARK.toLowerCase()}` : ''}`
+  const where = (r: AnswerRow) => `${r.shulName}${r.miles != null ? ` (${r.miles} mi)` : ''}`
   if (ask.when) return minyanDaysAnswer(ask, ask.when, schedule, fits, toRow, byTime, where, !!origin)
   const today = schedule.today.filter(fits).sort(byTime)
   const tomorrow = schedule.tomorrow.filter(fits).sort(byTime)
@@ -167,7 +155,7 @@ function minyanAnswer(
   const whatAll = ask.tefillos ? what : 'minyanim'
 
   if (ask.at) {
-    const target = resolveAt(ask.at, ask.tefillos, schedule.nowMinutes)
+    const target = minutesAsked(ask.at, ask.tefillos, schedule.nowMinutes)
     const near = today.filter((s) => Math.abs(s.minutes - target) <= AT_WINDOW)
     if (near.length) {
       // Named: the one closest to the time asked; the rest are counted.
@@ -301,7 +289,7 @@ function minyanDaysAnswer(
   // "Shacharis Sunday at 7": that day's closest to the time.
   if (ask.at && !several && slices[0].found.length) {
     const { w, found } = slices[0]
-    const target = resolveAt(ask.at, ask.tefillos ?? w.tefillos, 0)
+    const target = minutesAsked(ask.at, ask.tefillos ?? w.tefillos, 0)
     const near = found.filter((f) => Math.abs(f.slot.minutes - target) <= AT_WINDOW).sort((a, b) => Math.abs(a.slot.minutes - target) - Math.abs(b.slot.minutes - target))
     if (near.length) {
       const best = near[0].row
@@ -412,8 +400,11 @@ function baseAnswer(
     if (answer) return answer
   }
 
-  const asksOpen = query.openNow || query.openToday || !!query.openAt
-  const later = query.openAt ? `${query.openAt.how} ${formatOpenAtTime(query.openAt.minutes)} today` : query.openNow ? 'right now' : 'for the rest of today'
+  const asksOpen = query.openNow || query.openToday || !!query.openAt || !!query.openOn
+  // Asked of a time or a day: answered with that day's hours, in full.
+  const timed = !!query.openAt || !!query.openOn
+  const on = query.openOn ? `on ${query.openOn.label}` : 'today'
+  const later = query.openAt ? `${query.openAt.how} ${formatOpenAtTime(query.openAt.minutes)} ${on}` : query.openOn ? on : query.openNow ? 'right now' : 'for the rest of today'
   const { closedCount: closed, noHours } = result
   const noHoursNote = (more: boolean) =>
     noHours.length ? ` ${noHours.length}${more ? ' more' : ''} ${noHours.length === 1 ? 'has' : 'have'} no hours listed.` : ''
@@ -421,9 +412,9 @@ function baseAnswer(
   if (asksOpen && hits.length === 0 && (closed > 0 || noHours.length > 0)) {
     // Saying "closed" of a place with no hours saved would be the guide
     // making it up; it says it doesn't know instead.
-    const shut = query.openAt ? (closed === 1 ? "isn't open then" : "aren't open then") : closed === 1 ? 'is closed' : 'are closed'
+    const shut = timed ? (closed === 1 ? "isn't open then" : "aren't open then") : closed === 1 ? 'is closed' : 'are closed'
     if (!noHours.length) {
-      const but = query.openAt ? (closed === 1 ? "it isn't open then" : 'none are open then') : closed === 1 ? 'it is closed' : 'all are closed'
+      const but = timed ? (closed === 1 ? "it isn't open then" : 'none are open then') : closed === 1 ? 'it is closed' : 'all are closed'
       return { text: `Nothing open ${later}. ${closed} ${closed === 1 ? 'place matches' : 'places match'}, but ${but}.`, rows: [] }
     }
     const closedNote = closed ? ` ${closed} ${shut}.` : ''
@@ -437,7 +428,7 @@ function baseAnswer(
     const o = result.outside
     const reach = query.within.asked ? `a ${query.within.asked.minutes}-minute ${query.within.asked.by}` : `${query.within.miles} ${query.within.miles === 1 ? 'mile' : 'miles'}`
     const from = result.anchor?.name ?? result.place?.name
-    const open = query.openNow ? ' open now' : query.openToday ? ' open today' : query.openAt ? ` open ${later}` : ''
+    const open = query.openNow ? ' open now' : query.openToday ? ' open today' : timed ? ` open ${later}` : ''
     return { text: `Nothing${open} within ${reach}${from ? ` of ${from}` : ''}. Nearest outside it: ${o.item.name}${o.miles != null ? `, ${milesText(o.miles)}` : ''}.`, rows: [] }
   }
   if (hits.length === 0) return null
@@ -539,7 +530,7 @@ function baseAnswer(
     }).length
     const weekNote = thisWeek > 0 && having.length > 1 ? ` Seen this week at ${thisWeek}.` : ''
     const closedNote = !asksOpen || !closed ? ''
-      : query.openAt ? ` ${closed} more ${closed === 1 ? "isn't" : "aren't"} open then.`
+      : timed ? ` ${closed} more ${closed === 1 ? "isn't" : "aren't"} open then.`
       : ` ${closed} more ${closed === 1 ? 'is' : 'are'} closed ${later}.`
     // Measured from the place asked about, it says so: "8.1 mi from HUP".
     const fromAnchor = where && near.miles != null ? ` from ${where}` : ''
@@ -550,13 +541,13 @@ function baseAnswer(
     // "Than Giant": the places that aren't it.
     const besides = result.excluded.length ? ` besides ${[...new Set(result.excluded)].join(' or ')}` : ''
     // "Open after 6:00 PM today" is too long to go before "places".
-    const openAt = query.openAt ? `, open ${later}` : ''
+    const openAt = timed ? `, open ${later}` : ''
     return { text: `${having.length}${open} places${besides} have ${thing}${note}${openAt}.${meatless}${weekNote}${nearText}${closedNote}`, rows: [] }
   }
 
   // Asked only what's open ("is there a mikvah open today"): what is, and
   // which of its hours — a mikvah's men's hours are not its women's.
-  if (query.openAt) {
+  if (timed) {
     const near = nearest(hits)
     const hoursNear = near.atTime?.map(dayWindowText).join(', ') ?? ''
     if (hits.length === 1) return { text: `${near.item.name}: ${hoursNear}${milesOf(near)}.${noHoursNote(true)}`, rows: [] }
@@ -718,7 +709,7 @@ function windowText(w: HoursWindow): string {
  *  says why it's there — "Open until 9:00 PM", "Women's opens 8:00 PM" — or
  *  that it has no hours listed. Null for any other question. */
 export function hitHoursNote(hit: AskHit, query: AskResult['query']): { text: string; known: boolean } | null {
-  if (!query.openNow && !query.openToday && !query.openAt) return null
+  if (!query.openNow && !query.openToday && !query.openAt && !query.openOn) return null
   if (hit.open === null) return { text: 'No hours listed', known: false }
   if (hit.atTime) {
     const text = hit.atTime.map(dayWindowText).join(', ')

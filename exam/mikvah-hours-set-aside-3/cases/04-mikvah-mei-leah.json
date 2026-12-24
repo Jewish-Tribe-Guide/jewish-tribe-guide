@@ -1,0 +1,194 @@
+{
+ "id": "04-mikvah-mei-leah",
+ "place": "Mikvah Mei Leah",
+ "url": "https://www.chabadnc.org/templates/section_cdo/aid/3750184/jewish/Mikvah.htm",
+ "capturedAt": 1798035228360,
+ "communityName": "Mikvah Mei Leah",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-mei-leah",
+  "category": "mikvah",
+  "name": "Mikvah Mei Leah",
+  "address": "6619 Sardis Road, Charlotte, NC 28270",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chabadnc.org/templates/section_cdo/aid/3750184/jewish/Mikvah.htm",
+  "text": "Printed from ChabadNC.org\nAsk the Rabbi\nSubscribe\nSubscribe\nSubscribe to 5786 Weekly Ohr HaTorah Update\nView all subscriptions »\nContact\nHome\nAbout\nSign In\nChabad of Charlotte The Center for Jewish Education and Experience in Charlotte\nDaily Prayer Services\nWeekly Shabbat Services\nAbout Our Synagogue\nCommunity Services\nVenue Rental\nCharlotte Jewish calendar 5786 (2025 - 2026)\nCurrent Schedule\nJewish Prayer\nKaddish Guide\nSynagogue Companion\nVisitors\nCurrent Schedule\nKiddush\nShabbat Kids Program\nVisitor Form - REQUIRED for Attending Services\nWeekly Update Blog\nMembership\nTree of Life\nMemorial Wall\nCreate Your Jewish Legacy\nOrder Kaddish Services\nMikvah\nMezuzah Campaign\nChessed Committee\nServices\nAdult Education\nCommunity Events\nChildren's Events\nTeen Events\nMen's Events\nWomen's Events\nMen's Club\nFamily Mitzvah Club: Puppets & Pasta\nRabbi Cohen's Birthday\nTorah Studies\nTalmud Class\nTorah Together\nOnline Study\nMen's Classes\nWomen's Classes\nFall Shabbaton Dinner with Dr. Emil Pitkin: Lessons in Jewish Survival\nEvents\nChabad Hospitality Suite\nVisitor Form - REQUIRED for Attending Services\nJoin our Visitors' Club!\nKosher food in Charlotte\nMikvah\nGeneral Charlotte\nOnline Jewish Resources\nHospitality Request\nAbout Chabad of Charlotte\nMikvah Mei Leah Information\nMikvah Donations and Payments\nMagazine\nParshah (Weekly Torah)\nJewish Calendar\nJewish Holidays\nCommunity & Family\nMitzvahs & Traditions\nLifecycle Events\nEssentials\nChassidic Thought\nThe Jewish Woman\nJewishKids.org\nAudio Classes\nChabad.org Video\nTexts & Writings\nKnowledge Base\nAsk the Rabbi\nChabad Centers and Synagogue Directory\nTheRebbe.org\nJewish News\nSponsor Hospitality House\nVisitors\nGeneral Donations\nChai Club\nMore Giving Categories\nSecurity Fund\nGrab Your Seat - Building Campaign\nIsrael Campaign\nDonate Your Car to Chabad\nDonate to ZABS Place\nSponsor A Day\n5787 Calendar Ad Payments\nPaypal QR Code\nAmex Giving Program\nDonate Bitcoin or other Crypto\nOnline Privacy, Security & Protection\nCVV Code Instructions\nBrett's Chesed Kindness Fund\nTova Gelper and Danice Turan Discretionary Fund\nPhilip Sperling Memorial Fund\nDonor Recognition Wall\nCoffee Fund & Hospitality\nBrett's Fund\nDonate to Danice Turan Fund\nPhilip Sperling Memorial\nOther Donations\nCurrent Parshah\nParshah Text\nHaftarah Text\nParshah in a Nutshell\nHaftorah in a Nutshell\nAliyot Summary\nParshah in Depth\nFrom the Chassidic Masters\nParshah Columnists\nParshah Videos\nParshah Audio Classes\nFamily Parshah\nComplete Parshah List\nAll Parshah in a Nutshells\nBereishit - Genesis\nShemot - Exodus\nVayikra - Leviticus\nBamidbar - Numbers\nDevarim - Deuteronomy\nDouble Readings\nFestivals & Special Readings\nParshah in a Nutshell: Genesis\nParshah in a Nutshell: Exodus\nParshah in a Nutshell: Leviticus\nParshah in a Nutshell: Numbers\nParshah in a Nutshell: Deuteronomy\nParshah\nDonate\nOther Donation Options\nAbout\nSearch\nContact\nHome\n|\nMikvah Mei Leah Information\n|\nMikvah Donations and Payments\nב\"ה\nwelcome\nThe tradition of Mikvah and the laws of Family Purity are central to Jewish life. Discover more about the tradition that can become a rich and fulfilling part of your marriage.\nMore...\nThe Story of our Mikvah\nThe Lubavticher Rebbe instructed Rabbi Yossi and Mariashi Groner to build a mikvah as soon as possible once they would arrive in the Carolinas.\nA Mikvah was soon built in the basement of their home in 1981. The Groners ultimately recognized that the original mikvah posed the challenge of limited access for many. They felt that a larger, more attractive mikvah would better serve the community. For years they dreamed of building a larger one. Finally that new Mikvah was built and opened in December of 2015, at the Chabad Campus on Sardis Road. Learn about our beautiful new women's mikvah\nhere .\n» Family Purity\nThe concept of family purity is as original and ancient as Judaism. It originates in the Torah itself, in the book of Leviticus. The literal translation of the Hebrew term mikvah means ‘a collection of a stationary body of water.'\nUnder Jewish law, married women and brides-to-be follow the mitzvot, or commandment, to purify themselves after a menstrual period and prior to intimate relations with their husband. This is done by immersing in the mikvah where up entry, women recite a prayer.\n» The New Mikvah\nChabad built their mikvah following intricate guidelines documented in the code of Jewish law extending back to the Middle Ages on how to purify, or make Kosher, the water. A special expert on the design and construction of the mikvah was consulted in the process, a project that took nearly 18 months to complete.\nThe brand new mikvah opened in late December of 2015 and is now open to all Jewish women.\nTo make an appointment for the mikvah please call text or WhatsApp to Mrs. Yiska Cohen at (000) 000-0000, or email her at\nname@example.org Please give at least 24 - 48 hours notice if possible. To\ndonate to Mikvah Mei Leah or pay for Mikvah use, please\nclick here.\nPrint Options:\nPrint without images\nPrint\nChabad of Charlotte\n6619 Sardis Road\nCharlotte, NC 28270\n(000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: To make an appointment for the mikvah please call text or WhatsApp to Mrs. Yiska Cohen at (000) 000-0000, or email her at…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: To make an appointment for the mikvah please call text or WhatsApp to Mrs. Yiska Cohen at (000) 000-0000, or email her at…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-3-sites"
+ ]
+}

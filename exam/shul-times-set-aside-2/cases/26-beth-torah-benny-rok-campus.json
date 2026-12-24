@@ -1,0 +1,146 @@
+{
+ "id": "26-beth-torah-benny-rok-campus",
+ "place": "Beth Torah Benny Rok Campus",
+ "url": "https://btbrc.org/worship/",
+ "capturedAt": 1798005458618,
+ "communityName": "Beth Torah Benny Rok Campus",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-beth-torah-benny-rok-campus",
+  "category": "synagogue",
+  "name": "Beth Torah Benny Rok Campus",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://btbrc.org/worship/",
+  "text": "Skip to content\n(000) 000-0000\nname@example.org\nMY ACCOUNT\nCALENDAR\nVIDEO LIBRARY\nCONTACT US\nAbout\nBoard of Directors\nCalendar\nContact Us\nDonate\nMembership\nNews\nProfessional Staff\nScholarships\nShop Judaica\nSpiritual Life\nHigh Holy Days 2026\nOctober 8th Torah\nOur Clergy\nOur Sanctuary\nSermons\nSiddurim on Demand\nSymphony Shabbat\nWorship\nLife Cycle\nBar & Bat Mitzvah Program\nConversion\nInterfaith\nPassport to B’nai Mitzvah\nSchools & Camps\nEarly Childhood Academy\nECA – After School Clubs\nECA – Mini Camps\nECA – Mommy and Me\nHebrew School\nSummer Camp\nYouth Groups\nCommunity\nAdult Learning\nCollege Connection\nComedy Night 2027\nComité Latino\nDor – Young Adults\nMen’s Club\nSisterhood\nSocial Action Team\nSpecial Mitzvah Seder\nThe Event 2026\nVolunteer\n×\nSearch\nFacebook\nInstagram\nDonate\nJoin BTBRC\nAbout\nBoard of Directors\nCalendar\nContact Us\nDonate\nMembership\nNews\nProfessional Staff\nScholarships\nShop Judaica\nSpiritual Life\nHigh Holy Days 2026\nOctober 8th Torah\nOur Clergy\nOur Sanctuary\nSermons\nSiddurim on Demand\nSymphony Shabbat\nWorship\nLife Cycle\nBar & Bat Mitzvah Program\nConversion\nInterfaith\nPassport to B’nai Mitzvah\nSchools & Camps\nEarly Childhood Academy\nECA – After School Clubs\nECA – Mini Camps\nECA – Mommy and Me\nHebrew School\nSummer Camp\nYouth Groups\nCommunity\nAdult Learning\nCollege Connection\nComedy Night 2027\nComité Latino\nDor – Young Adults\nMen’s Club\nSisterhood\nSocial Action Team\nSpecial Mitzvah Seder\nThe Event 2026\nVolunteer\n×\nSearch\nFacebook\nInstagram\nDonate\nJoin now!\nWorship Opportunities\n\"It is important what you pray,\nit is important to whom you pray,\nbut it is most important with whom you pray.\"\nRabbi Mario Rojzman\nMORNING MINYAN\nWeekday morning minyanim begin at 8:30 AM from Sunday to Friday on ZOOM . (https://zoom.us/j/example1)\nOn Thursdays, we also have an in-person service in addition to Zoom.\nAs a synagogue, we believe that having a weekday minyan is the foundation of Jewish Community. We are proud to be one of the only Conservative Synagogues in the country to have not missed a morning minyan in years.\nEVENING MINYAN\nNot everyone can make it to a morning minyan, so we also offer the opportunity to join our Community of Prayer for an evening minyan at 7:00 PM from Sunday to Thursday on ZOOM (https://zoom.us/j/example1) .\nDepending on the time of the year, this will include both Mincha and Ma’ariv or just Ma’ariv alone. It’s the perfect way to end your day.\nFRIDAY EVENING SHABBAT B’YACHAD SERVICES\nShabbat B’Yachad at 7:00 PM\nLed by Senior Rabbi Mario Rojzman and Cantor Marcos Askenazi, this very popular service is known for its unique intimacy and musical flavor. With orchestral and vocal accompaniment, this service is filled with songs from the most famous Jewish composers to contemporary artists like the Beatles.\nJoin us in person or watch virtually via YouTube or Facebook .\nSATURDAY MORNING SHABBAT SERVICES\nShabbat morning service at 9:30 AM\nA fully egalitarian, traditional service in which our Rabbis alternate who gives the D’var Torah/Sermon throughout the year and members of the community help lead the worship experience.\nJoin us in person or watch virtually via YouTube or Facebook .\nBeth Torah Benny Rok Campus is the premiere conservative synagogue in South Florida. We are your home for worship, celebration, connection, community and learning. #WeAreBethTorah\nContact us\nBeth Torah Benny Rok Campus\n20350 NE 26th Ave,\nNorth Miami Beach, FL 33180\n(000) 000-0000\nname@example.org\nCALENDAR\nTHE SHUK\nBTBRC ONLINE STORE\nGo to my account\nFacebook\nInstagram\nYoutube\nHello 👋\nCan we help you?\nOpen chat\ncall"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sun–Fri 8:30 AM (ZOOM)",
+   "Shacharis Thu 8:30 AM (In person)",
+   "Shacharis Sat 9:30 AM (Join us in person or watch virtually via YouTube or Facebook.)",
+   "Kabbalas Shabbos Fri 7:00 PM (Shabbat B’Yachad; Join us in person or watch virtually via YouTube or Facebook.)",
+   "Maariv Sun–Thu 7:00 PM (ZOOM; Depending on the time of the year, this will include both Mincha and Ma’ariv or just Ma’ariv alone.)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sun–Fri 8:30 AM (ZOOM)",
+   "Shacharis Thu 8:30 AM (In person)",
+   "Shacharis Sat 9:30 AM (Join us in person or watch virtually via YouTube or Facebook.)",
+   "Kabbalas Shabbos Fri 7:00 PM (Shabbat B’Yachad; Join us in person or watch virtually via YouTube or Facebook.)",
+   "Maariv Sun–Thu 7:00 PM (ZOOM; Depending on the time of the year, this will include both Mincha and Ma’ariv or just Ma’ariv alone.)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

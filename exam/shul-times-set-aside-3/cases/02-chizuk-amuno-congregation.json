@@ -1,0 +1,150 @@
+{
+ "id": "02-chizuk-amuno-congregation",
+ "place": "Chizuk Amuno Congregation",
+ "url": "https://www.chizukamuno.org/services",
+ "capturedAt": 1798034508430,
+ "communityName": "Chizuk Amuno Congregation",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chizuk-amuno-congregation",
+  "category": "synagogue",
+  "name": "Chizuk Amuno Congregation",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.chizukamuno.org/services",
+  "text": "I need human help to enter verification code (office hours only)\nSign In\nForgot Password\nPowered By ShulCloud\nLog in\nLog in\nHome\nDonate\nCalendar\nLivestream\nMember Business Directory\nHome\nDonate\nCalendar\nLivestream\nMember Business Directory\nAbout Us\nMeet Our Clergy\nMeet Our Staff\nMeet Our Synagogue Leaders\nHistory & Mission\nCurrent Job Openings\nFAQs\nContact Us\nReligious Services\nLivestream\nOur Services\nTorah Readings & Aliyot\nGet Involved\nVolunteer with Gemilut Hasadim\nAbout The Harry and Jeanette Weinberg Volunteer Program\nWelcoming the Stranger\nFeeding the Hungry\nCommunity Care: Hesed\nSocial Justice\nThe Arts\nConnections@Chizuk\nSustainability\nSisterhood\nJudaica Shop\nBrotherhood\nLearning\nGoldsmith Early Childhood Center\nKrieger Schechter Day School\nRosenbloom Religious School\nPrograms by Grade\nRegistration 2026-27\nFAQs\nGlazer High School Program\nStulman Center for Adult Learning\nMembership\nInterested in Membership\nMembership Contribution\nMembership FAQs\nSynagogue Life\nFor Our Families\nYoung Families of Chizuk Amuno\nLifecycles\nBabies\nB'nei Mitzvah\nWeddings\nBereavement/ Cemeteries\nCollege Outreach\nOur Publications\nGiving\nChizuk Presents\nAnnual Campaign\nChai Society\nFoundation & Endowments\nDerekh Amuno – Pathway to Faith\nCA Camps\nHome\n>\nReligious Services\nReligious Services\nReligious Services\nDaily Minyan\nOur daily minyan gathers for morning and evening services currently on-site and on livestream . Weekday services are held at 7:30 a.m. on-site and 6:00 p.m., and Sundays at 9:00 a.m. and 6 p.m. On national holidays when the building is closed at 9:00 a.m.\nAliyot on Shabbat or at Daily Minyan\nCelebrating Shabbat each week, and gathering for prayer every day, we enjoy marking special personal and family occasions by sharing them with our synagogue family. We also enjoy honoring members of our community with Torah honors as individual expressions of gratitude and belonging. If you would like to receive an aliyah to the Torah or some other synagogue honor during a Shabbat Morning or Daily Minyan service, please be in touch with Judy Simkin in the Rabbinic Office, (000) 000-0000 ext. 232. We’ll do our best to provide you a timely Torah honor, subject to each weekly schedule.\nShabbat Services\nAt Chizuk Amuno, Shabbat is a day to rejoice in the gift and experiences of our lives, to connect with our synagogue community, not only as an end to the week but also as a beginning to the week ahead.\nShabbat Evening\nKabbalat Shabbat Services are held each Friday evening at 6:00 p.m. on-site. We welcome Shabbat in friendship, with song, and traditional davenen as we come together, taking leave of the busy routine of our week.\nShabbat Morning\nShabbat Morning Services are held currently at 9:30 a.m., in person and on livestream where our rabbis and H azzan lead us in a warm and engaging service of traditional prayer and davenen. Our services include Torah study and the consideration of Jewish values and ideas for our lives and our world. We strive to provide a sacred place for personal prayer and reflection. The service is occasionally enhanced by the participation of our synagogue choir. Each week our service embraces members who come to celebrate individual and family milestones. Most weeks parallel family services for children and adults also available.\nFestival and High Holy Day Services\nOn all Jewish holidays we come together as a community in celebration and prayer at our festival services. During the High Holy Days, services are traditionally held throughout the synagogue, including services in the Sanctuary, the Krieger Auditorium, the Stulman Auditorium, and family services for young families in the Esterson Auditorium, Hoffberger Chapel, and school Gymnasium. Special programs and religious services are also offered for children and students in preschool through high school.\nList of all of our Shabbat offerings:\nAt Chizuk Amuno, Shabbat is a day to rejoice in the gift and experiences of our lives, to connect with our synagogue community, not only as an end to the week but also as a beginning to the week ahead.\nFor all ages:\nSanctuary Service\nShabbat Morning Services are currently held at 9:30 a.m., in our Sanctuary, in person and on livestream , where our rabbis and H azzan lead us in a warm and engaging service of traditional prayer and davenen. Our services include Torah study and the consideration of Jewish values and ideas for our lives and our world. We strive to provide a sacred place for personal prayer and reflection. The service is occasionally enhanced by the participation of our synagogue choir. Each week our service embraces members who come to celebrate individual and family milestones.\nShir Shabbat\nJoin us monthly for a joyful, all-ages Friday night Shabbat service. Come casually dressed and enjoy hors d'oeuvres and wine at 5:30 p.m., followed by an uplifting, one-hour service filled with music, singing, and clapping. Led by Rabbi Sam Blustin and the Shir Shabbat band, our service promises a spirited experience for everyone!\n5:30 p.m. Refreshments and light nosh\n6 p.m. - Shir Shabbat Service and Ma’ariv\n2024: September 6, November 1, December 6\n2025: January 3, February 7, March 7, April 4, May 2, June 20\nAmuno Minyan\nIntimate, very participatory, congregant-led Shabbat morning minyan . Congregants lead tefillot (prayers), read Torah , and give divrei Torah (sermons.) The Amuno Minyan meets 4-6 times a year.\nSummer Shul\nDuring the summer months services are lay-led, casual, and participatory. They are held in the round. Leave your traditional Shabbat attire in the closet and break out your sandals (and socks if you must!\nFor children and families with young children\nFamily Service\nSaturdays, 10:30 a.m. - Hoffberger Chapel\nA place where students can lead the prayers, feel close to God, and connect to the larger Chizuk Amuno community. Participation in the Family Service gives children a comfortable place to learn by doing. It is led by one of our rabbis and meets weekly during the school year. Specifically geared towards students in grades K-4 and a parent.\nTorah for Tots\nSaturdays, 10:30 a.m. Esterson Auditorium An interactive family service with singing, dancing, praying, snacks, stories, and so much more, led by Michelle Gold, Director of Goldsmith ECC. Specifically geared towards families with children from birth to five years old.\n.\nAbout |\nFamilies |\nMembership |\nSynagogue Life |\nJewish Life |\nLearning |\nGet Involved |\nCalendar |\nGiving\nChizuk Amuno Congregation\n8100 Stevenson Road\nBaltimore, MD 21208\n(000) 000-0000 (Emergency Line - (000) 000-0000)\nname@example.org\nPrivacy Settings\n|\nPrivacy Policy\n|\nMember Terms\n|\nWebsite Terms\n©2026 All rights reserved. Find out more about\nShulcloud"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:30 AM (on-site)",
+   "Shacharis Sun, Holiday 9:00 AM",
+   "Shacharis Sat 9:30 AM (in person and on livestream)",
+   "Shacharis Sat 10:30 AM (Hoffberger Chapel; meets weekly during the school year)",
+   "Shacharis Sat 10:30 AM (Esterson Auditorium)",
+   "Kabbalas Shabbos Fri 6:00 PM (on-site)",
+   "Maariv Sun–Thu 6:00 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Mon–Fri 7:30 AM (on-site)",
+   "Shacharis Sun, Holiday 9:00 AM",
+   "Shacharis Sat 9:30 AM (in person and on livestream)",
+   "Shacharis Sat 10:30 AM (Hoffberger Chapel; meets weekly during the school year)",
+   "Shacharis Sat 10:30 AM (Esterson Auditorium)",
+   "Kabbalas Shabbos Fri 6:00 PM (on-site)",
+   "Maariv Sun–Thu 6:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

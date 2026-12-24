@@ -1,0 +1,240 @@
+{
+ "id": "32-congregation-anshi-s-fard",
+ "place": "Congregation Anshi S'Fard",
+ "url": "http://www.anshisfard.org/schedule-calendar/",
+ "capturedAt": 1798036659482,
+ "communityName": "Congregation Anshi S'Fard",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-anshi-s-fard",
+  "category": "synagogue",
+  "name": "Congregation Anshi S'Fard",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "http://www.anshisfard.org/schedule-calendar/",
+  "text": "Their calendar, one entry per line (date, weekday, time: what it is). Each entry is for its date only, however often it repeats: give it that date, never a weekday:\n2026-12-26 (Sat) 9:00 AM–9:30 AM: Koffee & Kibbutz\n2026-12-26 (Sat) 9:30 AM–10:45 AM: Shacharit/Mussaf\n2026-12-26 (Sat) 10:45 AM–11:45 AM: Torah Discussion\n2026-12-26 (Sat) 11:45 AM–12:45 PM: Kiddush\n2027-01-02 (Sat) 9:00 AM–9:30 AM: Koffee & Kibbutz\n2027-01-02 (Sat) 9:30 AM–10:45 AM: Shacharit/Mussaf\n2027-01-02 (Sat) 10:45 AM–11:45 AM: Torah Discussion\n2027-01-02 (Sat) 11:45 AM–12:45 PM: Kiddush\n\nCongregation Anshi S'fard: Judaism. Community. Morningside.\nSearch\nSearch for:\nSchedule & Calendar\nSearch for:\nJoin our email list!\nCategories\nRecent Posts\nCongregation Anshi S'fard\n1324 North Highland Ave\nAtlanta, GA 30306\nMailing Address:\nP.O. Box 8371\nAtlanta, GA 31106\nname@example.org",
+  "weeks": [
+   {
+    "sunday": "2026-12-20",
+    "from": "2026-12-23",
+    "to": "2026-12-26",
+    "lines": [
+     "2026-12-26 (Sat) 9:00 AM–9:30 AM: Koffee & Kibbutz",
+     "2026-12-26 (Sat) 9:30 AM–10:45 AM: Shacharit/Mussaf",
+     "2026-12-26 (Sat) 10:45 AM–11:45 AM: Torah Discussion",
+     "2026-12-26 (Sat) 11:45 AM–12:45 PM: Kiddush"
+    ]
+   },
+   {
+    "sunday": "2026-12-27",
+    "from": "2026-12-27",
+    "to": "2027-01-02",
+    "lines": [
+     "2027-01-02 (Sat) 9:00 AM–9:30 AM: Koffee & Kibbutz",
+     "2027-01-02 (Sat) 9:30 AM–10:45 AM: Shacharit/Mussaf",
+     "2027-01-02 (Sat) 10:45 AM–11:45 AM: Torah Discussion",
+     "2027-01-02 (Sat) 11:45 AM–12:45 PM: Kiddush"
+    ]
+   }
+  ],
+  "calendar": {
+   "weeks": [
+    {
+     "sunday": "2026-12-20",
+     "from": "2026-12-23",
+     "to": "2026-12-26"
+    },
+    {
+     "sunday": "2026-12-27",
+     "from": "2026-12-27",
+     "to": "2027-01-02"
+    }
+   ],
+   "services": [
+    {
+     "date": "2026-12-26",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-01-02",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-01-09",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-01-16",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-01-23",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-01-30",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-02-06",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-02-13",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-02-20",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    },
+    {
+     "date": "2027-02-27",
+     "time": "9:30 AM",
+     "end": "10:45 AM",
+     "title": "Shacharit/Mussaf"
+    }
+   ]
+  }
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat Dec 26 9:30 AM (until 10:45 AM)",
+   "Shacharis Sat Jan 2 9:30 AM (Mussaf; until 10:45 AM)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat Dec 26 9:30 AM (until 10:45 AM)",
+   "Shacharis Sat Jan 2 9:30 AM (Mussaf; until 10:45 AM)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-3"
+ ]
+}

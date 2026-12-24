@@ -11,9 +11,13 @@ import type { createHighlight } from './CategoryMap'
 import type { useRowScroller } from './useRowScroller'
 import type { useListingCards } from './useListingCards'
 
-/** The flat list's frame: edge to edge on a phone, a box on a computer. */
+/** The flat list's frame: edge to edge on a phone, a box on a computer.
+ *  On a phone its rows sit on the page itself, as WhatsApp's chat list
+ *  does, with no band behind them: in dark mode the card grey read as a
+ *  tint (the user, Dec 12: "whatsapp has the same background black on its
+ *  rows"). The computer's box keeps its card colour; cards keep theirs. */
 export const FLAT_LIST_CLASS =
-  'overflow-hidden bg-white bleed-x border-b border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border'
+  'overflow-hidden bleed-x border-b border-slate-200 desktop:mx-0 desktop:rounded-xl desktop:border desktop:bg-white'
 
 type CardProps = ComponentProps<typeof GenericListingCard>
 
@@ -46,8 +50,6 @@ export default function DirectoryList({
   foundOn,
   onRowExpanded,
   onVote,
-  questionSpot,
-  questionCard,
 }: {
   hasMinyanim: boolean
   items: DirectoryResource[]
@@ -75,8 +77,6 @@ export default function DirectoryList({
   foundOn: (item: DirectoryResource) => CardProps['found']
   onRowExpanded: (item: DirectoryResource, expanded: boolean) => void
   onVote: (item: DirectoryResource, count: number) => void
-  questionSpot: { section: string; id: string } | 'end' | null
-  questionCard: ReactNode
 }) {
   // About a screen of rows first, the rest just after (useFirstScreenFirst).
   const drawn = useFirstScreenFirst()
@@ -126,11 +126,14 @@ export default function DirectoryList({
               {...(mapBeside ? pointerHover(() => highlight.set(item.id), () => highlight.set(null)) : {})}
               className={
                 flat
-                  ? // An outline, drawn over the row: a ring outside it would
-                    // be cut off by the list's box.
-                    `border-b border-slate-100 ${flashId === item.id ? 'outline-2 -outline-offset-2 outline-primary/60' : ''}`
+                  ? // The divider starts where the words do, as WhatsApp's
+                    // chat list (board rows-whatsapp-height): 16px edge, the
+                    // 52px logo (48 on a computer), 12px gap. An outline,
+                    // drawn over the row: a ring outside it would be cut off
+                    // by the list's box.
+                    `relative after:pointer-events-none after:absolute after:bottom-0 after:left-[80px] after:right-0 after:h-px after:bg-slate-100 desktop:after:left-[76px] ${flashId === item.id ? 'outline-2 -outline-offset-2 outline-primary/60' : ''}`
                   : flashId === item.id
-                    ? 'rounded-xl ring-2 ring-primary/60 ring-offset-2 transition-shadow'
+                    ? 'rounded-xl ring-2 ring-primary/60 ring-offset-2 ring-offset-surface transition-shadow'
                     : undefined
               }
             >
@@ -166,9 +169,6 @@ export default function DirectoryList({
               onVote={(c) => onVote(item, c)}
             />
             </div>
-            {questionSpot !== 'end' && questionSpot?.section === section.key && questionSpot.id === item.id && (
-              <div className={flat ? 'border-b border-slate-100 p-3 sm:col-span-full' : 'sm:col-span-full'}>{questionCard}</div>
-            )}
             </Fragment>
           ))}
         </div>
@@ -176,7 +176,6 @@ export default function DirectoryList({
           </div>
           </div>
         ))}
-        {questionSpot === 'end' && drawn === Infinity && <div className="pt-2">{questionCard}</div>}
         </div>
         </SwipeRowGroup>
         </ListingOnwardContext.Provider>

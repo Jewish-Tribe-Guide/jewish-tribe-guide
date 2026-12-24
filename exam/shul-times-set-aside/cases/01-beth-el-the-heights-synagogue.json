@@ -1,0 +1,138 @@
+{
+ "id": "01-beth-el-the-heights-synagogue",
+ "place": "Beth El - the Heights Synagogue",
+ "url": "https://bethelheights.org/calendar/?mc_id=351",
+ "capturedAt": 1797975369919,
+ "communityName": "Beth El - the Heights Synagogue",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-beth-el-the-heights-synagogue",
+  "category": "synagogue",
+  "name": "Beth El - the Heights Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://bethelheights.org/calendar/?mc_id=351",
+  "text": "Skip to content\nBeth El-The Heights Synagogue builds vibrant Jewish community. We welcome all in participatory, traditional, egalitarian worship and learning.\nCalendar\nShabbat morning services\n9:15 am –\nGeneral\nBeth El –The Heights Synagogue, Main Sanctuary\n3246 Desota Avenue\nCleveland Heights , Ohio 44118\nView Location\nMap Beth El –The Heights Synagogue, Main Sanctuary\nMembers pray and learn together, spend Shabbat together, and celebrate holidays and simchas together. Families and individuals get to know one another in a warm, intimate, and welcoming environment which supports lifelong Jewish learning and growth.\nShabbat services begin at 9:15ᴀᴍ. Kabbalat Shabbat service and dinner frequently. Check our calendar for details.\nServices are also streamed for those not attending in person.\nFind Us\nOur air conditioned, accessible, building is at:\n3246 Desota Avenue\nCleveland Heights, Ohio 44118\nPark on the street or in the nearby lot of Boulevard Elementary School\nVoice: (000) 000-0000\nEmail: [email protected]\nCopyright © 2026 Beth El-The Heights Synagogue"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:15 AM (Services are also streamed for those not attending in person.)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:15 AM (Services are also streamed for those not attending in person.)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

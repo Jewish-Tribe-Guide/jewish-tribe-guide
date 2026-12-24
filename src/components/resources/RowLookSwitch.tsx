@@ -10,21 +10,22 @@ import type { RowLook } from './GenericListingCard'
 // user: "can we default to have card view instead of list?"), and the
 // live site shows Cards since this branch went live (the user, Dec 11:
 // "can we now do cards for prod?"). Previews and local dev keep this
-// switch, starting on Cards, so the list can still be tried; choosing
-// List is what's remembered.
+// switch. They started on Cards until Dec 12, when the user asked "Let's
+// have list be the default for dev": previews and local dev start on List
+// now, and choosing Cards is what's remembered. The live site is unchanged.
 
 /** The live site never shows the switch, and so always has Cards. */
 export const ROW_LOOK_SWITCH = process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production'
 
 const KEY = 'jpc:row-look'
 
-const parseLook = (raw: string | null): RowLook => (raw === 'list' ? 'list' : 'cards')
+const parseLook = (raw: string | null): RowLook => (raw === 'cards' ? 'cards' : 'list')
 
 /** The look chosen with the switch, remembered by this browser and the
  *  same on every category page. */
 export function useRowLook(): [RowLook, (look: RowLook) => void] {
   const [look, store] = useSharedPreference(KEY, parseLook)
-  return [ROW_LOOK_SWITCH ? look : 'cards', (value) => store(value === 'list' ? 'list' : null)]
+  return [ROW_LOOK_SWITCH ? look : 'cards', (value) => store(value === 'cards' ? 'cards' : null)]
 }
 
 export default function RowLookSwitch({ look, onChange }: { look: RowLook; onChange: (look: RowLook) => void }) {

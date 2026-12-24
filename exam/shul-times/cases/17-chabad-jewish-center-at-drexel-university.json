@@ -1,0 +1,142 @@
+{
+ "id": "17-chabad-jewish-center-at-drexel-university",
+ "place": "Chabad Jewish Center At Drexel University",
+ "url": "https://www.jewishdragon.com/1348170",
+ "capturedAt": 1797969113398,
+ "communityName": "Chabad Jewish Center At Drexel University",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-jewish-center-at-drexel-university",
+  "category": "synagogue",
+  "name": "Chabad Jewish Center At Drexel University",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewishdragon.com/templates/articlecco_cdo/aid/1348170/jewish/Shabbat.htm",
+  "text": "Printed from JewishDragon.com\nAsk the Rabbi\nContact\nHome\nAbout\nChabad serving Drexel University Rohr Jewish Student Center.\nAbout Us\nDonate through PayPal\nVenmo\nBuilding Campaign\nNew House - Donate form\nChai Club\nMEGA Shabbat Sponsorship\nCo-Op Mentch Club\n15 Year Gala\nUntitled\nDonate\nFreshmen\nPrograms\nHolidays at Drexel\nBoard Application\nKosher in Philly\nCommunity Service\nEvent RSVP\nStudent Resources\nChabad Sign-up form\nGrad Challah Bake\nShabbat\nRosh Chodesh Club\nYeshiva Night!\nMega Shabbat\nHolocaust speaker\nFaces of Oct 7th\nRosh Hashana and Yom Kippur\nSukkot\nChanukah\nTu B'Shvat\nPurim\nPassover at Drexel\nShavuot\nChanukah Toy Drive\nMezuzah Bank\nJewish Birthday Club\nChicken Soup Delivery\nJewish Observance Accommodations\nReligious Observances\nStudents\nBirthday Wishes\nMatza Ball Soup Delivery\nHoliday Care Packages\nFamily Weekend\nSupport Chabad\nGraduation Shabbat\nLatest newsletter\nParents Sign up\nShabbat Sponsorships\nChanuka Care Package\nParents\nStay in Touch\nYoung Professionals in YOUR area\nAlumni Shabbat\nAlumni\nDonate\nAbout\nSearch\nContact\nב\"ה\nStudents\nPrograms\nShabbat\nShabbat Dinner\n.Chabad - 3645 Lancaster Ave @\nServices - 7:00 pm\nShabbat Dinner - 7:30pm\nTo RSVP\nClick here from your mobile Phone\nPrint Options:\nPrint without images\nPrint\nChabad serving Drexel University • 3645 Lancaster Ave • Philadelphia, PA 19104-2416 • (000) 000-0000\nPowered by Chabad.org © 1993-2026 Privacy Policy"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [],
+  "wrong": [],
+  "rightElsewhere": [
+   "Kabbalas Shabbos Fri 7:00 PM"
+  ],
+  "missed": [
+   "\"Services - 7:00 pm\" under Shabbat Dinner, so Friday night. A campus Chabad: likely term-time only, which the page doesn’t say."
+  ],
+  "byClaude": [
+   "Kabbalas Shabbos Fri 7:00 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

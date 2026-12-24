@@ -1,0 +1,216 @@
+{
+ "trial": "2026-12-18-blocked",
+ "pages": [
+  {
+   "id": "01-young-israel-of-great-neck",
+   "place": "Young Israel of Great Neck",
+   "url": "https://www.yign.org/",
+   "capturedAt": "2026-12-18T18:22:23.913Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:45 AM",
+    "Shacharis Fri Dec 18 7:45 AM",
+    "Mincha Fri Dec 18 4:10 PM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Shacharis Sat Dec 19 9:30 AM",
+    "Mincha Sat Dec 19 4:00 PM",
+    "Maariv Sat Dec 19 5:05 PM"
+   ],
+   "wrong": [
+    "Mincha Sat Dec 19 7:30 AM"
+   ],
+   "missed": "early minyan 7:30am. We can assume that's chacharis given the timing of the minyan"
+  },
+  {
+   "id": "02-young-israel-of-great-neck",
+   "place": "Young Israel of Great Neck",
+   "url": "https://www.yign.org/class-schedule.html",
+   "capturedAt": "2026-12-18T18:22:32.342Z",
+   "right": [
+    "Mincha & Maariv Fri Dec 18 4:10 PM",
+    "Shacharis Sat Dec 19 7:30 AM"
+   ],
+   "wrong": [],
+   "missed": "looks like we got it right here. Not sure wwhy we have two pages for this one screen"
+  },
+  {
+   "id": "03-young-israel-of-great-neck",
+   "place": "Young Israel of Great Neck",
+   "url": "https://www.yign.org/cal.php",
+   "capturedAt": "2026-12-18T18:22:38.847Z",
+   "right": [
+    "Shacharis Sun Dec 20 7:00 AM",
+    "Mincha & Maariv Sun Dec 20 4:05 PM",
+    "Shacharis Mon Dec 21 6:35 AM",
+    "Shacharis Mon Dec 21 7:40 AM",
+    "Mincha & Maariv Mon Dec 21 4:15 PM",
+    "Maariv Mon Dec 21 9:00 PM",
+    "Shacharis Tue Dec 22 6:45 AM",
+    "Shacharis Tue Dec 22 7:45 AM",
+    "Mincha & Maariv Tue Dec 22 4:15 PM",
+    "Maariv Tue Dec 22 9:00 PM",
+    "Shacharis Wed Dec 23 6:45 AM",
+    "Shacharis Wed Dec 23 7:45 AM",
+    "Mincha & Maariv Wed Dec 23 4:15 PM",
+    "Maariv Wed Dec 23 9:00 PM",
+    "Shacharis Thu Dec 24 6:35 AM",
+    "Shacharis Thu Dec 24 7:40 AM",
+    "Mincha & Maariv Thu Dec 24 4:15 PM",
+    "Maariv Thu Dec 24 9:00 PM",
+    "Shacharis Fri Dec 25 7:00 AM",
+    "Shacharis Fri Dec 25 8:30 AM",
+    "Mincha & Maariv Fri Dec 25 4:05 PM",
+    "Shacharis Sat Dec 26 7:30 AM",
+    "Shacharis Sat Dec 26 9:00 AM",
+    "Shacharis Sat Dec 26 9:30 AM",
+    "Mincha Sat Dec 26 4:05 PM",
+    "Maariv Sat Dec 26 5:09 PM"
+   ],
+   "wrong": [
+    "Maariv Sat Dec 19 5:02 PM",
+    "Shacharis Sun Dec 20 8:30 AM"
+   ],
+   "missed": "I see 5:05 maariv not 5:02\n\nnot seeing an 8:30 on dec 20th unless I'm missing something"
+  },
+  {
+   "id": "04-young-israel-of-great-neck",
+   "place": "Young Israel of Great Neck",
+   "url": "https://www.yign.org/calendar",
+   "capturedAt": "2026-12-18T18:22:45.859Z",
+   "right": [
+    "Kabbalas Shabbos Fri Dec 18 4:10 PM"
+   ],
+   "wrong": [],
+   "missed": "there's a lot more here"
+  },
+  {
+   "id": "05-young-israel-of-plainview",
+   "place": "Young Israel of Plainview",
+   "url": "https://www.yiplainview.org/",
+   "capturedAt": "2026-12-18T18:24:58.994Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:30 AM",
+    "Shacharis Fri Dec 18 8:00 AM",
+    "Mincha Fri Dec 18 4:15 PM"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "06-young-israel-of-plainview",
+   "place": "Young Israel of Plainview",
+   "url": "https://www.yiplainview.org/announcements.html?post_id=1785010",
+   "capturedAt": "2026-12-18T18:25:05.577Z",
+   "right": [
+    "Shacharis Sat Dec 19 7:30 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Mincha Sat Dec 19 3:50 PM",
+    "Shacharis Sun Dec 20 6:30 AM",
+    "Shacharis Sun Dec 20 8:00 AM",
+    "Mincha Sun Dec 20 4:00 PM",
+    "Shacharis Mon Dec 21 6:15 AM",
+    "Shacharis Mon Dec 21 8:00 AM",
+    "Mincha & Maariv Mon Dec 21 4:15 PM",
+    "Shacharis Tue Dec 22 6:30 AM",
+    "Shacharis Tue Dec 22 8:00 AM",
+    "Mincha & Maariv Tue Dec 22 4:15 PM",
+    "Shacharis Wed Dec 23 6:30 AM",
+    "Shacharis Wed Dec 23 8:00 AM",
+    "Mincha & Maariv Wed Dec 23 4:15 PM",
+    "Shacharis Thu Dec 24 6:15 AM",
+    "Shacharis Thu Dec 24 8:00 AM",
+    "Mincha & Maariv Thu Dec 24 4:15 PM",
+    "Shacharis Fri Dec 25 6:30 AM",
+    "Shacharis Fri Dec 25 8:00 AM"
+   ],
+   "wrong": [],
+   "missed": "I'm seeing friday mincha at 4:15 and I'm seeing maariv at 5:07"
+  },
+  {
+   "id": "07-young-israel-of-new-rochelle",
+   "place": "Young Israel of New Rochelle",
+   "url": "https://www.yinr.org/shabbat-schedule.html",
+   "capturedAt": "2026-12-18T18:26:56.161Z",
+   "right": [
+    "Kabbalas Shabbos Fri Dec 18 4:15 PM",
+    "Shacharis Sat Dec 19 7:30 AM",
+    "Shacharis Sat Dec 19 8:15 AM",
+    "Shacharis Sat Dec 19 8:45 AM",
+    "Shacharis Sat Dec 19 9:00 AM",
+    "Mincha Sat Dec 19 3:55 PM"
+   ],
+   "wrong": [],
+   "missed": "what we call mincah adn waht we call kabbalas shabbos hasn't been consistent, but I htikn that's somethign for us to decide on as a rule maybe. Because it's interesting. some shuls say it differently and people refer to it differently. ANd some non orthodox might not do mincha."
+  },
+  {
+   "id": "08-young-israel-of-new-rochelle",
+   "place": "Young Israel of New Rochelle",
+   "url": "https://www.yinr.org/cal.php",
+   "capturedAt": "2026-12-18T18:27:02.415Z",
+   "right": [
+    "Shacharis Fri Dec 18 6:30 AM",
+    "Shacharis Fri Dec 18 6:45 AM",
+    "Shacharis Fri Dec 18 7:30 AM",
+    "Shacharis Fri Dec 18 8:00 AM",
+    "Mincha Fri Dec 18 1:30 PM",
+    "Mincha & Maariv Fri Dec 18 4:15 PM",
+    "Shacharis Sun Dec 20 7:00 AM",
+    "Shacharis Sun Dec 20 7:45 AM",
+    "Shacharis Sun Dec 20 8:00 AM",
+    "Shacharis Sun Dec 20 8:30 AM",
+    "Shacharis Sun Dec 20 9:15 AM",
+    "Mincha Sun Dec 20 12:45 PM",
+    "Mincha & Maariv Sun Dec 20 4:05 PM",
+    "Shacharis Mon Dec 21 6:20 AM",
+    "Shacharis Mon Dec 21 6:45 AM",
+    "Shacharis Mon Dec 21 7:30 AM",
+    "Shacharis Mon Dec 21 8:00 AM",
+    "Mincha & Maariv Mon Dec 21 4:25 PM",
+    "Maariv Mon Dec 21 9:00 PM",
+    "Maariv Mon Dec 21 10:00 PM",
+    "Shacharis Tue Dec 22 6:30 AM",
+    "Shacharis Tue Dec 22 6:45 AM",
+    "Shacharis Tue Dec 22 7:30 AM",
+    "Shacharis Tue Dec 22 8:00 AM",
+    "Mincha & Maariv Tue Dec 22 4:25 PM",
+    "Maariv Tue Dec 22 9:00 PM",
+    "Maariv Tue Dec 22 10:00 PM",
+    "Shacharis Wed Dec 23 6:30 AM",
+    "Shacharis Wed Dec 23 6:45 AM",
+    "Shacharis Wed Dec 23 7:30 AM",
+    "Shacharis Wed Dec 23 8:00 AM",
+    "Mincha & Maariv Wed Dec 23 4:25 PM",
+    "Maariv Wed Dec 23 9:00 PM",
+    "Maariv Wed Dec 23 10:00 PM"
+   ],
+   "wrong": [],
+   "missed": "not seeing us taking shabbos times. maybe that's because we got it from other screen? idk\nI thikn we missed sunday 10pm maariv"
+  },
+  {
+   "id": "09-young-israel-of-scarsdale",
+   "place": "Young Israel of Scarsdale",
+   "url": "https://www.yisny.org/cal.php",
+   "capturedAt": "2026-12-18T18:28:23.170Z",
+   "right": [],
+   "wrong": [],
+   "missed": "right side of hte page gets cut off. can't see dec 19th"
+  },
+  {
+   "id": "10-young-israel-of-st-louis",
+   "place": "Young Israel of St. Louis",
+   "url": "https://www.youngisrael-stl.org/davening",
+   "capturedAt": "2026-12-18T18:30:13.583Z",
+   "right": [
+    "Mincha & Maariv Sat 35 min before Sunset",
+    "Mincha & Maariv Sun–Thu 20 min before Sunset",
+    "Kabbalas Shabbos Fri 7:00 PM · Summer",
+    "Shacharis Sat 9:30 AM",
+    "Shacharis Sat 9:00 AM",
+    "Shacharis Sun 8:00 AM",
+    "Shacharis Sat 7:30 AM",
+    "Shacharis Tue, Wed, Fri 6:40 AM",
+    "Shacharis Mon, Thu 6:30 AM"
+   ],
+   "wrong": [],
+   "missed": "missing kaballat shabbat winter is at candle lighting"
+  }
+ ]
+}

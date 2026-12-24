@@ -1,0 +1,138 @@
+{
+ "id": "34-woodward-avenue-synagogue",
+ "place": "Woodward Avenue Synagogue",
+ "url": "https://thewas.net/services/",
+ "capturedAt": 1797975369919,
+ "communityName": "Woodward Avenue Synagogue",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-woodward-avenue-synagogue",
+  "category": "synagogue",
+  "name": "Woodward Avenue Synagogue",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://thewas.net/services/",
+  "text": "Home\nServices\nClasses\nEvents\nContribute\nGallery\nContact\nChanukah\nServices at The WAS\nCome in and join us in a warm and friendly atmosphere!\nHome / Services\nServices\nadmin\n2022-09-01T10:46:19+00:00\nSaturday Morning:\n9:30-Service\n11:45-Kiddush Lunch – All are welcome\nThe WAS\n25595 Woodward Ave\nPhone: (000) 000-0000\nEmail: name@example.org\nWeb: https://thewas.net\nRecent Posts\nLadies Pre-Chanukah Judaic Clay Art Event\nNovember 6, 2026\nChanukah Brunch – for 60+\nNovember 5, 2026\nPaint and Sip – Pre Chanukah Young Adult Program\nNovember 5, 2026\nShabbat Chanukah Dinner\nNovember 5, 2026\nRosh Hashanah Community Dinner\nAugust 21, 2026\nCopyright 2007 - 2016 The Woodward Avenue Shul | All Rights Reserved | Website by Signature Pixel\nFacebook"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Sat 9:30 AM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Sat 9:30 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-set-aside"
+ ]
+}

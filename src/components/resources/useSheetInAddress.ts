@@ -30,11 +30,25 @@ export const sheetOpenIn = (search: string, name: string) => {
   return path.length === 1 && path[0] === name
 }
 
-export function useSheetInAddress(name: string): { open: boolean; setOpen: (open: boolean) => void } {
+/** setOpen's promise settles once the address has moved: a page that writes
+ *  its own address next waits for it, or its write lands on the sheet's
+ *  entry and goes with it. */
+export function useSheetInAddress(name: string): { open: boolean; setOpen: (open: boolean) => Promise<void> } {
+  const { which, setWhich } = useSheetPath(name, false)
+  return { open: which !== null, setOpen: useMemo(() => (to: boolean) => setWhich(to ? name : null), [setWhich, name]) }
+}
+
+/** A sheet about one thing of a kind, named by its id: ?sheet=update/<id>
+ *  for one of Your updates on You. `which` is the id open, or null. */
+export function useSheetForInAddress(kind: string): { which: string | null; setWhich: (id: string | null) => void } {
+  return useSheetPath(kind, true)
+}
+
+function useSheetPath(kind: string, withId: boolean): { which: string | null; setWhich: (to: string | null) => Promise<void> } {
   const router = useRouter()
-  const [open, setOpenState] = useState(false)
+  const [which, setWhichState] = useState<string | null>(null)
   // As of the last move, for a second one before the next render.
-  const now = useRef(false)
+  const now = useRef<string | null>(null)
   // Our own step back, on its way: its popstate is ours, not the visitor's.
   const ownBacks = useRef(0)
   // The page's address when it opened: the entry behind the sheet's.
@@ -42,8 +56,9 @@ export function useSheetInAddress(name: string): { open: boolean; setOpen: (open
 
   useEffect(() => {
     const read = () => {
-      now.current = sheetOpenIn(window.location.search, name)
-      setOpenState(now.current)
+      const path = stepsIn(window.location.search, 'sheet')
+      now.current = withId ? (path.length === 2 && path[0] === kind && path[1] ? path[1] : null) : sheetOpenIn(window.location.search, kind) ? kind : null
+      setWhichState(now.current)
     }
     read()
     const onPop = () => {
@@ -51,18 +66,25 @@ export function useSheetInAddress(name: string): { open: boolean; setOpen: (open
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [name])
+  }, [kind, withId])
 
-  const setOpen = useMemo(() => {
+  const setWhich = useMemo(() => {
     const at = (path: string[]) => () => withSteps(window.location.pathname, window.location.search, 'sheet', path)
-    return (to: boolean) => {
-      if (now.current === to) return
+    const pathOf = (to: string) => (withId ? [kind, to] : [kind])
+    return async (to: string | null): Promise<void> => {
+      const was = now.current
+      if (was === to) return
       now.current = to
-      setOpenState(to)
-      if (to) {
-        void moveTo(router, 'push', () => {
+      setWhichState(to)
+      if (to !== null) {
+        // One sheet over another (none does today): written in its place.
+        if (was !== null) {
+          await moveTo(router, 'replace', at(pathOf(to)), { keepState: true })
+          return
+        }
+        await moveTo(router, 'push', () => {
           openedFrom.current = at([])()
-          return at([name])()
+          return at(pathOf(to))()
         }, { keepState: true })
         return
       }
@@ -73,9 +95,9 @@ export function useSheetInAddress(name: string): { open: boolean; setOpen: (open
       const from = openedFrom.current
       openedFrom.current = null
       ownBacks.current++
-      void moveBackTo(router, () => (from !== null && at([])() === from ? 1 : 0), at([]), { keepState: true }).finally(() => ownBacks.current--)
+      await moveBackTo(router, () => (from !== null && at([])() === from ? 1 : 0), at([]), { keepState: true }).finally(() => ownBacks.current--)
     }
-  }, [router, name])
+  }, [router, kind, withId])
 
-  return { open, setOpen }
+  return { which, setWhich }
 }

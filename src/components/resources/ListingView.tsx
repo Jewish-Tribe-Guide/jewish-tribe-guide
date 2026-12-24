@@ -1,6 +1,9 @@
 'use client'
 
-import { Fragment, Suspense, useContext, useState, type ReactNode } from 'react'
+import { NewLabel } from '@/components/NewLabel'
+import { vcardFileName, vcardHref } from '@/lib/vcard'
+import { Fragment, Suspense, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useSheetInAddress } from './useSheetInAddress'
 import dynamic from 'next/dynamic'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
@@ -48,8 +51,6 @@ import { clockTime } from '@/lib/upcomingDavening'
 import { milesText } from '@/lib/geo'
 import type { SearchFound } from '@/lib/askSearch'
 import CategoryIcon from '@/components/CategoryIcon'
-import SavedBadge from '@/components/SavedBadge'
-import SaveButton from '@/components/SaveButton'
 import { usePinned } from '@/lib/pinnedContext'
 import {
   CertificateIcon,
@@ -59,6 +60,7 @@ import {
   CrosshairIcon,
   DirectionsIcon,
   ExternalIcon,
+  BookmarkIcon,
   GlobeIcon,
   JoinIcon,
   MailIcon,
@@ -87,9 +89,8 @@ import FreshnessFooter from './FreshnessFooter'
 import QuestionCard from './QuestionCard'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { useItemMarks, type ItemMarksApi } from './useItemMarks'
-import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
+import { dayText, isFoodCategory, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
-import { TappedMinyanBox } from './TappedMinyan'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
 import { dialable } from '@/lib/eruv'
@@ -133,7 +134,8 @@ type Props = {
   /** Part 7. Left out where there's no list to go on to (the map's panel,
    *  which has its own nearby list). */
   onward?: Onward
-  /** Drawn in a wide column: a bigger picture. */
+  /** Drawn in a wide column. The top is one size everywhere since Dec 12
+   *  (board whatsapp-plain-2), so nothing reads it now. */
   wide?: boolean
   /** Where the places nearby also sit beside the listing (desktop, the map
    *  hidden), the classes that hide them here at that width. */
@@ -152,7 +154,7 @@ const CONTACT_SECTION = 'contact'
 
 const TONE: Record<RowFact['tone'], string> = {
   open: 'text-emerald-700',
-  caution: 'text-caution',
+  caution: 'text-soon',
   closed: 'text-red-700',
   minyan: 'text-slate-900',
   opens: 'text-slate-700',
@@ -164,7 +166,7 @@ const TONE: Record<RowFact['tone'], string> = {
 // not with every listing: they were 15 KB on the home screen's first load.
 const BoxEditSheet = dynamic(() => import('./BoxEditSheet'), { loading: () => null })
 
-export default function ListingView({ item, category, color, place = null, upvote, found = null, path, foot, onward, wide = false, onwardClassName = '', titleAs: Title = 'h2', mapTile = false }: Props) {
+export default function ListingView({ item, category, color, place = null, upvote, found = null, path, foot, onward, onwardClassName = '', titleAs: Title = 'h2', mapTile = false }: Props) {
   const { community } = useActiveCommunity()
   const clock = useNow()
   const now = clock === null ? null : new Date(clock)
@@ -195,8 +197,21 @@ export default function ListingView({ item, category, color, place = null, upvot
   // Edit under each main box (agreed Oct 10): a sheet with only that box's
   // fields (BoxEditSheet), where the category takes edits.
   const canEdit = contributions.edit && resolveCapabilities(category.capabilities).edit
+  // Open in the address (?sheet=edit-box), so the phone's Back closes it and
+  // stays on the listing (the user, Dec 14). Which box stays here, so
+  // Forward opens the same one again.
   const [boxEdit, setBoxEdit] = useState<BoxEdit | null>(null)
-  const editBox = canEdit ? (edit: BoxEdit) => setBoxEdit(edit) : undefined
+  const { open: boxOpen, setOpen: setBoxOpen } = useSheetInAddress('edit-box')
+  const editBox = canEdit
+    ? (edit: BoxEdit) => {
+        setBoxEdit(edit)
+        setBoxOpen(true)
+      }
+    : undefined
+  // Reloaded with the sheet in the address: which box is gone, so out of it.
+  useEffect(() => {
+    if (boxOpen && !boxEdit) setBoxOpen(false)
+  }, [boxOpen, boxEdit, setBoxOpen])
   // The whole-listing editor's rows this listing has (editorRows): a box
   // whose Edit is one of those opens it, narrowed to that box (Oct 15).
   const editorRowsHere = editorRows(category, item as Record<string, unknown>)
@@ -223,19 +238,18 @@ export default function ListingView({ item, category, color, place = null, upvot
       : undefined
   const editElse = tellAbout
     ? () => {
-        setBoxEdit(null)
+        setBoxOpen(false)
         tellAbout(item)
       }
     : undefined
   const confirmLine = (edit?: BoxEdit) => (
-    <FreshnessFooter resourceId={item.id} source={item.confirmedFrom} by={item.confirmedBy} confirmedAt={item.confirmedAt} onEdit={edit && editBox ? () => editBox(edit) : undefined} />
+    <FreshnessFooter resourceId={item.id} confirmedAt={item.confirmedAt} onEdit={edit && editBox ? () => editBox(edit) : undefined} />
   )
   const [joined, setJoined] = useState(false)
   const photo = typeof item[PHOTO_FIELD_KEY] === 'string' && (item[PHOTO_FIELD_KEY] as string).trim() ? (item[PHOTO_FIELD_KEY] as string) : undefined
 
   // ── 1 · Who and whether ────────────────────────────────────────────────
-  const distance = listingDistance(item, community.region)
-  const kindLine = [listingKind(item, category), category.hasAddress === false ? null : place].filter(Boolean).join(' · ')
+  const distance = listingDistance(item)
   const facts = listingFacts(item, category)
   const note = listingRowNote(item, category, now, { shulNote: shul?.note })
   const caveat = note?.kind === 'exception' && note.tone === 'caution' ? note : null
@@ -243,17 +257,29 @@ export default function ListingView({ item, category, color, place = null, upvot
   // user's note 9, agreed Oct 10): the one fact that does harm if missed.
   // Said there in full, so not again under the name or in the details. A
   // grocery's items are kosher items in a regular store: it stays as it was.
-  const isFood = !!itemsF && itemWording(itemsF).noun === 'dish'
+  const isFood = isFoodCategory(itemsF)
   const caveatFirst = !!caveat && isFood
   // A short description the admin put in the row ("Sit-down glatt kosher
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
-  const factsWithStatus = isFood && status.length > 0 && facts.length > 0
-  // Food's description goes up beside the picture, under the hours and
-  // hechsher (Oct 15); anywhere else it's under the whole header.
+  // Food's top (Dec 12, board food-top): the grey line is what doesn't
+  // change, "Dairy · IKC · Rittenhouse · 0.5 mi"; the next says only
+  // whether it's open; then its own words, or, when it has none, what kind
+  // of place it is ("Restaurant · Catering").
+  // A food place's grey line is its deciding facts (meat, dairy or parve,
+  // and the hechsher), every badge but the kind (listingFacts), then where.
+  // It took the kind first until Dec 12, which read "Parve" only on the dev
+  // database, whose Food fields are in the order before Sep 30's; on the
+  // live order it read "Restaurant · IKC" and lost Parve.
+  const where = category.hasAddress === false ? null : place
+  const kindLine = (isFood ? [...facts, where] : [listingKind(item, category), where]).filter(Boolean).join(' · ')
+  const shownFacts = isFood ? (tagline ? [] : [listingKind(item, category)]) : facts
+  // The admin's short description, straight under the name: what the place
+  // is, then the details, then whether it's open, last over the buttons
+  // (board listing-top-dec13, B; the user, Dec 13: "we can do B").
   const taglineText = tagline && (
-    <p className={`${isFood ? 'mt-1' : 'mt-2.5'} text-[0.9375rem] leading-snug text-slate-800`} data-testid="listing-tagline">
+    <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-tagline">
       {String(item[tagline.key]).trim()}
     </p>
   )
@@ -262,86 +288,82 @@ export default function ListingView({ item, category, color, place = null, upvot
   const joinAbout =
     main === 'join' ? category.detailFields.filter((f) => f.type === 'textarea' && !f.audienceKey && String(item[f.key] ?? '').trim()) : []
 
+  // The top, centred like a contact's page in WhatsApp (board
+  // whatsapp-plain-2, approved Dec 12): the picture, the name, what
+  // it is and where, whether it's open, and its thumbs-up under them.
+  // Save is a tile with the others now, not a bookmark beside the name.
+  // The picture is the rows' rounded square, not a circle: a place is a
+  // square everywhere, a category a circle (board listing-pictures-dec13;
+  // the user, Dec 13: "build the rounded square"). 96px, not the
+  // circle's 112: a square shows about as much picture as that circle did
+  // (the user, Dec 13: "Yes, make it 96px").
+  const longName = item.name.length > 30
   const who = (
-    <div>
-      <div className="flex items-start gap-3.5">
-        {/* SavedBadge, as on the row's own picture. */}
-        <span className="relative shrink-0">
-          <CategoryIcon
-            icon={category.icon}
-            categoryId={category.id}
-            iconImageUrl={photo}
-            initials={initialsOf(item.name)}
-            shape="square"
-            color={color}
-            className={wide ? 'h-20 w-20 text-3xl' : 'h-16 w-16 text-2xl'}
-            sizePx={wide ? 80 : 64}
-          />
-          {isPinned(item.id) && <SavedBadge />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start gap-2">
-            <Title className={`min-w-0 flex-1 font-extrabold leading-tight tracking-tight text-slate-900 ${wide ? 'text-[1.625rem]' : 'text-[1.375rem]'}`}>
-              <bdi>{item.name}</bdi>
-            </Title>
-            {/* Save, beside the thumbs-up (Oct 13, board YouSave): the
-                place is one tap from You, wherever it's opened. */}
-            {ui.map.pins && (
-              <SaveButton saved={isPinned(item.id)} onToggle={() => toggleSaved({ id: item.id, categoryId: category.id })} name={item.name} />
-            )}
-            {upvote}
-          </div>
-          <p className="mt-1 text-[0.90625rem] leading-snug text-muted">
-            {kindLine}
-            {distance && (
-              <>
-                {kindLine && ' · '}
-                <span className="whitespace-nowrap">{distance}</span>
-              </>
-            )}
-          </p>
-          {status.length > 0 && (
-            <p className="mt-1.5 text-[0.96875rem] leading-snug" data-testid="listing-status">
-              {status.map((part, i) => (
-                <span key={`${part.text}:${i}`}>
-                  {i > 0 && <span className="text-slate-500"> · </span>}
-                  {part.prefix && <span className="text-slate-600">{part.prefix}</span>}
-                  <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
-                </span>
-              ))}
-              {/* Food: the hechsher on the hours' line, "Opens Fri 4 PM ·
-                  Parve · IKC" (the user, Oct 15), a line saved. */}
-              {factsWithStatus && (
-                <>
-                  <span className="text-slate-500"> · </span>
-                  <span className="font-bold text-slate-900" data-testid="listing-facts">{facts.join(' · ')}</span>
-                </>
-              )}
-            </p>
+    <div className="text-center" data-testid="listing-top">
+      <CategoryIcon
+        icon={category.icon}
+        categoryId={category.id}
+        iconImageUrl={photo}
+        initials={initialsOf(item.name)}
+        shape="big-square"
+        color={color}
+        wholePicture={!!photo}
+        className="mx-auto h-24 w-24 text-4xl"
+        sizePx={96}
+      />
+      <Title className={`mt-3 font-extrabold leading-tight tracking-tight text-balance text-slate-900 ${longName ? 'text-[1.375rem]' : 'text-[1.625rem]'}`}>
+        <bdi>{item.name}</bdi>
+        <NewLabel item={item} className="ml-2 -translate-y-0.5" />
+      </Title>
+      {taglineText}
+      {/* A food place with no words of its own: its kind, in their place. */}
+      {isFood && shownFacts.length > 0 && (
+        <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
+          {shownFacts.join(' · ')}
+        </p>
+      )}
+      {(kindLine || distance) && (
+        <p className="mt-1 text-[0.9375rem] leading-snug text-muted" data-testid="listing-kind">
+          {kindLine}
+          {distance && (
+            <>
+              {kindLine && ' · '}
+              <span className="whitespace-nowrap">{distance}</span>
+            </>
           )}
-          {facts.length > 0 && !factsWithStatus && (
-            <p className="mt-1 text-[0.90625rem] font-bold text-slate-900" data-testid="listing-facts">
-              {facts.join(' · ')}
-            </p>
-          )}
-          {/* The warning alone, on one line: it decides the visit. What
-              isn't kosher is said in full in the details. */}
-          {caveat && !caveatFirst && (
-            <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
-              {caveat.text}
-            </p>
-          )}
-          {tagline && isFood && taglineText}
-        </div>
-      </div>
-      {tagline && !isFood && taglineText}
+        </p>
+      )}
+      {status.length > 0 && (
+        <p className="mt-1 text-[0.9375rem] leading-snug" data-testid="listing-status">
+          {status.map((part, i) => (
+            <span key={`${part.text}:${i}`}>
+              {i > 0 && <span className="text-slate-500"> · </span>}
+              {part.prefix && <span className="text-slate-600">{part.prefix}</span>}
+              <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
+            </span>
+          ))}
+        </p>
+      )}
+      {shownFacts.length > 0 && !isFood && (
+        <p className="mt-1 text-[0.9375rem] font-semibold text-slate-900" data-testid="listing-facts">
+          {shownFacts.join(' · ')}
+        </p>
+      )}
+      {/* The warning alone, on one line: it decides the visit. What
+          isn't kosher is said in full in the details. */}
+      {caveat && !caveatFirst && (
+        <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
+          {caveat.text}
+        </p>
+      )}
+      {upvote && <div className="mt-3 flex justify-center">{upvote}</div>}
     </div>
   )
 
   // ── What the search found here ─────────────────────────────────────────
   const foundBox = found && (found.items.length > 0 || found.fields.length > 0) && (
     <div className="rounded-lg bg-primary/[0.07] px-3 py-2.5" data-testid="search-found">
-      <p className="mb-1.5 text-[0.6875rem] font-bold uppercase tracking-wide text-primary-dark">Matches your search</p>
+      <p className="mb-1.5 text-[0.8125rem] font-semibold text-slate-500">Matches your search</p>
       {found.items.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {found.items.map((m) => (
@@ -368,16 +390,22 @@ export default function ListingView({ item, category, color, place = null, upvot
   )
 
   // ── 2 · Actions ────────────────────────────────────────────────────────
-  const { buttons, extra } = listingActions(item, category)
   const join = main === 'join' ? primaryLink(item, category) : null
-  // Join (or Visit) and Share first, under the name, outside the box (the
-  // user, Nov 17): what the listing is for, before what it says. Two light
-  // pills, as wide as their words (board B6, for groups too: a solid green
-  // or blue felt "aggressive", and a full row closed the listing off).
-  // Never a wide pill with a circle beside it: that shape is Edit listing
-  // and Remove's alone (the user).
+  // Where Join leads, its row is Join, Save and Share: any other link is a
+  // line in the details, as before Dec 12.
+  const acts = listingActions(item, category)
+  const buttons = join ? [] : acts.buttons
+  const extra = join ? [...acts.buttons, ...acts.extra] : acts.extra
+  // Join (or Website) first, under the name, outside the box (the user,
+  // Nov 17): what the listing is for, before what it says. A wide filled
+  // tile beside Save and Share (board whatsapp-plain-2, Dec 12; two light
+  // pills from board B6 until then): blue for a group's Join, the one
+  // thing to do there; a lone Website stays grey (Dec 12, less blue).
+  const saveTile = ui.map.pins ? (
+    <SaveTile saved={isPinned(item.id)} onToggle={() => toggleSaved({ id: item.id, categoryId: category.id })} name={item.name} wide={!!join} />
+  ) : null
   const joinRow = join && (
-    <div className="flex gap-2.5" data-testid="listing-join-row">
+    <div className="mx-auto grid max-w-md grid-cols-[2fr_1fr_1fr] gap-2" data-testid="listing-join-row">
       <a
         href={join.href}
         target="_blank"
@@ -386,12 +414,13 @@ export default function ListingView({ item, category, color, place = null, upvot
           track('listing_action', { action: join.field.linkLabel ?? join.field.label })
           setJoined(true)
         }}
-        className={LIGHT_PILL}
+        className={`${WIDE_TILE} ${isWhatsApp(category) ? 'bg-primary text-white hover:bg-primary-dark' : 'bg-slate-100 text-ink hover:bg-slate-200'}`}
       >
         {isWhatsApp(category) ? <JoinIcon className="h-5 w-5 shrink-0" /> : <GlobeIcon className="h-5 w-5 shrink-0" />}
         <span className="truncate">{joinLabel(join.field, category, join.href)}</span>
       </a>
-      <ShareButton path={path} name={item.name} pill />
+      {saveTile ?? <span />}
+      <ShareButton path={path} name={item.name} wide />
     </div>
   )
   // Then who it's for, and the link's date (Oct 6), in a box. Its own Edit
@@ -407,20 +436,18 @@ export default function ListingView({ item, category, color, place = null, upvot
         ))}
       </Card>
     )
-  // A place with no address and no link to lead with (an eruv) has no
-  // round buttons: its links are rows in its contact box (listingActions),
-  // and a Share alone was a row for nothing (board S1, Nov 30).
+  // The rest: grey tiles with the word inside, WhatsApp's (board
+  // whatsapp-plain-2, Dec 12), only for what the listing has, then Save
+  // and Share. Five at most (listingActions), sharing the row's width.
+  const tileCount = buttons.length + (saveTile ? 2 : 1)
   const actions = join ? (
     joinRow
-  ) : buttons.length === 0 && category.hasAddress === false ? null : (
-    // Spread across a phone's width, where they fill it; in the desktop
-    // column, a set gap from the left, or the gaps grow with the column
-    // (720px with the map hidden). The gap leaves room between the 84px
-    // labels, which hang past each 64px button.
-    <div className={`flex ${wide ? 'gap-8' : buttons.length >= 4 ? 'justify-between' : 'gap-3'}`} data-testid="listing-actions">
+  ) : (
+    <div className="mx-auto grid max-w-md gap-2" style={{ gridTemplateColumns: `repeat(${tileCount}, minmax(0, 1fr))` }} data-testid="listing-actions">
       {buttons.map((a) => (
         <ActionButton key={actionKey(a)} action={a} item={item} />
       ))}
+      {saveTile}
       <ShareButton path={path} name={item.name} />
     </div>
   )
@@ -479,7 +506,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       minyanim={item[f.key]}
       schedules={item[schedulesKey(f.key)]}
       category={category}
-      onEditBox={editBox ? (box, title, weeks) => editBox({ title, fields: [f], minyanimBox: box, writing: minyanWriting, weeks }) : undefined}
+      onEditBox={editBox ? (box, title, weeks) => editBox({ title, fields: [f], minyanimBox: box ?? undefined, writing: minyanWriting, weeks }) : undefined}
     />
   )
   const itemsBox = itemsF ? <ItemsCard field={itemsF} found={found} api={itemApi} menuUrl={menuUrlOf(item)} onEdit={editItems} add={addItems} /> : null
@@ -557,7 +584,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const bigShown = (where: 'contact' | 'about') =>
     bigIn(where).map(({ f, node, named }) => (
       <div key={f.key} data-testid="placed-big" className="py-2.5">
-        {!named && <p className="text-[0.75rem] font-extrabold uppercase tracking-wide text-muted">{f.label}</p>}
+        {!named && <p className="text-[0.8125rem] font-semibold text-muted">{f.label}</p>}
         {node}
       </div>
     ))
@@ -608,7 +635,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const otherHours = main === 'groups' ? [] : hoursFields.filter((f) => !f.audienceKey && !placed.has(f.key) && !inAbout(f) && hasAny(item[f.key]))
   // When Google last updated the box, at its foot (Oct 6): one date for
   // the box, not a list of which of its lines are Google's.
-  const googleLead = googleKeepsBox(item, { hours: otherHours.length > 0 }) ? `Checked with Google, ${shortDate(item.googleSyncedAt!, timezone, clock)}` : null
+  const googleLead = googleKeepsBox(item, { hours: otherHours.length > 0 }) ? `Checked ${shortDate(item.googleSyncedAt!, timezone, clock)}` : null
   // The website, by name, with the address and phone (Oct 6): its round
   // button above says only "Website".
   const website = buttons.find((a): a is Extract<ActionSpec, { kind: 'link' }> => a.kind === 'link' && isWebsite(a.field) && !inAbout(a.field))
@@ -687,7 +714,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const hostFields = category.detailFields.filter((f) => f.type === 'host' && f.renderAs !== 'hidden' && readHost(item[f.key]))
   // Its foot: Google's date when the sync keeps it; otherwise, where it
   // shows a way to reach the place (an address, phone, website, email or
-  // its hours), the box's own "Confirmed Sep 29 · Edit", "Still right?"
+  // its hours), the box's own "Checked Sep 29 · Edit", "Still right?"
   // once old (the user, Oct 15: what someone typed is dated the way every
   // other box is), under the box's own key (migration 082).
   // An event's day and host are dated there too (Dec 6): what a calendar
@@ -734,14 +761,24 @@ export default function ListingView({ item, category, color, place = null, upvot
       {showSetLocation && <SetLocationRow item={item} />}
       {showPhone && (
         <Row icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
-          <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-primary hover:underline">
+          <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink">
             {item.phone}
+          </a>
+          {/* Save the number ahead (job 8), as Apple Maps' Add to Contacts. */}
+          <a
+            href={vcardHref({ name: item.name, phone: item.phone!, address: item.address, url: website?.href ?? null })}
+            download={vcardFileName(item.name)}
+            onClick={() => track('listing_action', { action: 'Save to contacts' })}
+            data-testid="save-contact"
+            className="tap-44 ml-3 inline-block text-[0.875rem] font-semibold text-primary"
+          >
+            Save to contacts
           </a>
         </Row>
       )}
       {website && websiteName && (
         <Row icon={<GlobeIcon className="h-[17px] w-[17px]" />}>
-          <a href={website.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block break-all text-primary hover:underline">
+          <a href={website.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block break-all text-ink">
             {websiteName}
           </a>
         </Row>
@@ -766,9 +803,9 @@ export default function ListingView({ item, category, color, place = null, upvot
           }
         >
           {a.kind === 'email' ? (
-            <a href={`mailto:${a.address}`} className="tap-44 inline-block text-primary hover:underline">{a.address}</a>
+            <a href={`mailto:${a.address}`} className="tap-44 inline-block text-ink">{a.address}</a>
           ) : a.kind === 'link' ? (
-            <a href={a.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block text-primary hover:underline">{(isWebsite(a.field) && siteName(a.href)) || a.field.linkLabel || a.field.label}</a>
+            <a href={a.href} target="_blank" rel="noopener noreferrer" className="tap-44 inline-block text-ink">{(isWebsite(a.field) && siteName(a.href)) || a.field.linkLabel || a.field.label}</a>
           ) : null}
         </Row>
       ))}
@@ -776,7 +813,7 @@ export default function ListingView({ item, category, color, place = null, upvot
         <Row key={f.key}>
           {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
           {f.type === 'tel' ? (
-            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-primary hover:underline">{phoneAsWritten(String(item[f.key]))}</a>
+            <a href={`tel:${dialable(String(item[f.key]))}`} className="tap-44 inline-block text-ink">{phoneAsWritten(String(item[f.key]))}</a>
           ) : (
             <span dir="auto" className={f.type === 'textarea' ? 'whitespace-pre-line' : undefined}>{String(item[f.key]).trim()}</span>
           )}
@@ -809,8 +846,8 @@ export default function ListingView({ item, category, color, place = null, upvot
   // are.
   const fromGoogle = aboutFields.some((f) => f.key === 'googleDescription') && !!item.placeId && !!item.googleFields?.includes('description')
   // Its foot says when it was last right (the user, Oct 15): Google's
-  // date when the sync keeps it, as the contact box says Google's ("Checked
-  // with Google, Aug 28."); otherwise its own "Confirmed Sep 29",
+  // date when the sync keeps it, as the contact box does ("Checked Aug
+  // 28.", no source since Dec 16); otherwise its own "Checked Sep 29",
   // asked about once that's old, under its first description's key
   // (migration 078). Edit beside either.
   const editAbout = editRows('About', ['about'])
@@ -821,7 +858,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // (Nov 18 review, item 13).
   const googleText = !fromGoogle && aboutKey === 'googleDescription' && !!item.placeId
   const aboutFoot = fromGoogle ? (
-    <span data-testid="about-google">{item.googleSyncedAt ? `Checked with Google, ${shortDate(item.googleSyncedAt, timezone, clock)}.` : 'Checked with Google.'}</span>
+    item.googleSyncedAt ? <span data-testid="about-google">{`Checked ${shortDate(item.googleSyncedAt, timezone, clock)}.`}</span> : undefined
   ) : aboutKey && !googleText ? (
     <FreshnessFooter resourceId={item.id} {...boxDate(item, aboutKey)} section={aboutKey} onEdit={editAbout} />
   ) : undefined
@@ -836,9 +873,9 @@ export default function ListingView({ item, category, color, place = null, upvot
             <div key={f.key} data-testid="about-field" className="text-[0.9375rem] text-slate-800">
               {!f.hideLabel && <span className="block text-[0.8125rem] text-muted">{f.label}</span>}
               {f.type === 'tel' ? (
-                <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="text-primary hover:underline">{fieldText(f, item[f.key])}</a>
+                <a href={`tel:${String(item[f.key]).replace(/\D/g, '')}`} className="text-ink">{fieldText(f, item[f.key])}</a>
               ) : f.type === 'url' ? (
-                <a href={String(item[f.key]).trim()} target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">{(isWebsite(f) && siteName(String(item[f.key]))) || f.linkLabel || f.label}</a>
+                <a href={String(item[f.key]).trim()} target="_blank" rel="noopener noreferrer" className="break-all text-ink">{(isWebsite(f) && siteName(String(item[f.key]))) || f.linkLabel || f.label}</a>
               ) : f.type === 'hours' ? (
                 <HoursRow value={item[f.key]} now={now} candlesAt={candlesAt} />
               ) : (
@@ -916,7 +953,6 @@ export default function ListingView({ item, category, color, place = null, upvot
     <div className="space-y-5" data-testid="listing-view">
       {who}
       {foundBox}
-      <TappedMinyanBox item={item} category={category} />
       {actions}
       {joinBox(onlyBox)}
       {statusBox}
@@ -950,7 +986,7 @@ export default function ListingView({ item, category, color, place = null, upvot
       {/* Its own boundary: loading it the first time otherwise hid the
           listing for a moment, and the listing came back at its top. */}
       <Suspense fallback={null}>
-        {boxEdit && <BoxEditSheet item={item} category={category} edit={boxEdit} onClose={() => setBoxEdit(null)} onEditElse={editElse} />}
+        {boxEdit && boxOpen && <BoxEditSheet item={item} category={category} edit={boxEdit} onClose={() => setBoxOpen(false)} onEditElse={editElse} />}
       </Suspense>
     </div>
   )
@@ -995,7 +1031,7 @@ export function OnwardSection({
         <button
           type="button"
           onClick={onward.seeAll.onClick}
-          className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 text-[0.9375rem] font-bold text-primary hover:bg-slate-50"
+          className="mt-2 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 text-[0.9375rem] font-bold text-ink hover:bg-slate-50"
         >
           {onward.seeAll.label}
         </button>
@@ -1023,7 +1059,7 @@ function statusLine(
     return shul.tone === 'minyan' ? [{ prefix: 'Next: ', text: shul.text, tone: 'minyan', strong: true }] : [{ text: shul.text, tone: 'quiet', strong: true }]
   }
 
-  const first = listingRowFacts(item, category, now)[0]
+  const first = listingRowFacts(item, category, now, { whenOpens: true })[0]
   if (!first || first.tone === 'plain') return []
   return [{ text: first.text, tone: first.tone, strong: first.tone !== 'quiet' }]
 }
@@ -1063,8 +1099,26 @@ function actionKey(a: ActionSpec): string {
   return a.kind === 'link' || a.kind === 'email' ? `${a.kind}:${a.field.key}` : a.kind
 }
 
-function Circle({ children }: { children: ReactNode }) {
-  return <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 transition-colors group-hover:bg-primary/15">{children}</span>
+/** An action's tile: a grey rounded square, its icon over its word. */
+const TILE =
+  'flex h-[62px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl bg-slate-100 px-0.5 text-xs font-semibold tracking-tight text-ink transition-colors hover:bg-slate-200'
+/** A group's row: the icon beside the word, Join wide among them. */
+const WIDE_TILE = 'flex h-12 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-1.5 text-[0.875rem] font-semibold tracking-tight transition-colors'
+
+function SaveTile({ saved, onToggle, name, wide }: { saved: boolean; onToggle: () => void; name: string; wide: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={saved}
+      aria-label={`Save ${name}`}
+      data-testid="save-button"
+      className={wide ? `${WIDE_TILE} bg-slate-100 text-ink hover:bg-slate-200` : TILE}
+    >
+      <BookmarkIcon filled={saved} className={`h-5 w-5 shrink-0 ${saved ? 'text-ink' : ''}`} />
+      <span className="truncate">{saved ? 'Saved' : 'Save'}</span>
+    </button>
+  )
 }
 
 function ActionButton({ action, item }: { action: ActionSpec; item: DirectoryResource }) {
@@ -1104,10 +1158,10 @@ function ActionButton({ action, item }: { action: ActionSpec; item: DirectoryRes
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       onClick={() => track('listing_action', { action: label })}
-      className="group flex w-16 flex-col items-center gap-1 text-primary"
+      className={TILE}
     >
-      <Circle>{icon}</Circle>
-      <span className="w-[84px] truncate text-center text-xs font-semibold">{label}</span>
+      {icon}
+      <span className="max-w-full truncate">{label}</span>
     </a>
   )
 }
@@ -1133,7 +1187,7 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
               track('listing_action', { action: 'Unset location' })
               location.unsetListingAnchor()
             }}
-            className="cursor-pointer text-[0.875rem] font-semibold text-primary hover:underline"
+            className="cursor-pointer text-[0.875rem] font-semibold text-ink hover:underline"
             data-testid="set-location"
           >
             Undo
@@ -1146,7 +1200,7 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
             track('listing_action', { action: 'Set as location' })
             location.setListingAnchor({ id: item.id, name: item.name, coords: item.geo! })
           }}
-          className="cursor-pointer text-left font-semibold text-primary hover:underline"
+          className="cursor-pointer text-left font-semibold text-ink hover:underline"
           data-testid="set-location"
         >
           Set as my location
@@ -1159,25 +1213,12 @@ function SetLocationRow({ item }: { item: DirectoryResource }) {
 
 /** A one-link listing's Join or Visit and its Share (board B6): one look for
  *  both, so changing it here changes both. */
-const LIGHT_PILL =
-  'flex h-10 min-w-0 shrink cursor-pointer items-center justify-center gap-2 rounded-full bg-primary/10 px-4 text-[0.9375rem] font-semibold text-primary transition-colors hover:bg-primary/15'
-
-function ShareButton({ path, name, pill = false }: { path: string; name: string; pill?: boolean }) {
+function ShareButton({ path, name, wide = false }: { path: string; name: string; wide?: boolean }) {
   const { share, copied } = useShareLink(path, name)
-  if (pill) {
-    return (
-      <button type="button" onClick={(e) => share(e)} aria-label={copied ? 'Link copied' : `Share ${name}`} className={LIGHT_PILL}>
-        <ShareIcon className="h-5 w-5 shrink-0" />
-        {copied ? 'Copied!' : 'Share'}
-      </button>
-    )
-  }
   return (
-    <button type="button" onClick={(e) => share(e)} className="group flex w-16 cursor-pointer flex-col items-center gap-1 text-primary">
-      <Circle>
-        <ShareIcon className="h-5 w-5" />
-      </Circle>
-      <span className="text-xs font-semibold">{copied ? 'Copied!' : 'Share'}</span>
+    <button type="button" onClick={(e) => share(e)} aria-label={wide ? (copied ? 'Link copied' : `Share ${name}`) : undefined} className={wide ? `${WIDE_TILE} bg-slate-100 text-ink hover:bg-slate-200` : TILE}>
+      <ShareIcon className="h-5 w-5 shrink-0" />
+      <span className="truncate">{copied ? 'Copied!' : 'Share'}</span>
     </button>
   )
 }
@@ -1342,7 +1383,7 @@ function ItemsCard({
       // line of its own above it.
       footer={
         rows.length > ITEMS_SHOWN && (
-          <button type="button" onClick={() => setAll((v) => !v)} className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-primary" data-testid="items-all">
+          <button type="button" onClick={() => setAll((v) => !v)} className="inline-flex min-h-9 cursor-pointer items-center gap-1 text-[0.90625rem] font-bold text-ink" data-testid="items-all">
             {all ? 'Fewer' : `All ${rows.length} ${say.nouns}`}
             <ChevronRightIcon className={`h-4 w-4 transition-transform ${all ? '-rotate-90' : ''}`} />
           </button>
@@ -1350,7 +1391,7 @@ function ItemsCard({
       }
       action={
         menuUrl && (
-          <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[0.875rem] font-bold text-primary hover:underline" data-testid="full-menu">
+          <a href={menuUrl} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[0.875rem] font-bold text-ink" data-testid="full-menu">
             Full menu
           </a>
         )
@@ -1407,7 +1448,7 @@ function ItemsCard({
         (add ? (
           // Plain, as "+ Add their times" is (the user, Oct 10: the
           // outlined pill was louder than anything else in a box).
-          <button type="button" onClick={add.run} className="mt-0.5 inline-flex cursor-pointer items-center gap-1.5 py-1 text-[0.90625rem] font-bold text-primary" data-testid="items-add">
+          <button type="button" onClick={add.run} className="mt-0.5 inline-flex cursor-pointer items-center gap-1.5 py-1 text-[0.90625rem] font-bold text-ink" data-testid="items-add">
             <PlusIcon className="h-4 w-4" />
             {add.label}
           </button>
@@ -1435,7 +1476,7 @@ function ItemAnswer({ mark: m, api, clock, say }: { mark: ItemMark; api: ItemMar
   const button =
     'flex h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border border-slate-300 bg-white text-[0.90625rem] font-bold text-slate-900 transition-colors hover:bg-slate-50 disabled:cursor-default disabled:opacity-60'
   const undo = mine?.undoable && (
-    <button type="button" disabled={busy} onClick={() => api.undo(m)} className="ml-1.5 cursor-pointer font-bold text-primary hover:underline disabled:opacity-50">
+    <button type="button" disabled={busy} onClick={() => api.undo(m)} className="ml-1.5 cursor-pointer font-bold text-ink hover:underline disabled:opacity-50">
       {busy ? 'Undoing…' : 'Undo'}
     </button>
   )
@@ -1548,13 +1589,13 @@ function GroupBox({
           const v = String(item[f.key]).trim()
           return f.type === 'tel' ? (
             <Row key={f.key} icon={<PhoneIcon className="h-[17px] w-[17px]" />}>
-              <a href={`tel:${v.replace(/\D/g, '')}`} className="text-primary hover:underline">
+              <a href={`tel:${v.replace(/\D/g, '')}`} className="text-ink">
                 {formatPhone(v)}
               </a>
             </Row>
           ) : (
             <Row key={f.key} icon={<MailIcon className="h-[17px] w-[17px]" />}>
-              <a href={`mailto:${v}`} className="text-primary hover:underline">
+              <a href={`mailto:${v}`} className="text-ink">
                 {v}
               </a>
             </Row>
@@ -1573,7 +1614,7 @@ function GroupBox({
         )}
       </div>
       {foldable && (
-        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex cursor-pointer items-center gap-1 py-1.5 text-[0.90625rem] font-bold text-primary">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="flex cursor-pointer items-center gap-1 py-1.5 text-[0.90625rem] font-bold text-ink">
           {/* "More", whatever's folded: "Week and notes" was one more
               thing to read (the user, Oct 10). */}
           {open ? 'Less' : 'More'}

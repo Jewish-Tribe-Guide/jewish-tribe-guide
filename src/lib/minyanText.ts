@@ -13,11 +13,13 @@ import type { MinyanBox } from './minyanimBox'
 
 export { clockMinutes }
 
-/** "7:15 AM", "6 PM": every time on the guide written one way. */
+/** "7:15 AM", "6:00 PM": every time on the guide written one way, the
+ *  minutes always shown, as a shul's schedule prints them (the user,
+ *  Dec 15: "Yes, show 7:00"). */
 export function clockText(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24
   const m = minutes % 60
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'AM' : 'PM'}`
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 
 /** A minyan's time as its shul gives it: "9:15 AM"; "at candle lighting,
@@ -67,7 +69,7 @@ export const SHABBOS_PART_LABELS: Record<ShabbosPart, string> = {
 
 export function partOf(m: Minyan, day: 'fri' | 'sat'): ShabbosPart {
   if (day === 'fri') return 'friday'
-  if (m.tefillah === 'shacharis' || m.tefillah === 'shabbos_mussaf') return 'morning'
+  if (['selichos', 'shacharis', 'shofar', 'mussaf', 'shabbos_mussaf'].includes(m.tefillah)) return 'morning'
   if (m.tefillah === 'maariv' || m.anchor === 'havdalah') return 'motzei'
   return 'afternoon'
 }
@@ -94,7 +96,7 @@ export function isShabbosRow(m: Minyan): boolean {
 
 export type BoxGroup = { label: string; rows: Minyan[] }
 
-const DAY_ORDER: Minyan['days'] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'rosh_chodesh', 'yom_tov', 'holiday']
+const DAY_ORDER: Minyan['days'] = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'rosh_chodesh', 'yom_tov', 'holiday', 'fast_day']
 const firstDay = (m: Minyan) => Math.min(...m.days.map((d) => DAY_ORDER.indexOf(d)), DAY_ORDER.length)
 const atMinutes = (m: Minyan) => clockMinutes(m.time) ?? 24 * 60
 

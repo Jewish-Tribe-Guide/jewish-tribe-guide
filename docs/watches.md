@@ -23,7 +23,7 @@ when setting up a page's fields:
    `bikur_cholim`, whose sections are Refuah's kinds of help, so a kind
    Refuah adds shows up as a new section on To do (migration 131 folds
    the old six fields into it). A watch is on or off for the whole
-   community, on the Watches tab; there is no switch for one page (Dec 2,
+   community, by the site owner on the owner's console (Dec 24); there is no switch for one page (Dec 2,
    `src/lib/fieldSources.ts`).
 
 So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
@@ -49,8 +49,8 @@ Nine jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
 | **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes, and listed dishes no longer on a menu read whole (text or PDF, not photos), waiting on Main dishes; nothing is taken off without an admin | Automatic once the place has a menu link |
 | **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field, and new places on a list (to the `restaurant` page for now) | Code for each list (below) |
-| **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment") | Automatic page search, or an admin gives the page |
-| **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes | Automatic: matched to the nearest Refuah page each day (`refuahMatchRun.ts`) |
+| **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment"); a section's notes come from the page that gives its hours, and from another page only when none of the place's pages does (Dec 21) | Automatic page search, or an admin gives the page |
+| **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes, and (since Dec 23, on this branch) hospitals Refuah has near the community that the guide lacks, each sent to the admin as a new hospital with Refuah's help for it and Google's place (`refuahSuggestRun.ts`; a few a night, never one suggested before) | Automatic: matched to the nearest Refuah page each day, when the names are one hospital's as well (`refuahMatchRun.ts`, `sameHospitalName`); a hospital next door under another name waits |
 | **Eruv status and map** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails; its map file each night | Up or down, and its Map line; turned off on Watches, or per page on the Status or Map field, none of them is read | An admin gives the page or sender |
 | **Events** | The first shown page with a **When**-type field (`eventsPageOf`); runs only while there is one | Calendars and events pages the admin adds on the job page, the watch's own, not a place's (a shul's, a school's, a city's); by code first: an iCal feed the page links or embeds, else the page's own events (`eventsRun.ts`); else a page of words with written dates is drawn in a browser and read by the AI, only when its words change (or on Check now), one AI read from the nightly budget. The AI copies each event's name, day as written and times; our code works out the date, and only a written month and day count (`eventsPageReader.ts`, Dec 8). An event the AI left out is never filed as gone | Nothing on its own: a new event, one whose time moved, and one gone from its calendar each go to To do. Left out: services, minyanim, anything every week (classes too), members-only events and days the place is closed ("Building Closed", Dec 8) (`eventsWatch.ts`). The host is the one place whose website is the source's site; its address is the event's, as calendars give none. The event's own page goes in the Events page's one link-type field (Event page), never the calendar page itself; a new or changed one waits in To do as "Its event page has a change" (Dec 8) | An admin, "+ Add a source": a page, or a newsletter's email address (an events-only newsletter, or a shul's with its events turned back on). Each newsletter read for events is listed among the sources, ✕ turning off its events only (Dec 7). A shul's newsletter and a post sent with "+ Add" propose one-time events too (`messageEvents.ts`, Dec 7): the AI copies the day as written and our code works out the date; same rules, and none twice (a source skips any event waiting in To do but its own with the same name and day). One that may be the same as a listed or waiting one (same day, and the same host or a close name, unless both starts are over an hour apart) is filed with a flag for the admin, never skipped (`maySameEventAs`) |
 | **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
@@ -90,7 +90,14 @@ What every job has in common:
   before and none waits in To do (`shabbosReread.ts`,
   `/api/cron/shabbos-times`, Dec 4). Off with Minyan times. A shul whose
   Shabbos comes only by newsletter isn't read.
-- **Each job has one switch.** Off means it reads nothing, and its places
+- **A community's admin has no Watches tab** (Dec 24). The pages below
+  still open by address. A certifier's list or an events calendar is
+  added and removed in Places, under Lists.
+- **Each job has one switch, and it is the site owner's** (Dec 24): on
+  the owner's console (`/admin`), under each community's Watches. A
+  community's admin sees "Off" and has no switch; a late or failed run
+  is not said on their screens (the owner hears by the nightly email).
+  Off means it reads nothing, and its places
   show as Not checked in Places.
 
 ## When the admins hear

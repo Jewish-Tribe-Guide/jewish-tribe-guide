@@ -96,6 +96,79 @@ describe('GenericListingCard — collapsed', () => {
     expect(screen.getByText('Grocery Store · 1 Main St, Philadelphia')).toBeInTheDocument()
   })
 
+  // Job 15 (Dec 16): a place added this month wears "New" beside its name,
+  // as Google Maps marks a new place, instead of a feed of every update.
+  it('marks a place added this month New, and an older one not', () => {
+    const category = makeCategory()
+    const day = 24 * 60 * 60 * 1000
+    const fresh = makeListing({ id: 'fresh', name: 'Fresh Bakery', addedAt: new Date(Date.now() - 3 * day).toISOString() })
+    const old = makeListing({ id: 'old', name: 'Old Bakery', addedAt: new Date(Date.now() - 90 * day).toISOString() })
+    renderWithProviders(
+      <>
+        <GenericListingCard item={fresh} category={category} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={old} category={category} upvotes={false} count={0} {...requiredHandlers} />
+      </>,
+      { content: { categories: [category] } },
+    )
+    const labels = screen.getAllByTestId('new-label')
+    expect(labels).toHaveLength(1)
+    expect(labels[0].closest('[data-testid="row-name"]')?.textContent ?? labels[0].parentElement?.textContent).toContain('Fresh Bakery')
+    expect(labels[0]).toHaveTextContent('New')
+  })
+
+  // Events are all added just before they happen: on a page of dated things
+  // (a When field) every one would say New, so none does.
+  it('never marks a dated listing New', () => {
+    const events = makeCategory({ id: 'events', detailFields: [{ key: 'when', label: 'When', type: 'when' } as CategoryField] })
+    const item = makeListing({ id: 'talk', name: 'Book Talk', category: 'events', addedAt: new Date().toISOString() })
+    renderWithProviders(
+      <GenericListingCard item={item} category={events} upvotes={false} count={0} {...requiredHandlers} />,
+      { content: { categories: [events] } },
+    )
+    expect(screen.getByText('Book Talk')).toBeInTheDocument()
+    expect(screen.queryByTestId('new-label')).toBeNull()
+  })
+
+  // Board H2 (the user, Dec 24): every row of a page of places says when
+  // its place was checked, after a green tick; an old date or none is
+  // said plainly, with no tick. Not a page of dated things.
+  describe('Checked under the row', () => {
+    const places = makeCategory({ id: 'restaurant', detailFields: [{ key: 'hours', label: 'Hours', type: 'hours' } as CategoryField] })
+    const row = (over: Record<string, unknown>, category = places) =>
+      renderWithProviders(<GenericListingCard item={makeListing({ id: 'p', name: 'Made-up Deli', category: category.id, ...over })} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />, { content: { categories: [category] } })
+
+    it('a place checked lately: a tick and its date', async () => {
+      row({ googleSyncedAt: new Date(Date.now() - 2 * 86_400_000).toISOString() })
+      const line = await screen.findByTestId('row-checked')
+      expect(line).toHaveTextContent(/^Checked [A-Z][a-z]{2} \d{1,2}$/)
+      const tick = within(line).getByTestId('row-checked-tick')
+      // Grey, as its words are: green is for "Open" (the user, Dec 24).
+      expect(tick.getAttribute('class')).not.toMatch(/green/)
+      expect(line.className).not.toMatch(/green/)
+    })
+
+    // The user, Dec 24: honest, and not alarming. An old date looks as a
+    // new one does; a place nothing dates has no line and no note.
+    it('a place checked months ago says its date, the same quiet way; one never checked says nothing', async () => {
+      row({ confirmedAt: new Date(Date.now() - 100 * 86_400_000).toISOString() })
+      const line = await screen.findByTestId('row-checked')
+      expect(line).toHaveTextContent(/^Checked [A-Z][a-z]{2} \d{1,2}$/)
+      expect(within(line).getByTestId('row-checked-tick')).toBeInTheDocument()
+      expect(line.className).not.toMatch(/soon|amber|semibold/)
+      cleanup()
+      row({})
+      await screen.findByText('Made-up Deli')
+      expect(screen.queryByTestId('row-checked')).toBeNull()
+      expect(screen.queryByText(/Not checked/)).toBeNull()
+    })
+
+    it('a dated thing isn’t checked, it’s posted: no line', () => {
+      const events = makeCategory({ id: 'events', detailFields: [{ key: 'when', label: 'When', type: 'when' } as CategoryField] })
+      row({ googleSyncedAt: new Date().toISOString() }, events)
+      expect(screen.queryByTestId('row-checked')).toBeNull()
+    })
+  })
+
   // Board H4 (Nov 11): a step bigger on a computer, to sit with the
   // home's bigger cards; a phone's rows stay as they were.
   it('is a step bigger on a computer: an 18px name and a 48px picture', () => {
@@ -109,7 +182,7 @@ describe('GenericListingCard — collapsed', () => {
     expect(name).not.toHaveClass('text-[1.125rem]')
     const picture = document.querySelector('.desktop\\:h-12.desktop\\:w-12')
     expect(picture).not.toBeNull()
-    expect(picture).toHaveClass('h-10', 'w-10')
+    expect(picture).toHaveClass('h-13', 'w-13')
   })
 
   it('starts collapsed (aria-expanded=false) and expands on click', async () => {
@@ -234,8 +307,9 @@ describe('GenericListingCard — collapsed', () => {
       act(() => document.dispatchEvent(new Event('visibilitychange')))
 
       expect(screen.queryByText('Open until 5 PM')).not.toBeInTheDocument()
-      // Friday's hours are the only ones, so next week's.
-      expect(screen.getByText('Opens Fri 9 AM')).toBeInTheDocument()
+      // A row says Closed (the user, Dec 12); when it opens, Friday's hours
+      // being the only ones, next week's, is its title.
+      expect(screen.getByText('Closed')).toHaveAttribute('title', 'Opens Fri 9 AM')
     } finally {
       Object.defineProperty(document, 'hidden', { value: false, configurable: true })
       vi.useRealTimers()
@@ -450,7 +524,7 @@ describe('GenericListingCard — items a search matched', () => {
     expect(screen.getByText('Challah · sometimes')).toBeInTheDocument()
   })
 
-  it('a restaurant’s dishes: none on the card, but a matched one is named and dated by its menu (the user, Oct 10)', () => {
+  it('a restaurant’s dishes: on a line of their own, but a matched one is named and dated by its menu instead (the user, Dec 16)', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-09T17:30:00Z'))
     try {
@@ -459,7 +533,7 @@ describe('GenericListingCard — items a search matched', () => {
       const item = makeListing({ t: 'Meat', cert: 'OU', dishes: ['Burgers', 'Steak'], itemMenu: { dishes: { Burgers: '2026-10-02T15:00:00Z' } } })
       const props = { item, category, upvotes: false, count: 0, ...requiredHandlers }
       const { unmount } = renderWithProviders(<GenericListingCard {...props} />)
-      expect(screen.queryByTestId('row-items')).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-items')).toHaveTextContent('Burgers, steak')
       expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Burgers')
       unmount()
       // Asked for one: the chip names it.
@@ -518,18 +592,19 @@ describe('GenericListingCard — the field a search matched, when no item did', 
 })
 
 describe('GenericListingCard — items on the row', () => {
-  // The items themselves, not a count (see rowItems in lib/listingRow.ts):
-  // "Challah, milk, chicken +5" says what "8 kosher items" didn't.
+  // How many, not their names (the user, Dec 12: names get cut off and
+  // are a lot to take in).
   const itemsField = { key: 'items', label: 'Kosher items available', type: 'tags' as const, showCountInHeader: true, countLabel: 'kosher item' }
 
-  it('names the items on a line of their own, sometimes ones after, marked (the user, Oct 10)', () => {
+  it('counts the items on line two, sometimes ones included (the user, Dec 12)', () => {
     const category = makeCategory({ detailFields: [itemsField] })
     const item = makeListing({ items: ['Milk', 'Bread'], items_sometimes: ['Cheese'] })
     renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
 
-    expect(screen.getByTestId('row-items')).toHaveTextContent('Milk, bread, cheese (sometimes)')
-    expect(screen.queryByTestId('row-facts')).not.toBeInTheDocument()
-    expect(screen.queryByText(/kosher items?$/)).not.toBeInTheDocument()
+    // Line two, WhatsApp's (board rows-whatsapp-height, Dec 12).
+    expect(screen.getByTestId('row-items')).toHaveTextContent('3 kosher items')
+    expect(screen.getByTestId('row-facts')).toContainElement(screen.getByTestId('row-items'))
+    expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Milk')
   })
 
   it('shows nothing extra when the tags field has no items, but keeps the replaced badge', () => {
@@ -561,7 +636,7 @@ describe('GenericListingCard — items on the row', () => {
       <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
     )
 
-    expect(screen.getByText('Milk, bread')).toBeInTheDocument()
+    expect(screen.getByText('2 kosher items')).toBeInTheDocument()
     expect(screen.queryByText('Kosher')).not.toBeInTheDocument()
   })
 
@@ -746,7 +821,12 @@ describe('GenericListingCard — the row', () => {
     )
 
     const line = screen.getByTestId('row-facts')
-    expect(line).toHaveTextContent('0.4 mi·Parve')
+    expect(line).toHaveTextContent('Parve')
+    // How far is at the right of the name, the list being nearest first
+    // (board rows-distance-right, Dec 12), not on the facts line.
+    expect(line).not.toHaveTextContent('mi')
+    expect(screen.getByTestId('row-name').parentElement).toContainElement(screen.getByTestId('row-distance'))
+    expect(screen.getByTestId('row-distance')).toHaveTextContent('0.4 mi')
     // Not a filter chip any more: the row itself is what you tap.
     expect(within(line).queryByRole('button')).not.toBeInTheDocument()
   })
@@ -766,7 +846,11 @@ describe('GenericListingCard — the row', () => {
     // was never seen there.
     const note = screen.getByTestId('row-note')
     expect(note).toHaveTextContent('Some items not certified')
-    expect(note).toHaveClass('text-caution')
+    // Dec 12: the words grey, only the ⚠ orange, so it isn't "Closes
+    // soon"'s colour and the row's one colour is open or closed.
+    expect(note).not.toHaveClass('text-caution')
+    expect(note).toHaveClass('text-slate-600')
+    expect(screen.getByTestId('row-note-icon')).toHaveClass('text-caution')
     expect(note).toHaveAttribute('title', 'Only the bakery case')
     expect(within(screen.getByTestId('row-facts')).getByText('IKC')).not.toHaveClass('text-caution')
   })
@@ -787,21 +871,76 @@ describe('GenericListingCard — the row', () => {
       expect(row.className.split(' ')).not.toContain('active:bg-slate-100')
     })
 
-    it('says where it is beside the name, in place of the address line', () => {
-      renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
-      expect(screen.getByText('· Center City', { exact: false })).toBeInTheDocument()
+    // Dec 12, board rows-distance-right: the area is on the facts line,
+    // last, as on the listing's top, not beside the name.
+    it('says where it is last on the facts line, in place of the address line', () => {
+      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      expect(screen.getByTestId('row-name')).toHaveTextContent(/^Cambria$/)
+      // Its own words take the second line, so the area goes to the listing.
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/^·?“Reception will open the door”$/)
+      expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
       expect(screen.queryByText(/219 S Broad St/)).not.toBeInTheDocument()
+    })
+
+
+    // Sorted by most liked, the likes take the right; the distance stays
+    // on the facts line.
+    it('keeps the distance on the facts line while the likes are at the right', () => {
+      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes count={2} {...requiredHandlers} place="Center City" likes={2} />)
+      expect(screen.queryByTestId('row-distance')).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('0.3 mi')
+      expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
+    })
+
+    // Dec 16, the user: the hechsher and Meat, Dairy or Parve are what a
+    // row is read for, and most people never open the place. They go on
+    // line two, and the place's own words on a line under them; where it
+    // has none, its first dishes. The area stays the listing's.
+    it('says the status and the badges on line two, and its own words, or its dishes, under them', () => {
+      const food = makeCategory({
+        detailFields: [
+          { key: 'hours', label: 'Hours', type: 'hours' },
+          { key: 'diet', label: 'Type', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Parve', label: 'Parve' }, { value: 'Meat', label: 'Meat' }] },
+          { key: 'cert', label: 'Hechsher', type: 'select', renderAs: 'badge', filterable: true },
+          { key: 'tagline', label: 'Tagline', type: 'text', showInHeader: true, headerMaxLength: 40 },
+          { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' },
+        ],
+      })
+      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', cert: 'IKC', tagline: 'Vegan Fast Food', dishes: ['Burgers'], milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Parve/)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/IKC/)
+      expect(screen.getByTestId('row-facts')).not.toHaveTextContent(/Vegan Fast Food|Rittenhouse/)
+      expect(screen.getByTestId('row-words')).toHaveTextContent(/^Vegan Fast Food$/)
+      expect(screen.getByTestId('row-facts')).not.toContainElement(screen.getByTestId('row-words'))
+      expect(screen.queryByTestId('row-items')).not.toBeInTheDocument()
+      unmount()
+      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', dishes: ['Burgers', 'Steak', 'Wings', 'Ribs', 'Fries'], milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Bala Cynwyd" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent(/Meat.*IKC|IKC.*Meat/)
+      expect(screen.getByTestId('row-items')).toHaveTextContent(/^Burgers, steak, wings\s*\+2$/)
+      expect(screen.queryByText(/Bala Cynwyd/)).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-distance')).toHaveTextContent('0.3 mi')
+    })
+
+    // Dec 12, the user: one fact per kind of place. A page with no words of
+    // its own on the row (shuls, schools, a mikvah) says what the admin put
+    // under the name instead: a denomination, which mikvahs it has.
+    it('says the choices put under the name on a page whose rows have no words of their own', () => {
+      const shuls = makeCategory({
+        detailFields: [{ key: 'denomination', label: 'Denomination', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Orthodox', label: 'Orthodox' }] }],
+      })
+      renderWithProviders(<GenericListingCard item={makeListing({ denomination: 'Orthodox' })} category={shuls} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('Orthodox')
     })
 
     it('quotes the admin’s note on the third line; elsewhere the note keeps its own place', () => {
       const { unmount } = renderWithProviders(
         <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
       )
-      expect(screen.getByTestId('row-note')).toHaveTextContent('“Reception will open the door”')
-      // Oct 16: in the opened listing's ink, not the grey of where it is,
-      // and a little heavier and bigger than the lines around it.
-      expect(screen.getByTestId('row-note')).toHaveClass('text-slate-800', 'font-medium', 'text-[0.875rem]')
-      expect(screen.getByTestId('row-note')).not.toHaveClass('text-slate-500')
+      // Dec 12: on the second line, after the status, as WhatsApp's last
+      // message (board rows-whatsapp-height).
+      expect(screen.getByTestId('row-words')).toHaveTextContent('“Reception will open the door”')
+      expect(screen.getByTestId('row-facts')).toContainElement(screen.getByTestId('row-words'))
+      expect(screen.queryByTestId('row-note')).not.toBeInTheDocument()
       unmount()
 
       renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
@@ -823,9 +962,9 @@ describe('GenericListingCard — the row', () => {
       renderWithProviders(
         <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, s: 'Coffee bar', confirmedAt: '2026-09-01T00:00:00Z' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
       )
-      const lines = screen.getAllByTestId('row-note')
-      expect(lines.map((l) => l.textContent)).toEqual(['Coffee bar', 'Some items not certified'])
-      expect(lines[1]).toHaveClass('text-caution')
+      // Dec 12: its words on line two, the warning whole on line three.
+      expect(screen.getByTestId('row-words')).toHaveTextContent('Coffee bar')
+      expect(screen.getAllByTestId('row-note').map((l) => l.textContent)).toEqual(['Some items not certified'])
     })
 
     it('shows likes beside the name only when given, and never zero', () => {
@@ -841,6 +980,14 @@ describe('GenericListingCard — the row', () => {
       )
       expect(screen.queryByLabelText(/likes?$/)).not.toBeInTheDocument()
       again()
+      // Sorted by likes, a place with none keeps its distance on line two,
+      // as the liked ones do: the right is the likes' column on every row.
+      const { unmount: none } = renderWithProviders(
+        <GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes count={0} {...requiredHandlers} place="Center City" likes={0} />,
+      )
+      expect(screen.queryByTestId('row-distance')).not.toBeInTheDocument()
+      expect(screen.getByTestId('row-facts')).toHaveTextContent('0.3 mi')
+      none()
       renderWithProviders(<GenericListingCard item={item} category={category} upvotes count={3} {...requiredHandlers} place={null} />)
       expect(screen.queryByLabelText('3 likes')).not.toBeInTheDocument()
     })
@@ -863,8 +1010,8 @@ describe('GenericListingCard — the row', () => {
       renderWithProviders(
         <GenericListingCard item={shul} category={shuls} upvotes={false} count={0} {...requiredHandlers} place={null} omitKey="denomination" />,
       )
-      expect(screen.getByTestId('row-facts')).toHaveTextContent('1 mi')
-      expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Reform')
+      expect(screen.getByTestId('row-distance')).toHaveTextContent('1 mi')
+      expect(screen.queryByText('Reform')).not.toBeInTheDocument()
     })
   })
 
@@ -878,7 +1025,7 @@ describe('GenericListingCard — the row', () => {
       </NextMinyansContext.Provider>,
     )
 
-    expect(screen.getByTestId('row-facts')).toHaveTextContent('1 mi')
+    expect(screen.getByTestId('row-distance')).toHaveTextContent('1 mi')
     expect(screen.queryByText('Mincha 6:34 PM')).not.toBeInTheDocument()
     expect(screen.queryByText('On Zoom')).not.toBeInTheDocument()
   })
@@ -1048,8 +1195,8 @@ describe('GenericListingCard — swipe actions', () => {
     const row = renderRow()
     drag(row, { x: 300, y: 100 }, { x: 180, y: 100 })
 
-    // Two 52px actions — the same strip the map's nearby list reveals.
-    expect(row.getAttribute('style')).toContain('translateX(-104px)')
+    // Two 66px actions — the same strip the map's nearby list reveals.
+    expect(row.getAttribute('style')).toContain('translateX(-132px)')
   })
 
   it('springs back when the drag stops short, rather than half-opening', () => {

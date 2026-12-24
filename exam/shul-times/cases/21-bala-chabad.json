@@ -1,0 +1,144 @@
+{
+ "id": "21-bala-chabad",
+ "place": "Bala Chabad",
+ "url": "https://www.balachabad.org/",
+ "capturedAt": 1797969113398,
+ "communityName": "Bala Chabad",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-bala-chabad",
+  "category": "synagogue",
+  "name": "Bala Chabad",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.balachabad.org/",
+  "text": "Printed from BalaChabad.org\nAsk the Rabbi\nContact\nHome\nBala Chabad\nAbout Our Center\nHigh Holiday Schedule\nHigh Holiday Reservations\nYom Kippur Honors\nHigh Holiday Honors\nYom Kippur Schedule\nSimchas Torah Sponsorships & Honors\nShabbat and Holiday Schedule\nFamily Hamantash Bake\nShabbat Hagadol Lunch - March 28\nShavuos 5786 - 2026 Dedication Opportunities\nMixed Media Workshop\nPast Events\nCandle Lighting Times\nChai Club\nDonate\nSearch\nContact\nBala Cynwyd · Est. 2021\nA welcoming Jewish center\nin the Philadelphia suburbs\nA warm, welcoming community for every Jew — no matter your background, knowledge, or affiliation.\nGet Involved\nOur Story\nA boom for Jewish life in Lower Merion\nThe Jewish community of Lower Merion is growing by leaps and bounds. Families from all over are laying down roots and building their lives here — seeking an inviting shul where tefilah and Torah observance are filled with joy and meaning.\nSince its humble beginnings in 2021, BALA CHABAD has quickly garnered a reputation for its lively spirit, warm environment, and uplifting tefilah. Families of diverse hashkafot and minhagim are eagerly joining our burgeoning shul — a community of inclusivity and learning, where our common love of Judaism brings us together to celebrate Torah observance with passion and cheer.\nBALA CHABAD is powered by Ahavat Yisrael (love for your fellow) and Simcha (joy in the service of G‑d), and guided by Halacha and the teachings of Chassidus . We aspire to be a hub of chesed , an address for spirituality and learning, and a bridge that makes the gift of Torah and mitzvot accessible to all.\nConnect with BALA CHABAD and share your light with us.\n2021 Established\nAll Backgrounds welcome\n501(c)3 Nonprofit organization\nBala Cynwyd Our home in PA\nBALA CHABAD is a local, independent, financially self-supporting entity associated with the Chabad of the Main Line network. A 501(c)3 nonprofit — every dollar comes from the generosity of people like you, and your donations are fully tax-deductible.\nJoin Us · Every Week\nShabbos at Bala Chabad\nJoin us every week for Shabbos services at Bala Chabad. Everyone is welcome.\nParshas Vayechi\nDecember 25–26, 2026\nErev Shabbos\nFriday, December 25\nMincha 4:20 PM\nCandle Lighting 4:23 PM\nShabbos Morning\nShabbos, December 26\nTanya Class 9:00 AM\nShacharis 9:30 AM\nShabbos Afternoon\nShabbos, December 26\nMincha 4:15 PM\nMaariv & Shabbos Ends 5:27 PM\nGood Shabbos!\nBala Chabad · 111 Bala Ave, Bala Cynwyd, PA 19004\nWeekly Classes · All Welcome\nJoin us for classes\nSunday Today 8:30 PM\nTap to enlarge Chassidus\nA Sunday night class on primary Chassidic texts — following the Baal Hatanya’s reasoning line by line. This session: “On the 25th of Kislev,” Torah Or. At 119 Cynwyd Rd.\nPrimary texts Weekly\nQuestions or RSVP · name@example.org\nMonday Today 10:00 AM\nTap to enlarge Torah & Tea\nA weekly look at the Torah portion through a Chassidic lens, with time to connect over tea.\nFor women Weekly\nContact Batsheva · (000) 000-0000\nTuesday Today 8:00 – 10:00 PM\nTap to enlarge Hilchos Shabbos\nPractical Shabbos law with Rabbi Baruch Shalom Davidson — Lemaan Yilmedu’s one-year Shabbos track.\nCertificate Study guides\nlemaanyilmedu.com/bala · (000) 000-0000\nWednesday Today 8:30 PM\nTap to enlarge Talmud with Friends\nAn interactive Gemara class with Rabbi Baruch Shalom Davidson. Berachos, Chapter 5 — in person and on Zoom.\nBeginners welcome In person + Zoom\nJoin via Zoom (https://us02web.zoom.us/j/example1) Details · (000) 000-0000\n+ More classes upcoming\nNew classes are added through the year — check back soon, or call (000) 000-0000 to hear what’s next.\nBala Chabad · 111 Bala Ave, Bala Cynwyd, PA 19004\nOur Rabbi\nMeet Rabbi Baruch Shalom Davidson\nRabbi Baruch Shalom Davidson serves as shliach and rabbi of the Shul Community at Chabad of the Main Line, and is the writer of Lightpoints — a collection of insights on the Torah, adapted from the works of the Rebbe.\nTogether with his wife and children, he lives in Lower Merion, in the Philadelphia suburbs.\nLearn more about Rabbi Davidson →\nMeet Our Chai Club Members\nThe Chai Club is our monthly giving program — a community of partners whose recurring gifts keep our doors open, our programs running, and our warmth flowing all year long. These are the members sustaining Bala Chabad month after month.\nSupport Us\nWhere Your Support Goes\n♥ Join the Chai Club Become a monthly partner in our growth By becoming a monthly partner, you're not just giving — you're helping keep the lights on, the doors open, and the warmth flowing for everyone who walks in.\n🏠 Building 👥 Staff 💡 Utilities 📚 Classes 🎨 Programs 🤝 Community\nJoin Us\nShabbat at Bala Chabad\nShabbat & Holidays\nCandle Lighting Times\nBala Cynwyd\nLight Candles at\n4:23 PM - Friday, December 25\nShabbat Ends\n5:27 PM - Shabbat, December 26\nWeekly Torah Portion\nVayechi\nUpcoming Holiday\n15 Shevat\nJan. 23\nView full weekly schedule & holiday times →\nOur Community\nLatest Photos\nLatest Photos\nSee More Galleries\nSee more galleries →\nEngage\nConnect with Bala Chabad\nJoin us for Shabbat and Holiday services, meals, classes, and community events. Have a question or want to learn more? We’d love to hear from you.\nEmail Us Contact & Message\nPrevious Next\nUpcoming Events\nThere are no upcoming events posted at this time.\nI would like to...\nDonate\nConnect\nGet Involved\nLearn Online\nLearning & Inspiration\nG-d Proved the Doctors Wrong! Afte a spinal cord injury, the medical consensus was that she would be paralyzed for life.\nRead More\nG-d Proved the Doctors Wrong! Afte a spinal cord injury, the medical consensus was that she would be paralyzed for life.\nRead More\nHow to Free Yourself From Resentment Anxious Parshah\nRead More\nPrevious Next\n1 2\nBala Chabad | 111 Bala Ave, Bala Cynwyd, PA 19004 | name@example.org| name@example.org | EIN: 92 - 2570433\nPowered by Chabad.org © 1993-2026 Privacy Policy\n♥ Donate × Donate Now Continue to site"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Mincha Fri Dec 25 4:20 PM",
+   "Shacharis Sat Dec 26 9:30 AM",
+   "Mincha Sat Dec 26 4:15 PM",
+   "Maariv Sat Dec 26 5:27 PM (Shabbos Ends)"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Mincha Fri Dec 25 4:20 PM",
+   "Shacharis Sat Dec 26 9:30 AM",
+   "Mincha Sat Dec 26 4:15 PM",
+   "Maariv Sat Dec 26 5:27 PM (Shabbos Ends)"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-22-shul-new-times-6"
+ ]
+}

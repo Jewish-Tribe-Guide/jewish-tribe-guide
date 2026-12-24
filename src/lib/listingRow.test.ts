@@ -46,9 +46,9 @@ describe('listingRowFacts', () => {
     const item = makeListing({ hours: openFriday('09:00', '19:00'), milesFromAddress: 1.24, type: 'parve', cert: 'IKC' })
     expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([
       { text: 'Open until 7 PM', tone: 'open' },
-      { text: '1.2 mi', tone: 'plain' },
-      { text: 'Parve', tone: 'plain' },
-      { text: 'IKC', tone: 'plain' },
+      { text: '1.2 mi', tone: 'plain', distance: true },
+      { text: 'Parve', tone: 'plain', badge: true },
+      { text: 'IKC', tone: 'plain', badge: true },
     ])
   })
 
@@ -73,20 +73,40 @@ describe('listingRowFacts', () => {
     expect(texts(listingRowFacts(makeListing({ hours: openFriday('09:00', '23:59') }), category, FRIDAY_2PM))).toEqual(['Open'])
   })
 
-  it('says when a place that isn’t open opens next: later today, or the day', () => {
+  it('says when a place that isn’t open opens next, for the listing’s top: later today, or the day', () => {
     const category = makeCategory({ detailFields: [hours] })
-    expect(listingRowFacts(makeListing({ hours: openFriday('16:00', '20:00') }), category, FRIDAY_2PM)).toEqual([
+    const top = { whenOpens: true }
+    expect(listingRowFacts(makeListing({ hours: openFriday('16:00', '20:00') }), category, FRIDAY_2PM, top)).toEqual([
       { text: 'Opens 4 PM', tone: 'opens' },
     ])
     const sunday = { fri: { open: '08:00', close: '12:00' }, sun: { open: '10:30', close: '17:00' } }
-    expect(texts(listingRowFacts(makeListing({ hours: sunday }), category, FRIDAY_2PM))).toEqual(['Opens Sun 10:30 AM'])
+    expect(texts(listingRowFacts(makeListing({ hours: sunday }), category, FRIDAY_2PM, top))).toEqual(['Opens Sun 10:30 AM'])
   })
 
-  it('says "No hours listed" for no hours, or hours closed every day, and nothing for hours it can’t read', () => {
+  // The user, Dec 12: "people are usually looking to see if it's open or
+  // closed". A row says Closed; when it opens is its hover title.
+  it('says just "Closed" on a row, with when it opens as the title', () => {
     const category = makeCategory({ detailFields: [hours] })
-    expect(listingRowFacts(makeListing(), category, FRIDAY_2PM)).toEqual([{ text: 'No hours listed', tone: 'quiet' }])
+    const sunday = { fri: { open: '08:00', close: '12:00' }, sun: { open: '10:30', close: '17:00' } }
+    expect(listingRowFacts(makeListing({ hours: sunday }), category, FRIDAY_2PM)).toEqual([
+      { text: 'Closed', tone: 'opens', title: 'Opens Sun 10:30 AM' },
+    ])
+  })
+
+  it('leaves out the badge fields a row says elsewhere', () => {
+    const category = makeCategory({ detailFields: [type, cert] })
+    expect(texts(listingRowFacts(makeListing({ type: 'parve', cert: 'IKC' }), category, FRIDAY_2PM, { omitKeys: ['type'] }))).toEqual(['IKC'])
+  })
+
+  // The user, Dec 12: a row with no hours says nothing about them; on some
+  // pages "No hours listed" was on almost every row. The opened listing's
+  // top still says it.
+  it('says nothing on a row for no hours, or hours closed every day; the listing’s top says "No hours listed"', () => {
+    const category = makeCategory({ detailFields: [hours] })
+    expect(listingRowFacts(makeListing(), category, FRIDAY_2PM)).toEqual([])
     const closedAllWeek = { sun: null, mon: null, tue: null, wed: null, thu: null, fri: null, sat: null }
-    expect(texts(listingRowFacts(makeListing({ hours: closedAllWeek }), category, FRIDAY_2PM))).toEqual(['No hours listed'])
+    expect(listingRowFacts(makeListing({ hours: closedAllWeek }), category, FRIDAY_2PM)).toEqual([])
+    expect(texts(listingRowFacts(makeListing(), category, FRIDAY_2PM, { whenOpens: true }))).toEqual(['No hours listed'])
     expect(listingRowFacts(makeListing({ hours: 'Mon–Thu 9–5' }), category, FRIDAY_2PM)).toEqual([])
     // A category without hours says nothing about them.
     expect(listingRowFacts(makeListing(), makeCategory({ detailFields: [] }), FRIDAY_2PM)).toEqual([])
@@ -119,7 +139,7 @@ describe('listingRowFacts', () => {
     const facts = listingRowFacts(makeListing({ milesFromAddress: 0.4 }), makeCategory(), FRIDAY_2PM, { shul: { text: 'Mincha 6:34 PM', tone: 'minyan' } })
     expect(facts).toEqual([
       { text: 'Mincha 6:34 PM', tone: 'minyan' },
-      { text: '0.4 mi', tone: 'plain' },
+      { text: '0.4 mi', tone: 'plain', distance: true },
     ])
   })
 
@@ -127,14 +147,14 @@ describe('listingRowFacts', () => {
     const facts = listingRowFacts(makeListing({ milesFromAddress: 2.1 }), makeCategory(), FRIDAY_2PM, { shul: { text: 'Shabbos only', tone: 'quiet' } })
     expect(facts).toEqual([
       { text: 'Shabbos only', tone: 'quiet' },
-      { text: '2.1 mi', tone: 'plain' },
+      { text: '2.1 mi', tone: 'plain', distance: true },
     ])
   })
 
   it('says a hechsher plainly even with a caveat: the caveat is the third line', () => {
     const category = makeCategory({ detailFields: [cert] })
     const item = makeListing({ cert: 'IKC', partial: true, partialNote: 'Only the bakery case' })
-    expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([{ text: 'IKC', tone: 'plain' }])
+    expect(listingRowFacts(item, category, FRIDAY_2PM)).toEqual([{ text: 'IKC', tone: 'plain', badge: true }])
   })
 
   it('says the badge fields in the order it is given, the admin’s when none is', () => {
@@ -155,10 +175,10 @@ describe('listingRowFacts', () => {
     expect(listingRowFacts(makeListing({ type: 'meat' }), category, FRIDAY_2PM)).toEqual([])
   })
 
-  it('names the items instead of counting them, and drops a badge that says the same', () => {
+  it('counts the items, sometimes ones included, and drops a badge that says the same (the user, Dec 12)', () => {
     const category = makeCategory({ detailFields: [kosher, items] })
     const item = makeListing({ kosher: true, items: ['Milk', 'Challah'], items_sometimes: ['Brie'] })
-    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Milk, challah, brie (sometimes)'])
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['3 kosher items'])
   })
 
   it('keeps the badge while there are no items to name', () => {
@@ -181,9 +201,9 @@ describe('listingRowFacts', () => {
     const category = makeCategory({ detailFields: [storeKind, items] })
     expect(texts(listingRowFacts(makeListing({ kosher: 'Kosher Store', items: ['Premade Shabbat meals'] }), category, FRIDAY_2PM))).toEqual([
       'Kosher Store',
-      'Premade Shabbat meals',
+      '1 kosher item',
     ])
-    expect(texts(listingRowFacts(makeListing({ kosher: 'Kosher Items', items: ['Challah'] }), category, FRIDAY_2PM))).toEqual(['Challah'])
+    expect(texts(listingRowFacts(makeListing({ kosher: 'Kosher Items', items: ['Challah'] }), category, FRIDAY_2PM))).toEqual(['1 kosher item'])
   })
 })
 
@@ -200,20 +220,53 @@ describe('the card’s second line, as the admin chose it (Category pages step 4
   })
 })
 
-describe('a restaurant’s dishes stay off the row (the user, Oct 10)', () => {
+describe('a restaurant’s dishes: the first three on a line of their own (the user, Dec 16)', () => {
   const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' }
   const listing = makeListing({ type: 'meat', cert: 'OU', dishes: ['Shawarma', 'Falafel', 'Schnitzel', 'Kebabs', 'Hummus'] })
 
-  it('names none of them, however much room the line has', () => {
-    expect(texts(listingRowFacts(listing, makeCategory({ detailFields: [type, cert, dishes] }), null))).toEqual(['Meat', 'OU'])
-    expect(texts(listingRowFacts(listing, makeCategory({ detailFields: [type, dishes] }), null))).toEqual(['Meat'])
+  it('names three and how many more, never on the facts line', () => {
+    const facts = listingRowFacts(listing, makeCategory({ detailFields: [type, cert, dishes] }), null)
+    expect(texts(facts.filter((f) => !f.ownLine))).toEqual(['Meat', 'OU'])
+    const own = facts.find((f) => f.ownLine)!
+    expect(own.text).toBe('Shawarma, falafel, schnitzel +2')
+    expect(own.names).toEqual({ shown: ['Shawarma', 'falafel', 'schnitzel'], more: 2 })
+  })
+
+  it('names all of three or fewer', () => {
+    const facts = listingRowFacts(makeListing({ dishes: ['Pizza', 'Pasta'] }), makeCategory({ detailFields: [dishes] }), null)
+    expect(facts.find((f) => f.ownLine)!.text).toBe('Pizza, pasta')
+  })
+
+  it('a store’s items stay a count (the user, Dec 12)', () => {
+    const items: CategoryField = { key: 'items', label: 'Kosher items', type: 'tags', showCountInHeader: true, countLabel: 'kosher item' }
+    const facts = listingRowFacts(makeListing({ items: ['Wine', 'Challah'] }), makeCategory({ detailFields: [items] }), null)
+    expect(facts.find((f) => f.ownLine)!.text).toBe('2 kosher items')
+  })
+})
+
+describe('one fact per kind of place (the user, Dec 12)', () => {
+  it('says "Bikur cholim" when a bikur cholim section has someone in it, and nothing when none does', () => {
+    const bc: CategoryField = { key: 'bikur_cholim', label: 'Bikur cholim help', type: 'contacts', holds: 'bikurCholim' }
+    const category = makeCategory({ detailFields: [bc] })
+    expect(texts(listingRowFacts(makeListing({ bikur_cholim: [{ name: 'Rivka' }] }), category, null))).toEqual(['Bikur cholim'])
+    expect(listingRowFacts(makeListing({ bikur_cholim: [] }), category, null)).toEqual([])
+    expect(listingRowFacts(makeListing(), category, null)).toEqual([])
+  })
+
+  it('says neither open nor closed for hours split by who they’re for (a mikvah’s), but the listing’s top does', () => {
+    const women: CategoryField = { key: 'w', label: 'Women’s', type: 'boolean', renderAs: 'badge', filterable: true, filterLabel: 'Women’s' }
+    const womensHours: CategoryField = { key: 'w_hours', label: 'Women’s Hours', type: 'hours', audienceKey: 'w' }
+    const category = makeCategory({ detailFields: [hours, women, womensHours] })
+    const item = makeListing({ hours: openFriday('09:00', '19:00'), w: true, w_hours: openFriday('09:00', '19:00') })
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Women’s'])
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM, { whenOpens: true }))[0]).toBe('Open until 7 PM')
   })
 })
 
 describe('a store’s items get a line of their own (the user, Oct 10)', () => {
   it('even when the facts line has room for them', () => {
     const facts = listingRowFacts(makeListing({ kosher: true, items: ['Milk', 'Challah'] }), makeCategory({ detailFields: [kosher, items] }), FRIDAY_2PM)
-    expect(facts).toEqual([{ text: 'Milk, challah', tone: 'plain', ownLine: true }])
+    expect(facts).toEqual([{ text: '2 kosher items', tone: 'plain', ownLine: true }])
   })
 })
 
@@ -289,7 +342,7 @@ describe('listingRowNote: a third line only for an exception', () => {
   it('says nobody has confirmed a listing, only where the category flags it', () => {
     const category = makeCategory({ detailFields: [] })
     expect(listingRowNote(makeListing(), category, FRIDAY_2PM, { flagUnconfirmed: true })).toEqual({
-      text: 'Not confirmed by anyone yet',
+      text: 'Not checked yet',
       tone: 'quiet',
       kind: 'exception',
     })
@@ -297,26 +350,17 @@ describe('listingRowNote: a third line only for an exception', () => {
     expect(listingRowNote(makeListing(confirmed), category, FRIDAY_2PM, { flagUnconfirmed: true })).toBeNull()
   })
 
-  it('says a shul’s times aren’t confirmed, however recently Google synced it', () => {
+  // A shul's unchecked times said "Times not confirmed by anyone yet";
+  // taken off for now (the user, Dec 14: "clutter that we need to figure
+  // out at some point"). Nor the listing-wide line: it has times.
+  it('says nothing of a shul’s unchecked times, for now', () => {
     const category = makeCategory({ detailFields: [minyanim] })
     const shul = makeListing({ minyanim: [{ tefillah: 'mincha', time: '1:30pm', days: ['fri'] }], googleSyncedAt: '2026-10-02T06:00:00Z' })
-    expect(listingRowNote(shul, category, FRIDAY_2PM)?.text).toBe('Times not confirmed by anyone yet')
-    expect(listingRowNote({ ...shul, ...confirmed }, category, FRIDAY_2PM)).toBeNull()
+    expect(listingRowNote(shul, category, FRIDAY_2PM)).toBeNull()
+    expect(listingRowNote(shul, category, FRIDAY_2PM, { flagUnconfirmed: true })).toBeNull()
   })
 
-  // The user, Oct 23: a date is the date of what it's beside. The row says
-  // the times' own date, not another box's or one a check gave the whole
-  // listing.
-  it('a shul’s times go by their own boxes’ dates', () => {
-    const category = makeCategory({ detailFields: [minyanim] })
-    const shul = makeListing({ minyanim: [{ tefillah: 'mincha', time: '1:30pm', days: ['fri'] }] })
-    expect(listingRowNote({ ...shul, sectionConfirmed: { weekday: '2026-10-01T06:00:00Z' } }, category, FRIDAY_2PM)).toBeNull()
-    expect(listingRowNote({ ...shul, sectionConfirmed: { contact: '2026-10-01T06:00:00Z' } }, category, FRIDAY_2PM)?.text).toBe('Times not confirmed by anyone yet')
-    const checkedWhole = { confirmedAt: '2026-10-01T06:00:00Z', confirmedFrom: { from: 'Mekor Habracha', at: '2026-10-01T06:00:00Z' } }
-    expect(listingRowNote({ ...shul, ...checkedWhole }, category, FRIDAY_2PM)?.text).toBe('Times not confirmed by anyone yet')
-  })
-
-  it('gives a shul’s own note on its davening the line, after unconfirmed times', () => {
+  it('gives a shul’s own note on its davening the line, checked or not', () => {
     const category = makeCategory({ detailFields: [minyanim] })
     const shul = makeListing({ ...confirmed, minyanim: [{ tefillah: 'mincha', time: 'Call to confirm', days: ['fri'] }] })
     expect(listingRowNote(shul, category, FRIDAY_2PM, { shulNote: 'Mincha today: call to confirm' })).toEqual({
@@ -325,7 +369,7 @@ describe('listingRowNote: a third line only for an exception', () => {
       kind: 'exception',
     })
     const unconfirmed = { ...shul, confirmedAt: undefined }
-    expect(listingRowNote(unconfirmed, category, FRIDAY_2PM, { shulNote: 'Zoom' })?.text).toBe('Times not confirmed by anyone yet')
+    expect(listingRowNote(unconfirmed, category, FRIDAY_2PM, { shulNote: 'Zoom' })?.text).toBe('Zoom')
   })
 
   it('otherwise shows the admin’s note: a longer one quoted as someone’s report, a tagline as is', () => {
@@ -360,7 +404,7 @@ describe('listingRowNotes: the short description stays beside the kosher caveat'
   it('is the caveat alone with no description, and one line for any other exception', () => {
     const category = makeCategory({ detailFields: [cert, partial, tagline] })
     expect(listingRowNotes(makeListing({ ...confirmed, cert: 'IKC', partial: true }), category, FRIDAY_2PM).map((n) => n.text)).toEqual(['Some items not certified'])
-    expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not confirmed by anyone yet'])
+    expect(listingRowNotes(makeListing({ s: 'Coffee bar' }), category, FRIDAY_2PM, { flagUnconfirmed: true }).map((n) => n.text)).toEqual(['Not checked yet'])
     expect(listingRowNotes(makeListing({ ...confirmed }), category, FRIDAY_2PM)).toEqual([])
   })
 })
@@ -435,7 +479,7 @@ describe('listingRowFacts: an event (board N6)', () => {
     const cat = makeCategory({ detailFields: fields })
     const item = makeListing({ when: { date: '2026-12-09', start: '19:30', end: '21:00' }, host: { id: 'h1', name: 'Lower Merion Synagogue' } })
     const texts = listingRowFacts(item, cat, null).map((f) => f.text)
-    expect(texts.slice(0, 2)).toEqual(['7:30 PM–9 PM', 'Lower Merion Synagogue'])
+    expect(texts.slice(0, 2)).toEqual(['7:30 PM–9:00 PM', 'Lower Merion Synagogue'])
   })
   it('says nothing of a time or host it wasn’t given', () => {
     const cat = makeCategory({ detailFields: fields })
@@ -463,5 +507,22 @@ describe('badgeOrderByShare', () => {
     const category = makeCategory({ detailFields: [type, cert, kosher] })
     const items = [makeListing({ type: 'meat', cert: 'IKC', kosher: true }), makeListing({ type: 'parve', cert: 'OU' })]
     expect(badgeOrderByShare(category, items)).toEqual(['type', 'cert', 'kosher'])
+  })
+})
+
+describe('listingRowFacts — a search asked of a day (Dec 14)', () => {
+  it('says that day’s hours, not whether it’s open now', () => {
+    const category = makeCategory({ detailFields: [hours] })
+    const item = makeListing({ hours: { ...openFriday('09:00', '13:00'), sun: { open: '10:00', close: '15:00' } } })
+    // Friday 2 PM: closed now, but the question was Sunday.
+    const day = { label: 'Sunday', windows: [{ label: '', opens: '10:00 AM', closes: '3:00 PM' }] }
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM, { day }))).toEqual(['Sun 10 AM–3 PM'])
+    expect(texts(listingRowFacts(item, category, FRIDAY_2PM))).toEqual(['Closed'])
+  })
+
+  it('says till midnight as midnight, not 11:59 PM', () => {
+    const category = makeCategory({ detailFields: [hours] })
+    const day = { label: 'Sunday', windows: [{ label: '', opens: '12:00 PM', closes: '11:59 PM' }] }
+    expect(texts(listingRowFacts(makeListing({ hours: {} }), category, FRIDAY_2PM, { day }))).toEqual(['Sun 12 PM–midnight'])
   })
 })

@@ -1,0 +1,172 @@
+{
+ "trial": "2026-12-20-mikvah-finder",
+ "pages": [
+  {
+   "id": "01-mikvah-of-new-rochelle",
+   "place": "Mikvah of New Rochelle",
+   "url": "https://www.yinr.org/mikvah-of-new-rochelle.html",
+   "capturedAt": "2026-12-21T02:57:46.052Z",
+   "right": [
+    "Men's Notes: Men's mikvah hours are provided Erev Rosh Hashanah and Erev Yom Kippur.",
+    "Women’s Notes: Walk-in visits are available nightly, with no appointment necessary. Please refer to the nightly hours of service poste…"
+   ],
+   "wrong": [],
+   "missed": "this is fine. But it does metnion a schedule so hopefully other screens ahve that"
+  },
+  {
+   "id": "02-mikvah-of-new-rochelle",
+   "place": "Mikvah of New Rochelle",
+   "url": "https://www.yinr.org/keylim-mikvah.html",
+   "capturedAt": "2026-12-21T02:57:52.680Z",
+   "right": [
+    "Keilim Notes: Please note that the mikvah is available for use by non-members, but we ask that non-members contact the office in adva…"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "03-young-israel-of-scarsdale-mikveh",
+   "place": "Young Israel of Scarsdale Mikveh",
+   "url": "https://www.yisny.org/mikveh.html",
+   "capturedAt": "2026-12-21T02:58:35.463Z",
+   "right": [
+    "Men's Hours, Fri: 10:00 AM–2:00 PM",
+    "Women’s Notes: The Mikveh is by appointment only for Men and Women. The Mikveh is located near the back of the Young Israel of Scarsda…",
+    "Men's Notes: The Mikveh is by appointment only for Men and Women. The Mikveh is located near the back of the Young Israel of Scarsda…"
+   ],
+   "wrong": [
+    "Keilim Notes: Please note: We do not allow Toiveling in our Mikveh."
+   ],
+   "missed": "It's right, but I think we coud just not put keilim as an option and people will know it's not a keilim mikvah. Or we could have this note, but I couldn't want this note to cause us to check keilim as an option on this mikvah"
+  },
+  {
+   "id": "04-chabad-of-new-orleans-mikvah",
+   "place": "Chabad of New Orleans Mikvah",
+   "url": "https://www.chabadneworleans.com/templates/articlecco_cdo/aid/5512288/jewish/Appointments.htm",
+   "capturedAt": "2026-12-21T02:59:23.748Z",
+   "right": [
+    "Women’s Notes: The mikvah is available for women every evening by reservation only. Please be sure to contact at least 2 days ahead of…"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "05-chabad-of-new-orleans-mikvah",
+   "place": "Chabad of New Orleans Mikvah",
+   "url": "https://www.chabadneworleans.com/article.asp?aid=5512288",
+   "capturedAt": "2026-12-21T02:59:29.341Z",
+   "right": [
+    "Women’s Notes: The mikvah is available for women every evening by reservation only. Please be sure to contact at least 2 days ahead of…"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "06-southeast-mikvah-denver",
+   "place": "Southeast Mikvah (Denver)",
+   "url": "https://aishrockies.org/southeast-mikvah/",
+   "capturedAt": "2026-12-21T02:59:48.114Z",
+   "right": [
+    "Men's Notes: No appointment necessary. For code, please call (000) 000-0000.",
+    "Keilim Notes: No appointment necessary. For code, please call (000) 000-0000 or call Vicki (000) 000-0000.",
+    "Women’s Notes: Open nightly, by appointment only (48-hours advance notice encouraged)"
+   ],
+   "wrong": [
+    "Men's Hours, Sun–Thu: closes 12:00 PM",
+    "Men's Hours, Sat: closes 8:00 AM"
+   ],
+   "missedTimes": "missing friday and erev yom tov",
+   "missed": "shoud say sunrise to noon and sunrise to 8am"
+  },
+  {
+   "id": "07-chabad-mikvah-of-tucson",
+   "place": "Chabad Mikvah of Tucson",
+   "url": "https://www.chabadtucson.com/templates/articlecco_cdo/aid/4650834/jewish/Chabad-Mikvah-of-Tucson.htm",
+   "capturedAt": "2026-12-21T03:02:47.869Z",
+   "right": [
+    "Women’s Notes: Sunday-Thursday: After nightfall Friday: 3:00 PM until sunset Shabbos: 1 hour after nightfall To schedule an appointmen…"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "08-chabad-mikvah-of-tucson",
+   "place": "Chabad Mikvah of Tucson",
+   "url": "https://www.chabadtucson.com/templates/articlecco_cdo/aid/4650840/jewish/Chabad-Mikvah-of-Tucson-Men.htm",
+   "capturedAt": "2026-12-21T03:02:53.254Z",
+   "right": [
+    "Men's Hours, Sun: 8:30 AM–9:30 AM",
+    "Men's Hours, Mon–Thu: 6:30 AM–7:30 AM",
+    "Men's Hours, Fri: 1:00 PM–2:00 PM",
+    "Men's Hours, Sat: 9:30 AM–10:30 AM",
+    "Men's Notes: To schedule a visit in advance, contact Rabbi Shemtov at (000) 000-0000 or email name@example.org"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "09-aju-community-mikvah",
+   "place": "AJU Community Mikvah",
+   "url": "https://ajumikvah.as.me/schedule/b42c0613",
+   "capturedAt": "2026-12-21T03:03:12.617Z",
+   "right": [
+    "Women’s Hours, Mon, Wed: 2:00 PM–7:00 PM",
+    "Women’s Hours, Tue, Thu: 4:00 PM–7:00 PM",
+    "Women’s Hours, Sun: 9:00 AM–4:00 PM",
+    "Women’s Hours, Fri: closed",
+    "Women’s Notes: *If you need an appointment outside our regular hours (Monday–Friday, 9:00am–2:00pm), please email us at name@example.org…"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "10-adat-yeshurun-mikvah",
+   "place": "Adat Yeshurun Mikvah",
+   "url": "https://www.adatyeshurun.org/mikvah",
+   "capturedAt": "2026-12-21T03:03:57.782Z",
+   "right": [
+    "Women’s Notes: The use of our mikvah is by appointment only and we kindly ask that all mikvah appointments be made 48 hours in advance…"
+   ],
+   "wrong": [
+    "Men's Notes: The Cojab Mikvah operates exclusively as a women’s mikvah."
+   ],
+   "missed": "not sure if necesary to say this or just don't put it as men's mikvah"
+  },
+  {
+   "id": "11-beth-jacob-women-s-mikvah-oakland",
+   "place": "Beth Jacob Women's Mikvah (Oakland)",
+   "url": "https://www.bethjacoboakland.org/womenmikvah.html",
+   "capturedAt": "2026-12-21T03:04:34.784Z",
+   "right": [
+    "Women’s Notes: To book a Taharat HaMishpacha (family purity) appointment, please complete the form below with your preferred date and …"
+   ],
+   "wrong": []
+  },
+  {
+   "id": "12-beth-jacob-women-s-mikvah-oakland",
+   "place": "Beth Jacob Women's Mikvah (Oakland)",
+   "url": "https://www.bethjacoboakland.org/communitymikvah.html",
+   "capturedAt": "2026-12-21T03:04:41.228Z",
+   "right": [
+    "Women’s Notes: If you'd like to use the BJC Women's Mikvah, please email wmikvah@ bethjacoboakland.org."
+   ],
+   "wrong": [
+    "Men's Notes: To schedule an appointment, please complete the form below. For any questions, feel free to contact our scheduler at ev…",
+    "Keilim Notes: To schedule an appointment, please complete the form below. For any questions, feel free to contact our scheduler at ev…"
+   ],
+   "missed": "not sure this includes men and keilim but you can tell me if I'm wrong"
+  },
+  {
+   "id": "13-b-nai-sephardim-men-s-mikveh-seattle",
+   "place": "B'nai Sephardim Men's Mikveh (Seattle)",
+   "url": "https://mybnai.com/mens-mikveh/",
+   "capturedAt": "2026-12-21T03:05:01.050Z",
+   "right": [],
+   "wrong": [],
+   "missed": "gets cut off so can't see"
+  },
+  {
+   "id": "14-b-nai-sephardim-men-s-mikveh-seattle",
+   "place": "B'nai Sephardim Men's Mikveh (Seattle)",
+   "url": "https://mybnai.com/ladies-mikveh/",
+   "capturedAt": "2026-12-21T03:05:07.316Z",
+   "right": [],
+   "wrong": [],
+   "missed": "cut off"
+  }
+ ]
+}

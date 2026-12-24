@@ -1,0 +1,152 @@
+{
+ "id": "16-chabad-of-golden-beach",
+ "place": "Chabad of Golden Beach",
+ "url": "https://chabadofgoldenbeach.com/",
+ "capturedAt": 1798005458618,
+ "communityName": "Chabad of Golden Beach",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-chabad-of-golden-beach",
+  "category": "synagogue",
+  "name": "Chabad of Golden Beach",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://chabadofgoldenbeach.com/",
+  "text": "Donation Log in\nChabad of Golden Beach\nDonate Now\nHours Times for the week\nAll the fixed times of our weekly program\nToday\nShacharit (Morning Prayers) - 1st Minyan 06:45 AM\nShacharit (Morning Prayers) - 2nd Minyan 08:00 AM\nShacharit (Morning Prayers) - 3rd Minyan 09:30 AM\nMincha & Arvit 05:15 PM\nTomorrow\nShacharit (Morning Prayers) - 1st Minyan 06:45 AM\nShacharit (Morning Prayers) - 2nd Minyan 08:00 AM\nShacharit (Morning Prayers) - 3rd Minyan 09:30 AM\nMincha & Arvit 05:15 PM\nAll times\nDonate Support our daily actions\nYour donation, even a small one, allows our community to continue to grow\nDonate\nNewsletter Follow us\nReceive our news, events, and inspirations directly by email.\nSign up\nChabad of Golden Beach\n19201 Collins Ave, Sunny Isles Beach , Miami\nContact\n(000) 000-0000\nname@example.org\n19201 Collins Ave, Sunny Isles Beach , Miami\nAccess\n© 2026 Chabad of Golden Beach · Terms of Use · Privacy · My tax receipts\nPowered by Unisoft.world"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Wed Dec 23 6:45 AM (1st Minyan)",
+   "Shacharis Wed Dec 23 8:00 AM (2nd Minyan)",
+   "Shacharis Wed Dec 23 9:30 AM (3rd Minyan)",
+   "Mincha & Maariv Wed Dec 23 5:15 PM",
+   "Shacharis Thu Dec 24 6:45 AM (1st Minyan)",
+   "Shacharis Thu Dec 24 8:00 AM (2nd Minyan)",
+   "Shacharis Thu Dec 24 9:30 AM (3rd Minyan)",
+   "Mincha & Maariv Thu Dec 24 5:15 PM"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Wed Dec 23 6:45 AM (1st Minyan)",
+   "Shacharis Wed Dec 23 8:00 AM (2nd Minyan)",
+   "Shacharis Wed Dec 23 9:30 AM (3rd Minyan)",
+   "Mincha & Maariv Wed Dec 23 5:15 PM",
+   "Shacharis Thu Dec 24 6:45 AM (1st Minyan)",
+   "Shacharis Thu Dec 24 8:00 AM (2nd Minyan)",
+   "Shacharis Thu Dec 24 9:30 AM (3rd Minyan)",
+   "Mincha & Maariv Thu Dec 24 5:15 PM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

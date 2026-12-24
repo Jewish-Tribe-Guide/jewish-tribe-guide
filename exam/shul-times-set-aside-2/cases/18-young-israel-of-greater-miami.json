@@ -1,0 +1,158 @@
+{
+ "id": "18-young-israel-of-greater-miami",
+ "place": "Young Israel of Greater Miami",
+ "url": "https://www.youngisraelnmb.org/schedule.html",
+ "capturedAt": 1798005458618,
+ "communityName": "Young Israel of Greater Miami",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-young-israel-of-greater-miami",
+  "category": "synagogue",
+  "name": "Young Israel of Greater Miami",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.youngisraelnmb.org/schedule.html",
+  "text": "Young Israel of Greater Miami\nHome\nAbout our Rabbi\nSchedule\nSimcha Hall\nMembership\nKiddush Club\nDonate\nYizkor Book\nWeekly Schedule\nMinyanim\nFriday Evening Mincha 10 minutes before Shkia\nShabbos Morning Early Minyan 7:10 AM\nMain Minyan 9:00 AM\nShabbos Evening Mincha 25 minutes before Shkia\nMaariv & Havdalah 42 minutes after Shkia\nWeekday Shachris\n1st\n2nd\n3rd\nSunday\n6:45\n8:00\n9:00\nM,Th\n6:30\n8:00\nTu,W,F\n6:45\n8:00\nRosh Chodesh & Taanis\n6:15\n8:00\n​ Mincha\n10 minutes before Shkia rounded to the nearest 5 minutes for the week\nMaariv\nimmediately following Mincha and a short drasha.\nShiurim\nWe have a full array of shiurim at Young Israel, on Shabbos as well as during the week. We are always adding new shiurim, so please check back often.\n🎧LISTEN ON THE GO!🎧\nRabbi Marmor's recorded shiurim can now be enjoyed on all major podcast platforms.\n2 Minute Halacha with Rabbi Marmor\nOn Apple Podcasts: https://podcasts.apple.com/us/podcast/2-min-halacha-with-rabbi-marmor/id1785813573\nOn Spotify: https://open.spotify.com/show/6sfi3bS2RfPHa4Wqr4mLf1\nParsha with Rabbi Marmor\nOn Apple Podcasts: https://podcasts.apple.com/us/podcast/parsha-with-rabbi-marmor/id1796006593\nOn Spotify: https://open.spotify.com/show/1EYJJoPEd75c6vYoTZcowy\nTefillah with Rabbi Marmor\nOn Apple Podcasts: https://podcasts.apple.com/us/podcast/tefillah-with-rabbi-marmor/id1803950185\nOn Spotify: https://open.spotify.com/show/2VmsO4WDdDeGM94bR2H2PU\nEmunah & Bitachon with Rabbi Marmor\nOn Apple Podcasts: https://podcasts.apple.com/us/podcast/emunah-bitachon-with-rabbi-marmor/id1811396657\nOn Spotify: https://open.spotify.com/show/6UnO8WOw1cfVVG40nI6iHx\nLocation\nYoung Israel of Greater Miami\n990 NE 171 Street\nNorth Miami Beach, FL 33162\nTel: (000) 000-0000 Fax (000) 000-0000\nemail: [email protected] ​\nJoin our mailing list\nContact Us\nOnline Survey powered by SoGoSurvey\nHome\nAbout our Rabbi\nSchedule\nSimcha Hall\nMembership\nKiddush Club\nDonate\nYizkor Book"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Rosh Chodesh, Fast days 6:15 AM",
+   "Shacharis Mon, Thu 6:30 AM",
+   "Shacharis Sun, Tue, Wed, Fri 6:45 AM",
+   "Shacharis Sat 7:10 AM (Early Minyan)",
+   "Shacharis Sun–Fri, Rosh Chodesh, Fast days 8:00 AM",
+   "Shacharis Sun, Sat 9:00 AM (Main Minyan)",
+   "Mincha Fri 10 min before Sunset",
+   "Mincha Sat 25 min before Sunset",
+   "Maariv Sat 42 min after Sunset (Havdalah)",
+   "Mincha Sun–Thu 10 minutes before Shkia rounded to the nearest 5 minutes for the week",
+   "Maariv Sun–Thu immediately following Mincha and a short drasha"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Shacharis Rosh Chodesh, Fast days 6:15 AM",
+   "Shacharis Mon, Thu 6:30 AM",
+   "Shacharis Sun, Tue, Wed, Fri 6:45 AM",
+   "Shacharis Sat 7:10 AM (Early Minyan)",
+   "Shacharis Sun–Fri, Rosh Chodesh, Fast days 8:00 AM",
+   "Shacharis Sun, Sat 9:00 AM (Main Minyan)",
+   "Mincha Fri 10 min before Sunset",
+   "Mincha Sat 25 min before Sunset",
+   "Maariv Sat 42 min after Sunset (Havdalah)",
+   "Mincha Sun–Thu 10 minutes before Shkia rounded to the nearest 5 minutes for the week",
+   "Maariv Sun–Thu immediately following Mincha and a short drasha"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-set-aside-2"
+ ]
+}

@@ -55,10 +55,11 @@ describe('PATCH /api/admin/site-settings', () => {
     expect((await res.json()).errors).toEqual(['The map card’s photo isn’t set up on this site yet.'])
   })
 
-  it('Right now’s choice: a list of categories, at most two, tidied; anything else refused', async () => {
+  it('Right now’s choice: a list of categories, at most three, tidied; anything else refused', async () => {
     expect((await patch({ rightNowCategories: ['shuls', 'shuls', 'eruv'] })).status).toBe(200)
     expect(m.updateSiteSettings).toHaveBeenLastCalledWith('philly', expect.objectContaining({ rightNowCategories: ['shuls', 'eruv'] }))
-    expect((await patch({ rightNowCategories: ['a', 'b', 'c'] })).status).toBe(400)
+    expect((await patch({ rightNowCategories: ['a', 'b', 'c'] })).status).toBe(200)
+    expect((await patch({ rightNowCategories: ['a', 'b', 'c', 'd'] })).status).toBe(400)
     expect((await patch({ rightNowCategories: 'shuls' })).status).toBe(400)
     expect((await patch({ rightNowCategories: null })).status).toBe(200)
     m.updateSiteSettings.mockRejectedValue(new MissingRightNowColumnError())

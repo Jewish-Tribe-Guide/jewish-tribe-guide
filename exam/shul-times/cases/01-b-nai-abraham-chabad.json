@@ -1,0 +1,223 @@
+{
+ "id": "01-b-nai-abraham-chabad",
+ "place": "B'nai Abraham Chabad",
+ "url": "https://phillyshul.com/minyans/",
+ "capturedAt": 1797793333442,
+ "communityName": "Philadelphia Jewish Community",
+ "where": {
+  "timezone": "America/New_York",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "751cddf5-20ae-46d7-8e0f-4af63b4a4f35",
+  "category": "synagogue",
+  "name": "B'nai Abraham Chabad",
+  "address": "527 Lombard St, Philadelphia, PA 19147, USA",
+  "website": "http://www.phillyshul.com/",
+  "anchorId": "all",
+  "distance": 0,
+  "geo": {
+   "lat": 39.9431728,
+   "lng": -75.1512892
+  },
+  "denomination": "Orthodox",
+  "minyanim": [
+   {
+    "id": "m1",
+    "days": [
+     "mon",
+     "tue",
+     "wed",
+     "thu",
+     "fri"
+    ],
+    "time": "7:15am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m2",
+    "days": [
+     "sat"
+    ],
+    "time": "9:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m3",
+    "days": [
+     "sun",
+     "holiday"
+    ],
+    "time": "8:30am",
+    "tefillah": "shacharis"
+   },
+   {
+    "id": "m4",
+    "days": [
+     "sun",
+     "mon",
+     "tue",
+     "wed",
+     "thu"
+    ],
+    "time": "Call to Confirm",
+    "tefillah": "mincha_maariv"
+   },
+   {
+    "id": "m5",
+    "days": [
+     "fri"
+    ],
+    "time": "10 min before Sunset",
+    "anchor": "sunset",
+    "season": "winter",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -10
+   },
+   {
+    "id": "m6",
+    "days": [
+     "fri"
+    ],
+    "time": "7:00pm",
+    "season": "summer",
+    "tefillah": "mincha_maariv"
+   },
+   {
+    "id": "m7",
+    "days": [
+     "sat"
+    ],
+    "time": "10 min before Sunset",
+    "anchor": "sunset",
+    "tefillah": "mincha_maariv",
+    "offsetMinutes": -10
+   }
+  ]
+ },
+ "source": {
+  "url": "https://phillyshul.com/minyans/",
+  "text": "Services at B’nai Abraham are designed to make everyone feel welcome and at home. The prayers, conducted with Hebrew/English prayer-books, are lively, engaging and inclusive – spiced with inspiring tunes and insightful explanations throughout – allowing all to absorb the experience at their own level. Whether you consider yourself Reform or Conservative, Orthodox or unaffiliated, Sefardi or Ashkenazi, well-versed or unversed; at B’nai Abraham, the labels and classifications fall away – as all stand equally beloved before G-d.\nRabbi Goldman’s sermons likewise speak to all participants, and are always topical, relevant, stimulating and enlightening.\nContact: (000) 000-0000 or [email protected]\nMorning – Shacharis:\nMonday through Friday – 7:15am (year-round) | B’nai Abraham Chabad\nSaturdays – Shabbos 9:30am | B’nai Abraham Chabad\nSundays & Public Holidays – 8:30am | B’nai Abraham Chabad\nEvening – Mincha & Maariv:\nPlease call (000) 000-0000 to find out if there will be an evening minyan.\nFriday night services – 10 minutes before sundown | B’nai Abraham Chabad\n(during summer months, services begin at 7:00pm)\nBUSINESS DIRECTORY\nDONATE\nLOCAL RESOURCES\nContact Us\n(215) 238 – 2100\n[email protected]\nB’nai Abraham Chabad\n527 Lombard Street\nPhiladelphia, PA 19147\nPRESCHOOL\nHEBREW SCHOOL"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Mon–Fri 7:15 AM",
+   "Shacharis Sun, Holiday 8:30 AM",
+   "Shacharis Sat 9:30 AM",
+   "Mincha & Maariv Fri 7:00 PM · Summer",
+   "Mincha & Maariv Fri 10 min before Sunset · Winter"
+  ],
+  "wrong": [],
+  "missed": [
+   "evening mincha/marriv please call to find out..."
+  ]
+ },
+ "judgedIn": [
+  "2026-12-20-philly",
+  "2026-12-20-philly-probe",
+  "2026-12-20-philly-fix"
+ ]
+}

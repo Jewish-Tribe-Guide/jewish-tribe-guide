@@ -2,10 +2,12 @@
 
 import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
-import type { CategoryConfig } from '@/lib/categories'
-import { categoryTint, getCategoryColor, getCategoryTilePhoto } from '@/lib/categoryColor'
+import { CategoryGlyph } from '@/lib/categoryIcons'
+import { useCategoriesIfAny } from '@/lib/contentContext'
+import { getCategoryColor } from '@/lib/categoryColor'
+import { categoryCircleStyle } from '@/lib/categoryCircle'
 import { BrowseFoot, useBrowseCards } from './BrowseAll'
-import { TilePhoto, type CardDef } from './sections'
+import type { CardDef } from './sections'
 
 /** Most places first. A card that counts nothing (a form, a page) after
  *  those that do, and ties, in the admin's order. Until the places load,
@@ -52,20 +54,48 @@ export function mostListedFirst(cards: readonly CardDef[], counts: Record<string
 // on them (Q1), and tiles the same made the page one run of pictures; a
 // picture with its name under it reads as a menu, apart from the answer
 // above it. A category with no picture keeps its tint as the picture.
+//
+// The user, Dec 12 ("dude I'm now even wondering if the categories on
+// homepage don't need pictures", then "I'm open to trying dropping
+// category pictures"): a list, like a phone's settings. Each row is the
+// category's line icon on its tint, its name and a chevron, in one card,
+// the divider starting at the name. A change to K1c's "no icons on the
+// home": the photos it chose them over are gone, and the line icons are
+// the ones every listing row already wears.
+//
+// Board H2b (the user, Dec 12, "Yes, build both", and "icons over
+// pictures"): a grid of four across, each the line icon on a bigger tint
+// with the name under it, so the categories read as a menu, apart from
+// Right now's answers above, which took over the list's card of lines.
+//
+// The user, Dec 13 ("Let's do no boxes, no chevron"; board
+// home-aligned-dec13): a tile is its line icon alone, in its colour, with
+// no tinted square behind it, so it doesn't read as a button.
+//
+// Board home-colour-dec13b, C (the user, Dec 13: "My fear is lack of color
+// on the site, mainly home page", then "Yes, build C"): each icon on a
+// round circle in its category's colour, a pale and a deep shade of the
+// pin's colour on the Map, swapped in dark mode (categoryCircle.ts).
+// Round, not the earlier square, and bigger, so it reads as colour rather
+// than as a button.
 
 /** The phone home's label over a box (Right now, Explore by Category):
  *  small, grey, capitals. */
-export const HOME_LABEL = 'mb-2 text-[0.78125rem] font-extrabold uppercase tracking-[0.06em] text-slate-500'
-/** The phone home's tiles: three across, straight on the page (M1). */
-export const TILE_GRID = 'grid grid-cols-3 gap-x-2.5 gap-y-3.5'
+export const HOME_LABEL = 'mb-2 text-[1.0625rem] font-bold tracking-tight text-ink'
+/** The phone home's categories (board H2b, Dec 12): four across, 6px
+ *  apart (TILE_GAP_PX). */
+export const TILE_GRID = 'grid grid-cols-4 gap-x-1.5 gap-y-3.5'
 
 export default function CategoryTiles({ communitySlug, listings }: { communitySlug: string; listings: readonly DirectoryResource[] | null }) {
-  const { categories, sections, counts } = useBrowseCards(communitySlug, listings)
+  const { sections, counts } = useBrowseCards(communitySlug, listings)
   if (sections === null) {
     return (
       <div aria-hidden="true" className={TILE_GRID}>
-        {Array.from({ length: 9 }, (_, i) => (
-          <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-slate-100" />
+        {Array.from({ length: 12 }, (_, i) => (
+          <div key={i} className="flex flex-col items-center gap-1.5">
+            <span className="h-[52px] w-[52px] animate-pulse rounded-full bg-slate-100" />
+            <span className="h-3 w-14 animate-pulse rounded bg-slate-100" />
+          </div>
         ))}
       </div>
     )
@@ -73,45 +103,43 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
   const cards = mostListedFirst(sections.flatMap((s) => s.cards), counts)
   return (
     <section data-testid="category-tiles" aria-labelledby="category-tiles-title">
-      <h2 id="category-tiles-title" className={HOME_LABEL}>Explore by Category</h2>
-      <ul className={TILE_GRID}>
-        {cards.map((card) => {
-          const cats = (categories ?? []) as CategoryConfig[]
-          const photo = getCategoryTilePhoto(cats, card.id)
-          const color = getCategoryColor(cats, card.id ?? '')
-          return (
-            <li key={card.id ?? card.title} className="min-w-0">
-              <CategoryTile card={card} photo={photo} color={color} />
-            </li>
-          )
-        })}
+      <h2 id="category-tiles-title" className={HOME_LABEL}>Explore by category</h2>
+      {/* 2px more under the heading, so the first icons start as far below
+          it as Right now's do below its own (the user, Dec 13: "even them
+          out"; phone-home.spec.ts measures both). */}
+      <ul className={`mt-0.5 ${TILE_GRID}`}>
+        {cards.map((card) => (
+          <li key={card.id ?? card.title} className="min-w-0">
+            <CategoryTile card={card} />
+          </li>
+        ))}
       </ul>
       <BrowseFoot communitySlug={communitySlug} />
     </section>
   )
 }
 
-/** One tile (board R3): the category's picture, or its tint when it has
- *  none, and its name under it in dark text. */
-export function CategoryTile({ card, photo, color }: { card: CardDef; photo: string | null | undefined; color: string }) {
+/** One tile (board H2b, Dec 12): the category's line icon on its circle
+ *  (board home-colour-dec13b, Dec 13), and its name under it, centred. */
+export function CategoryTile({ card }: { card: CardDef }) {
+  // A card that isn't a category (a form, a page) gets the slate fallback.
+  const color = getCategoryColor(useCategoriesIfAny() as Parameters<typeof getCategoryColor>[0], card.id ?? '')
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
     // page can take a moment to draw.
-    <IntentLink href={card.href} className="block min-w-0">
+    <IntentLink href={card.href} className="relative flex flex-col items-center gap-1.5 rounded-xl py-1 text-center">
       <span
         aria-hidden="true"
-        data-testid="tile-picture"
-        className="relative block aspect-[4/3] w-full overflow-hidden rounded-xl"
-        style={{ backgroundColor: photo ? '#e2e8f0' : categoryTint(color) }}
+        data-testid="tile-icon"
+        className="category-circle flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full"
+        style={categoryCircleStyle(color)}
       >
-        {photo && <TilePhoto src={photo} px={160} sizes="120px" />}
-        <LinkPending />
+        <CategoryGlyph categoryId={card.id} icon={card.icon} className="h-7 w-7" />
       </span>
-      {/* In flow under the picture: a long name ("Candle Lighting &
-          Zmanim") takes a second line rather than being cut off. */}
-      <span data-testid="tile-name" className="mt-1.5 block text-[0.84375rem] font-bold leading-tight text-ink">
+      <span data-testid="tile-name" className="w-full break-words text-[0.8125rem] font-medium leading-tight text-ink [hyphens:auto]">
         {card.title}
       </span>
+      <LinkPending />
     </IntentLink>
   )
 }

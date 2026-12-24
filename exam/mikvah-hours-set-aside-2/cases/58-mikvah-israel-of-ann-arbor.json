@@ -1,0 +1,194 @@
+{
+ "id": "58-mikvah-israel-of-ann-arbor",
+ "place": "Mikvah Israel Of Ann Arbor",
+ "url": "https://www.jewmich.com/mikvah",
+ "capturedAt": 1798005529838,
+ "communityName": "Mikvah Israel Of Ann Arbor",
+ "where": {
+  "timezone": "America/Detroit",
+  "mapCenter": {
+   "lat": 0,
+   "lng": 0
+  }
+ },
+ "reads": {
+  "kind": "hours",
+  "keys": [
+   "women_s_hours",
+   "men_s_hours",
+   "keilim_hours"
+  ],
+  "notes": [
+   "women_s_notes",
+   "men_s_notes",
+   "keilim_notes"
+  ]
+ },
+ "category": {
+  "id": "mikvah",
+  "label": "Mikvah",
+  "detailFields": [
+   {
+    "key": "hours",
+    "type": "hours",
+    "label": "Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "coreSection": true
+   },
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "e",
+    "type": "text",
+    "label": "Email",
+    "renderAs": "row",
+    "filterable": false,
+    "showInHeader": false
+   },
+   {
+    "key": "womenTevillah",
+    "type": "boolean",
+    "label": "Women's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Women's"
+   },
+   {
+    "key": "menTevillah",
+    "type": "boolean",
+    "label": "Men's Tevillah",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Men's"
+   },
+   {
+    "key": "keilim",
+    "type": "boolean",
+    "label": "Keilim",
+    "renderAs": "badge",
+    "filterable": true,
+    "filterLabel": "Keilim"
+   },
+   {
+    "key": "women_s_hours",
+    "type": "hours",
+    "label": "Women’s Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_phone",
+    "type": "tel",
+    "label": "Women’s Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_email",
+    "type": "text",
+    "label": "Women’s Email",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Email",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "women_s_notes",
+    "type": "textarea",
+    "label": "Women’s Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "womenTevillah"
+   },
+   {
+    "key": "men_s_hours",
+    "type": "hours",
+    "label": "Men's Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_phone",
+    "type": "tel",
+    "label": "Men's Phone",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Phone",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "men_s_notes",
+    "type": "textarea",
+    "label": "Men's Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "menTevillah"
+   },
+   {
+    "key": "keilim_hours",
+    "type": "hours",
+    "label": "Keilim Hours",
+    "renderAs": "row",
+    "filterable": true,
+    "shortLabel": "Hours",
+    "audienceKey": "keilim"
+   },
+   {
+    "key": "keilim_notes",
+    "type": "textarea",
+    "label": "Keilim Notes",
+    "renderAs": "row",
+    "filterable": false,
+    "shortLabel": "Notes",
+    "audienceKey": "keilim"
+   }
+  ]
+ },
+ "listing": {
+  "id": "trial-mikvah-israel-of-ann-arbor",
+  "category": "mikvah",
+  "name": "Mikvah Israel Of Ann Arbor",
+  "address": "715 Hill Street, Ann Arbor, MI 48104",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.jewmich.com/mikvah/",
+  "text": "CHABAD HOUSE OF ANN ARBOR\nMikvah Israel\nSupport our Mikvah Fundraiser Campaign\nThe community mikvah (ritual bath), located at Chabad\nHouse (715 Hill Street, at the corner of Oakland), is available for\nuse by the Jewish community. This\nultramodern facility that has been newly renovated with the help of Mikvah USA, employs a filtering pool heating system and is the only such facility between Detroit and Chicago.\nMikvah Israel supports and maintains the Mikvah. A nominal donation is asked of occasional users. The women of Mikvah Israel act as shomerot (assistants) for those women desiring to use the mikvah.\nMikvah Israel also provides educational material for anyone interested in learning more about this mitzvah. Speakers are available for organizations.\nFor more information about a Mikvah\nplease\nclick here.\nMikvah and Membership payment\nSupport our Mikvah\nHave a question?\nStudent Center |\nCongregation Chabad |\nYouth Programs |\nStudy Center\nCamp Gan Israel |\nDonate |\nVisitor Info |\nContact Us\nChabad House of Ann Arbor\n715 Hill • Ann Arbor, MI 48104\n734-99-LEARN (5-3276)"
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Women’s Notes: Mikvah Israel supports and maintains the Mikvah. A nominal donation is asked of occasional users. The women of Mikvah I…"
+  ],
+  "wrong": [],
+  "byClaude": [
+   "Women’s Notes: Mikvah Israel supports and maintains the Mikvah. A nominal donation is asked of occasional users. The women of Mikvah I…"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-23-mikvah-set-aside-2-sites"
+ ]
+}

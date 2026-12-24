@@ -27,3 +27,6 @@ describe('How far', () => {
     expect(milesChosen(null)).toBeNull()
   })
 })
+
+// Filters' Day (board M4, Dec 14): today and the six after it, Saturday as
+// Shabbos, each the weekday the list reads.

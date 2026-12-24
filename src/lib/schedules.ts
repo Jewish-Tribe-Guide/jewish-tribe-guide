@@ -131,6 +131,13 @@ export type DateFacts = {
    *  today from the zmanim's isRoshChodesh, the days ahead from its
    *  roshChodeshDays. Unset is "not known to be", never a guess. */
   roshChodesh?: boolean
+  /** Set when the calendar has said the date is a fast day (fastDayDates).
+   *  Unset is "not known to be". */
+  fastDay?: boolean
+  /** The fast's name, when the calendar gave it ("Tzom Gedaliah"). */
+  fastName?: string
+  /** Tisha B'Av: a day of times of its own, not Yom Tov (jewishDays.ts). */
+  ownTimes?: true
 }
 
 /** The week's dates with Rosh Chodesh marked where the calendar says so:
@@ -141,6 +148,11 @@ export function withRoshChodesh(dates: readonly DateFacts[], today: boolean | un
   return dates.map((d, i) => ((i === 0 ? today : i > 0 && !!ahead?.includes(d.date)) ? { ...d, roshChodesh: true } : d))
 }
 
+/** The week's dates with the calendar's fast days marked. */
+export function withFastDays(dates: readonly DateFacts[], fastDays: readonly string[] | undefined, names?: Readonly<Record<string, string>>): DateFacts[] {
+  return dates.map((d) => (fastDays?.includes(d.date) ? { ...d, fastDay: true, ...(names?.[d.date] ? { fastName: names[d.date] } : {}) } : d))
+}
+
 /** A date's facts from the calendar's days ahead (see jewishDays.ts).
  *  Within what the calendar covers, a date it doesn't name is ordinary. */
 export function factsFor(date: string, days: readonly CalendarDay[] | undefined, daysThrough: string | undefined): DateFacts {
@@ -148,7 +160,7 @@ export function factsFor(date: string, days: readonly CalendarDay[] | undefined,
   const known = !!days && !!daysThrough && date <= daysThrough
   const day = days?.find((d) => d.date === date)
   if (!known && !day) return { date, weekday, yomTov: null, cholHamoed: null, festival: null, name: null }
-  return { date, weekday, yomTov: !!day?.yomTov, cholHamoed: !!day?.cholHamoed, festival: day?.festival ?? null, name: day?.name ?? null }
+  return { date, weekday, yomTov: !!day?.yomTov, cholHamoed: !!day?.cholHamoed, festival: day?.festival ?? null, name: day?.name ?? null, ...(day?.ownTimes ? { ownTimes: true as const } : {}) }
 }
 
 /** A schedule's minyan held on this date. */
@@ -173,7 +185,13 @@ export type ScheduledMinyan = Minyan & {
  *  where a festival has none posted ("Sukkos"), or plainly its regular ones. */
 export type DayPosting = { kind: 'schedule'; name: string; thisWeek?: true } | { kind: 'not-posted'; festival: string } | { kind: 'regular' }
 
-export type DayResolution = { rows: ScheduledMinyan[]; skip: boolean; posting: DayPosting }
+export type DayResolution = {
+  rows: ScheduledMinyan[]
+  skip: boolean
+  posting: DayPosting
+  /** Usual times that stay on a day whose others step aside. */
+  kept?: Minyan[]
+}
 
 /**
  * What a shul has on one date: the schedule rows held that day (keyed to
@@ -195,12 +213,21 @@ export function resolveDay(regular: readonly Minyan[], schedules: readonly Speci
   // Every addition but the one covering the day, if it's one.
   const alsoAdded = (covering && !isOneDayAddition(covering) ? additions : additions.slice(1)).flatMap((s) => rowsOn(s, d))
   const added = notUsual(alsoAdded)
-  const festival = d.yomTov || d.cholHamoed ? (d.festival ?? d.name) : null
+  const festival = d.yomTov || d.cholHamoed || d.ownTimes ? (d.festival ?? d.name) : null
+  // The day before a festival, as the calendar names it ("Erev Yom Kippur").
+  const erev = !festival && d.name?.startsWith('Erev ') === true
   // A shul that already tags regular rows "Yom Tov" has posted for it.
   const taggedYomTov = d.yomTov === true && regular.some((m) => m.days.includes('yom_tov'))
   if (covering) {
     const week = covering.kind === 'week'
     const rows = covering.mode === 'replace' ? rowsOn(covering, d) : notUsual(rowsOn(covering, d))
+    // Erev Yom Kippur in a Yom Kippur schedule, for its Kol Nidre: the day
+    // is a weekday, so the schedule's prayers take the place of the same
+    // usual ones and the rest stay (holiday trial, Dec 21).
+    if (rows.length > 0 && erev && covering.mode === 'replace' && !week && !covering.whole) {
+      const kept = usual.filter((m) => !rows.some((r) => samePrayer(r.tefillah, m.tefillah)))
+      return { rows: [...rows, ...notAmong(rows, alsoAdded)], skip: true, posting: { kind: 'schedule', name: covering.name }, kept }
+    }
     // Nor one of a week's own times again: BZBI's pasted week gave that
     // Shabbos 9:30 beside the newsletter's one-day 9:30 (the user, Oct 23).
     // Every week the shul sent out is "This week's times", a Shabbos-only one
@@ -216,12 +243,18 @@ export function resolveDay(regular: readonly Minyan[], schedules: readonly Speci
     // for Oct 18 – Oct 24 times not posted" on Kol Tzedek's Thursday (the
     // user, Oct 22).
     if (covering.whole) return { rows: added, skip: true, posting: { kind: 'schedule', name: covering.name, thisWeek: true } }
-    if (covering.mode === 'replace' && week && !festival) return { rows: added, skip: false, posting: added.length > 0 ? { kind: 'schedule', name: additions[0].name } : { kind: 'regular' } }
+    if (covering.mode === 'replace' && (week || erev) && !festival) return { rows: added, skip: false, posting: added.length > 0 ? { kind: 'schedule', name: additions[0].name } : { kind: 'regular' } }
     if (covering.mode === 'replace') return { rows: added, skip: false, posting: { kind: 'not-posted', festival: festival ?? covering.name } }
     if (added.length > 0) return { rows: added, skip: false, posting: { kind: 'schedule', name: additions[0].name } }
   }
   if (festival && !taggedYomTov) return { rows: [], skip: false, posting: { kind: 'not-posted', festival } }
   return { rows: [], skip: false, posting: { kind: 'regular' } }
+}
+
+/** Mincha/Maariv is Mincha and Maariv both. */
+function samePrayer(a: Minyan['tefillah'], b: Minyan['tefillah']): boolean {
+  const parts = (t: Minyan['tefillah']): string[] => (t === 'mincha_maariv' ? ['mincha', 'maariv'] : [t])
+  return parts(a).some((x) => parts(b).includes(x))
 }
 
 /** Of the schedules covering a date, the one whose times it has: one
@@ -280,7 +313,7 @@ export function withSchedules(
       const reg = regular.filter(own)
       const sch = half ? schedules.filter((s) => !s.parts || s.parts.includes(half.part)).map((s) => ({ ...s, minyanim: s.minyanim.filter(own) })) : schedules
       const r = resolveDay(reg, sch, d)
-      if (r.skip) for (const m of reg) skip.set(m, [...(skip.get(m) ?? []), d.date])
+      if (r.skip) for (const m of reg) if (!r.kept?.includes(m)) skip.set(m, [...(skip.get(m) ?? []), d.date])
       extra.push(...r.rows)
       found.push(r.posting)
     }
@@ -595,21 +628,4 @@ export function thisWeeksDays(
   // week, which isn't the same as no week posted (SpecialSchedule.whole).
   const none = !days.some((d) => d.date >= today) && wholeOn.size === datesOf({ from: today, to: saturday }).length ? [...wholeOn.values()][0] : null
   return { days, posts, none, range: { from: today, to: saturday } }
-}
-
-/** Whether a shul's Shabbos boxes go above its week's (the user, Oct 26):
- *  once the last weekday minyan of the week has started, so on a Friday
- *  morning the Shacharis still ahead stays on top; through Shabbos; and
- *  never once Shabbos is over, when the week shown is the one ahead.
- *  `startsOn` gives a weekday's minyanim's start times, in minutes from
- *  midnight. A shul with no weekday minyan goes by Friday. */
-export function shabbosComesFirst(today: string, nowMinutes: number, shabbosOver: boolean, startsOn: (date: string) => number[]): boolean {
-  if (shabbosOver) return false
-  const weekday = weekdayOfDate(today)
-  if (weekday === 'sat') return true
-  const saturday = saturdayOf(today)
-  const week = datesOf({ from: new Date(Date.parse(`${saturday}T12:00:00Z`) - 6 * DAY_MS).toISOString().slice(0, 10), to: saturday }).slice(0, 6)
-  const last = week.filter((date) => startsOn(date).length > 0).at(-1)
-  if (!last) return weekday === 'fri'
-  return last < today || (last === today && nowMinutes >= Math.max(...startsOn(last)))
 }

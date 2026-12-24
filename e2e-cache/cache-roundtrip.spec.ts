@@ -565,7 +565,10 @@ test('an already-open tab picks up an admin edit when it regains focus', async (
     // The tab has not reloaded, so its layout content is still the pre-rename
     // set. Confirm that first — without it, a passing test below could just
     // mean the rename was visible all along.
-    await page.getByText(originalLabel, { exact: true }).first().click()
+    // The one on screen: the home page holds the phone's tiles and the
+    // computer's, one of them hidden, and the first in the page was the
+    // hidden one (the full run, Dec 23: 90 seconds of clicking nothing).
+    await page.getByText(originalLabel, { exact: true }).locator('visible=true').first().click()
     await page.waitForURL(new RegExp(`/${slug}$`))
     await page.locator('header').first().waitFor({ state: 'visible' })
     await expect(

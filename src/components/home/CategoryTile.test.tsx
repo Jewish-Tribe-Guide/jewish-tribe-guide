@@ -4,37 +4,43 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { CategoryTile } from './CategoryTiles'
 import type { CardDef } from './sections'
 
-// Board R3 (the user, Nov 14): a phone tile is the category's picture with
-// its name under it in dark text, not white words over a darkened photo.
-// Right now's rows are photos with words on them (Q1), and the tiles the
-// same made the home one run of pictures.
+// The user, Dec 12: "I'm open to trying dropping category pictures". A
+// phone home category is a row, like a phone's settings: its line icon on
+// its tint, its name, a chevron. No photo (it was board R3's picture with
+// the name under it). Board H2b (Dec 12, "Yes, build both"): a tile in a
+// grid of four, the icon bigger and the name under it; no chevron. The
+// user, Dec 13 ("no boxes"): the icon alone, no square. And black (Dec 13,
+// "let's just use what you're suggesting"): one matched set of line icons
+// in ink, as a phone's own settings draw them, not each in its colour.
+// Then colour back, round (board home-colour-dec13b, C; the user, Dec 13:
+// "Yes, build C"): the icon on a circle of its category's pale shade, in
+// its deep one, swapped in dark mode by globals.css's .category-circle.
 
 afterEach(cleanup)
 
 const card = { id: 'restaurant', title: 'Food', href: '/philly/restaurant' } as CardDef
 
-describe('a phone home tile (board R3)', () => {
-  it('the name under the picture, in dark text, nothing laid over the photo', () => {
-    render(<CategoryTile card={card} photo="https://example.com/food.jpg" color="#0f766e" />)
+describe('a phone home category tile (board H2b, Dec 12)', () => {
+  it('its line icon on its category’s circle, its name under it, no chevron and no picture', () => {
+    const { container } = render(<CategoryTile card={card} />)
     const link = screen.getByRole('link', { name: 'Food' })
     expect(link).toHaveAttribute('href', '/philly/restaurant')
-    const picture = screen.getByTestId('tile-picture')
-    const name = screen.getByTestId('tile-name')
-    // The name is not inside the picture, and comes after it.
-    expect(picture.contains(name)).toBe(false)
-    expect(picture.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(name).toHaveClass('text-ink')
-    expect(name.className).not.toMatch(/text-white|text-shadow/)
-    // Only the photo in the picture: no darkening laid over it.
-    expect(picture.querySelector('img')).not.toBeNull()
-    expect(picture.querySelector('[class*="bg-slate-900"]')).toBeNull()
-  })
-
-  it('no picture: its tint stands in, the name still under it', () => {
-    render(<CategoryTile card={card} photo={null} color="#0f766e" />)
-    const picture = screen.getByTestId('tile-picture')
-    expect(picture.querySelector('img')).toBeNull()
-    expect(picture.style.backgroundColor).not.toBe('')
-    expect(picture.contains(screen.getByTestId('tile-name'))).toBe(false)
+    expect(container.querySelector('img')).toBeNull()
+    const icon = screen.getByTestId('tile-icon')
+    expect(icon.querySelector('svg')).not.toBeNull()
+    expect(icon).toHaveClass('category-circle', 'rounded-full', 'h-[52px]', 'w-[52px]')
+    // With no categories to hand, the slate fallback's Material pair.
+    expect(icon.style.getPropertyValue('--circle-pale')).toBe('#d3e4fe')
+    expect(icon.style.getPropertyValue('--circle-deep')).toBe('#38485d')
+    // The icon comes first, then the name.
+    expect(icon.compareDocumentPosition(screen.getByTestId('tile-name')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByTestId('tile-name')).toHaveClass('text-ink')
+    // A 28px icon on the circle and a medium-weight 13px name, a step
+    // under a list row's semibold name.
+    expect(screen.getByTestId('tile-name')).toHaveClass('font-medium', 'text-[0.8125rem]')
+    expect(icon.querySelector('svg')).toHaveClass('h-7', 'w-7')
+    expect(link).toHaveClass('flex-col')
+    // The icon only: no chevron.
+    expect(link.querySelectorAll('svg')).toHaveLength(1)
   })
 })
