@@ -1536,6 +1536,26 @@ always there. Named against Dec 16's "a New label, not a feed" (the
 public feed of every update went): this is a feed of what's on, and an
 edit never appears in it. Claude's three conditions, his not the
 user's: a reason on every post, time order, an end. Drawn only.
+**Time order dropped; the mix drawn as K3** (the user, Dec 24: "the
+idea behind these social media things is that we don't want to look
+at lists on a homepage", "the whole website is lists. this is the one
+place to not have that", "yeah let's get the mix"). Posts of different
+kinds and shapes, no two of a kind together: an event with its
+picture, what's open now, a new place, this Shabbos (the candles
+card), a popular place, another event; a few picked for today, "All
+events" for the rest; each still says why it's there; it ends with
+ways onward. A recipe, not a ranking: most timely first, kinds
+alternating, near and soon preferred, one or two discoveries.
+**No "Place of the day"** (the user, as K3 went up: "I don't think we
+need 'place of the day'. that feels corny and clearly not based on
+anything"). K3 has none; it is on the live home today, so taking it
+off is a change to the site, not built. It also means every post
+needs a real reason behind it: "Popular" from what people open, "New"
+from when a place was added. K2's thin week leaned on Place of the
+day and needs another always-true post (open now, this Shabbos).
+To settle: the rail repeats two posts (Food open, candle lighting);
+what "popular" counts; pictures when a place or event has none. Drawn
+only.
 
 **Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
 the user: "Yes, draw them"; his reason for wanting it: to assure
@@ -2418,6 +2438,10 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
   and algorithm type scroll type stuff, but the content will be the
   current things. what do you think about that". A question, not a
   decision.
+  His reason, when Claude proposed time order (Dec 24): "the idea
+  behind these social media things is that we don't want to look at
+  lists on a homepage", and "like the whole website is lists. this is
+  the one place to not have that".
 
 - **The admin's Add as a message box, like Tell us** (Dec 24, on
   board B5: "I like B5 a lot. Should B1 be like that?", then "having
