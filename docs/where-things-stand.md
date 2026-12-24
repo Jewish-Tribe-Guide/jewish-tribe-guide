@@ -1580,6 +1580,9 @@ ask"; Claude had drawn one open place, he meant several):
 K3 redrawn so: ten posts, three open places, two minyanim, three
 events, the eruv, a new place, no two of a kind together, words and a
 small logo each. The rail counts, the feed shows the things.
+An event's post is titled with the event's name, its host on the line
+under it (the user, Dec 24: "for events, the title should be the name
+of the event, no?"); K3 had the host as the title. Redrawn.
 To settle: how many of each kind and which (drawn: the three nearest
 open, the next two minyanim, three events; it must rest on something
 real, since nothing here is a pick); the phone (J3 stands: one more
