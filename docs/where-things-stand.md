@@ -1506,6 +1506,25 @@ and what needs a look comes first, as E2 draws it. Claude had put the
 other way too: all shown, the flagged ones marked. The rest of the
 draft boards have not been said yes to.
 
+**Drawn, not built: events on the home** (Dec 24; the user: "Yes,
+draw it"; he wasn't sure whether the computer's middle should be
+events only or all the Right now things, nor whether the phone should
+change or just gain events in Right now). Same canvas, page "Events on
+the home". Today's computer home was photographed first: the middle is
+the search and two Place of the day posts, then empty; Right now and
+Coming up are in the right rail.
+- J1: the middle is this week's events by day, each with its time and
+  where, Place of the day under it; the rail as today.
+- J2: the middle is everything happening: Right now first, then this
+  week's events; the rail keeps Coming up and takes Place of the day.
+  It moves Right now out of the rail (boards T5/T6, Dec 16; where it
+  sits was parked that day).
+- J3: the phone as it is, with one more row in Right now ("Events ·
+  Tonight · 3 this week").
+To settle: a thin week (one event or none) shouldn't show a near-empty
+list; not drawn. The events shown are ones waiting on dev's To do, as
+examples; the counts and times are stand-ins. Drawn only.
+
 **Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
 the user: "Yes, draw them"; his reason for wanting it: to assure
 people from the start that something is up to date, not leave them
