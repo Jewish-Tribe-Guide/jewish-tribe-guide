@@ -70,17 +70,16 @@ describe('adminAreas', () => {
   const shape = (superAdmin: boolean) =>
     adminAreas('philly', superAdmin).map((a) => [a.label, a.tabs.map((t) => t.label)])
 
-  it('is To do, Places, Watches, Site, Reports and Settings, Communities only for a superadmin', () => {
+  it('is To do, Places, Site, Reports and Settings (no Watches since Dec 24), Communities only for a superadmin', () => {
     expect(shape(true)).toEqual([
       ['To do', ['To do', 'Feedback']],
       ['Places', ['Places']],
-      ['Watches', ['Watches']],
       ['Site', ['Home page', 'Category pages', 'Campaigns', 'About and Privacy']],
       ['Reports', ['Reports']],
-      ['Settings', ['Team', 'Default location', 'Communities']],
+      ['Settings', ['Team', 'Default location', 'How it stays current', 'Communities']],
     ])
-    expect(shape(false).at(-1)).toEqual(['Settings', ['Team', 'Default location']])
-    expect(shape(false)[3]).toEqual(['Site', ['Home page', 'Category pages', 'Campaigns']])
+    expect(shape(false).at(-1)).toEqual(['Settings', ['Team', 'Default location', 'How it stays current']])
+    expect(shape(false)[2]).toEqual(['Site', ['Home page', 'Category pages', 'Campaigns']])
   })
 
   it('puts every tab in exactly one area', () => {
@@ -107,8 +106,9 @@ describe('adminNavPosition', () => {
     ['/philly/admin', 'todo', 'queue'],
     // Opened from Reports since Nov 25 (item 95).
     // Its own area since Nov 28 (tracker 108).
-    ['/philly/admin/watches', 'watches', 'watches'],
-    ['/philly/admin/watches/place/x', 'watches', 'watches'],
+    // A watch's old pages still open by address, as part of Places.
+    ['/philly/admin/watches', 'places', 'places'],
+    ['/philly/admin/watches/place/x', 'places', 'places'],
     // Opened from Reports, like History; To do shows only what's waiting.
     ['/philly/admin/searches', 'reports', 'metrics'],
     ['/philly/admin/responses', 'todo', 'responses'],

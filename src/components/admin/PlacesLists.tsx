@@ -14,7 +14,7 @@ import type { AdminApi } from '@/lib/adminApi'
 //
 // Lists: each one's name and how many of the guide's places are on it; a
 // row adds one, by its address. One list: its places, the list itself to
-// open, and Remove ("Remove this list?"). Nothing says when it was read or
+// open, and Remove, with Undo. Nothing says when it was read or
 // that it's being read (the user, Dec 24: "admins don't think or shouldn't
 // think in watch terms… it's all places for them. like we have this list
 // added to the site. remove this list?"). One that can't be opened says
@@ -110,47 +110,66 @@ export function ListsScreen({ lists, api, calendars, onOpen, onBack, onChanged }
   )
 }
 
-/** One list's heading: its name, the list to open, and Remove, which asks
- *  first. Its places are Places' own rows, under it, and stay in the guide. */
-export function OneListHead({ list, api, onBack, onRemoved }: { list: ReadList; api: AdminApi; onBack: () => void; onRemoved: () => Promise<void> }) {
-  const [asking, setAsking] = useState(false)
+/** "keystone-k.org/establishments": an address as a person would say it. */
+export function shortAddress(url: string): string {
+  try {
+    const u = new URL(url)
+    return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}`
+  } catch {
+    return url
+  }
+}
+
+/** One list's heading: its name, its own address to open, and Remove. One
+ *  button, which acts at once and then offers Undo (the user, Dec 24, on
+ *  a drawing of Remove asking first: "why are there like three things on
+ *  the top right"). Its places are Places' own rows, under it, and stay in
+ *  the guide. `onBack(changed)`: whether it was removed, so the lists are
+ *  read again. */
+export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminApi; onBack: (changed: boolean) => void }) {
+  const [removed, setRemoved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  async function remove() {
+  async function run(what: () => Promise<unknown>, failed: string, after: boolean) {
     setBusy(true)
     setError(null)
     try {
-      await api.post('/api/admin/watches', { action: 'remove', id: list.id }, 'Could not remove it.')
-      await onRemoved()
+      await what()
+      setRemoved(after)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not remove it.')
+      setError(err instanceof Error ? err.message : failed)
+    } finally {
       setBusy(false)
     }
   }
+  const remove = () => run(() => api.post('/api/admin/watches', { action: 'remove', id: list.id }, 'Could not remove it.'), 'Could not remove it.', true)
+  const undo = () =>
+    run(
+      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher' }, 'Could not put it back.')),
+      'Could not put it back.',
+      false,
+    )
   const plain = 'inline-flex min-h-10 cursor-pointer items-center rounded-[10px] border border-slate-300 bg-white px-4 text-[0.875rem] font-semibold disabled:opacity-60'
   return (
     <div className="flex flex-col gap-3" data-testid="one-list">
-      <AdminBack back={{ label: 'Lists', onClick: onBack }} title={list.name} />
+      <AdminBack back={{ label: 'Lists', onClick: () => onBack(removed) }} title={list.name} />
       <div className="flex flex-wrap items-center gap-3">
         <p className="m-0 min-w-0 flex-1 text-[0.875rem] text-slate-600">
           {list.bad && <span className="font-semibold text-amber-800">{list.status} · </span>}
           <a href={list.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline-offset-2 hover:underline">
-            See the list
+            {shortAddress(list.url)}
           </a>
         </p>
-        {asking ? (
-          <span role="group" aria-label="Remove this list?" className="flex flex-wrap items-center gap-2">
-            <span className="text-[0.875rem] font-semibold text-slate-900">Remove this list?</span>
-            <button type="button" disabled={busy} onClick={() => void remove()} className={`${plain} border-red-700 bg-red-700 text-white`}>
-              {busy ? 'Removing…' : 'Remove'}
-            </button>
-            <button type="button" disabled={busy} onClick={() => setAsking(false)} className={`${plain} text-slate-900`}>
-              Cancel
+        {removed ? (
+          <span className="flex items-center gap-3 text-[0.875rem] text-slate-600" data-testid="list-removed">
+            Removed
+            <button type="button" disabled={busy} onClick={() => void undo()} className={`${plain} text-primary`}>
+              Undo
             </button>
           </span>
         ) : (
-          <button type="button" onClick={() => setAsking(true)} className={`${plain} text-red-700`}>
-            Remove
+          <button type="button" disabled={busy} onClick={() => void remove()} className={`${plain} text-red-700`}>
+            {busy ? 'Removing…' : 'Remove'}
           </button>
         )}
       </div>

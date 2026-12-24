@@ -45,6 +45,7 @@ export type AdminTab =
   | 'metrics'
   | 'team'
   | 'location'
+  | 'current'
   | 'communities'
 
 export type AdminTabLink = { tab: AdminTab; href: string; label: string }
@@ -83,13 +84,12 @@ export function adminAreas(community: string, isSuperAdmin: boolean): AdminAreaL
       // (board Places11).
       tabs: [{ tab: 'places', href: `${base}/places`, label: 'Places' }],
     },
-    {
-      area: 'watches',
-      label: 'Watches',
-      // Its own area since Nov 28 (tracker 108, board L1): what keeps the
-      // guide current, by what visitors see. It was under Reports from Nov 25.
-      tabs: [{ tab: 'watches', href: `${base}/watches`, label: 'Watches' }],
-    },
+    // No Watches area since Dec 24 (the user: "watches should just be
+    // something that works and isn't something an admin should be
+    // particularly concerned with at all"). It was its own area from Nov 28
+    // (tracker 108, board L1). Its pages still open by their addresses, as
+    // part of Places (TAB_ALSO_COVERS): a list or a calendar is added in
+    // Places' Lists, and the on/off switches are the site owner's.
     {
       area: 'site',
       label: 'Site',
@@ -122,6 +122,8 @@ export function adminAreas(community: string, isSuperAdmin: boolean): AdminAreaL
         { tab: 'team', href: `${base}/team`, label: 'Team' },
         // Where a visitor is taken to be until they set their own (Nov 19).
         { tab: 'location', href: `${base}/location`, label: 'Default location' },
+        // All an admin is told of the watches (StaysCurrent, Dec 24).
+        { tab: 'current', href: `${base}/current`, label: 'How it stays current' },
         ...(isSuperAdmin ? [{ tab: 'communities' as const, href: '/admin', label: 'Communities' }] : []),
       ],
     },
@@ -141,6 +143,7 @@ export function adminTabs(community: string, isSuperAdmin: boolean): AdminTabLin
 // /site is Site on a phone: a list of its screens (board 21), and Site's
 // own tab there.
 const TAB_ALSO_COVERS: Partial<Record<AdminTab, string[]>> = {
+  places: ['/watches'],
   metrics: ['/history', '/searches', '/changes'],
   home: ['/site'],
   // Forms has no tab while it's held back (see features.ts).

@@ -85,6 +85,11 @@ the time. It has only been seen on previews.
    (Dec 24). A community's admin sees "Off" and can't switch a watch;
    you switch them at `/admin`, under each community. What's off on
    live stays off: the same markers are read.
+7. **No Watches in an admin's menu** (Dec 24). Places loses its Watch
+   and Source menus and gains "Not checked" and a Lists row (certifiers'
+   lists and events calendars, each with Remove). Settings gains three
+   lines, "How it stays current". The old Watches pages still open by
+   their addresses.
 
 ## What it would cost
 

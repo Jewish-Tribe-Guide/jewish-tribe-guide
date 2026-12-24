@@ -90,6 +90,9 @@ What every job has in common:
   before and none waits in To do (`shabbosReread.ts`,
   `/api/cron/shabbos-times`, Dec 4). Off with Minyan times. A shul whose
   Shabbos comes only by newsletter isn't read.
+- **A community's admin has no Watches tab** (Dec 24). The pages below
+  still open by address. A certifier's list or an events calendar is
+  added and removed in Places, under Lists.
 - **Each job has one switch, and it is the site owner's** (Dec 24): on
   the owner's console (`/admin`), under each community's Watches. A
   community's admin sees "Off" and has no switch; a late or failed run

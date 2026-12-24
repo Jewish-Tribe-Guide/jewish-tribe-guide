@@ -420,10 +420,9 @@ export default function PlacesList({ token }: { token: string }) {
         <OneListHead
           list={oneList}
           api={api}
-          onBack={closeLists}
-          onRemoved={async () => {
+          onBack={(changed) => {
             closeLists()
-            await reloadLists()
+            if (changed) void reloadLists()
           }}
         />
       )}

@@ -2088,6 +2088,45 @@ and "Life & Times" ahead of the mikvah's pages; the earlier mikvahs
 gave two lines. Not built: the mikvahrsvp reader; "under construction"
 as a sign a place isn't open.
 
+## An admin without Watches (built Dec 24, on the branch)
+
+Decided in talk with the user that afternoon, built the same day.
+
+**What a community's admin has now:** To do, Places, Site, Reports, and
+Settings. No Watches in the menu. The user: "watches should just be
+something that works and isn't something an admin should be particularly
+concerned with at all."
+
+- **Places** has three filters: On the site, Category, and Not checked
+  (one tap; on a phone, in the Filters sheet). The Watch and Source menus
+  are gone, and a row no longer says which watch checks it.
+- **Lists**, a row at the top of Places: the lists added to the site.
+  A certifier's list says what it is a list of and how many of the
+  guide's places are on it; a calendar says "Events". Add a list, Add a
+  calendar. One list is its places, "See the list", and Remove, which
+  asks "Remove this list?". Nothing says when it was read (the user:
+  "it's all places for them").
+- **Settings, "How it stays current":** three lines, no switches.
+- **The switches** are the site owner's, at `/admin`, under each
+  community. A community's own route refuses to switch a watch.
+- A late or failed run is not said on an admin's screens.
+
+**Still there, by address only:** every old Watches page
+(`/<community>/admin/watches…`), lit as part of Places. Nothing links to
+them from the menu. They can be removed once nothing needs them.
+
+**Drawn and not built:** a shul's calendar as a row on the shul (board
+L5). A calendar is in Lists instead: it belongs to no place in the data.
+Boards L3 and L4 still show "Read last night" and "Stop reading"; the
+build follows the user's later wording, not those boards.
+
+**Talked through and dropped:** the tab as categories (the user: "this is
+nonsense. let's keep going on the main things").
+
+**Not checked on real data:** how many places each certifier's list
+shows. Dev's kosher reading is off, so each says "0 places" there; the
+count is covered by tests on made-up data.
+
 ## A place drafts itself (built Dec 24, on the branch)
 
 The user, asked whether to build the draft's look first: "I think I'd

@@ -349,22 +349,26 @@ describe('Places', () => {
       expect(screen.getByTestId('lists-screen')).not.toHaveTextContent(/read|watch/i)
     })
 
-    it('one list is its places, with the list to open, and Remove asks first', async () => {
+    it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {
       const user = userEvent.setup()
       renderFood('?lists=Keystone-K')
       const head = await screen.findByTestId('one-list')
       await waitFor(() => expect(screen.getByText('2 places')).toBeInTheDocument())
       expect(screen.getByRole('button', { name: 'Open Alpha' })).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: 'Open Charlie' })).toBeNull()
-      expect(within(head).getByRole('link', { name: 'See the list' })).toHaveAttribute('href', 'https://keystone.example/list')
+      expect(within(head).getByRole('link', { name: 'keystone.example/list' })).toHaveAttribute('href', 'https://keystone.example/list')
       expect(head).not.toHaveTextContent(/read|watch|Dec 23/i)
       // No search or filters here: it's the list's own screen.
       expect(screen.queryByRole('searchbox')).toBeNull()
+      const posted = () => vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))
+      // One button, no question: it's removed, and Undo puts it back.
+      expect(within(head).getAllByRole('button').map((b) => b.textContent)).toEqual(['‹ Lists', 'Remove'])
       await user.click(within(head).getByRole('button', { name: 'Remove' }))
-      expect(sent('POST')).toEqual([])
-      const ask = within(head).getByRole('group', { name: 'Remove this list?' })
-      await user.click(within(ask).getByRole('button', { name: 'Remove' }))
-      expect(vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ action: 'remove', id: 'w1' }])
+      expect(posted()).toEqual([{ action: 'remove', id: 'w1' }])
+      expect(await within(head).findByTestId('list-removed')).toHaveTextContent('Removed')
+      await user.click(within(head).getByRole('button', { name: 'Undo' }))
+      expect(posted()[1]).toEqual({ action: 'add', url: 'https://keystone.example/list', purpose: 'kosher' })
+      expect(await within(head).findByRole('button', { name: 'Remove' })).toBeInTheDocument()
     })
 
     it('a list that can’t be opened says so; Back goes from a list to Lists to Places', async () => {
@@ -392,12 +396,12 @@ describe('Places', () => {
       expect(screen.getByRole('button', { name: 'Add a calendar' })).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: /Made-up Shul’s calendar/ }))
       const head = await screen.findByTestId('one-list')
-      expect(within(head).getByRole('link', { name: 'See the list' })).toHaveAttribute('href', 'https://shul.example/calendar')
+      expect(within(head).getByRole('link', { name: 'shul.example/calendar' })).toHaveAttribute('href', 'https://shul.example/calendar')
       // No count and no rows: an event doesn't keep which calendar it came from.
       expect(screen.queryByText(/^\d+ places?$/)).toBeNull()
       await user.click(within(head).getByRole('button', { name: 'Remove' }))
-      await user.click(within(within(head).getByRole('group', { name: 'Remove this list?' })).getByRole('button', { name: 'Remove' }))
-      expect(vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ action: 'remove', id: 'c1' }])
+      await user.click(await within(head).findByRole('button', { name: 'Undo' }))
+      expect(vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ action: 'remove', id: 'c1' }, { action: 'add', url: 'https://shul.example/calendar', label: 'Made-up Shul’s calendar' }])
     })
 
     it('a guide with no page of events offers no calendar', async () => {

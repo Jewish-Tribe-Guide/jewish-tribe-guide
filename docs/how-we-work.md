@@ -163,10 +163,14 @@ work is in `docs/where-things-stand.md`.
   of that part; the newer source wins. Anything else is ignored. The hard
   parts: telling what a source gives whole, and finding the page that has
   it.
-- **Watches is about the watch; Places is about the place** (Nov 29). A
-  watch on the Watches tab is what it is, what it reads, and on or off.
-  Anything about one place (a page not read, a page that failed, what
-  changed) goes on that place in Places, never on the Watches tab.
+- **An admin doesn't tend the watches** (Dec 24, replacing Nov 29's
+  "Watches is about the watch; Places is about the place"). A community's
+  admin has no Watches tab and no switches: they add places, approve what
+  arrives, and arrange the site. A list or a calendar they've added is in
+  Places, under Lists, as "a list added to the site" with Remove. Don't
+  say "watch", "read last night" or "stop reading" on an admin's screen:
+  "it's all places for them". The switches are the site owner's. Anything
+  about one place still goes on that place in Places.
 - **Watch everything that's out there, cheaply.** Every field needs
   something keeping it current. Google keeps what it owns on a listing
   (`details.googleFields`), and the website watch checks the rest. Address
