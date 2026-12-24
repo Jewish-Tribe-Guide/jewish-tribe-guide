@@ -1559,10 +1559,20 @@ place came out of K3, and the next minyan and the eruv's status for
 Shabbos went in. Every post is something true today: an event tonight,
 what's open, a new place, candles and the eruv, the next minyan, an
 event this week.
-To settle: the rail's Right now and Coming up now repeat the feed
-(Food open, the next minyan, candle lighting), so the rail needs
-another job or a smaller one; pictures when an event has none; the
-phone (J3 stands: one more row in Right now). Drawn only.
+**The rail counts, the feed shows single things** (the user, Dec 24:
+"Give me a place that's open now. not all of food… Idk if we want one
+thing that has everything like that. that's what the right now section
+is for"). That settles the repeat: Right now and Coming up keep the
+totals (12 open, 4 more minyanim today, candle lighting); a post is
+one place that's open, the one next minyan, one eruv, one event. K3
+redrawn so: The Shtiebel · Tonight; HipCityVeg · Open now; Mikveh
+Israel · Mincha at 4:45 PM; Goldie · New this week; Center City Eruv ·
+Up for this Shabbos; Society Hill Synagogue · Tuesday. The candles
+card is out of the feed (it is in Coming up).
+To settle: which open place shows (drawn as the nearest one open; it
+must rest on something real, since nothing here is a pick), and which
+when several are as near; pictures when an event has none; the phone
+(J3 stands: one more row in Right now). Drawn only.
 
 **Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
 the user: "Yes, draw them"; his reason for wanting it: to assure
