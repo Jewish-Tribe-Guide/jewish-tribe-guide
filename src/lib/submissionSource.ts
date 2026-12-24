@@ -187,6 +187,7 @@ export function markTimes(original: string, proposal: unknown): { parts: MarkedP
 }
 
 /** Payload keys only the site's own server code may set: where a
- *  suggestion came from, and an admin's fixes to it. Stripped from
- *  anything a visitor posts. */
-export const SERVER_ONLY_PAYLOAD_KEYS = ['source', 'reviewEdit'] as const
+ *  suggestion came from, an admin's fixes to it, and a drafted place's
+ *  sources and what to look at (placeDraft.ts). Stripped from anything a
+ *  visitor posts. */
+export const SERVER_ONLY_PAYLOAD_KEYS = ['source', 'reviewEdit', 'draft'] as const
