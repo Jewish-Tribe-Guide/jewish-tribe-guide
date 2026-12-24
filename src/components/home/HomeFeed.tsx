@@ -81,18 +81,22 @@ export default function HomeFeed({
         <div className="flex flex-wrap justify-center gap-2" data-testid="feed-more">
           {/* The three pages with the most left: on dev six pages had
               something open, and six links is a list of its own. */}
+          {/* None loads its page until tapped, as Right now's rows don't:
+              on screen with the rest of the home, each fetched a whole
+              category page on every visit (found Dec 24, when
+              intent-prefetch.spec.ts failed at an hour places were open). */}
           {more.open.slice(0, 3).map(({ category, count }) => (
-            <Link key={category.id} href={`${routes.slug(communitySlug, category.id)}?openNow=1`} className={pill}>
+            <Link key={category.id} href={`${routes.slug(communitySlug, category.id)}?openNow=1`} prefetch={false} className={pill}>
               {count} more open in {category.pluralLabel}
             </Link>
           ))}
           {more.minyanim > 0 && minyanPage && (
-            <Link href={`${routes.slug(communitySlug, minyanPage)}?davening=1`} className={pill}>
+            <Link href={`${routes.slug(communitySlug, minyanPage)}?davening=1`} prefetch={false} className={pill}>
               {more.minyanim} more {more.minyanim === 1 ? 'minyan' : 'minyanim'} today
             </Link>
           )}
           {events && (
-            <Link href={routes.slug(communitySlug, events.id)} className={pill}>
+            <Link href={routes.slug(communitySlug, events.id)} prefetch={false} className={pill}>
               All {events.pluralLabel.toLowerCase()}
             </Link>
           )}

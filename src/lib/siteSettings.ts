@@ -34,12 +34,6 @@ export type SiteSettings = {
   /** A pasted image URL shown in the header instead of the built-in Star of
    *  David mark. Null/empty keeps the default mark. */
   logoUrl: string | null
-  /** Whether the footer's "Send feedback" button/form is shown at all. */
-  feedbackEnabled: boolean
-  /** The feedback modal's heading. */
-  feedbackHeading: string
-  /** Shown after a successful feedback submission. */
-  feedbackSuccessMessage: string
   /** Mobile only — the bottom tab bar, in order. Empty falls back to
    *  DEFAULT_MOBILE_TABS, so this never has to be configured. Desktop has no
    *  tab bar and ignores this entirely. */
@@ -123,7 +117,7 @@ export type DesktopNavItem = {
  *  pseudo-category, same gating the mobile tab bar and the old hardcoded nav
  *  already applied. 'feedback' opens the feedback modal instead of
  *  navigating. */
-export const BUILT_IN_DESKTOP_LINK_TARGETS = ['map', 'you', 'about', 'privacy', 'feedback'] as const
+export const BUILT_IN_DESKTOP_LINK_TARGETS = ['map', 'you', 'about', 'privacy'] as const
 
 /** What the desktop top nav has always been, as data — the fallback whenever
  *  nothing has been configured. Exactly today's hardcoded structure. */
@@ -138,7 +132,6 @@ export const DEFAULT_DESKTOP_NAV_ITEMS: DesktopNavItem[] = [
     kind: 'more-menu',
     items: [
       { id: 'about', label: 'About', kind: 'link', target: 'about' },
-      { id: 'feedback', label: 'Feedback', kind: 'link', target: 'feedback' },
       { id: 'privacy', label: 'Privacy', kind: 'link', target: 'privacy' },
     ],
   },
@@ -162,15 +155,19 @@ export type MobileTabConfig = {
 /** The built-in targets, which behave differently from card targets: they're
  *  whole app screens rather than one category, and two of them are gated on
  *  site config (a Map category existing, feedback being enabled). */
-export const BUILT_IN_TAB_TARGETS = ['categories', 'map', 'feedback', 'browse', 'you'] as const
+export const BUILT_IN_TAB_TARGETS = ['categories', 'map', 'browse', 'you'] as const
 export type BuiltInTabTarget = (typeof BUILT_IN_TAB_TARGETS)[number]
 
 /** Targets a tab or header link once had and no longer can: What changed,
  *  the public feed of every update (step 7a), off the site since Dec 16
  *  (job 15: "New" on the place instead; the list of changes stays the
  *  admin's). A saved tab or link to one is dropped when read, so its page
- *  (changesLinked) answers nothing. */
-export const RETIRED_TARGETS: readonly string[] = ['changes']
+ *  (changesLinked) answers nothing. And Feedback, a page with a form of
+ *  its own, since Dec 24: Tell us takes a note about the site as it takes
+ *  one about a place (a message read as "Not an update" is on To do under
+ *  Feedback, sentFeedback.ts), so there is one way in. Its address sends
+ *  a saved link home. */
+export const RETIRED_TARGETS: readonly string[] = ['changes', 'feedback']
 
 export function isBuiltInTabTarget(target: string): target is BuiltInTabTarget {
   return (BUILT_IN_TAB_TARGETS as readonly string[]).includes(target)
@@ -187,13 +184,10 @@ export const DEFAULT_MOBILE_TABS: MobileTabConfig[] = [
   { id: 'categories', label: 'Categories', target: 'categories' },
   { id: 'map', label: 'Map', target: 'map' },
   { id: 'you', label: 'You', target: 'you' },
-  { id: 'feedback', label: 'Feedback', target: 'feedback' },
 ]
 
 export const DEFAULT_HERO_TITLE = 'What are you looking for?'
 
-export const DEFAULT_FEEDBACK_HEADING = 'Feedback'
-export const DEFAULT_FEEDBACK_SUCCESS_MESSAGE = 'We read every note. If you left an email, we’ll write back.'
 
 export const DEFAULT_SEARCH_PLACEHOLDER = 'Ask a question: food, minyan times, mikvah…'
 
@@ -234,9 +228,6 @@ export const SITE_SETTINGS_DEFAULTS: SiteSettings = {
   heroTitle: DEFAULT_HERO_TITLE,
   mission: community.mission,
   logoUrl: null,
-  feedbackEnabled: true,
-  feedbackHeading: DEFAULT_FEEDBACK_HEADING,
-  feedbackSuccessMessage: DEFAULT_FEEDBACK_SUCCESS_MESSAGE,
   mobileTabs: DEFAULT_MOBILE_TABS,
   searchPlaceholder: DEFAULT_SEARCH_PLACEHOLDER,
   desktopNavItems: DEFAULT_DESKTOP_NAV_ITEMS,

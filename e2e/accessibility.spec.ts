@@ -72,7 +72,6 @@ test.describe('accessibility', () => {
     ['the map', 'map'],
     ['About', 'about'],
     ['Privacy', 'privacy'],
-    ['Feedback', 'feedback'],
   ] as const) {
     test(`${name} has no automatically-detectable violations`, async ({ page }) => {
       const community = await defaultCommunity(page)

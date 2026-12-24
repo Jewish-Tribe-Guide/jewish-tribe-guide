@@ -63,12 +63,6 @@ export const PATCH = adminWrite(async (request: Request, { community }) => {
   if (body.heroTitle !== undefined && !body.heroTitle.trim()) {
     return Response.json({ ok: false, errors: ['Home screen heading cannot be empty.'] }, { status: 400 })
   }
-  if (body.feedbackHeading !== undefined && !body.feedbackHeading.trim()) {
-    return Response.json({ ok: false, errors: ['Feedback heading cannot be empty.'] }, { status: 400 })
-  }
-  if (body.feedbackSuccessMessage !== undefined && !body.feedbackSuccessMessage.trim()) {
-    return Response.json({ ok: false, errors: ['Feedback success message cannot be empty.'] }, { status: 400 })
-  }
   if (body.mobileTabs !== undefined) {
     const tabs = body.mobileTabs
     if (!Array.isArray(tabs) || tabs.length === 0) {

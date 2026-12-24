@@ -68,12 +68,13 @@ afterEach(() => {
 })
 
 describe('Forms list', () => {
-  it('has Feedback first, then each form, each saying where it shows and whether it’s on', async () => {
+  // Feedback had the first row until Dec 24, when its page went: a note
+  // about the site comes through Tell us.
+  it('has each form, saying where it shows and whether it’s on, and no Feedback row', async () => {
     const user = userEvent.setup()
     const { onOpen } = renderForms(null)
-    const feedback = await screen.findByRole('button', { name: /^Feedback/ })
-    expect(feedback).toHaveTextContent('In the footer and the More menu')
-    expect(feedback).toHaveTextContent('On')
+    await screen.findByRole('button', { name: 'Add a form' })
+    expect(screen.queryByRole('button', { name: /^Feedback/ })).toBeNull()
     const rows = screen.getAllByRole('button', { name: /category list/ })
     expect(rows.map((r) => r.textContent)).toEqual([
       expect.stringContaining('Patient & Family Support'),
@@ -82,35 +83,12 @@ describe('Forms list', () => {
     expect(rows[0]).toHaveTextContent(/On$/)
     expect(rows[1]).toHaveTextContent('Draft not published')
     expect(rows[1]).toHaveTextContent(/Off$/)
-    await user.click(feedback)
-    expect(onOpen).toHaveBeenCalledWith('feedback')
     await user.click(rows[1])
     expect(onOpen).toHaveBeenCalledWith('form:sukkah-signup')
     // Adding is the dashed full-width button at the foot of the list.
     expect(screen.getByRole('button', { name: 'Add a form' })).toHaveClass('border-dashed', 'w-full')
     await user.click(screen.getByRole('button', { name: 'Add a form' }))
     expect(onOpen).toHaveBeenCalledWith('form:new')
-  })
-})
-
-describe('Feedback', () => {
-  it('edits the heading and after-sending words (no footer button: it’s Tell us) through the Save bar, and saves only those', async () => {
-    const user = userEvent.setup()
-    renderForms('feedback')
-    const heading = await screen.findByLabelText('Heading')
-    expect(screen.getByRole('heading', { name: 'Feedback' })).toBeInTheDocument()
-    expect(screen.queryByLabelText('Button in the footer')).toBeNull()
-    await user.click(screen.getByRole('switch', { name: 'On the site' }))
-    await user.type(heading, '!')
-    expect(screen.getByRole('status')).toHaveTextContent('2 changes')
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved.'))
-    const [[, init]] = sent('PATCH', '/api/admin/site-settings')
-    expect(JSON.parse(String(init!.body))).toEqual({
-      feedbackEnabled: false,
-      feedbackHeading: `${SITE_SETTINGS_DEFAULTS.feedbackHeading}!`,
-      feedbackSuccessMessage: SITE_SETTINGS_DEFAULTS.feedbackSuccessMessage,
-    })
   })
 })
 

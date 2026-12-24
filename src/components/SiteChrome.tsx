@@ -43,7 +43,6 @@ function PathAwareTabBar({ tabs, iconForTarget }: {
   const selectTab = (tab: MobileTabConfig) => {
     if (tab.target === 'categories') goHome()
     else if (tab.target === 'map') navigate(null, 'map')
-    else if (tab.target === 'feedback') navigate(null, 'feedback')
     else if (tab.target === 'browse') navigate(null, 'browse')
     else if (tab.target === 'you') navigate(null, 'you')
     else if (tab.target === 'changes') navigate(null, 'changes')
@@ -77,7 +76,7 @@ function Chrome({ children }: { children: React.ReactNode }) {
   // missing tab.
   // A tab with nothing in it yet isn't on the bar.
   const visibleTabs = (settings.mobileTabs ?? DEFAULT_MOBILE_TABS).filter((t) =>
-    !t.target ? false : t.target === 'feedback' ? settings.feedbackEnabled : true,
+    !!t.target,
   )
 
   return (

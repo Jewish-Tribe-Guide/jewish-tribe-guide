@@ -71,7 +71,6 @@ test.describe('content security policy', () => {
     ['the home screen', ''],
     ['the map', '/map'],
     ['About', '/about'],
-    ['Feedback', '/feedback'],
   ] as const) {
     test(`${name} triggers no violations`, async ({ page }) => {
       const violations = await watchForViolations(page)

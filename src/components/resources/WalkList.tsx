@@ -392,6 +392,8 @@ function WalkMinyanim({
                       key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`}
                       slot={s}
                       far={walkText(s.shulId)}
+                      shul={shul}
+                      now={schedule.now}
                       posting={(s.shulId && schedule.posting[s.shulId]?.[day.date]) || { kind: 'regular' }}
                       href={shul ? routes.listing(community, target.id, listingSlug(shul)) : null}
                       onHover={onMap ? onMap.highlight.set : undefined}

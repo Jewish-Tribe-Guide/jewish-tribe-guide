@@ -202,10 +202,20 @@ test.describe('URLs', () => {
   test('reserved screens are not treated as categories', async ({ page }) => {
     const community = await defaultCommunity(page)
 
-    for (const screen of ['map', 'feedback']) {
+    for (const screen of ['map', 'you']) {
       const response = await page.goto(`/${community}/${screen}`)
       expect(response?.status(), `/${community}/${screen} should be a real screen`).toBe(200)
     }
+  })
+
+  // Feedback was a page with a form of its own until Dec 24; Tell us takes
+  // its notes. A saved link lands on the home, not on a 404 or on a
+  // category called "feedback".
+  test('the old Feedback address goes to the home', async ({ page }) => {
+    const community = await defaultCommunity(page)
+    await page.goto(`/${community}/feedback`)
+    await expect(page).toHaveURL(new RegExp(`/${community}/?$`))
+    await ready(page)
   })
 
   // The regression this guards: Hospitals/Eruv Information/Zmanim & Shabbos
@@ -307,14 +317,14 @@ test.describe('URLs', () => {
   // placement on every device, and is the reason the footer staying
   // desktop-only is now a layout choice rather than a hole. Deliberately not
   // skipped on mobile: mobile is the case this exists for.
-  test('the privacy policy is reachable from a form that collects personal data', async ({ page }) => {
+  // It opened the Feedback page until Dec 24, when that page went; a
+  // phone's own way to the policy is the foot of the home.
+  test('the privacy policy is reachable on a phone, from the foot of the home', { tag: '@mobile' }, async ({ page }) => {
     const community = await defaultCommunity(page)
-    await page.goto(`/${community}/feedback`)
+    await page.goto(`/${community}`)
     await ready(page)
 
-    // Feedback's note says just "Privacy" (PrivacyNote's `short`) — the
-    // same as the desktop footer's link, so look for it in the page itself.
-    const link = page.getByRole('main').getByRole('link', { name: /privacy/i })
+    const link = page.getByRole('navigation', { name: 'About the guide' }).getByRole('link', { name: /privacy/i })
     await expect(link).toBeVisible()
     await expect(link).toHaveAttribute('href', `/${community}/privacy`)
   })

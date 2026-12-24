@@ -28,7 +28,6 @@ import DragList, { AddMenu, InnerRow, ListCard, OrderRow } from './DragList'
 const BUILT_IN_LABELS: Record<string, string> = {
   categories: 'Home / all categories',
   map: 'Map',
-  feedback: 'Feedback form',
   browse: 'Browse (every category, grouped)',
   you: 'You (saved places and searches)',
   changes: 'What changed (held back from the site)',
@@ -38,7 +37,6 @@ const BUILT_IN_LABELS: Record<string, string> = {
 const OPENS: Record<string, string> = {
   categories: 'the home page',
   map: 'the Map',
-  feedback: 'the Feedback form',
   browse: 'the Browse page',
   you: 'You',
   changes: 'What changed',
@@ -48,7 +46,6 @@ const OPENS: Record<string, string> = {
 const PLACE_NAMES: Record<string, string> = {
   categories: 'Home',
   map: 'Map',
-  feedback: 'Feedback',
   browse: 'Browse',
   you: 'You',
   changes: 'What changed',

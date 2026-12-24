@@ -332,7 +332,7 @@ export function categoryAddButton(page: Page): Locator {
 export function addButton(page: Page) {
   return page
     .getByRole('button', { name: 'Tell us', exact: true })
-    .and(page.getByTestId('header-add').or(page.getByTestId('home-tell-us')))
+    .and(page.getByTestId('header-add').or(page.getByTestId('home-tell-us')).or(page.getByTestId('rail-tell-us')))
     .filter({ visible: true })
 }
 

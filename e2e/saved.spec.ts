@@ -160,7 +160,8 @@ test.describe('saved places', () => {
     await ready(page)
     const heading = page.getByTestId('you-places').getByRole('heading', { name: 'Places' })
     await expect(heading).toBeVisible()
-    const photo = await page.getByTestId('category-hero').locator('> div').first().boundingBox()
+    // The title itself: its frame holds the whole page and the rail since Dec 24.
+    const photo = await page.getByTestId('category-hero').getByRole('heading', { level: 1 }).boundingBox()
     const top = (await heading.boundingBox())!.y
     expect(photo, 'the title').not.toBeNull()
     expect(top, 'the Places heading starts below the title').toBeGreaterThanOrEqual(photo!.y + photo!.height)

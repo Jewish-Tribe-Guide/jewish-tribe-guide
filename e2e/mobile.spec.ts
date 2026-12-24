@@ -122,7 +122,7 @@ test.describe('mobile', { tag: '@mobile' }, () => {
   // 44px tap target now, the words about 25px over the bar (58px until the
   // footer moved down to the bar on Nov 14). Positional, so
   // jsdom can't see it.
-  test('Feedback, About and Privacy are each a full tap target, near the tab bar but not crowded by it', async ({ page }) => {
+  test('About and Privacy are each a full tap target, near the tab bar but not crowded by it', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}`)
     await ready(page)

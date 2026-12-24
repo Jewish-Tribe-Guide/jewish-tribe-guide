@@ -26,9 +26,9 @@ type Row = {
   hero_title: string
   mission: string
   logo_url: string | null
-  feedback_enabled: boolean
-  feedback_heading: string
-  feedback_success_message: string
+  // feedback_enabled, feedback_heading and feedback_success_message are
+  // still columns, unread since Dec 24: the Feedback page went (Tell us
+  // takes its notes), and the columns keep their defaults.
   mobile_tabs: unknown
   search_placeholder: string | null
   desktop_nav_items: unknown
@@ -149,9 +149,6 @@ function toSettings(row: Row | null, fallback: SiteSettings = SITE_SETTINGS_DEFA
     heroTitle: row.hero_title,
     mission,
     logoUrl: row.logo_url,
-    feedbackEnabled: row.feedback_enabled,
-    feedbackHeading: row.feedback_heading,
-    feedbackSuccessMessage: row.feedback_success_message,
     mobileTabs: toMobileTabs(row.mobile_tabs),
     searchPlaceholder: row.search_placeholder || fallback.searchPlaceholder,
     desktopNavItems: toDesktopNavItems(row.desktop_nav_items),
@@ -269,9 +266,6 @@ export async function updateSiteSettings(
         hero_title: merged.heroTitle,
         mission: merged.mission,
         logo_url: merged.logoUrl,
-        feedback_enabled: merged.feedbackEnabled,
-        feedback_heading: merged.feedbackHeading,
-        feedback_success_message: merged.feedbackSuccessMessage,
         mobile_tabs: merged.mobileTabs,
         search_placeholder: merged.searchPlaceholder,
         desktop_nav_items: merged.desktopNavItems,
