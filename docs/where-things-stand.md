@@ -1553,9 +1553,16 @@ off is a change to the site, not built. It also means every post
 needs a real reason behind it: "Popular" from what people open, "New"
 from when a place was added. K2's thin week leaned on Place of the
 day and needs another always-true post (open now, this Shabbos).
-To settle: the rail repeats two posts (Food open, candle lighting);
-what "popular" counts; pictures when a place or event has none. Drawn
-only.
+**"Just a mixture of what's happening now"** (the user, Dec 24, on
+K3). So nothing in the feed is a pick or a favourite: the popular
+place came out of K3, and the next minyan and the eruv's status for
+Shabbos went in. Every post is something true today: an event tonight,
+what's open, a new place, candles and the eruv, the next minyan, an
+event this week.
+To settle: the rail's Right now and Coming up now repeat the feed
+(Food open, the next minyan, candle lighting), so the rail needs
+another job or a smaller one; pictures when an event has none; the
+phone (J3 stands: one more row in Right now). Drawn only.
 
 **Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
 the user: "Yes, draw them"; his reason for wanting it: to assure
