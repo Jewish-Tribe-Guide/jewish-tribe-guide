@@ -1064,6 +1064,14 @@ cities** (Dec 23; the user: "Yes, start it").
 NOT DONE: what a matched hospital's entries read like against Refuah's
 own page (the comparing was checked on Philly in October, not here);
 anything live.
+**Decided the same day: Refuah is the source** (the user, asked what
+a bikur cholim watch is for, and whether Refuah is good enough to be
+it: "I think refuah can be the source"). So it is not checked against
+each local organisation's own pages, and the watch stays as it is: on
+the hospital's page, from Refuah, a person approving. What Claude said
+it would want from the watch, for the record: the right help on the
+right hospital, nothing missing that exists, kept current, silent where
+nothing is known, little work for the admin.
 
 **Philly's shuls as proposals, the dry run** (Dec 23; the user: "Yes,
 run it"). `scripts/trial/phillyProposals.mts`: every Philly shul on the
