@@ -13,7 +13,7 @@ import { hostFieldsOf, whenFieldOf } from '@/lib/whenField'
 import { dayInTimezone } from '@/lib/isoDay'
 import { useCommunityTimezone } from '@/lib/communityContext'
 import { notCheckedLine } from '@/lib/fieldCoverage'
-import { fitsPlaceWatch, isPlaceSourceChoice, isPlaceWatchChoice, listedJobs, placeWatches, placeWatchLine, sourceChoices, sourceLabel, type PlaceSourceChoice, type PlaceWatchChoice, type PlaceWatched, type WatchSourceKey } from '@/lib/watchList'
+import { fitsPlaceWatch, placeWatches, type PlaceWatched, type WatchSourceKey } from '@/lib/watchList'
 import { websiteWatchOf } from '@/lib/eruvJob'
 import AddPlace from './AddPlace'
 import AddWhat from './AddWhat'
@@ -26,12 +26,19 @@ import { coverageOf, useWatchJobsAndReload } from './useWatchJobs'
 import { moveBackTo, moveTo } from './useScreenHistory'
 import { useAdminApi } from './useAdminApi'
 import { FiltersButton, PlacesFiltersSheet, type PlacesMenu } from './PlacesFilters'
+import { listKey, ListsRow, ListsScreen, OneListHead, type ReadList } from './PlacesLists'
 
 // Places (the admin redesign's step 3, board 5): every listing in one list.
-// Find one by name, narrow by four menus (what's on the site, its category,
-// the Watches job checking it and where it reads it from; on a phone, in a
-// Filters sheet), open it to edit it on the spot (no suggest-then-approve),
-// archive it, or bring an archived one back.
+// Find one by name, narrow by what's on the site, its category and "Not
+// checked" (on a phone, in a Filters sheet), open it to edit it on the spot
+// (no suggest-then-approve), archive it, or bring an archived one back.
+//
+// Until Dec 24 it had two more menus, Watch and Source (boards L0 to L6;
+// the user: "do we want watches and source anymore? does an admin think
+// like that"). What an admin asks about upkeep is one thing, whether
+// anything isn't checked, so that is the one filter left; and the lists
+// added to the site are a row at the top (PlacesLists), each with its
+// places.
 
 
 /** How many rows show before "Show all". */
@@ -57,36 +64,37 @@ function categoryFromAddress(): string {
   return new URLSearchParams(window.location.search).get('category') ?? ''
 }
 
-/** The job and the source the address narrows to: `?watch=` and
- *  `?source=` (a job page's From rows land there). */
-function watchFromAddress(): { watch: PlaceWatchChoice; source: PlaceSourceChoice } {
-  const params = new URLSearchParams(window.location.search)
-  const watch = params.get('watch')
-  const source = params.get('source')
-  return { watch: isPlaceWatchChoice(watch) ? watch : 'any', source: isPlaceSourceChoice(source) ? source : 'any' }
+/** Whether the address asks for the places nothing checks: `?watch=nothing`
+ *  (the name it had as the Watch menu's choice, so old links land). */
+function uncheckedFromAddress(): boolean {
+  return new URLSearchParams(window.location.search).get('watch') === 'nothing'
 }
 
-/** What the four menus have picked. */
-type Choice = { show: PlaceShow; category: string; watch: PlaceWatchChoice; source: PlaceSourceChoice }
-const ANY: Choice = { show: 'site', category: '', watch: 'any', source: 'any' }
+/** What the filters have picked. `watch`: 'nothing' for Not checked. */
+type Choice = { show: PlaceShow; category: string; watch: 'any' | 'nothing' }
+const ANY: Choice = { show: 'site', category: '', watch: 'any' }
 
 /** The place open (`?place=`) or the category being added to (`?add=`):
  *  each a screen of its own, with its own address and entry, so Back,
  *  Forward and a reload land on it. */
-function openFromAddress(): { place: string | null; add: string | null; picked: boolean } {
+function openFromAddress(): { place: string | null; add: string | null; picked: boolean; lists: string | null } {
   const params = new URLSearchParams(window.location.search)
-  return { place: params.get('place'), add: params.get('add'), picked: params.get('from') === 'pick' }
+  return { place: params.get('place'), add: params.get('add'), picked: params.get('from') === 'pick', lists: params.get('lists') }
 }
 
 /** This address with `place` or `add` (or neither: the list), the list's
  *  own choices kept and the steps of whatever was open dropped. `add: ''`
  *  is What are you adding?; `picked`, a category chosen there, so that
  *  screen's entry is under this one. */
-function listHref(open: { place?: string; add?: string; picked?: boolean } = {}): string {
+function listHref(open: { place?: string; add?: string; picked?: boolean; lists?: string } = {}): string {
   const url = new URL(withoutSteps(window.location.pathname, window.location.search), window.location.origin)
   url.searchParams.delete('place')
   url.searchParams.delete('add')
   url.searchParams.delete('from')
+  url.searchParams.delete('lists')
+  // Lists (`?lists=`) and one list (`?lists=<its name>`) are screens of
+  // their own; a place opened from a list keeps the list under it.
+  if (open.lists !== undefined) url.searchParams.set('lists', open.lists)
   if (open.place) url.searchParams.set('place', open.place)
   if (open.add !== undefined) url.searchParams.set('add', open.add)
   if (open.add && open.picked) url.searchParams.set('from', 'pick')
@@ -119,8 +127,9 @@ export default function PlacesList({ token }: { token: string }) {
   const [show, setShow] = useState<PlaceShow>('site')
   const [category, setCategory] = useState('')
   const [query, setQuery] = useState('')
-  const [watch, setWatch] = useState<PlaceWatchChoice>('any')
-  const [source, setSource] = useState<PlaceSourceChoice>('any')
+  const [watch, setWatch] = useState<Choice['watch']>('any')
+  // Lists ('') or one list (its name); null for neither.
+  const [lists, setLists] = useState<string | null>(null)
   const [sheet, setSheet] = useState(false)
   const [all, setAll] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -139,10 +148,9 @@ export default function PlacesList({ token }: { token: string }) {
       // and the category menu keep the two in step after that.
       setShow(showFromAddress())
       setCategory(categoryFromAddress())
-      const w = watchFromAddress()
-      setWatch(w.watch)
-      setSource(w.source)
+      setWatch(uncheckedFromAddress() ? 'nothing' : 'any')
       const open = openFromAddress()
+      setLists(open.lists)
       setOpenId(open.place)
       setAdding(open.add)
       setAddPicked(open.picked)
@@ -168,10 +176,12 @@ export default function PlacesList({ token }: { token: string }) {
       setOpenId(open.place)
       setAdding(open.add)
       setAddPicked(open.picked)
+      setLists(open.lists)
     }
     const onTapped = () => {
       setOpenId(null)
       setAdding(null)
+      setLists(null)
     }
     window.addEventListener('popstate', onPop)
     window.addEventListener(ADMIN_AREA_TAPPED, onTapped)
@@ -184,7 +194,24 @@ export default function PlacesList({ token }: { token: string }) {
   // Through Next's router, one move at a time (useScreenHistory.ts).
   function openPlace(id: string) {
     setOpenId(id)
-    void moveTo(router, 'push', () => listHref({ place: id }))
+    void moveTo(router, 'push', () => listHref({ place: id, ...(lists !== null ? { lists } : {}) }))
+    window.scrollTo?.(0, 0)
+  }
+
+  /** Lists (''), or one list by its name: each an entry of its own. */
+  function openLists(name: string) {
+    setLists(name)
+    setAll(false)
+    void moveTo(router, 'push', () => listHref({ lists: name }))
+    window.scrollTo?.(0, 0)
+  }
+
+  /** From one list back to Lists, or from Lists back to Places. */
+  function closeLists() {
+    const to = lists ? '' : null
+    void moveBackTo(router, 1, () => listHref(to === null ? {} : { lists: to }))
+    setLists(to)
+    setAll(false)
     window.scrollTo?.(0, 0)
   }
 
@@ -216,7 +243,7 @@ export default function PlacesList({ token }: { token: string }) {
         if (!open.place && open.add === null) return 0
         return 1 + stepCount(window.location.search) + (open.add && open.picked ? 1 : 0)
       },
-      () => listHref(),
+      () => listHref(lists !== null ? { lists } : {}),
     )
     setOpenId(null)
     setAdding(null)
@@ -271,7 +298,7 @@ export default function PlacesList({ token }: { token: string }) {
     if (!c) return undefined
     return { ...placeWatches(c), unchecked: c.notWatched.length > 0 }
   }
-  const choice: Choice = { show, category, watch, source }
+  const choice: Choice = { show, category, watch }
   /** The category picked, when it's a page of dated things (board N7). */
   const datedOf = (id: string): DatedPage | null => {
     const page = id ? categoriesById.get(id) : undefined
@@ -281,22 +308,18 @@ export default function PlacesList({ token }: { token: string }) {
   const dated = datedOf(category)
   /** The places a choice leaves, `leave` a menu not counted: each menu
    *  counts what the others and the search leave it. */
-  const placesFor = (c: Choice, leave?: 'category' | 'watch' | 'source') =>
+  const placesFor = (c: Choice, leave?: 'category' | 'watch') =>
     filterPlaces(places, { show: c.show, category: leave === 'category' ? undefined : c.category || undefined, query, dated: leave === 'category' ? null : datedOf(c.category) }).filter((p) =>
-      fitsPlaceWatch(watchedOf(p), leave === 'watch' ? 'any' : c.watch, leave === 'source' ? 'any' : c.source),
+      fitsPlaceWatch(watchedOf(p), leave === 'watch' ? 'any' : c.watch, 'any'),
     )
   const menusFor = (c: Choice): (PlacesMenu & { line?: Record<string, string> })[] => {
     const counts = placeCounts(places, c.category || undefined, datedOf(c.category))
-    // Category, Watch and Source: only what the other menus and the search
-    // leave something in, with how many (the user, Nov 4), and the one
-    // picked even once it's emptied.
+    // Category: only what the other filters and the search leave
+    // something in, with how many (the user, Nov 4), and the one picked
+    // even once it's emptied. Not checked: how many nothing checks.
     const besideCategory = placesFor(c, 'category')
     const inCategory = (id: string) => besideCategory.filter((p) => p.category === id).length
-    const besideWatch = placesFor(c, 'watch').map(watchedOf)
-    const byJob = (id: PlaceWatchChoice) => besideWatch.filter((w) => fitsPlaceWatch(w, id, 'any')).length
-    const besideSource = placesFor(c, 'source').map(watchedOf)
-    const bySource = (key: WatchSourceKey) => besideSource.filter((w) => w?.sources.includes(key)).length
-    const sources = sourceChoices([...besideSource.flatMap((w) => w?.sources ?? []), ...(c.source === 'any' ? [] : [c.source])])
+    const unchecked = placesFor(c, 'watch').filter((p) => fitsPlaceWatch(watchedOf(p), 'nothing', 'any')).length
     return [
       { key: 'show', name: 'On the site', value: c.show, options: placeShows(datedOf(c.category)).map((s) => ({ value: s.show, label: s.label, count: counts[s.show] })) },
       {
@@ -305,18 +328,8 @@ export default function PlacesList({ token }: { token: string }) {
         value: c.category,
         options: [{ value: '', label: 'All categories' }, ...listingCategories.filter((x) => x.id === c.category || inCategory(x.id) > 0).map((x) => ({ value: x.id, label: x.pluralLabel, count: inCategory(x.id) }))],
       },
-      {
-        key: 'watch',
-        name: 'Watch',
-        value: c.watch,
-        options: [
-          { value: 'any', label: 'Any watch' },
-          { value: 'nothing', label: 'Nothing', count: byJob('nothing') },
-          ...listedJobs([]).filter((j) => j.id === c.watch || byJob(j.id) > 0).map((j) => ({ value: j.id, label: j.name, count: byJob(j.id) })),
-        ],
-        line: { nothing: 'Something on it isn’t checked' },
-      },
-      { key: 'source', name: 'Source', value: c.source, options: [{ value: 'any', label: 'Any source' }, ...sources.map((k) => ({ value: k, label: sourceLabel(k), count: bySource(k) }))] },
+      // A menu in the phone's sheet; a pill of its own on a computer.
+      { key: 'watch', name: 'Checked', value: c.watch, options: [{ value: 'any', label: 'All places' }, { value: 'nothing', label: 'Not checked', count: unchecked }] },
     ]
   }
   const rowsFor = (c: Choice) => {
@@ -325,7 +338,22 @@ export default function PlacesList({ token }: { token: string }) {
     if (c.watch === 'nothing') out.sort((a, b) => Number(!!coverage?.get(b.id)?.mainMissing) - Number(!!coverage?.get(a.id)?.mainMissing))
     return out
   }
-  const rows = rowsFor(choice)
+  // The lists being read (the nightly job's own, nightKinds' tracked), and
+  // how many of the guide's places are on each.
+  const onList = (name: string) => places.filter((p) => p.status === 'approved' && watchedOf(p)?.sources.some((k) => k.startsWith('list:') && listKey(k.slice(5)) === listKey(name)))
+  const readLists: ReadList[] = (jobs.runs?.kinds.find((k) => k.id === 'kosher')?.tracked ?? []).flatMap((t) => {
+    if (!t.watch?.active) return []
+    const its = onList(t.name)
+    // The page most of its places are on: a list is of one kind of place.
+    const pages = new Map<string, number>()
+    for (const p of its) pages.set(p.category, (pages.get(p.category) ?? 0) + 1)
+    const page = [...pages].sort((a, b) => b[1] - a[1])[0]?.[0]
+    return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: categoriesById.get(page)?.pluralLabel } : {}) }]
+  })
+  const oneList = lists ? readLists.find((l) => l.name === lists) : undefined
+  if (lists === '' || (lists && !oneList)) return <ListsScreen lists={readLists} api={api} onOpen={openLists} onBack={closeLists} onChanged={reload} />
+
+  const rows = oneList ? onList(oneList.name).sort((a, b) => a.name.localeCompare(b.name)) : rowsFor(choice)
   const menus = menusFor(choice)
   const narrowing = (Object.keys(ANY) as (keyof Choice)[]).filter((k) => choice[k] !== ANY[k]).length
   /** Sets one menu's choice, and the address with it. */
@@ -337,28 +365,19 @@ export default function PlacesList({ token }: { token: string }) {
       // Past is only a page of dated things' (board N7).
       if (show === 'past' && !datedOf(v)) pick('site')
     }
-    if (key === 'watch') setWatch(v as PlaceWatchChoice)
-    if (key === 'source') setSource(v as PlaceSourceChoice)
+    if (key === 'watch') setWatch(v === 'nothing' ? 'nothing' : 'any')
     setAddressParam(key, v, key === 'category' ? '' : 'any')
   }
   // Every place, not just the ones showing: a name another place has
   // says its street even when the other is filtered out.
   const shared = sharedNames(places)
   const lineOf = (p: AdminPlace) => {
-    const w = watchedOf(p)
     const c = coverage?.get(p.id)
     if (watch === 'nothing' && c) return <span className="text-amber-800">{notCheckedLine(c)}</span>
     const own = placeLine(p, shared.has(nameKey(p.name)), dated)
     const warn = p.status === 'approved' && !p.hasAddress
-    const jobsLine = w?.jobs.length ? placeWatchLine(w.jobs) : ''
-    if (!own && !jobsLine) return undefined
-    return (
-      <>
-        {own && <span className={warn ? 'text-amber-800' : ''}>{own}</span>}
-        {own && jobsLine && ' · '}
-        {jobsLine}
-      </>
-    )
+    // Which watch checks it isn't said on its row since Dec 24.
+    return own ? <span className={warn ? 'text-amber-800' : ''}>{own}</span> : undefined
   }
   // A hidden place's pill takes the category's spot at the right, and the
   // category goes under the name (board S4).
@@ -383,6 +402,19 @@ export default function PlacesList({ token }: { token: string }) {
   }
   return (
     <div className="flex flex-col gap-4">
+      {oneList && (
+        <OneListHead
+          list={oneList}
+          api={api}
+          onBack={closeLists}
+          onRemoved={async () => {
+            closeLists()
+            await reload()
+          }}
+        />
+      )}
+      {!oneList && (
+      <>
       <label className={ADMIN_SEARCH}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
           <circle cx="7" cy="7" r="4.5" />
@@ -405,16 +437,16 @@ export default function PlacesList({ token }: { token: string }) {
         {narrow === true ? (
           <FiltersButton narrowing={narrowing} onClick={() => setSheet(true)} />
         ) : (
-          menus.map((m) => (
-            <AdminMenu
-              key={m.key}
-              name={m.name}
-              value={m.value}
-              disabled={(m.key === 'watch' || m.key === 'source') && !coverage}
-              options={m.options.map((o) => ({ ...o, line: m.line?.[o.value] }))}
-              onChange={(v) => choose(m.key, v)}
-            />
-          ))
+          <>
+            {menus
+              .filter((m) => m.key !== 'watch')
+              .map((m) => (
+                <AdminMenu key={m.key} name={m.name} value={m.value} options={m.options} onChange={(v) => choose(m.key, v)} />
+              ))}
+            <button type="button" aria-pressed={watch === 'nothing'} disabled={!coverage} onClick={() => choose('watch', watch === 'nothing' ? 'any' : 'nothing')} className={`${headingButton(watch === 'nothing')} disabled:opacity-50`}>
+              Not checked
+            </button>
+          </>
         )}
         {adding === null && narrow !== undefined && (
           <button
@@ -440,13 +472,16 @@ export default function PlacesList({ token }: { token: string }) {
           }}
         />
       )}
+      {readLists.length > 0 && show === 'site' && !query && !category && watch === 'any' && <ListsRow lists={readLists} onOpen={() => openLists('')} />}
+      </>
+      )}
 
       <p className="-mb-2 m-0 text-sm font-semibold text-slate-600">
         {rows.length} {rows.length === 1 ? 'place' : 'places'}
       </p>
 
       {rows.length === 0 ? (
-        <AdminEmpty>{query || category || watch !== 'any' || source !== 'any' ? 'No places match.' : show === 'site' ? 'No places yet.' : 'Nothing to do.'}</AdminEmpty>
+        <AdminEmpty>{oneList ? 'None of the guide’s places is on it.' : query || category || watch !== 'any' ? 'No places match.' : show === 'site' ? 'No places yet.' : 'Nothing to do.'}</AdminEmpty>
       ) : (
         <section aria-label="Places" className={ADMIN_CARD}>
           {shown.map((p) => (
