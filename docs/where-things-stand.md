@@ -1753,6 +1753,10 @@ ones go here the day they're said. Swept from messages Dec 12–16.
     as the source, but I also know it's working the old way and not
     sure if there's something we'd want to do to bring it in with the
     way we're doing watches now."
+  **Decided the same turn: bikur cholim is the first expansion, after
+  Philly** (the user: "Yes, bikur cholim"). One expansion at a time,
+  each with a fresh-city test before it is trusted; then finding a
+  city's restaurant lists properly; then mikvah finding, eruv, events.
 - **Finding kosher places where the agency's list is poor** (Dec 23,
   the user, of KCL's list of bare names: "If KCL is the only problem
   child I'm fine with that. I just want to make sure the average
