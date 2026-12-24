@@ -110,6 +110,10 @@ Still to do from that hour:
     taken for before it's sent, "Anything we should know?", what was
     added today, and by hand as one row at the foot with its own page.
     M5 is the other way, picking the kind first. My pick is M1.
+    The user's idea, Dec 24, asked as a question, not decided: a first
+    screen choosing "add by hand" or "have the guide add it", then M5
+    for the guide's way. My answer: no chooser screen; M1 with by hand
+    as its foot row, and M5's kinds as M1's three cards.
   - Add to You on a phone (Y0 today; Y1 to Y3): opens full with shuls
     near you and places opened lately, results as plain rows in the
     sheet, the bookmark fills and the sheet stays. "Opened lately"
