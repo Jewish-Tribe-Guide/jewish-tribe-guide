@@ -1,0 +1,139 @@
+import { listFoodType } from './kosherListFood'
+import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
+import { DEFAULT_READER_MODEL } from './readQuestion'
+
+// ── A list of places, read off its page (Dec 24) ──────────────────────────
+// The reader the trials judged on certifiers' lists in other cities
+// (scripts/trial/kosherLists.mts, Dec 21-23), moved here so the Add box can
+// take a list (placeDraftRun.ts). The user: "A list is a list of places."
+// The page is cut into pieces a reading can hold (listPieces.ts) and each
+// is read by the AI; then code keeps only what the page's own words bear
+// out: a name that isn't in the page's words is dropped, Meat/Dairy only
+// as the page's words for the place say it (kosherListFood.ts), a place the
+// list says is no longer certified or that serves only its own people is
+// left out. Nothing here saves anything. Server-only.
+
+export type ListedPlace = {
+  name: string
+  address?: string
+  city?: string
+  state?: string
+  kind?: string
+  notes?: string
+  agency?: string
+  store_type?: string
+  food_type?: string
+  all_kosher?: boolean | null
+  not_kosher?: string
+  still_certified?: boolean | null
+  own_people_only?: boolean | null
+}
+
+// A listing's own choices, as Philly's food page has them (Dec 21).
+const STORE_TYPES = ['Restaurant', 'Bakery', 'Ice Cream & Treats', 'Catering', 'Scheduled Deliveries', 'Food Truck']
+const FOOD_TYPES = ['Meat', 'Dairy', 'Parve']
+
+export const LIST_PROMPT = `You are reading part of a kosher certification agency's own web page or PDF: its list of the places it certifies (restaurants, bakeries, caterers, stores, takeout, food trucks, factories, and so on).
+
+List every place in this part, exactly as the page gives it. For each:
+- name: the place's name as the page spells it
+- address: the street address as given, or "" if none
+- city: the city or town as given, or ""
+- state: the state, province or country as given, or ""
+- kind: what the page calls it (Restaurant, Bakery, Caterer, Manufacturing facility…), or ""
+- notes: anything the page says about its kosher status (Meat, Dairy, Pareve, Pas Yisroel, Cholov Yisroel, "bar drinks not supervised", closed for renovation…), in few words, or ""
+- agency: the agency the page says supervises it, only if this page names an agency per place, else ""
+- store_type: one of ${STORE_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page's words for the place plainly say it; a grocery, a supermarket, a factory or a product is none of these, so ""
+- food_type: one of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page says the place is meat (fleishig), dairy (milchig, chalav, cholov) or pareve; else ""
+- all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
+- not_kosher: what the page says isn't under the supervision, in few words, or ""
+- still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
+- own_people_only: true if the page's words (its name, kind or notes) show it is a kitchen or food service only for its own people, where a visitor can't buy food: a shul's, school's, camp's, nursing home's or hospital's kitchen, a dining hall for an institution's own students or residents, a meal program, a factory, a wholesaler, a supplier to other businesses; false if it's a place anyone can buy food from (a restaurant, bakery, store, supermarket, grocery, butcher, fish store, caterer, a café or dining hall on a campus, at a Hillel or in a shul that sells meals to visitors); a word in its name ("Factory", "Kitchen") or a list's label ("Cafe", "Restaurant") is not enough to say true: only words saying it doesn't sell to the public (manufacturing facility, wholesale, food program, members or residents only) do. A kitchen in a shul, school, camp or other institution ("Kosher Kitchen @ Congregation …") is true unless the page says it sells meals to visitors; a dining hall or café is not a kitchen; null if the words don't tell
+
+Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
+
+A heading applies to every place under it until the next heading of its kind: places under "No longer certified" are still_certified false, places under "Dairy" are Dairy, places under a town's name are in that town. A part after the first may begin by telling you the heading the part before ended under, and showing that part's last lines again: use the heading, and follow what it says about those lines.
+
+Also give stated_count if the page says how many places it lists ("Showing 76 of 76"), and updated if it gives a date the list was updated or printed; else null. And heading_at_end: the heading or headings the last place of this part sits under, as the page writes them ("Restaurants — Dairy", "No longer certified"), or "" if it sits under none.
+
+Answer as JSON: {"places":[...],"stated_count":null,"updated":null,"heading_at_end":""}`
+
+type Reading = { places: ListedPlace[]; stated_count?: number | null; heading_at_end?: string | null }
+type Opts = { apiKey: string; model?: string; fetchImpl?: typeof fetch }
+
+async function readPiece(who: string, url: string, text: string, n: number, of: number, intro: string, { apiKey, model = DEFAULT_READER_MODEL, fetchImpl = fetch }: Opts): Promise<Reading> {
+  const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model,
+      response_format: { type: 'json_object' },
+      messages: [
+        { role: 'system', content: LIST_PROMPT },
+        { role: 'user', content: `${who}'s list, ${url}. Part ${n} of ${of}:\n\n${intro ? `${intro}\n` : ''}${text}` },
+      ],
+    }),
+    signal: AbortSignal.timeout(180_000),
+  })
+  const body = (await res.json().catch(() => ({}))) as { error?: { message?: string }; choices?: { message?: { content?: string } }[] }
+  if (!res.ok) throw new Error(`${res.status} ${body.error?.message ?? ''}`)
+  const raw = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as Reading
+  const read = Array.isArray(raw.places) ? raw.places.filter((p) => p && typeof p.name === 'string' && p.name.trim()) : []
+  // Meat, Dairy or Parve only as the page's own words for the place say
+  // it: the AI's answer alone is never kept.
+  const names = read.map((p) => p.name)
+  return { places: read.map((p) => ({ ...p, food_type: listFoodType(p, text, names).value })), stated_count: raw.stated_count ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
+}
+
+/** Letters and digits only, for finding a name in the page's words. */
+const bare = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '')
+
+export type ListRead = {
+  places: ListedPlace[]
+  /** Whether every piece was read and the count agrees with the page's own. */
+  whole: boolean
+  /** Left out by rule: no longer certified, or serving only its own people. */
+  leftOut: number
+  /** Names the reading gave that the page's words don't have: dropped. */
+  notOnPage: number
+}
+
+/** The places a list's page names. `who`: whose list it is, for the
+ *  reader. A piece that fails is skipped, and the reading says it isn't
+ *  the whole list. */
+export async function readPlaceList(who: string, url: string, text: string, opts: Opts): Promise<ListRead> {
+  const parts = listPieces(text)
+  const byPart: ListedPlace[][] = []
+  let stated: number | null = null
+  let failed = 0
+  let heading: string | null = null
+  for (const [i, part] of parts.entries()) {
+    try {
+      const r = await readPiece(who, url, part.text, i + 1, parts.length, pieceIntro(part, heading), opts)
+      byPart.push(r.places)
+      heading = r.heading_at_end ?? null
+      stated ??= r.stated_count ?? null
+    } catch {
+      failed++
+      // The part after a failed one starts with no heading known.
+      heading = null
+      byPart.push([])
+    }
+  }
+  const all = joinPieces(byPart)
+  const dropped = all.filter((p) => p.still_certified === false || ownPeopleOnly(p))
+  const kept = all.filter((p) => !dropped.includes(p))
+  const words = bare(text)
+  const places = kept.filter((p) => words.includes(bare(p.name)))
+  return { places, whole: readWhole({ piecesFailed: failed, places: all.length, statedCount: stated }).whole, leftOut: dropped.length, notOnPage: kept.length - places.length }
+}
+
+const STREET = /\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z][A-Za-z.’']+(?:\s+[A-Z][A-Za-z.’']+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway)\b\.?/g
+
+/** Whether a page is a list of places and not one place's own site: it
+ *  gives many street addresses. A restaurant with three branches gives
+ *  three; a certifier's list gives dozens. */
+export const LIST_ADDRESSES = 8
+export function looksLikeList(text: string): boolean {
+  return new Set([...text.matchAll(STREET)].map((m) => m[0].toLowerCase().replace(/[.\s]+/g, ' ').trim())).size >= LIST_ADDRESSES
+}
