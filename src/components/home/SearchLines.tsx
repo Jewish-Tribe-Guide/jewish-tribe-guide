@@ -31,6 +31,8 @@ export default function SearchLines({
   categories,
   onPick,
   roundSave = false,
+  flat = false,
+  label = 'Where to go',
   className = '',
 }: {
   lines: SearchLine[]
@@ -39,6 +41,12 @@ export default function SearchLines({
   onPick: (line: SearchLine) => void
   /** The bigger, tinted save button (SaveButton's `round`): You's search. */
   roundSave?: boolean
+  /** Plain rows in whatever holds them, with no card of their own and no
+   *  tint on the first (Add to You's sheet, board Y2, Dec 24: "rows in
+   *  the sheet, not a bubble over it"). */
+  flat?: boolean
+  /** The list's name, where "Where to go" isn't it. */
+  label?: string
   className?: string
 }) {
   const { isPinned, toggle: togglePlace } = usePinned()
@@ -57,23 +65,24 @@ export default function SearchLines({
   }
   return (
     <div
-      className={`overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-[0_4px_10px_rgba(15,23,42,0.06),0_20px_40px_rgba(15,23,42,0.12)] ${className}`}
+      className={`text-left ${flat ? '-mx-4' : 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_10px_rgba(15,23,42,0.06),0_20px_40px_rgba(15,23,42,0.12)]'} ${className}`}
       data-testid="search-lines"
+      data-flat={flat || undefined}
     >
-      <ul role="listbox" aria-label="Where to go">
+      <ul role="listbox" aria-label={label}>
         {lines.map((line, i) => (
           <li
             key={line.key}
             role="option"
-            aria-selected={i === 0}
-            className={`flex items-center ${i > 0 ? 'border-t border-slate-100' : ''} ${i === 0 ? 'bg-primary/[0.07]' : ''}`}
+            aria-selected={i === 0 && !flat}
+            className={`flex items-center ${i > 0 ? 'border-t border-slate-100' : ''} ${i === 0 && !flat ? 'bg-primary/[0.07]' : ''}`}
           >
-            <LineLink line={line} first={i === 0} onPick={onPick}>
+            <LineLink line={line} first={i === 0 && !flat} onPick={onPick}>
               <LineIcon line={line} categories={categories} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[0.96875rem] font-bold text-ink">{line.title}</span>
                 {line.sub && (
-                  <span className={`flex items-center gap-1.5 text-[0.84375rem] ${i === 0 ? 'font-semibold text-blue-900' : 'text-slate-500'}`}>
+                  <span className={`flex items-center gap-1.5 text-[0.84375rem] ${i === 0 && !flat ? 'font-semibold text-blue-900' : 'text-slate-500'}`}>
                     {line.tone && <span aria-hidden="true" data-testid="search-line-tone" data-tone={line.tone} className={`h-2 w-2 shrink-0 rounded-full ${TONE_DOT[line.tone]}`} />}
                     <span className="truncate">{line.sub}</span>
                   </span>
