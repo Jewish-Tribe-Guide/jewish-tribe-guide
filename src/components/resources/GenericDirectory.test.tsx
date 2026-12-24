@@ -338,7 +338,8 @@ describe('GenericDirectory', () => {
     // offers the rest of the guide. That was the ✕ on "in Grocery Stores",
     // which a phone no longer shows.
     // Nov 27 (board R2): no "Search the whole guide"; Add what was
-    // searched for, opening Add to this page (S2) already searching for it.
+    // searched for. It opened Add to this page (S2), a form, already
+    // searching for it, until Dec 24: it opens Tell us with it written in.
     it('found nothing: says where it looked, asks the group, and adds what was searched for', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
@@ -349,8 +350,9 @@ describe('GenericDirectory', () => {
       expect(card.getByRole('button', { name: 'Ask in a WhatsApp group' })).toBeInTheDocument()
       expect(screen.queryByTestId('add-typed')).not.toBeInTheDocument()
       await user.click(card.getByRole('button', { name: 'Add rugelach' }))
-      expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue('rugelach')
+      const box = await screen.findByRole('dialog', { name: 'Tell us' })
+      expect(within(box).getByRole('textbox')).toHaveValue('rugelach')
+      expect(screen.queryByRole('dialog', { name: 'Add to Grocery Stores' })).not.toBeInTheDocument()
     })
 
     // Dec 14 (board M5): a search that finds something ends with what it
@@ -386,21 +388,21 @@ describe('GenericDirectory', () => {
     expect(screen.queryByRole('button', { name: 'Clear search & filters' })).not.toBeInTheDocument()
   })
 
-  it('opens Add to this page from the empty state', async () => {
+  // It opened Add to this page, a form, until Dec 24.
+  it('opens Tell us from the empty state', async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
     const category = makeCategory({ label: 'Grocery Store', pluralLabel: 'Grocery Stores' })
     renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} onAdd={onAdd} />)
 
     await user.click(screen.getByRole('button', { name: /Add grocery store/ }))
-    expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // The header's Tell us (tracker 115) opens the box, knowing this page:
-  // Add a place yourself goes straight to Add to it (S2).
-  it('opens the box from the header’s Tell us, adding to this category', async () => {
-    const user = userEvent.setup()
+  // The header's Tell us (tracker 115) opens the box. Under it sat "Add a
+  // place yourself", straight to Add to this page (S2), until Dec 24.
+  it('opens the box from the header’s Tell us, and the box is all there is', async () => {
     const onAdd = vi.fn()
     const category = makeCategory({
       label: 'Grocery Store',
@@ -412,11 +414,7 @@ describe('GenericDirectory', () => {
 
     act(() => requestTellUs())
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add a place yourself' }))
-    expect(screen.getByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
-    await user.type(screen.getByPlaceholderText('Search by name or address…'), 'Kosher Corner')
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Kosher Corner')
+    expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
     expect(onAdd).not.toHaveBeenCalled()
   })
 

@@ -228,22 +228,14 @@ describe('the Eruv page, on the shared category screen', () => {
   })
 
   // Nov 9, the user: "why can't a user add an eruv?". The page's Tell us is
-  // every category page's; Add a place yourself is the listing's form.
-  it('Tell us opens the box, and Add a place yourself sends a new eruv to the queue', async () => {
-    const user = userEvent.setup()
+  // every category page's. Under it "Add a place yourself" opened the
+  // listing's form until Dec 24: a new eruv is sent in words, as any place.
+  it('Tell us opens the box, the one way to send a new eruv', async () => {
     show()
     // The header's Tell us (board phone-layout-7), outside this page.
     act(() => requestTellUs())
     const box = await screen.findByRole('dialog', { name: 'Tell us' })
-    await user.click(within(box).getByRole('button', { name: 'Add a place yourself' }))
-    const adding = await screen.findByRole('dialog', { name: 'Add to Eruvim' })
-    // A page without addresses has nothing to search: straight to the form.
-    await within(adding).findByTestId('editor-list')
-    await user.click(within(adding).getByTestId('editor-row-name'))
-    await user.type(within(adding).getByLabelText('Name'), 'Overbrook Eruv')
-    await user.click(within(adding).getByRole('button', { name: 'Done' }))
-    await user.click(screen.getByRole('button', { name: 'Send' }))
-    await vi.waitFor(() => expect(posted).toHaveLength(1))
-    expect(posted[0]).toMatchObject({ operation: 'create', payload: { name: 'Overbrook Eruv', category: 'eruv-information' } })
+    expect(within(box).getByRole('textbox')).toBeInTheDocument()
+    expect(within(box).queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
   })
 })

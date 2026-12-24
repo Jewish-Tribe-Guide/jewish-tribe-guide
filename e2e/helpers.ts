@@ -320,8 +320,7 @@ export function categoryAddButton(page: Page): Locator {
   // that same commit.
   // "Add" since Oct 5; "Add or update" since Nov 27 (U1c, D1b); "Tell
   // us" since Dec 6 (tracker 115, P1/D1): a pill on a phone, a solid
-  // button in the site header on a computer, opening the box with this
-  // page's own Add a place yourself under it (openAddAPlace).
+  // button in the site header on a computer, opening the box.
   return addButton(page)
 }
 
@@ -336,26 +335,14 @@ export function addButton(page: Page) {
     .filter({ visible: true })
 }
 
-/** Tell us, then the box's Add a place yourself: on a category's page,
- *  that page's Add to … (S2); anywhere else, Add a place (S1). */
-export async function openAddAPlace(page: Page): Promise<void> {
-  await categoryAddButton(page).click()
-  await page.getByRole('dialog', { name: 'Tell us' }).getByRole('button', { name: 'Add a place yourself' }).click()
-}
-
-/** The add form: Tell us, Add a place yourself, a name typed and Next
- *  (the Google search itself needs a real Maps key and bills per search).
- *  A page without addresses goes straight to its form. Lands on the
- *  category's form of questions, in the box. */
-export async function openAddForm(page: Page): Promise<void> {
-  await openAddAPlace(page)
-  const add = page.getByRole('dialog', { name: /^Add to / })
-  const search = add.getByPlaceholder('Search by name or address…')
-  await expect(search.or(add.getByTestId('editor-list'))).toBeVisible()
-  if (await search.isVisible()) {
-    await search.fill('Kosher Corner')
-    await add.getByRole('button', { name: 'Next', exact: true }).click()
-  }
+/** The form of questions a visitor fills in: a listing's own Edit listing,
+ *  on a category page with listings. Until Dec 24 this was the add form,
+ *  reached by Tell us's "Add a place yourself", which went: a new place is
+ *  sent in words. The editor is the same one. */
+export async function openEditForm(page: Page): Promise<void> {
+  await page.getByRole('button', { name: /^Show details for / }).filter({ visible: true }).first().click()
+  await openListingEditor(page)
+  await expect(page.getByTestId('editor-list').filter({ visible: true })).toBeVisible()
 }
 
 /** Waits for the page to be settled enough to assert on.
