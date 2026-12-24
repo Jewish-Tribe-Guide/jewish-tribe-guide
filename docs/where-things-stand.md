@@ -1387,9 +1387,20 @@ one.
   their addresses, not all by eye).
 Against Atlanta: the same shape. What a list gave Atlanta's
 restaurants (certifier, Meat/Dairy), Dallas's lacked.
+**A place that calls itself Messianic is flagged and not filed as a
+shul** (the user, Dec 23: "Yes, flag it"). `saysMessianic.ts`, by
+code: its name, or a phrase on its site that says what it is ("a
+Messianic Jewish congregation", "Messiah Yeshua"), quoted. A shul's
+site that only uses the word (a class, the Messianic era) is not
+flagged. Run over the 799 shul pages saved in this week's trials:
+one place flagged, the Dallas one, and no real shul. The whole-listing
+draft now says so at the top and drafts nothing of a shul's for it.
+It is in the trial script only: no live watch or admin screen uses it
+yet.
 NOT DONE: an agency's name to its list, in code; reading a
 certificate a site links or shows as a picture (the certificate
-reader exists, for Philly's listings); the Messianic case.
+reader exists, for Philly's listings); the Messianic flag where a
+shul is added on the live site.
 
 **Drawing the eruv in other cities** (Dec 23; the user: "let's go back
 to drawing the eruv"). Fourteen eruv sites never read, each searched

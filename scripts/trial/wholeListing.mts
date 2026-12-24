@@ -11,6 +11,8 @@
 // - a food place: a short description and Meat/Dairy (foodSites.mts), and
 //   who certifies it as its own site says, by code (supervisionSaid.ts);
 // - a mikvah: its hours and notes (mikvah.mts).
+// A place that calls itself Messianic is flagged and not drafted as a
+// shul (saysMessianic.ts).
 // The pieces are the trial scripts that were each judged on their own;
 // this runs them and lays their answers out as one draft per place
 // (draft.json, draft.txt). A blank is a blank: nothing is filled in.
@@ -74,6 +76,7 @@ if (mikvahs.length) {
 // By code, here: the logo, and who certifies a food place.
 const { findLogo } = await import('../../src/lib/logoFinder')
 const { supervisionSaid } = await import('../../src/lib/supervisionSaid')
+const { saysMessianic } = await import('../../src/lib/saysMessianic')
 const { htmlToText } = await import('../../src/lib/menuReader')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 const { pageRenderer } = await import('../../src/lib/renderPage')
@@ -101,6 +104,15 @@ for (const p of googled) {
     kind: p.kind, name: p.name,
     place: p.google ? { address: p.google.address, phone: !!p.google.phone, hours: !!p.google.hours, status: p.google.businessStatus } : null,
     website: site, siteOpened: !!home, logo: logo?.url ?? null,
+  }
+  // A place that calls itself Messianic is not filed as a shul: said at
+  // the top, in its own words, and nothing of a shul's drafted for it
+  // (the user, Dec 23: "Yes, flag it").
+  const messianic = p.kind === 'shul' ? saysMessianic(p.name, home ? htmlToText(home.body) : '') : null
+  if (messianic) {
+    drafts.push({ kind: 'not a shul', name: p.name, flag: `It calls itself Messianic: “${messianic}”. Not filed as a shul; for a person.`, place: d.place, website: site })
+    out.push(`\n## ${p.name} (NOT A SHUL)`, `  flag: It calls itself Messianic: “${messianic}”. Not filed as a shul; for a person.`)
+    continue
   }
   if (p.kind === 'shul') {
     d.times = fresh.find((f) => f.shul === p.name)?.kept.map((k) => k.line) ?? []
