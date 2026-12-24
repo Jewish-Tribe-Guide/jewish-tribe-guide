@@ -22,8 +22,12 @@ import type { AdminApi } from '@/lib/adminApi'
 
 /** A list being read, as the nightly job keeps it (nightKinds' tracked). */
 /** `page`: the page its places are on ("Food"), when they're on one: a
- *  list is a list of one kind of place. */
-export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string }
+ *  list is a list of one kind of place. `events`: a calendar, which is a
+ *  list of events (the user, Dec 24: "A calendar is a list of events,
+ *  which are places"); until then a calendar was added on the Events
+ *  job's page under Watches (EventSources). An event doesn't keep which
+ *  calendar it came from, so a calendar has no count and no rows. */
+export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean }
 
 /** A list by its name, however it's written: the nightly job names it
  *  "Keystone-K" and a place's coverage "Keystone-K’s list". */
@@ -39,8 +43,8 @@ export function ListsRow({ lists, onOpen }: { lists: readonly ReadList[]; onOpen
   )
 }
 
-export function ListsScreen({ lists, api, onOpen, onBack, onChanged }: { lists: readonly ReadList[]; api: AdminApi; onOpen: (name: string) => void; onBack: () => void; onChanged: () => Promise<void> }) {
-  const [adding, setAdding] = useState(false)
+export function ListsScreen({ lists, api, calendars, onOpen, onBack, onChanged }: { lists: readonly ReadList[]; api: AdminApi; /** Whether the guide has a page of events for a calendar to fill. */ calendars: boolean; onOpen: (name: string) => void; onBack: () => void; onChanged: () => Promise<void> }) {
+  const [adding, setAdding] = useState<false | 'list' | 'calendar'>(false)
   const [url, setUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,12 +52,13 @@ export function ListsScreen({ lists, api, onOpen, onBack, onChanged }: { lists: 
     setBusy(true)
     setError(null)
     try {
-      await api.post('/api/admin/watches', { action: 'add', url: url.trim(), purpose: 'kosher' }, 'Could not read that list.')
+      if (adding === 'calendar') await api.post('/api/admin/watches/events', { action: 'add', url: url.trim() }, 'Could not read that calendar.')
+      else await api.post('/api/admin/watches', { action: 'add', url: url.trim(), purpose: 'kosher' }, 'Could not read that list.')
       setAdding(false)
       setUrl('')
       await onChanged()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not read that list.')
+      setError(err instanceof Error ? err.message : adding === 'calendar' ? 'Could not read that calendar.' : 'Could not read that list.')
     } finally {
       setBusy(false)
     }
@@ -66,7 +71,7 @@ export function ListsScreen({ lists, api, onOpen, onBack, onChanged }: { lists: 
       ) : (
         <section aria-label="Lists added" className={ADMIN_CARD}>
           {lists.map((l) => (
-            <AdminRow key={l.id} onClick={() => onOpen(l.name)} name={l.name} line={l.bad ? <span className="font-semibold text-amber-800">{l.status}</span> : undefined} aside={l.page ? `${l.page} · ${plural(l.places)}` : plural(l.places)} />
+            <AdminRow key={l.id} onClick={() => onOpen(l.name)} name={l.name} line={l.bad ? <span className="font-semibold text-amber-800">{l.status}</span> : undefined} aside={l.events ? 'Events' : l.page ? `${l.page} · ${plural(l.places)}` : plural(l.places)} />
           ))}
         </section>
       )}
@@ -78,7 +83,7 @@ export function ListsScreen({ lists, api, onOpen, onBack, onChanged }: { lists: 
             void add()
           }}
         >
-          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} aria-label="The list’s address" placeholder="The list’s address" inputMode="url" autoCapitalize="none" autoCorrect="off" className={sourceFieldClass} />
+          <input autoFocus value={url} onChange={(e) => setUrl(e.target.value)} aria-label={adding === 'calendar' ? 'The calendar’s address' : 'The list’s address'} placeholder={adding === 'calendar' ? 'The calendar’s address' : 'The list’s address'} inputMode="url" autoCapitalize="none" autoCorrect="off" className={sourceFieldClass} />
           {error && <p className="m-0 text-sm text-red-700">{error}</p>}
           <div className="flex gap-2">
             <button type="submit" disabled={busy || !url.trim()} className={`${FIELD_BUTTON} border border-primary bg-primary text-white`}>
@@ -90,9 +95,16 @@ export function ListsScreen({ lists, api, onOpen, onBack, onChanged }: { lists: 
           </div>
         </form>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} className="flex min-h-11 cursor-pointer items-center gap-2 self-start text-[0.9375rem] font-semibold text-primary">
-          <PlusIcon className="h-4 w-4" /> Add a list
-        </button>
+        <div className="flex flex-wrap gap-x-6">
+          <button type="button" onClick={() => setAdding('list')} className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-semibold text-primary">
+            <PlusIcon className="h-4 w-4" /> Add a list
+          </button>
+          {calendars && (
+            <button type="button" onClick={() => setAdding('calendar')} className="flex min-h-11 cursor-pointer items-center gap-2 text-[0.9375rem] font-semibold text-primary">
+              <PlusIcon className="h-4 w-4" /> Add a calendar
+            </button>
+          )}
+        </div>
       )}
     </div>
   )

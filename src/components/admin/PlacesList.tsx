@@ -27,6 +27,7 @@ import { moveBackTo, moveTo } from './useScreenHistory'
 import { useAdminApi } from './useAdminApi'
 import { FiltersButton, PlacesFiltersSheet, type PlacesMenu } from './PlacesFilters'
 import { listKey, ListsRow, ListsScreen, OneListHead, type ReadList } from './PlacesLists'
+import type { EventsSourceLine } from '@/app/api/admin/watches/events/route'
 
 // Places (the admin redesign's step 3, board 5): every listing in one list.
 // Find one by name, narrow by what's on the site, its category and "Not
@@ -130,6 +131,12 @@ export default function PlacesList({ token }: { token: string }) {
   const [watch, setWatch] = useState<Choice['watch']>('any')
   // Lists ('') or one list (its name); null for neither.
   const [lists, setLists] = useState<string | null>(null)
+  // The calendars read for events: lists too (PlacesLists).
+  const [calendars, setCalendars] = useState<EventsSourceLine[]>([])
+  const loadCalendars = useCallback(async () => {
+    const got = await api.get<{ sources?: EventsSourceLine[] }>('/api/admin/watches/events').catch(() => null)
+    if (got?.sources) setCalendars(got.sources.filter((c) => c.active))
+  }, [api])
   const [sheet, setSheet] = useState(false)
   const [all, setAll] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
@@ -155,10 +162,11 @@ export default function PlacesList({ token }: { token: string }) {
       setAdding(open.add)
       setAddPicked(open.picked)
       setData(next)
+      void loadCalendars()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load the places.')
     }
-  }, [api])
+  }, [api, loadCalendars])
   useLoadOnMount(load)
 
   function pick(next: PlaceShow) {
@@ -350,10 +358,16 @@ export default function PlacesList({ token }: { token: string }) {
     const page = [...pages].sort((a, b) => b[1] - a[1])[0]?.[0]
     return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: categoriesById.get(page)?.pluralLabel } : {}) }]
   })
+  const eventsPage = data.categories.some((c) => whenFieldOf(c))
+  for (const c of eventsPage ? calendars : []) readLists.push({ id: c.id, name: c.label, url: c.url, status: c.lastError ?? '', bad: !!c.lastError, places: 0, events: true })
+  readLists.sort((a, b) => a.name.localeCompare(b.name))
+  const reloadLists = async () => {
+    await Promise.all([reload(), loadCalendars()])
+  }
   const oneList = lists ? readLists.find((l) => l.name === lists) : undefined
-  if (lists === '' || (lists && !oneList)) return <ListsScreen lists={readLists} api={api} onOpen={openLists} onBack={closeLists} onChanged={reload} />
+  if (lists === '' || (lists && !oneList)) return <ListsScreen lists={readLists} api={api} calendars={eventsPage} onOpen={openLists} onBack={closeLists} onChanged={reloadLists} />
 
-  const rows = oneList ? onList(oneList.name).sort((a, b) => a.name.localeCompare(b.name)) : rowsFor(choice)
+  const rows = oneList?.events ? [] : oneList ? onList(oneList.name).sort((a, b) => a.name.localeCompare(b.name)) : rowsFor(choice)
   const menus = menusFor(choice)
   const narrowing = (Object.keys(ANY) as (keyof Choice)[]).filter((k) => choice[k] !== ANY[k]).length
   /** Sets one menu's choice, and the address with it. */
@@ -409,7 +423,7 @@ export default function PlacesList({ token }: { token: string }) {
           onBack={closeLists}
           onRemoved={async () => {
             closeLists()
-            await reload()
+            await reloadLists()
           }}
         />
       )}
@@ -476,11 +490,13 @@ export default function PlacesList({ token }: { token: string }) {
       </>
       )}
 
-      <p className="-mb-2 m-0 text-sm font-semibold text-slate-600">
-        {rows.length} {rows.length === 1 ? 'place' : 'places'}
-      </p>
+      {!oneList?.events && (
+        <p className="-mb-2 m-0 text-sm font-semibold text-slate-600">
+          {rows.length} {rows.length === 1 ? 'place' : 'places'}
+        </p>
+      )}
 
-      {rows.length === 0 ? (
+      {oneList?.events ? null : rows.length === 0 ? (
         <AdminEmpty>{oneList ? 'None of the guide’s places is on it.' : query || category || watch !== 'any' ? 'No places match.' : show === 'site' ? 'No places yet.' : 'Nothing to do.'}</AdminEmpty>
       ) : (
         <section aria-label="Places" className={ADMIN_CARD}>

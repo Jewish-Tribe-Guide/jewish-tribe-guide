@@ -319,13 +319,16 @@ describe('Places', () => {
     const food = makeCategory({ id: 'food', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'kosherCert', label: 'Hechsher', type: 'select', holds: 'hechsher', options: [] }] })
     const eats = [place('Alpha'), place('Bravo'), place('Charlie')]
     const kinds = (bad = false) => [{ id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Keystone-K', status: bad ? 'Not loading since Dec 20' : 'Read Dec 23', bad, page: '', watch: { id: 'w1', active: true, url: 'https://keystone.example/list' } }, { name: 'An old list', status: 'Stopped', bad: false, page: '', watch: { id: 'w0', active: false, url: 'https://old.example/' } }], fixes: [], lastAt: null }]
-    function renderFood(address = '', bad = false) {
+    const eventsPage = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when', renderAs: 'row' }] } as never)
+    function renderFood(address = '', bad = false, calendars: unknown[] | null = null) {
       window.history.replaceState(null, '', `/philly/admin/places${address}`)
       vi.mocked(fetchJson).mockImplementation(async (url, init) => {
         const u = String(url)
         if (init?.method) return { ok: true }
-        if (u.includes('/api/admin/listings')) return { ok: true, places: eats, categories: [food] }
-        if (u.includes('/api/admin/categories')) return { ok: true, categories: [food] }
+        const pages = calendars ? [food, eventsPage] : [food]
+        if (u.includes('/api/admin/listings')) return { ok: true, places: eats, categories: pages }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: pages }
+        if (u.includes('watches/events')) return { ok: true, sources: calendars ?? [] }
         if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [{ id: eats[0].listing.id, on: [{ list: 'keystone' }] }, { id: eats[1].listing.id, on: [{ list: 'keystone' }] }] }
         if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
         if (u.includes('watches/runs')) return { ok: true, available: true, kinds: kinds(bad), off: [] }
@@ -377,6 +380,32 @@ describe('Places', () => {
       expect(await screen.findByTestId('lists-screen')).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: /Places/ }))
       expect(await screen.findByTestId('lists-row')).toBeInTheDocument()
+    })
+
+    it('a calendar is a list too: of events, with its own Add and Remove', async () => {
+      const user = userEvent.setup()
+      renderFood('', false, [{ id: 'c1', url: 'https://shul.example/calendar', label: 'Made-up Shul’s calendar', active: true, lastRunAt: null, lastError: null, read: 'calendar' }, { id: 'c2', url: 'https://old.example/cal', label: 'A stopped one', active: false, lastRunAt: null, lastError: null, read: null }])
+      const row = await screen.findByTestId('lists-row')
+      await waitFor(() => expect(row).toHaveTextContent(/^Lists2$/))
+      await user.click(within(row).getByRole('button'))
+      await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Keystone-KFood · 2 places', 'Made-up Shul’s calendarEvents']))
+      expect(screen.getByRole('button', { name: 'Add a calendar' })).toBeInTheDocument()
+      await user.click(screen.getByRole('button', { name: /Made-up Shul’s calendar/ }))
+      const head = await screen.findByTestId('one-list')
+      expect(within(head).getByRole('link', { name: 'See the list' })).toHaveAttribute('href', 'https://shul.example/calendar')
+      // No count and no rows: an event doesn't keep which calendar it came from.
+      expect(screen.queryByText(/^\d+ places?$/)).toBeNull()
+      await user.click(within(head).getByRole('button', { name: 'Remove' }))
+      await user.click(within(within(head).getByRole('group', { name: 'Remove this list?' })).getByRole('button', { name: 'Remove' }))
+      expect(vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))).toEqual([{ action: 'remove', id: 'c1' }])
+    })
+
+    it('a guide with no page of events offers no calendar', async () => {
+      const user = userEvent.setup()
+      renderFood()
+      await user.click(within(await screen.findByTestId('lists-row')).getByRole('button'))
+      expect(screen.getByRole('button', { name: 'Add a list' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Add a calendar' })).toBeNull()
     })
 
     it('with a search or a filter on, the row is out of the way', async () => {
