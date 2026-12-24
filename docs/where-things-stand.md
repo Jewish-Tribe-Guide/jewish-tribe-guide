@@ -990,6 +990,13 @@ every row); a heading inside the food list; a third line on a row; a
 pin placed from an address and not from Google's place. Google Maps'
 "Located in" and its address-less service businesses are the model,
 from memory, not from a screenshot measured.
+The user, on seeing them (Dec 23): "I assume a food truck has a
+location somewhat, but I also feel like having the info out there is
+more important than getting pinpoint location maybe idk". A remark, not
+a decision. Claude's reading: a place is shown with what is known of
+where it is, however rough (a truck's usual spot, a town), and being
+listed doesn't wait on an exact pin; so the group with no distance
+shrinks to places with no address at all.
 
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
