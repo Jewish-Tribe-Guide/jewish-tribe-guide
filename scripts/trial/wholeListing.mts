@@ -51,7 +51,7 @@ const tz = places.find((p) => p.timezone)?.timezone ?? 'America/New_York'
 const shuls = googled.filter((p) => p.kind === 'shul' && siteOf(p))
 if (shuls.length) {
   mkdirSync(T(`${name}-shuls`), { recursive: true })
-  writeFileSync(T(`${name}-shuls`, 'shuls.json'), JSON.stringify(shuls.map((p) => ({ shul: p.name, website: siteOf(p), timezone: p.timezone ?? tz })), null, 1))
+  writeFileSync(T(`${name}-shuls`, 'shuls.json'), JSON.stringify(shuls.map((p) => ({ shul: p.name, website: siteOf(p), timezone: p.timezone ?? tz, address: p.google?.address ?? p.where })), null, 1))
   run('shul times', ['scripts/trial/fresh.mts', `${name}-shuls`])
   run('shul nusach', ['scripts/trial/shulNusach.mts', `${name}-nusach`], { SHULS: `${name}-shuls` })
 }

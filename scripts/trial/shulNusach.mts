@@ -53,12 +53,12 @@ for (const c of pages) {
 // set-aside shuls (Dec 22), which have no listing to compare with.
 if (process.env.SHULS) {
   const { readFileSync } = await import('node:fs')
-  const given = JSON.parse(readFileSync(path.join('trials', process.env.SHULS, 'shuls.json'), 'utf8')) as { shul: string; website: string; city?: string }[]
+  const given = JSON.parse(readFileSync(path.join('trials', process.env.SHULS, 'shuls.json'), 'utf8')) as { shul: string; website: string; city?: string; address?: string }[]
   const like = shuls[0]
   // The set-aside shuls have a city and no address: its state, for the
   // movement's list.
   const STATE: Record<string, string> = { Cleveland: 'OH', Boston: 'MA', Detroit: 'MI', Chicago: 'IL', Miami: 'FL', 'St. Louis': 'MO', Baltimore: 'MD', 'Los Angeles': 'CA', Atlanta: 'GA' }
-  shuls.splice(0, shuls.length, ...given.map((g) => ({ community: 'set-aside', name: g.shul, address: '', state: STATE[g.city ?? ''], d: { website: g.website }, denoms: like?.denoms ?? [], nusachs: like?.nusachs ?? [] })))
+  shuls.splice(0, shuls.length, ...given.map((g) => ({ community: 'set-aside', name: g.shul, address: g.address ?? '', state: STATE[g.city ?? ''], d: { website: g.website }, denoms: like?.denoms ?? [], nusachs: like?.nusachs ?? [] })))
 }
 
 const realFetch = globalThis.fetch

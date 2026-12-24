@@ -1333,8 +1333,26 @@ site runs. **The shul-times trial never ended**: fresh.mts saved its
 result and sat (22 minutes here, all day this morning); it now exits.
 The 28 leftover background commands (old judging pages, finished
 scripts that never ended) were stopped at the user's word.
-NOT DONE: the duplicate and the two disagreements above; an agency's
-name to its list; any admin screen.
+**The two disagreements, looked into** (the user: "Yes, look into
+them"):
+- Bet Haverim's Thursday: **the shul changed its page.** The copy
+  saved in the morning says Thursday 8:00 pm, the evening's says 6:00
+  pm, on its week list and its calendar both (Thursday is Dec 24).
+  Both reads were right when made; live, the evening's would have
+  gone to the admin as a changed time.
+- Or VeShalom's denomination: the new script's fault. It didn't pass
+  where each shul is, so the OU's list was never asked. It passes
+  Google's address now, and the reread says Orthodox, from the OU's
+  list, as the morning's did.
+- The Temple's doubled Friday service: FIXED in the reader. A time is
+  written one way however the page writes it (`clockText`: "6:00p",
+  "6:00 p.m." and "18:00" are "6:00 PM"), so two pages giving one
+  service give it once. Test fails on the old code. The exam after
+  it, the fourth set-aside batch: 150 of 157 right, 0 of 9 wrong
+  still read (152 at the accepted run; the lines lost are morning
+  services no short-form time is in, the spread between two runs).
+NOT DONE: an agency's name to its list; any admin screen; the other
+three exams on the time-writing change.
 
 **Drawing the eruv in other cities** (Dec 23; the user: "let's go back
 to drawing the eruv"). Fourteen eruv sites never read, each searched

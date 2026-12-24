@@ -1,3 +1,4 @@
+import { clockMinutes } from '@/lib/clockMinutes'
 import type { CategoryConfig } from './categories'
 import type { FieldRead } from './fieldChanges'
 import type { Proposal } from './messageReader'
@@ -234,9 +235,13 @@ export function checkFrom(source: Pick<MenuSource, 'text' | 'pdf'>, opts: { pict
 
 /** A clock time as the site writes it ("6:45am" → "6:45 AM"); a time
  *  that isn't a clock ("15 min before sunset") as the page wrote it. */
-function clockText(time: string): string {
-  if (!/^\d{1,2}:\d{2}\s*(am|pm)?$/i.test(time.trim())) return time
-  const m = parseTimeToMinutes(time)
+export function clockText(time: string): string {
+  // A calendar's "6:00p" and a page's "6:00 p.m." are one time, written
+  // one way: left as written, The Temple's Friday service came from two
+  // pages as "6:00p" and "6:00 PM" and was listed twice (Dec 23).
+  if (!/^\d{1,2}:\d{2}\s*(am|pm|a\.m\.|p\.m\.|a|p)?$/i.test(time.trim())) return time
+  const m = clockMinutes(time)
+  if (m === null) return time
   return fmt12(`${Math.floor(m / 60)}:${m % 60}`)
 }
 
