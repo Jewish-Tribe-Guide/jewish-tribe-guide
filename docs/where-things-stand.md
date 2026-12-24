@@ -2542,6 +2542,11 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **Google's checks may add up; check only on a change?** (Dec 24):
+  "Google checks might add up. is there some way to do the equivalent
+  of only check if something changes or not really". Asked while
+  talking through upkeep. Not decided.
+
 - **The computer's middle stays a feed, filled with current things**
   (Dec 24, on boards J1 and J2): "I like the idea of each, but I think
   I like the framework of what we have today. modeled after twitter
