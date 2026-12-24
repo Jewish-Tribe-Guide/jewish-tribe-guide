@@ -1583,6 +1583,17 @@ small logo each. The rail counts, the feed shows the things.
 An event's post is titled with the event's name, its host on the line
 under it (the user, Dec 24: "for events, the title should be the name
 of the event, no?"); K3 had the host as the title. Redrawn.
+**K4, beside K3** (the user on K3, Dec 24: "solid, but it looks a bit
+too listy and not enough like a feed. Like it's so structured that it
+seems like another list"). K3's posts were all one shape. K4 gives
+each kind its own: an event has a sentence in the host's own words
+and a small card with its date; an open place a sentence and its
+facts as small tags; a minyan its time, large; an eruv its status
+with a dot; and at the right of every post the one thing about when
+(7:30 PM, until 9 PM, in 35 min). Posts differ in height and in what
+the eye lands on; still no large pictures. The event sentences are
+stand-ins: a real one is the host's own words from its event page, or
+none (the AI supplies no fact). Drawn only.
 To settle: how many of each kind and which (drawn: the three nearest
 open, the next two minyanim, three events; it must rest on something
 real, since nothing here is a pick); the phone (J3 stands: one more
