@@ -1,56 +1,59 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { TEST_COMMUNITY } from '../scripts/testCommunity.mjs'
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Turns a job off and on for real (the user, Oct 31; the switch since Nov
-// 28, boards L2b and L1): the Watching switch turns it off with nothing
-// asked, its Watches row then says Off, and the same switch on its page
-// turns it back on. Broken links, as every community has it and turning
-// it off here runs nothing: this suite starts no nightly run. Puts it back
-// on in `finally`, whatever happens.
-// ─────────────────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────
+// A watch turned off and on for real. The switch is the site owner's, on
+// the owner's console, since Dec 24 (the user: "that feels like something
+// an admin shouldn't control"); until then it was on each job's page in
+// the community's own admin (Oct 31, boards L2b and L1). Here: the owner
+// turns Broken links off for the community, the community's admin sees it
+// Off on Watches and on its page with no switch to turn it back, and the
+// community's own route refuses to. Broken links, as every community has
+// it and turning it off here runs nothing: this suite starts no nightly
+// run. Put back on in `finally`, whatever happens.
+// ─────────────────────────────────────────────────────────────────────
 
-// Watches' read again is held back after Turn on, so Links has to show on
-// from the switch itself. Next keeps the Watches left behind React's
-// <Activity>, and the one that came back used to show Links off until that
-// read answered: over 5s on CI's busy test project (PR 405's first run, Nov
-// 20). useWatchJobs.test.tsx has the same with no browser.
-const jobsRead = (url: URL) => url.pathname === '/api/admin/watches/jobs'
+const accessOf = async (page: Page) => {
+  const token = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.includes('auth-token'))?.[1] ?? '')
+  return token ? (JSON.parse(token) as { access_token?: string }).access_token : undefined
+}
 
-test('a job turned off says so on Watches, and turns back on from its page', async ({ page, request }) => {
-  await page.goto(`/${TEST_COMMUNITY}/admin/watches/job/links`)
-  let release = () => {}
+test('the site owner turns a watch off for a community; its admin sees Off and can’t turn it on', async ({ page, request }) => {
+  await page.goto('/admin')
+  const fold = page.locator(`[data-watching="${TEST_COMMUNITY}"]`)
+  await fold.getByRole('button', { name: 'Watches' }).click()
+  const links = fold.getByRole('switch', { name: /^Broken links on for / })
   try {
-    const watching = page.getByRole('switch', { name: 'Broken links on' })
-    await expect(watching).toHaveAttribute('aria-checked', 'true')
-    await watching.click()
-    await expect(watching).toHaveAttribute('aria-checked', 'false')
-    await expect(page.getByTestId('watching-state')).toHaveText(/^Off/)
+    await expect(links).toHaveAttribute('aria-checked', 'true')
+    await expect(fold).toContainText('All on')
+    await links.click()
+    await expect(links).toHaveAttribute('aria-checked', 'false')
+    await expect(fold).toContainText('1 off')
 
-    await page.getByRole('link', { name: '‹ Watches' }).click()
-    await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/watches$`))
+    // The community's admin: Off on the list and on its page, and no switch.
+    await page.goto(`/${TEST_COMMUNITY}/admin/watches`)
     const row = page.getByRole('main').getByRole('link', { name: /^Broken links/ })
     await expect(row).toContainText('Off')
     await row.click()
-    await expect(watching).toHaveAttribute('aria-checked', 'false')
+    await expect(page.getByTestId('watching-state')).toHaveText('Off')
+    await expect(page.getByTestId('watching')).toBeVisible()
+    await expect(page.getByRole('switch')).toHaveCount(0)
 
-    const held = new Promise<void>((resolve) => (release = resolve))
-    await page.route(jobsRead, async (route) => {
-      await held
-      await route.continue().catch(() => {})
-    })
-    await watching.click()
-    await expect(watching).toHaveAttribute('aria-checked', 'true')
+    // And its own route refuses, whoever asks.
+    const access = await accessOf(page)
+    const refused = await request.post(`/api/admin/watches?community=${TEST_COMMUNITY}`, { headers: { Authorization: `Bearer ${access}` }, data: { action: 'job-on', kind: 'links' } })
+    expect(refused.status()).toBe(403)
 
-    await page.getByRole('link', { name: '‹ Watches' }).click()
-    await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/watches$`))
+    // Back on, from the console; a reload there still says so.
+    await page.goto('/admin')
+    await fold.getByRole('button', { name: 'Watches' }).click()
+    await expect(links).toHaveAttribute('aria-checked', 'false')
+    await links.click()
+    await expect(links).toHaveAttribute('aria-checked', 'true')
+    await page.goto(`/${TEST_COMMUNITY}/admin/watches`)
     await expect(page.getByRole('main').getByRole('link', { name: /^Broken links/ })).not.toContainText('Off')
   } finally {
-    release()
-    await page.unrouteAll({ behavior: 'ignoreErrors' })
-    // The session's own cookie signs this request.
-    const token = await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.includes('auth-token'))?.[1] ?? '')
-    const access = token ? (JSON.parse(token) as { access_token?: string }).access_token : undefined
-    if (access) await request.post(`/api/admin/watches?community=${TEST_COMMUNITY}`, { headers: { Authorization: `Bearer ${access}` }, data: { action: 'job-on', kind: 'links' } })
+    const access = await accessOf(page)
+    if (access) await request.post(`/api/admin/communities/${TEST_COMMUNITY}/watching`, { headers: { Authorization: `Bearer ${access}` }, data: { id: 'links', on: true } })
   }
 })

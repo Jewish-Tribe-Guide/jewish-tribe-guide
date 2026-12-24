@@ -58,10 +58,11 @@ describe('watchState and its row', () => {
     expect(watchAside(job('kosher'), watchState(job('kosher'), [], []))?.text).toBe('Runs when a kosher list is added')
   })
 
-  it('running well says nothing; a job not running says why', () => {
+  it('running well says nothing, and so does a job not running: that’s the site owner’s to hear (Dec 24)', () => {
     expect(watchAside(times, watchState(times, [view({ lastAt: '2026-11-27T12:00:00Z' })], []))).toBeNull()
     const late = view({ lastAt: '2026-11-20T12:00:00Z', fixes: [{ name: '', page: '', why: 'Not since Nov 20', whole: true }] })
-    expect(watchAside(times, watchState(times, [late], []))).toEqual({ text: 'Not since Nov 20', bad: true })
+    expect(watchState(times, [late], [])).toEqual({ state: 'on', trouble: 'Not since Nov 20' })
+    expect(watchAside(times, watchState(times, [late], []))).toBeNull()
   })
 })
 

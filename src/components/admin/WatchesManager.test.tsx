@@ -180,10 +180,10 @@ describe('WatchesManager', () => {
     expect(sheet).toHaveTextContent('off means it reads nothing')
   })
 
-  it('a job not running says why on its row', async () => {
+  it('a job not running says nothing on its row: that’s the site owner’s to hear (Dec 24)', async () => {
     const whole = { name: 'Minyan times', why: 'Last run failed', page: 'job/times', whole: true }
     await renderTab([], { categories: [shulCategory], runs: { available: true, off: [], kinds: [view({ id: 'times', tracked: read, fixes: [whole] })] } })
-    expect(row(/^Minyan times/)).toHaveTextContent('Minyan timesLast run failed')
+    expect(row(/^Minyan times/)).toHaveTextContent(/^Minyan times$/)
   })
 
   // Nov 29: no community email card first. Every community has the site's

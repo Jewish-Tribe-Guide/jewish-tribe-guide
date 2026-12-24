@@ -23,7 +23,7 @@ when setting up a page's fields:
    `bikur_cholim`, whose sections are Refuah's kinds of help, so a kind
    Refuah adds shows up as a new section on To do (migration 131 folds
    the old six fields into it). A watch is on or off for the whole
-   community, on the Watches tab; there is no switch for one page (Dec 2,
+   community, by the site owner on the owner's console (Dec 24); there is no switch for one page (Dec 2,
    `src/lib/fieldSources.ts`).
 
 So "Weekday time", "Davening times" or "Zmanim tefillah" are all the same
@@ -90,7 +90,11 @@ What every job has in common:
   before and none waits in To do (`shabbosReread.ts`,
   `/api/cron/shabbos-times`, Dec 4). Off with Minyan times. A shul whose
   Shabbos comes only by newsletter isn't read.
-- **Each job has one switch.** Off means it reads nothing, and its places
+- **Each job has one switch, and it is the site owner's** (Dec 24): on
+  the owner's console (`/admin`), under each community's Watches. A
+  community's admin sees "Off" and has no switch; a late or failed run
+  is not said on their screens (the owner hears by the nightly email).
+  Off means it reads nothing, and its places
   show as Not checked in Places.
 
 ## When the admins hear

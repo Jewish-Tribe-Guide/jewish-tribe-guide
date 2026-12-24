@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
+import CommunityWatching from './CommunityWatching'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { parseOkJson } from '@/lib/fetchJson'
 import { adminBase } from '@/lib/adminNav'
@@ -541,8 +542,8 @@ export default function CommunityManager({ token }: { token: string }) {
             // prefetch={false}: prefetching another community's admin primes
             // the client router's cache for that segment, which once left
             // landing in a just-created community's console stuck.
+            <Fragment key={c.slug}>
             <Link
-              key={c.slug}
               href={adminBase(c.slug)}
               prefetch={false}
               data-community-slug={c.slug}
@@ -555,13 +556,15 @@ export default function CommunityManager({ token }: { token: string }) {
               <Badge live={c.visible} />
               <Chevron />
             </Link>
+            <CommunityWatching token={token} slug={c.slug} name={c.name} />
+            </Fragment>
           )
         }
         const isMade = c.slug === made
         return (
           // data-community-slug so a test can scope to ONE community's card.
+          <Fragment key={c.slug}>
           <div
-            key={c.slug}
             ref={isMade ? madeCard : undefined}
             data-community-slug={c.slug}
             data-just-made={isMade || undefined}
@@ -641,6 +644,8 @@ export default function CommunityManager({ token }: { token: string }) {
               </div>
             )}
           </div>
+          <CommunityWatching token={token} slug={c.slug} name={c.name} />
+          </Fragment>
         )
       })}
     </div>

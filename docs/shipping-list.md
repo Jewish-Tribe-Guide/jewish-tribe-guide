@@ -81,6 +81,10 @@ the time. It has only been seen on previews.
    Google two or three times and the AI a handful (a few cents). It
    needs `OPENAI_API_KEY` and the Google server key on live, which the
    watches already use.
+6. **The watches' on/off switches move to the site owner's console**
+   (Dec 24). A community's admin sees "Off" and can't switch a watch;
+   you switch them at `/admin`, under each community. What's off on
+   live stays off: the same markers are read.
 
 ## What it would cost
 
