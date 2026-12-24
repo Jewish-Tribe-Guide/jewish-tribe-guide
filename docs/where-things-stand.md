@@ -1576,6 +1576,10 @@ one known); e2e 563 of 563.
 - The feed's eruv post (drawn on K3) isn't built: its status loads
   after the page, and a post arriving late would move the ones under
   it.
+  **Held back, by the user** (Dec 24: "fine with me", then "wait I
+  mean that I'm fine holding back"). Claude read the first as a
+  go-ahead, built it with its room held, and took it out again before
+  committing anything. Not built.
 - The counts in the feed (3, 3, 2, 1) and the 60 days are Claude's.
 - The commit for the Checked line says 3 of 3 new screen tests fail on
   the old row; it is 2 of 3 (the third checks there is no line on a
