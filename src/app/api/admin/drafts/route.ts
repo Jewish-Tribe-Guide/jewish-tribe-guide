@@ -3,8 +3,8 @@ import { adminRead } from '@/lib/adminRoute'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { canAskGoogle } from '@/lib/googlePlaces'
 import { draftFieldsOf, readDraft } from '@/lib/placeDraft'
-import { draftReach, fillDraft, findGiven } from '@/lib/placeDraftRun'
-import { fillDraftUnread as unread, knownPlace as known } from '@/lib/placeDraftParts'
+import { draftReach, fillDraft, findGiven, lookAtGiven } from '@/lib/placeDraftRun'
+import { fillDraftUnread as unread, knownPlace as known, withSaid } from '@/lib/placeDraftParts'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
@@ -55,6 +55,8 @@ export const maxDuration = 300
 /** The reading, given this long; then what Google gave is filed alone. */
 const READ_MS = 240_000
 const LIMIT = { limit: 30, windowSec: 600 }
+// A look is one page opened at most, and one is made per thing typed.
+const LOOK_LIMIT = { limit: 120, windowSec: 600 }
 
 /** A list's places are read in full until this long after it was given,
  *  then filed with their own sites unread, and none started after the stop. */
@@ -62,11 +64,25 @@ const LIST_QUICK_MS = 150_000
 const LIST_STOP_MS = 225_000
 
 export const POST = adminRead(async (request: Request, { community, admin }) => {
-  const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown; look?: unknown; note?: unknown } | null
   const given = typeof body?.given === 'string' ? body.given.trim().slice(0, 500) : ''
   if (!given) return Response.json({ ok: false, errors: ['Nothing was given.'] }, { status: 400 })
+  // What the admin wrote beside it: kept with each draft, for To do.
+  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : ''
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey || !canAskGoogle()) return Response.json({ ok: false, errors: ['The readers aren’t set up here.'] }, { status: 503 })
+  // A look before sending (the green line): files nothing, asks Google
+  // nothing, and opens the page only when a website was given.
+  if (body?.look === true) {
+    const slow = await enforceRateLimit(request, 'admin-draft-look', LOOK_LIMIT)
+    if (slow) return slow
+    const peek = draftReach(apiKey, community)
+    try {
+      return Response.json({ ok: true, look: await lookAtGiven(given, peek.open) })
+    } finally {
+      await peek.close?.().catch(() => {})
+    }
+  }
   const limited = await enforceRateLimit(request, 'admin-draft', LIMIT)
   if (limited) return limited
 
@@ -133,7 +149,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
             { who, url, page },
             { community, categories: more ? categories.map((c) => (c.id === more.category.id ? more.category : c)) : categories, listed, waiting },
             { ...reach, readList: (w, u, text) => readPlaceList(w, u, text, { apiKey }) },
-            { quickAfter: started + LIST_QUICK_MS, stopAfter: started + LIST_STOP_MS, file: async (d) => void (await submitListingCreate(community.slug, d)) },
+            { quickAfter: started + LIST_QUICK_MS, stopAfter: started + LIST_STOP_MS, file: async (d) => void (await submitListingCreate(community.slug, withSaid(d, note))) },
           )
         } catch (err) {
           reportServerError('[admin/drafts] could not draft the list:', err)
@@ -155,7 +171,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       try {
         const timedOut = new Promise<null>((done) => setTimeout(() => done(null), READ_MS))
         const filled = (await Promise.race([fillDraft(found, { community, shortExamples }, reach).catch((err) => (reportServerError('[admin/drafts] reading failed:', err), null)), timedOut])) ?? (await unread(found, community, reach))
-        await submitListingCreate(community.slug, filled)
+        await submitListingCreate(community.slug, withSaid(filled, note))
       } catch (err) {
         reportServerError('[admin/drafts] could not file the draft:', err)
       } finally {

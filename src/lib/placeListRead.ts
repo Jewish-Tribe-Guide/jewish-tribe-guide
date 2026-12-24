@@ -135,5 +135,11 @@ const STREET = /\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z][A-Za-z.’']+(?:\s+[A-Z][A-Za
  *  three; a certifier's list gives dozens. */
 export const LIST_ADDRESSES = 8
 export function looksLikeList(text: string): boolean {
-  return new Set([...text.matchAll(STREET)].map((m) => m[0].toLowerCase().replace(/[.\s]+/g, ' ').trim())).size >= LIST_ADDRESSES
+  return listAddresses(text) >= LIST_ADDRESSES
+}
+
+/** How many different street addresses a page gives: about how many
+ *  places a list has, before anything reads it. */
+export function listAddresses(text: string): number {
+  return new Set([...text.matchAll(STREET)].map((m) => m[0].toLowerCase().replace(/[.\s]+/g, ' ').trim())).size
 }

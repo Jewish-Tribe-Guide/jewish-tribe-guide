@@ -16,7 +16,7 @@ import { notCheckedLine } from '@/lib/fieldCoverage'
 import { fitsPlaceWatch, placeWatches, type PlaceWatched, type WatchSourceKey } from '@/lib/watchList'
 import { websiteWatchOf } from '@/lib/eruvJob'
 import AddPlace from './AddPlace'
-import AddWhat from './AddWhat'
+import AddWhat, { AddByGuide, AddChoice, type AddHow } from './AddWhat'
 import { ADMIN_CARD, ADMIN_SEARCH, AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
 import { headingButton } from '@/components/resources/SortMenu'
 import PlaceListing from './PlaceListing'
@@ -78,26 +78,30 @@ const ANY: Choice = { show: 'site', category: '', watch: 'any' }
 /** The place open (`?place=`) or the category being added to (`?add=`):
  *  each a screen of its own, with its own address and entry, so Back,
  *  Forward and a reload land on it. */
-function openFromAddress(): { place: string | null; add: string | null; picked: boolean; lists: string | null } {
+function openFromAddress(): { place: string | null; add: string | null; how: AddHow | null; picked: boolean; lists: string | null } {
   const params = new URLSearchParams(window.location.search)
-  return { place: params.get('place'), add: params.get('add'), picked: params.get('from') === 'pick', lists: params.get('lists') }
+  const how = params.get('how')
+  return { place: params.get('place'), add: params.get('add'), how: how === 'guide' || how === 'hand' ? how : null, picked: params.get('from') === 'pick', lists: params.get('lists') }
 }
 
 /** This address with `place` or `add` (or neither: the list), the list's
  *  own choices kept and the steps of whatever was open dropped. `add: ''`
- *  is What are you adding?; `picked`, a category chosen there, so that
- *  screen's entry is under this one. */
-function listHref(open: { place?: string; add?: string; picked?: boolean; lists?: string } = {}): string {
+ *  is Add's choice of two ways, and with `how` the way chosen (the
+ *  guide's form, or by hand's pages); `picked`, a category chosen by
+ *  hand, so those two screens' entries are under this one. */
+function listHref(open: { place?: string; add?: string; how?: AddHow; picked?: boolean; lists?: string } = {}): string {
   const url = new URL(withoutSteps(window.location.pathname, window.location.search), window.location.origin)
   url.searchParams.delete('place')
   url.searchParams.delete('add')
   url.searchParams.delete('from')
+  url.searchParams.delete('how')
   url.searchParams.delete('lists')
   // Lists (`?lists=`) and one list (`?lists=<its name>`) are screens of
   // their own; a place opened from a list keeps the list under it.
   if (open.lists !== undefined) url.searchParams.set('lists', open.lists)
   if (open.place) url.searchParams.set('place', open.place)
   if (open.add !== undefined) url.searchParams.set('add', open.add)
+  if (open.add === '' && open.how) url.searchParams.set('how', open.how)
   if (open.add && open.picked) url.searchParams.set('from', 'pick')
   return url.pathname + url.search
 }
@@ -140,9 +144,11 @@ export default function PlacesList({ token }: { token: string }) {
   const [sheet, setSheet] = useState(false)
   const [all, setAll] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)
-  // Adding: What are you adding? (''), then the editor for that category.
+  // Adding: Add's screens (''), then the editor for a category.
   const [adding, setAdding] = useState<string | null>(null)
-  // Its category chosen on What are you adding?, whose entry is under it.
+  // Which way, once chosen: the guide's form, or by hand's pages.
+  const [addHow, setAddHow] = useState<AddHow | null>(null)
+  // Its category chosen by hand, whose two entries are under it.
   // State, not read from the address at render: the router writes the
   // address only once its move lands, after the screen has drawn.
   const [addPicked, setAddPicked] = useState(false)
@@ -160,6 +166,7 @@ export default function PlacesList({ token }: { token: string }) {
       setLists(open.lists)
       setOpenId(open.place)
       setAdding(open.add)
+      setAddHow(open.how)
       setAddPicked(open.picked)
       setData(next)
       void loadCalendars()
@@ -183,12 +190,14 @@ export default function PlacesList({ token }: { token: string }) {
       const open = openFromAddress()
       setOpenId(open.place)
       setAdding(open.add)
+      setAddHow(open.how)
       setAddPicked(open.picked)
       setLists(open.lists)
     }
     const onTapped = () => {
       setOpenId(null)
       setAdding(null)
+      setAddHow(null)
       setLists(null)
     }
     window.addEventListener('popstate', onPop)
@@ -223,22 +232,38 @@ export default function PlacesList({ token }: { token: string }) {
     window.scrollTo?.(0, 0)
   }
 
-  /** `picked`: chosen on What are you adding?, whose entry stays under it. */
+  /** One of Add's two ways, over the choice's entry. */
+  function pickHow(how: AddHow) {
+    setAddHow(how)
+    void moveTo(router, 'push', () => listHref({ add: '', how }))
+    window.scrollTo?.(0, 0)
+  }
+
+  /** From a way back to the choice. */
+  function backToChoice() {
+    void moveBackTo(router, 1, () => listHref({ add: '' }))
+    setAddHow(null)
+    window.scrollTo?.(0, 0)
+  }
+
+  /** `picked`: chosen by hand, whose entries stay under it. */
   function startAdding(id: string, picked = false) {
     setAdding(id)
+    setAddHow(null)
     setAddPicked(picked)
     void moveTo(router, 'push', () => listHref({ add: id, picked }))
     window.scrollTo?.(0, 0)
   }
 
-  /** From finding a place back to What are you adding?, over the entry. */
+  /** From finding a place back to by hand's pages, over the entry. */
   function backToPicking() {
     void moveBackTo(
       router,
       () => 1 + stepCount(window.location.search),
-      () => listHref({ add: '' }),
+      () => listHref({ add: '', how: 'hand' }),
     )
     setAdding('')
+    setAddHow('hand')
     window.scrollTo?.(0, 0)
   }
 
@@ -249,12 +274,14 @@ export default function PlacesList({ token }: { token: string }) {
       () => {
         const open = openFromAddress()
         if (!open.place && open.add === null) return 0
-        return 1 + stepCount(window.location.search) + (open.add && open.picked ? 1 : 0)
+        // Under a place picked by hand: the choice and by hand's pages.
+        return 1 + stepCount(window.location.search) + (open.add && open.picked ? 2 : 0) + (open.add === '' && open.how ? 1 : 0)
       },
       () => listHref(lists !== null ? { lists } : {}),
     )
     setOpenId(null)
     setAdding(null)
+    setAddHow(null)
     window.scrollTo?.(0, 0)
   }
 
@@ -277,7 +304,13 @@ export default function PlacesList({ token }: { token: string }) {
     const addTo = categoriesById.get(adding)!
     return <AddPlace category={addTo} listings={places.filter((p) => p.category === adding && p.status === 'approved').map((p) => p.listing)} token={token} onClose={changed} onBack={addPicked ? backToPicking : changed} />
   }
-  if (adding === '') return <AddWhat categories={listingCategories} onPick={(id) => startAdding(id, true)} onBack={close} token={token} />
+  if (adding === '' && addHow === 'guide') return <AddByGuide categories={listingCategories} onBack={backToChoice} token={token} />
+  if (adding === '' && addHow === 'hand') {
+    const counts = new Map<string, number>()
+    for (const p of places) if (p.status === 'approved') counts.set(p.category, (counts.get(p.category) ?? 0) + 1)
+    return <AddWhat categories={listingCategories} counts={counts} onPick={(id) => startAdding(id, true)} onBack={backToChoice} />
+  }
+  if (adding === '') return <AddChoice onPick={pickHow} onBack={close} />
 
   const opened = openId ? places.find((p) => p.id === openId) : undefined
   if (opened) return <PlaceListing key={opened.id} place={opened} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changed} />

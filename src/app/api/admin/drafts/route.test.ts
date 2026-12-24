@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({
   listPendingSubmissions: vi.fn(),
   listResourcesForAdmin: vi.fn(),
   findGiven: vi.fn(),
+  lookAtGiven: vi.fn(),
   fillDraft: vi.fn(),
   close: vi.fn(async () => {}),
   canAskGoogle: vi.fn(),
@@ -34,7 +35,7 @@ vi.mock('@/lib/placeListRead', () => ({ readPlaceList: vi.fn() }))
 vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: m.runAndRecord }))
 vi.mock('@/lib/eventsRun', () => ({ previewEventsSource: m.previewEventsSource }))
-vi.mock('@/lib/placeDraftRun', () => ({ findGiven: m.findGiven, fillDraft: m.fillDraft, draftReach: () => ({ close: m.close }) }))
+vi.mock('@/lib/placeDraftRun', () => ({ findGiven: m.findGiven, lookAtGiven: m.lookAtGiven, fillDraft: m.fillDraft, draftReach: () => ({ close: m.close, open: vi.fn() }) }))
 
 const { GET, POST } = await import('./route')
 const send = (body: unknown) => POST(new Request('http://x/api/admin/drafts', { method: 'POST', body: JSON.stringify(body) }))
@@ -70,6 +71,26 @@ describe('POST /api/admin/drafts', () => {
     expect(m.close).toHaveBeenCalledTimes(1)
     // A waiting place changes nothing a visitor sees.
     expect(m.revalidatePublicContent).not.toHaveBeenCalled()
+  })
+
+  // Board M2 (Dec 24): what it's taken for, before it's sent.
+  it('a look says what a thing would be taken for, and finds, files and reads nothing', async () => {
+    m.lookAtGiven.mockResolvedValue({ kind: 'list', name: 'Made-up Vaad', about: 40 })
+    expect(await (await send({ given: 'vaad.example/list', look: true })).json()).toEqual({ ok: true, look: { kind: 'list', name: 'Made-up Vaad', about: 40 } })
+    expect(m.lookAtGiven.mock.calls[0][0]).toBe('vaad.example/list')
+    expect(m.findGiven).not.toHaveBeenCalled()
+    expect(m.listResourcesForAdmin).not.toHaveBeenCalled()
+    expect(m.afterCallbacks).toHaveLength(0)
+    expect(m.submitListingCreate).not.toHaveBeenCalled()
+    expect(m.close).toHaveBeenCalledTimes(1)
+  })
+
+  it('what the admin wrote beside it is kept with the draft, for To do', async () => {
+    m.findGiven.mockResolvedValue({ ok: true, found })
+    m.fillDraft.mockResolvedValue({ name: 'Made-up Grill', draft: { given: 'Made-up Grill', sources: {}, look: [] } })
+    await send({ given: 'Made-up Grill', note: '  They moved in June ' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.submitListingCreate).toHaveBeenCalledWith('philly', { name: 'Made-up Grill', draft: { given: 'Made-up Grill', sources: {}, look: [], said: 'They moved in June' } })
   })
 
   it('tells the finder what the guide has and what is waiting, by Google’s place and website; a refused place is neither', async () => {

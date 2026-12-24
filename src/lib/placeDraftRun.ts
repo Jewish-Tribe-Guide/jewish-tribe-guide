@@ -10,7 +10,7 @@ import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
 import { agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, outLinks, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
-import { looksLikeList } from './placeListRead'
+import { listAddresses, LIST_ADDRESSES, looksLikeList } from './placeListRead'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
 import { saysMessianic } from './saysMessianic'
@@ -85,6 +85,24 @@ export type FindAnswer =
   | { ok: false; why: 'list'; name: string; home: Page }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
+
+/** What a thing given would be taken for, said before it's sent (Add's
+ *  green line, board M2, Dec 24): a place, a list of places with about
+ *  how many, or a calendar. Only a website is opened, to tell a list
+ *  from a place's own site; a name or a Maps link is a place, with
+ *  nothing asked of Google until it's sent. */
+export type GivenLook = { kind: 'place'; by: 'name' | 'maps' | 'website'; name?: string } | { kind: 'list'; name: string; about: number } | { kind: 'calendar' } | { kind: 'wont-open' }
+export async function lookAtGiven(raw: string, open: DraftReach['open']): Promise<GivenLook | null> {
+  const given = readGiven(raw)
+  if (!given) return null
+  if (given.kind !== 'website') return { kind: 'place', by: given.kind }
+  if (isCalendarAddress(given.url)) return { kind: 'calendar' }
+  const home = await open(given.url)
+  if (!home) return { kind: 'wont-open' }
+  const name = siteName(home.body) || new URL(given.url).hostname.replace(/^www\./, '').split('.')[0]
+  const about = listAddresses(htmlToText(home.body))
+  return about >= LIST_ADDRESSES ? { kind: 'list', name, about } : { kind: 'place', by: 'website', name }
+}
 
 /** Finds what was given: the place on Google, the page it belongs on, and
  *  whether the guide has it already. `page`: the page the admin picked,

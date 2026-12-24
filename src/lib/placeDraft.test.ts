@@ -51,6 +51,9 @@ describe('a draft listing', () => {
   it('reads a draft back off a submission, and nothing off a place that came another way', () => {
     const draft = { given: 'shul.example', sources: { address: { from: 'google' } }, look: [{ key: 'nusach', label: 'Nusach', why: 'Not on its site', kind: 'blank' }, { bad: true }], logo: 'https://shul.example/logo.png' }
     expect(readDraft(draft)).toEqual({ given: 'shul.example', sources: { address: { from: 'google' } }, look: [{ key: 'nusach', label: 'Nusach', why: 'Not on its site', kind: 'blank' }], logo: 'https://shul.example/logo.png' })
+    // What the admin wrote beside it comes back; blank words don't.
+    expect(readDraft({ given: 'x', sources: {}, look: [], said: 'They moved in June' })?.said).toBe('They moved in June')
+    expect(readDraft({ given: 'x', sources: {}, look: [], said: '  ' })).toEqual({ given: 'x', sources: {}, look: [] })
     expect(readDraft(undefined)).toBeNull()
     expect(readDraft({ given: 'x' })).toBeNull()
   })
