@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { draftList } from './placeListDraft'
+import { draftList, withCertifier } from './placeListDraft'
 import type { DraftReach, DraftSubmission } from './placeDraftRun'
 import type { CategoryConfig } from './categories'
 import type { PlaceSync } from './googlePlaces'
@@ -91,5 +91,38 @@ describe('a list given: each place on it, drafted', () => {
     const count = await draftList(list, { ...base, categories: [shuls] }, reach([g('1', 'Made-up Bakery')], [{ name: 'Made-up Bakery' }]), { ...forever, file: async (d) => void filed.push(d) })
     expect(filed).toEqual([])
     expect(count.notFound).toBe(1)
+  })
+})
+
+describe('a given list’s certifier, as one of the page’s choices', () => {
+  const options = (c: CategoryConfig | undefined) => c?.detailFields.find((f) => f.key === 'kosherCert')?.options?.map((o) => o.value)
+
+  it('is added when it isn’t one, and its places can then say it', async () => {
+    const got = withCertifier([shuls, food], 'Another Vaad')!
+    expect(got.added).toBe('Another Vaad')
+    expect(options(got.category)).toEqual(['Made-up Vaad', 'Another Vaad'])
+    // The page it was given isn't changed.
+    expect(options(food)).toEqual(['Made-up Vaad'])
+    const filed: DraftSubmission[] = []
+    await draftList({ ...list, who: 'Another Vaad' }, { ...base, categories: [shuls, got.category] }, reach([g('1', 'Made-up Bakery')], [{ name: 'Made-up Bakery' }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed[0].details.kosherCert).toBe('Another Vaad')
+    expect(filed[0].draft.look.filter((l) => l.key === 'kosherCert')).toEqual([])
+  })
+
+  it('one that is a choice already, however it’s written, adds nothing', () => {
+    expect(withCertifier([food], 'Made-up Vaad')).toBeNull()
+    expect(withCertifier([food], 'Made-up Vaad of Greater Made-up City')).toBeNull()
+  })
+
+  it('a name that isn’t plainly a certifier’s adds nothing: a page titled Home is no certifier', () => {
+    expect(withCertifier([food], 'Home')).toBeNull()
+    expect(withCertifier([food], 'GoDaddy')).toBeNull()
+    expect(withCertifier([food], '')).toBeNull()
+    // An agency known here is added by its name.
+    expect(withCertifier([food], 'Star-K')?.added).toBe('Star-K')
+  })
+
+  it('a guide with no page that has a hechsher adds nothing', () => {
+    expect(withCertifier([shuls], 'Another Vaad')).toBeNull()
   })
 })

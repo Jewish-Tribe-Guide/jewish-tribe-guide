@@ -9,7 +9,9 @@ import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
 import { listPendingSubmissions, submitListingCreate } from '@/lib/submissionStore'
-import { draftList } from '@/lib/placeListDraft'
+import { draftList, withCertifier } from '@/lib/placeListDraft'
+import { updateCategory } from '@/lib/categoryStore'
+import { revalidatePublicContent } from '@/lib/revalidateContent'
 import { readPlaceList } from '@/lib/placeListRead'
 import { agencyNamed } from '@/lib/kosherAgencies'
 import { isKosherListWatch } from '@/lib/kosherListWatch'
@@ -45,7 +47,9 @@ import type { Community } from '@/lib/communityStore'
 // GET: the drafts waiting in To do, for the Add box's "Sent today".
 //
 // adminRead, though the POST files a submission: a waiting submission
-// changes nothing a visitor sees, so no public page goes stale.
+// changes nothing a visitor sees, so no public page goes stale. The one
+// exception invalidates for itself: a given list's certifier added to a
+// page's choices.
 
 // The reading draws pages in a browser and asks the AI several times.
 export const maxDuration = 300
@@ -134,9 +138,17 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       handed = true
       after(async () => {
         try {
+          // Its certifier becomes one of the page's choices, so its places
+          // can say it (placeListDraft's withCertifier). The one thing this
+          // route changes that a visitor can see: a new choice to filter by.
+          const more = withCertifier(categories, who)
+          if (more) {
+            await updateCategory(community.slug, more.category.id, { fields: more.category.detailFields })
+            await revalidatePublicContent({ communities: [community.slug] })
+          }
           await draftList(
             { who, url, page },
-            { community, categories, listed, waiting },
+            { community, categories: more ? categories.map((c) => (c.id === more.category.id ? more.category : c)) : categories, listed, waiting },
             { ...reach, readList: (w, u, text) => readPlaceList(w, u, text, { apiKey }) },
             { quickAfter: started + LIST_QUICK_MS, stopAfter: started + LIST_STOP_MS, file: async (d) => void (await submitListingCreate(community.slug, d)) },
           )

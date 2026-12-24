@@ -11,6 +11,8 @@ const m = vi.hoisted(() => ({
   close: vi.fn(async () => {}),
   canAskGoogle: vi.fn(),
   draftList: vi.fn(),
+  withCertifier: vi.fn(),
+  updateCategory: vi.fn(),
   listWatches: vi.fn(),
   addWatch: vi.fn(),
   runAndRecord: vi.fn(),
@@ -21,13 +23,13 @@ vi.mock('next/server', () => ({ after: (fn: () => unknown) => void m.afterCallba
 vi.mock('@/lib/revalidateContent', () => ({ revalidatePublicContent: m.revalidatePublicContent }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ resolveCommunity: async () => ({ slug: 'philly', name: 'Philly' }), communitySlugFromRequest: () => 'philly' }))
-vi.mock('@/lib/categoryStore', () => ({ listCategoriesUncached: async () => [{ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'website', type: 'url', label: 'Website' }, { key: 's', type: 'text', label: 'Short' }] }] }))
+vi.mock('@/lib/categoryStore', () => ({ updateCategory: m.updateCategory, listCategoriesUncached: async () => [{ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'website', type: 'url', label: 'Website' }, { key: 's', type: 'text', label: 'Short' }] }] }))
 vi.mock('@/lib/resourceStore', () => ({ listResourcesForAdmin: m.listResourcesForAdmin }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingCreate: m.submitListingCreate, listPendingSubmissions: m.listPendingSubmissions }))
 vi.mock('@/lib/googlePlaces', () => ({ canAskGoogle: m.canAskGoogle }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: vi.fn() }))
-vi.mock('@/lib/placeListDraft', () => ({ draftList: m.draftList }))
+vi.mock('@/lib/placeListDraft', () => ({ draftList: m.draftList, withCertifier: m.withCertifier }))
 vi.mock('@/lib/placeListRead', () => ({ readPlaceList: vi.fn() }))
 vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: m.runAndRecord }))
@@ -131,6 +133,19 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     expect(m.close).toHaveBeenCalledTimes(1)
     // Not kept for the nightly job: it has no reader for this list.
     expect(m.addWatch).not.toHaveBeenCalled()
+    expect(m.updateCategory).not.toHaveBeenCalled()
+  })
+
+  it('a certifier that isn’t one of the page’s choices is added before its places are drafted, and the page’s cache thrown away', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
+    m.withCertifier.mockReturnValue({ category: withIt, added: 'Made-up Vaad' })
+    await send({ given: 'vaad.example/list' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.updateCategory).toHaveBeenCalledWith('philly', 'restaurant', { fields: withIt.detailFields })
+    expect(m.revalidatePublicContent).toHaveBeenCalledWith({ communities: ['philly'] })
+    expect(m.draftList.mock.calls[0][1].categories).toEqual([withIt])
+    expect(m.updateCategory.mock.invocationCallOrder[0]).toBeLessThan(m.draftList.mock.invocationCallOrder[0])
   })
 
   it('a list the nightly job knows is added for it to read, and nothing is drafted here', async () => {

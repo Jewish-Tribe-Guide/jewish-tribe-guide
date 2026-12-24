@@ -1,7 +1,9 @@
 import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
+import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf } from './placeDraft'
+import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import type { ListRead, ListedPlace } from './placeListRead'
 
@@ -72,4 +74,25 @@ export async function draftList(
 function unreadSaid(d: DraftSubmission): DraftSubmission {
   const said = (why: string) => why.replace('It wouldn’t open, so nothing was read from it', 'Not read yet').replace('Its website wouldn’t open', 'Its website isn’t read yet')
   return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
+}
+
+const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical|hechsher|supervision)\b/i
+
+/** The page a certifier's places go on, with that certifier among its
+ *  hechsher's choices: added when it isn't one already. A community giving
+ *  its own certifier's list would otherwise have every place on it flagged
+ *  "isn't one of this page's choices" until someone typed the certifier
+ *  into the page's setup (Dallas Kosher's list on Philly's pages, Dec 24).
+ *  Only a name that is plainly a certifier's is added: one of the agencies
+ *  known here, or one whose own name says so; a list's page titled
+ *  "Home" adds nothing. Null when there's no such page or nothing to add. */
+export function withCertifier(categories: readonly CategoryConfig[], who: string): { category: CategoryConfig; added: string } | null {
+  const page = categories.find((c) => c.active !== false && !!draftFieldsOf(c).hechsher)
+  const field = page && draftFieldsOf(page).hechsher
+  const name = who.trim().replace(/\s+/g, ' ').slice(0, 80)
+  if (!page || !field || !name) return null
+  if (agencyChoice(name, field.options ?? [])) return null
+  if (!agencyNamed(name) && !SAYS_CERTIFIER.test(name)) return null
+  const detailFields = page.detailFields.map((f) => (f.key === field.key ? { ...f, options: [...(f.options ?? []), { value: name, label: name }] } : f))
+  return { category: { ...page, detailFields }, added: name }
 }

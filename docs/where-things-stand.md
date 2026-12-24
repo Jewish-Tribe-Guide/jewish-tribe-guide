@@ -23,11 +23,11 @@ arrives in To do filled in. Update this table as each row closes.
 | You give | Today (Dec 24) | Left |
 |---|---|---|
 | A place (name, website, Maps link) | Works in the box; tried on real places | Nothing |
-| A list | Reader in `placeListRead.ts`, tested, not connected. Stopgap "Add a list" in Places, Lists, for the three lists the nightly job knows | The box recognises a list and drafts each place on it |
-| A calendar | Stopgap "Add a calendar" in Places, Lists (the events reader) | The box recognises a calendar |
+| A list | **Works in the box** (Dec 24). A list the nightly job knows is added for it; any other is read once and each place drafted, its certifier added to the page's choices. Tried on Dallas Kosher's list with nothing saved: 7 of 8 drafted in 41s, 3 with nothing to look at | Watching a list's places land in To do through the screen; rereading an unknown list nightly |
+| A calendar | **In the box** (Dec 24), known by its address; added to the events the site reads | Trying it on a real calendar |
 | A newsletter | Outside the box: sign the guide's address up; To do asks which place the first email is from | The box takes the sender's address |
 
-When all four are in the box, the two stopgap buttons come off Lists.
+The two stopgap buttons came off Lists the same day, once the box took a list and a calendar.
 
 ## Dec 24: everything raised, and where each stands
 
@@ -43,8 +43,8 @@ calendars) with Remove and Undo; Watches out of the admin's menu;
 Settings' three lines; and from the night before, Checked on every row,
 the home feed, the Events row in Right now.
 
-**Being built:** a list in the box (each place drafted); a calendar in
-the box.
+**Also built that evening:** a list in the box (each place drafted, its
+certifier added to the page's choices); a calendar in the box.
 
 **Wanted, not built:** a newsletter through the box; a photo or flyer in
 the box; adding a first batch of drafts at once; the found logo put on
