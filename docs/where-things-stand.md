@@ -1735,6 +1735,24 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   from a directory still aren't taken. A mikvah that isn't on Google
   Maps is listed on the address its source gives. Not built: how a
   listing with no pin looks and sorts by distance is a drawing first.
+- **Next-level things the user is excited to expand to** (Dec 23, while
+  the Philly dry run ran: "there are still things I'm really excited
+  about expanding to"). Ideas and questions, not decisions, in the
+  user's order:
+  - Whether minyan, restaurant and mikvah are at the "good middle"
+    already, and so whether to get to a good place with next-level
+    things. "Idk if we're done with mikvah are we? Did we say that we
+    already implemented finding sources for them?" (No: decided and
+    tried by hand on 11, not built.)
+  - Restaurants: searching for more certification lists. "Right now we
+    just found a random list from some aggregator websites. I'm sure
+    there are more."
+  - Then eruv and events, "and maybe schools and childcare if those are
+    easy".
+  - Bikur cholim: "that I think isn't too hard because we have refuah
+    as the source, but I also know it's working the old way and not
+    sure if there's something we'd want to do to bring it in with the
+    way we're doing watches now."
 - **Finding kosher places where the agency's list is poor** (Dec 23,
   the user, of KCL's list of bare names: "If KCL is the only problem
   child I'm fine with that. I just want to make sure the average
