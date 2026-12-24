@@ -121,6 +121,11 @@ Still to do from that hour:
     Both drawn Dec 24 ("Draw both"), neither built: N1 (the box, with
     "Fill it in yourself" as a card under it; my pick) and N2 then N3
     (a choosing screen, then the box alone). Both drop M5.
+    The user, Dec 24: "I like N2, but I don't like N3", which should be
+    "a regular adding page. Like a form, guiding through the add with a
+    submit". My answer: agreed, and that page is M2 (what is it, the
+    green line, anything we should know, Add it), then M3. So the
+    user's pick is N2, then M2 and M3, with M4 for by hand. Not built.
   - Add to You on a phone (Y0 today; Y1 to Y3): opens full with shuls
     near you and places opened lately, results as plain rows in the
     sheet, the bookmark fills and the sheet stays. "Opened lately"
