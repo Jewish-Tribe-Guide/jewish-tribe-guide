@@ -126,6 +126,11 @@ Still to do from that hour:
     sheet, the bookmark fills and the sheet stays. "Opened lately"
     needs the phone to remember what was opened, which it doesn't today.
     The user, Dec 24: "I really like" it. Liked, not yet told to build.
+  - Set location, asked Dec 24 ("Keep or change"), not decided. My
+    answer: keep the panel under the pin; inside it, addresses found as
+    rows in the panel (AddressInput's `inlineSuggestions`), not a list
+    floating over it; "Use my location" for "Share my live location";
+    the question heading goes; maybe addresses used before. Not drawn.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
