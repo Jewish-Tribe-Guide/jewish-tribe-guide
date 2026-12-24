@@ -10,7 +10,7 @@
 // Needs Docker running, and about 3 GB. The seed replaces every row, so a
 // suite run after it starts from the same data CI's does.
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, rmSync } from 'node:fs'
 import { SUPABASE_CLI, isLocalAddress, parseStatus, startWithOneRetry } from './testDatabase.mjs'
 
 // Only what the suites use: no Studio, Storage, Realtime, email or logs.
@@ -45,6 +45,18 @@ function seed() {
   psql('scripts/seed-fresh-dates.sql')
   // What the tests need that the seed's real content hasn't got.
   psql('scripts/seed-test-fixtures.sql')
+  forgetSavedReads()
+}
+
+/** The site's saved reads of the database, from before this seed. A build
+ *  keeps them (.next/cache/fetch-cache) and `next start` serves them: the
+ *  seed's fixture rows get new ids each time it loads, so an event the
+ *  API listed had no page (404), on this machine only and only once a
+ *  suite had run before (Dec 23: events.spec failed on the second full
+ *  run of the night, and passed with the folder set aside). CI builds on
+ *  a clean runner and never had them. */
+function forgetSavedReads(dir = '.next/cache/fetch-cache') {
+  rmSync(dir, { recursive: true, force: true })
 }
 
 const command = process.argv[2] ?? 'start'

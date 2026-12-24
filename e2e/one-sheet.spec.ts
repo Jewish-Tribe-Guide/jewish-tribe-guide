@@ -35,7 +35,12 @@ test('Edit under a listing’s box is the one sheet, over the listing’s page, 
   // One list of the next seven days (Dec 20): its Edit, the week's times
   // or the usual ones.
   const edit = listing.getByTestId('davening-next-days').getByRole('button', { name: 'Edit', exact: true })
-  await edit.scrollIntoViewIfNeeded()
+  // Scrolled on purpose, to just above the Edit: since the one 7-day list
+  // (Dec 20) the Edit is near the top of the page, so bringing it into
+  // view no longer scrolls at all, and "returns to where it was" was
+  // checked against the top of the page, which proves nothing (found by
+  // the full run, Dec 23).
+  await edit.evaluate((el) => window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 140)))
   const scrolled = await page.evaluate(() => window.scrollY)
   expect(scrolled).toBeGreaterThan(0)
 

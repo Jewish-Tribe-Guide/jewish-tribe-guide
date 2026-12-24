@@ -1402,6 +1402,42 @@ certificate a site links or shows as a picture (the certificate
 reader exists, for Philly's listings); the Messianic flag where a
 shul is added on the live site.
 
+**Readiness pass: every suite run on this branch** (Dec 23; the user
+stopped the dev server for it: "Yes, stop it"). `npm run
+test:everything`, on the local seed: unit 9,580 of 9,581 (the one
+known: untracked scratch probes in `envExample.test.ts`), e2e 561 of
+563, integration, form-roundtrip and all 70 of admin-write passing,
+cache-roundtrip 5 of 6. Four faults behind the failures, none in the
+readers' work of Dec 21–23:
+- **A real jump on the Friday home page, on a first load.** The eruv
+  line in the candles card was held at 46px and drawn at 66px (its
+  words wrap to two lines on a phone), so the tiles rose 20px and
+  dropped again. Seen only on the first load after a start; after
+  that the eruv's status comes at once and nothing is held. FIXED:
+  the line and its placeholder are one height (`FridayEruv.tsx`). A
+  one-line eruv row now sits in the taller box: a small change to
+  what a visitor sees. Claude's first guess (the Shabbos shopping
+  card's distance line) was wrong and was taken back; the test now
+  says each part's height in its failure, which is what named it.
+- **A test left behind by the one 7-day list** (`one-sheet.spec`):
+  Edit sits near the top now, so "returns to where it was scrolled"
+  was checked against the top of the page. It scrolls on purpose.
+- **A test clicking a hidden copy** (`cache-roundtrip.spec`): the
+  home holds the phone's tiles and the computer's; it clicks the one
+  on screen.
+- **Stale saved reads on this machine** (`events.spec`, second full
+  run only): a build keeps the site's saved reads of the database
+  (`.next/cache/fetch-cache`), and the seed's fixture rows get new
+  ids each load, so an event the API listed had no page. Loading the
+  seed now forgets them (`scripts/test-db.mjs`;
+  `testDbSeed.test.ts`). CI builds clean and never had it.
+After the fixes: layout-shift 10 of 10 from two fresh starts,
+one-sheet 5 of 5, cache-roundtrip 6 of 6, events 9 of 9 twice running.
+NOT DONE: one more whole run of every suite after the last fix (each
+fix was rerun on its own suite); Sentry's two issues of Dec 19
+("Failed to load votes" and "site settings", each an HTML page where
+data was expected, 7 events at one minute) still not looked into.
+
 **A restaurant traced to its certifier's list** (Dec 23; the user:
 "any place that has a certification should be able to be traced back
 to that place's certification website", and "Yes, start it"). Three

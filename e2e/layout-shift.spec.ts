@@ -116,9 +116,18 @@ test.describe('the home page on each kind of day', () => {
       await expect(page.locator('[data-testid="right-now-placeholder"]').locator('visible=true')).toBeVisible()
       const tiles = page.getByTestId('home-browse-list')
       const before = (await tiles.boundingBox())!.y
+      const held0 = (await page.locator('[data-testid="right-now-placeholder"]').locator('visible=true').boundingBox())!.height
       release()
-      await expect(page.locator('[data-testid="right-now"]').locator('visible=true')).toBeVisible()
-      expect(Math.abs((await tiles.boundingBox())!.y - before), `tiles moved from ${before}`).toBeLessThanOrEqual(2)
+      const drawn = page.locator('[data-testid="right-now"]').locator('visible=true')
+      await expect(drawn).toBeVisible()
+      // Said in the failure: each part of the card with its height, and each
+      // line inside the candles card. "Tiles moved 20px" alone named
+      // nothing; this named the eruv line, held at 46px and drawn at 66px,
+      // on the first load after a start (the full run, Dec 23).
+      const parts = () => page.evaluate(() => ['today-candles', 'shabbos-shopping', 'right-now'].map((t) => { const el = [...document.querySelectorAll(`[data-testid="${t}"]`)].find((e) => (e as HTMLElement).offsetParent !== null) as HTMLElement | undefined; return `${t} ${el ? Math.round(el.getBoundingClientRect().height * 10) / 10 : 'none'}${el && t === 'today-candles' ? ` [${[...el.children].map((c) => `${(c as HTMLElement).tagName.toLowerCase()}${(c as HTMLElement).dataset.testid ? `#${(c as HTMLElement).dataset.testid}` : ''} ${Math.round((c as HTMLElement).getBoundingClientRect().height)} “${((c as HTMLElement).innerText ?? '').replace(/\s+/g, ' ').slice(0, 50)}”`).join(' | ')}]` : ''}` }).join(', ') + `; fonts ${document.fonts.status}`)
+      const tilesAtOnce = (await tiles.boundingBox())!.y
+      const said = `tiles moved from ${before} to ${tilesAtOnce}; placeholder ${held0}px; ${await parts()}`
+      expect(Math.abs(tilesAtOnce - before), said).toBeLessThanOrEqual(2)
     })
   }
 })
