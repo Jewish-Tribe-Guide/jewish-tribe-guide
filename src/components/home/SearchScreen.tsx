@@ -233,6 +233,9 @@ function BeforeTyping(props: Props) {
         const eruvim = listings.filter((l) => l.category === category.id).slice(0, ROWS_EACH)
         return eruvim.length ? [<ListingRows key={category.id} rows={eruvim.map((item) => ({ item, category }))} coords={props.coords} center={props.center} listings={listings} onPick={props.onPickListing} />] : []
       }
+      // Search's Right now is places and minyanim to go to now; what's
+      // on this week is the home's row and the events page.
+      if (pick.answer === 'events') return []
       const open = openNearest(category, listings, now, from)
       return open.length ? [<ListingRows key={category.id} rows={open.map((item) => ({ item, category }))} coords={props.coords} center={props.center} listings={listings} onPick={props.onPickListing} />] : []
     })

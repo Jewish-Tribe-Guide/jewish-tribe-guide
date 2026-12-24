@@ -22,7 +22,7 @@ import type { PreviewDay } from '@/lib/previewDay'
 // is the candles card and Shabbos shopping, candles to havdalah the card
 // alone (shabbosMoment in todayHome.ts; Erev Yom Tov and Yom Tov the same).
 
-const ANSWER_WORDS: Record<RightNowAnswer, string> = { open: 'Open now', minyan: 'Next minyan', eruv: 'Up or down' }
+const ANSWER_WORDS: Record<RightNowAnswer, string> = { open: 'Open now', minyan: 'Next minyan', eruv: 'Up or down', events: 'This week' }
 
 export type RightNowData = { categories: CategoryConfig[]; listings: DirectoryResource[] }
 

@@ -6,6 +6,8 @@ import { eruvView, type Eruv, type EruvTone } from '@/lib/eruv'
 import { KOSHER_SECTION } from '@/lib/boxDates'
 import type { CheckRan } from '@/lib/checksRun'
 import { haversineMiles, type LatLng } from '@/lib/geo'
+import { byWhen, readWhen, whenDayText, whenFieldOf } from '@/lib/whenField'
+import { addDays } from '@/lib/isoDay'
 
 // ── The phone home (the user, Oct 17) ───────────────────────────────────────
 // No headline and no mission: the guide's name, large, the
@@ -204,8 +206,11 @@ const hoursKeysOf = (category: CategoryConfig) => category.detailFields.filter((
 //   open    places with hours: "25 open now", overnight "Opens 7 AM".
 //   minyan  the community's minyan page (minyanimPage): the next minyan.
 //   eruv    a page with a Status field: whether its eruv is up.
+//   events  a page with a When field: what's on this week (the user, Dec
+//           24: "adding events to 'right now' like how we have food
+//           grocery and minyan").
 
-export type RightNowAnswer = 'open' | 'minyan' | 'eruv'
+export type RightNowAnswer = 'open' | 'minyan' | 'eruv' | 'events'
 export type RightNowPick = { category: CategoryConfig; answer: RightNowAnswer }
 
 /** What a category can answer in Right now, or null when it can't. */
@@ -213,10 +218,35 @@ export function rightNowAnswer(category: CategoryConfig, categories: readonly Ca
   if (!holdsListings(category)) return null
   // A page with a Status field answers whether its eruv is up (tracker 110).
   if (statusFieldOf(category)) return 'eruv'
+  // A page of dated things answers what's on (its When field says so).
+  if (whenFieldOf(category)) return 'events'
   if (minyanimPage(categories, listings)?.id === category.id) return 'minyan'
   const hoursKeys = hoursKeysOf(category)
   if (hoursKeys.length === 0) return null
   return listings.some((l) => l.category === category.id && hoursKeys.some((k) => hasAnyHours(l[k]))) ? 'open' : null
+}
+
+/** What the events row says: how many are on from today through the
+ *  next six days, led by "Today" or "Tonight" when the first is today
+ *  ("Tonight · 3 this week"); with none this week, when the next one is
+ *  ("Next Tue, Jan 5"); with none ahead at all, "None posted". The row
+ *  stays either way, as an overnight "opens 7 AM" does, so the rows
+ *  under it never move. */
+export function eventsRowAnswer(category: CategoryConfig, listings: readonly DirectoryResource[], today: string): string {
+  const key = whenFieldOf(category)
+  if (!key) return 'None posted'
+  const ahead = listings
+    .flatMap((l) => {
+      const when = l.category === category.id ? readWhen((l as Record<string, unknown>)[key]) : null
+      return when && when.date >= today ? [when] : []
+    })
+    .sort(byWhen)
+  if (ahead.length === 0) return 'None posted'
+  const week = ahead.filter((w) => w.date <= addDays(today, 6))
+  if (week.length === 0) return `Next ${whenDayText(ahead[0]!.date)}`
+  const first = week[0]!
+  const lead = first.date !== today ? null : first.start && first.start >= '17:00' ? 'Tonight' : 'Today'
+  return [lead, `${week.length} this week`].filter(Boolean).join(' · ')
 }
 
 /** Every category that can answer, in the admin's order: the admin's list. */

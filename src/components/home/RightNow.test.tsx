@@ -49,7 +49,8 @@ const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food'
 const grocery = makeCategory({ id: 'grocery', label: 'Grocery', pluralLabel: 'Grocery', detailFields: [hours, kosherType, items] })
 const zmanimPage = makeCategory({ id: 'prayer-shabbat-times', kind: 'zmanim', label: 'Zmanim', pluralLabel: 'Zmanim' })
 const eruvPage = makeCategory({ id: 'eruv-information', ...STATUS_AND_MAP, label: 'Eruv', pluralLabel: 'Eruv Information' })
-const categories = [shuls, food, grocery, zmanimPage, eruvPage]
+const eventsPage = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when' }] })
+const categories = [shuls, food, grocery, zmanimPage, eruvPage, eventsPage]
 const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '09:00', close: '21:00' }]))
 const listings = [
   makeListing({ id: 'hip', name: 'HipCityVeg', category: 'restaurant', hours: everyDay, t: 'Parve' }),
@@ -200,6 +201,18 @@ describe('Right now', () => {
       ['Eruv Information1 up', '/test-community/eruv-information'],
     ])
     expect(section).not.toHaveTextContent('open now')
+  })
+
+  // The user, Dec 24: "adding events to 'right now' like how we have food
+  // grocery and minyan". A page with a When field, once the admin picks it.
+  it('the admin’s choice: events, counted for the week, to the events page', () => {
+    at('2026-10-13T12:30:00-04:00')
+    const on = (id: string, date: string, start: string) => ({ id, name: id, category: 'events', anchorId: 'all', distance: 0, address: '', when: { date, start } })
+    const places = [...listings, on('tonight', '2026-10-13', '19:30'), on('thu', '2026-10-15', '18:00'), on('later', '2026-10-27', '18:00')] as typeof listings
+    show('2026-10-13T12:30:00-04:00', week, ['restaurant', 'events'], undefined, places)
+    const rows = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(rows.map((r) => r.getAttribute('href'))).toEqual(['/test-community/restaurant?openNow=1', '/test-community/events'])
+    expect(rows[1]).toHaveTextContent('EventsTonight · 2 this week')
   })
 
   // Dec 13 (board right-now-minyan-count-dec13; the user: "these are the

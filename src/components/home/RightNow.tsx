@@ -7,7 +7,8 @@ import type { MinyanSchedule } from '@/lib/useMinyanSchedule'
 import type { LatLng } from '@/lib/geo'
 import { routes } from '@/lib/routes'
 import { shabbosMoment } from '@/lib/todayHome'
-import { eruvSummary, minyanFace, openNowRow, rightNowChosen } from '@/lib/phoneHome'
+import { eruvSummary, eventsRowAnswer, minyanFace, openNowRow, rightNowChosen } from '@/lib/phoneHome'
+import { dayInTimezone } from '@/lib/isoDay'
 import { minyanimLeft, nextMinyan, nextMinyanHref } from '@/lib/nextMinyan'
 import { TEFILLAH_LABELS } from '@/lib/davening'
 import { eruvView } from '@/lib/eruv'
@@ -138,6 +139,11 @@ export default function RightNow(props: Props) {
       const { category } = pick
       const key = category.id
       if (pick.answer === 'eruv') return [<EruvRow key={key} category={category} communitySlug={communitySlug} now={now} />]
+      // What's on this week, from the page's own When field (the user,
+      // Dec 24). It stays with nothing on, saying when the next one is.
+      if (pick.answer === 'events') {
+        return [<PhotoRow key={key} category={category} href={routes.slug(communitySlug, category.id)} name={category.pluralLabel} answer={eventsRowAnswer(category, listings, dayInTimezone(timezone, now))} />]
+      }
       if (pick.answer === 'minyan') {
         // Board V2: the next minyan anywhere, to all davening times on its
         // day. Since Dec 13 (board right-now-minyan-count-dec13; the user:
