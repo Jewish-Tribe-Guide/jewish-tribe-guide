@@ -2546,6 +2546,27 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
   "Google checks might add up. is there some way to do the equivalent
   of only check if something changes or not really". Asked while
   talking through upkeep. Not decided.
+  Measured the same day ("yes measure it"). **The cheap daily check
+  and weekly refresh are already live** (since Sep 29,
+  `api/cron/sync-hours`): every night each place is asked only whether
+  it is still open; its hours, phone, website and description are
+  refreshed weekly, a seventh of the places a night. Claude had told
+  the user the full request went out for every place every day; that
+  was wrong, read off the field list and not the cron. Live Philly
+  (read key, Dec 24): 163 approved listings, 133 with a Google place,
+  so about 4,000 Place Details requests a month, about 570 of them
+  full. Google's price list as a search of developers.google.com gave
+  it (not checked on the account's own bill; the pages disagree with
+  each other): Place Details (legacy) $17 per 1,000 with 5,000 free a
+  month; the basic fields add nothing, Contact (phone, hours, website)
+  $3 per 1,000; the description's charge not found. So one community
+  sits under the free 5,000 and costs a few dollars a month at most;
+  the cap is per account, and trials' lookups count against it too.
+  Ten communities would be about 40,000 requests, some $600 a month,
+  nearly all of it the nightly "still open?" request, which costs the
+  same $17 per 1,000 whatever it asks for. So at scale the saving is
+  in asking less often, not in asking for less. Google has no "only if
+  changed". Not decided.
 
 - **The computer's middle stays a feed, filled with current things**
   (Dec 24, on boards J1 and J2): "I like the idea of each, but I think
