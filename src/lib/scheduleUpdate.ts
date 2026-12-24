@@ -693,7 +693,11 @@ export function applyUpdate(
       const was = r.status === 'changed' ? takeOff(r, season) : null
       if (was) {
         add(r, season, was)
-        changes.push(`Changed: ${rowText(r)}, was ${r.was}${season ? ` (${season})` : ''}`)
+        // Only its note changed (a new end time): said as that. "9:30am,
+        // was 9:30am" read as nothing changing (Kesher Israel's "Ends at
+        // 11:30am", the Philly dry run, Dec 23).
+        const sameClock = !!r.was && r.was.replace(/\s+/g, '').toLowerCase() === r.time.replace(/\s+/g, '').toLowerCase()
+        changes.push(sameClock && r.notes ? `Changed: ${rowText(r)}, now “${r.notes}”${season ? ` (${season})` : ''}` : `Changed: ${rowText(r)}, was ${r.was}${season ? ` (${season})` : ''}`)
       } else if (r.status === 'new') {
         add(r, season)
         changes.push(`New: ${rowText(r)}${season ? ` (${season})` : ''}`)

@@ -339,3 +339,15 @@ describe('readOwnSiteNow: a place said to be Not on Google', () => {
     expect(m.runAndRecord).not.toHaveBeenCalled()
   })
 })
+
+// One page at two addresses (the Philly dry run, Dec 23). Made-up words.
+describe('one page at two addresses', () => {
+  it('is known by its words being an earlier page’s over again', async () => {
+    const { sameWordsAsEarlier } = await import('./hoursJobRun')
+    const schedule = `Schedule\n${'Shacharis Monday to Friday 7:00 AM\nMincha Sunday to Thursday 10 minutes before sunset\n'.repeat(4)}`
+    const other = `Shabbos\n${'Shacharis 9:30 AM, followed by kiddush in the social hall for everyone\n'.repeat(5)}`
+    expect(sameWordsAsEarlier([schedule, other, `  ${schedule.replace(/\n/g, '\n\n')} `, null])).toEqual([false, false, true, false])
+    // Too few words to tell two pages apart by: never called the same.
+    expect(sameWordsAsEarlier(['Loading...', 'Loading...'])).toEqual([false, false])
+  })
+})

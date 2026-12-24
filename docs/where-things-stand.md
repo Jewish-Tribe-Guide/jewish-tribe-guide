@@ -1146,6 +1146,19 @@ something. 1.1M tokens in, 0.29M out.
   of those seven or eight shuls, beside the rare change to usual times.
 Claude's marks are not on these: nothing here was judged line by line
 against its page.
+**The three faults FIXED the same day**, each with a test failing
+against the old code:
+1. One page at two addresses is watched once: the page search leaves
+   out a page whose words are an earlier page's over again
+   (`sameWordsAsEarlier`, hoursJobRun.ts).
+2. A box's time for the other season isn't weighed as this week's
+   (`boxAsWeek` takes the date's season).
+3. A change that is only a note says the note: "Changed: shacharis ·
+   Shabbos · 9:30am, now “Ends at 11:30am”".
+Chabad of the Main Line, run again: one schedule page, agreeing with
+the listing, nothing proposed (6 lines before, 3 of them twice). NOT
+RUN on these: the exams (they score what is read, which none of the
+three changes), nor the rest of Philly again.
 
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the

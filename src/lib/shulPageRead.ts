@@ -11,7 +11,7 @@ import { leaveOutHeldElsewhere } from '@/lib/heldElsewhere'
 import { bulletinCoversTo, documentDate, pdfWords } from '@/lib/pdfWords'
 import { unreadLines } from '@/lib/unreadLines'
 import { pastSeason } from '@/lib/pastSeason'
-import { currentSeason, type Season } from '@/lib/season'
+import { currentSeason, isOutOfSeason, type Season } from '@/lib/season'
 import { applyUpdate, changesAnything, compareTimes, datesBetween, seasonFromNotes, seasonOf, weekdayOf, type RegularReading, type TimesUpdate, type UpdateRow } from '@/lib/scheduleUpdate'
 import { readSchedules, regularMinyanim, schedulesKey, type SpecialSchedule } from '@/lib/schedules'
 import { editSubmission } from '@/lib/editSubmission'
@@ -104,13 +104,17 @@ export const BOX_QUESTION = 'Their schedule page says otherwise: next week only,
  *  next week's or a new usual time (the user, Dec 19: kept open until a
  *  source settles it). The same as the usual times, it files nothing; a
  *  whole week from a calendar or newsletter wins; else it is asked. */
-export function boxAsWeek(times: RegularReading['times'], left: ReadonlySet<'weekday' | 'shabbos'>, today: string): DatedTime[] {
+export function boxAsWeek(times: RegularReading['times'], left: ReadonlySet<'weekday' | 'shabbos'>, today: string, seasonOn?: (date: string) => Season | null): DatedTime[] {
   if (!left.size) return []
   const dates = everyDate(today, addDays(today, 6))
   return times.flatMap((t) =>
     dates
       .filter((date) => {
         const part = usualBoxOf(weekdayOf(date), t)
+        // A time for the other season isn't this week's: Chabad of the
+        // Main Line's "Mincha Fri 7:00 PM · Summer" was asked about for
+        // Friday, December 25 (the Philly dry run, Dec 23).
+        if (seasonOn && isOutOfSeason(seasonOf({ notes: t.notes }), seasonOn(date))) return false
         return t.days.includes(weekdayOf(date)) && !!part && left.has(part)
       })
       .map((date) => ({
@@ -397,7 +401,7 @@ export async function readShulPage(
           left.add(given.part)
         } else speaks.add(given.part)
       }
-      const box = boxAsWeek(undated, left, today)
+      const box = boxAsWeek(undated, left, today, (date) => currentSeason(Date.parse(`${date}T17:00:00Z`), timezone))
       const heading = r.heading ?? r.title
       if (box.length) boxReads.push({ source: src('page'), shape: 'highlight', ...(heading ? { heading } : {}), shows: { from: today, to: addDays(today, 6) }, times: box, asks: BOX_QUESTION })
       if (speaks.size) {

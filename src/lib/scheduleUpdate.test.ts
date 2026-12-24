@@ -543,6 +543,8 @@ describe('a usual time that ends at another time', () => {
     const u = compareTimes(listing, read('until 11:30AM; in our shul'), { season: null, newId })
     expect(u.rows.map((r) => [r.status, r.time, r.notes])).toEqual([['changed', '9:30am', 'Ends at 11:30am']])
     expect(applyUpdate(listing, u, { newId }).minyanim.map((m) => [m.days, m.time, m.notes])).toEqual([[['sat'], '9:30am', 'Ends at 11:30am']])
+    // Said as the note changing, not as a time that became itself.
+    expect(applyUpdate(listing, u, { newId }).changes).toEqual(['Changed: shacharis · Shabbos · 9:30am, now “Ends at 11:30am”'])
   })
 
   it('is no change when the end is the same, or the source doesn’t say', () => {

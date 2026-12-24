@@ -74,13 +74,32 @@ export async function searchHoursPages(website: string, timezone: string, reach:
     const pages = finder.candidates.slice(0, FINDER_READS).map((c) => ({ url: c.url, link: c.text === '(home page)' ? null : c.text || null }))
     const sources = await fewAtATime(pages, PAGES_AT_ONCE, (p) => read(p.url).catch(() => null))
     const keep = job === 'times' ? timesPagesToRead(sources) : hoursPagesToRead(sources)
+    const again = sameWordsAsEarlier(sources.map((s, i) => (keep[i] ? (s?.text ?? null) : null)))
     return {
-      found: pages.filter((_, i) => keep[i]),
+      found: pages.filter((_, i) => keep[i] && !again[i]),
       unloaded: pages.filter((_, i) => !sources[i]).map((p) => p.url),
     }
   } finally {
     await own?.close()
   }
+}
+
+/** Which of these pages' words are an earlier one's over again: one
+ *  page at two addresses. Chabad of the Main Line's schedule is at
+ *  ".../aid/1628794/jewish/Schedule.htm" and "article.asp?aid=1628794";
+ *  both were watched, each proposed the same things, and each left the
+ *  usual times to the other, so neither would have filed them (the
+ *  Philly dry run, Dec 23). Only a page with enough words to be told
+ *  apart by them; one with none (a picture, a PDF) is never another's. */
+export function sameWordsAsEarlier(texts: readonly (string | null)[]): boolean[] {
+  const seen = new Set<string>()
+  return texts.map((t) => {
+    const words = (t ?? '').replace(/\s+/g, ' ').trim()
+    if (words.length < 200) return false
+    if (seen.has(words)) return true
+    seen.add(words)
+    return false
+  })
 }
 
 /** The finder's best pages opened, as the trials read them (Dec 18–21). */

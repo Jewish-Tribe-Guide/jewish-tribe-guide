@@ -230,3 +230,19 @@ describe('readShulPage with no Friday Mincha', () => {
     expect(got.note ?? '').not.toContain('Friday Mincha')
   })
 })
+
+// A box of usual times weighed as this week's (boxAsWeek): a time for the
+// other season isn't this week's (the Philly dry run, Dec 23). Made-up times.
+describe('boxAsWeek and the seasons', () => {
+  it('leaves a summer time out of a winter week, and keeps one for all year', async () => {
+    const { boxAsWeek } = await import('./shulPageRead')
+    const times = [
+      { id: 'a', tefillah: 'mincha', days: ['fri'], time: '7:00 PM', notes: 'Summer only', quote: 'Friday 7:00 PM (summer)', checked: true },
+      { id: 'b', tefillah: 'shacharis', days: ['sat'], time: '9:30 AM', quote: 'Shabbos 9:30 AM', checked: true },
+    ] as unknown as Parameters<typeof boxAsWeek>[0]
+    const winter = () => 'winter' as const
+    expect(boxAsWeek(times, new Set(['shabbos']), '2026-12-23', winter).map((t) => `${t.tefillah} ${t.date}`)).toEqual(['shacharis 2026-12-26'])
+    // In its own season it is this week's, as before.
+    expect(boxAsWeek(times, new Set(['shabbos']), '2026-12-23', () => 'summer').map((t) => t.tefillah)).toEqual(['mincha', 'shacharis'])
+  })
+})
