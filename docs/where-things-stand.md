@@ -114,6 +114,10 @@ Still to do from that hour:
     screen choosing "add by hand" or "have the guide add it", then M5
     for the guide's way. My answer: no chooser screen; M1 with by hand
     as its foot row, and M5's kinds as M1's three cards.
+    Their second idea, same day, also a question: the chooser screen,
+    then only M2 and M3, the kind worked out from what was typed (no
+    M5). My answer: the second half is M1's flow already; in place of
+    the chooser, by hand as a second card on the box's page.
   - Add to You on a phone (Y0 today; Y1 to Y3): opens full with shuls
     near you and places opened lately, results as plain rows in the
     sheet, the bookmark fills and the sheet stays. "Opened lately"
