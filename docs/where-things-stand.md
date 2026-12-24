@@ -1594,6 +1594,15 @@ with a dot; and at the right of every post the one thing about when
 the eye lands on; still no large pictures. The event sentences are
 stand-ins: a real one is the host's own words from its event page, or
 none (the AI supplies no fact). Drawn only.
+**Not settled** (the user on K4, Dec 24: "idk man, not really but
+whatever. maybe we can just do K3 idk"). K4 isn't the feed he
+pictures; K3 is a maybe, not a decision. Claude's read: a drawing with
+stand-in words can't show whether a feed feels alive; that comes from
+real content, and best judged on a preview with the real events and
+places. What is settled about the feed stands: a mixture of what's
+happening now, several of each kind as separate posts, logos only, an
+event titled by its name, no Place of the day, the rail for counts.
+How a post looks is open.
 To settle: how many of each kind and which (drawn: the three nearest
 open, the next two minyanim, three events; it must rest on something
 real, since nothing here is a pick); the phone (J3 stands: one more
