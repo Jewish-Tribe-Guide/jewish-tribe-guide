@@ -180,6 +180,11 @@ Still to do from that hour:
     out: its pencil, Home and Work, the X (ours says Done). The
     screenshot shows the user's own addresses, so it is not on the
     canvas or in the repo.
+    They then sent DoorDash's computer screen: a window in the middle
+    of the page, not a panel under the control. My answer: it matters,
+    and I was wrong to call the panel the standard there; a computer
+    should get the same list in a window, as Add to You is on a
+    computer (ActionDialog), so one list serves both. Not decided.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
