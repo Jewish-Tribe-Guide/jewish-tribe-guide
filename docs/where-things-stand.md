@@ -969,6 +969,28 @@ Two things asked the same day, checked:
   reader waited on Spicy Moon as "4 branches share the website"; by
   the list's own note each branch is a place to list. NOT BUILT.
 
+**DRAWN, NOT BUILT: a place with no pin, and a counter inside its host**
+(Dec 23; the user: "Yes, draw them"). Canvas
+https://claude.ai/artifact/CbA386nzpQNCdR8Wwf7bNW, four phone boards in
+today's look (the food list and a listing were opened on dev first):
+1. The food list: a counter's row has a third line, "Inside ShopRite of
+   Evesham Road", and its distance; caterers and food trucks sit under
+   a heading at the foot, "Order ahead · no shop to visit", with no
+   distance.
+2. A counter's listing: its own name, hours and certification; a box
+   headed "Inside <host>" with the host's address, the map link, and
+   "The kosher counter is certified. The rest of the store is not."
+3. A caterer's listing: no Directions, no map box, no distance; "How to
+   order" with its phone and site.
+4. A mikvah not on Google Maps: "To book" with its number first; its
+   address as its shul gives it, and a pin placed from that address.
+Changes to earlier decisions the boards make, each for the user to
+say yes or no to: a row with no distance (the rule is distance on
+every row); a heading inside the food list; a third line on a row; a
+pin placed from an address and not from Google's place. Google Maps'
+"Located in" and its address-less service businesses are the model,
+from memory, not from a screenshot measured.
+
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
 website?", then "do it"). By hand, a web search by name and town for 11
