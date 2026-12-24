@@ -160,6 +160,14 @@ Still to do from that hour:
     rows in that same list; the place set is said in words where
     distances show. S1 to S3 are that list. So "Used before" is the
     standard, and I'd now keep it.
+    The user, Dec 24: DoorDash's "comes from the bottom… feels like a
+    very different experience from S1-S3". My answer: they're right, and
+    I'd change my pick: on a phone a sheet from the bottom, as Tell us
+    and Add to You are, with the same list in it; a computer keeps the
+    panel under the pill. My reason for the panel (the keyboard never
+    covered it) went when sheets began growing to full on typing. This
+    would change "Set location … stay as they are" (settled earlier the
+    same day). Not decided, not drawn as a sheet.
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
