@@ -1432,6 +1432,21 @@ an empty form; a list and an email are ways in from the same screen
 restaurant's hours) are stand-ins. NOT DRAWN: the computer's screens;
 an email as a source; a place the reader can't open. Not built until
 the user says so.
+Revised the same day as a third row, B1–B5, after the user's four
+questions ("Yes, revise them"); the first row is kept to compare:
+- B1: one box takes a place or a list; an email stays its own row.
+- B2: no reading screen. Back on Places, one line: "Reading … It will
+  be in To do".
+- B3: the box says what it found ("A list of 35 places"), with "It's
+  one place" to correct it.
+- B4: the shul's draft with Phone and Office hours as rows of their
+  own, each "Google keeps it" (the number and hours are stand-ins).
+- B5: the visitor's side, in Tell us: they send a link and a line and
+  get "Thanks, sent. We check it before it shows." They never see a
+  draft. The Tell us sheet is a sketch, not copied from today's.
+Claude's answers that the revision rests on, not yet the user's
+decisions: the first screen belongs on the main site too, through
+Tell us; one box for a place or a list; no waiting.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
