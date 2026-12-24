@@ -147,7 +147,21 @@ const CLOSED_DAY = /\b(?:building|office|offices|synagogue|shul|temple)\s+(?:is\
 /** Whether an entry is a community event the watch keeps: not a service or
  *  a minyan, not for members only, and not a day the place is closed. */
 export function isCommunityEvent(title: string): boolean {
-  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title) && !CLOSED_DAY.test(title) && !CALENDAR_NOTE.test(title.trim())
+  return !isServiceTitle(title) && !MEMBERS_ONLY.test(title) && !CLOSED_DAY.test(title) && !CALENDAR_NOTE.test(title.trim()) && !isPersonsOccasion(title)
+}
+
+const MITZVAH = "(?:bar|bat|b[’']?nei|b[’']?nai|b[’']?not|brit|b)[\\s-]+mitzvah"
+const OCCASION = new RegExp(`\\b${MITZVAH}\\s+of\\b|[’']s?\\s+${MITZVAH}\\b|\\b(?:aufruf|auf\\s+ruf|baby\\s+naming|bris|brit\\s+milah|simchat\\s+bat|shiva|unveiling)\\b`, 'i')
+/** A name and then "Haftorah": whose turn it is to read ("Dana Levi Haftorah"). */
+const NAMED_READING = /^[A-Z][\w’'.-]+(?:\s+[A-Z][\w’'.-]+){1,2}\s+[Hh]aft[oa]rah?$/
+
+/** A person's or a family's own occasion on a shul's calendar: a named
+ *  child's bar or bat mitzvah, an aufruf, a bris, a baby naming, a
+ *  shiva, whose haftorah it is. Not a public event, and a person's name
+ *  the guide has no business listing (the user, Dec 23: "Yes, leave
+ *  off"). A class or a group with no name stays ("Adult B'nei Mitzvah"). */
+export function isPersonsOccasion(title: string): boolean {
+  return OCCASION.test(title) || NAMED_READING.test(title.trim())
 }
 
 /** What a calendar notes about a day, and nobody goes to (a city never

@@ -23,4 +23,8 @@ describe('events from a city never read before', () => {
     for (const t of ['Parshat Vayechi', 'Parashat Lech-Lecha', 'Rosh Chodesh Shevat', 'Rosh Chodesh', 'Shabbat Mevarchim', 'Christmas Day', "New Year's Day", 'Winter Break (County Schools)', 'Classes resume', 'No Religious School', 'Abridged Hours for Christmas Eve']) expect(isCommunityEvent(t), t).toBe(false)
     for (const t of ['Rosh Chodesh Women’s Circle', 'Parsha and Pizza with the Rabbi', 'New Year’s Eve Party', 'Winter Concert', 'Tu B’Shevat Seder', 'Shabbat Together']) expect(isCommunityEvent(t), t).toBe(true)
   })
+  it('leaves off a person’s own occasion', () => {
+    for (const t of ['Brit Mitzvah of Sam Made-up', 'Bat Mitzvah of Dana Levi', 'Dana Levi’s Bar Mitzvah', "Dana's Bat Mitzvah", 'Dana Levi Haftorah', 'Aufruf: Cohen and Levi', 'Baby Naming', 'Bris of baby boy Cohen', 'Shiva for a member']) expect(isCommunityEvent(t), t).toBe(false)
+    for (const t of ['Adult B’nei Mitzvah', 'B’nai Mitzvah Family Workshop', 'Learn to Read Haftorah', 'Community Tu B’Shevat Seder']) expect(isCommunityEvent(t), t).toBe(true)
+  })
 })

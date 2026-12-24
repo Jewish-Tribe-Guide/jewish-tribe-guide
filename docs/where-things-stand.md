@@ -1241,12 +1241,14 @@ entries (3 of 3 fail on the old code):
   school's Winter Break and "Classes resume", "Abridged Hours". Now
   left out; a name with more to it stays ("Rosh Chodesh Women's
   Circle").
+- **A person's own occasion is left off** (the user, Dec 23: "Yes,
+  leave off"): a named child's bar or bat mitzvah, an aufruf, a bris,
+  a baby naming, a shiva, whose haftorah it is (`isPersonsOccasion`).
+  A class or group with no name stays ("Adult B'nei Mitzvah").
 - NOT FIXED: classes several times a week that aren't told as weekly
   from one page of twelve ("Aikido"); camps listed once a day
   ("School's Out Camp - 12/28", "- 12/29"); a stray backslash in a
-  name from the JCC's page data; a member's own occasion on a shul's
-  page ("Brit Mitzvah of …", a "Haftorah" by name), which is a
-  person's and not a public event; a committee meeting worded "Va'ad
+  name from the JCC's page data; a committee meeting worded "Va'ad
   Meeting" that the members-only rule doesn't know.
 NOT DONE: each kept event checked against its page; which place hosts
 each event (the watch's host rule, not tried here); a shared calendar
