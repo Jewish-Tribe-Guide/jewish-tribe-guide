@@ -1569,10 +1569,21 @@ redrawn so: The Shtiebel · Tonight; HipCityVeg · Open now; Mikveh
 Israel · Mincha at 4:45 PM; Goldie · New this week; Center City Eruv ·
 Up for this Shabbos; Society Hill Synagogue · Tuesday. The candles
 card is out of the feed (it is in Coming up).
-To settle: which open place shows (drawn as the nearest one open; it
-must rest on something real, since nothing here is a pick), and which
-when several are as near; pictures when an event has none; the phone
-(J3 stands: one more row in Right now). Drawn only.
+**The user's three answers on the feed** (Dec 24, asked outright
+after "are we on the same page with this? if you feel confused you can
+ask"; Claude had drawn one open place, he meant several):
+- several open places, each its own post;
+- the same for minyanim and events: several of each, as separate
+  posts, mixed;
+- the small logo only: no large pictures ("I don't think we're going
+  to have place's pictures the way we have it today").
+K3 redrawn so: ten posts, three open places, two minyanim, three
+events, the eruv, a new place, no two of a kind together, words and a
+small logo each. The rail counts, the feed shows the things.
+To settle: how many of each kind and which (drawn: the three nearest
+open, the next two minyanim, three events; it must rest on something
+real, since nothing here is a pick); the phone (J3 stands: one more
+row in Right now). Drawn only.
 
 **Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
 the user: "Yes, draw them"; his reason for wanting it: to assure
