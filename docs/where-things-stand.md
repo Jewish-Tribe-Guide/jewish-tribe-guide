@@ -1447,6 +1447,25 @@ questions ("Yes, revise them"); the first row is kept to compare:
 Claude's answers that the revision rests on, not yet the user's
 decisions: the first screen belongs on the main site too, through
 Tell us; one box for a place or a list; no waiting.
+A third take the same day, row C1–C5, after the user liked B5 ("I
+like B5 a lot. Should B1 be like that?"). Today's Tell us was
+photographed first: a sheet with one message box, Photo, Send and "Add
+a place yourself". So the admin's Add is drawn as that same box:
+- C1: "Add to the guide · A website, a Maps link, a name, a list, a
+  photo", the box, and Fill it in yourself. Replaces B1–B3.
+- C2: what you sent stays under the box, each with where it is:
+  Ready to check, Reading, Reading a list of 35 places, Couldn't tell
+  what it's for.
+- C3: tap one being read to see it read, as a sheet (the user: "can we
+  click on reading that website and see the breakdown").
+- C4: it doesn't chat. A question sent is told "This box can't answer
+  questions", with a link to search for it.
+- C5: the visitor's side in today's Tell us sheet: what they sent,
+  "Sent. We check it before it shows.", and Your updates. Replaces
+  B5's bubbles.
+No email row: an email is about a place that exists, so it goes on
+that place. The drafts stand as drawn (B4, A4, A5, A6). Still drawn
+only.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user
 stopped the dev server for it: "Yes, stop it"). `npm run
@@ -2248,6 +2267,15 @@ link have run out (14 by the rerun's count); Keystone-K gives
 Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
+
+- **The admin's Add as a message box, like Tell us** (Dec 24, on
+  board B5: "I like B5 a lot. Should B1 be like that?", then "having
+  something that messages what they can fill in and then says thanks
+  or something. idk is that bad if it can't talk really? maybe idk").
+  Not decided. Claude's view: fine if it never pretends: the box says
+  what to send, replies are a status, a question is told it can't be
+  answered there. Also his: tap the "Reading" line to see the
+  breakdown; and the email row is about a place that exists.
 
 - **Checked or verified on the rows themselves** (Dec 24): "putting
   checked/verified on listings in the rows themselves I think. Not
