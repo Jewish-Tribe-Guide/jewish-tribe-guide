@@ -107,21 +107,24 @@ export function mixed(by: Record<Kind, FeedPost[]>): FeedPost[] {
 
 /** What the feed left out, for its end to say: the open places of each
  *  page that aren't shown, the minyanim still to come today past the
- *  ones shown, the events this week past the ones shown. */
-export type FeedMore = { open: { category: CategoryConfig; count: number }[]; minyanim: number; events: number }
+ *  ones shown, the events this week past the ones shown. `total`: every
+ *  open place on that page, the shown ones too, which is what the link
+ *  says: "50 more open in Food" read as fifty open, not fifty besides
+ *  the three above (the user, Dec 24: "this confused me"). */
+export type FeedMore = { open: { category: CategoryConfig; count: number; total: number }[]; minyanim: number; events: number }
 
 export function feedMore({ listings, categories, today, now, from, minyanim = [], openPages }: Parameters<typeof feedPosts>[0]): FeedMore {
   const all = openNow(listings, categories, now, from, openPages)
   const shown = new Set(all.slice(0, FEED_LIMITS.open).map((o) => o.item.id))
-  const left = new Map<string, { category: CategoryConfig; count: number }>()
+  const pages = new Map<string, { category: CategoryConfig; count: number; total: number }>()
   for (const o of all) {
-    if (shown.has(o.item.id)) continue
-    const at = left.get(o.category.id) ?? { category: o.category, count: 0 }
-    at.count++
-    left.set(o.category.id, at)
+    const at = pages.get(o.category.id) ?? { category: o.category, count: 0, total: 0 }
+    at.total++
+    if (!shown.has(o.item.id)) at.count++
+    pages.set(o.category.id, at)
   }
   return {
-    open: [...left.values()].sort((a, b) => b.count - a.count),
+    open: [...pages.values()].filter((p) => p.count > 0).sort((a, b) => b.count - a.count),
     minyanim: Math.max(0, minyanim.length - FEED_LIMITS.minyan),
     events: Math.max(0, eventsThisWeek(listings, categories, today).length - FEED_LIMITS.event),
   }

@@ -124,7 +124,18 @@ function FreshnessStatus({ resourceId, confirmedAt: initialConfirmedAt, subject,
 
   const failed = error && <span className="ml-1 text-red-600">Didn’t save. Try again.</span>
   // "Checked Oct 4", or "Times checked Oct 4" for a part of the listing.
-  const checked = (at: string) => `${subject ? `${subject} checked` : 'Checked'} ${shortDate(at, timezone, now)}`
+  // With the rows' tick and their cool blue-grey (the user, Dec 24: "should
+  // we have a check mark like we do on the rows?"): one mark for "checked"
+  // everywhere. What's asked after it ("Still right?") keeps the line's own
+  // colour.
+  const checked = (at: string) => (
+    <span className="text-checked" data-testid="freshness-checked">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mr-1 inline h-3.5 w-3.5 align-[-2px]">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </svg>
+      {`${subject ? `${subject} checked` : 'Checked'} ${shortDate(at, timezone, now)}`}
+    </span>
+  )
   const notYet = subject ? `${subject} not checked yet` : 'Not checked yet'
   const button = (label: string) => (
     <button onClick={confirm} disabled={loading} className="cursor-pointer font-bold text-ink hover:underline disabled:opacity-50">
@@ -163,7 +174,7 @@ function FreshnessStatus({ resourceId, confirmedAt: initialConfirmedAt, subject,
   if (!ask) {
     return (
       <p className="text-[0.84375rem] leading-snug text-slate-600" data-testid="freshness">
-        {confirmedAt ? `${checked(confirmedAt)}.` : `${notYet}.`}
+        {confirmedAt ? <>{checked(confirmedAt)}.</> : `${notYet}.`}
       </p>
     )
   }

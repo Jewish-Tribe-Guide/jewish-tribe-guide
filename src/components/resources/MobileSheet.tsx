@@ -113,6 +113,14 @@ function selecting(): boolean {
 }
 
 type Snap = 'half' | 'full'
+
+/** A box to type in: what brings the keyboard up. Not a button, a switch
+ *  or a file picker. */
+function typedIn(el: EventTarget): boolean {
+  if (!(el instanceof HTMLElement)) return false
+  if (el instanceof HTMLTextAreaElement || el.isContentEditable) return true
+  return el instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'file', 'submit', 'range', 'color', 'hidden'].includes(el.type)
+}
 // 'open': fully visible, driven by the header/handle/content drags below.
 // 'closing': isOpen just went false — still mounted and rendering, height
 // shrinking to 0 via the same transition the open/snap states already use
@@ -656,6 +664,12 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
       >
         <div
           ref={panelRef}
+          // Typing in it opens it full, and it stays full: the keyboard takes
+          // the bottom half of a phone, where a half sheet is, so its box and
+          // whatever comes up under it (the places found, in Add to You) had
+          // no room. As a phone's own sheets do with a search field in them
+          // (the user, Dec 24: "I'm more asking about best practice").
+          onFocus={draggable ? (e) => typedIn(e.target) && setSnap('full') : undefined}
           className={`flex w-full flex-col rounded-t-2xl ${surface ? 'bg-surface' : 'bg-white'} shadow-xl ${isClosing ? '' : 'animate-[sheetUp_220ms_ease-out]'} ${draggable || over ? '' : 'max-h-[85vh]'}`}
           // Covered: hidden once the one over it has slid up (SHEET_UP_MS).
           // Uncovered, back at once: a transition is read from the new style.
