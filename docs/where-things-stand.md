@@ -1524,6 +1524,18 @@ Coming up are in the right rail.
 To settle: a thin week (one event or none) shouldn't show a near-empty
 list; not drawn. The events shown are ones waiting on dev's To do, as
 examples; the counts and times are stand-ins. Drawn only.
+The user's own idea, drawn as a second row (K1, K2): keep today's
+frame, "modeled after twitter and algorithm type scroll type stuff,
+but the content will be the current things" ("Yes, draw it"). Posts
+down the middle as today, Right now and Coming up still in the rail;
+each post says why it shows now where today's says "Place of the day"
+(Tonight, Tomorrow, This Shabbos, Tuesday, New this week); in time
+order, no ranking; it ends with "That's this week". K2 is a thin week:
+two posts and the end line, still a page, since Place of the day is
+always there. Named against Dec 16's "a New label, not a feed" (the
+public feed of every update went): this is a feed of what's on, and an
+edit never appears in it. Claude's three conditions, his not the
+user's: a reason on every post, time order, an end. Drawn only.
 
 **Drawn, not built: "checked" on a list's rows, three ways** (Dec 24;
 the user: "Yes, draw them"; his reason for wanting it: to assure
