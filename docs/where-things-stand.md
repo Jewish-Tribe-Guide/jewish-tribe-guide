@@ -1572,7 +1572,12 @@ Claude read it: **"✓ Checked Dec 22" spelled out on a line of its own
 under each row**, grey tick and grey words, an old one amber with no
 tick, **distance staying at the right** (Dec 12 stands after all). A
 row is four lines. No line above the list, no count. H1 is marked not
-chosen on the canvas. Still replaces Dec 16's "not on every row". Not built: it waits on what counts
+chosen on the canvas. Still replaces Dec 16's "not on every row".
+**And its tick is green, its words grey** (the user: "should we do H2
+with green then or gray", then "Yes, green tick"). Under the grey
+facts line the tick's colour is what sets "Checked" apart; at H1's
+corner the place did that, which is why grey was right there. Grey is
+the first thing to try if a long list feels busy. Not built: it waits on what counts
 as checked, how old is old, and the watches having run.
 
 **Readiness pass: every suite run on this branch** (Dec 23; the user

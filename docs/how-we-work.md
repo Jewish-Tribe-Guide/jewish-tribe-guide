@@ -89,8 +89,8 @@ work is in `docs/where-things-stand.md`.
   answer and what you'd judge by: distance on every row (minyan board,
   food), "Open now" and the kind of place (food), time and venue
   (events), as `docs/what-the-site-is.md` models each list. A row
-  says "Checked <date>" with a grey tick on a line of its own under
-  its facts; an old date is amber with no tick (decided Dec 24, board
+  says "Checked <date>" in grey after a green tick, on a line of its
+  own under its facts; an old date is amber with no tick (decided Dec 24, board
   H2, not built yet; until Dec 24 the date was on the place only: "on
   a row it read as a warning").
   Details live in the listing.
