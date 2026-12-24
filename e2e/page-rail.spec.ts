@@ -20,7 +20,9 @@ test.describe('the right column on pages without a map', { tag: '@desktop' }, ()
       const column = (await page.getByRole('heading', { level: 1 }).first().boundingBox())!
       const beside = (await rail.boundingBox())!
       expect(beside.x, path).toBeGreaterThan(column.x + column.width)
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0)
+      // Nothing wider than the window. Not `toBe(0)`: where scrollbars take
+      // room (CI's browser), the window is 15px wider than the page.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0)
     }
   })
 
