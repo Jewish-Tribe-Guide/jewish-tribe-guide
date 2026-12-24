@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource, EnrichedSubmission, ResourceSubmission } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import ListingEditor, { type EditorControl } from '@/components/resources/ListingEditor'
@@ -11,6 +11,9 @@ import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
 import { useSayWhy } from './useSayWhy'
 import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
+import DraftLook, { DraftSaid } from './DraftLook'
+import { readDraft, type DraftLook as Look } from '@/lib/placeDraft'
+import { editorRows, rowHas } from '@/lib/editorRows'
 import { alreadyListedLine, alreadyListedOf, alsoWaitingOf, eventPageLine, eventSubline } from '@/lib/eventsTodo'
 
 // A new place on To do (board L3NewPlace): the listing as it would go in,
@@ -102,6 +105,30 @@ export default function TodoNewPlace({
   useStepsInAddress('step', path, ask, { owner: s.id.slice(0, 8) })
   const inStep = !!step?.title
 
+  // A place the site drafted itself (placeDraftRun.ts): what to look at
+  // first, each a tap from its row here, and the rest folded (boards E1-E5).
+  const drafted = useMemo(() => readDraft((sent as { draft?: unknown }).draft), [sent])
+  const rows = useMemo(() => (drafted ? editorRows(category, draft.details, { splitContact: true }) : []), [drafted, category, draft.details])
+  const rowOf = (key: string) => rows.find((r) => r.fields.some((f) => f.key === key)) ?? (key === 'address' || key === 'phone' || key === 'place' ? rows.find((r) => rowHas(r, key === 'place' ? 'address' : key)) : undefined)
+  const [rest, setRest] = useState(false)
+  // The thing being looked at: its row is open, in the listing or as a
+  // step of its own, with the words it was read from over it (E4).
+  const [looking, setLooking] = useState<string | null>(null)
+  const listing = useRef<HTMLDivElement | null>(null)
+  const onLook = (l: Look) => {
+    const row = rowOf(l.key)
+    if (!row) return null
+    return () => {
+      setRest(true)
+      setLooking(l.key)
+      ask([row.id])
+      requestAnimationFrame(() => listing.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }))
+    }
+  }
+  const folded = !!drafted && drafted.look.length > 0 && !rest && !inStep
+  const openRow = inStep ? rows.find((r) => r.id === step?.path?.[0]) : undefined
+  const said = !drafted ? undefined : openRow ? openRow.fields.map((f) => drafted.sources[f.key]).find((x) => x?.quote) : looking && !inStep ? drafted.sources[looking] : undefined
+
   const sending = busy || edit.sending
   const buttons: PlaceButton[] = [
     { label: 'Add to the guide', busy: edit.sending && 'Adding…', disabled: sending || !edit.ready, onClick: () => void control.current?.send() },
@@ -149,6 +176,11 @@ export default function TodoNewPlace({
           </div>
         </div>
       )}
+      {drafted && !inStep && (
+        <DraftLook draft={drafted} name={draft.name || name} category={category} values={{ address: draft.address, phone: draft.phone, details: draft.details }} open={rest} onOpenRest={() => setRest(true)} onLook={onLook} />
+      )}
+      {said && <DraftSaid source={said} />}
+      <div ref={listing} className={folded ? 'hidden' : 'flex flex-col gap-3 scroll-mt-4'} data-testid={drafted ? 'draft-listing' : undefined}>
       <ListingEditor
         key={s.id}
         category={category}
@@ -172,6 +204,7 @@ export default function TodoNewPlace({
           onSaved: () => onUpdated(s.id),
         }}
       />
+      </div>
       {pageLine && !inStep && (
         <p className="m-0 text-[0.9375rem] text-slate-600" data-testid="event-page-line">
           {pageLine}
