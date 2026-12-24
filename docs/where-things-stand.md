@@ -25,7 +25,7 @@ arrives in To do filled in. Update this table as each row closes.
 | A place (name, website, Maps link) | Works in the box; tried on real places | Nothing |
 | A list | **Works in the box** (Dec 24). A list the nightly job knows is added for it; any other is read once and each place drafted, its certifier added to the page's choices. Tried on Dallas Kosher's list with nothing saved: 7 of 8 drafted in 41s, 3 with nothing to look at | Watching a list's places land in To do through the screen; rereading an unknown list nightly |
 | A calendar | **In the box** (Dec 24), known by its address; added to the events the site reads | Trying it on a real calendar |
-| A newsletter | Outside the box: sign the guide's address up; To do asks which place the first email is from | The box takes the sender's address |
+| A newsletter | Outside the box: sign the guide's address up; To do asks which place the first email is from, with a guess | After shipping: link it without asking when the sender's address is at the place's own website (the user's idea, Dec 24) |
 
 The two stopgap buttons came off Lists the same day, once the box took a list and a calendar.
 
@@ -60,9 +60,16 @@ pull request). Green tick beside a green "Open", to judge on a preview.
 
 **Dropped:** the tab as categories.
 
+**Checked, Dec 24 evening, after the last code change:** every suite
+once. Unit 9,696 of 9,697 (the one failure is `envExample`, from
+untracked scratch scripts that aren't in the repo, so CI won't see it);
+e2e 563 of 563; integration 31 of 31; cache 6 of 6; form 1 of 1;
+admin-write 72 of 72. `sentry:check`: the same two issues from Dec 19
+(a scanner's probe; fixed on the branch, not live), nothing new.
+
 **Claude's loose ends:** two test drafts in dev's To do (Young Israel of
-Cherry Hill, The Kibitz Room); every suite once before shipping;
-`sentry:check`; the three shul exams not rerun since `clockText`; the
+Cherry Hill, The Kibitz Room); the three shul exams not rerun since
+`clockText`; a calendar not yet tried in the box on a real one; the
 canvas still holds superseded boards.
 
 **The path to shipping, agreed in talk:** finish the list and calendar in
@@ -2726,6 +2733,9 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **The site finding places from nothing** (Dec 24, your question: "where are we with the site being able to find things on its own? Is that something we're still even trying to do?"). Where it stands: it keeps what it has current, and finds new places in what it already reads (a list, a calendar, Refuah); searching a city cold is trial scripts only (Atlanta: a page found for 5 of 7 mikvahs). Claude's view, not decided: still a goal, not for this ship; a list someone chose to give is a safer source than an open search (the Messianic congregation came from one); later it would feed the box's own drafting code and arrive in To do as suggestions.
+- **Lists as a tab of its own: "here's what we're reading from"?** (Dec 24, your idea, for after: "the things that don't happen on their own that we need to feed to the website… certifications, event pages, emails… You'd be able to search and sort by category… is that just watches again? I feel like an admin might want to know where our events are coming from.") Claude's view, not decided: keep the line between a place's own sources (on the place) and things handed over that aren't one place's (Lists); adding every shul's website makes it Places or Watches again. Make it a tab when a real admin looks for it and can't find it.
+- **A newsletter links itself** (Dec 24, your question: "do we really even need to tell the site about a newsletter or can it be smart enough to just read it and then add it to the list on its own?"). **Decided Dec 24 (the user: "great should we do that after?", Claude: yes): the first thing built after shipping**, on its own branch. When the sender's address is at the place's own website, link it without asking; otherwise ask in To do as today (it already offers a guess). Nothing it reads goes on the guide unapproved either way. Signing up stays the admin's.
 - **The tabs stay as they are** (Dec 24, decided): after talking the categories idea through, the user: "you're right. this is nonsense. let's keep going on the main things." Claude first took "the main things" to mean a list in the Add box and began it; the user: "no please continue with the watches removal and things from before. Just not the latest craziness." So: only the categories idea is dropped. The build goes on as agreed: a shul's calendar on the shul, Watches out of the admin's menu, the Settings lines; a list in the Add box after (its reader is in `placeListRead.ts`, tested and not yet used).
 - **The tab as categories?** (Dec 24, your question: "we shouldn't have the tab be categories and the list is categories and in each category is a place and we can add new categories or edit categories and get everything about a category in each place?" It followed "lists are pretty category based".) Claude's view, not decided: yes; each category holds its places, its lists, Add and its setup; search by name and Not checked stay across everything. To draw first. Also yours, same day, built into the Lists screens: no "read last night" or "stop reading", just the list and "Remove this list?" ("it's all places for them").
 - **Do Places' Watch and Source menus stay?** (Dec 24, your question: "do we want watches and source anymore? does an admin think like that or need to know about that? I do agree that lists are important but I'm wondering if they need more than that or not." Also yours: a list being read "isn't a setting".) Claude's view, not decided: drop both menus, keep Category and one "Not checked" filter; where a fact came from stays on the place's own listing; lists get a "Lists" row at the top of Places (name, its places, Stop) and need nothing more; a calendar sits on the shul it belongs to. **Drawn Dec 24** (the user: "Yes, draw it"): canvas page "Places without Watches", boards L0 (today) to L6. Not built until the user says.
