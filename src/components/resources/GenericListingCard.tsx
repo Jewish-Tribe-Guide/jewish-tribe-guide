@@ -558,12 +558,16 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               </p>
             ))}
             {checked && (
-              // Its tick is green and its words grey: under the grey facts
-              // the tick's colour is what sets the line apart. An old date,
-              // or none, is amber with no tick.
-              <p className={`flex items-center gap-1 text-[0.84375rem] desktop:text-[0.8125rem] ${checked.old ? 'font-semibold text-soon' : 'text-muted'}`} data-testid="row-checked" data-old={checked.old ? '' : undefined}>
+              // A footnote, as Shtetly's is: the tick and its words one cool
+              // blue-grey (--color-checked), a little smaller than the neutral
+              // grey facts over them, so it neither reads as another line of
+              // facts nor sticks out. The tick was green until Dec 24, when
+              // it fought the green of "Open" on a food row (the user:
+              // "getting in the way of the open color"). An old date, or
+              // none, is amber with no tick.
+              <p className={`flex items-center gap-1 text-[0.8125rem] desktop:text-[0.78125rem] ${checked.old ? 'font-semibold text-soon' : 'text-checked'}`} data-testid="row-checked" data-old={checked.old ? '' : undefined}>
                 {!checked.old && (
-                  <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0 text-green-700">
+                  <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 )}

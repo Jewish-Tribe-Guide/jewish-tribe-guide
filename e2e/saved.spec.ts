@@ -149,9 +149,10 @@ test.describe('saved places', () => {
 
   // Nov 16 (the user, "Desktop You seems weird"): You's search on the photo
   // left 36px under it where the photo has 45, so the Places heading started
-  // inside the photo, half hidden under it. A computer only: a phone has no
-  // photo. Positional, so here rather than in jsdom.
-  test('on a computer, what’s saved starts below the photo, not under it', { tag: '@desktop' }, async ({ page, request }) => {
+  // inside the photo, half hidden under it. The photo went Dec 24 for a
+  // plain title; what's saved still starts below it. A computer only: a
+  // phone has neither. Positional, so here rather than in jsdom.
+  test('on a computer, what’s saved starts below the page’s title, not under it', { tag: '@desktop' }, async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const listing = await mappableListing(request, community)
     await seedPinned(page, { id: listing.id, categoryId: listing.category })
@@ -161,8 +162,8 @@ test.describe('saved places', () => {
     await expect(heading).toBeVisible()
     const photo = await page.getByTestId('category-hero').locator('> div').first().boundingBox()
     const top = (await heading.boundingBox())!.y
-    expect(photo, 'the photo').not.toBeNull()
-    expect(top, 'the Places heading starts below the photo').toBeGreaterThanOrEqual(photo!.y + photo!.height)
+    expect(photo, 'the title').not.toBeNull()
+    expect(top, 'the Places heading starts below the title').toBeGreaterThanOrEqual(photo!.y + photo!.height)
   })
 
   test('the old Pinned page goes to You', async ({ request }) => {

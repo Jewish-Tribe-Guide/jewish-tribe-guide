@@ -36,7 +36,7 @@ import ListingColumn from './ListingColumn'
 import UpvoteButton from './UpvoteButton'
 import { useActiveCommunity, useOptionalCommunitySlug, useContributions, useCommunityTimezone } from '@/lib/communityContext'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
-import CategoryAsk from './CategoryAsk'
+import CategoryAsk, { CategoryFoundNothing } from './CategoryAsk'
 import { CloseIcon } from '@/components/icons'
 import { dayInTimezone } from '@/lib/isoDay'
 import { hostFieldsOf, readHost, whenFieldOf } from '@/lib/whenField'
@@ -293,7 +293,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Each match keeps what it matched on (see SearchFound), for the card to
   // say why it's here and the listing to mark it once opened.
   const todayResult = useMemo(
-    () => (q ? searchAsk(items, [category], searchedFor, { categoryId: category.id, places: neighborhoodsFor(communitySlug) }) : null),
+    // One letter isn't a search yet: the search reads words of two letters
+    // and up, so "t" found nothing and offered "Add t" (the user, Dec 24).
+    () => (q.length >= 2 ? searchAsk(items, [category], searchedFor, { categoryId: category.id, places: neighborhoodsFor(communitySlug) }) : null),
     [q, items, category, searchedFor, communitySlug],
   )
   // The Minyanim view's search, past its tefillos, days and "near me"
@@ -1001,7 +1003,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
                   // Read in the background for Read questions (learnFrom).
                   else if (searchFoundNothing && elsewhere.length === 0) learnFrom(search, communitySlug)
                 }}
-                foundNothing={!minyanimView && searchFoundNothing && elsewhere.length === 0}
+                // With the map beside the list it's said in the list's column, below.
+                foundNothing={!mapBeside && !minyanimView && searchFoundNothing && elsewhere.length === 0}
                 onAdd={canAdd ? (q) => tellAdd(q) : undefined}
               />
             </div>
@@ -1082,7 +1085,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         // one way to ask (AskTheGroup). A second "No groceries match your
         // search" with its own buttons was more to read (the user, Oct 10).
         // Another kind of place searched for: where it is (board P6).
-        elsewhere.length && communitySlug ? <ElsewhereList community={communitySlug} categories={elsewhere} query={search.trim()} /> : null
+        elsewhere.length && communitySlug ? <ElsewhereList community={communitySlug} categories={elsewhere} query={search.trim()} /> : mapBeside ? <CategoryFoundNothing category={category} search={search} onAdd={canAdd ? (q) => tellAdd(q) : undefined} /> : null
       ) : filtered.length === 0 ? (
         <EmptyList
           hiddenByFilters={hiddenByFilters}

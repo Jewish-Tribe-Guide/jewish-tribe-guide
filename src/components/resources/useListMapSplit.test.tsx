@@ -44,7 +44,9 @@ describe('clampShare', () => {
   })
 
   it('writes the columns with those limits, whatever the screen, the map taking the rest', () => {
-    expect(splitColumns(0.6)).toBe('clamp(420px, calc((100% - 32px) * 0.6), calc(100% - 392px)) 32px minmax(360px, 1fr)')
+    // The map's column has no smallest width of its own: where the two
+    // minimums don't fit, it gives way and never runs past the row.
+    expect(splitColumns(0.6)).toBe('clamp(420px, calc((100% - 32px) * 0.6), calc(100% - 392px)) 32px minmax(0, 1fr)')
   })
 })
 

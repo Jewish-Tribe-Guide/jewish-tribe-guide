@@ -65,16 +65,8 @@ export function askPlaceholder(category: CategoryConfig): string {
 
 export default function CategoryAsk({ category, search, onSearch, scope, onSubmit, foundNothing = false, placeholder: wording, onAdd }: Props) {
   const communitySlug = useOptionalCommunitySlug()
-  const categories = useCategories() ?? [category]
   const q = search.trim()
   const onMinyanim = scope === 'minyanim'
-  // Shared, the link's question names this category when it doesn't
-  // already, so it opens answering the same thing (agreed Oct 1).
-  const sharedQ = q ? categoryQuestion(q, category, categories) : ''
-  const askGroup =
-    foundNothing && q && communitySlug
-      ? { sharePath: routes.ask(communitySlug, sharedQ), scope: { label: category.pluralLabel }, onAdd: onAdd ? () => onAdd(q) : undefined }
-      : null
   const scopeLabel = onMinyanim ? 'Minyanim' : category.pluralLabel
   const placeholder = onMinyanim ? 'Ask: mincha tonight' : (wording ?? askPlaceholder(category))
 
@@ -134,11 +126,28 @@ export default function CategoryAsk({ category, search, onSearch, scope, onSubmi
       {/* On a phone, in the middle of what's left above the keyboard, as
           the home's search screen (SearchNothing) and WhatsApp put it
           (Dec 15). It sat straight under the box. */}
-      {askGroup && (
-        <div className="flex min-h-[40dvh] flex-col justify-center desktop:block desktop:min-h-0">
-          <AskTheGroup query={q} {...askGroup} />
-        </div>
-      )}
+      {foundNothing && <CategoryFoundNothing category={category} search={search} onAdd={onAdd} />}
+    </div>
+  )
+}
+
+/** A category's search found nothing: it says so, with where to ask
+ *  (AskTheGroup). Under the search box; or, where the map sits beside the
+ *  list on a computer, in the list's own column, drawn by the page: under
+ *  the box it stretched the bar above both columns and pushed the map
+ *  down the page (the user, Dec 24: "the message pushed the whole map
+ *  down"). */
+export function CategoryFoundNothing({ category, search, onAdd }: Pick<Props, 'category' | 'search' | 'onAdd'>) {
+  const communitySlug = useOptionalCommunitySlug()
+  const categories = useCategories() ?? [category]
+  const q = search.trim()
+  if (!q || !communitySlug) return null
+  // Shared, the link's question names this category when it doesn't
+  // already, so it opens answering the same thing (agreed Oct 1).
+  const sharedQ = categoryQuestion(q, category, categories)
+  return (
+    <div className="flex min-h-[40dvh] flex-col justify-center desktop:block desktop:min-h-0">
+      <AskTheGroup query={q} sharePath={routes.ask(communitySlug, sharedQ)} scope={{ label: category.pluralLabel }} onAdd={onAdd ? () => onAdd(q) : undefined} />
     </div>
   )
 }

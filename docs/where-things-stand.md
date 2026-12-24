@@ -60,6 +60,38 @@ pull request). Green tick beside a green "Open", to judge on a preview.
 
 **Dropped:** the tab as categories.
 
+**From the user's look at the preview, Dec 24 evening** (PR 525 open):
+1. The computer home's middle "looks very listy and robotic with
+   information"; not really like a post, "passable". The feed post's look
+   is still the open design question; not being changed now.
+2. On a computer, Set location and Tell us don't reach the right edge of
+   Right now. Fixed.
+3. You and Zmanim "still have old header picture thing. privacy and about
+   too". Fixed: a plain title and no picture on those, What changed and
+   Feedback, as the category pages have had since Dec 16.
+4. On a category page with the map beside the list, a search that
+   finds nothing "pushed the whole map down": its message sat in the
+   bar above both columns. Fixed: it's in the list's column. And one
+   letter ("t") no longer counts as a search ("maybe that's true too").
+5. The green tick on a row's Checked line is "getting in the way of
+   the open color"; make it quiet, as Shtetly's is. Done: the tick and its
+   words one cool blue-grey, a little smaller than the neutral facts
+   (measured off the user's Shtetly screenshot: tick and words are the
+   same colour there, #6b7a8c, and the facts #9c9ca3).
+
+6. Two "Say you're coming" stacked at the foot of a day with two
+   sign-up minyanim, nothing saying whose ("should we do say you're
+   coming under the minyan it belongs to?"). Fixed: each is under its own
+   minyan; one shared sign-up stays one button at the foot.
+7. Still open, asked of the user: which screen "how it works looks weird
+   on desktop" meant (About's cards, squeezed beside the page's menu, or
+   the sheet from the home).
+
+**PR 525 is open** (Dec 24), Auto-fix on. Its first runs found: lint
+warnings and two unused-code finds (fixed); then one end-to-end test,
+the map 15px past its row in a 1,100px window where a scrollbar takes
+room (Windows, Linux; never a Mac). Fixed: the map's column gives way.
+
 **Checked, Dec 24 evening, after the last code change:** every suite
 once. Unit 9,696 of 9,697 (the one failure is `envExample`, from
 untracked scratch scripts that aren't in the repo, so CI won't see it);

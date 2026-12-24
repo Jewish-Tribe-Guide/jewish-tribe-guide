@@ -51,10 +51,18 @@ export function clampShare(share: number, avail: number): number {
  *  Not two fr columns: a list held at its minimum stopped being flexible,
  *  and a grid shares what's left by the remaining fractions when they add
  *  up to less than one, so the map took 59% of the rest and left a gap on
- *  the right (seen with the line dragged all the way left). */
+ *  the right (seen with the line dragged all the way left).
+ *
+ *  The map's own column has no smallest width: the list's cap is what
+ *  keeps the map at its smallest, wherever both fit. Where they don't
+ *  (a window just wide enough for the side column, less a scrollbar that
+ *  takes room: Windows and Linux), the map is a little under its
+ *  smallest instead of running 15px past the row's edge, which is what
+ *  `minmax(360px, 1fr)` did (CI's Linux browser, Dec 24; a Mac's
+ *  scrollbar takes no room, so it never showed here). */
 export function splitColumns(share: number): string {
   const list = `clamp(${LIST_MIN_PX}px, calc((100% - ${HANDLE_PX}px) * ${share}), calc(100% - ${HANDLE_PX + MAP_MIN_PX}px))`
-  return `${list} ${HANDLE_PX}px minmax(${MAP_MIN_PX}px, 1fr)`
+  return `${list} ${HANDLE_PX}px minmax(0, 1fr)`
 }
 
 /** A stored share, or half and half for nothing stored or nonsense. */

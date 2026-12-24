@@ -24,16 +24,19 @@ describe('ZmanimCard', () => {
       </ForcedViewport>,
     )
 
-  it('on a computer: the photo, the title on it and where the times are for; one h1, no badge', () => {
+  // No picture on a computer either since Dec 24 (the user: "You and
+  // zmanim still have old header picture thing"): a plain title, as the
+  // category pages have had since Dec 16.
+  it('on a computer: the title and where the times are for, and no photo; one h1, no badge', () => {
     show(false)
     const hero = screen.getByTestId('category-hero')
-    expect(hero.querySelector('img')).not.toBeNull()
+    expect(hero.querySelector('img')).toBeNull()
     expect(within(hero).getByRole('heading', { level: 1, name: 'Candle lighting' })).not.toHaveClass('sr-only')
     expect(within(hero).getByText('Central Philadelphia')).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(document.querySelector('[class*="h-16"][class*="w-16"]')).toBeNull()
-    // No search rides up onto it, so no empty strip where one would be.
-    expect((hero.firstElementChild as HTMLElement).style.height).toBe('209px')
+    // Dark words on the page, not white on a picture.
+    expect(hero.innerHTML).not.toMatch(/text-white/)
   })
 
   // Board flat-lists C (the user, Dec 11): no category page has a photo

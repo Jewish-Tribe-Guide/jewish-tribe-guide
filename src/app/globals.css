@@ -199,6 +199,13 @@ html {
      go lighter/darker on the neutral scale, not back toward a brand tint. */
   --color-surface: #f1f5f9;
   --color-muted: #64748b;
+  /* A row's "Checked <date>" footnote and its tick (Dec 24): a cool
+     blue-grey of its own, as Shtetly's is (measured off its screen:
+     #6b7a8c on #1c1c1e, beside neutral #9c9ca3 facts). The one tinted
+     grey on a visitor's page, on purpose: it sets the footnote apart
+     from the facts without a colour that fights "Open"'s green. Both
+     pass 4.5:1 on their page's ground. */
+  --color-checked: #5b6878;
   /* One look on phone and desktop (redesign step 2): Figtree throughout,
      night ink for headings, the community's own blue (--color-primary) for
      everything you can tap, and gold kept for candle lighting and the
@@ -227,6 +234,7 @@ html {
      to 20 points of 255; these carry 1 to 3. The admin keeps slate. */
   --color-ink: #000000;
   --color-muted: #6e6e73;
+  --color-checked: #5b6878;
   --color-footer: #f2f2f7;
   --color-slate-50: #f9f9fb;
   --color-slate-100: #f2f2f7;
@@ -267,6 +275,7 @@ html {
     --color-footer: #1c1c1e;
     --color-ink: #ffffff;
     --color-muted: #98989f;
+    --color-checked: #7b8a9e;
     --color-slate-50: #242426;
     --color-slate-100: #2c2c2e;
     --color-slate-200: #38383a;
@@ -351,6 +360,7 @@ html {
     --color-white: #fff;
     --color-ink: #000000;
     --color-muted: #6e6e73;
+    --color-checked: #5b6878;
     --color-slate-50: #f9f9fb;
     --color-slate-100: #f2f2f7;
     --color-slate-200: #e5e5ea;

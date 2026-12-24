@@ -141,7 +141,10 @@ describe('GenericListingCard — collapsed', () => {
       row({ googleSyncedAt: new Date(Date.now() - 2 * 86_400_000).toISOString() })
       const line = await screen.findByTestId('row-checked')
       expect(line).toHaveTextContent(/^Checked [A-Z][a-z]{2} \d{1,2}$/)
-      expect(within(line).getByTestId('row-checked-tick')).toBeInTheDocument()
+      const tick = within(line).getByTestId('row-checked-tick')
+      // Grey, as its words are: green is for "Open" (the user, Dec 24).
+      expect(tick.getAttribute('class')).not.toMatch(/green/)
+      expect(line.className).not.toMatch(/green/)
       expect(line).not.toHaveAttribute('data-old')
     })
 

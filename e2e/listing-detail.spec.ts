@@ -142,6 +142,15 @@ test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
     await expect(line).toBeVisible()
     const reloaded = await edges()
     expect(Math.abs(reloaded.map - reloaded.grid), 'the map reaches the right edge after a reload').toBeLessThan(1.5)
+
+    // And in a window a scrollbar's width narrower, where the list's and
+    // the map's smallest widths no longer both fit: the map gives way and
+    // still ends at the row's edge. CI's Linux browser keeps a 15px
+    // scrollbar and showed the map 15px past it at 1100 (Dec 24); a Mac's
+    // takes no room, so this is that case made here.
+    await page.setViewportSize({ width: 1085, height: 800 })
+    await expect(line).toBeVisible()
+    await expect.poll(async () => { const e = await edges(); return Math.abs(e.map - e.grid) }, { message: 'the map ends at the row’s edge in a narrower window' }).toBeLessThan(1.5)
   })
 
   test('lays out two columns at most, and one on a narrow window, with the map hidden', async ({ page, request }) => {

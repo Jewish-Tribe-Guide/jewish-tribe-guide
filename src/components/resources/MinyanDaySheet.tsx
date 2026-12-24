@@ -66,6 +66,11 @@ export function DaySheetBody({
   onClose?: () => void
 }) {
   const signUps = [...new Map(day.rows.flatMap((r) => (r.minyan.signUp && signUpAction(r.minyan.signUp) ? [[signUpAction(r.minyan.signUp)!.href, r.minyan.signUp] as const] : []))).values()]
+  // Two minyanim with a sign-up each: each button goes under its own
+  // minyan. Stacked at the foot they were two "Say you're coming" with
+  // nothing saying which was whose (the user, Dec 24). One sign-up for the
+  // day's minyanim stays one button at the foot.
+  const ownSignUps = signUps.length > 1
   return (
     <div data-testid="davening-day-sheet">
       {shul && (
@@ -105,14 +110,20 @@ export function DaySheetBody({
               </span>
             )}
             <JoinLink link={r.minyan.joinLink} what={name} className="mt-0.5 block text-[0.875rem]" />
+            {ownSignUps && r.minyan.signUp && signUpAction(r.minyan.signUp) && (
+              <div className="mt-2" data-testid="day-sheet-row-sign-up">
+                <SignUpButton signUp={r.minyan.signUp} />
+              </div>
+            )}
           </div>
         )
       })}
-      {signUps.map((s, i) => (
-        <div key={i} className="mt-2">
-          <SignUpButton signUp={s} />
-        </div>
-      ))}
+      {!ownSignUps &&
+        signUps.map((s, i) => (
+          <div key={i} className="mt-2">
+            <SignUpButton signUp={s} />
+          </div>
+        ))}
       {shul?.directions && (
         <a
           href={shul.directions}
