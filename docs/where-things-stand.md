@@ -1791,6 +1791,16 @@ ones go here the day they're said. Swept from messages Dec 12–16.
   Philly** (the user: "Yes, bikur cholim"). One expansion at a time,
   each with a fresh-city test before it is trusted; then finding a
   city's restaurant lists properly; then mikvah finding, eruv, events.
+- **Hospitals from Refuah, the other way round** (Dec 23, the user, of
+  the Refuah watch: "should we do the opposite? Whichever place is on
+  refuah we find the hospital and add that?"). An idea, not decided.
+  Today a hospital is added to the guide first and then matched to
+  Refuah. The reverse: ask Refuah which hospitals near the community
+  it has help for, and propose those as hospitals to add. Claude's
+  view: yes, as how a new community's hospitals are suggested (it
+  leads with what exists, and only 8 of 24 big hospitals tried were on
+  Refuah at all), with a hospital Refuah doesn't have still added by
+  hand, and a Refuah record with nothing in it left out.
 - **Finding kosher places where the agency's list is poor** (Dec 23,
   the user, of KCL's list of bare names: "If KCL is the only problem
   child I'm fine with that. I just want to make sure the average
