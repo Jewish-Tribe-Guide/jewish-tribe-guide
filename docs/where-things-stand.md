@@ -1021,6 +1021,15 @@ the phone rule's measuring; mikvahs gathered from several lists.
 Claude's part in the drift, said to the user: at each edge it offered
 to build for the edge, when the question was whether the edge was
 worth it.
+**The fourth batch's marks stand as Claude's, unchecked** (Dec 23; the
+user, offered the judging page and asked whether they could just trust
+Claude: "I think I'm just good to trust you honestly"). So its 95% is
+Claude's figure, likely a few points kind. What was asked in return:
+that the first week of Philly's proposals is looked at closely, since
+those are the ones that reach the real site. The taste calls in the
+batch stay Claude's guesses: a children's "Mini Minyan" left in as
+doubtful, a service inside one event's announcement, a page two of a
+shul's pages name differently.
 
 **Mikvahs with nothing to read, looked for by name** (Dec 23; the user:
 "is google the only option here? Like is there a way to find the
