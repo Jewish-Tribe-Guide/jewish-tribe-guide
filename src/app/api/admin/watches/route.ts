@@ -15,7 +15,6 @@ import { isWatchPurpose, purposeInfo, sourceProblem } from '@/lib/watchPurposes'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { jobPageFor } from '@/lib/watchFindings'
 import { jobsOff } from '@/lib/jobOff'
-import { NIGHT_KINDS } from '@/lib/nightKinds'
 
 // GET  /api/admin/watches — the "Watches" tab: every page this community's
 //      guide reads on its own (watch, migration 070), and the listings a

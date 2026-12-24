@@ -57,13 +57,15 @@ for (const c of cases) {
   if ('several' in got) { several++; say(`${head}\n    several: ${got.several.join(' ; ')}`); continue }
   if (c.got.placeId && c.got.address) {
     const same = sameSpot(got.address, c.got.address)
-    same ? agreed++ : disagreed++
+    if (same) agreed++
+    else disagreed++
     say(`${head}\n    site: ${got.address}\n    Google's, taken before: ${c.got.address} → ${same ? 'AGREES' : 'DIFFERS'}`)
     continue
   }
   if (streetNumber(c.line.address)) { say(`${head}\n    site: ${got.address} (the list has an address; waits for: ${c.got.how})`); continue }
   const r = choosePlace({ ...c.line, address: got.address }, c.found ?? [], { inArea, areaKnown: !!c.areaKnown, areaLabel: c.areaLabel ?? 'the area', websites: new Map(c.websites ?? []), numberFrom: ' its own website gave' })
-  r.place ? settled++ : stillWaits++
+  if (r.place) settled++
+  else stillWaits++
   say(`${head}\n    site: ${got.address}\n    was: ${c.got.how}\n    now: ${r.place ? `${r.place.name}, ${r.place.address} (${r.how})` : r.how}`)
 }
 say(`\nTaken before: the site's address agrees with Google's for ${agreed}, differs for ${disagreed}. Waiting: ${settled} settled, ${stillWaits} still wait. No address read: ${none}. Several addresses: ${several}.`)

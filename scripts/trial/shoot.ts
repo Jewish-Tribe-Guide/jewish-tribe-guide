@@ -14,7 +14,7 @@
 
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
-import type { Browser } from 'playwright'
+import type { Browser } from '@playwright/test'
 import { browserIntroduction, introducePage } from '../../src/lib/renderPage'
 
 const MAX_HEIGHT = 12_000

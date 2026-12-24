@@ -14,7 +14,7 @@
 // Reads mikvah.org and the shuls' public sites. No Google, no database.
 // Only a place's name, address and website are written out.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const [shulsTrial, city, state, stateName] = process.argv.slice(2)

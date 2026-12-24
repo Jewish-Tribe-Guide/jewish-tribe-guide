@@ -22,7 +22,7 @@
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { chromium } from 'playwright'
+import { chromium } from '@playwright/test'
 import { extractText, getDocumentProxy } from 'unpdf'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')

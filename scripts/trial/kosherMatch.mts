@@ -118,10 +118,16 @@ for (const l of LISTS) {
     // At one address, the one whose name agrees; else, if only one place is there, that one.
     let hit = atAddress.find((o) => sameName(o.name, p.name, true))
     let how = hit ? 'same address and name' : ''
-    if (!hit && atAddress.length === 1) (hit = atAddress[0]), (how = 'same address, different name')
+    if (!hit && atAddress.length === 1) {
+      hit = atAddress[0]
+      how = 'same address, different name'
+    }
     if (!hit) {
       const named = ours.filter((o) => sameName(o.name, p.name))
-      if (named.length === 1) (hit = named[0]), (how = 'same name')
+      if (named.length === 1) {
+        hit = named[0]
+        how = 'same name'
+      }
       else if (named.length > 1) {
         unsure++
         lines.push(`${p.name} (${where || 'no address'}) → unsure: ${named.length} of ours have that name (${named.map((o) => o.address.split(',')[0]).join('; ')})`)
@@ -130,7 +136,8 @@ for (const l of LISTS) {
     }
     if (hit) {
       matched.add(hit.id)
-      how.startsWith('same address') ? byAddress++ : byName++
+      if (how.startsWith('same address')) byAddress++
+      else byName++
       const said = [compare('Food Type', p.food_type, hit.foodType), compare('Store Type', p.store_type, hit.storeType)].filter(Boolean).join('; ')
       lines.push(`${p.name} (${where || 'no address'}) → ours: ${hit.name} (${hit.address.split(',').slice(0, 2).join(',') || 'no address'}), ${how}${said ? `. ${said}` : ''}`)
     } else {

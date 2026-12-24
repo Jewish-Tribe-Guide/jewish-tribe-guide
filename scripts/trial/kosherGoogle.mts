@@ -68,7 +68,6 @@ async function websiteOf(placeId: string): Promise<string> {
   const data = (await res.json()) as { result?: { website?: string } }
   return data.result?.website ?? ''
 }
-const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, '') } catch { return '' } }
 
 /** What the links trial found for each place: the link it followed and
  *  the address it read there. */

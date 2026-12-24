@@ -23,7 +23,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { createClient } from '@supabase/supabase-js'
-import { chromium } from 'playwright'
+import { chromium } from '@playwright/test'
 import { extractText, getDocumentProxy } from 'unpdf'
 import { readLiveWithReadKey } from '../liveReadKey.mjs'
 

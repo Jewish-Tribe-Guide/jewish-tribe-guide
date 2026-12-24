@@ -87,11 +87,11 @@ const TOWN: Record<string, string> = { kcl: 'Lakewood, NJ' }
 const renderer = pageRenderer()
 
 type Pin = { title: string; address: string; page: string; pageTitle: string }
-let pinBrowser: Promise<import('playwright').Browser> | null = null
+let pinBrowser: Promise<import('@playwright/test').Browser> | null = null
 /** The pins of any map a page draws: a Wix map's data ("locations", each
  *  with an address and coordinates), caught as the page loads it. */
 async function pinsOf(url: string): Promise<Pin[]> {
-  const { chromium } = await import('playwright')
+  const { chromium } = await import('@playwright/test')
   pinBrowser ??= chromium.launch({ headless: true })
   const context = await (await pinBrowser).newContext()
   const pins: Pin[] = []
@@ -462,7 +462,7 @@ for (const item of readdirOrEmpty(path.resolve('trials', readTrial, 'items'))) {
 const kept = only && existsSync(path.join(root, 'summary.json')) ? (JSON.parse(readFileSync(path.join(root, 'summary.json'), 'utf8')) as Record<string, unknown>[]).filter((r) => !summary.some((x) => x.list === r.list)) : []
 writeFileSync(path.join(root, 'summary.json'), JSON.stringify([...kept, ...summary], null, 1))
 await renderer.close?.()
-await (await (pinBrowser as Promise<import('playwright').Browser> | null))?.close().catch(() => {})
+await (await (pinBrowser as Promise<import('@playwright/test').Browser> | null))?.close().catch(() => {})
 process.exit(0)
 
 function readdirOrEmpty(dir: string): string[] {

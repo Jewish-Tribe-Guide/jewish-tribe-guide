@@ -13,7 +13,7 @@
 
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { chromium } from 'playwright'
+import { chromium } from '@playwright/test'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const apiKey = process.env.OPENAI_API_KEY
