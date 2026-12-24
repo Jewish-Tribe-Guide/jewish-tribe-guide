@@ -13,6 +13,22 @@ behind the open list followed it, so this file is the open list and what's
 decided. Look there for why something
 was built the way it was; this file is what's open.
 
+## The main product: one box (the scoreboard, kept current)
+
+The user, Dec 24: "are we actually going to get the main product
+working? that we can just add a place or list or calendar or newsletter
+and it'll just work?" An admin gives one thing in Places, Add, and it
+arrives in To do filled in. Update this table as each row closes.
+
+| You give | Today (Dec 24) | Left |
+|---|---|---|
+| A place (name, website, Maps link) | Works in the box; tried on real places | Nothing |
+| A list | Reader in `placeListRead.ts`, tested, not connected. Stopgap "Add a list" in Places, Lists, for the three lists the nightly job knows | The box recognises a list and drafts each place on it |
+| A calendar | Stopgap "Add a calendar" in Places, Lists (the events reader) | The box recognises a calendar |
+| A newsletter | Outside the box: sign the guide's address up; To do asks which place the first email is from | The box takes the sender's address |
+
+When all four are in the box, the two stopgap buttons come off Lists.
+
 ## What the site is (the user, Dec 15)
 
 `docs/what-the-site-is.md`: the user's definition of the site, the jobs

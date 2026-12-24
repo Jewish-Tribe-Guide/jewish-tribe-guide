@@ -91,13 +91,20 @@ test('the old Archived tab opens Places on Archived', async ({ page }) => {
 
 // The user, Nov 2: a menu opened off the screen, and the page could then
 // be moved sideways. jsdom has no layout, so this runs in a real browser:
-// on the narrowest computer window that has the four menus, each opens on
-// the screen; on a phone they're in the Filters sheet (board l06).
+// on the narrowest computer window that has the menus, each opens on the
+// screen; on a phone they're in the Filters sheet (board l06). Two menus
+// and a Not checked pill since Dec 24, when Watch and Source went.
 test('on the narrowest computer window, each Places menu opens on the screen', async ({ page }) => {
   const width = 1024
   await page.setViewportSize({ width, height: 800 })
   await page.goto(`/${TEST_COMMUNITY}/admin/places`)
-  for (const name of ['On the site', 'Category', 'Watch', 'Source']) {
+  // The pill fits on the row with them, and there's no Watch or Source.
+  const pill = page.getByRole('button', { name: 'Not checked' })
+  await expect(pill).toBeEnabled({ timeout: 30_000 })
+  const at = (await pill.boundingBox())!
+  expect(at.x + at.width, 'Not checked ends off the screen').toBeLessThanOrEqual(width)
+  await expect(page.getByRole('button', { name: /^(Watch|Source):/ })).toHaveCount(0)
+  for (const name of ['On the site', 'Category']) {
     const button = page.getByRole('button', { name: new RegExp(`^${name}:`) })
     await expect(button).toBeEnabled({ timeout: 30_000 })
     await button.click()
@@ -118,7 +125,8 @@ for (const width of [390, 320]) {
     expect((await filters.boundingBox())!.y).toBe((await add.boundingBox())!.y)
     await filters.click()
     const sheet = page.getByRole('dialog', { name: 'Filters' })
-    for (const name of ['On the site', 'Category', 'Watch', 'Source']) await expect(sheet.getByRole('combobox', { name })).toBeVisible()
+    for (const name of ['On the site', 'Category', 'Checked']) await expect(sheet.getByRole('combobox', { name })).toBeVisible()
+    await expect(sheet.getByRole('combobox')).toHaveCount(3)
     const box = (await sheet.boundingBox())!
     expect(box.x + box.width, 'the sheet ends off the screen').toBeLessThanOrEqual(width)
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
