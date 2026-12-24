@@ -25,6 +25,10 @@ vi.mock('next/dynamic', () => import('./src/test/eagerDynamic'))
 // each job's own route instead (fetchJobsByRoute). useWatchJobs.test.tsx
 // unmocks it to test the one request itself.
 vi.mock('@/components/admin/fetchJobs', () => import('./src/test/fetchJobsByRoute'))
+
+// A page with no map draws the home's rail beside it on a computer
+// (CategoryBandFrame). In a page's own test, only its menu (menuOnlyRail).
+vi.mock('@/components/home/PageRail', () => import('./src/test/menuOnlyRail'))
 beforeAll(async () => {
   const { dynamicLoaded } = await import('./src/test/eagerDynamic')
   await dynamicLoaded()

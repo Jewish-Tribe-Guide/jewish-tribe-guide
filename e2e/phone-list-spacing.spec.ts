@@ -44,10 +44,10 @@ test.describe('the phone list row sits with the search', { tag: '@mobile' }, () 
       await page.goto(`/${community}/${id}`)
       await ready(page)
       await expect(page.getByTestId('directory-row').first()).toBeVisible()
-      // Live has no switch and always shows Cards (ROW_LOOK_SWITCH), so
-      // the list's gap is a card's there.
+      // Live has no switch and always shows the list (ROW_LOOK_SWITCH,
+      // since Dec 24), so the gap is a list's there.
       const hasSwitch = await page.getByRole('group', { name: 'Row look, preview only' }).isVisible()
-      const shown = hasSwitch ? look : 'cards'
+      const shown = hasSwitch ? look : 'list'
       const g = await gaps(page)
       expect(g.above, 'search box to the buttons').toBe(16)
       expect(g.below, 'buttons to the first row').toBe(shown === 'cards' ? 20 : 16)

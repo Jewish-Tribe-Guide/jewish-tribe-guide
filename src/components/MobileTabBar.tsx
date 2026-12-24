@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import type { AppMode } from '@/types'
 import { isBuiltInTabTarget, type MobileTabConfig } from '@/lib/siteSettings'
-import { BookmarkIcon, GridIcon, HomeIcon, MapFoldIcon, MessageIcon } from './icons'
+import { BookmarkIcon, GridIcon, HomeIcon, MapFoldIcon } from './icons'
 import { CategoryGlyph, hasCategoryIcon } from '@/lib/categoryIcons'
 import { useYouDot } from '@/lib/useYouDot'
 import { YouDot } from './YouDot'
@@ -23,7 +23,6 @@ const openedFrom = new Map<string, AppMode>()
 const BUILT_IN_MODES: Record<string, AppMode[]> = {
   categories: ['home', 'community-home', 'find'],
   map: ['map'],
-  feedback: ['feedback'],
   browse: ['browse'],
   you: ['you'],
 }
@@ -31,7 +30,6 @@ const BUILT_IN_MODES: Record<string, AppMode[]> = {
 const BUILT_IN_ICONS: Record<string, typeof GridIcon | typeof BookmarkIcon> = {
   categories: GridIcon,
   map: MapFoldIcon,
-  feedback: MessageIcon,
   browse: GridIcon,
   // The Save mark itself, as Google Maps does: You is what's been saved.
   you: BookmarkIcon,

@@ -2212,11 +2212,12 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(screen.getAllByTestId('minyan-switch')).toHaveLength(1)
       expect(within(screen.getByTestId('minyanim-view')).getByTestId('minyan-switch')).toBeInTheDocument()
       expect(within(screen.getByTestId('minyanim-rows')).getAllByTestId('minyan-open').map((a) => a.textContent)).toEqual([
-        // None sent this week's times. A usual time nobody checked says
+        // Each says when its shul's times were checked, if anything dates
+        // them (Dec 24). A usual time nobody checked says
         // nothing either, for now (the user, Dec 14: "clutter").
         '6:20 PMMekor Habracha0.2 miMincha',
-        '6:20 PMAleph Shul8.2 miMincha',
-        '6:25 PMLower Merion Synagogue5.1 miMincha',
+        '6:20 PMAleph Shul8.2 miMinchaChecked Aug 31',
+        '6:25 PMLower Merion Synagogue5.1 miMinchaChecked Aug 31',
       ])
     })
 
@@ -2272,11 +2273,13 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         renderWithProviders(<GenericDirectory category={denominated} items={mixed()} openMinyanimView {...handlers} />, { content: { categories: [denominated] } })
       const heading = () => within(screen.getByTestId('minyanim-view')).getByTestId('list-heading')
       const sheet = () => screen.getByRole('dialog', { name: 'Filters' })
-      // Each row without its "Usual time · last checked" line.
+      // Each row without its festival note and its "Checked <date>" line.
       const rows = () =>
         within(screen.getAllByTestId('minyanim-rows')[0])
           .getAllByTestId('minyan-open')
-          .map((a) => a.textContent!.replace(a.querySelector('[data-testid="minyan-whose"]')?.textContent ?? '', ''))
+          .map((a) =>
+            ['minyan-whose', 'row-checked'].reduce((text, id) => text.replace(a.querySelector(`[data-testid="${id}"]`)?.textContent ?? '', ''), a.textContent!),
+          )
 
       it('gives each minyan its shul’s denomination', async () => {
         fivePm()

@@ -2,22 +2,20 @@
 
 import { useCallback, useState } from 'react'
 import type { FormConfig } from '@/lib/forms'
-import type { SiteSettings } from '@/lib/siteSettings'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { parseOkJson } from '@/lib/fetchJson'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { INBOX_BASE, adminBase } from '@/lib/adminNav'
 import { AdminBox, AdminRow } from './AdminUI'
 import { useAdminApi } from './useAdminApi'
-import FeedbackEditor from './FeedbackEditor'
 import FormEditor from './FormEditor'
 import { AddListButton } from './DragList'
 
-// Site's Forms tab (the admin redesign's board "Forms 2"): Feedback first,
-// then each form, a row each saying where it shows and whether it's on;
-// each opens to its own screen. `openId` is the URL's: 'feedback',
-// 'form:new', or 'form:<id>' (form ids are made from their names, so one
-// could be "feedback").
+// Site's Forms tab (the admin redesign's board "Forms 2"): each form, a
+// row saying where it shows and whether it's on; each opens to its own
+// screen. `openId` is the URL's: 'form:new' or 'form:<id>'. Feedback had
+// the first row until Dec 24, when its page went: a note about the site
+// comes through Tell us.
 
 const FORM_PREFIX = 'form:'
 
@@ -38,27 +36,19 @@ export default function FormsManager({
   const community = useCommunitySlug()
   const api = useAdminApi(token)
   const [forms, setForms] = useState<FormConfig[] | null>(null)
-  const [feedbackOn, setFeedbackOn] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
     setError(null)
     try {
-      const [formRes, settingsRes] = await Promise.all([
-        api.fetch('/api/admin/forms'),
-        api.fetch('/api/admin/site-settings'),
-      ])
+      const formRes = await api.fetch('/api/admin/forms')
       const formBody = await parseOkJson<{ forms: FormConfig[] }>(formRes, 'Failed to load forms.')
-      const settingsBody = await parseOkJson<{ settings: SiteSettings }>(settingsRes, 'Failed to load.')
       setForms([...formBody.forms].sort((a, b) => a.title.localeCompare(b.title)))
-      setFeedbackOn(settingsBody.settings.feedbackEnabled)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     }
   }, [api])
   useLoadOnMount(load)
-
-  if (openId === 'feedback') return <FeedbackEditor token={token} onBack={onClose} />
 
   if (openId?.startsWith(FORM_PREFIX)) {
     const id = openId.slice(FORM_PREFIX.length)
@@ -83,12 +73,11 @@ export default function FormsManager({
   }
 
   if (error) return <p className="bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">{error}</p>
-  if (!forms || feedbackOn === null) return <p className="text-sm text-muted">Loading…</p>
+  if (!forms) return <p className="text-sm text-muted">Loading…</p>
 
   return (
     <div className="flex flex-col gap-3">
       <AdminBox>
-        <AdminRow onClick={() => onOpen('feedback')} name="Feedback" line="In the footer and the More menu" aside={<OnPill on={feedbackOn} />} />
         {forms.map((f) => (
           <AdminRow
             key={f.id}

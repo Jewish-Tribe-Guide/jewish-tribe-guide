@@ -91,7 +91,8 @@ describe('You', () => {
     show()
     expect(screen.getByTestId('you-empty')).toHaveTextContent('Nothing saved yet')
     expect(screen.getByTestId('you-empty')).toHaveTextContent('Tap the bookmark on any place.')
-    expect(screen.getByTestId('you-empty-cards').children).toHaveLength(3)
+    // Two across since Dec 24: the page is the home's middle column, with the rail beside it.
+    expect(screen.getByTestId('you-empty-cards').children).toHaveLength(2)
     expect(screen.getByTestId('category-hero-count')).toBeEmptyDOMElement()
   })
 

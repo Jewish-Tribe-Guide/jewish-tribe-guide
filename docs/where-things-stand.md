@@ -29,6 +29,87 @@ arrives in To do filled in. Update this table as each row closes.
 
 The two stopgap buttons came off Lists the same day, once the box took a list and a calendar.
 
+## Pages without a map get the home's right column (Dec 24, built, not pushed)
+
+On branch `claude/pages-with-rail`, started after PR 525 (merged Dec 24).
+On a computer 1,280 wide or more, You, Zmanim, Feedback, About and Privacy
+sit in the home's middle column with the rail beside them and no bar
+across the top. From the user's look at the first pass:
+
+- About and Privacy: Set location, Tell us and "On this page", nothing
+  else ("a weird mix of this page and all pages").
+- Zmanim: Right now, no Coming up ("looks funny that we have zmanim on
+  the right when we're already there").
+- You and Feedback: Right now, Coming up, Your places. You's cards are
+  two across; Feedback's other cards sit under its form.
+- A page that hasn't the community's places loads them for Right now,
+  on a computer only.
+
+Right now not showing minyanim or events (the user, Dec 24): the user
+fixed it themselves the same day, in the admin.
+
+Noticed by the user, Dec 24 (an idea, not a decision): "I'm finding
+myself wanting to tell you to add these reader things rather than me
+doing them on the website". Worth asking each time what made telling
+easier than the box, since that gap is what the admin still lacks.
+
+To look into with the phone pass (the user, Dec 24): "it feels like the
+first time I hit search on mobile home search it doesn't work. idk if
+that's just me or it's real". Not reproduced yet. First guess, unchecked:
+a tap that lands before the page's code has loaded does nothing.
+
+Also on this branch (Dec 24, the user: "Just the board", then "You can
+do this too"):
+
+- **The Minyan board says "Checked <date>" on every row**, on a quiet
+  line of its own, as a place's row does; the green "this week's times"
+  is gone. A festival's own schedule still says its name. The search
+  screen's and a hotel's walk list's minyan rows too.
+- **The Feedback page is gone.** A note about the site goes through Tell
+  us, which already put it on To do under Feedback (tracker 115). Its
+  address sends a saved link home; a saved tab or header link to it is
+  dropped when read. The admin's Forms list has no Feedback row. Left as
+  they are: the three `feedback_*` columns (unread), the `feedback`
+  screen name in a few address helpers, and Tell us has no Privacy link
+  of its own (the page's form had one).
+
+- **Live shows rows on a category page, not cards** (the user, Dec 24:
+  "Yes live should do rows instead of cards"; it had been Cards since
+  Dec 11). Previews and local dev keep the switch.
+
+Found by the suites on Dec 24, showing only at some hours of the day,
+neither from this branch's own changes:
+
+- The home feed's "51 more open in Food" links each loaded a whole
+  category page on every visit to the home. They load on a tap now
+  (`intent-prefetch.spec.ts` failed 3 of 3 before, passes 5 of 5).
+- `board-minyan-sheet.spec.ts` took "the next minyan" and "its shul",
+  which change while it runs around the time a minyan starts: it failed
+  9 runs in 10 at 3 to 4:30pm. A test fault, not the site's (the box
+  reopened after a reload 8 times in 8 when watched): it takes
+  tomorrow's first minyan now, and a shul with a day that opens.
+
+Sent by the user in the same hour (Dec 24), none built yet:
+
+- Save to contacts doesn't work, and may be "too extra". To check, then
+  fix or remove (the user leans remove).
+- A listing's "Checked <date>" line: should it have the tick the rows
+  have? (A question.)
+- Schools: take out Hours, "unless you think we should leave it". An
+  admin's field on that page, so a change on the site, not in code.
+- The home feed's "50 more open in Food" read as "50 are open", not
+  "50 besides the three shown". Reword.
+- The admin's Add screen "isn't so great": an idea, not a command, for a
+  guided page (what are you doing, anything more, send), with a path for
+  filling it in by hand.
+- After these, the user wants to work on the data.
+
+Your ideas to come back to, from the same talk (ideas, not decisions):
+
+- Two searches on a phone don't open as the search screen: You's "add a
+  place", and typing an address in Set location. Should they?
+- Should Tell us and You's add still be half sheets on a phone?
+
 ## The plan after shipping (agreed in talk, Dec 24)
 
 The user: "Get this out there and then let's beef up the information we
@@ -151,6 +232,8 @@ untracked scratch scripts that aren't in the repo, so CI won't see it);
 e2e 563 of 563; integration 31 of 31; cache 6 of 6; form 1 of 1;
 admin-write 72 of 72. `sentry:check`: the same two issues from Dec 19
 (a scanner's probe; fixed on the branch, not live), nothing new.
+
+**Seen on live, Dec 24 (read-only), when the user asked which certifiers to call:** none; Keystone-K's, Mekor Habracha's and KCL's lists all read that day (dev's "Not loading" for Keystone-K was a moment their site didn't answer). The one check failing on live: Elkins Park Eruv's website, 404; its status page has likely moved.
 
 **Claude's loose ends:** two test drafts in dev's To do (Young Israel of
 Cherry Hill, The Kibitz Room); the three shul exams not rerun since

@@ -57,9 +57,9 @@ function tuesday(): MinyanSchedule {
   } as unknown as MinyanSchedule
 }
 
-function show(feedbackEnabled = true, more: ReturnType<typeof makeListing>[] = []) {
+function show(more: ReturnType<typeof makeListing>[] = []) {
   renderWithProviders(<BrowseAll communitySlug="philly" listings={[...listings, ...more]} schedule={tuesday()} zmanim={null} timezone="America/New_York" coords={null} center={centre} />, {
-    content: { categories, homeSections: sections, settings: { ...SITE_SETTINGS_DEFAULTS, feedbackEnabled } },
+    content: { categories, homeSections: sections, settings: SITE_SETTINGS_DEFAULTS },
   })
 }
 
@@ -93,7 +93,7 @@ describe('the Browse tab', () => {
   // other categories show the number of listings." Since Nov 30 its eruvs
   // are its listings, counted as any page's (board F8).
   it('the Eruv page’s row counts its eruvim, as a category’s counts its listings', async () => {
-    show(true, [0, 1, 2].map((i) => makeListing({ id: `e${i}`, name: `Eruv ${i}`, category: 'eruv-information' })))
+    show([0, 1, 2].map((i) => makeListing({ id: `e${i}`, name: `Eruv ${i}`, category: 'eruv-information' })))
     const eruvRow = within(screen.getByTestId('browse-group-Jewish Institutions')).getAllByRole('link')[1]
     await waitFor(() => expect(eruvRow).toHaveTextContent(/^Eruv Information3$/))
   })

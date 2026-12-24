@@ -14,7 +14,12 @@ test('a minyan tapped on the board opens its day at its shul, a step in the addr
 
   await page.goto(`/${community}/${shuls!.id}?davening=1`)
   await ready(page)
-  const row = page.getByTestId('minyanim-rows').getByTestId('minyan-open').first()
+  // Tomorrow's first minyan, not today's: "the next minyan" changes while
+  // the test runs when one is starting (within the hour it says "in 12
+  // min", then "started", then leaves the board), and the row read, the
+  // row tapped and the row after the reload were three different ones at
+  // 4:30pm on Dec 24. Each day is a list of its own.
+  const row = page.getByTestId('minyanim-rows').nth(1).getByTestId('minyan-open').first()
   await expect(row).toBeVisible()
   const time = (await row.getByTestId('minyan-time').innerText()).replace(/\s+/g, ' ').trim()
   const rowText = await row.innerText()
@@ -102,13 +107,25 @@ test('a day on a shul’s page opens beside its row on a computer', { tag: '@des
   const shuls = await minyanimCategory(request, community)
   needs(shuls, 'No category with minyanim')
 
-  await page.goto(`/${community}/${shuls!.id}?davening=1`)
-  await ready(page)
-  await page.getByTestId('minyanim-rows').getByTestId('minyan-open').first().click()
-  await page.getByTestId('day-sheet-shul').filter({ visible: true }).click()
-  await expect(page).toHaveURL(new RegExp(`/${community}/${shuls!.id}/[^/?]+`))
-
+  // A shul with a day that opens: one with more to say than its times (a
+  // note, a sign-up). Not "the first minyan's shul", which changes with
+  // the hour: on Dec 24 at 3pm it was one whose days are plain lines, and
+  // this failed every run.
   const day = page.locator('button[data-testid="davening-next-day"]').first()
+  let found = false
+  for (let i = 0; i < 12 && !found; i++) {
+    await page.goto(`/${community}/${shuls!.id}?davening=1`)
+    await ready(page)
+    const rows = page.getByTestId('minyanim-rows').getByTestId('minyan-open')
+    await expect(rows.first()).toBeVisible()
+    if (i >= (await rows.count())) break
+    await rows.nth(i).click()
+    await page.getByTestId('day-sheet-shul').filter({ visible: true }).click()
+    await expect(page).toHaveURL(new RegExp(`/${community}/${shuls!.id}/[^/?]+`))
+    await expect(page.getByTestId('davening-next-day').first()).toBeVisible()
+    found = (await day.count()) > 0
+  }
+  needs(found, 'No shul among the board’s first minyanim has a day that opens')
   await expect(day).toBeVisible()
   await day.click()
   await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toMatch(/^day\//)

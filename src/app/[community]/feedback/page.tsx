@@ -1,29 +1,15 @@
-import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
 import { knownParams } from '@/lib/knownCommunity'
-import FeedbackScreen from './FeedbackScreen'
-import { siteUrl } from '@/lib/siteUrl'
 import { routes } from '@/lib/routes'
-import { getPage } from '@/lib/pagesStore'
-import { pageBodyToHtml } from '@/lib/richText'
-import { firstMailto } from '@/lib/pageSections'
 
-// Self-referencing canonical — see [community]/page.tsx's comment. This file
-// is a thin server wrapper specifically so it can export generateMetadata;
-// FeedbackScreen carries all the actual ('use client') logic, which a client
-// file can't export generateMetadata from.
-export async function generateMetadata(props: PageProps<'/[community]/feedback'>): Promise<Metadata> {
-  const { community } = await knownParams(props.params)
-  return { alternates: { canonical: `${siteUrl()}${routes.feedback(community)}` } }
-}
-
-// Waits for the server on purpose, as every community screen but About
-// does: see `instant` in [community]/layout.tsx.
+// Feedback was a page with a form of its own until Dec 24. Tell us takes a
+// note about the site as it takes one about a place, so the page went (the
+// user: "I think it's all for tell us"). A saved link to it lands on the
+// home, where Tell us is.
+// Waits for the server, as every community screen but About does.
 export const instant = false
 
-// The computer page's "Rather email?" card gives the address the About page's
-// own text gives (one shared row, so one address for every community), and
-// is left out when it gives none. There is no per-community contact address.
-export default async function FeedbackPage() {
-  const about = await getPage('about').catch(() => null)
-  return <FeedbackScreen email={firstMailto(pageBodyToHtml(about?.body))} />
+export default async function FeedbackPage(props: PageProps<'/[community]/feedback'>) {
+  const { community } = await knownParams(props.params)
+  redirect(routes.home(community))
 }

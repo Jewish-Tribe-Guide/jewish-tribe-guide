@@ -211,13 +211,14 @@ export default function YouScreen() {
             </div>
             {/* A computer (board you-add-3, a): where the cards will go,
                 drawn as dashed outlines, the first of them the add card. */}
-            <div data-testid="you-empty-cards" className="hidden grid-cols-3 gap-5 desktop:grid">
+            {/* Two across since Dec 24: the page is the home's middle column
+                now, with the rail beside it, and three were squeezed. */}
+            <div data-testid="you-empty-cards" className="hidden grid-cols-2 gap-5 desktop:grid">
               {shulsHref ? (
                 <AddCard onClick={() => router.push(shulsHref)} title="Pick your shul" sub="or tap the bookmark on any place" />
               ) : (
                 <AddCard onClick={startAdding} title="Find a place to save" sub="or tap the bookmark on any place" />
               )}
-              <div aria-hidden="true" className={EMPTY_CARD} />
               <div aria-hidden="true" className={EMPTY_CARD} />
             </div>
           </div>
@@ -391,7 +392,7 @@ function Section({ title, testId, className = '', children }: { title: string; t
   return (
     <section data-testid={testId} className={className}>
       <h2 className="mb-2 text-[1.0625rem] font-bold tracking-tight text-ink desktop:mb-3">{title}</h2>
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white desktop:grid desktop:grid-cols-3 desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:border-0 desktop:bg-transparent">{children}</div>
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white desktop:grid desktop:grid-cols-2 desktop:gap-4 desktop:overflow-visible desktop:rounded-none desktop:border-0 desktop:bg-transparent">{children}</div>
     </section>
   )
 }

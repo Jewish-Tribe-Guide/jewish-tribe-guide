@@ -49,6 +49,8 @@ export default function ZmanimCard({ coords, locationLabel, onUp, title = 'Zmani
     <CategoryBandFrame
       color={color}
       imageUrl={bandImageUrl}
+      // The page is the zmanim: its rail has Right now, not them again.
+      comingUp={false}
       hero={
         <HeroTitle
           title={title}

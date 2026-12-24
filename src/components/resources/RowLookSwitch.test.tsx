@@ -53,13 +53,14 @@ describe('RowLookSwitch', () => {
     expect(await screen.findByText('Rows: list')).toBeInTheDocument()
   })
 
-  // The user, Dec 11: "can we now do cards for prod?" A browser that chose
-  // List on a preview still gets Cards there.
-  it('never shows on the live site, which always has Cards', async () => {
-    localStorage.setItem('jpc:row-look', 'list')
+  // Cards from Dec 11 ("can we now do cards for prod?") until Dec 24: "Yes
+  // live should do rows instead of cards". A browser that chose Cards on a
+  // preview still gets the list there.
+  it('never shows on the live site, which always has the list', async () => {
+    localStorage.setItem('jpc:row-look', 'cards')
     await onDeployment('production')
     expect(screen.queryByRole('group', { name: /Row look/ })).not.toBeInTheDocument()
     await new Promise((r) => setTimeout(r, 0))
-    expect(screen.getByText('Rows: cards')).toBeInTheDocument()
+    expect(screen.getByText('Rows: list')).toBeInTheDocument()
   })
 })
