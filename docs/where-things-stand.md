@@ -1980,6 +1980,16 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **A whole listing from one thing given** (Dec 23): "can we put
+  together a whole listing. Place on maps, logo, fill in fields … If
+  restaurant can we get certification, short description, meat/dairy
+  … from the admin perspective can this website truly self serve to a
+  point." Also: an admin enters a website, adds a list, gives the
+  Google place, or says we've subscribed to an email, and the product
+  does the rest. Asked as a question ("is that something we'd want to
+  strive for too or not really?"); Claude's answer was yes, as one
+  draft listing the admin approves. Not decided, not built.
+
 - **Test drawing the eruv in other cities** (Dec 23: "I do want to come
   back to that. I'm sure it won't be easy"). Only status was tried on
   the ten eruv sites. The site draws a Google My Maps map or a KML or
