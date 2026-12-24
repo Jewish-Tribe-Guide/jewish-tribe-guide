@@ -2080,6 +2080,17 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **Admins feed a community's lists when it starts** (Dec 23): "it's
+  good that we're able to have a functioning product without it but I
+  also think it'll be good for admins to feed it to the website when
+  new communities start." A kosher agency's list, given up front,
+  beside tracing a restaurant to its certifier from its own site.
+- **How long a whole listing takes** (Dec 23): "I am a bit nervous by
+  how long it takes, but I think that's not what I'm up to yet. First
+  to see if the product works then to see how to make it scalable."
+  Speed is for later, by the user's choice; ten places took about a
+  quarter of an hour as trial scripts run one after another.
+
 - **A whole listing from one thing given** (Dec 23): "can we put
   together a whole listing. Place on maps, logo, fill in fields … If
   restaurant can we get certification, short description, meat/dairy
