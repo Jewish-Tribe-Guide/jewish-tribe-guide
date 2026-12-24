@@ -145,19 +145,21 @@ describe('GenericListingCard — collapsed', () => {
       // Grey, as its words are: green is for "Open" (the user, Dec 24).
       expect(tick.getAttribute('class')).not.toMatch(/green/)
       expect(line.className).not.toMatch(/green/)
-      expect(line).not.toHaveAttribute('data-old')
     })
 
-    it('a place not checked for months, or ever: said, with no tick', async () => {
+    // The user, Dec 24: honest, and not alarming. An old date looks as a
+    // new one does; a place nothing dates has no line and no note.
+    it('a place checked months ago says its date, the same quiet way; one never checked says nothing', async () => {
       row({ confirmedAt: new Date(Date.now() - 100 * 86_400_000).toISOString() })
       const line = await screen.findByTestId('row-checked')
-      await vi.waitFor(() => expect(line).toHaveTextContent(/^Not checked since /))
-      expect(within(line).queryByTestId('row-checked-tick')).toBeNull()
+      expect(line).toHaveTextContent(/^Checked [A-Z][a-z]{2} \d{1,2}$/)
+      expect(within(line).getByTestId('row-checked-tick')).toBeInTheDocument()
+      expect(line.className).not.toMatch(/soon|amber|semibold/)
       cleanup()
       row({})
-      expect(await screen.findByTestId('row-checked')).toHaveTextContent('Not checked yet')
-      // Its own line says so; the row's note doesn't say it again.
-      expect(screen.queryByTestId('row-note')).toBeNull()
+      await screen.findByText('Made-up Deli')
+      expect(screen.queryByTestId('row-checked')).toBeNull()
+      expect(screen.queryByText(/Not checked/)).toBeNull()
     })
 
     it('a dated thing isn’t checked, it’s posted: no line', () => {

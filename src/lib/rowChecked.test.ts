@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { checkedAt, mainFactBoxes, rowChecked, OLD_AFTER_DAYS } from './rowChecked'
+import { checkedAt, mainFactBoxes, rowChecked } from './rowChecked'
 import type { CategoryConfig } from './categories'
 import type { DirectoryResource } from '@/types'
 
@@ -15,21 +15,20 @@ describe('a row’s Checked line', () => {
   })
 
   it('says Checked and the date, in the community’s day', () => {
-    expect(rowChecked(place({ googleSyncedAt: '2026-12-22T08:00:00Z' }), now, NY)).toEqual({ text: 'Checked Dec 22', old: false })
+    expect(rowChecked(place({ googleSyncedAt: '2026-12-22T08:00:00Z' }), now, NY)).toEqual({ text: 'Checked Dec 22' })
     // 2 AM UTC is the evening before in New York.
-    expect(rowChecked(place({ googleSyncedAt: '2026-12-23T02:00:00Z' }), now, NY).text).toBe('Checked Dec 22')
+    expect(rowChecked(place({ googleSyncedAt: '2026-12-23T02:00:00Z' }), now, NY)?.text).toBe('Checked Dec 22')
   })
 
-  it('an old date says so, and a place with none says it isn’t checked yet', () => {
-    expect(rowChecked(place({ confirmedAt: '2026-10-14T12:00:00Z' }), now, NY)).toEqual({ text: 'Not checked since Oct 14', old: true })
-    const edge = new Date(now - (OLD_AFTER_DAYS - 1) * 86_400_000).toISOString()
-    expect(rowChecked(place({ confirmedAt: edge }), now, NY).old).toBe(false)
-    expect(rowChecked(place({}), now, NY)).toEqual({ text: 'Not checked yet', old: true })
-    expect(rowChecked(place({ confirmedAt: '2025-06-01T12:00:00Z' }), now, NY).text).toBe('Not checked since Jun 1, 2025')
+  // The user, Dec 24: "should we just be honest but in a non alarmist way?"
+  it('an old date is said as it is, with its year once it’s long past; a place nothing dates has no line', () => {
+    expect(rowChecked(place({ confirmedAt: '2026-10-14T12:00:00Z' }), now, NY)).toEqual({ text: 'Checked Oct 14' })
+    expect(rowChecked(place({ confirmedAt: '2025-06-01T12:00:00Z' }), now, NY)).toEqual({ text: 'Checked Jun 1, 2025' })
+    expect(rowChecked(place({}), now, NY)).toBeNull()
   })
 
-  it('before the page knows the time, a dated place says Checked: the line is there, and old waits', () => {
-    expect(rowChecked(place({ confirmedAt: '2026-10-14T12:00:00Z' }), null, NY)).toEqual({ text: 'Checked Oct 14', old: false })
+  it('before the page knows the time, a dated place says the same', () => {
+    expect(rowChecked(place({ confirmedAt: '2026-10-14T12:00:00Z' }), null, NY)).toEqual({ text: 'Checked Oct 14' })
   })
 })
 
@@ -46,10 +45,10 @@ describe('the date is the main fact’s', () => {
   it('a place with a hechsher: its certification’s date, not Google’s refresh', () => {
     const deli = place({ cert: 'IKC', googleSyncedAt: yesterday, sectionConfirmed: { kosher: '2026-06-01T12:00:00Z' } } as never)
     expect(mainFactBoxes(deli, food)).toEqual(['kosher'])
-    expect(rowChecked(deli, now, NY, food)).toEqual({ text: 'Not checked since Jun 1', old: true })
+    expect(rowChecked(deli, now, NY, food)).toEqual({ text: 'Checked Jun 1' })
     // Nobody and nothing has checked the certification: Google's date doesn't stand in.
-    expect(rowChecked(place({ cert: 'IKC', googleSyncedAt: yesterday } as never), now, NY, food)).toEqual({ text: 'Not checked yet', old: true })
-    expect(rowChecked(place({ cert: 'IKC', sectionConfirmed: { kosher: yesterday } } as never), now, NY, food)).toEqual({ text: 'Checked Dec 23', old: false })
+    expect(rowChecked(place({ cert: 'IKC', googleSyncedAt: yesterday } as never), now, NY, food)).toBeNull()
+    expect(rowChecked(place({ cert: 'IKC', sectionConfirmed: { kosher: yesterday } } as never), now, NY, food)).toEqual({ text: 'Checked Dec 23' })
   })
 
   it('a place with minyan times: its times’ date, the latest of the usual and this week’s', () => {

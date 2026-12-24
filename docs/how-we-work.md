@@ -91,10 +91,11 @@ work is in `docs/where-things-stand.md`.
   (events), as `docs/what-the-site-is.md` models each list. A row
   says "Checked <date>" after a tick, both in one cool blue-grey of
   their own (`--color-checked`, as Shtetly's, measured), a little
-  smaller than its facts, on a line of its own under them; an old
-  date is amber with no tick (decided and built Dec 24, board H2; the
-  tick was green for a day and went grey when it fought "Open"'s green; until Dec 24 the date was on the place only: "on
-  a row it read as a warning").
+  smaller than its facts, on a line of its own under them. An old
+  date is said the same quiet way ("Checked Oct 14"), never in amber
+  or as "Not checked since"; a place nothing dates has no line
+  (Dec 24: "be honest but in a non alarmist way"; board H2 had amber
+  for old).
   Details live in the listing.
 - **A wide pill with a circle beside it is Edit listing and Remove's
   alone** (Nov 17: "I just don't want to copy the edit and remove layout").

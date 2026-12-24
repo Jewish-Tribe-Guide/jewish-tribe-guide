@@ -248,8 +248,11 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // its status was checked, nor a page of dated things, which aren't
   // checked but posted. With it, "Not checked yet" is its line's to say,
   // not a note's.
-  const checked = pageRow && !hasStatus && !whenFieldOf(category) ? rowChecked(item, clock, timezone, category) : null
-  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed: flagUnconfirmed && !checked })).filter((n) => pageRow || n.kind === 'exception')
+  // A page's row has the Checked line in place of the older "Not checked
+  // yet" note, and a place nothing dates says neither.
+  const checkedLine = pageRow && !hasStatus && !whenFieldOf(category)
+  const checked = checkedLine ? rowChecked(item, clock, timezone, category) : null
+  const notes = (hasStatus ? [] : listingRowNotes(item, category, now, { flagUnconfirmed: flagUnconfirmed && !checkedLine })).filter((n) => pageRow || n.kind === 'exception')
   // Two lines, as WhatsApp's chat list (board rows-whatsapp-height, C,
   // Dec 12): the name with how far it is at the right, then the status
   // and what the place is in its own words, or a grocery's items. The
@@ -563,14 +566,12 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               // grey facts over them, so it neither reads as another line of
               // facts nor sticks out. The tick was green until Dec 24, when
               // it fought the green of "Open" on a food row (the user:
-              // "getting in the way of the open color"). An old date, or
-              // none, is amber with no tick.
-              <p className={`flex items-center gap-1 text-[0.8125rem] desktop:text-[0.78125rem] ${checked.old ? 'font-semibold text-soon' : 'text-checked'}`} data-testid="row-checked" data-old={checked.old ? '' : undefined}>
-                {!checked.old && (
-                  <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                )}
+              // "getting in the way of the open color"). The same for a
+              // date however old (rowChecked): no amber, no "Not checked".
+              <p className="flex items-center gap-1 text-[0.8125rem] text-checked desktop:text-[0.78125rem]" data-testid="row-checked">
+                <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
+                  <path d="M5 12.5l4.5 4.5L19 7.5" />
+                </svg>
                 {checked.text}
               </p>
             )}

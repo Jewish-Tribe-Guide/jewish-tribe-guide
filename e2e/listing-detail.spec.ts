@@ -341,7 +341,12 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
   // opens the page again. Positional, so a real browser.
   test('a listing tapped in the list opens as a page, and Back returns the list where it was', async ({ page, request }) => {
     const community = await defaultCommunity(page)
-    const { category } = await categoryWithListings(request, community)
+    // The longest list, so there is somewhere to scroll to. It took the
+    // first category with any listings until Dec 24, whose few rows barely
+    // filled a phone: on CI the page was one pixel taller than the screen,
+    // so "where it was" was a scroll of 1px, and the test proved nothing
+    // on a run where it passed and failed on one where that pixel was lost.
+    const { category } = await largestCategory(request, community)
 
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
@@ -351,9 +356,20 @@ test.describe('listing detail — mobile', { tag: '@mobile' }, () => {
     // somewhere to come back to.
     await page.evaluate(() => window.scrollTo(0, Math.min(window.innerHeight, document.documentElement.scrollHeight - window.innerHeight)))
     const scrolled = await page.evaluate(() => window.scrollY)
-    const trigger = page.locator('button[aria-label^="Show details for "]').filter({ visible: true }).last()
-    const name = (await trigger.getAttribute('aria-label'))!.replace(/^Show details for /, '')
-    await trigger.click()
+    expect(scrolled, 'the list is long enough to be scrolled').toBeGreaterThan(100)
+    // A row that's on the screen, in its middle: tapping one that isn't
+    // scrolls the page to it first, and Back then returns there, not to
+    // where this test measured (it tapped the last row until Dec 24).
+    const label = await page.evaluate(() => {
+      const mid = window.innerHeight / 2
+      const rows = [...document.querySelectorAll('button[aria-label^="Show details for "]')].filter((b) => (b as HTMLElement).offsetParent !== null)
+      const near = (b: Element) => { const r = b.getBoundingClientRect(); return Math.abs((r.top + r.bottom) / 2 - mid) }
+      return rows.sort((a, b) => near(a) - near(b))[0]?.getAttribute('aria-label') ?? null
+    })
+    expect(label, 'a row on the screen').not.toBeNull()
+    const name = label!.replace(/^Show details for /, '')
+    await page.getByRole('button', { name: label!, exact: true }).first().click()
+    expect(await page.evaluate(() => window.scrollY), 'the tap itself didn’t move the list').toBeLessThanOrEqual(scrolled + 1)
 
     const listing = page.getByTestId('listing-page')
     await expect(listing).toBeVisible()

@@ -24,9 +24,6 @@ import type { DirectoryResource } from '@/types'
 import { hechsherFieldOf, type CategoryConfig } from '@/lib/categories'
 import { KOSHER_SECTION, THIS_WEEK_SECTION, sectionConfirmedAt } from '@/lib/boxDates'
 
-/** How long before a checked date counts as old. Two months: Claude's
- *  number, to change with use (the user was told so, Dec 24). */
-export const OLD_AFTER_DAYS = 60
 
 const latest = (dates: readonly (string | undefined)[]): string | undefined =>
   dates.filter((d): d is string => typeof d === 'string' && Number.isFinite(Date.parse(d))).sort((a, b) => Date.parse(b) - Date.parse(a))[0]
@@ -57,19 +54,22 @@ export function checkedAt(item: DirectoryResource, category?: Fields): string | 
   return latest([item.confirmedAt, item.googleSyncedAt, ...Object.values(item.sectionConfirmed ?? {})])
 }
 
-export type RowChecked = { text: string; old: boolean }
+export type RowChecked = { text: string }
 
 const day = (iso: string, timezone: string, withYear: boolean) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}), timeZone: timezone })
 
-/** The row's line. Before the page knows the time (`now` null, as the
- *  server draws it), a dated place says "Checked <date>": whether that is
- *  old waits for the clock, and the line is there either way, so the row
- *  never changes height. */
-export function rowChecked(item: DirectoryResource, now: number | null, timezone: string, category?: Fields): RowChecked {
+/** The row's line: "Checked <date>", whenever that was, or none for a
+ *  place nothing dates. An old date is said as it is, in the same quiet
+ *  way as a new one: the date is the fact, and the reader weighs it (the
+ *  user, Dec 24: "should we just be honest but in a non alarmist way?";
+ *  Shtetly's rows do the same). Until then a date over 60 days old read
+ *  "Not checked since <date>" in amber, and none read "Not checked yet",
+ *  which on a list of thirty rows read as something wrong with the place.
+ *  What isn't checked is the admin's to see, in Places. `now`: for the
+ *  year on a date long past; null as the server draws it. */
+export function rowChecked(item: DirectoryResource, now: number | null, timezone: string, category?: Fields): RowChecked | null {
   const at = checkedAt(item, category)
-  if (!at) return { text: 'Not checked yet', old: true }
+  if (!at) return null
   const age = now === null ? 0 : now - Date.parse(at)
-  const old = age > OLD_AFTER_DAYS * 86_400_000
-  const text = day(at, timezone, age > 300 * 86_400_000)
-  return old ? { text: `Not checked since ${text}`, old } : { text: `Checked ${text}`, old }
+  return { text: `Checked ${day(at, timezone, age > 300 * 86_400_000)}` }
 }

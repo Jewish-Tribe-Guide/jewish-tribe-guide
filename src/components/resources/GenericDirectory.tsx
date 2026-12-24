@@ -832,8 +832,16 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     }
     openRow(item, expanded)
   }
-  const openRow = (item: DirectoryResource, expanded: boolean) =>
-    rowExpanded(item, expanded, { openCardIdsRef, isMobile, linkedItemId, activeCommunity, category, onParamsChange, hostedId, pagedItemId, reopenItemId, revealedId, setRevealedId, setClosedMatchFor, reopenKey, setReopenClosedId, setOpenDialogItemId })
+  // The linked listing's first opening since the route named it
+  // (rowExpanded's `arriving`): once per listing the route names.
+  const arrivedForRef = useRef<string | null>(null)
+  const openRow = (item: DirectoryResource, expanded: boolean) => {
+    const arriving = expanded && !!linkedItemId && item.id === linkedItemId && arrivedForRef.current !== linkedItemId
+    if (arriving) arrivedForRef.current = linkedItemId
+    return rowExpandedWith(item, expanded, arriving)
+  }
+  const rowExpandedWith = (item: DirectoryResource, expanded: boolean, arriving: boolean) =>
+    rowExpanded(item, expanded, { openCardIdsRef, isMobile, linkedItemId, arriving, activeCommunity, category, onParamsChange, hostedId, pagedItemId, reopenItemId, revealedId, setRevealedId, setClosedMatchFor, reopenKey, setReopenClosedId, setOpenDialogItemId })
 
   // An opened listing's last part: the places near it in the list as it's
   // filtered now, and the way back to all of them (ListingView's onward).

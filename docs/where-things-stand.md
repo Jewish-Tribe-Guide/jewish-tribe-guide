@@ -29,6 +29,36 @@ arrives in To do filled in. Update this table as each row closes.
 
 The two stopgap buttons came off Lists the same day, once the box took a list and a calendar.
 
+## The plan after shipping (agreed in talk, Dec 24)
+
+The user: "Get this out there and then let's beef up the information we
+offer?" Claude: yes, in this order.
+
+1. Ship: merge PR 525 once its checks are green.
+2. Check the reader on live before adding anything. The first night,
+   Philly's To do fills with what the new reader proposes (about 20
+   across 9 shuls in the Dec 23 dry run). The user goes through them as
+   the admin; keep a tally, per kind of place, of right, wrong and
+   missed, for the first week.
+3. Fill the gaps from the site's own list of them: "Not checked" in
+   Places is every fact nothing reads. By kind: shuls and minyanim,
+   restaurants, mikvahs, eruv, events.
+4. More places: certifiers' lists and calendars through the box; the
+   newsletter linking itself (the first build after shipping).
+
+Held to: no new screens or redesigns until step 2 is done.
+
+**What to be strong in** (the user, Dec 24): "a robust minyanim/shul,
+restaurant, mikvah, eruv, and events presence… and hospitals": the six
+with a source to read. The others (schools, childcare, grocery, hotels,
+cemetery, networking, WhatsApp groups) "don't really have great lists out
+there"; a grocery's or hotel's kosher side is "just impossible" to keep
+current; "I'm considering if I should take those down… but I may leave it
+for now since it's just philly." Claude's view, not decided: leave
+Philly's up (Google keeps their ordinary facts, and the rest say when
+they were checked); start a new community with the six; decide the rest
+from what Reports shows people open.
+
 ## Dec 24: everything raised, and where each stands
 
 The user: "I feel so nervous that something is going to drop and I'm
@@ -79,18 +109,41 @@ pull request). Green tick beside a green "Open", to judge on a preview.
    (measured off the user's Shtetly screenshot: tick and words are the
    same colour there, #6b7a8c, and the facts #9c9ca3).
 
+8. "Instead of saying 'not checked since' in scary color should just
+   have them all as the check and just say an older date? Like should we
+   just be honest but in a non alarmist way?" Done: every dated row says
+   "Checked <date>" the same quiet way; a place nothing dates has no
+   line. What isn't checked stays loud for the admin, in Places.
 6. Two "Say you're coming" stacked at the foot of a day with two
    sign-up minyanim, nothing saying whose ("should we do say you're
    coming under the minyan it belongs to?"). Fixed: each is under its own
    minyan; one shared sign-up stays one button at the foot.
-7. Still open, asked of the user: which screen "how it works looks weird
-   on desktop" meant (About's cards, squeezed beside the page's menu, or
-   the sheet from the home).
+7. "About and privacy seem really crunched. Should we put stuff on right
+   to make it better or widen it or keep it?" and "should you still have
+   the right now and general right hand stuff there from home page on
+   desktop?" (the user, later the same evening; this is what "looks
+   weird on desktop" was). Claude's view, not decided: the home's three
+   columns on every page without a map (You, Zmanim, About, Privacy,
+   What changed, Feedback): the text in the middle column, the rail at
+   the right with Set location and Tell us at its top and "On this page"
+   above Right now, and no bar across the top. Not on category pages,
+   where the map has the right. To show on screen before pushing.
 
 **PR 525 is open** (Dec 24), Auto-fix on. Its first runs found: lint
 warnings and two unused-code finds (fixed); then one end-to-end test,
 the map 15px past its row in a 1,100px window where a scrollbar takes
 room (Windows, Linux; never a Mac). Fixed: the map's column gives way.
+Then two more, on the next push: (a) clicking a shul's name on the
+minyan board sometimes left the shul's page under the board's address,
+or with a stray "?item=": the page being left wrote its own address
+over the new one 15ms after Next pushed it (recorded in a scratch test,
+Dec 24). Fixed where the address is written: a page that has been left
+writes nothing (`FindResourcesConnected`), and a linked listing's first
+opening never writes its id onto its own address (`rowExpanded`). Both
+board tests 10 of 10 after; 1 in 10 and 3 in 10 failing before. (b) A
+phone test of "Back returns the list where it was" had been scrolling a
+one-screen list by 0 or 1px, and tapped a row off screen; it uses the
+longest list and a row on screen now, and really tests the scroll.
 
 **Checked, Dec 24 evening, after the last code change:** every suite
 once. Unit 9,696 of 9,697 (the one failure is `envExample`, from
