@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   listApprovedResources: vi.fn(),
   listWatches: vi.fn(),
   getWatch: vi.fn(),
+  getWatchByUrl: vi.fn(),
   addWatch: vi.fn(),
   updateWatch: vi.fn(),
   removeWatch: vi.fn(),
@@ -29,6 +30,7 @@ vi.mock('@/lib/resourceStore', () => ({ listApprovedResources: m.listApprovedRes
 vi.mock('@/lib/watchStore', () => ({
   listWatches: m.listWatches,
   getWatch: m.getWatch,
+  getWatchByUrl: m.getWatchByUrl,
   addWatch: m.addWatch,
   updateWatch: m.updateWatch,
   removeWatch: m.removeWatch,
@@ -329,11 +331,40 @@ describe('/api/admin/watches', () => {
     it('puts an ignored sender back in To do', async () => {
       m.getWatch.mockResolvedValue({ ...sender, createdBy: NEWSLETTER_IGNORED_CREATOR })
       await POST(req('POST', { action: 'unignore', id: WATCH }))
-      expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false })
+      // Marked as answered: it asks again, and never links itself (Dec 24).
+      expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false, lastCheck: expect.objectContaining({ answered: true }) })
       m.updateWatch.mockClear()
       m.getWatch.mockResolvedValue(sender)
       expect((await POST(req('POST', { action: 'unignore', id: WATCH }))).status).toBe(400)
       expect(m.updateWatch).not.toHaveBeenCalled()
+    })
+
+    // Dec 24: forgotten, its next email would be a new sender's, and one
+    // at a place's own website would link itself to it.
+    it('keeps a removed newsletter’s sender, waiting and marked, so it never links itself', async () => {
+      const asked = { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false, pageHash: null, lastCheck: expect.objectContaining({ answered: true }) }
+      for (const answered of [{ ...sender, resourceId: SHUL }, { ...sender, createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR }, { ...sender, createdBy: NEWSLETTER_IGNORED_CREATOR }]) {
+        m.updateWatch.mockClear()
+        m.getWatch.mockResolvedValue(answered)
+        expect((await POST(req('POST', { action: 'remove', id: WATCH }))).status).toBe(200)
+        expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, asked)
+        expect(m.updateWatch.mock.calls[0][2].lastCheck.email).toBeUndefined()
+      }
+      expect(m.removeWatch).not.toHaveBeenCalled()
+      // One nobody answered about (an eruv's, linked from its listing) goes.
+      m.getWatch.mockResolvedValue(sender)
+      await POST(req('POST', { action: 'remove', id: WATCH }))
+      expect(m.removeWatch).toHaveBeenCalledWith('philly', WATCH)
+    })
+
+    it('links a waiting sender when an admin adds its address to a place', async () => {
+      m.addWatch.mockResolvedValue(null)
+      m.getWatchByUrl.mockResolvedValue(sender)
+      const res = await POST(req('POST', { action: 'add', url: sender.url.replace('mailto:', ''), resourceId: SHUL }))
+      expect(res.status).toBe(200)
+      expect(m.updateWatch).toHaveBeenCalledWith('philly', WATCH, { resourceId: SHUL, active: true })
+      m.getWatchByUrl.mockResolvedValue({ ...sender, resourceId: SHUL })
+      expect((await POST(req('POST', { action: 'add', url: sender.url.replace('mailto:', ''), resourceId: SHUL }))).status).toBe(409)
     })
   })
 })

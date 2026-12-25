@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  answeredCheck,
   guessPlace,
+  ownSitePlace,
   isEventsOnlyNewsletter,
   isIgnoredSender,
   isNewsletterWatch,
@@ -116,6 +118,53 @@ describe('guessPlace', () => {
 
   it('guesses nothing when two places share the domain', () => {
     expect(guessPlace(['info@mekorhabracha.org'], [...places, { id: 'twin', website: 'mekorhabracha.org' }])).toBeNull()
+  })
+})
+
+// The user, Dec 24: a new sender links itself only when its address is at
+// one place's own website. Made-up places and senders.
+describe('ownSitePlace', () => {
+  const places = [
+    { id: 'elm', website: 'https://www.elmstreetshul.example/minyanim' },
+    { id: 'deli', website: 'pinedeli.example' },
+    { id: 'page', website: 'https://www.facebook.com/oakstreetminyan' },
+    { id: 'hosted', website: 'https://birchshul.shulcloud.com' },
+    { id: 'mailbox', website: 'https://gmail.com' },
+    { id: 'none', website: null },
+  ]
+  it('is the one place whose website is the site the address is at, "www." or not', () => {
+    expect(ownSitePlace('office@elmstreetshul.example', places)?.id).toBe('elm')
+    expect(ownSitePlace('orders@www.pinedeli.example', places)?.id).toBe('deli')
+  })
+
+  it('is stricter than the guess: a domain under the website’s is no place', () => {
+    expect(guessPlace(['news@mail.elmstreetshul.example'], places)?.id).toBe('elm')
+    expect(ownSitePlace('news@mail.elmstreetshul.example', places)).toBeNull()
+  })
+
+  it('is never a mail provider’s, a mailing service’s or a shared host’s address', () => {
+    expect(ownSitePlace('elmstreetshul@gmail.com', places)).toBeNull()
+    expect(ownSitePlace('elmstreetshul@outlook.com', places)).toBeNull()
+    expect(ownSitePlace('us1@mcsv.net', places)).toBeNull()
+    expect(ownSitePlace('notification@facebook.com', places)).toBeNull()
+    expect(ownSitePlace('office@birchshul.shulcloud.com', places)).toBeNull()
+    expect(ownSitePlace('support@shulcloud.com', places)).toBeNull()
+  })
+
+  it('is no place when two share the site, or none has it', () => {
+    expect(ownSitePlace('office@elmstreetshul.example', [...places, { id: 'twin', website: 'elmstreetshul.example/school' }])).toBeNull()
+    expect(ownSitePlace('office@mapleshul.example', places)).toBeNull()
+    expect(ownSitePlace('not an address', places)).toBeNull()
+  })
+})
+
+describe('answeredCheck', () => {
+  it('marks a sender an admin answered about, keeping its card’s email', () => {
+    const email = { subject: 'This Shabbos', from: 'office@elmstreetshul.example', at: '2026-12-20T13:00:00.000Z', receivedId: 'em_1', count: 2, since: '2026-12-13T13:00:00.000Z' }
+    expect(answeredCheck({ at: email.at, what: 'times', from: null, result: 'nothing', read: [], differences: [], queue: null, email }, '2026-12-24T00:00:00.000Z')).toMatchObject({ answered: true, email })
+    const bare = answeredCheck(null, '2026-12-24T00:00:00.000Z')
+    expect(bare).toMatchObject({ answered: true, at: '2026-12-24T00:00:00.000Z' })
+    expect(bare.email).toBeUndefined()
   })
 })
 

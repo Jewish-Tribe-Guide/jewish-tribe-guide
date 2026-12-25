@@ -84,6 +84,26 @@ What every job has in common:
   week's, and a day it leaves out has no minyan; a time or two goes to an
   admin as a question; a newsletter never changes the usual times (item
   82, Dec 3).
+- **A newsletter links itself to its place** (Dec 24). A newsletter from
+  a sender nobody has linked is linked, without a question in To do, when
+  its address is at exactly one place's own website: the same host,
+  "www." or not (`ownSitePlace` in `newsletter.ts`, `linkItself` in
+  `newsletterRun.ts`), and the receiving server found that domain really
+  sent it (`emailAuth.ts`). That email is then read for the place. Never
+  by a mail provider's address (Gmail, Outlook), a mailing service's or a
+  host many places share; two places on one site, or none, is no link.
+  Otherwise it waits in To do with a guess, as before. A place of any
+  kind, in any community. For a place with a Status-type field (an eruv)
+  the sender becomes where its status comes from, as "Link it" on its
+  listing does, and that email is read for the status, which goes live as
+  any status email does (the user, Dec 24: "eruv should do it like any
+  other category"); only when nothing gives its status yet, by page or
+  email. What the email says still waits in To do. It
+  shows on the place like one an admin linked, and is stopped there the
+  same way. A sender an admin answered about is never linked this way: a
+  place's, events only and ignored are left alone, and one taken off (a status email
+  emptied on its listing too) or put back in To do is marked (`answered`
+  on its watch) and asks again at its next email.
 - **A shul's Shabbos is read again on Friday afternoon.** Every hour from
   noon until an hour before candle lighting, local, a shul with no
   Shabbos for this week yet is read again, if its own pages gave one
@@ -154,8 +174,10 @@ food and mikvahs from the templates:
   read for what Google lacks; a shul's schedule page searched for from its
   website; menus once a menu link exists; mikvah pages; Refuah's hospitals
   (if Refuah covers the city); broken links.
-- **Needs the admin:** eruv pages and senders; newsletters (since Dec 7
-  a new sender waits in To do for its place, or events only); a page the automatic search didn't find.
+- **Needs the admin:** eruv pages, and an eruv's sender when its address isn't at the eruv's own website; signing up to a
+  newsletter, and saying whose it is when its address isn't at the
+  place's own website (since Dec 24 one that is links itself; else, since
+  Dec 7, a new sender waits in To do for its place, or events only); a page the automatic search didn't find.
 - **Doesn't work at all:** kosher lists. Keystone-K, KCL and Mekor each
   have a reader written for their page, and new places they find are
   filed into Philly's Food page by its address (`kosherJob.ts:128`).
