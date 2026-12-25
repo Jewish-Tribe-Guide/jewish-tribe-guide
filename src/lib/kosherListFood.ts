@@ -28,14 +28,24 @@ const squash = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[‘’
 const LABEL = /\b(?:meat|dairy|par(?:e)?ve)(?:\s*(?:\/|,|or)\s*(?:meat|dairy|par(?:e)?ve))+\s*:/gi
 
 /** The page's lines under each place the name is written, to the next
- *  listed place's name, twelve lines at most. */
+ *  listed place's name, twelve lines at most.
+ *
+ *  And the rest of the name's own line, where a list is a row a place:
+ *  the Vaad of the Five Towns writes "Anju Cedarhurst Meat Restaurant" on
+ *  one line, with nothing under it. Until Dec 24 only a line that was the
+ *  name alone counted, so of that list's 79 places drafted in a rehearsal
+ *  none took its Meat, Dairy or Parve from the list, though the list says
+ *  it for nearly every one. Not a row that begins with a longer listed
+ *  name ("Bagel Boys on Central …" is not Bagel Boys' row). */
 function underItsName(name: string, pageText: string, names: readonly string[]): string[] {
   const raw = pageText.split('\n')
   const lines = raw.map(squash)
   const mine = squash(name)
   const others = new Set(names.map(squash).filter((n) => n.length >= 4 && n !== mine))
+  const longer = [...others].filter((n) => n.startsWith(`${mine} `))
   const out: string[] = []
   lines.forEach((l, i) => {
+    if (mine && l.startsWith(`${mine} `) && !longer.some((n) => l === n || l.startsWith(`${n} `))) out.push(l.slice(mine.length + 1).replace(LABEL, ''))
     if (!mine || l !== mine) return
     const block: string[] = []
     for (let j = i + 1; j < Math.min(lines.length, i + 13); j++) {

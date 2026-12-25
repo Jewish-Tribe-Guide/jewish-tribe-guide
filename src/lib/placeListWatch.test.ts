@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -95,5 +95,40 @@ describe('how the guide stands with a list', () => {
     expect(note).toContain('Approving takes Made-up Vaad off; Other Vaad stays. Rejecting keeps Made-up Vaad.')
     const [none] = listStanding('Made-up Vaad', list, [place('a', 'Made-up Deli', ['Made-up Vaad'])], [eats]).gone
     expect(listGoneNote(none, 'Made-up Vaad', 'https://vaad.example/list')).toContain('leaves it with no hechsher named: edit in the right one first')
+  })
+})
+
+// The rehearsal, Dec 24: three restaurants given by name were waiting in
+// To do when their certifier's list was given, and the list passed them
+// over. Made-up places in the same shapes.
+describe('a place already waiting that the list names', () => {
+  const page = { id: 'eats', label: 'Eats', pluralLabel: 'Eats', active: true, detailFields: [{ key: 'supervision', type: 'select', label: 'Supervision', holds: 'hechsher', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }, { key: 't', type: 'select', label: 'Food Type', options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }] }] } as unknown as CategoryConfig
+  const draft = (id: string, name: string, details: Record<string, unknown> = {}, address = '') => ({
+    id,
+    note: 'as it was sent',
+    payload: { category: 'eats', name, address, details, draft: { given: name, sources: { address: { from: 'google' } }, look: [{ key: 'supervision', label: 'Supervision', why: 'Its site names no certifier', kind: 'blank' }, { key: 't', label: 'Food Type', why: 'Its site doesn’t say', kind: 'blank' }, { key: 'site', label: 'Website', why: 'It wouldn’t open', kind: 'doubt' }] } },
+  })
+  const list = [{ name: 'Made-up Grill', food_type: 'Meat' }, { name: 'Made-up Pizza', food_type: '' }, { name: 'Made-up Chain', address: '5 Elm St' }]
+  const run = (waiting: ReturnType<typeof draft>[]) => waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', list, waiting, [page, shuls])
+
+  it('gets the list’s certifier and its Meat or Dairy, marked as the list’s, and they’re no longer blanks to look at', () => {
+    const [got] = run([draft('s1', 'Made-up Grill (Elmtown)')])
+    const p = got.payload as { details: Record<string, unknown>; draft: { sources: Record<string, unknown>; look: { key: string }[] } }
+    expect(p.details).toEqual({ supervision: 'Made-up Vaad', t: 'Meat' })
+    expect(p.draft.sources).toEqual({ address: { from: 'google' }, supervision: { from: 'list', url: 'https://vaad.example/list' }, t: { from: 'list', url: 'https://vaad.example/list' } })
+    // What isn't the list's to say stays to look at.
+    expect(p.draft.look.map((l) => l.key)).toEqual(['site'])
+    expect(got).toMatchObject({ id: 's1', note: 'as it was sent' })
+  })
+
+  it('a fact the draft has is left as it is; with nothing to gain it isn’t touched', () => {
+    const [got] = run([draft('s2', 'Made-up Grill', { supervision: 'Made-up Vaad', t: 'Dairy' }), draft('s3', 'Made-up Pizza')])
+    // s2 has both already. s3 gains the certifier; the list says no Meat or Dairy of it.
+    expect(got.id).toBe('s3')
+    expect((got.payload as { details: Record<string, unknown> }).details).toEqual({ supervision: 'Made-up Vaad' })
+  })
+
+  it('a place the list doesn’t name, another branch, or one on a page with no hechsher is left alone', () => {
+    expect(run([draft('s4', 'Made-up Deli'), draft('s5', 'Made-up Chain', {}, '9 Oak St'), { ...draft('s6', 'Made-up Grill'), payload: { category: 'shuls', name: 'Made-up Grill', details: {} } } as never])).toEqual([])
   })
 })

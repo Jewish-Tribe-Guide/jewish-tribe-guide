@@ -47,6 +47,7 @@ function reach(read: Partial<ListRead> & { places: ListRead['places'] }, guide: 
     fileNew: async (_c, d) => void filedNew.push(d),
     fileGone: async (_c, gone, payload, note, by) => void filedGone.push({ id: gone.listing.id, payload: payload as unknown as Record<string, unknown>, note, by }),
     confirm: async (_c, ids) => (confirmed.push(...ids), ids.length),
+    amend: async () => true,
   }
 }
 
@@ -166,6 +167,23 @@ describe('a list given in Add’s box, read again at night', () => {
     const out = await runPlaceListWatch({ ...watch, pageHash: HASH }, budget, { full: true, reach: reach({ places: names.map((name) => ({ name })) }, {}, names.map((n, i) => g(String(100 + i), n))) })
     expect(filedNew).toHaveLength(names.length)
     expect(out).toMatchObject({ ok: true, pageHash: HASH })
+  })
+
+  // The rehearsal, Dec 24: a place given by name and still waiting is on
+  // the list too, and the list's certifier goes on it.
+  it('a place waiting in To do that the list names gets its certifier; not from a reading that wasn’t whole', async () => {
+    const waiting = { id: 's1', note: null, payload: { category: 'eats', name: 'Made-up Grill', address: '', details: {}, draft: { given: 'Made-up Grill', sources: {}, look: [{ key: 'supervision', label: 'Supervision', why: 'Its site names no certifier', kind: 'blank' }] } } }
+    const amend = vi.fn(async (..._args: unknown[]) => true)
+    const out = await runPlaceListWatch(watch, undefined, { reach: { ...reach({ places: [{ name: 'Made-up Grill' }] }, { pending: [waiting] }), amend } })
+    expect(amend).toHaveBeenCalledTimes(1)
+    expect(amend.mock.calls[0].slice(0, 2)).toEqual(['made-up', 's1'])
+    expect((amend.mock.calls[0][2] as unknown as { details: Record<string, unknown>; draft: { look: unknown[] } })).toMatchObject({ details: { supervision: 'Made-up Vaad' }, draft: { look: [] } })
+    // It isn't drafted a second time, and the run says what it did.
+    expect(filedNew).toEqual([])
+    expect(out.ok && JSON.stringify(out.check)).toContain('1 waiting in To do is on the list')
+    const not = vi.fn(async () => true)
+    await runPlaceListWatch(watch, undefined, { reach: { ...reach({ places: [{ name: 'Made-up Grill' }], whole: false }, { pending: [waiting] }), amend: not } })
+    expect(not).not.toHaveBeenCalled()
   })
 
   it('a page that won’t open is said so, and nothing is read', async () => {
