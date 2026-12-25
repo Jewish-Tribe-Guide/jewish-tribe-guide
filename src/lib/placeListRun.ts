@@ -1,0 +1,256 @@
+// One run of a list of places given in Add's box (placeListWatch.ts has
+// the rules): open its page, and if its words changed have the AI read it
+// (placeListRead.ts); draft each place on it the guide lacks, as when it
+// was given (placeListDraft.ts), and file one card for each place that
+// says its certifier and is no longer on it. Changes no listing but to
+// date the hechsher of the places the list agrees with, as every kosher
+// list does. Server-only.
+//
+// Run nightly by /api/cron/watches with the other watches, and once in
+// full when the list is given (api/admin/drafts).
+
+import type { CategoryConfig } from '@/lib/categories'
+import { listCategoriesUncached } from '@/lib/categoryStore'
+import { readCommunity, type Community } from '@/lib/communityStore'
+import { KOSHER_SECTION } from '@/lib/boxDates'
+import { pageTextHash } from '@/lib/eventsPageReader'
+import { canAskGoogle } from '@/lib/googlePlaces'
+import { listPieces } from '@/lib/listPieces'
+import { fetchPublic, htmlToText } from '@/lib/menuReader'
+import type { MenuReadBudget } from '@/lib/menuWatchRun'
+import { drawnInTurn } from '@/lib/nightDraw'
+import { knownPlace } from '@/lib/placeDraftParts'
+import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
+import { draftList } from '@/lib/placeListDraft'
+import { readPlaceList, type ListRead } from '@/lib/placeListRead'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, type ListGone } from '@/lib/placeListWatch'
+import { readAll } from '@/lib/readAll'
+import { pageRenderer } from '@/lib/renderPage'
+import { listResourcesForAdmin } from '@/lib/resourceStore'
+import { confirmFromSource } from '@/lib/sourceConfirm'
+import { listPendingSubmissions, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
+import { getAdminClient } from '@/lib/supabase/admin'
+import { listCheck, listDifference, type Watch, type WatchOutcome } from '@/lib/watches'
+import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
+import type { ResourceRow, ResourceSubmission } from '@/types'
+
+/** A list given in full is read as the Add box always read one: its first
+ *  places' own sites too, until this long after it started, then with
+ *  their sites unread, and none started after the stop. */
+const FULL_QUICK_MS = 150_000
+const FULL_STOP_MS = 225_000
+/** A night's new places are filed with their own sites unread (no AI read
+ *  beyond the list's own), and none started after this long. */
+const NIGHT_STOP_MS = 90_000
+
+type Page = { url: string; body: string }
+
+/** A place this list's drafts or cards were about before, whatever became
+ *  of them. */
+type Earlier = { id: string; status: string; payload: Record<string, unknown> }
+
+export type ListGuide = {
+  community: Pick<Community, 'region' | 'mapCenterLabel' | 'name' | 'timezone' | 'mapCenter'>
+  categories: CategoryConfig[]
+  /** The guide's places, live and archived. */
+  rows: ResourceRow[]
+  /** New places waiting in To do, from anyone. */
+  pending: { id: string; payload: Record<string, unknown> }[]
+  /** Everything filed from this list before. */
+  earlier: Earlier[]
+}
+
+/** How the run reaches the page, the AI, Google and the database: the real
+ *  ones unless a test gives its own. */
+export type ListRunReach = {
+  /** The list's page; `undrawn` when it needed a browser the night had no
+   *  turn for. */
+  open: (url: string) => Promise<Page | { undrawn: true } | null>
+  readList: (who: string, url: string, text: string) => Promise<ListRead>
+  guide: (community: string, url: string) => Promise<ListGuide>
+  drafting: (guide: ListGuide) => DraftReach
+  fileNew: (community: string, draft: DraftSubmission) => Promise<void>
+  fileGone: (community: string, gone: ListGone<ResourceRow>, payload: ResourceSubmission, note: string, by: { name: string }) => Promise<void>
+  confirm: (community: string, ids: readonly string[], who: string) => Promise<number>
+}
+
+async function readGuide(community: string, url: string): Promise<ListGuide> {
+  const supabase = getAdminClient()
+  const from = (path: string) =>
+    readAll((a, b) => supabase.from('submission').select('id,status,payload').eq('community_id', community).eq(path, url).order('id').range(a, b))
+  const [c, categories, rows, pending, drafts, cards] = await Promise.all([
+    readCommunity(community),
+    listCategoriesUncached(community),
+    listResourcesForAdmin(community),
+    listPendingSubmissions(community),
+    from('payload->draft->>given'),
+    from('payload->listGone->>list'),
+  ])
+  const failed = drafts.error ?? cards.error
+  if (failed) throw new Error(`Couldn’t read earlier suggestions: ${failed.message}`)
+  return {
+    community: c,
+    categories,
+    rows,
+    pending: pending.filter((s) => s.operation === 'create' && s.target_type === 'listing').map((s) => ({ id: s.id, payload: s.payload as Record<string, unknown> })),
+    earlier: [...((drafts.data ?? []) as Earlier[]), ...((cards.data ?? []) as Earlier[])],
+  }
+}
+
+function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefined, full: boolean): ListRunReach {
+  return {
+    async open(url) {
+      const plain = await fetchPublic(url, { headers: WATCH_FETCH_HEADERS }).catch(() => null)
+      if (plain?.type === 'html' && htmlToText(plain.body).length > 400) return { url: plain.url, body: plain.body }
+      // Almost no words: drawn in a browser, by the night's rules for it.
+      const drawer = pageRenderer()
+      const drawing = drawer.render ? drawnInTurn(drawer.render, budget && !full ? budget : null) : null
+      try {
+        const drawn = drawing ? await drawing.render(url).catch(() => null) : null
+        if (drawn) return { url: drawn.url, body: drawn.body }
+        if (drawing?.state.undrawn) return { undrawn: true }
+        return plain?.type === 'html' ? { url: plain.url, body: plain.body } : null
+      } finally {
+        await drawer.close()
+        drawing?.done()
+      }
+    },
+    readList: (who, url, text) => readPlaceList(who, url, text, { apiKey: apiKey! }),
+    guide: readGuide,
+    drafting: (guide) => draftReach(apiKey!, guide.community),
+    fileNew: async (community, draft) => void (await submitListingCreate(community, draft)),
+    fileGone: async (community, gone, payload, note, by) => void (await submitListingUpdate(community, gone.listing.id, payload, note, by)),
+    confirm: (community, ids, who) => confirmFromSource(community, ids, who, [KOSHER_SECTION]),
+  }
+}
+
+export async function runPlaceListWatch(
+  watch: Pick<Watch, 'communityId' | 'url'> & Partial<Pick<Watch, 'label' | 'pageHash'>>,
+  budget?: MenuReadBudget,
+  {
+    full = false,
+    now = Date.now,
+    apiKey = process.env.OPENAI_API_KEY,
+    reach: given,
+  }: {
+    /** The list just given, or Check now: read by the AI whether or not
+     *  the page changed, and its new places' own sites read too. */
+    full?: boolean
+    now?: () => number
+    apiKey?: string
+    reach?: Partial<ListRunReach>
+  } = {},
+): Promise<WatchOutcome> {
+  const reach = { ...realReach(apiKey, budget, full), ...given }
+  const community = watch.communityId
+  const url = watch.url
+  const who = watch.label?.trim() || new URL(url).hostname.replace(/^www\./, '')
+  const started = now()
+
+  const page = await reach.open(url)
+  if (page && 'undrawn' in page) return { ok: true, filed: 0, skipped: true }
+  if (!page) return { ok: false, error: 'Couldn’t open this list' }
+  const text = htmlToText(page.body)
+  const hash = pageTextHash(text)
+  const last = watch.pageHash ?? null
+  // The same words as the last reading: nothing to read. One that wasn't
+  // whole is read once more (partHash).
+  if (!full && last === hash) return { ok: true, filed: 0, pageHash: hash }
+  if (!apiKey && !given?.readList) return { ok: false, error: 'The AI isn’t set up to read this list' }
+  if (budget && !full) {
+    if (budget.aiReads <= 0) return { ok: true, filed: 0, skipped: true }
+    // A long list is read a piece at a time: each piece is one of the
+    // night's reads, though a list is never refused for being long.
+    budget.aiReads = Math.max(0, budget.aiReads - listPieces(text).length)
+  }
+
+  const read = await reach.readList(who, url, text)
+  if (read.places.length === 0) return { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' }
+
+  const guide = await reach.guide(community, url)
+  const byId = new Map(guide.categories.map((c) => [c.id, c]))
+  const listed: KnownPlace[] = guide.rows.map((r) => knownPlace(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category)))
+  // Waiting, from anyone; and what this list's own drafts were, approved
+  // or not: one an admin turned down isn't drafted again.
+  const drafted = [...guide.pending, ...guide.earlier.filter((e) => !listGoneFiled(e.payload) && !guide.pending.some((p) => p.id === e.id))]
+  const waiting: (KnownPlace & { address: string | null })[] = drafted.map((s) => {
+    const p = s.payload as { name?: string; address?: string; category?: string; details?: Record<string, unknown> }
+    return { ...knownPlace(s.id, p.name ?? '', p.details, byId.get(p.category ?? '')), address: p.address ?? null }
+  })
+
+  // ── Places on the list the guide lacks ──────────────────────────────────
+  const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address })), ...waiting]
+  const lacking = read.places.filter((p) => !knownByName(p, names))
+  const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
+  let count = { drafted: 0, notReached: 0 }
+  let unasked = false
+  if (tonight.length) {
+    // No Google to find them on: left, and said (below).
+    if (!canAskGoogle() && !given?.drafting) unasked = true
+    else {
+      const drafting = reach.drafting(guide)
+      try {
+        count = await draftList(
+          { who, url, page },
+          { community: guide.community, categories: guide.categories, listed, waiting },
+          { ...drafting, readList: async () => ({ ...read, places: tonight }) },
+          { now, quickAfter: full ? started + FULL_QUICK_MS : 0, stopAfter: started + (full ? FULL_STOP_MS : NIGHT_STOP_MS), file: (d) => reach.fileNew(community, d) },
+        )
+      } finally {
+        await drafting.close?.().catch(() => {})
+      }
+    }
+  }
+  const notReached = count.notReached + (lacking.length - tonight.length)
+
+  // ── Places that say its certifier and aren't on it ─────────────────────
+  // Only from a list read whole, every name of it found in the page's own
+  // words: a place the reader missed is not a place that left.
+  const standing = listStanding(who, read.places, guide.rows, guide.categories)
+  const sure = read.whole && read.notOnPage === 0
+  const held = sure && tooManyGone(standing.says.length, standing.gone.length)
+  const gone = sure && !held ? standing.gone : []
+  const before = new Set(guide.earlier.map((e) => listGoneFiled(e.payload)?.key).filter(Boolean))
+  const by = { name: listWatchName(who) }
+  let goneFiled = 0
+  for (const f of gone) {
+    if (before.has(f.key)) continue
+    const l = f.listing
+    const note = listGoneNote(f, who, url)
+    const payload = {
+      category: l.category,
+      name: l.name,
+      anchorId: l.anchor_id,
+      distance: l.distance,
+      address: l.address ?? '',
+      phone: l.phone ?? '',
+      details: f.details,
+      source: { readBy: 'ai', from: `${who}’s list`, named: who, note },
+      listGone: { list: url, key: f.key },
+    } as unknown as ResourceSubmission
+    await reach.fileGone(community, f, payload, note, by)
+    goneFiled++
+  }
+
+  await reach.confirm(community, standing.agree, who)
+
+  const filed = count.drafted + goneFiled
+  const differences = [
+    ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
+    ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
+  ]
+  const note = held
+    ? 'Most of its places looked gone at once, so the page may have changed: none is said to have left.'
+    : !sure
+      ? 'Not the whole list could be read, so no place is said to have left it.'
+      : unasked
+        ? 'Google wasn’t asked, so its new places weren’t looked up.'
+        : notReached
+          ? `${notReached} new ${notReached === 1 ? 'place waits' : 'places wait'} for the next reading.`
+        : undefined
+  const check = { ...listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + count.drafted, filed, differences }), from: 'page' as const, ...(note ? { note } : {}) }
+  // New places left for another night: no fingerprint, so it's read again.
+  if (notReached) return { ok: true, filed, check }
+  // Not whole: read once more, then left until its words change.
+  return { ok: true, filed, check, pageHash: sure || last === partHash(hash) ? hash : partHash(hash) }
+}

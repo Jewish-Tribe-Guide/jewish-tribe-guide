@@ -26,6 +26,7 @@ import { coverageOf, useWatchJobsAndReload } from './useWatchJobs'
 import { moveBackTo, moveTo } from './useScreenHistory'
 import { useAdminApi } from './useAdminApi'
 import { FiltersButton, PlacesFiltersSheet, type PlacesMenu } from './PlacesFilters'
+import { saysCertifier } from '@/lib/placeListWatch'
 import { listKey, ListsRow, ListsScreen, OneListHead, type ReadList } from './PlacesLists'
 import type { EventsSourceLine } from '@/app/api/admin/watches/events/route'
 
@@ -381,7 +382,12 @@ export default function PlacesList({ token }: { token: string }) {
   }
   // The lists being read (the nightly job's own, nightKinds' tracked), and
   // how many of the guide's places are on each.
-  const onList = (name: string) => places.filter((p) => p.status === 'approved' && watchedOf(p)?.sources.some((k) => k.startsWith('list:') && listKey(k.slice(5)) === listKey(name)))
+  const onList = (name: string) => {
+    const named = places.filter((p) => p.status === 'approved' && watchedOf(p)?.sources.some((k) => k.startsWith('list:') && listKey(k.slice(5)) === listKey(name)))
+    // One with no reader of its own (placeListWatch.ts): the places that
+    // say its certifier.
+    return named.length ? named : places.filter((p) => p.status === 'approved' && saysCertifier(p.listing as unknown as Record<string, unknown>, categoriesById.get(p.category), name))
+  }
   const readLists: ReadList[] = (jobs.runs?.kinds.find((k) => k.id === 'kosher')?.tracked ?? []).flatMap((t) => {
     if (!t.watch?.active) return []
     const its = onList(t.name)

@@ -206,6 +206,18 @@ describe('/api/admin/watches', () => {
       expect(m.addWatch.mock.calls[0][1]).toMatchObject({ url: 'mailto:info@mekor.org', createdBy: NEWSLETTER_WATCH_CREATOR })
     })
 
+    // Dec 24: Lists' Undo puts a removed list back. One with no reader of
+    // its own comes back as a list, read by the AI, under its own name.
+    it('a list of places with no reader of its own is kept as a list, named for whose it is', async () => {
+      expect((await POST(req('POST', { action: 'add', purpose: 'kosher', url: 'vaad.example/list', label: 'Made-up Vaad' }))).status).toBe(200)
+      expect(m.addWatch.mock.calls[0][1]).toMatchObject({ url: 'https://vaad.example/list', resourceId: null, label: 'Made-up Vaad', createdBy: 'place list' })
+    })
+
+    it('a list the nightly job has a reader for stays that list', async () => {
+      expect((await POST(req('POST', { action: 'add', purpose: 'kosher', url: 'keystone-k.org/establishments' }))).status).toBe(200)
+      expect(m.addWatch.mock.calls[0][1]).toMatchObject({ kind: 'keystone_list', createdBy: 'me@x.co' })
+    })
+
     it('keeps any other page as a plain watch', async () => {
       expect((await POST(req('POST', { action: 'add', purpose: 'other', url: 'bzbi.org/worship' }))).status).toBe(200)
       expect(m.addWatch.mock.calls[0][1]).toMatchObject({ url: 'https://bzbi.org/worship', resourceId: null, createdBy: 'me@x.co' })

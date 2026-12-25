@@ -19,6 +19,8 @@ import { isEruvWebsiteWatch } from './eruvWebsite'
 import { runEruvWebsiteWatch } from './eruvWebsiteRun'
 import { isEventsSourceWatch } from './eventsSource'
 import { runEventsSource } from './eventsRun'
+import { isPlaceListWatch } from './placeListWatch'
+import { runPlaceListWatch } from './placeListRun'
 
 // Runs a watch and records how it went (watches.ts has the rules). Shared by
 // the daily cron and the admin tab's "Check now". Server-only.
@@ -73,6 +75,9 @@ export async function runWatch(
     // page of words read by the AI when they changed (eventsPageReader.ts);
     // each new event filed to To do (eventsWatch.ts).
     if (isEventsSourceWatch({ createdBy: watch.createdBy ?? null })) return await runEventsSource(watch.communityId, { url: watch.url, label: watch.label ?? watch.url }, { pageHash: watch.pageHash ?? null, budget, full })
+    // A list of places an admin gave in Add's box: read by the AI when its
+    // words changed, for places that joined it or left it (placeListWatch.ts).
+    if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full })
     // A food place's menu, read by the AI only when it changed (menuWatch.ts).
     if (watch.createdBy === MENU_WATCH_CREATOR) {
       return await runMenuWatch({ communityId: watch.communityId, url: watch.url, resourceId: watch.resourceId ?? null, pageHash: watch.pageHash ?? null }, budget, { full })

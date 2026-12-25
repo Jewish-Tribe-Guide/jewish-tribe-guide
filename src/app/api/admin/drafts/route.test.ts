@@ -11,7 +11,6 @@ const m = vi.hoisted(() => ({
   fillDraft: vi.fn(),
   close: vi.fn(async () => {}),
   canAskGoogle: vi.fn(),
-  draftList: vi.fn(),
   withCertifier: vi.fn(),
   updateCategory: vi.fn(),
   listWatches: vi.fn(),
@@ -30,8 +29,7 @@ vi.mock('@/lib/submissionStore', () => ({ submitListingCreate: m.submitListingCr
 vi.mock('@/lib/googlePlaces', () => ({ canAskGoogle: m.canAskGoogle }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: vi.fn() }))
-vi.mock('@/lib/placeListDraft', () => ({ draftList: m.draftList, withCertifier: m.withCertifier }))
-vi.mock('@/lib/placeListRead', () => ({ readPlaceList: vi.fn() }))
+vi.mock('@/lib/placeListDraft', () => ({ withCertifier: m.withCertifier }))
 vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: m.runAndRecord }))
 vi.mock('@/lib/eventsRun', () => ({ previewEventsSource: m.previewEventsSource }))
@@ -53,7 +51,6 @@ beforeEach(() => {
   m.listWatches.mockResolvedValue({ available: true, watches: [] })
   m.addWatch.mockResolvedValue({ id: 'w-new' })
   m.previewEventsSource.mockResolvedValue({ ok: true, title: 'Made-up Shul’s calendar', kind: 'calendar', found: 4 })
-  m.draftList.mockResolvedValue({ read: 0 })
   m.listResourcesForAdmin.mockResolvedValue([
     { id: 'l1', name: 'Made-up Deli', status: 'approved', category: 'restaurant', details: { verifiedPlaceId: 'p1', website: 'https://deli.example/', s: 'Deli sandwiches' } },
     { id: 'l2', name: 'Refused Place', status: 'rejected', category: 'restaurant', details: { placeId: 'p2' } },
@@ -140,24 +137,30 @@ describe('POST /api/admin/drafts', () => {
 describe('POST /api/admin/drafts: a list or a calendar', () => {
   const home = { url: 'https://vaad.example/list', body: '<p>list</p>' }
 
-  it('a list of places is read after the answer, each place filed as a draft', async () => {
+  // Dec 24: until now such a list was read once here and never again:
+  // nothing was saved, so it wasn't under Lists and no night read it.
+  it('a list of places is kept, and read after the answer by the reader every night uses', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
     expect(await (await send({ given: 'vaad.example/list' })).json()).toEqual({ ok: true, state: 'list', name: 'Made-up Vaad', given: 'https://vaad.example/list' })
-    expect(m.draftList).not.toHaveBeenCalled()
-    for (const fn of m.afterCallbacks.splice(0)) await fn()
-    const [list, where, , opts] = m.draftList.mock.calls[0]
-    expect(list).toEqual({ who: 'Made-up Vaad', url: 'https://vaad.example/list', page: home })
-    expect(where.listed).toHaveLength(1)
-    expect(opts.stopAfter).toBeGreaterThan(opts.quickAfter)
-    await opts.file({ name: 'Made-up Bakery' })
-    expect(m.submitListingCreate).toHaveBeenCalledWith('philly', { name: 'Made-up Bakery' })
-    expect(m.close).toHaveBeenCalledTimes(1)
-    // Not kept for the nightly job: it has no reader for this list.
     expect(m.addWatch).not.toHaveBeenCalled()
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    // Not tied to one place, named for whose list it is.
+    expect(m.addWatch).toHaveBeenCalledWith('philly', { kind: 'website', url: 'https://vaad.example/list', resourceId: null, label: 'Made-up Vaad', createdBy: 'place list' })
+    // Read now, in full: each place the guide lacks is drafted.
+    expect(m.runAndRecord).toHaveBeenCalledWith({ id: 'w-new' }, undefined, undefined, { full: true })
+    expect(m.close).toHaveBeenCalledTimes(1)
     expect(m.updateCategory).not.toHaveBeenCalled()
   })
 
-  it('a certifier that isn’t one of the page’s choices is added before its places are drafted, and the page’s cache thrown away', async () => {
+  it('the same list given again says it’s already added, and nothing is read', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.listWatches.mockResolvedValue({ available: true, watches: [{ id: 'w1', active: true, url: 'https://www.vaad.example/list/', createdBy: 'place list' }] })
+    expect(await (await send({ given: 'vaad.example/list' })).json()).toEqual({ ok: true, state: 'have-list' })
+    expect(m.afterCallbacks).toHaveLength(0)
+    expect(m.addWatch).not.toHaveBeenCalled()
+  })
+
+  it('a certifier that isn’t one of the page’s choices is added before the list is read, and the page’s cache thrown away', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
     const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
     m.withCertifier.mockReturnValue({ category: withIt, added: 'Made-up Vaad' })
@@ -165,8 +168,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.updateCategory).toHaveBeenCalledWith('philly', 'restaurant', { fields: withIt.detailFields })
     expect(m.revalidatePublicContent).toHaveBeenCalledWith({ communities: ['philly'] })
-    expect(m.draftList.mock.calls[0][1].categories).toEqual([withIt])
-    expect(m.updateCategory.mock.invocationCallOrder[0]).toBeLessThan(m.draftList.mock.invocationCallOrder[0])
+    expect(m.updateCategory.mock.invocationCallOrder[0]).toBeLessThan(m.runAndRecord.mock.invocationCallOrder[0])
   })
 
   it('a list the nightly job knows is added for it to read, and nothing is drafted here', async () => {
@@ -175,7 +177,6 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ kind: 'keystone_list', resourceId: null, createdBy: 'admin@x.co' }))
     expect(m.runAndRecord).toHaveBeenCalled()
-    expect(m.draftList).not.toHaveBeenCalled()
   })
 
   it('a calendar is added to the events it reads, named by its own title; with no page of events, it says so', async () => {

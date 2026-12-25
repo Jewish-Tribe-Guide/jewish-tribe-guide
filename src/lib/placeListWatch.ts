@@ -1,0 +1,147 @@
+import { selectValues, type CategoryConfig } from './categories'
+import { baseName } from './keystoneWatch'
+import { draftFieldsOf } from './placeDraft'
+import { agencyChoice } from './placeDraftGiven'
+import type { ListedPlace } from './placeListRead'
+import type { Watch } from './watches'
+
+// ── A list of places given in Add's box, kept and read again (Dec 24) ─────
+// Until now such a list was read once, when it was given, and never again
+// (placeListDraft.ts): a place that joined it later never arrived, and one
+// that left it kept its hechsher in the guide with nothing saying so. The
+// three lists with readers of their own (Keystone-K's, KCL's, Mekor's)
+// were the only ones read nightly.
+//
+// It is a plain `website` watch marked by who made it, as an events source
+// is (eventsSource.ts), so it needs no migration. Its label is whose list
+// it is ("Made-up Vaad"), as the Add box named it. Nothing here names an
+// agency or a page: whose list it is comes from the watch, and where its
+// places go from the page's hechsher field (docs/watches.md, "The one
+// idea").
+//
+// What a night's reading comes to (placeListRun.ts):
+// - a place on the list the guide lacks is drafted, as when the list was
+//   given;
+// - a place in the guide that says this list's certifier and isn't on the
+//   list gets one card in To do, to take the certifier off or keep it, as
+//   KCL's watch files for a place that says KCL (kclWatch.ts). Only from a
+//   list read whole: a place the reader missed is not a place that left.
+// Pure.
+
+export const PLACE_LIST_CREATOR = 'place list'
+
+export const isPlaceListWatch = (w: Pick<Watch, 'createdBy'>) => w.createdBy === PLACE_LIST_CREATOR
+
+/** submitted_by.name on the cards its watch files: every watch signs
+ *  "… (automated)" (activity.ts). */
+export const listWatchName = (who: string) => `${who} list (automated)`
+
+/** A name with its branch, spaces and filler gone (kclWatch's compact). */
+const compact = (name: string) => baseName(name.split(/\s+\|\s+/)[0]).replace(/ /g, '')
+
+/** Shorter than this and a name starting another tells nothing. */
+const MIN_PREFIX = 6
+
+const streetNumber = (address: string | null | undefined) => address?.match(/^\s*(\d+)/)?.[1] ?? null
+
+/** Whether two names are one place's: the same, or one starting the other
+ *  ("Made-up Grill" and "Made-up Grill & Bar"). */
+export function sameListName(a: string, b: string): boolean {
+  const [x, y] = [compact(a), compact(b)]
+  if (!x || !y) return false
+  return x === y || (Math.min(x.length, y.length) >= MIN_PREFIX && (x.startsWith(y) || y.startsWith(x)))
+}
+
+/** Whether a place the list names is one the guide knows, by name: asked
+ *  before Google is, so a list of eighty places the guide has costs no
+ *  eighty paid calls a night. Two branches of a chain, each with its own
+ *  street number, are two places. */
+export function knownByName(place: Pick<ListedPlace, 'name' | 'address'>, known: readonly { name: string; address?: string | null }[]): boolean {
+  const n = streetNumber(place.address)
+  return known.some((k) => {
+    if (!sameListName(place.name, k.name)) return false
+    const m = streetNumber(k.address)
+    return !n || !m || n === m
+  })
+}
+
+/** Whether a place says this certifier in its page's hechsher field: how
+ *  Places counts the places on a list with no reader of its own. */
+export function saysCertifier(values: Record<string, unknown>, category: Pick<CategoryConfig, 'detailFields'> | undefined, who: string): boolean {
+  const field = category ? draftFieldsOf(category).hechsher : null
+  const cert = field ? agencyChoice(who, field.options ?? []) : ''
+  return !!field && !!cert && selectValues(values[field.key]).includes(cert)
+}
+
+export type ListListing = { id: string; name: string; category: string; status: string; details: Record<string, unknown> }
+
+/** A listing that says the list's certifier and isn't on the list, with
+ *  what approving its card leaves: the listing without that certifier. */
+export type ListGone<L extends ListListing = ListListing> = { listing: L; details: Record<string, unknown>; cert: string; left: string[]; key: string }
+
+/** How the guide's places stand with a list: those that say its certifier
+ *  (`says`), those of them the list names (`agree`), and those no name on
+ *  it could be (`gone`). One whose name only starts like a list's name, too
+ *  short to tell, is neither: it may well be there. */
+export function listStanding<L extends ListListing>(who: string, places: readonly Pick<ListedPlace, 'name'>[], listings: readonly L[], categories: readonly CategoryConfig[]): { says: L[]; agree: string[]; gone: ListGone<L>[] } {
+  const says: L[] = []
+  const agree: string[] = []
+  const gone: ListGone<L>[] = []
+  const keys = places.map((p) => compact(p.name)).filter(Boolean)
+  for (const c of categories) {
+    const field = draftFieldsOf(c).hechsher
+    const cert = field ? agencyChoice(who, field.options ?? []) : ''
+    if (!field || !cert) continue
+    for (const l of listings) {
+      if (l.category !== c.id || l.status !== 'approved') continue
+      if (!saysCertifier(l.details, c, who)) continue
+      const has = selectValues(l.details[field.key])
+      says.push(l)
+      if (places.some((p) => sameListName(p.name, l.name))) {
+        agree.push(l.id)
+        continue
+      }
+      const mine = compact(l.name)
+      if (!mine || keys.some((k) => k.startsWith(mine) || mine.startsWith(k))) continue
+      const left = has.filter((v) => v !== cert)
+      // As the listing keeps it: several choices, or one.
+      const value = Array.isArray(l.details[field.key]) ? left : (left[0] ?? '')
+      gone.push({ listing: l, details: { ...l.details, [field.key]: value }, cert, left, key: `gone:${l.id}:${JSON.stringify([...left].sort())}` })
+    }
+  }
+  return { says, agree, gone }
+}
+
+/** Past this many of its places looking gone at once, it's the page that
+ *  changed, not the certifier dropping half its places: nothing is said
+ *  to have left (Keystone-K's MIN_ENTRIES, for a list of any size). */
+export function tooManyGone(says: number, gone: number): boolean {
+  return says >= 4 && gone * 2 > says
+}
+
+/** The card's note: what the list lacks, and what each button does. */
+export function listGoneNote(f: ListGone, who: string, url: string): string {
+  return [
+    `The guide says ${f.cert}, and ${who}’s list of the places it certifies no longer has this place by this name: ${url}`,
+    'A place the list has under another name looks missing here: check the list, or the place’s own certificate, before approving.',
+    f.left.length ? `Approving takes ${f.cert} off; ${f.left.join(', ')} stays. Rejecting keeps ${f.cert}.` : `Approving takes ${f.cert} off, which leaves it with no hechsher named: edit in the right one first. Rejecting keeps ${f.cert}.`,
+  ].join('\n')
+}
+
+/** What a card this watch filed proposed (ListGone.key), read back, so it
+ *  isn't filed twice: once rejected, it stays rejected until the listing's
+ *  hechshers change. */
+export function listGoneFiled(payload: Record<string, unknown> | null | undefined): { list: string; key: string } | null {
+  const g = payload?.listGone as { list?: unknown; key?: unknown } | undefined
+  return g && typeof g.list === 'string' && typeof g.key === 'string' ? { list: g.list, key: g.key } : null
+}
+
+/** The fingerprint kept for a reading that wasn't whole: read once more the
+ *  next night, in case a piece only failed, and then left until the page's
+ *  words change, so a list whose own count never agrees doesn't cost an AI
+ *  read every night. */
+export const partHash = (hash: string) => `part:${hash}`
+
+/** How many of a list's new places one night drafts: the rest wait for the
+ *  next night, when the page is read again. */
+export const LIST_NEW_PER_NIGHT = 10

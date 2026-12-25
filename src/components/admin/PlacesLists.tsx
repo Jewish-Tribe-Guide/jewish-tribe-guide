@@ -97,7 +97,7 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
   const remove = () => run(() => api.post('/api/admin/watches', { action: 'remove', id: list.id }, 'Could not remove it.'), 'Could not remove it.', true)
   const undo = () =>
     run(
-      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher' }, 'Could not put it back.')),
+      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher', label: list.name }, 'Could not put it back.')),
       'Could not put it back.',
       false,
     )

@@ -201,6 +201,16 @@ describe('what a thing given would be taken for, before it’s sent', () => {
     expect(r.search).not.toHaveBeenCalled()
   })
 
+  // Dec 24: a list of names and towns with no street on it (the Vaad of
+  // the Five Towns') was taken for one place.
+  it('a certifier’s page of names and towns is a list too, to the look and to the finding', async () => {
+    const body = `<title>Made-up Vaad</title><h1>Establishments</h1>${Array.from({ length: 30 }, (_, i) => `<div>Made-up Place ${String.fromCharCode(65 + (i % 26))}${i} ${['Elmtown', 'Oakville'][i % 2]} ${['Meat Restaurant', 'Dairy Pizza', 'Parve Caterer'][i % 3]}</div>`).join('')}`
+    const r = reach({ pages: { 'https://towns.example/establishments': body } })
+    expect(await lookAtGiven('towns.example/establishments', r.open)).toEqual({ kind: 'list', name: 'Made-up Vaad', about: 30 })
+    expect(await findGiven('towns.example/establishments', { community, categories: [], listed: [], waiting: [] }, r)).toMatchObject({ ok: false, why: 'list', name: 'Made-up Vaad' })
+    expect(r.search).not.toHaveBeenCalled()
+  })
+
   it('a calendar is known by its address, unopened; a site that won’t open says so', async () => {
     const r = reach({ pages })
     expect(await lookAtGiven('madeupshul.example/calendar', r.open)).toEqual({ kind: 'calendar' })

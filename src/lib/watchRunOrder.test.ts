@@ -5,6 +5,7 @@ import { KEYSTONE_LIST_URL } from './keystoneWatch'
 import { MEKOR_LIST_URL } from './mekorWatch'
 import { KCL_HOME_URL } from './kclWatch'
 import { ERUV_WEBSITE_CREATOR } from './eruvWebsite'
+import { PLACE_LIST_CREATOR } from './placeListWatch'
 import { LISTING_PAGE_FOUND_CREATOR, LISTING_PAGE_WATCH_CREATOR } from './listingPageWatch'
 
 const NOW = Date.parse('2026-10-24T07:47:00Z')
@@ -26,6 +27,12 @@ const MENU = w('menu', { createdBy: MENU_WATCH_CREATOR })
 describe('watchPriority', () => {
   it('sorts each kind of watch into its place', () => {
     expect([KOSHER, MEKOR, KCL, HOSPITAL, ERUV, SHUL, MIKVAH, SITE, MENU].map(watchPriority)).toEqual(['kosher', 'kosher', 'kosher', 'hospital', 'eruv', 'times', 'times', 'website', 'menu'])
+  })
+
+  // Dec 24: a lost hechsher is the costliest mistake on any certifier's
+  // list, not only the three with readers of their own.
+  it('a list an admin gave is read first, with the kosher lists', () => {
+    expect(watchPriority(w('given', { url: 'https://vaad.example/list', createdBy: PLACE_LIST_CREATOR }))).toBe('kosher')
   })
 })
 
