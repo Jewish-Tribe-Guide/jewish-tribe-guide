@@ -127,6 +127,11 @@ test('a day on a shul’s page opens beside its row on a computer', { tag: '@des
   }
   needs(found, 'No shul among the board’s first minyanim has a day that opens')
   await expect(day).toBeVisible()
+  // In the middle of the window before it's clicked. Which shul this is
+  // changes with the hour, and so where its day sits: on Dec 24 in CI it
+  // was 14px from the window's foot, where the box stops 16px short, and
+  // "level with its row" missed by 2px.
+  await day.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await day.click()
   await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toMatch(/^day\//)
   const box = page.getByTestId('row-popover')
