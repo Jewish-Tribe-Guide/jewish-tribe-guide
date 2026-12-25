@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, refusedChange, refusedNew, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -30,6 +30,20 @@ describe('a list an admin gave, kept', () => {
     expect(knownByName({ name: 'Made-up Pizza' }, known)).toBe(true)
     expect(knownByName({ name: 'Made-up Pizza', address: '99 Oak Ave' }, known)).toBe(false)
     expect(knownByName({ name: 'Made-up Deli', address: '10 Elm St' }, known)).toBe(false)
+  })
+
+  // Measured on a real list against its own reader, Dec 25: by name alone,
+  // 16 places the guide had were called new.
+  it('a place under another spelling or a shorter name is the same one by its phone, or by its street number', () => {
+    const guide = [{ name: 'Made-up Mediterranean Grille', address: '9311 Elm Rd, Elmtown', phone: '(555) 613-6110' }, { name: "Mama's Vegetarian Falafel", address: '18 S 20th St', phone: '555-751-0477' }]
+    // A misspelling, and a street number one door off: the phone says so.
+    expect(knownByName({ name: 'Made-up Mediterranian Grille', address: '9313 Elm Rd', phone: '555.613.6110' }, guide)).toBe(true)
+    // No phone on the list: the same street number, one name within the other.
+    expect(knownByName({ name: 'Mama’s Falafel', address: '18 S 20th St' }, guide)).toBe(true)
+    // A shared phone isn't enough between names with nothing in common (a counter inside a shop).
+    expect(knownByName({ name: 'Elm Sushi', address: '1 Far Rd', phone: '555-613-6110' }, guide)).toBe(false)
+    // Nor a shared street number.
+    expect(knownByName({ name: 'Elm Sushi', address: '18 S 20th St' }, guide)).toBe(false)
   })
 
   it('says its certifier by the page’s hechsher field, whatever the page or field is called', () => {
@@ -130,5 +144,102 @@ describe('a place already waiting that the list names', () => {
 
   it('a place the list doesn’t name, another branch, or one on a page with no hechsher is left alone', () => {
     expect(run([draft('s4', 'Made-up Deli'), draft('s5', 'Made-up Chain', {}, '9 Oak St'), { ...draft('s6', 'Made-up Grill'), payload: { category: 'shuls', name: 'Made-up Grill', details: {} } } as never])).toEqual([])
+  })
+})
+
+// What Keystone-K's own reader called an update: for any certifier's list
+// (Dec 25), so that reader can go.
+describe('a place the list names that doesn’t say its certifier', () => {
+  const typed = { ...eats, detailFields: [...eats.detailFields, { key: 't', type: 'select', label: 'Type', options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }] }] } as unknown as CategoryConfig
+  const list = [{ name: 'Made-up Grill', address: '4 Oak Ave', food_type: 'Meat' }, { name: 'Elm Street Bagels', address: '9 Elm St' }]
+
+  it('is given the certifier, kept beside one it has, and the list’s Meat or Dairy where it has none', () => {
+    const rows = [
+      place('1', 'Made-up Grill', [], { address: '4 Oak Ave, Elmtown' }),
+      place('2', 'Elm Street Bagels', ['Other Vaad'], { address: '9 Elm St, Elmtown', details: { supervision: ['Other Vaad'], t: 'Dairy' } }),
+      place('3', 'Made-up Deli', [], { address: '1 Ash Rd' }),
+      place('4', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave' }),
+    ]
+    const adds = listAdds('Made-up Vaad', list, rows, [shuls, typed])
+    expect(adds.map((a) => [a.listing.id, a.details.supervision, a.details.t, a.type, a.key])).toEqual([
+      ['1', ['Made-up Vaad'], 'Meat', 'Meat', 'add:1:Made-up Vaad'],
+      // Its own Dairy stays: the list says nothing of it.
+      ['2', ['Other Vaad', 'Made-up Vaad'], 'Dairy', null, 'add:2:Made-up Vaad'],
+      // It says the certifier already and has no Meat or Dairy: only that.
+      ['4', ['Made-up Vaad'], 'Meat', 'Meat', 'type:4:Meat'],
+    ])
+    expect(listAddNote(adds[2], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving sets Meat.')
+    expect(listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving adds Made-up Vaad, and Meat.')
+  })
+
+  it('a field that holds one choice as a word, not a list, takes the certifier as a word', () => {
+    const [a] = listAdds('Made-up Vaad', list, [place('1', 'Made-up Grill', '', { address: '4 Oak Ave' })], [eats])
+    expect(a.details.supervision).toBe('Made-up Vaad')
+  })
+
+  it('another branch at another street number, a place not approved, and a page with no such certifier are left alone', () => {
+    expect(listAdds('Made-up Vaad', list, [place('1', 'Made-up Grill', [], { address: '77 Far Rd' }), place('2', 'Elm Street Bagels', [], { status: 'archived' })], [eats])).toEqual([])
+    expect(listAdds('Unknown Council', list, [place('1', 'Made-up Grill', [], { address: '4 Oak Ave' })], [eats])).toEqual([])
+  })
+})
+
+describe('the list’s own page for a place, and what isn’t a place to go', () => {
+  const html = '<a href="/kosher/made-up-grill/">Made-up Grill</a> <a href="/kosher/elm-ice-oak-ave/">Elm Ice – Oak Ave.</a> <a href="/kosher/elm-ice-ash-plaza/">Elm Ice – Ash Plaza</a> <a href="https://elsewhere.example/x">Made-up Deli</a> <a href="/list">Made-up Bakery</a>'
+  it('each place gets the page its own name links to: a branch its own, never another site’s or the list itself', () => {
+    const got = withListLinks([{ name: 'Made-up Grill' }, { name: 'Elm Ice – Ash Plaza' }, { name: 'Elm Ice – Oak Ave.' }, { name: 'Made-up Deli' }, { name: 'Made-up Bakery' }, { name: 'Unlinked Cafe' }], html, 'https://vaad.example/list')
+    expect(got.map((p) => p.link?.replace('https://vaad.example', ''))).toEqual(['/kosher/made-up-grill/', '/kosher/elm-ice-ash-plaza/', '/kosher/elm-ice-oak-ave/', undefined, undefined, undefined])
+  })
+
+  it('a name the reader gave without what the page adds in brackets still gets its one link', () => {
+    const page = '<a href="/kosher/elm-twisters/">Elm Twisters Pretzel Factory (plain pretzels only)</a> <a href="/kosher/elm-ice-oak/">Elm Ice – Oak Ave.</a> <a href="/kosher/elm-ice-ash/">Elm Ice – Ash Plaza</a>'
+    const got = withListLinks([{ name: 'Elm Twisters Pretzel Factory' }, { name: 'Elm Ice' }], page, 'https://vaad.example/list')
+    // Two links begin with "Elm Ice": neither is taken.
+    expect(got.map((p) => p.link?.replace('https://vaad.example', ''))).toEqual(['/kosher/elm-twisters/', undefined])
+  })
+
+  it('a guide place that holds that page in any of its fields is that place, whatever either is called', () => {
+    const guide = [{ name: 'NY Bagel & Deli Shop', address: '1120 Ash St', details: { anything: 'https://www.vaad.example/kosher/new-york-bagel/?x=1' } }]
+    expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/new-york-bagel' }, guide)).toBe(true)
+    expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/other' }, guide)).toBe(false)
+  })
+
+  it('a maker, a bottler or a wholesaler isn’t a place to add; a shop with products in its name is', () => {
+    expect([{ name: 'Made-up Bottling Group' }, { name: 'Fresh Curd', notes: 'Tofu bearing a symbol' }, { name: 'Betty Inc. (Wholesale – with symbol only)' }, { name: 'Made-up Foods', kind: 'Manufacturing facility' }].map(notSomewhereToGo)).toEqual([true, true, true, true])
+    expect([{ name: 'Made-up Nut Products' }, { name: 'Made-up Grill', kind: 'Restaurant', notes: 'Meat' }].map(notSomewhereToGo)).toEqual([false, false])
+  })
+})
+
+describe('a place whose own page on the list is still linked from it', () => {
+  it('hasn’t left, whatever the reader made of its name; one with no such link, or another list’s, is told by its name as before', () => {
+    const page = '<a href="/kosher/elm-twisters/">Elm Twisters Pretzel Factory (plain pretzels only)</a> <a href="/list">Establishments</a>'
+    const rows = [
+      place('1', 'Elm Twisters Bakery', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://www.vaad.example/kosher/elm-twisters' } }),
+      place('2', 'Made-up Deli', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://vaad.example/kosher/made-up-deli/' } }),
+      place('3', 'Made-up Grill', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://vaad.example/list' } }),
+    ]
+    expect([...stillLinked(rows, page, 'https://vaad.example/list')]).toEqual(['1'])
+  })
+})
+
+// Moving a list from one reader to another must not ask again what an
+// admin turned down under the first (live, Dec 25: six things).
+describe('what an admin has turned down, whoever asked', () => {
+  const grill = place('1', 'Made-up Grill', ['Made-up Vaad'])
+  it('a new place refused as new isn’t new again, by which place it is', () => {
+    const refused = [{ operation: 'create', targetId: null, payload: { name: 'Made-up Dining at Elm College', address: '39 Elm St', details: {} } }]
+    expect(refusedNew({ name: 'Made-up Dining at Elm College', address: '39 Elm Street' }, refused)).toBe(true)
+    expect(refusedNew({ name: 'Elm Street Bagels' }, refused)).toBe(false)
+    // Refused as a change to a listing is not refused as a new place.
+    expect(refusedNew({ name: 'Made-up Grill' }, [{ operation: 'update', targetId: '1', payload: { name: 'Made-up Grill' } }])).toBe(false)
+  })
+
+  it('a hechsher taken off: refused as that change, or as the listing’s removal; another listing’s, or another change, is not', () => {
+    const off = { supervision: [] }
+    expect(refusedChange(grill, off, [{ operation: 'delete', targetId: '1', payload: null }], true)).toBe(true)
+    expect(refusedChange(grill, off, [{ operation: 'update', targetId: '1', payload: { details: { supervision: [] } } }], true)).toBe(true)
+    expect(refusedChange(grill, off, [{ operation: 'delete', targetId: '2', payload: null }], true)).toBe(false)
+    expect(refusedChange(grill, off, [{ operation: 'update', targetId: '1', payload: { details: { supervision: ['Made-up Vaad', 'Other Vaad'] } } }], true)).toBe(false)
+    // A refused removal says nothing of a certifier to add.
+    expect(refusedChange(place('3', 'Made-up Deli', []), { supervision: ['Made-up Vaad'] }, [{ operation: 'delete', targetId: '3', payload: null }])).toBe(false)
   })
 })

@@ -11,6 +11,8 @@ import { readMovementAgreed, type MovementAsk, type MovementRead } from './movem
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
 import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
+import { pageLinks, readPageIs, type PageIs, type PageLink } from './pageIsList'
+import { samePlace } from './placeIdentity'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
 import { saysMessianic } from './saysMessianic'
@@ -44,6 +46,10 @@ export type DraftReach = {
   place: (placeId: string) => Promise<Place | null>
   /** A page, drawn in a browser when it turns a plain request away. */
   open: (url: string) => Promise<Page | null>
+  /** What a page is, when its own words don't show a list by the count
+   *  of their addresses (pageIsList.ts): a list, a page that links to its
+   *  list, or one place. Without it, one place, as before Dec 25. */
+  pageIs?: (text: string, links: readonly PageLink[]) => Promise<PageIs>
   /** A short link's long one. */
   follow: (url: string) => Promise<string>
   /** The place's own website, from a web search for its name (webFind.ts):
@@ -78,7 +84,9 @@ export type FoundPlace = {
 }
 
 /** A place the guide has, or one waiting in To do. */
-export type KnownPlace = { id: string; name: string; placeId?: string | null; website?: string | null }
+/** A place the guide has or has waiting, with what tells it from another
+ *  (placeIdentity.ts). */
+export type KnownPlace = { id: string; name: string; placeId?: string | null; website?: string | null; address?: string | null; phone?: string | null; details?: Record<string, unknown> | null }
 
 export type FindAnswer =
   | { ok: true; found: FoundPlace }
@@ -91,8 +99,31 @@ export type FindAnswer =
    *  24: "isn't it all just adding one link?"). */
   | { ok: false; why: 'calendar'; url: string }
   | { ok: false; why: 'list'; name: string; home: Page }
+  /** Its list is a file its page links to (a PDF): found, and not read
+   *  here yet. */
+  | { ok: false; why: 'list-file'; name: string }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
+
+/** A website's page as a list of places, or null: the page itself, or
+ *  the page it links to its list on. `file`: the list is a file. By the
+ *  count of its addresses first, which costs nothing (looksLikeList);
+ *  then by the reader, checked (pageIsList.ts). A linked page is a list
+ *  only when it reads as one itself. */
+async function listOn(home: Page, reach: Pick<DraftReach, 'open' | 'pageIs'>): Promise<{ page: Page } | { file: true } | null> {
+  const text = htmlToText(home.body)
+  if (looksLikeList(text)) return { page: home }
+  if (!reach.pageIs) return null
+  const is = await reach.pageIs(text, pageLinks(home.body, home.url)).catch((): PageIs => ({ kind: 'place' }))
+  if (is.kind === 'list') return { page: home }
+  if (is.kind !== 'links') return null
+  if (is.file) return { file: true }
+  const linked = await reach.open(is.url).catch(() => null)
+  if (!linked) return null
+  const words = htmlToText(linked.body)
+  if (looksLikeList(words)) return { page: linked }
+  return (await reach.pageIs(words, []).catch((): PageIs => ({ kind: 'place' }))).kind === 'list' ? { page: linked } : null
+}
 
 /** What a thing given would be taken for, said before it's sent (Add's
  *  green line, board M2, Dec 24): a place, a list of places with about
@@ -100,7 +131,7 @@ const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLab
  *  from a place's own site; a name or a Maps link is a place, with
  *  nothing asked of Google until it's sent. */
 export type GivenLook = { kind: 'place'; by: 'name' | 'maps' | 'website'; name?: string } | { kind: 'list'; name: string; about: number } | { kind: 'calendar' } | { kind: 'wont-open' }
-export async function lookAtGiven(raw: string, open: DraftReach['open']): Promise<GivenLook | null> {
+export async function lookAtGiven(raw: string, open: DraftReach['open'], pageIs?: DraftReach['pageIs']): Promise<GivenLook | null> {
   const given = readGiven(raw)
   if (!given) return null
   if (given.kind !== 'website') return { kind: 'place', by: given.kind }
@@ -108,8 +139,9 @@ export async function lookAtGiven(raw: string, open: DraftReach['open']): Promis
   const home = await open(given.url)
   if (!home) return { kind: 'wont-open' }
   const name = siteName(home.body) || new URL(given.url).hostname.replace(/^www\./, '').split('.')[0]
-  const text = htmlToText(home.body)
-  return looksLikeList(text) ? { kind: 'list', name, about: listPlacesAbout(text) } : { kind: 'place', by: 'website', name }
+  const list = await listOn(home, { open, pageIs })
+  if (!list) return { kind: 'place', by: 'website', name }
+  return { kind: 'list', name, about: 'page' in list ? listPlacesAbout(htmlToText(list.page.body)) : 0 }
 }
 
 /** Finds what was given: the place on Google, the page it belongs on, and
@@ -135,8 +167,11 @@ export async function findGiven(
     home = await reach.open(given.url)
     if (!home) return { ok: false, why: 'wont-open' }
     name = siteName(home.body) || new URL(given.url).hostname.replace(/^www\./, '').split('.')[0]
-    // A page of many places' addresses is a list, each place its own draft.
-    if (!where.onePlace && looksLikeList(htmlToText(home.body))) return { ok: false, why: 'list', name, home }
+    // A page that lists places, or links to its list, is a list, each
+    // place its own draft.
+    const list = where.onePlace ? null : await listOn(home, reach)
+    if (list && 'file' in list) return { ok: false, why: 'list-file', name }
+    if (list) return { ok: false, why: 'list', name, home: list.page }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
     // (Google had Mekor Habracha under an older web address, Dec 24). A
@@ -203,7 +238,11 @@ export async function findGiven(
 
   if (place?.name) name = place.name
   if (place?.businessStatus === 'CLOSED_PERMANENTLY') return { ok: false, why: 'closed', name }
-  const same = (k: KnownPlace) => (!!place && k.placeId === place.placeId) || sameSite(k.website, website)
+  // Which place this is, asked the one way (placeIdentity.ts). Until Dec
+  // 25: Google's id or the website alone, so a chain's second branch was
+  // "already in the guide", and a place with neither could be added twice.
+  const mine = { name, address: place?.address ?? siteAddress, phone: place?.phone ?? null, website, placeId: place?.placeId ?? null }
+  const same = (k: KnownPlace) => samePlace(mine, k)
   const have = where.listed.find(same)
   if (have) return { ok: false, why: 'listed', name: have.name, id: have.id }
   const queued = where.waiting.find(same)
@@ -455,6 +494,7 @@ export function draftReach(apiKey: string, community: Pick<Community, 'name' | '
       return res.url || url
     },
     findSite: (name, where) => findOwnSite(name, where, { apiKey }),
+    pageIs: (text, links) => readPageIs(text, links, { apiKey }),
     readPages: (category, draft) => readPageNow(category, draft, null, { apiKey, communityName: community.name, where: community }),
     movement: (ask) => readMovementAgreed(ask, { apiKey }),
     short: (ask) => readShort(ask, { apiKey }),

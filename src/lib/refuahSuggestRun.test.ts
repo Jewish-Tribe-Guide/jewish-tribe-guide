@@ -47,6 +47,34 @@ beforeEach(() => {
   m.google.mockResolvedValue({ closed: false, line: 'Google: open (as "Springfield General Hospital").', placeId: 'place-1' })
 })
 
+// The user, Dec 25: the hospitals suggested on live "didn't put in the
+// refuah link": it was in the card's note, and the page's field was empty.
+describe('a suggested hospital’s own page on Refuah', () => {
+  const link = { key: 'r', type: 'url', label: 'A link', linkInDetails: true }
+  const site = { key: 'w', type: 'url', label: 'Website' }
+  const help = { key: 'bikur_cholim', type: 'contacts', label: 'Bikur cholim help', holds: 'bikurCholim', sections: [] }
+
+  it('goes in the field the page’s hospitals keep theirs in', async () => {
+    m.categories = [{ id: 'hospital', kind: 'listing', detailFields: [site, { key: 'other', type: 'url', label: 'Another' }, help] }]
+    m.rows = [{ id: 'h1', name: 'Made-up Hospital', category: 'hospital', status: 'approved', address: '5 Far Rd, Elsewhere, PA', lat: 41, lng: -76, details: { w: 'https://madeup.example', other: 'https://refuah.com/hospitals/abcdefghij0123456789abcd?q=Made-up' } }]
+    await suggestRefuahHospitals('philly', { fetcher: refuah([general]) })
+    expect((m.submit.mock.calls[0][1] as { details: Record<string, unknown> }).details).toMatchObject({ other: refuahPageUrl('gen1') })
+    expect((m.submit.mock.calls[0][1] as { details: Record<string, unknown> }).details.w).toBeUndefined()
+  })
+
+  it('or, with no hospital yet, in the page’s one link shown as a line in the listing', async () => {
+    m.categories = [{ id: 'hospital', kind: 'listing', detailFields: [site, link, help] }]
+    await suggestRefuahHospitals('philly', { fetcher: refuah([general]) })
+    expect((m.submit.mock.calls[0][1] as { details: Record<string, unknown> }).details.r).toBe(refuahPageUrl('gen1'))
+  })
+
+  it('and nowhere when the page has two such links: not guessed', async () => {
+    m.categories = [{ id: 'hospital', kind: 'listing', detailFields: [link, { ...link, key: 'r2' }, help] }]
+    await suggestRefuahHospitals('philly', { fetcher: refuah([general]) })
+    expect(Object.keys((m.submit.mock.calls[0][1] as { details: Record<string, unknown> }).details).sort()).toEqual(['bikur_cholim', 'placeId'])
+  })
+})
+
 describe('suggestRefuahHospitals', () => {
   it('puts each hospital Refuah has and the guide lacks in the queue, with Refuah’s help and Google’s place', async () => {
     const got = await suggestRefuahHospitals('philly', { fetcher: refuah([county, general]) })
@@ -58,6 +86,8 @@ describe('suggestRefuahHospitals', () => {
     expect(payload.details.placeId).toBe('place-1')
     expect((payload.details.bikur_cholim as { name: string; section: string; source: string }[]).map((e) => [e.section, e.source])).toEqual([['liaisons', 'Refuah'], ['pantry', 'Refuah']])
     expect(note).toBe(`On Refuah: ${refuahPageUrl('gen1')}. Refuah has 2 contacts for it. Google: open (as "Springfield General Hospital").`)
+    // No link field on this page: nothing invented for one.
+    expect(Object.keys(payload.details).sort()).toEqual(['bikur_cholim', 'placeId'])
     // One Refuah has nothing for is still suggested, and says so.
     expect(m.submit.mock.calls[1][2]).toContain('Refuah lists it, with no help recorded yet.')
   })
