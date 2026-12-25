@@ -182,3 +182,79 @@ export function isCalendarAddress(url: string): boolean {
     return false
   }
 }
+
+// ── A name given, and the place found for it (Dec 24) ─────────────────────
+// The Add box took "The Far Rockaway - Lawrence Community Mikvah" for
+// "Agudas Achim Lawrence Mikvah": Google Maps has no such place, offered a
+// neighbour, and one shared word ("Lawrence") was enough. A place found by
+// name has to carry the name's own words.
+
+/** Words that say what kind of place it is, not which one. */
+const KIND_WORD = /^(?:mikva|mikvah|mikveh|mikvaos|mikvaot|shul|synagogue|congregation|cong|temple|kehilla|kehillah|restaurant|cafe|kosher|community|center|centre|jewish|the|and|inc|llc)$/
+/** One spelling for the commonest two-way words, and "th" for "s". */
+function fold(word: string): string {
+  const w = word.toLowerCase().replace(/[’']/g, '')
+  if (/^(?:beth|bais|beis|bet|beit)$/.test(w)) return 'beis'
+  if (/^b?nei$|^bnai$/.test(w)) return 'bnai'
+  if (/^aguda(?:th|s|t)$/.test(w)) return 'agudas'
+  return w.replace(/th$/, 's')
+}
+const nameWords = (name: string) => [...new Set((name.toLowerCase().replace(/[’']/g, '').match(/[a-z0-9]{3,}/g) ?? []).map(fold))]
+
+/** The words of a name given that say which place it is: not its kind
+ *  ("Mikvah"), and not where it is (a word of the place's own address or
+ *  of the community's name, which an admin types after the name). */
+export function ownWords(asked: string, where: { address?: string | null; region?: string | null } = {}): string[] {
+  const there = new Set(nameWords(`${where.address ?? ''} ${where.region ?? ''}`))
+  return nameWords(asked.split(',')[0]).filter((w) => !KIND_WORD.test(w) && !there.has(w))
+}
+
+/** Whether a place found carries the name given: every one of its own
+ *  words for a name of one or two, most of them (three of four, two of
+ *  three) for a longer one, to allow a "The" or an "of the" spelled out.
+ *  A name with no words of its own ("Lawrence Mikvah") is matched by its
+ *  whole text, as before. */
+export function nameCarries(foundName: string, asked: string, where: { address?: string | null; region?: string | null } = {}): boolean {
+  const own = ownWords(asked, where)
+  const has = new Set(nameWords(foundName))
+  if (own.length === 0) {
+    const all = nameWords(asked.split(',')[0])
+    return all.length > 0 && all.every((w) => has.has(w))
+  }
+  const found = own.filter((w) => has.has(w)).length
+  return own.length <= 2 ? found === own.length : found >= Math.ceil(own.length * 0.6)
+}
+
+/** A street address a page gives for itself: a number, a street, a town,
+ *  a state and a zip ("200 Broadway, Lawrence, NY 11559"). The first one;
+ *  null when the page gives none. */
+export function addressOnPage(pageText: string): string | null {
+  const end = String.raw`,?\s+([A-Z]{2})\.?,?\s+(\d{5})(?:-\d{4})?\b`
+  const number = String.raw`\b(\d{1,5}(?:-\d{1,4})?\s+`
+  // "200 Broadway, Lawrence, NY 11559": a comma ends the street.
+  const comma = pageText.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{1,40}?),\\s*([A-Z][A-Za-z .’'-]{1,28}?)${end}`))
+  // "12 Oak Street Rivertown NY 11000": the street's own word ends it.
+  const typed = pageText.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{0,36}?\\b(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway|Tpke|Turnpike)\\b\\.?)\\s+([A-Z][A-Za-z .’'-]{1,28}?)${end}`))
+  const first = [comma, typed].filter((m): m is RegExpMatchArray => !!m).sort((x, y) => (x.index ?? 0) - (y.index ?? 0))[0]
+  return first ? `${first[1].trim()}, ${first[2].trim()}, ${first[3]} ${first[4]}` : null
+}
+
+/** Sites that list places and aren't any one place's own: a web search
+ *  for a place's website must never come back with one. */
+const NOT_ITS_OWN = /(?:^|\.)(?:facebook|instagram|x|twitter|tiktok|youtube|linkedin|yelp|tripadvisor|google|goo|apple|mapquest|yellowpages|foursquare|doordash|ubereats|grubhub|seamless|opentable|wikipedia|totallyjewishtravel|mikvah|godaven|shulspace|ou|chabad|nextdoor|bbb|zoominfo|manta)\.(?:com|org|net|gl)$/i
+
+/** The one web address in what a search answered, when it could be a
+ *  place's own site; null for none, or for a directory or a social page. */
+export function ownSiteFrom(answer: string): string | null {
+  const m = answer.match(/https?:\/\/[^\s<>"')\]]+/i)
+  if (!m) return null
+  try {
+    const u = new URL(m[0].replace(/[.,;]+$/, ''))
+    if (NOT_ITS_OWN.test(u.hostname)) return null
+    u.search = ''
+    u.hash = ''
+    return u.toString()
+  } catch {
+    return null
+  }
+}

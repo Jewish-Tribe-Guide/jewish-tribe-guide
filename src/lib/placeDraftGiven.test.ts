@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { agencyChoice, isCalendarAddress, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
+import { addressOnPage, nameCarries, ownSiteFrom, ownWords, agencyChoice, isCalendarAddress, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
 
 describe('what an admin gave', () => {
   it('tells a website, a Maps link and a name apart', () => {
@@ -73,5 +73,58 @@ describe('a site, by code', () => {
     expect(agencyChoice('Community Kashrus', options)).toBe('Community Kashrus')
     expect(agencyChoice('Atlanta Kashruth Commission', options)).toBe('')
     expect(agencyChoice('', options)).toBe('')
+  })
+})
+
+// The rehearsal, Dec 24: "Agudas Achim Lawrence Mikvah" was taken for a
+// neighbouring mikvah that shared the words "Lawrence" and "Mikvah". Made-up
+// names below, in the same shapes.
+describe('a place found for a name given', () => {
+  const at = (address: string) => ({ address, region: 'Bigcity, NY' })
+
+  it('the name’s own words: not its kind, not where it is', () => {
+    expect(ownWords('Ohr Made-up Elmtown Mikvah', at('5 Oak St, Rivertown, NY 11000, USA'))).toEqual(['ohr', 'made', 'elmtown'])
+    expect(ownWords('Made-up Grill Elmtown', at('9 Main St, Elmtown, NY 11000, USA'))).toEqual(['made', 'grill'])
+    expect(ownWords('Elmtown Mikvah', at('9 Main St, Elmtown, NY 11000, USA'))).toEqual([])
+  })
+
+  it('a neighbour that shares a town and a kind of place is not it', () => {
+    expect(nameCarries('The Rivertown - Elmtown Community Mikvah', 'Ohr Madeup Elmtown Mikvah', at('5 Oak St, Rivertown, NY 11000, USA'))).toBe(false)
+    expect(nameCarries('Congregation Ohr Chadash', 'Ohr Madeup Elmtown', at('5 Oak St, Rivertown, NY'))).toBe(false)
+  })
+
+  it('the place itself is, however it spells or pads its name', () => {
+    expect(nameCarries('Madeup Grill', 'Madeup Grill Elmtown', at('9 Main St, Elmtown, NY 11000, USA'))).toBe(true)
+    expect(nameCarries('Grove Lane Mikva', 'Grove Lane Mikvah Elmtown', at('1 Grove Ave, Elmtown, NY'))).toBe(true)
+    expect(nameCarries('Agudath Israel of the Made-up Towns', 'Agudas Israel of Made-up Towns', at('8 Elm Blvd, Elmtown, NY'))).toBe(true)
+    expect(nameCarries('Congregation Beth Madeup', 'Bais Madeup', at('8 Elm Blvd, Elmtown, NY'))).toBe(true)
+    expect(nameCarries('David’s Madeup Pizza', "David's Madeup Pizza Elmtown", at('8 Elm Blvd, Elmtown, NY'))).toBe(true)
+  })
+
+  it('a name of two own words needs both; a longer one, most', () => {
+    expect(nameCarries('Beth Israel', 'Beth Madeup', at(''))).toBe(false)
+    expect(nameCarries('Young Israel of Elmtown Heights', 'Young Israel of Elmtown Heights North', at(''))).toBe(true)
+  })
+
+  it('a name with no words of its own is matched whole', () => {
+    expect(nameCarries('Elmtown Mikvah', 'Elmtown Mikvah', at('9 Main St, Elmtown, NY'))).toBe(true)
+    expect(nameCarries('Rivertown Mikvah', 'Elmtown Mikvah', at('9 Main St, Elmtown, NY'))).toBe(false)
+  })
+})
+
+describe('what a page says of itself, and what a web search answered', () => {
+  it('a street address a page gives, a street with no "St" included', () => {
+    expect(addressOnPage('Visit us. 200 Broadway, Elmtown, NY 11559 Call us')).toBe('200 Broadway, Elmtown, NY 11559')
+    expect(addressOnPage('We are at 12 Oak Street Rivertown NY 11000-1234.')).toBe('12 Oak Street, Rivertown, NY 11000')
+    expect(addressOnPage('Open daily. Call 555-0100.')).toBeNull()
+  })
+
+  it('a place’s own site from a search’s answer; never a directory or a social page', () => {
+    expect(ownSiteFrom('https://www.madeupshul.example/mikvah.html ')).toBe('https://www.madeupshul.example/mikvah.html')
+    expect(ownSiteFrom('Its site is https://madeup.example/?utm=x.')).toBe('https://madeup.example/')
+    expect(ownSiteFrom('https://www.facebook.com/madeup')).toBeNull()
+    expect(ownSiteFrom('https://www.yelp.com/biz/madeup')).toBeNull()
+    expect(ownSiteFrom('https://www.mikvah.org/mikvah191')).toBeNull()
+    expect(ownSiteFrom('NONE')).toBeNull()
   })
 })
