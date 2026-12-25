@@ -119,6 +119,19 @@ describe('what a page says of itself, and what a web search answered', () => {
     expect(addressOnPage('Open daily. Call 555-0100.')).toBeNull()
   })
 
+  // aalawrence.org/mikvah.html (Dec 24): a shul's page of the mikvahs near
+  // it, each a name, then when it's open, then an address with no zip.
+  it('with no zip, and on a page listing several places, the one after the name', () => {
+    const page = 'Mikvah Rivertown Community Mikvah 1121A Sage Street Rivertown, NY Appointments required 555-0100 Ohr Madeup Elmtown Mikvah Friday night/Yomim Tovim 200 Broadway Elmtown, NY Appointments required 555-0100 Grove Lane Mikvah 134 Grove Avenue Hilltown, NY 555-0199'
+    expect(addressOnPage(page)).toBe('1121A Sage Street, Rivertown, NY')
+    expect(addressOnPage(page, 'Ohr Madeup Elmtown Mikvah')).toBe('200 Broadway, Elmtown, NY')
+    expect(addressOnPage(page, 'Grove Lane Mikvah')).toBe('134 Grove Avenue, Hilltown, NY')
+    // A place the page doesn't name has no address on it.
+    expect(addressOnPage(page, 'Beis Nowhere Mikvah')).toBeNull()
+    // A sentence with a number in it is no address.
+    expect(addressOnPage('We have 200 Members today, and more each year.')).toBeNull()
+  })
+
   it('a place’s own site from a search’s answer; never a directory or a social page', () => {
     expect(ownSiteFrom('https://www.madeupshul.example/mikvah.html ')).toBe('https://www.madeupshul.example/mikvah.html')
     expect(ownSiteFrom('Its site is https://madeup.example/?utm=x.')).toBe('https://madeup.example/')
@@ -126,5 +139,8 @@ describe('what a page says of itself, and what a web search answered', () => {
     expect(ownSiteFrom('https://www.yelp.com/biz/madeup')).toBeNull()
     expect(ownSiteFrom('https://www.mikvah.org/mikvah191')).toBeNull()
     expect(ownSiteFrom('NONE')).toBeNull()
+    // A sentence with a map link before the site: the site is still found.
+    expect(ownSiteFrom('## [Madeup Mikvah](https://www.google.com/maps/search/Madeup+Mikvah) Its page is https://madeupshul.example/mikvah.html.')).toBe('https://madeupshul.example/mikvah.html')
+    expect(ownSiteFrom('## [Madeup Mikvah](https://www.google.com/maps/search/Madeup+Mikvah) is at 200 Broadway.')).toBeNull()
   })
 })

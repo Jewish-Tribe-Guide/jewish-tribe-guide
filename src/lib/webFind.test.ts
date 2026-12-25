@@ -15,6 +15,18 @@ describe('a place’s own website, from a web search', () => {
     expect(sent.input).toContain('Ohr Madeup Mikvah, Elmtown, PA')
   })
 
+  it('an answer with no site in it is asked again once; NONE is not', async () => {
+    const twice = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ output: [{ type: 'message', content: [{ text: '## [Madeup](https://www.google.com/maps/search/Madeup) is at 200 Broadway.' }] }] })))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ output: [{ type: 'message', content: [{ text: 'https://madeup.example/' }] }] }))) as unknown as typeof fetch
+    expect(await findOwnSite('Madeup', 'Elmtown', { apiKey: 'k', fetchImpl: twice })).toBe('https://madeup.example/')
+    expect(twice).toHaveBeenCalledTimes(2)
+    const none = answer('NONE')
+    expect(await findOwnSite('Madeup', 'Elmtown', { apiKey: 'k', fetchImpl: none })).toBeNull()
+    expect(none).toHaveBeenCalledTimes(1)
+  })
+
   it('none, a directory, a failed search or no name: null, and it never throws', async () => {
     expect(await findOwnSite('Madeup', 'Elmtown', { apiKey: 'k', fetchImpl: answer('NONE') })).toBeNull()
     expect(await findOwnSite('Madeup', 'Elmtown', { apiKey: 'k', fetchImpl: answer('https://www.yelp.com/biz/madeup') })).toBeNull()

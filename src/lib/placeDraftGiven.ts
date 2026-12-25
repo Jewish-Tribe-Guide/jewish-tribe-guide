@@ -225,36 +225,65 @@ export function nameCarries(foundName: string, asked: string, where: { address?:
   return own.length <= 2 ? found === own.length : found >= Math.ceil(own.length * 0.6)
 }
 
-/** A street address a page gives for itself: a number, a street, a town,
- *  a state and a zip ("200 Broadway, Lawrence, NY 11559"). The first one;
- *  null when the page gives none. */
-export function addressOnPage(pageText: string): string | null {
-  const end = String.raw`,?\s+([A-Z]{2})\.?,?\s+(\d{5})(?:-\d{4})?\b`
-  const number = String.raw`\b(\d{1,5}(?:-\d{1,4})?\s+`
-  // "200 Broadway, Lawrence, NY 11559": a comma ends the street.
-  const comma = pageText.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{1,40}?),\\s*([A-Z][A-Za-z .’'-]{1,28}?)${end}`))
-  // "12 Oak Street Rivertown NY 11000": the street's own word ends it.
-  const typed = pageText.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{0,36}?\\b(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway|Tpke|Turnpike)\\b\\.?)\\s+([A-Z][A-Za-z .’'-]{1,28}?)${end}`))
-  const first = [comma, typed].filter((m): m is RegExpMatchArray => !!m).sort((x, y) => (x.index ?? 0) - (y.index ?? 0))[0]
-  return first ? `${first[1].trim()}, ${first[2].trim()}, ${first[3]} ${first[4]}` : null
+const STREET_END = String.raw`(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway|Tpke|Turnpike)`
+
+/** A street address a page gives: a number, a street, a town and a state,
+ *  with a zip or without ("200 Broadway, Lawrence, NY 11559"; "200
+ *  Broadway Lawrence, NY"). The first one; null when the page gives none.
+ *
+ *  `after`: the place's name. A page that lists several places (a shul's
+ *  page of the mikvahs near it: aalawrence.org/mikvah.html, Dec 24) gives
+ *  each one's address after its name, so the address taken is the first
+ *  one after the name's own words, and near them, never another place's. */
+export function addressOnPage(pageText: string, after?: string): string | null {
+  let text = pageText
+  if (after) {
+    const own = ownWords(after)
+    if (own.length === 0) return null
+    // Where the page names it: its first own word, and its second soon
+    // after (a page may say "the Ohr Madeup mikvah" for "Ohr Madeup
+    // Elmtown Mikvah").
+    const [first, second] = own.map((w) => w.replace(/s$/, '(?:s|th)'))
+    const at = text.toLowerCase().replace(/[’']/g, '').search(new RegExp(second ? String.raw`\b${first}\b[^.]{0,40}?\b${second}\b` : String.raw`\b${first}\b`))
+    if (at < 0) return null
+    text = text.slice(at, at + 260)
+  }
+  const number = String.raw`\b(\d{1,5}(?:-\d{1,4})?[A-Z]?\s+`
+  const town = String.raw`([A-Z][A-Za-z.’'-]{1,20}(?:\s[A-Z][A-Za-z.’'-]{1,20}){0,2}?)`
+  const end = String.raw`,?\s+([A-Z]{2})\b\.?(?:,?\s+(\d{5})(?:-\d{4})?\b)?`
+  // The street's own word ends it ("12 Oak Street Rivertown NY 11000").
+  const typed = text.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{0,36}?\\b${STREET_END}\\b\\.?),?\\s+${town}${end}`))
+  // Or a comma does ("200 Broadway, Lawrence, NY 11559").
+  const comma = text.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{1,40}?),\\s*${town}${end}`))
+  // Or neither: one word of street, then the town and ", NY" ("200
+  // Broadway Lawrence, NY"). The comma before the state is what makes
+  // this an address and not a sentence, so it's asked for here.
+  const bare = text.match(new RegExp(`${number}[A-Z][A-Za-z.’'-]{2,24})\\s+${town},\\s*([A-Z]{2})\\b\\.?(?:,?\\s+(\\d{5})(?:-\\d{4})?\\b)?`))
+  const first = [typed, comma, bare].filter((m): m is RegExpMatchArray => !!m).sort((x, y) => (x.index ?? 0) - (y.index ?? 0))[0]
+  if (!first) return null
+  return `${first[1].trim()}, ${first[2].trim()}, ${first[3]}${first[4] ? ` ${first[4]}` : ''}`
 }
 
 /** Sites that list places and aren't any one place's own: a web search
  *  for a place's website must never come back with one. */
 const NOT_ITS_OWN = /(?:^|\.)(?:facebook|instagram|x|twitter|tiktok|youtube|linkedin|yelp|tripadvisor|google|goo|apple|mapquest|yellowpages|foursquare|doordash|ubereats|grubhub|seamless|opentable|wikipedia|totallyjewishtravel|mikvah|godaven|shulspace|ou|chabad|nextdoor|bbb|zoominfo|manta)\.(?:com|org|net|gl)$/i
 
-/** The one web address in what a search answered, when it could be a
- *  place's own site; null for none, or for a directory or a social page. */
+/** A web address in what a search answered that could be a place's own
+ *  site: the first that isn't a directory, a map or a social page. The
+ *  answer is usually the address alone, and now and then a sentence with
+ *  a Google Maps link before it (seen Dec 24), so every address in it is
+ *  looked at. Null for none. */
 export function ownSiteFrom(answer: string): string | null {
-  const m = answer.match(/https?:\/\/[^\s<>"')\]]+/i)
-  if (!m) return null
-  try {
-    const u = new URL(m[0].replace(/[.,;]+$/, ''))
-    if (NOT_ITS_OWN.test(u.hostname)) return null
-    u.search = ''
-    u.hash = ''
-    return u.toString()
-  } catch {
-    return null
+  for (const m of answer.matchAll(/https?:\/\/[^\s<>"')\]]+/gi)) {
+    try {
+      const u = new URL(m[0].replace(/[.,;]+$/, ''))
+      if (NOT_ITS_OWN.test(u.hostname)) continue
+      u.search = ''
+      u.hash = ''
+      return u.toString()
+    } catch {
+      /* not an address */
+    }
   }
+  return null
 }

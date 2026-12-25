@@ -187,7 +187,8 @@ export async function findGiven(
         if (!place) {
           // Maps, asked again by what the site says: a place there at the
           // site's own address, under this name.
-          const at = addressOnPage(text)
+          // The address after its name: its own site may list others too.
+          const at = addressOnPage(text, said)
           for (const c of at ? ((await reach.search(`${said} ${at}`)) ?? []).slice(0, 3) : []) {
             if (!nameCarries(c.name, said, { address: c.address, region }) || !pageGivesAddress(text, c.address)) continue
             place = await reach.place(c.placeId)
