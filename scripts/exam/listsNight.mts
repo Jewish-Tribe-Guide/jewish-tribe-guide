@@ -21,8 +21,8 @@ if (!apiKey || !url || url === process.env.PROD_SUPABASE_URL) {
 }
 const db = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
 const { KEYSTONE_LIST_URL, compareKeystone, parseKeystoneList } = await import('../../src/lib/keystoneWatch')
-const { readPlaceList } = await import('../../src/lib/placeListRead')
-const { knownByName, listAdds, listStanding } = await import('../../src/lib/placeListWatch')
+const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
+const { knownByName, listAdds, listStanding, notSomewhereToGo, withListLinks } = await import('../../src/lib/placeListWatch')
 const { htmlToText } = await import('../../src/lib/menuReader')
 
 const COMMUNITY = 'philly'
@@ -47,10 +47,12 @@ const oldBy = (kind: string) => old.filter((f) => f.kind === kind)
 const nameOf = (f: { kind: string; listing?: { name: string }; entry?: { name: string } }) => f.listing?.name ?? f.entry?.name ?? '?'
 
 // The general reader.
-const read = await readPlaceList(WHO, KEYSTONE_LIST_URL, htmlToText(html), { apiKey })
+const reading = await readPlaceListTwice(WHO, KEYSTONE_LIST_URL, htmlToText(html), { apiKey })
+const read = { ...reading, places: withListLinks(reading.places, html, KEYSTONE_LIST_URL) }
+console.log(`links put on ${read.places.filter((p) => p.link).length} of ${read.places.length}; phones read on ${read.places.filter((p) => p.phone).length}`)
 const approved = food.filter((r) => r.status === 'approved')
-const known = food.map((r) => ({ name: r.name as string, address: r.address as string | null, phone: r.phone as string | null }))
-const fresh = read.places.filter((p) => !knownByName(p, known))
+const known = food.map((r) => ({ name: r.name as string, address: r.address as string | null, phone: r.phone as string | null, details: r.details as Record<string, unknown> }))
+const fresh = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, known))
 const standing = listStanding(WHO, read.places, approved as never, categories)
 const adds = listAdds(WHO, read.places, approved as never, categories)
 

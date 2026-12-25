@@ -1,3 +1,4 @@
+import { LIST_ADDRESSES, LIST_ROWS, listAddresses, listPlacesAbout, listRows, looksLikeList } from './listHandRules'
 import { listFoodType } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
 import { DEFAULT_READER_MODEL } from './readQuestion'
@@ -16,6 +17,9 @@ import { DEFAULT_READER_MODEL } from './readQuestion'
 export type ListedPlace = {
   name: string
   address?: string
+  /** The list's own page for it, when its name is a link there: put on
+   *  by code from the page's links, never by the reader (withListLinks). */
+  link?: string
   /** Its phone as the list gives it: what tells a place under another
    *  spelling or street number is the same one (placeListWatch.ts). */
   phone?: string
@@ -44,7 +48,7 @@ List every place in this part, exactly as the page gives it. For each:
 - phone: its phone number as given, or ""
 - city: the city or town as given, or ""
 - state: the state, province or country as given, or ""
-- kind: what the page calls it (Restaurant, Bakery, Caterer, Manufacturing facility…), or ""
+- kind: what the page calls it (Restaurant, Bakery, Caterer, Manufacturing facility…); when the page says nothing of the place itself, the heading it is listed under (Caterers, Groceries, Miscellaneous); else ""
 - notes: anything the page says about its kosher status (Meat, Dairy, Pareve, Pas Yisroel, Cholov Yisroel, "bar drinks not supervised", closed for renovation…), in few words, or ""
 - agency: the agency the page says supervises it, only if this page names an agency per place, else ""
 - store_type: one of ${STORE_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page's words for the place plainly say it; a grocery, a supermarket, a factory or a product is none of these, so ""
@@ -132,56 +136,33 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   return { places, whole: readWhole({ piecesFailed: failed, places: all.length, statedCount: stated }).whole, leftOut: dropped.length, notOnPage: kept.length - places.length }
 }
 
-const STREET = /\b\d{1,5}\s+(?:[NSEW]\.?\s+)?[A-Z][A-Za-z.’']+(?:\s+[A-Z][A-Za-z.’']+){0,3}\s+(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway)\b\.?/g
-
-/** Whether a page is a list of places and not one place's own site. Two
- *  ways to tell, either enough:
- *  - it gives many street addresses: a restaurant with three branches
- *    gives three, a certifier's list gives dozens;
- *  - it names many places a line each with Meat, Dairy or Parve beside
- *    the name and no street at all (listRows), as the Vaad of the Five
- *    Towns' list does (Dec 24: the Add box took that whole page for one
- *    place). */
-export const LIST_ADDRESSES = 8
-export const LIST_ROWS = 12
-export function looksLikeList(text: string): boolean {
-  return listAddresses(text) >= LIST_ADDRESSES || listRows(text) >= LIST_ROWS
-}
-
-/** About how many places a list has, before anything reads it. */
-export function listPlacesAbout(text: string): number {
-  return Math.max(listAddresses(text), listRows(text))
-}
-
-/** How many different street addresses a page gives. */
-export function listAddresses(text: string): number {
-  return new Set([...text.matchAll(STREET)].map((m) => m[0].toLowerCase().replace(/[.\s]+/g, ' ').trim())).size
-}
-
-const FOOD_WORD = /\b(?:meat|dairy|parve|pareve|fleishig|milchig)\b/i
-const PRICE = /[$€£]\s?\d|\b\d{1,3}\.\d{2}\b/
-
-/** How many different places a page names a line each with what a
- *  certifier says of a place beside it: "Made-up Grill Elmtown Meat
- *  Restaurant". A row is a short line, a name in capitals first, then
- *  Meat, Dairy or Parve as a word of its own. What keeps a restaurant's
- *  own site out: a dish has a price or starts with the word ("Dairy
- *  Entrees"); a sentence is long, ends in a full stop or has the word in
- *  small letters ("our dairy menu"); and its three branches are one name,
- *  counted once. */
-export function listRows(text: string): number {
-  const names = new Set<string>()
-  for (const raw of text.split('\n')) {
-    const line = raw.trim()
-    const words = line.split(/\s+/)
-    if (words.length < 2 || words.length > 14 || PRICE.test(line) || /[.!?]$/.test(line)) continue
-    const at = line.search(FOOD_WORD)
-    if (at <= 0) continue
-    // Said as a list says it, a word of its own in capitals: "Meat".
-    if (!/^[A-Z]/.test(line.slice(at))) continue
-    const name = line.slice(0, at).trim()
-    if (!/^[A-Z0-9]/.test(name) || name.length < 3) continue
-    names.add(name.toLowerCase())
+/** Two readings of one list as one: every place either gave, and for a
+ *  place both gave, what one left blank filled from the other. The reader
+ *  is asked afresh each time and can pass over a line or a phone number
+ *  (Dec 25: 48 of a list's 51 one time, a phone given one run and not the
+ *  next); a place is on the page whichever reading saw it, since every
+ *  name is checked against the page's own words before it is kept. */
+export function mergeListReads(a: ListRead, b: ListRead): ListRead {
+  const key = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
+  const out = new Map<string, ListedPlace>()
+  for (const p of [...a.places, ...b.places]) {
+    const had = out.get(key(p.name))
+    if (!had) {
+      out.set(key(p.name), { ...p })
+      continue
+    }
+    for (const [k, v] of Object.entries(p)) {
+      const cur = (had as Record<string, unknown>)[k]
+      if ((cur === undefined || cur === null || cur === '') && v !== undefined && v !== null && v !== '') (had as Record<string, unknown>)[k] = v
+    }
   }
-  return names.size
+  return { ...a, places: [...out.values()], whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
+
+/** A list read twice and made one (mergeListReads). */
+export async function readPlaceListTwice(who: string, url: string, text: string, opts: Opts): Promise<ListRead> {
+  const [a, b] = await Promise.all([readPlaceList(who, url, text, opts), readPlaceList(who, url, text, opts)])
+  return mergeListReads(a, b)
+}
+
+export { LIST_ADDRESSES, LIST_ROWS, listAddresses, listPlacesAbout, listRows, looksLikeList }

@@ -99,3 +99,15 @@ describe('a list or one place’s own site', () => {
     expect(listPlacesAbout(`${rows(14)}\n${rows(14)}`)).toBe(14)
   })
 })
+
+describe('two readings of one list, as one', () => {
+  it('keeps every place either gave, and fills what one left blank from the other', async () => {
+    const { mergeListReads } = await import('./placeListRead')
+    const a = { places: [{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '' }, { name: 'Elm Street Bagels' }], whole: false, leftOut: 2, notOnPage: 0 }
+    const b = { places: [{ name: 'Made-up Grill', phone: '555-201-1000', food_type: 'Meat' }, { name: 'Café Olé' }], whole: true, leftOut: 0, notOnPage: 0 }
+    const got = mergeListReads(a as never, b as never)
+    expect(got.places).toEqual([{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '555-201-1000', food_type: 'Meat' }, { name: 'Elm Street Bagels' }, { name: 'Café Olé' }])
+    expect([got.whole, got.leftOut]).toEqual([true, 0])
+  })
+})
+

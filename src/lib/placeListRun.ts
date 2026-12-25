@@ -22,8 +22,8 @@ import { drawnInTurn } from '@/lib/nightDraw'
 import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
-import { readPlaceList, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, } from '@/lib/placeListWatch'
+import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -118,7 +118,8 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
         drawing?.done()
       }
     },
-    readList: (who, url, text) => readPlaceList(who, url, text, { apiKey: apiKey! }),
+    // Twice, as one (mergeListReads): only on a night the list's words changed.
+    readList: (who, url, text) => readPlaceListTwice(who, url, text, { apiKey: apiKey! }),
     guide: readGuide,
     drafting: (guide) => draftReach(apiKey!, guide.community),
     fileNew: async (community, draft) => void (await submitListingCreate(community, draft)),
@@ -168,7 +169,9 @@ export async function runPlaceListWatch(
     budget.aiReads = Math.max(0, budget.aiReads - listPieces(text).length)
   }
 
-  const read = await reach.readList(who, url, text)
+  const reading = await reach.readList(who, url, text)
+  // The list's own page for each place, from the page's links.
+  const read = { ...reading, places: withListLinks(reading.places, page.body, page.url ?? url) }
   if (read.places.length === 0) return { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' }
 
   const guide = await reach.guide(community, url)
@@ -194,8 +197,9 @@ export async function runPlaceListWatch(
   }
 
   // ── Places on the list the guide lacks ──────────────────────────────────
-  const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address, phone: r.phone })), ...waiting]
-  const lacking = read.places.filter((p) => !knownByName(p, names))
+  const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address, phone: r.phone, details: r.details as Record<string, unknown> })), ...waiting]
+  // A maker or a bottler on the list isn't a place to add.
+  const lacking = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, names))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
   let count = { drafted: 0, notReached: 0 }
   let unasked = false

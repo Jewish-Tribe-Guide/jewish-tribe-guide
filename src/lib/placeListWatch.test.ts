@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -165,7 +165,10 @@ describe('a place the list names that doesn’t say its certifier', () => {
       ['1', ['Made-up Vaad'], 'Meat', 'Meat', 'add:1:Made-up Vaad'],
       // Its own Dairy stays: the list says nothing of it.
       ['2', ['Other Vaad', 'Made-up Vaad'], 'Dairy', null, 'add:2:Made-up Vaad'],
+      // It says the certifier already and has no Meat or Dairy: only that.
+      ['4', ['Made-up Vaad'], 'Meat', 'Meat', 'type:4:Meat'],
     ])
+    expect(listAddNote(adds[2], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving sets Meat.')
     expect(listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving adds Made-up Vaad, and Meat.')
   })
 
@@ -177,5 +180,24 @@ describe('a place the list names that doesn’t say its certifier', () => {
   it('another branch at another street number, a place not approved, and a page with no such certifier are left alone', () => {
     expect(listAdds('Made-up Vaad', list, [place('1', 'Made-up Grill', [], { address: '77 Far Rd' }), place('2', 'Elm Street Bagels', [], { status: 'archived' })], [eats])).toEqual([])
     expect(listAdds('Unknown Council', list, [place('1', 'Made-up Grill', [], { address: '4 Oak Ave' })], [eats])).toEqual([])
+  })
+})
+
+describe('the list’s own page for a place, and what isn’t a place to go', () => {
+  const html = '<a href="/kosher/made-up-grill/">Made-up Grill</a> <a href="/kosher/elm-ice-oak-ave/">Elm Ice – Oak Ave.</a> <a href="/kosher/elm-ice-ash-plaza/">Elm Ice – Ash Plaza</a> <a href="https://elsewhere.example/x">Made-up Deli</a> <a href="/list">Made-up Bakery</a>'
+  it('each place gets the page its own name links to: a branch its own, never another site’s or the list itself', () => {
+    const got = withListLinks([{ name: 'Made-up Grill' }, { name: 'Elm Ice – Ash Plaza' }, { name: 'Elm Ice – Oak Ave.' }, { name: 'Made-up Deli' }, { name: 'Made-up Bakery' }, { name: 'Unlinked Cafe' }], html, 'https://vaad.example/list')
+    expect(got.map((p) => p.link?.replace('https://vaad.example', ''))).toEqual(['/kosher/made-up-grill/', '/kosher/elm-ice-ash-plaza/', '/kosher/elm-ice-oak-ave/', undefined, undefined, undefined])
+  })
+
+  it('a guide place that holds that page in any of its fields is that place, whatever either is called', () => {
+    const guide = [{ name: 'NY Bagel & Deli Shop', address: '1120 Ash St', details: { anything: 'https://www.vaad.example/kosher/new-york-bagel/?x=1' } }]
+    expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/new-york-bagel' }, guide)).toBe(true)
+    expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/other' }, guide)).toBe(false)
+  })
+
+  it('a maker, a bottler or a wholesaler isn’t a place to add; a shop with products in its name is', () => {
+    expect([{ name: 'Made-up Bottling Group' }, { name: 'Fresh Curd', notes: 'Tofu bearing a symbol' }, { name: 'Betty Inc. (Wholesale – with symbol only)' }, { name: 'Made-up Foods', kind: 'Manufacturing facility' }].map(notSomewhereToGo)).toEqual([true, true, true, true])
+    expect([{ name: 'Made-up Nut Products' }, { name: 'Made-up Grill', kind: 'Restaurant', notes: 'Meat' }].map(notSomewhereToGo)).toEqual([false, false])
   })
 })
