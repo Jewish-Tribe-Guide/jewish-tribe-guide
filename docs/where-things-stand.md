@@ -191,6 +191,28 @@ Still to do from that hour:
     this already), never "central Philadelphia" for nothing set, which
     was taken off on purpose. Whether a phone's header has room on
     pages with a title is unchecked: draw it first. Not decided.
+    **Set location BUILT Dec 24** ("Build and draw") on
+    `claude/add-pages`: T1 to T3's list in a sheet on a phone and a
+    window on a computer, with Used before. Three changes to earlier
+    decisions, for the user to weigh on the preview:
+    (1) a phone's sheet was taken back on Dec 11 ("still janky… put it
+    back to how it was before where it came from up top": an iPhone's
+    keyboard came up over it). This one opens at full height with the
+    keyboard down. Not seen on a real iPhone; if it's janky again, the
+    panel is one revert away.
+    (2) "Share my live location", a blue button kept on Dec 12, is the
+    row "Use current location", in ink.
+    (3) Board T3 drew the place in use blue; it's grey, as what's chosen
+    on the public site is never blue.
+    Added beyond the board: a "Central <region>" row under Nearby, in use
+    when nothing is set (Dec 11's "it should be real"), and the way back
+    to nothing set. Address matches were already asked to lean near the
+    community (50km, Google's most); Coatesville second is Google's
+    order within that. Typing no longer clears the place in use.
+    On a phone the admin's "Add it" spans the width, its line under it.
+    **Drawn, not built:** the place in words in a phone's header, boards
+    H0 (today) to H4. My pick: a pill on the home (H1, H2), the filled
+    pin alone on pages with a title (H4).
 - Schools: take out Hours. A field on that page, changed in the admin.
   Waiting on the user's word for live.
 - The admin's Add screen "isn't so great": an idea, not a command, for a
