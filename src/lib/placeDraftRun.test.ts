@@ -111,6 +111,73 @@ describe('finding what was given', () => {
 
 const found = (over: Partial<FoundPlace>): FoundPlace => ({ given: 'x', how: 'name', kind: 'shul', category: shuls, name: 'Made-up Shul', address: '12 Elm St', phone: '(215) 555-0100', website: 'https://madeupshul.example/', place: google({ placeId: 'p', name: 'Made-up Shul', address: '12 Elm St', phone: '(215) 555-0100', website: 'https://madeupshul.example/', types: ['synagogue'] }), home: null, ...over })
 
+// The rehearsal, Dec 24, and the user's "google it, find a primary source
+// and then … put it into google maps". Made-up places in the same shapes.
+describe('a name given: the place’s own words, and its own site', () => {
+  const neighbour = google({ placeId: 'p-near', name: 'The Rivertown - Elmtown Community Mikvah', address: '5 Oak St, Rivertown, PA 19000, USA', website: 'https://rivertownmikvah.example/', types: [] })
+  const site = 'https://ohrmadeup.example/mikvah.html'
+  const sitePage = `<html><head><title>Mikvah | Congregation Ohr Madeup of Elmtown</title></head><body>${words}<p>The Ohr Madeup mikvah is at 200 Broadway, Elmtown, PA 19001.</p></body></html>`
+
+  it('Google’s neighbour is not taken for it: with no web search, it is not found', async () => {
+    const r = reach({ places: [neighbour] })
+    expect(await findGiven('Ohr Madeup Elmtown Mikvah', where, r)).toEqual({ ok: false, why: 'not-found', name: 'Ohr Madeup Elmtown Mikvah' })
+    expect(r.place).not.toHaveBeenCalled()
+  })
+
+  it('not on Maps: its own site is found by a web search, opened, and says the name; its address is the site’s', async () => {
+    const findSite = vi.fn(async () => site)
+    const r = reach({ places: [neighbour], pages: { [site]: sitePage }, findSite })
+    const got = await findGiven('Ohr Madeup Elmtown Mikvah', where, r)
+    expect(findSite).toHaveBeenCalledWith('Ohr Madeup Elmtown Mikvah', 'Made-up City, PA')
+    expect(got).toMatchObject({ ok: true, found: { kind: 'mikvah', name: 'Ohr Madeup Elmtown Mikvah', website: site, address: '200 Broadway, Elmtown, PA 19001', place: null, fromItsSite: true } })
+    // And the draft says where its address came from, and that Maps hasn't got it.
+    if (!got.ok) throw new Error('not found')
+    const draft = await fillDraft(got.found, { community }, r)
+    expect(draft.draft.sources.address).toEqual({ from: 'site', url: site })
+    expect(draft.draft.look).toContainEqual({ key: 'place', label: 'Google Maps', why: 'Not on Google Maps: found by its own website', kind: 'doubt' })
+    expect(draft.details?.placeId).toBeUndefined()
+  })
+
+  it('a site that doesn’t say the name is not its site', async () => {
+    const other = '<html><head><title>Rivertown Community Mikvah</title></head><body>' + words + '<p>5 Oak St, Rivertown, PA 19000</p></body></html>'
+    const r = reach({ places: [neighbour], pages: { [site]: other }, findSite: vi.fn(async () => site) })
+    expect(await findGiven('Ohr Madeup Elmtown Mikvah', where, r)).toEqual({ ok: false, why: 'not-found', name: 'Ohr Madeup Elmtown Mikvah' })
+  })
+
+  it('on Maps with no website: a site found is its own only when it gives Maps’ address', async () => {
+    const grill = google({ placeId: 'p-grill', name: 'Madeup Grill', address: '9 Main St, Elmtown, PA 19001, USA', types: ['restaurant'] })
+    const its = 'https://madeupgrill.example/'
+    const agrees = `<html><head><title>Madeup Grill</title></head><body>${words}<p>9 Main St, Elmtown, PA 19001</p></body></html>`
+    const elsewhere = `<html><head><title>Madeup Grill</title></head><body>${words}<p>77 Far Rd, Othertown, OH 44000</p></body></html>`
+    const a = await findGiven('Madeup Grill Elmtown', where, reach({ places: [grill], pages: { [its]: agrees }, findSite: vi.fn(async () => its) }))
+    expect(a).toMatchObject({ ok: true, found: { website: its, address: '9 Main St, Elmtown, PA 19001, USA', place: { placeId: 'p-grill' } } })
+    // A same-named place somewhere else: Maps' place is kept, without a website.
+    const b = await findGiven('Madeup Grill Elmtown', where, reach({ places: [grill], pages: { [its]: elsewhere }, findSite: vi.fn(async () => its) }))
+    expect(b).toMatchObject({ ok: true, found: { website: null, place: { placeId: 'p-grill' } } })
+  })
+
+  it('on Maps with a website: the web is not searched', async () => {
+    const findSite = vi.fn(async () => 'https://x.example/')
+    const shul = google({ placeId: 'p-shul', name: 'Made-up Shul', address: '12 Elm St, Made-up City, PA', website: 'https://madeupshul.example/', types: ['synagogue'] })
+    await findGiven('Made-up Shul', where, reach({ places: [shul], findSite }))
+    expect(findSite).not.toHaveBeenCalled()
+  })
+
+  it('two witnesses: a place whose own site gives another address is flagged, not trusted', async () => {
+    const shul = google({ placeId: 'p-shul', name: 'Made-up Shul', address: '12 Elm St, Made-up City, PA 19000, USA', website: 'https://madeupshul.example/', types: ['synagogue'] })
+    const moved = `<html><head><title>Made-up Shul</title></head><body>${words}<p>Find us at 40 Birch Ave, Made-up City, PA 19000</p></body></html>`
+    const same = `<html><head><title>Made-up Shul</title></head><body>${words}<p>12 Elm St, Made-up City, PA 19000</p></body></html>`
+    const draftWith = async (body: string) => {
+      const r = reach({ places: [shul], pages: { 'https://madeupshul.example/': body } })
+      const got = await findGiven('Made-up Shul', where, r)
+      if (!got.ok) throw new Error('not found')
+      return (await fillDraft(got.found, { community }, r)).draft.look.filter((l) => l.key === 'address')
+    }
+    expect(await draftWith(moved)).toEqual([{ key: 'address', label: 'Address', why: 'Its site gives another: 40 Birch Ave, Made-up City, PA 19000', kind: 'doubt' }])
+    expect(await draftWith(same)).toEqual([])
+  })
+})
+
 describe('what a thing given would be taken for, before it’s sent', () => {
   const streets = Array.from({ length: 12 }, (_, i) => `<p>Made-up Place ${i} at ${100 + i} Oak Street</p>`).join('')
   const pages = {
