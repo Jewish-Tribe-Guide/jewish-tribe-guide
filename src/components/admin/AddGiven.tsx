@@ -222,11 +222,13 @@ export default function AddGiven({ token, categories }: { token: string; categor
           </Numbered>
           <textarea id="add-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder="Optional. It’s kept with the draft in To do" className={`${adminInputClass} resize-none`} />
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <button type="submit" disabled={!text.trim()} className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-[0.9375rem] font-bold text-white disabled:cursor-default disabled:bg-slate-300">
+        {/* A phone: the button across, its line under it (the user, Dec
+            24); a computer: the two side by side (board M2). */}
+        <div data-testid="add-send" className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-4">
+          <button type="submit" disabled={!text.trim()} className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-[0.9375rem] font-bold text-white disabled:cursor-default disabled:bg-slate-300 md:w-auto">
             Add it
           </button>
-          <p className="m-0 min-w-0 flex-1 basis-60 text-[0.875rem] text-slate-600">It becomes a draft in To do. Nothing goes on the site until you approve it.</p>
+          <p className="m-0 min-w-0 text-center text-[0.875rem] text-slate-600 md:flex-1 md:text-left">It becomes a draft in To do. Nothing goes on the site until you approve it.</p>
         </div>
       </form>
       {sent.length > 0 && (

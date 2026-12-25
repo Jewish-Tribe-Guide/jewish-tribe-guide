@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HeaderCollapseProvider, useCollapseHeader } from '@/lib/headerVisibility'
+import { HeaderCollapseProvider } from '@/lib/headerVisibility'
 import LocationControl, { type LocationControls } from './LocationControl'
 import { CommunityProvider } from '@/lib/communityContext'
 import { makeCommunity } from '@/test/providerFixtures'
@@ -40,7 +40,10 @@ function renderControl(c: LocationControls) {
   )
 }
 
-afterEach(() => cleanup())
+afterEach(() => {
+  cleanup()
+  window.localStorage.clear()
+})
 
 describe('LocationControl — the header pill', () => {
   it('still reads "Set location" for typed text with no resolved coords', () => {
@@ -68,150 +71,125 @@ describe('LocationControl — the header pill', () => {
   })
 })
 
-// Regression coverage for: on the mobile map, the popover opened by the
-// map's own pin button (while the header is collapsed — see this
-// component's own doc on `collapsed`/`mapAnchor`) sometimes painted BENEATH
-// the map itself, unclickable, even after it out-ranked the map's z-50 —
-// Chromium's own layer-squashing against the map's heavy internal
-// compositing (Google Maps) proved unreliable to beat with a z-index alone,
-// confirmed live across repeated reloads of a real deployment. Portaling to
-// `document.body` sidesteps the question: being the LAST element in the DOM
-// guarantees topmost paint order regardless of any ancestor's stacking
-// context, the map's included.
-function Collapser() {
-  useCollapseHeader(true)
-  return null
-}
-
-describe('LocationControl — collapsed (mobile map)', () => {
-  it("portals the popover to document.body, not left as a descendant the map's own layer could still paint over", () => {
-    const { container } = render(
-      <HeaderCollapseProvider>
-        <Collapser />
-        <LocationControl controls={controls()} />
-      </HeaderCollapseProvider>,
-    )
-
-    act(() => {
-      document.dispatchEvent(new CustomEvent('jpc:toggle-location', { detail: {} }))
-    })
-
-    const popoverHeading = screen.getByText('Where should distances be measured from?')
-    expect(container.contains(popoverHeading)).toBe(false)
-    expect(document.body.contains(popoverHeading)).toBe(true)
-  })
-
-  // The outside-click-closes handler checks DOM containment (`.contains()`)
-  // against the popover's own ref — which, once portaled out of this
-  // component's own wrapper, is no longer found by walking that wrapper's
-  // descendants. Without also checking the portaled node directly, any tap
-  // inside the popover (the address field, "Share my live location") read
-  // as an outside tap and closed it before the real click could land.
-  it('a click inside the portaled popover does not close it', async () => {
-    const user = userEvent.setup()
-    render(
-      <HeaderCollapseProvider>
-        <Collapser />
-        <LocationControl controls={controls()} />
-      </HeaderCollapseProvider>,
-    )
-
-    act(() => {
-      document.dispatchEvent(new CustomEvent('jpc:toggle-location', { detail: {} }))
-    })
-
-    await user.click(screen.getByRole('textbox', { name: 'Your address' }))
-
-    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
-  })
-})
-
-// The user, Dec 11: a phone's category page lost its "Distances from
-// central Philadelphia" line; the sheet behind the pin says it instead, in
-// its address box, as real text ("it should be real since that's the real
-// location"), selected on a tap so typing replaces it.
-function InCommunity({ start = '' }: { start?: string }) {
+// Boards T1 to T3 (Dec 24), drawn from DoorDash's address sheet: one
+// list, in a sheet from the bottom on a phone and a window on a computer.
+// The community's centre is still said as real text (the user, Dec 11:
+// "it should be real since that's the real location"), now as a row.
+function InCommunity({ start = '', over = {} }: { start?: string; over?: Partial<LocationControls> }) {
   const [address, setAddress] = useState(start)
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(start ? { lat: 1, lng: 1 } : null)
   return (
     <CommunityProvider community={makeCommunity({ region: 'Philadelphia' })} communities={[]}>
       <HeaderCollapseProvider>
-        <LocationControl controls={controls({ address, onAddressChange: setAddress, coords: start ? { lat: 1, lng: 1 } : null })} />
+        <LocationControl controls={controls({ address, coords, onAddressChange: setAddress, onCoords: setCoords, ...over })} />
       </HeaderCollapseProvider>
     </CommunityProvider>
   )
 }
+const use = (...list: { label: string; lat: number; lng: number }[]) => window.localStorage.setItem('jpc:used-locations', JSON.stringify(list))
+const rows = (testId: string) => screen.queryAllByTestId(testId).map((r) => r.textContent)
 
-describe('LocationControl — where distances are from', () => {
-  it('shows the community’s centre in the box as real text, selected on a tap', async () => {
+describe('LocationControl, the list', () => {
+  it('opens on the search box, then Nearby: current location and the centre, which is in use with nothing set', async () => {
     const user = userEvent.setup()
     render(<InCommunity />)
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    const box = screen.getByRole('textbox', { name: 'Your address' }) as HTMLInputElement
-    expect(box).toHaveValue('Central Philadelphia')
-    await user.click(box)
-    expect([box.selectionStart, box.selectionEnd]).toEqual([0, 'Central Philadelphia'.length])
+    const list = screen.getByTestId('location-list')
+    expect(within(list).getByRole('textbox', { name: 'Search for an address' })).toHaveValue('')
+    expect(within(list).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Nearby'])
+    expect(rows('location-current')).toEqual(['Use current locationWhere you are now'])
+    expect(rows('location-centre')).toEqual(['Central PhiladelphiaDistances count from here'])
+    expect(screen.getByTestId('location-centre').dataset.on).toBe('true')
+    // No question to read.
+    expect(screen.queryByText(/Where should distances/)).toBeNull()
   })
 
-  it('typing replaces it, and deleting back to nothing leaves the box empty', async () => {
+  it('places used before are offered, and picking one sets it and closes', async () => {
     const user = userEvent.setup()
-    render(<InCommunity />)
+    use({ label: '12 Made-up St, Philadelphia, PA 19100, USA', lat: 2, lng: 3 }, { label: 'Made-up Hospital', lat: 4, lng: 5 })
+    const onCoords = vi.fn()
+    const onAddressChange = vi.fn()
+    render(<InCommunity over={{ onCoords, onAddressChange }} />)
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    const box = screen.getByRole('textbox', { name: 'Your address' })
-    await user.click(box)
-    await user.keyboard('5')
-    expect(box).toHaveValue('5')
-    await user.keyboard('{Backspace}')
-    expect(box).toHaveValue('')
-    expect(box).toHaveAttribute('placeholder', 'Enter your address')
+    expect(rows('location-used')).toEqual(['12 Made-up StPhiladelphia, PA 19100', 'Made-up Hospital'])
+    await user.click(screen.getAllByTestId('location-used')[1])
+    expect(onAddressChange).toHaveBeenCalledWith('Made-up Hospital')
+    expect(onCoords).toHaveBeenCalledWith({ lat: 4, lng: 5 })
+    expect(screen.queryByTestId('location-list')).toBeNull()
+    // The one picked is now the first of them.
+    expect(JSON.parse(window.localStorage.getItem('jpc:used-locations')!).map((u: { label: string }) => u.label)).toEqual(['Made-up Hospital', '12 Made-up St, Philadelphia, PA 19100, USA'])
   })
 
-  it('shows an address the visitor set, not the centre', async () => {
+  it('the one in use is tinted and says so; the centre row clears it', async () => {
     const user = userEvent.setup()
-    render(<InCommunity start="232 S 15th St" />)
-    await user.click(screen.getByRole('button', { name: '232 S 15th St' }))
-    expect(screen.getByRole('textbox', { name: 'Your address' })).toHaveValue('232 S 15th St')
+    use({ label: 'Made-up Hospital', lat: 1, lng: 1 })
+    const onCoords = vi.fn()
+    render(<InCommunity start="Made-up Hospital" over={{ onCoords }} />)
+    await user.click(screen.getByRole('button', { name: 'Made-up Hospital' }))
+    expect(rows('location-used')).toEqual(['Made-up HospitalDistances count from here'])
+    expect(screen.getByTestId('location-used').dataset.on).toBe('true')
+    expect(rows('location-centre')).toEqual(['Central PhiladelphiaThe middle of the community'])
+    await user.click(screen.getByTestId('location-centre'))
+    expect(onCoords).toHaveBeenCalledWith(null)
+    expect(screen.queryByTestId('location-list')).toBeNull()
   })
 
-  it('outside a community (the admin’s preview) the box is empty and asks for an address', async () => {
+  it('a place in use that was never kept (a listing’s “I’m here”) is still shown as the one in use', async () => {
+    const user = userEvent.setup()
+    render(<InCommunity start="Made-up Hotel" />)
+    await user.click(screen.getByRole('button', { name: 'Made-up Hotel' }))
+    expect(rows('location-used')).toEqual(['Made-up HotelDistances count from here'])
+  })
+
+  // Typing used to clear the place in use at the first letter.
+  it('typing changes nothing that’s set, and swaps the list for the search', async () => {
+    const user = userEvent.setup()
+    const onCoords = vi.fn()
+    const onAddressChange = vi.fn()
+    render(<InCommunity start="Made-up Hospital" over={{ onCoords, onAddressChange }} />)
+    await user.click(screen.getByRole('button', { name: 'Made-up Hospital' }))
+    await user.type(screen.getByRole('textbox', { name: 'Search for an address' }), '12 Made')
+    expect(onCoords).not.toHaveBeenCalled()
+    expect(onAddressChange).not.toHaveBeenCalled()
+    expect(screen.queryByTestId('location-current')).toBeNull()
+    expect(screen.queryByTestId('location-used')).toBeNull()
+  })
+
+  it('Use current location starts tracking; live, it’s the one in use, with Stop', async () => {
+    const user = userEvent.setup()
+    const onStartTracking = vi.fn()
+    const onStopTracking = vi.fn()
+    renderControl(controls({ onStartTracking }))
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByTestId('location-current'))
+    expect(onStartTracking).toHaveBeenCalledTimes(1)
+    cleanup()
+    renderControl(controls({ tracking: true, address: 'Current location', coords: { lat: 1, lng: 1 }, onStopTracking }))
+    await user.click(screen.getByRole('button', { name: 'Live' }))
+    expect(rows('location-current')).toEqual(['Use current locationLive, updating as you moveStop'])
+    expect(screen.getByTestId('location-current').dataset.on).toBe('true')
+    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    expect(onStopTracking).toHaveBeenCalledTimes(1)
+  })
+
+  it('outside a community (the admin’s preview): no centre row, and it still opens', async () => {
     const user = userEvent.setup()
     renderControl(controls())
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    const box = screen.getByRole('textbox', { name: 'Your address' })
-    expect(box).toHaveValue('')
-    expect(box).toHaveAttribute('placeholder', 'Enter your address')
+    expect(screen.getByRole('textbox', { name: 'Search for an address' })).toBeInTheDocument()
+    expect(screen.queryByTestId('location-centre')).toBeNull()
+  })
+
+  it('a reason tracking failed is said under the row, and opens the list by itself unless it was silent', () => {
+    renderControl(controls({ geoError: 'Location is turned off for this site.' }))
+    expect(screen.getByText('Location is turned off for this site.')).toBeInTheDocument()
+    cleanup()
+    renderControl(controls({ geoError: 'Location is turned off for this site.', geoErrorSilent: true }))
+    expect(screen.queryByTestId('location-list')).toBeNull()
   })
 })
 
-// The user, Dec 11: tapping a listing to close the location box also
-// opened the listing. The tap that closes it must do nothing else.
-describe('LocationControl — the tap that closes it', () => {
-  it('on a computer, closes the box and does not reach what was under it', async () => {
-    const user = userEvent.setup()
-    const behind = vi.fn()
-    render(
-      <>
-        <button onClick={behind}>A listing</button>
-        <HeaderCollapseProvider>
-          <LocationControl controls={controls()} />
-        </HeaderCollapseProvider>
-      </>,
-    )
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
-    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'A listing' }))
-    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
-    expect(behind).not.toHaveBeenCalled()
-    // Only that one tap: the next one works.
-    await user.click(screen.getByRole('button', { name: 'A listing' }))
-    expect(behind).toHaveBeenCalledTimes(1)
-  })
-})
-
-// A sheet from the bottom was tried on a phone and taken back (the user,
-// Dec 11: "still janky… put it back to how it was before where it came
-// from up top"): a phone gets the box from the top, like a computer, and
-// its closing tap doesn't reach what's under it either.
-describe('LocationControl — on a phone, the box from the top', () => {
+describe('LocationControl, what holds the list', () => {
   const desktopMatchMedia = window.matchMedia
   afterEach(() => { window.matchMedia = desktopMatchMedia })
   function asPhone() {
@@ -222,40 +200,38 @@ describe('LocationControl — on a phone, the box from the top', () => {
     })) as typeof window.matchMedia
   }
 
-  it('opens the box with its question, not a sheet', async () => {
-    asPhone()
+  it('a computer: a window named Set location, the box focused, Done and Escape close it', async () => {
     const user = userEvent.setup()
-    renderControl(controls())
+    render(<InCommunity />)
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByText('Where should distances be measured from?')).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Your address' })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Set location' })
+    await vi.waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'Search for an address' })).toHaveFocus())
+    await user.click(within(dialog).getByRole('button', { name: 'Done' }))
+    expect(screen.queryByRole('dialog', { name: 'Set location' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Set location' })).toBeNull()
   })
 
-  it('spans the screen under the header, not hung from the pin', async () => {
+  // Dec 11's sheet was taken back because an iPhone's keyboard came up
+  // over it: this one keeps the keyboard down until the box is tapped.
+  it('a phone: a sheet named Set location, and the keyboard waits for a tap in the box', async () => {
     asPhone()
     const user = userEvent.setup()
-    const { container } = renderControl(controls())
+    render(<InCommunity />)
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    const box = screen.getByText('Where should distances be measured from?').parentElement!
-    expect(container.contains(box)).toBe(false)
-    expect(box.className.split(' ')).toEqual(expect.arrayContaining(['fixed', 'inset-x-3']))
-    expect(box.style.top).toMatch(/px$/)
+    const sheet = screen.getByRole('dialog', { name: 'Set location' })
+    expect(within(sheet).getByRole('textbox', { name: 'Search for an address' })).not.toHaveFocus()
+    expect(within(sheet).getByRole('button', { name: 'Done' })).toBeInTheDocument()
   })
 
-  it('the tap that closes it does not reach what was under it', async () => {
-    asPhone()
-    const user = userEvent.setup()
-    const behind = vi.fn()
-    render(
-      <HeaderCollapseProvider>
-        <LocationControl controls={controls()} />
-        <button type="button" onClick={behind}>A listing</button>
-      </HeaderCollapseProvider>,
-    )
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
-    await user.click(screen.getByRole('button', { name: 'A listing' }))
-    expect(screen.queryByText('Where should distances be measured from?')).not.toBeInTheDocument()
-    expect(behind).not.toHaveBeenCalled()
+  it('the Map’s pin and other screens open it by event', () => {
+    render(<InCommunity />)
+    act(() => void document.dispatchEvent(new CustomEvent('jpc:toggle-location')))
+    expect(screen.getByTestId('location-list')).toBeInTheDocument()
+    act(() => void document.dispatchEvent(new CustomEvent('jpc:toggle-location')))
+    expect(screen.queryByTestId('location-list')).toBeNull()
+    act(() => void document.dispatchEvent(new CustomEvent('jpc:open-location')))
+    expect(screen.getByTestId('location-list')).toBeInTheDocument()
   })
 })

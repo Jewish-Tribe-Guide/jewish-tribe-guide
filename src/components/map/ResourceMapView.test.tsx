@@ -1337,7 +1337,7 @@ describe('ResourceMapView — the map’s own location control', () => {
     renderFullscreen(controls)
 
     await user.click(screen.getByRole('button', { name: 'Set location' }))
-    await user.click(screen.getByRole('button', { name: /Share my live location/ }))
+    await user.click(screen.getByTestId('location-current'))
 
     expect(controls.onStartTracking).toHaveBeenCalled()
   })
