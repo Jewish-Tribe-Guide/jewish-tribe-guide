@@ -44,6 +44,21 @@ describe('Meat, Dairy or Parve from a kosher list', () => {
     expect(listFoodType({ name: 'Golden Wok', kind: 'Restaurant', food_type: 'Dairy' }, labelled, names).value).toBe('')
   })
 
+  // The Vaad of the Five Towns' shape (the rehearsal, Dec 24): a row a
+  // place, its name, town, Meat or Dairy and kind on one line.
+  it('reads the rest of the name’s own line, where a list is a row a place', () => {
+    const rows = ['Name Town Type Kind', 'Golden Wok Elmtown Meat Restaurant', 'Sweet Spoon Rivertown Dairy Restaurant, Cafe', 'Bagel Bin on Main Elmtown Dairy Parve Cafe, Bagels', 'Bagel Bin Hilltown Parve Bakery', 'Corner Market Elmtown Supermarket'].join('\n')
+    const listed = ['Golden Wok', 'Sweet Spoon', 'Bagel Bin on Main', 'Bagel Bin', 'Corner Market']
+    expect(listFoodType({ name: 'Golden Wok', kind: 'Restaurant', food_type: 'Meat' }, rows, listed)).toMatchObject({ value: 'Meat' })
+    expect(listFoodType({ name: 'Sweet Spoon', kind: 'Restaurant, Cafe', food_type: 'Dairy' }, rows, listed).value).toBe('Dairy')
+    // Its own row, not the row of a longer name that begins the same.
+    expect(listFoodType({ name: 'Bagel Bin', kind: 'Bakery', food_type: 'Parve' }, rows, listed).value).toBe('Parve')
+    // A row that names two says nothing; so does one the AI got wrong, and one that names none.
+    expect(listFoodType({ name: 'Bagel Bin on Main', kind: 'Cafe, Bagels', food_type: 'Dairy' }, rows, listed).value).toBe('')
+    expect(listFoodType({ name: 'Golden Wok', kind: 'Restaurant', food_type: 'Dairy' }, rows, listed).value).toBe('')
+    expect(listFoodType({ name: 'Corner Market', kind: 'Supermarket', food_type: 'Meat' }, rows, listed).value).toBe('')
+  })
+
   it('takes Pareve as Parve, and nothing that isn’t a choice', () => {
     expect(asFoodType('Pareve')).toBe('Parve')
     expect(asFoodType('meat')).toBe('Meat')

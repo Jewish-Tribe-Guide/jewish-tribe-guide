@@ -145,3 +145,50 @@ export const partHash = (hash: string) => `part:${hash}`
 /** How many of a list's new places one night drafts: the rest wait for the
  *  next night, when the page is read again. */
 export const LIST_NEW_PER_NIGHT = 10
+
+// ── A place already waiting that the list names (Dec 24) ──────────────────
+// A rehearsal gave three restaurants by name, then their certifier's list.
+// The list drafted 79 places with its hechsher and passed over those
+// three, which were waiting in To do with "Its site names no certifier":
+// a place already waiting was only counted. The list names them too, so
+// it says the same of them.
+
+/** A new place waiting in To do, as the run reads it. */
+export type WaitingDraft = { id: string; payload: Record<string, unknown>; note?: string | null }
+
+/** The waiting drafts the list names, each with what the list says of it
+ *  put in where the draft has nothing: its certifier, where the page's
+ *  hechsher has that choice, and its Meat, Dairy or Parve. Marked as the
+ *  list's, and no longer something to look at as blank. A fact the draft
+ *  has already is left as it is; a draft with nothing to gain isn't
+ *  returned. Changes nothing itself. */
+export function waitingNamedOnList(who: string, url: string, places: readonly ListedPlace[], waiting: readonly WaitingDraft[], categories: readonly CategoryConfig[]): WaitingDraft[] {
+  const out: WaitingDraft[] = []
+  for (const w of waiting) {
+    const p = w.payload as { name?: string; address?: string; category?: string; details?: Record<string, unknown>; draft?: { sources?: Record<string, unknown>; look?: { key: string; kind: string }[] } }
+    const category = categories.find((c) => c.id === p.category)
+    const f = category ? draftFieldsOf(category) : null
+    if (!p.name || !f?.hechsher) continue
+    const listed = places.find((l) => knownByName(l, [{ name: p.name!, address: p.address ?? null }]))
+    if (!listed) continue
+    const details = { ...(p.details ?? {}) }
+    const gave: string[] = []
+    const blank = (key: string) => details[key] === undefined || details[key] === null || details[key] === '' || (Array.isArray(details[key]) && (details[key] as unknown[]).length === 0)
+    const cert = agencyChoice(who, f.hechsher.options ?? [])
+    if (cert && blank(f.hechsher.key)) {
+      details[f.hechsher.key] = cert
+      gave.push(f.hechsher.key)
+    }
+    const type = f.foodType && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
+    if (f.foodType && type && blank(f.foodType.key)) {
+      details[f.foodType.key] = type.value
+      gave.push(f.foodType.key)
+    }
+    if (gave.length === 0) continue
+    // A draft says where each fact came from and what to look at; a place
+    // sent some other way has neither, and gets only the facts.
+    const draft = p.draft ? { ...p.draft, sources: { ...(p.draft.sources ?? {}), ...Object.fromEntries(gave.map((k) => [k, { from: 'list', url }])) }, look: (p.draft.look ?? []).filter((l) => !(l.kind === 'blank' && gave.includes(l.key))) } : undefined
+    out.push({ id: w.id, note: w.note ?? null, payload: { ...w.payload, details, ...(draft ? { draft } : {}) } })
+  }
+  return out
+}

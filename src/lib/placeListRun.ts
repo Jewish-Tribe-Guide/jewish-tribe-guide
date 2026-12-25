@@ -23,12 +23,12 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceList, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, type ListGone } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { confirmFromSource } from '@/lib/sourceConfirm'
-import { listPendingSubmissions, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
+import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { listCheck, listDifference, type Watch, type WatchOutcome } from '@/lib/watches'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
@@ -55,7 +55,7 @@ export type ListGuide = {
   /** The guide's places, live and archived. */
   rows: ResourceRow[]
   /** New places waiting in To do, from anyone. */
-  pending: { id: string; payload: Record<string, unknown> }[]
+  pending: { id: string; payload: Record<string, unknown>; note?: string | null }[]
   /** Everything filed from this list before. */
   earlier: Earlier[]
 }
@@ -72,6 +72,9 @@ export type ListRunReach = {
   fileNew: (community: string, draft: DraftSubmission) => Promise<void>
   fileGone: (community: string, gone: ListGone<ResourceRow>, payload: ResourceSubmission, note: string, by: { name: string }) => Promise<void>
   confirm: (community: string, ids: readonly string[], who: string) => Promise<number>
+  /** A new place waiting in To do, with what the list says of it put in.
+   *  False when it's no longer waiting (decided meanwhile). */
+  amend: (community: string, id: string, payload: ResourceSubmission, note: string | null) => Promise<boolean>
 }
 
 async function readGuide(community: string, url: string): Promise<ListGuide> {
@@ -92,7 +95,7 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
     community: c,
     categories,
     rows,
-    pending: pending.filter((s) => s.operation === 'create' && s.target_type === 'listing').map((s) => ({ id: s.id, payload: s.payload as Record<string, unknown> })),
+    pending: pending.filter((s) => s.operation === 'create' && s.target_type === 'listing').map((s) => ({ id: s.id, payload: s.payload as Record<string, unknown>, note: (s as { note?: string | null }).note ?? null })),
     earlier: [...((drafts.data ?? []) as Earlier[]), ...((cards.data ?? []) as Earlier[])],
   }
 }
@@ -121,6 +124,7 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
     fileNew: async (community, draft) => void (await submitListingCreate(community, draft)),
     fileGone: async (community, gone, payload, note, by) => void (await submitListingUpdate(community, gone.listing.id, payload, note, by)),
     confirm: (community, ids, who) => confirmFromSource(community, ids, who, [KOSHER_SECTION]),
+    amend: replacePendingSuggestion,
   }
 }
 
@@ -177,6 +181,17 @@ export async function runPlaceListWatch(
     const p = s.payload as { name?: string; address?: string; category?: string; details?: Record<string, unknown> }
     return { ...knownPlace(s.id, p.name ?? '', p.details, byId.get(p.category ?? '')), address: p.address ?? null }
   })
+
+  // ── Places already waiting that the list names ──────────────────────────
+  // Given by name before the list was: the list says its certifier and
+  // its Meat, Dairy or Parve of them too (waitingNamedOnList). Only from
+  // a list read whole, as with what it says has left.
+  let amended = 0
+  if (read.whole && read.notOnPage === 0) {
+    for (const w of waitingNamedOnList(who, url, read.places, guide.pending, guide.categories)) {
+      if (await reach.amend(community, w.id, w.payload as unknown as ResourceSubmission, w.note ?? null).catch(() => false)) amended++
+    }
+  }
 
   // ── Places on the list the guide lacks ──────────────────────────────────
   const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address })), ...waiting]
@@ -238,6 +253,7 @@ export async function runPlaceListWatch(
   const differences = [
     ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
     ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
+    ...(amended ? [`${amended} waiting in To do ${amended === 1 ? 'is' : 'are'} on the list: its certifier put on ${amended === 1 ? 'it' : 'them'}`] : []),
   ]
   const note = held
     ? 'Most of its places looked gone at once, so the page may have changed: none is said to have left.'
