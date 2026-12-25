@@ -14,7 +14,9 @@ import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
 // - an eruv's sender: read for up or down, live at once;
 // - a watched shul newsletter: read and filed for an admin;
 // - a newsletter from a sender the guide doesn't have: kept, waiting in
-//   To do for an admin to say whose it is (board N1, Dec 7);
+//   To do for an admin to say whose it is (board N1, Dec 7), unless its
+//   address is at one place's own website: then it's linked to that place
+//   and read (Dec 24);
 // - anything else from a person: forwarded to the community's admins,
 //   Reply-To the sender. Automatic mail (out-of-office, bounces) and a
 //   sender an admin chose to ignore are dropped; a confirmation or receipt
@@ -96,12 +98,8 @@ export async function POST(request: Request) {
     }
 
     const email = { ...toNewsletterEmail(received, await attachmentOf(resend, data.email_id, received.attachments)), receivedId: data.email_id }
-    const newsletter = await receiveNewsletter(community.slug, email, {
-      apiKey: process.env.OPENAI_API_KEY ?? '',
-      communityName: community.name,
-      where: community,
-      tellAdmins: true,
-    })
+    const reading = { apiKey: process.env.OPENAI_API_KEY ?? '', communityName: community.name, where: community, tellAdmins: true }
+    const newsletter = await receiveNewsletter(community.slug, email, reading)
     if (newsletter.status !== 'unknown' && newsletter.status !== 'not_newsletter') {
       said(newsletter.status)
       return Response.json({ ok: true, ...newsletter })
@@ -109,9 +107,11 @@ export async function POST(request: Request) {
 
     if (isAutomatic(received.headers, received.from)) return Response.json({ ok: true, status: said('automatic') })
     // A newsletter or list the guide doesn't have yet: its sender waits in
-    // To do, once, however many it sends (until Dec 7 it was dropped).
+    // To do, once, however many it sends (until Dec 7 it was dropped). One
+    // whose address is at a place's own website links itself and is read
+    // (Dec 24).
     if (isNewsletterMail(received.headers)) {
-      const kept = await keepNewSender(community.slug, email)
+      const kept = await keepNewSender(community.slug, email, undefined, reading)
       return Response.json({ ok: true, ...kept, status: said(kept.status) })
     }
     await sendForwardedEmail(community.slug, {

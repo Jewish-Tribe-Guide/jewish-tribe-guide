@@ -464,6 +464,15 @@ describe('Newsletters', () => {
 
   // The Newsletters page (Oct 29, drawing 18b): each with its address,
   // its watch for linking one to its shul.
+  // Dec 24: a sender an admin took off is kept, marked, with no email: it
+  // isn't "to link" until its next email comes.
+  it('leaves out a sender an admin took off, until its next email', () => {
+    const off = news('gone', { resourceId: null, active: false, lastCheck: { answered: true } as never })
+    expect(newsletterLines([off])).toEqual([])
+    const back = news('gone', { resourceId: null, active: false, lastCheck: { answered: true, email: { subject: 'x' } } as never })
+    expect(newsletterLines([back]).map((l) => l.status)).toEqual(['Not linked to a shul'])
+  })
+
   it('lists each for the Newsletters page with its address and watch', () => {
     const lines = newsletterLines([news('a', { pageChangedAt: night(WATCHES_AT, 1) }), news('d', { resourceId: null, active: false })], {
       readsOf: () => null,
