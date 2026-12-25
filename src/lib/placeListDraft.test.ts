@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { draftList, withCertifier } from './placeListDraft'
+import { draftList, listedShop, withCertifier } from './placeListDraft'
 import type { DraftReach, DraftSubmission } from './placeDraftRun'
 import type { CategoryConfig } from './categories'
 import type { PlaceSync } from './googlePlaces'
@@ -98,7 +98,7 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
   const options = (c: CategoryConfig | undefined) => c?.detailFields.find((f) => f.key === 'kosherCert')?.options?.map((o) => o.value)
 
   it('is added when it isn’t one, and its places can then say it', async () => {
-    const got = withCertifier([shuls, food], 'Another Vaad')!
+    const [got] = withCertifier([shuls, food], 'Another Vaad')
     expect(got.added).toBe('Another Vaad')
     expect(options(got.category)).toEqual(['Made-up Vaad', 'Another Vaad'])
     // The page it was given isn't changed.
@@ -110,19 +110,65 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
   })
 
   it('one that is a choice already, however it’s written, adds nothing', () => {
-    expect(withCertifier([food], 'Made-up Vaad')).toBeNull()
-    expect(withCertifier([food], 'Made-up Vaad of Greater Made-up City')).toBeNull()
+    expect(withCertifier([food], 'Made-up Vaad')).toEqual([])
+    expect(withCertifier([food], 'Made-up Vaad of Greater Made-up City')).toEqual([])
   })
 
   it('a name that isn’t plainly a certifier’s adds nothing: a page titled Home is no certifier', () => {
-    expect(withCertifier([food], 'Home')).toBeNull()
-    expect(withCertifier([food], 'GoDaddy')).toBeNull()
-    expect(withCertifier([food], '')).toBeNull()
+    expect(withCertifier([food], 'Home')).toEqual([])
+    expect(withCertifier([food], 'GoDaddy')).toEqual([])
+    expect(withCertifier([food], '')).toEqual([])
     // An agency known here is added by its name.
-    expect(withCertifier([food], 'Star-K')?.added).toBe('Star-K')
+    expect(withCertifier([food], 'Star-K')[0]?.added).toBe('Star-K')
   })
 
   it('a guide with no page that has a hechsher adds nothing', () => {
-    expect(withCertifier([shuls], 'Another Vaad')).toBeNull()
+    expect(withCertifier([shuls], 'Another Vaad')).toEqual([])
+  })
+})
+
+// The rehearsal, Dec 24: a certifier's supermarkets were filed under Food.
+// With a certification field on the page of shops, shown only for a
+// Kosher Store, they go there as Kosher Stores with their certifier.
+describe('a list’s shops, on the page of shops', () => {
+  const cert = (options: string[]) => ({ key: 'kosherCert', type: 'select', label: 'Kosher Certification', holds: 'hechsher', options: options.map((v) => ({ value: v, label: v })), showIf: { field: 'isKosher', equals: 'Kosher Store' } })
+  const shops = {
+    id: 'shops', label: 'Shop', pluralLabel: 'Shops', active: true,
+    detailFields: [{ key: 'isKosher', type: 'select', label: 'Kosher Store', options: [{ value: 'Kosher Store', label: 'Kosher Store' }, { value: 'Kosher Items', label: 'Kosher Items' }] }, cert(['Made-up Vaad']), { key: 'm', type: 'tags', label: 'Kosher items available', countLabel: 'kosher item', showCountInHeader: true }],
+  } as unknown as CategoryConfig
+  const eats = { ...food, detailFields: [...food.detailFields, { key: 'dishes', type: 'tags', label: 'Main dishes', countLabel: 'dish', showCountInHeader: true }] } as unknown as CategoryConfig
+  const rows = [{ name: 'Made-up Market', kind: 'Supermarket' }, { name: 'Made-up Grill', kind: 'Restaurant', food_type: 'Meat' }, { name: 'Made-up Butcher', kind: 'Butcher' }, { name: 'Made-up Bagels', kind: 'Restaurant, Grocery' }]
+  const places = [g('1', 'Made-up Market', { types: ['supermarket'] }), g('2', 'Made-up Grill', { types: ['restaurant'] }), g('3', 'Made-up Butcher'), g('4', 'Made-up Bagels', { types: ['restaurant'] })]
+  const drafted = async (categories: CategoryConfig[]) => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, { ...base, categories }, reach(places, rows), { ...forever, file: async (d) => void filed.push(d) })
+    return Object.fromEntries(filed.map((d) => [d.name, d]))
+  }
+
+  it('what the list calls a shop is one; a shop that is also somewhere to eat isn’t', () => {
+    expect(['Supermarket', 'Butcher', 'Grocery', 'Fish Store', 'Mini Market'].map((kind) => listedShop({ kind }))).toEqual([true, true, true, true, true])
+    expect(['Restaurant', 'Restaurant, Grocery', 'Bakery', 'Cafe, Bagels', 'Caterer', ''].map((kind) => listedShop({ kind }))).toEqual([false, false, false, false, false, false])
+  })
+
+  // Shops stands before Eats, as Grocery stands before Food in a guide.
+  it('shops go to the page of shops as Kosher Stores, with the certifier; everything else to the page of dishes', async () => {
+    const got = await drafted([shops, shuls, eats])
+    expect(Object.fromEntries(Object.entries(got).map(([name, d]) => [name, d.category]))).toEqual({ 'Made-up Market': 'shops', 'Made-up Butcher': 'shops', 'Made-up Grill': 'restaurant', 'Made-up Bagels': 'restaurant' })
+    expect(got['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad', isKosher: 'Kosher Store' })
+    expect(got['Made-up Market'].draft.sources.isKosher).toEqual({ from: 'list', url: 'https://vaad.example/list' })
+    // A restaurant's page has no such gate, and gets no such answer.
+    expect(got['Made-up Grill'].details).toMatchObject({ kosherCert: 'Made-up Vaad', t: 'Meat' })
+    expect(got['Made-up Grill'].details.isKosher).toBeUndefined()
+  })
+
+  it('where the page of shops has no certification field, they stay on the one page that has, as before', async () => {
+    const plain = { ...shops, detailFields: shops.detailFields.filter((f) => f.key !== 'kosherCert') } as unknown as CategoryConfig
+    const got = await drafted([plain, shuls, eats])
+    expect(Object.values(got).map((d) => d.category)).toEqual(['restaurant', 'restaurant', 'restaurant', 'restaurant'])
+  })
+
+  it('a new certifier becomes a choice on every page that has the field', () => {
+    const added = withCertifier([shops, shuls, eats], 'Another Vaad')
+    expect(added.map((a) => [a.category.id, a.category.detailFields.find((f) => f.key === 'kosherCert')?.options?.map((o) => o.value)])).toEqual([['shops', ['Made-up Vaad', 'Another Vaad']], ['restaurant', ['Made-up Vaad', 'Another Vaad']]])
   })
 })

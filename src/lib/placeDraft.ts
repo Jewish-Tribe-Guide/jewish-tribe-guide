@@ -80,6 +80,28 @@ export function draftFieldsOf(category: Pick<CategoryConfig, 'detailFields'>): D
   }
 }
 
+/** A page of shops, not of places to eat: its counted list of items is
+ *  goods ("12 kosher items"), not dishes. By the field, never by the
+ *  page's name: an admin can call it anything. */
+export function isShopPage(category: Pick<CategoryConfig, 'detailFields'>): boolean {
+  const items = category.detailFields.find((f) => f.type === 'tags' && f.showCountInHeader)
+  return !!items && (items.countLabel ?? '').trim().toLowerCase().split(/\s+/).at(-1) !== 'dish'
+}
+
+/** The page a certified place goes on: one with a hechsher field. With two
+ *  (Food and Grocery, Dec 24), a shop goes on the page of shops and
+ *  anything else on the other; with one, everything goes on it, as before
+ *  ("a bakery or a grocery on it is still one of its places"). The pages
+ *  are in the admin's order, so Grocery standing before Food sends no
+ *  restaurant to Grocery. */
+export function hechsherPage(categories: readonly CategoryConfig[], shop: boolean): CategoryConfig | null {
+  const live = categories.filter((c) => c.active !== false && !!hechsherFieldOf(c))
+  return live.find((c) => isShopPage(c) === shop) ?? live[0] ?? null
+}
+
+/** Google's kinds for a shop that sells food to take home. */
+const SHOP_TYPES = new Set(['grocery_or_supermarket', 'supermarket'])
+
 /** Google's kinds for a place that sells food (placeMatch.ts keeps the
  *  same list for matching). */
 const FOOD = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery', 'food', 'grocery_or_supermarket', 'supermarket'])
@@ -105,7 +127,7 @@ export function draftCategory(place: { name: string; types: readonly string[] },
   const of = (kind: DraftKind, category: CategoryConfig | undefined) => (category ? { kind, category } : null)
   if (SAYS_MIKVAH.test(place.name)) return of('mikvah', live.find((c) => draftFieldsOf(c).namedHours.length > 0 && !draftFieldsOf(c).minyanim))
   if (place.types.includes('synagogue') || (place.types.some((t) => WORSHIP.has(t)) && SAYS_SHUL.test(place.name))) return of('shul', live.find((c) => !!draftFieldsOf(c).minyanim && !draftFieldsOf(c).hechsher) ?? live.find((c) => !!draftFieldsOf(c).minyanim))
-  if (place.types.some((t) => FOOD.has(t))) return of('food', live.find((c) => !!draftFieldsOf(c).hechsher))
+  if (place.types.some((t) => FOOD.has(t))) return of('food', hechsherPage(live, place.types.some((t) => SHOP_TYPES.has(t)) && !place.types.some((t) => t === 'restaurant' || t === 'bakery' || t === 'cafe')) ?? undefined)
   return null
 }
 

@@ -137,10 +137,8 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
           // can say it (placeListDraft's withCertifier). The one thing this
           // route changes that a visitor can see: a new choice to filter by.
           const more = withCertifier(categories, who)
-          if (more) {
-            await updateCategory(community.slug, more.category.id, { fields: more.category.detailFields })
-            await revalidatePublicContent({ communities: [community.slug] })
-          }
+          for (const page of more) await updateCategory(community.slug, page.category.id, { fields: page.category.detailFields })
+          if (more.length) await revalidatePublicContent({ communities: [community.slug] })
           const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
           if (added) await runAndRecord(added, undefined, undefined, { full: true })
         } catch (err) {

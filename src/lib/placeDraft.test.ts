@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { draftCategory, draftFieldsOf, draftHeadline, draftLook, kindOfPage, readDraft } from './placeDraft'
+import { draftCategory, draftFieldsOf, draftHeadline, draftLook, hechsherPage, isShopPage, kindOfPage, readDraft } from './placeDraft'
 import type { CategoryConfig } from './categories'
 
 const page = (id: string, detailFields: Record<string, unknown>[]) => ({ id, label: id, pluralLabel: id, active: true, detailFields }) as unknown as CategoryConfig
@@ -56,5 +56,34 @@ describe('a draft listing', () => {
     expect(readDraft({ given: 'x', sources: {}, look: [], said: '  ' })).toEqual({ given: 'x', sources: {}, look: [] })
     expect(readDraft(undefined)).toBeNull()
     expect(readDraft({ given: 'x' })).toBeNull()
+  })
+})
+
+// Two pages with a certification field (Dec 24): the page of shops, which
+// stands first in a guide, and the page of places to eat.
+describe('the page a certified place goes on', () => {
+  const cert = { key: 'kosherCert', type: 'select', label: 'Kosher Certification', holds: 'hechsher', options: [] }
+  const shops = { id: 'shops', label: 'Shop', active: true, detailFields: [cert, { key: 'm', type: 'tags', label: 'Items', countLabel: 'kosher item', showCountInHeader: true }] } as never
+  const eats = { id: 'eats', label: 'Eats', active: true, detailFields: [cert, { key: 'dishes', type: 'tags', label: 'Dishes', countLabel: 'dish', showCountInHeader: true }] } as never
+  const bare = { id: 'bare', label: 'Bare', active: true, detailFields: [cert] } as never
+
+  it('a page is one of shops by its list of goods, not by its name', () => {
+    expect([isShopPage(shops), isShopPage(eats), isShopPage(bare)]).toEqual([true, false, false])
+  })
+
+  it('a shop goes on the page of shops, anything else on the other, whichever stands first', () => {
+    expect(hechsherPage([shops, eats], true)?.id).toBe('shops')
+    expect(hechsherPage([shops, eats], false)?.id).toBe('eats')
+    // One page with the field: everything goes on it.
+    expect(hechsherPage([eats], true)?.id).toBe('eats')
+    expect(hechsherPage([shops], false)?.id).toBe('shops')
+    expect(hechsherPage([], true)).toBeNull()
+  })
+
+  it('a supermarket given by name goes on the page of shops; a restaurant doesn’t, though shops stand first', () => {
+    expect(draftCategory({ name: 'Made-up Market', types: ['supermarket', 'food'] }, [shops, eats])?.category.id).toBe('shops')
+    expect(draftCategory({ name: 'Made-up Grill', types: ['restaurant', 'food'] }, [shops, eats])?.category.id).toBe('eats')
+    // A shop with a café in it is somewhere to eat.
+    expect(draftCategory({ name: 'Made-up Cafe Market', types: ['supermarket', 'cafe'] }, [shops, eats])?.category.id).toBe('eats')
   })
 })
