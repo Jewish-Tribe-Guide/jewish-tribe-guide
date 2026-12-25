@@ -48,12 +48,49 @@ describe('the computer home’s feed', () => {
     expect(screen.getAllByTestId('feed-post').map((p) => p.getAttribute('data-kind'))).toEqual(['event', 'open', 'event'])
   })
 
-  it('has no place of the day, and ends', () => {
+  it('has no place of the day, and ends with a way to the rest', () => {
     show()
     expect(screen.getByTestId('home-feed')).not.toHaveTextContent(/place of the day/i)
     expect(screen.getByTestId('home-feed')).not.toHaveTextContent('Description from Google')
-    expect(screen.getByTestId('feed-end')).toHaveTextContent('That’s it for now')
     expect(within(screen.getByTestId('feed-end')).getByRole('link')).toHaveTextContent('All events')
+  })
+
+  // The user, Dec 24: six rows and "That's it for now" beside "53 open"
+  // made the city look dead. It's said only when it's true, and with
+  // nothing else in the feed more of the open places show.
+  it('says “That’s it for now” only when nothing was left out', () => {
+    show()
+    expect(screen.getByTestId('feed-end')).not.toHaveTextContent('That’s it for now')
+    cleanup()
+    show([listings[0]])
+    expect(screen.getByTestId('feed-end')).toHaveTextContent(/^That’s it for now$/)
+  })
+
+  it('with no event and no minyan left, twelve open places show, and the rest are a button away', () => {
+    const many = Array.from({ length: 15 }, (_, i) => makeListing({ id: `d${i}`, name: `Deli ${i}`, category: 'restaurant', hours: allDay }))
+    show(many)
+    expect(screen.getAllByTestId('feed-post')).toHaveLength(12)
+    expect(screen.getByTestId('feed-end')).not.toHaveTextContent('That’s it for now')
+    expect(within(screen.getByTestId('feed-more')).getByRole('link')).toHaveTextContent('All 15 open in Food')
+  })
+
+  // The user, Dec 24: "give people a little more information about these
+  // places instead of just names". A place's own: its hechsher and Meat,
+  // Dairy or Parve, its short words, what you'd find there, and a caveat.
+  it('a place says more than its name: its badges, its own words and what you’d find there', () => {
+    const cert: CategoryField = { key: 'cert', label: 'Hechsher', type: 'select', renderAs: 'badge', filterable: true }
+    const short: CategoryField = { key: 'short', label: 'Short description', type: 'text', renderAs: 'row' }
+    const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true }
+    const rich = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [hours, cert, short, dishes] })
+    const place = makeListing({ id: 'pizza', name: 'Made-up Pizza', category: 'restaurant', hours: allDay, cert: 'IKC', short: 'Vegan pizzeria', dishes: ['Pizza', 'Calzones', 'Salads', 'Fries', 'Soup'] })
+    renderWithProviders(<HomeFeed listings={[place, makeListing({ id: 'plain', name: 'Made-up Plain', category: 'restaurant', hours: allDay })]} categories={[rich]} communitySlug="test-community" timezone={NY} now={now} from={{ lat: 39.95, lng: -75.16 }} />, { content: { categories: [rich] } })
+    const post = screen.getAllByTestId('feed-post').find((p) => p.textContent?.includes('Made-up Pizza'))!
+    expect(post).toHaveTextContent(/IKC · Food/)
+    expect(within(post).getByTestId('feed-things')).toHaveTextContent('Pizza, calzones, salads +2')
+    // A place with none of these is its name and its facts, as before.
+    const plain = screen.getAllByTestId('feed-post').find((p) => p.textContent?.includes('Made-up Plain'))!
+    expect(within(plain).queryByTestId('feed-things')).toBeNull()
+    expect(within(plain).queryByTestId('feed-said')).toBeNull()
   })
 
   it('shows some of each kind and says how many more there are', () => {

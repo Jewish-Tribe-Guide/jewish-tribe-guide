@@ -155,10 +155,12 @@ export default function RightNow(props: Props) {
         const left = next ? minyanimLeft(schedule, next.isTomorrow) : null
         const more = left && (next?.isTomorrow ? `${left.count} tomorrow` : `${left.count} more ${left.tefillah === 'maariv' ? 'tonight' : 'today'}`)
         const label = left ? TEFILLAH_LABELS[left.tefillah] : next?.label
-        // The next minyan's shul's own picture, the rest left today as "+N"
-        // behind it; tomorrow's first, alone, as a closed row's (board
-        // right-now-photos-dec14, C; the user, Dec 14: "Yes, next minyan's
-        // shul").
+        // The next minyan's shul's own picture, the rest as "+N" behind it
+        // (board right-now-photos-dec14, C; the user, Dec 14: "Yes, next
+        // minyan's shul"). Tomorrow's first stood alone, as a closed row's,
+        // until Dec 24: "11 tomorrow" beside one picture read as one shul
+        // (the user: "should we do the +10 that we do for the other
+        // things"), so tomorrow's has its "+N" too.
         const face = next ? minyanFace(next.shulIds, listings, props.from) : null
         return [
           <PhotoRow
@@ -169,7 +171,7 @@ export default function RightNow(props: Props) {
             answer={more ?? 'Every shul in the guide'}
             tone={more && !next?.isTomorrow ? 'good' : undefined}
             face={face ?? undefined}
-            more={face && left && !next?.isTomorrow ? left.count - 1 : 0}
+            more={face && left ? left.count - 1 : 0}
           />,
         ]
       }

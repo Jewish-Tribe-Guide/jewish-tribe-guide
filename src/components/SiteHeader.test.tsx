@@ -307,9 +307,10 @@ describe('SiteHeader — mobile', () => {
       </HeaderCollapseProvider>,
     )
 
-    const pin = screen.getByRole('button', { name: 'Set location' })
+    const pin = screen.getByRole('button', { name: /^Set location/ })
     expect(pin).toHaveClass('h-11', 'w-11', 'rounded-full')
-    expect(screen.getByText('Set location')).toHaveClass('hidden', 'desktop:block')
+    // Its words (the community's centre, with nothing set) are a computer's.
+    expect(pin.querySelector('span.truncate')).toHaveClass('hidden', 'desktop:block')
   })
 })
 
@@ -447,7 +448,7 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       expect(add.className).not.toMatch(/primary|text-white/)
       // In the same white circle as the location pin beside it (Dec 12:
       // "one has circle around and one doesn't").
-      const pin = screen.getByRole('button', { name: 'Set location' })
+      const pin = screen.getByRole('button', { name: /^Set location/ })
       for (const c of ['bg-white/90', 'rounded-full', 'shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_2px_6px_rgba(15,23,42,0.10)]']) {
         expect(add).toHaveClass(c)
         expect(pin).toHaveClass(c)
@@ -468,7 +469,7 @@ describe('SiteHeader — Tell us (tracker 115, D1)', () => {
       </HeaderCollapseProvider>,
     )
     const add = screen.getByTestId('header-add')
-    const pin = screen.getByRole('button', { name: 'Set location' })
+    const pin = screen.getByRole('button', { name: /^Set location/ })
     expect(pin.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     const row = add.closest('div.ml-auto')!
     const buttons = [...row.querySelectorAll('button, a')].filter((b) => !b.closest('[role="dialog"]'))

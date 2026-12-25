@@ -96,7 +96,11 @@ async function besideItsRow(page: Page, row: Locator) {
   // arrow points (the box moves up to fit when the row is low).
   const mid = r.y + r.height / 2
   expect(mid, 'row below the box’s top').toBeGreaterThan(b.y)
-  expect(mid, 'row above the box’s bottom').toBeLessThan(b.y + b.height)
+  // Or as near level as the window allows: the box stops 16px short of
+  // the window's foot, so a row at the very foot of a page that can't
+  // scroll further has its middle a few px under the box's bottom (2px
+  // in CI on Dec 24, twice, at an hour whose shul's day sat there).
+  expect(mid, 'row above the box’s bottom').toBeLessThan(b.y + b.height + 16)
   expect(await page.locator('[role="dialog"][aria-modal="true"]').count(), 'no dialog over the page').toBe(0)
 }
 
@@ -127,6 +131,11 @@ test('a day on a shul’s page opens beside its row on a computer', { tag: '@des
   }
   needs(found, 'No shul among the board’s first minyanim has a day that opens')
   await expect(day).toBeVisible()
+  // In the middle of the window before it's clicked. Which shul this is
+  // changes with the hour, and so where its day sits: on Dec 24 in CI it
+  // was 14px from the window's foot, where the box stops 16px short, and
+  // "level with its row" missed by 2px.
+  await day.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await day.click()
   await expect.poll(() => new URL(page.url()).searchParams.get('sheet')).toMatch(/^day\//)
   const box = page.getByTestId('row-popover')

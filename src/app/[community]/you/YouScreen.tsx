@@ -8,7 +8,7 @@ import SearchLines from '@/components/home/SearchLines'
 import SwipeRow, { SwipeRowGroup } from '@/components/SwipeRow'
 import SaveButton from '@/components/SaveButton'
 import { BookmarkIcon } from '@/components/icons'
-import { PlaceIcon, WithMinyans, placeStatus, milesFrom, placeHref, placeName, shulPage, shulsFirst, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
+import { PlaceIcon, WithMinyans, davensHere, placeStatus, milesFrom, placeHref, placeName, shulPage, shulsFirst, usePinnedPlaces, type PinnedPlace } from '@/components/home/PinnedPlaces'
 import { useNextMinyan } from '@/components/resources/nextMinyans'
 import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
 import { useLocation } from '@/lib/locationContext'
@@ -20,6 +20,7 @@ import { useChangeLog } from '@/lib/changesContext'
 import { whatChanged } from '@/lib/whatChanged'
 import { changedSince, loadSeenAt, storeSeenAt } from '@/lib/youChanges'
 import { useHomeSearch } from '@/lib/useHomeSearch'
+import { nearShulLines } from '@/lib/youAddPicks'
 import { landSub, savedLand, type SearchLine } from '@/lib/searchLands'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
@@ -147,13 +148,23 @@ export default function YouScreen() {
   const router = useRouter()
   const [adding, setAdding] = useState(false)
   const [query, setQuery] = useState('')
+  // What was saved as it opened: a place saved from the sheet keeps its
+  // row, its bookmark filled (board Y3).
+  const [savedAtOpen, setSavedAtOpen] = useState<ReadonlySet<string>>(new Set())
   const startAdding = () => {
     setQuery('')
+    setSavedAtOpen(new Set((pinnedPlaces ?? []).map((p) => p.id)))
     setAdding(true)
   }
   const q = query.trim()
   const asked = q && home.listings && home.schedule ? home.ask(q) : null
   const lines = asked ? home.linesFor(q, asked.result, asked.answer) : []
+  // Before anything is typed (board Y1): the nearest shuls not saved yet.
+  const shulsPage = useMemo(() => (home.categories && home.listings ? shulPage(home.categories, home.listings) : null), [home.categories, home.listings])
+  const picks = useMemo(
+    () => (adding && !q && shulsPage && home.listings ? nearShulLines(shulsPage, home.listings, { from, slug: community.slug, saved: savedAtOpen, davens: (l) => davensHere(shulsPage, l) }) : []),
+    [adding, q, shulsPage, home.listings, from, community.slug, savedAtOpen],
+  )
   const goTo = (line: SearchLine) => {
     setAdding(false)
     if (line.href) router.push(line.href)
@@ -305,7 +316,13 @@ export default function YouScreen() {
         onSubmit={() => lines[0] && goTo(lines[0])}
         body={
           <>
-            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} onPick={goTo} roundSave className="mt-2" />}
+            {picks.length > 0 && (
+              <section data-testid="you-picks" className="mt-4">
+                <h3 className="m-0 px-0 text-[0.8125rem] font-bold text-slate-500">{coords ? 'Shuls near you' : 'Shuls nearby'}</h3>
+                <SearchLines lines={picks} categories={home.categories} onPick={goTo} roundSave flat label={coords ? 'Shuls near you' : 'Shuls nearby'} className="mt-1" />
+              </section>
+            )}
+            {lines.length > 0 && <SearchLines lines={lines} categories={home.categories} onPick={goTo} roundSave flat className="mt-2" />}
             {asked && lines.length === 0 && (
               <p data-testid="you-search-nothing" className="mt-2 px-1 text-[0.875rem] text-slate-500">
                 Nothing in the guide for “{q}”
@@ -368,12 +385,14 @@ function AddToYou({ isOpen, onClose, query, onQueryChange, onSubmit, body }: { i
   )
   const inside = (
     <div data-testid="you-search">
-      <SearchBox look="box" autoFocus label="Find a place to save" placeholder="Find a place" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
+      {/* A phone opens on things to pick, so the keyboard waits for a tap
+          in the box (board Y1); a computer's window starts in it. */}
+      <SearchBox look="box" autoFocus={!isMobile} label="Find a place to save" placeholder="Search places" query={query} onQueryChange={onQueryChange} onSubmit={onSubmit} />
       {body}
     </div>
   )
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title="Add to You" action={done} draggable fit>
+    <MobileSheet isOpen={isOpen} onClose={onClose} title="Add to You" action={done} draggable fit tall>
       {inside}
     </MobileSheet>
   ) : (

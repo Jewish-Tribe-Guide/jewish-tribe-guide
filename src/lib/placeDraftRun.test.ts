@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fillDraft, findGiven, type DraftReach, type FoundPlace } from './placeDraftRun'
+import { fillDraft, findGiven, lookAtGiven, type DraftReach, type FoundPlace } from './placeDraftRun'
 import type { CategoryConfig } from './categories'
 import type { PlaceSync } from './googlePlaces'
 
@@ -110,6 +110,37 @@ describe('finding what was given', () => {
 })
 
 const found = (over: Partial<FoundPlace>): FoundPlace => ({ given: 'x', how: 'name', kind: 'shul', category: shuls, name: 'Made-up Shul', address: '12 Elm St', phone: '(215) 555-0100', website: 'https://madeupshul.example/', place: google({ placeId: 'p', name: 'Made-up Shul', address: '12 Elm St', phone: '(215) 555-0100', website: 'https://madeupshul.example/', types: ['synagogue'] }), home: null, ...over })
+
+describe('what a thing given would be taken for, before it’s sent', () => {
+  const streets = Array.from({ length: 12 }, (_, i) => `<p>Made-up Place ${i} at ${100 + i} Oak Street</p>`).join('')
+  const pages = {
+    'https://vaad.example/list': `<html><head><title>Made-up Vaad</title></head><body>${streets}</body></html>`,
+    'https://madeupshul.example/': '<html><head><title>Made-up Shul</title></head><body><p>We are at 12 Elm Street.</p></body></html>',
+  }
+
+  it('a name or a Maps link is a place, and nothing is opened or asked', async () => {
+    const r = reach({ pages })
+    expect(await lookAtGiven('Made-up Grill', r.open)).toEqual({ kind: 'place', by: 'name' })
+    expect(await lookAtGiven('https://maps.app.goo.gl/abc', r.open)).toEqual({ kind: 'place', by: 'maps' })
+    expect(await lookAtGiven('  ', r.open)).toBeNull()
+    expect(r.open).not.toHaveBeenCalled()
+    expect(r.search).not.toHaveBeenCalled()
+  })
+
+  it('a website is opened: many addresses is a list with about how many, one is a place', async () => {
+    const r = reach({ pages })
+    expect(await lookAtGiven('vaad.example/list', r.open)).toEqual({ kind: 'list', name: 'Made-up Vaad', about: 12 })
+    expect(await lookAtGiven('madeupshul.example', r.open)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Shul' })
+    expect(r.search).not.toHaveBeenCalled()
+  })
+
+  it('a calendar is known by its address, unopened; a site that won’t open says so', async () => {
+    const r = reach({ pages })
+    expect(await lookAtGiven('madeupshul.example/calendar', r.open)).toEqual({ kind: 'calendar' })
+    expect(r.open).not.toHaveBeenCalled()
+    expect(await lookAtGiven('nowhere.example', r.open)).toEqual({ kind: 'wont-open' })
+  })
+})
 
 describe('filling the draft', () => {
   it('a shul: Google’s facts, its times and movement from its site, and a blank said as a blank', async () => {

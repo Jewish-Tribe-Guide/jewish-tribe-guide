@@ -17,6 +17,7 @@ import type { CategoryConfig } from '@/lib/categories'
 import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import { listingRowFacts, initialsOf } from '@/lib/listingRow'
+import { homePostWords } from '@/lib/homePostWords'
 import { milesText, type LatLng } from '@/lib/geo'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { dayAndMinutesInTimezone } from '@/lib/hours'
@@ -68,6 +69,7 @@ export default function HomeFeed({
   const more = feedMore(asked)
   const events = categories.find((c) => posts.some((p) => p.kind === 'event' && p.category.id === c.id))
   const minyanPage = schedule?.linkCategoryId
+  const leftOut = more.open.length > 0 || (more.minyanim > 0 && !!minyanPage) || !!events
   const pill = 'rounded-full border border-slate-300 px-3.5 py-1.5 text-[0.875rem] font-semibold text-ink hover:bg-slate-50'
   return (
     <div data-testid="home-feed" className="mt-6 -mx-5">
@@ -75,7 +77,10 @@ export default function HomeFeed({
         <Post key={keyOf(post)} post={post} categories={categories} communitySlug={communitySlug} now={now} nowMinutes={nowMinutes} today={today} from={from} />
       ))}
       <div className="flex flex-col items-center gap-3 border-t border-slate-200 px-5 py-5" data-testid="feed-end">
-        <p className="text-[0.875rem] text-muted">That’s it for now</p>
+        {/* Only when it's true: with places still open that aren't above,
+            the buttons under say so, and "That's it for now" under six of
+            53 said the opposite (the user, Dec 24). */}
+        {!leftOut && <p className="text-[0.875rem] text-muted">That’s it for now</p>}
         {/* What the feed left out, each a way to all of it: a feed shows
             some of each kind, and says how many more there are. */}
         <div className="flex flex-wrap justify-center gap-2" data-testid="feed-more">
@@ -169,11 +174,26 @@ function Post({ post, categories, communitySlug, now, nowMinutes, today, from }:
   const facts = listingRowFacts(item, category, new Date(now), {})
     .filter((f) => !f.ownLine && ['open', 'caution', 'closed', 'opens'].includes(f.tone))
     .slice(0, 1)
-  const parts = [...facts.map((f) => ({ text: f.text, className: TONE[f.tone] })), { text: category.label, className: '' }, ...(miles != null ? [{ text: milesText(miles), className: '' }] : [])]
+  // More than its name (homePostWords): the hechsher and Meat, Dairy or
+  // Parve beside the status, then its own words and what you'd find there.
+  const words = homePostWords(item, category, new Date(now))
+  const parts = [...facts.map((f) => ({ text: f.text, className: TONE[f.tone] })), ...words.badges.map((text) => ({ text, className: 'text-ink' })), { text: category.label, className: '' }, ...(miles != null ? [{ text: milesText(miles), className: '' }] : [])]
   return (
     <Link href={href} prefetch={false} className={POST} data-testid="feed-post" data-kind={post.kind}>
       <Picture item={item} category={category} categories={categories} />
-      <Words title={item.name} why={post.kind === 'open' ? 'Open now' : 'New'}>
+      <Words
+        title={item.name}
+        why={post.kind === 'open' ? 'Open now' : 'New'}
+        under={
+          (words.said || words.things || words.caution) && (
+            <>
+              {words.said && <span className="block text-[0.9375rem] text-ink" data-testid="feed-said">{words.said}</span>}
+              {words.things && <span className="block text-[0.875rem] text-muted" data-testid="feed-things">{words.things}</span>}
+              {words.caution && <span className="block text-[0.8125rem] font-semibold text-amber-800" data-testid="feed-caution">{words.caution}</span>}
+            </>
+          )
+        }
+      >
         {parts.map((f, i) => (
           <span key={i}>
             {i > 0 && ' · '}
@@ -189,7 +209,7 @@ function Picture({ item, category, categories }: { item: DirectoryResource; cate
   return <CategoryIcon icon={category.icon} categoryId={category.id} iconImageUrl={photoOf(item)} initials={initialsOf(item.name)} shape="circle" color={getCategoryColor(categories, category.id)} className="h-10 w-10 shrink-0 text-base" sizePx={40} />
 }
 
-function Words({ title, why, line, children }: { title: string; why: string; line?: string; children?: React.ReactNode }) {
+function Words({ title, why, line, children, under }: { title: string; why: string; line?: string; children?: React.ReactNode; /** Lines under the facts: a place's own words. */ under?: React.ReactNode }) {
   return (
     <span className="min-w-0 flex-1">
       <span className="block text-[0.9375rem]">
@@ -197,6 +217,7 @@ function Words({ title, why, line, children }: { title: string; why: string; lin
         <span className="text-muted" data-testid="feed-why"> · {why}</span>
       </span>
       {(line || children) && <span className="mt-1 block text-[0.875rem] text-muted">{line ?? children}</span>}
+      {under && <span className="mt-1.5 flex flex-col gap-0.5">{under}</span>}
     </span>
   )
 }

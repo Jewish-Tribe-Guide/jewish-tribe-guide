@@ -5,10 +5,10 @@ import userEvent from '@testing-library/user-event'
 import type { CategoryConfig } from '@/lib/categories'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
-import AddGiven, { LATE_MS, withDrafts, type Sent } from './AddGiven'
+import AddGiven, { LATE_MS, lookLine, lookWithoutOpening, withDrafts, type Sent } from './AddGiven'
 
-// Add's one box (boards D1, D2): send a website or a name, and see under
-// the box where each one is. Made-up places only.
+// The guide's form (boards M2, M3): give a website or a name, see what
+// it's taken for, and under the form where each one is. Made-up places only.
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -26,17 +26,20 @@ type Call = { url: string; method: string; body: unknown }
 let calls: Call[] = []
 let answers: Record<string, unknown>[] = []
 let drafts: unknown[] = []
+let looks: unknown[] = []
 beforeEach(() => {
   calls = []
   answers = []
   drafts = []
+  looks = []
   window.sessionStorage.clear()
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET'
       calls.push({ url: String(url), method, body: init?.body ? JSON.parse(String(init.body)) : undefined })
-      const body = method === 'GET' ? { ok: true, drafts } : { ok: true, ...(answers.shift() ?? { state: 'reading' }) }
+      const sent = init?.body ? (JSON.parse(String(init.body)) as { look?: boolean }) : null
+      const body = method === 'GET' ? { ok: true, drafts } : sent?.look ? { ok: true, look: looks.shift() ?? null } : { ok: true, ...(answers.shift() ?? { state: 'reading' }) }
       return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
     }),
   )
@@ -48,23 +51,54 @@ afterEach(() => {
 
 const show = () => renderWithProviders(<AddGiven token="t" categories={categories} />)
 const type = async (text: string) => {
-  await userEvent.type(screen.getByRole('textbox', { name: 'A place, a list or a calendar' }), text)
-  await userEvent.click(screen.getByRole('button', { name: 'Send' }))
+  await userEvent.type(screen.getByRole('textbox', { name: 'What is it?' }), text)
+  await userEvent.click(screen.getByRole('button', { name: 'Add it' }))
 }
-const posts = () => calls.filter((c) => c.method === 'POST')
+// What was sent to be added: a look before sending is not one.
+const posts = () => calls.filter((c) => c.method === 'POST' && !(c.body as { look?: boolean }).look)
+const peeks = () => calls.filter((c) => c.method === 'POST' && (c.body as { look?: boolean }).look)
 const rows = () => screen.getAllByTestId('sent-row').map((r) => r.textContent)
 
-describe('Add’s one box', () => {
+describe('the guide’s form', () => {
   it('sends what was typed and says it’s being read, under the box, by the place’s name', async () => {
     answers = [{ state: 'reading', name: 'Made-up Shul' }]
     show()
-    expect(screen.getByRole('button', { name: 'Send' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: 'Add it' })).toHaveProperty('disabled', true)
     await type('madeupshul.example')
     await waitFor(() => expect(rows()).toEqual(['Made-up ShulReading']))
     expect(posts()[0]).toMatchObject({ body: { given: 'madeupshul.example' } })
     expect(posts()[0].url).toContain('/api/admin/drafts')
     // The box is empty again, for the next one.
-    expect(screen.getByRole('textbox')).toHaveProperty('value', '')
+    expect(screen.getByRole('textbox', { name: 'What is it?' })).toHaveProperty('value', '')
+  })
+
+  // Board M2: what it's taken for is said before it's sent.
+  it('a name or a Maps link is a place, said at once with nothing asked', async () => {
+    show()
+    await userEvent.type(screen.getByRole('textbox', { name: 'What is it?' }), 'Made-up Grill')
+    expect(screen.getByTestId('add-look').textContent).toBe('A place · We’ll look for it on Google Maps')
+    expect(peeks()).toEqual([])
+  })
+
+  it('a website is opened once the typing stops, and a list says about how many places', async () => {
+    looks = [{ kind: 'list', name: 'Made-up Vaad', about: 40 }]
+    show()
+    await userEvent.type(screen.getByRole('textbox', { name: 'What is it?' }), 'vaad.example/list')
+    expect(screen.queryByTestId('add-look')).toBeNull()
+    await waitFor(() => expect(screen.getByTestId('add-look').textContent).toBe('A list of places · Made-up Vaad · about 40 places'), { timeout: 3000 })
+    // Once for the whole address, not once a letter.
+    expect(peeks().map((c) => c.body)).toEqual([{ given: 'vaad.example/list', look: true }])
+    expect(posts()).toEqual([])
+  })
+
+  it('what was written beside it goes with it, and the form is empty after', async () => {
+    answers = [{ state: 'reading', name: 'Made-up Shul' }]
+    show()
+    await userEvent.type(screen.getByRole('textbox', { name: 'Anything we should know?' }), 'They moved in June')
+    await type('Made-up Shul')
+    await waitFor(() => expect(posts()[0]?.body).toEqual({ given: 'Made-up Shul', note: 'They moved in June' }))
+    expect(screen.getByRole('textbox', { name: 'Anything we should know?' })).toHaveProperty('value', '')
+    expect(screen.queryByTestId('add-look')).toBeNull()
   })
 
   it('says why a place wasn’t drafted, and links one the guide has', async () => {
@@ -105,6 +139,23 @@ describe('Add’s one box', () => {
     show()
     await waitFor(() => expect(rows()).toEqual(['Made-up GrillReady to check · 2 to look at']))
     expect(within(screen.getByTestId('sent-row')).getByRole('link').getAttribute('href')).toBe('/test-community/admin?open=s9')
+  })
+})
+
+describe('what a thing given is taken for', () => {
+  it('says the kind and what is known of it', () => {
+    expect(lookLine({ kind: 'calendar' })).toEqual({ kind: 'A calendar', what: 'Its events will be in To do' })
+    expect(lookLine({ kind: 'place', by: 'website', name: 'Made-up Shul' })).toEqual({ kind: 'A place', what: 'Made-up Shul' })
+    expect(lookLine({ kind: 'place', by: 'maps' }).what).toBe('From its Google Maps link')
+    expect(lookLine({ kind: 'wont-open' })).toMatchObject({ warn: true })
+  })
+
+  it('only a website needs opening: a calendar is known by its address', () => {
+    expect(lookWithoutOpening('Made-up Grill')).toEqual({ kind: 'place', by: 'name' })
+    expect(lookWithoutOpening('https://maps.app.goo.gl/abc')).toEqual({ kind: 'place', by: 'maps' })
+    expect(lookWithoutOpening('shul.example/calendar')).toEqual({ kind: 'calendar' })
+    expect(lookWithoutOpening('vaad.example/list')).toBeNull()
+    expect(lookWithoutOpening('   ')).toBeNull()
   })
 })
 

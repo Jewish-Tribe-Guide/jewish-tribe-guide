@@ -95,7 +95,10 @@ test('a search on You tells a screen reader what it found', async ({ page, reque
   // the Add a place card on a computer.
   await page.getByRole('button', { name: /^Add a place/ }).filter({ visible: true }).first().click()
   const box = page.getByRole('dialog', { name: 'Add to You' }).getByRole('textbox')
-  await expect(box).toBeFocused()
+  // A computer's window starts in the box; a phone's sheet opens on shuls
+  // to pick, and the keyboard waits for a tap (board Y1, Dec 24).
+  if ((page.viewportSize()?.width ?? 0) >= 1024) await expect(box).toBeFocused()
+  else await expect(box).toBeVisible()
   const said = page.getByTestId('search-announcer')
   await expect(said).toHaveAttribute('role', 'status')
   await expect(said).toHaveText('')

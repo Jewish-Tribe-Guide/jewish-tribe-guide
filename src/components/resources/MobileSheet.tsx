@@ -61,6 +61,9 @@ type Props = {
    *  never shorter than half, never past full. At half, a phone shorter
    *  than ~850px cut the buttons off under the screen's edge. */
   openTo?: string
+  /** With `draggable`: opens at full height, for a sheet that's searched
+   *  in and opens on things to pick (Add to You, board Y1, Dec 24). */
+  tall?: boolean
   /** A button at the end of the header line, across from the title (the
    *  Filters sheet's Clear all). */
   action?: ReactNode
@@ -201,7 +204,7 @@ const MOMENTUM_MIN_VELOCITY = 0.02
  *  instead of resizing/dismissing the sheet the way the map's list already
  *  does — see onContentPointerDown's own doc for why the fix is the same
  *  hand-driven-scroll takeover MobileNearbySheet uses, not a smaller one. */
-export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, hug = false, openTo, action, lead }: Props) {
+export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, hug = false, openTo, tall = false, action, lead }: Props) {
   const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'closed')
   useBodyScrollLock(phase !== 'closed')
 
@@ -230,7 +233,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     return () => setOpenSheets(openSheets.filter((x) => x.id !== sheetId))
   }, [isOpen, sheetId])
 
-  const [snap, setSnap] = useState<Snap>(() => (openSheets.length > 0 ? 'full' : 'half'))
+  const [snap, setSnap] = useState<Snap>(() => (openSheets.length > 0 || tall ? 'full' : 'half'))
   const [dragHeight, setDragHeight] = useState<number | null>(null)
   const dragRef = useRef<DragState | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -254,7 +257,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     setWasOpen(isOpen)
     if (isOpen) {
       setPhase('open')
-      setSnap(over ? 'full' : 'half')
+      setSnap(over || tall ? 'full' : 'half')
       setDragHeight(null)
     } else {
       setPhase('closing')
