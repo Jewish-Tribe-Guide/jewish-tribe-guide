@@ -71,6 +71,15 @@ describe('a drafted place on To do', () => {
     expect(screen.getByTestId('draft-listing').className).not.toContain('hidden')
   })
 
+  // Add's "Anything we should know?" (board M2, Dec 24).
+  it('shows what was written when it was added, and nothing when nothing was', () => {
+    show(filed({ ...clear, said: 'They moved in June' }, { nusach: 'Ashkenaz' }))
+    expect(screen.getByTestId('draft-said').textContent).toBe('Said when it was addedThey moved in June')
+    cleanup()
+    show(filed(clear, { nusach: 'Ashkenaz' }))
+    expect(screen.queryByTestId('draft-said')).toBeNull()
+  })
+
   it('with things to look at: each with why, a doubt before a blank, and the rest folded', async () => {
     show(filed(toLook))
     expect(screen.getByTestId('draft-headline').textContent).toBe('2 to look atThe other 3 are from its site and Google')

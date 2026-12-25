@@ -40,9 +40,15 @@ describe('less blue', () => {
 // buttons ("I actually mostly like what we have today"), with All N items
 // and the Add under Ask in plain words.
 describe('blue buttons, plain words, Dec 12', () => {
-  it('Share my live location stays blue', () => {
+  // Share my live location was the first of them, a blue button in the
+  // location box. Since Dec 24 it's "Use current location", a row of Set
+  // location's list (boards T1 to T3, which the user said to build): in
+  // ink, and the place in use on grey, as what's chosen never is blue.
+  it('Set location’s rows are ink, the one in use on grey', () => {
     const src = read('src/components/home/LocationControl.tsx')
-    expect(src).toMatch(/border-primary\/30 bg-primary\/5 py-2\.5 text-sm font-semibold text-primary/)
+    expect(src).not.toMatch(/Share my live location/)
+    expect(src).not.toMatch(/text-primary|bg-primary/)
+    expect(src).toMatch(/on \? 'bg-slate-100' : ''/)
   })
 
   it('the Filters sheet’s Show button is blue, and All N items and Clear all are ink', () => {

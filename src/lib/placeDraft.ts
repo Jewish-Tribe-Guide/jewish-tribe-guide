@@ -45,6 +45,9 @@ export type PlaceDraft = {
   /** Its own words, when it calls itself Messianic (saysMessianic.ts): not
    *  filed as a shul without a person's say. */
   notAShul?: string
+  /** What the admin wrote beside it when adding it ("They moved in
+   *  June"): theirs to read in To do. No reader is given it. */
+  said?: string
 }
 
 /** The fields a draft tries to fill, by what each holds. A page's fields
@@ -146,5 +149,5 @@ export function readDraft(v: unknown): PlaceDraft | null {
     const x = l as Record<string, unknown> | null
     return x && typeof x.key === 'string' && typeof x.label === 'string' && typeof x.why === 'string' && (x.kind === 'blank' || x.kind === 'doubt') ? [{ key: x.key, label: x.label, why: x.why, kind: x.kind } as DraftLook] : []
   })
-  return { given: o.given, sources: o.sources as Record<string, DraftSource>, look, ...(typeof o.logo === 'string' ? { logo: o.logo } : {}), ...(typeof o.notAShul === 'string' ? { notAShul: o.notAShul } : {}) }
+  return { given: o.given, sources: o.sources as Record<string, DraftSource>, look, ...(typeof o.logo === 'string' ? { logo: o.logo } : {}), ...(typeof o.notAShul === 'string' ? { notAShul: o.notAShul } : {}), ...(typeof o.said === 'string' && o.said.trim() ? { said: o.said } : {}) }
 }

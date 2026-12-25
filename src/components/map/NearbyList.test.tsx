@@ -241,9 +241,10 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
 
   // With no location set, the list starts in the middle of town rather than
   // at whatever sorts first by name or upvotes (Nov 18, item 18 of the
-  // public review), and says no distance, since there's nothing to measure
-  // from.
-  it('with no location, starts from the community’s centre, without distances', () => {
+  // public review). It said no distance until Dec 24, when the user had
+  // the rule removed: it says how far from the centre, as a category
+  // page's rows do, and never "You are here".
+  it('with no location, starts from the community’s centre, and says how far from it', () => {
     renderWithProviders(
       <PinnedProvider>
         <NearbyList
@@ -260,7 +261,18 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
     const near = screen.getByText('Zayde’s Market')
     const far = screen.getByText('Aardvark Deli')
     expect(near.compareDocumentPosition(far) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.queryByText(/\d mi$/)).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('row-distance').map((d) => d.textContent)).toEqual(['0.7 mi', '27.6 mi'])
+  })
+
+  it('a place at the very centre says feet, not “You are here”, with no location set', () => {
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[makePoint({ id: 'mid', name: 'Made-up Market', lat: 40, lng: -75 })]} userLocation={null} onViewListing={vi.fn()} />
+      </PinnedProvider>,
+      { community: { mapCenter: { lat: 40, lng: -75 } } },
+    )
+    expect(screen.getByTestId('row-distance')).toHaveTextContent('under 100 ft')
+    expect(screen.queryByText('You are here')).toBeNull()
   })
 
   // Every status says where it came from and when, as the Eruv page does
@@ -325,6 +337,39 @@ describe('NearbyList — what a row says', () => {
     expect(facts).toHaveTextContent(/^Open( until [^·]+)?·Keystone-K$/)
     expect(facts.className).toMatch(/text-\[0\.84375rem\]/)
     expect(screen.queryByText(/1 Main St/)).not.toBeInTheDocument()
+  })
+
+  // The user, Dec 24: the Map's rows "look slightly different from
+  // others. Like distance". As a category page's row: the distance beside
+  // the name, in its size, and "Checked <date>" under the facts.
+  it('says how far beside the name, and when it was checked, as a category page’s row does', () => {
+    const raw = makeListing({ id: 'judah', category: 'restaurant', name: 'Judah', address: '1 Main St, Philadelphia, PA 19103, USA', hours: everyDay, confirmedAt: '2026-12-12T15:00:00Z' })
+    const point = makePoint({ id: 'judah', filterId: 'restaurant', name: 'Judah', categoryLabel: 'Food', address: raw.address, raw } as Partial<MapPoint & { filterId: string }>)
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[point]} userLocation={{ lat: point.lat + 0.01, lng: point.lng }} onViewListing={vi.fn()} />
+      </PinnedProvider>,
+      { content: { categories: [food] } },
+    )
+    const far = screen.getByTestId('row-distance')
+    expect(far).toHaveTextContent(/^0\.7 mi$/)
+    expect(far.className).toMatch(/text-\[0\.875rem\] text-slate-500/)
+    // On the name's own line, not under a badge at the row's end.
+    expect(far.parentElement).toBe(screen.getByTestId('nearby-name').parentElement)
+    expect(screen.getByTestId('nearby-name').className).toMatch(/text-\[1\.0625rem\]/)
+    expect(screen.getByTestId('row-checked')).toHaveTextContent('Checked Dec 12')
+    expect(screen.getByTestId('row-checked').className).toMatch(/text-checked/)
+  })
+
+  it('a place nothing dates has no Checked line', () => {
+    const raw = makeListing({ id: 'judah', category: 'restaurant', name: 'Judah', hours: everyDay })
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[makePoint({ id: 'judah', filterId: 'restaurant', name: 'Judah', categoryLabel: 'Food', raw } as Partial<MapPoint & { filterId: string }>)]} userLocation={null} onViewListing={vi.fn()} />
+      </PinnedProvider>,
+      { content: { categories: [food] } },
+    )
+    expect(screen.queryByTestId('row-checked')).toBeNull()
   })
 
   it('a hospital, with no listing behind it, still says what and where', () => {

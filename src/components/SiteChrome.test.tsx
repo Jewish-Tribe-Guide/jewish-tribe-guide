@@ -139,7 +139,7 @@ describe('SiteChrome', () => {
     expect(mockGeolocation.watchPosition).not.toHaveBeenCalled()
   })
 
-  it('"Use my location" opens the location menu, and sharing there starts the live GPS watch', async () => {
+  it('"Use my location" opens Set location, and Use current location there starts the live GPS watch', async () => {
     const user = userEvent.setup()
     renderWithProviders(
       <SiteChrome>
@@ -148,7 +148,7 @@ describe('SiteChrome', () => {
     )
 
     act(() => void document.dispatchEvent(new CustomEvent('jpc:open-location')))
-    await user.click(await screen.findByRole('button', { name: 'Share my live location' }))
+    await user.click(await screen.findByTestId('location-current'))
 
     expect(mockGeolocation.watchPosition).toHaveBeenCalledTimes(1)
     expect(localStorage.getItem('jpc:live-tracking-enabled')).toBe('1')

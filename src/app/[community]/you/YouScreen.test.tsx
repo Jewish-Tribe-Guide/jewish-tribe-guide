@@ -103,12 +103,45 @@ describe('You', () => {
     const shul = makeCategory({ id: 'shuls', label: 'Shul', pluralLabel: 'Shuls', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
     const minyan = [{ id: 'm1', tefillah: 'shacharis', days: ['mon'], time: '7:00am' }]
     const bethEl = makeListing({ id: 'be', name: 'Beth El', category: 'shuls', minyanim: minyan })
+    // Two more, for Add to You's picks: one nearer the centre, one further.
+    let more: ReturnType<typeof makeListing>[] = []
+    afterEach(() => {
+      more = []
+    })
+
+    // Board Y1 (Dec 24): Add to You opens on the nearest shuls not saved
+    // yet, nearest first; a saved one isn't offered. Board Y2: what's
+    // typed replaces them, as plain rows. Board Y3: saving fills the
+    // bookmark and the row and the sheet stay.
+    it('Add to You opens on the nearest shuls you haven’t saved, and saving one keeps its row', async () => {
+      const user = userEvent.setup()
+      const at = (lat: number) => ({ lat, lng: -75.16 })
+      more = [
+        makeListing({ id: 'near', name: 'Made-up Near Shul', category: 'shuls', minyanim: minyan, geo: at(39.951) }),
+        makeListing({ id: 'far', name: 'Made-up Far Shul', category: 'shuls', minyanim: minyan, geo: at(40.15) }),
+        // On the shuls' page with no times of its own: not a shul to pick.
+        makeListing({ id: 'hall', name: 'Made-up Hall', category: 'shuls', geo: at(39.95) }),
+      ]
+      withShuls([{ id: 'be', categoryId: 'shuls' }], true)
+      await user.click(await screen.findByTestId('you-add'))
+      const picks = await screen.findByTestId('you-picks')
+      expect(within(picks).getAllByRole('option').map((o) => o.textContent?.replace(/^MU/, '').replace(/Shul · .*/, ''))).toEqual(['Made-up Near Shul', 'Made-up Far Shul'])
+      expect(within(picks).getByTestId('search-lines').dataset.flat).toBe('true')
+      await user.click(within(picks).getByRole('button', { name: 'Save Made-up Near Shul' }))
+      expect(JSON.parse(localStorage.getItem('jpc:pinned-listings')!).map((x: { id: string }) => x.id)).toContain('near')
+      expect(within(screen.getByTestId('you-picks')).getAllByRole('option')).toHaveLength(2)
+      expect(screen.getByRole('dialog', { name: 'Add to You' })).toBeInTheDocument()
+      // Typing swaps the picks for what was found, as rows in the sheet.
+      await user.type(screen.getByRole('textbox', { name: 'Find a place to save' }), 'far shul')
+      expect(screen.queryByTestId('you-picks')).toBeNull()
+      expect(screen.getByTestId('search-lines').dataset.flat).toBe('true')
+    })
     function withShuls(pins: { id: string; categoryId: string }[], mobile = false) {
       localStorage.setItem('jpc:pinned-listings', JSON.stringify(pins))
       return renderWithProviders(
         <ForcedViewport isMobile={mobile}>
           <LocationProvider>
-            <ListingsProvider listings={[...listings, bethEl]}>
+            <ListingsProvider listings={[...listings, bethEl, ...more]}>
               <ChangesProvider rows={null}>
                 <YouScreen />
               </ChangesProvider>
@@ -605,12 +638,15 @@ describe('You', () => {
       expect(within(screen.getByTestId('you-searches')).getByTestId('you-add-card')).toHaveTextContent('Add a place')
     })
 
-    it('Add opens “Add to You” with the box focused; Done closes it, and it opens empty again', async () => {
+    // Board Y1 (Dec 24): a phone opens on things to pick, so the keyboard
+    // waits for a tap in the box.
+    it('Add opens “Add to You” with the box waiting, not focused; Done closes it, and it opens empty again', async () => {
       const user = userEvent.setup()
       save('tj')
       show(null, { mobile: true })
       const sheet = await openFromPhone(user)
-      expect(box()).toHaveFocus()
+      expect(box()).toBeInTheDocument()
+      expect(box()).not.toHaveFocus()
       await user.type(box()!, 'trader')
       await user.click(within(sheet).getByRole('button', { name: 'Done' }))
       await vi.waitFor(() => expect(screen.queryByRole('dialog', { name: 'Add to You' })).not.toBeInTheDocument())

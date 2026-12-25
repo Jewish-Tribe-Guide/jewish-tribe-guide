@@ -73,3 +73,16 @@ describe('SearchLines — an eruv’s line', () => {
     expect(screen.getByRole('button', { name: 'Save Center City Eruv' })).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+// The user's screenshot, Dec 24: in dark mode the first line's second
+// line was dark blue on a dark row. Its greys follow the page's light or
+// dark; a fixed blue doesn't.
+describe('SearchLines — the first line reads on a dark page too', () => {
+  it('its second line is a grey that follows the page, bolder than the others', () => {
+    renderWithProviders(<SearchLines lines={lines} categories={[grocery]} onPick={vi.fn()} />)
+    const first = screen.getByText('10 with Challah').parentElement!
+    expect(first.className).toMatch(/font-semibold text-slate-700/)
+    expect(first.className).not.toMatch(/blue/)
+    expect(screen.getByText('Add a place, or correct one').parentElement!.className).toMatch(/text-slate-500/)
+  })
+})
