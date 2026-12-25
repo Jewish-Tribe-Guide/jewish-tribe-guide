@@ -395,6 +395,17 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     if (f.foodType) tried.push({ key: f.foodType.key, label: f.foodType.label, blankWhy: site('Its site doesn’t say') })
   }
 
+  // A hechsher field that shows only when another field has an answer
+  // (a Grocery page's Kosher Certification, under "Kosher Store"): a
+  // place given its certifier is given that answer too, or the certifier
+  // would be there and never shown. A certified shop is a kosher store.
+  const gate = f.hechsher?.showIf
+  const gateField = gate ? field(gate.field) : undefined
+  if (f.hechsher && gate && gateField && details[f.hechsher.key] !== undefined && details[gate.field] === undefined) {
+    details[gate.field] = gate.equals
+    sources[gate.field] = { ...sources[f.hechsher.key] }
+  }
+
   const blanks: DraftLook[] = []
   if (kind === 'mikvah') {
     const state = home ? await readPages() : 'none'

@@ -31,7 +31,7 @@ const seeded = seedRows.map((r) => ({ id: r.id, label: r.label, pluralLabel: r.p
 // The Add box names it from the page's own title; here it's said.
 const who = named ?? agencyNamed(url)?.agency ?? new URL(url).hostname.replace(/^www\./, '')
 const more = withCertifier(seeded, who)
-const categories = more ? seeded.map((c) => (c.id === more.category.id ? more.category : c)) : seeded
+const categories = seeded.map((c) => more.find((m) => m.category.id === c.id)?.category ?? c)
 const page = categories.find((c) => c.active !== false && draftFieldsOf(c).hechsher)!
 const field = draftFieldsOf(page).hechsher!
 const cert = agencyChoice(who, field.options ?? [])

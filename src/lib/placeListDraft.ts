@@ -2,7 +2,7 @@ import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
 import { agencyNamed } from './kosherAgencies'
-import { draftFieldsOf } from './placeDraft'
+import { draftFieldsOf, hechsherPage } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import type { ListRead, ListedPlace } from './placeListRead'
@@ -35,16 +35,19 @@ export async function draftList(
   const now = opts.now ?? Date.now
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
   const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notReached: 0, whole: read.whole }
-  // A list of places a certifier names goes on the page with a hechsher:
-  // a bakery or a grocery on it is still one of its places.
-  const page = where.categories.find((c) => c.active !== false && !!draftFieldsOf(c).hechsher)?.id ?? null
+  // A list of places a certifier names goes on a page with a hechsher: a
+  // bakery or a grocery on it is still one of its places. Where the page
+  // of shops has one too, what the list's own word calls a shop goes
+  // there (the rehearsal, Dec 24: Gourmet Glatt and KolSave were filed
+  // under Food).
+  const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
   // What this run has filed, so two lines of one place file one draft.
   const filed: KnownPlace[] = []
   const queue = [...read.places]
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) return void count.notReached++
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
-    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page, onePlace: true }, reach).catch(() => null)
+    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true }, reach).catch(() => null)
     if (!got || !got.ok) {
       if (got?.why === 'listed') count.listed++
       else if (got?.why === 'waiting') count.waiting++
@@ -76,6 +79,16 @@ function unreadSaid(d: DraftSubmission): DraftSubmission {
   return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
 }
 
+/** The list's own word for a place is a shop's: where food is bought to
+ *  take home, not eaten. A shop that is also somewhere to eat ("Restaurant,
+ *  Grocery"; a bakery or a bagel shop called a "Market") isn't one. */
+const SHOP_WORD = /\b(?:super\s?market|grocery|grocer|mini\s?market|market|butcher|fish(?: store| market)?|meat market)\b/i
+const EATING_WORD = /\b(?:restaurant|caf[eé]|pizza|pizzeria|take\s?-?out|deli|bagels?|sushi|grill|bakery|caterer|catering|ice cream)\b/i
+export function listedShop(p: Pick<ListedPlace, 'kind' | 'store_type'>): boolean {
+  const called = `${p.kind ?? ''} ${p.store_type ?? ''}`
+  return SHOP_WORD.test(called) && !EATING_WORD.test(called)
+}
+
 const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical|hechsher|supervision)\b/i
 
 /** The page a certifier's places go on, with that certifier among its
@@ -85,14 +98,15 @@ const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical
  *  into the page's setup (Dallas Kosher's list on Philly's pages, Dec 24).
  *  Only a name that is plainly a certifier's is added: one of the agencies
  *  known here, or one whose own name says so; a list's page titled
- *  "Home" adds nothing. Null when there's no such page or nothing to add. */
-export function withCertifier(categories: readonly CategoryConfig[], who: string): { category: CategoryConfig; added: string } | null {
-  const page = categories.find((c) => c.active !== false && !!draftFieldsOf(c).hechsher)
-  const field = page && draftFieldsOf(page).hechsher
+ *  "Home" adds nothing. On every page with a hechsher field (Food, and
+ *  Grocery where it has one): empty when there's none or nothing to add. */
+export function withCertifier(categories: readonly CategoryConfig[], who: string): { category: CategoryConfig; added: string }[] {
   const name = who.trim().replace(/\s+/g, ' ').slice(0, 80)
-  if (!page || !field || !name) return null
-  if (agencyChoice(name, field.options ?? [])) return null
-  if (!agencyNamed(name) && !SAYS_CERTIFIER.test(name)) return null
-  const detailFields = page.detailFields.map((f) => (f.key === field.key ? { ...f, options: [...(f.options ?? []), { value: name, label: name }] } : f))
-  return { category: { ...page, detailFields }, added: name }
+  if (!name || (!agencyNamed(name) && !SAYS_CERTIFIER.test(name))) return []
+  return categories.flatMap((page) => {
+    const field = page.active !== false ? draftFieldsOf(page).hechsher : null
+    if (!field || agencyChoice(name, field.options ?? [])) return []
+    const detailFields = page.detailFields.map((f) => (f.key === field.key ? { ...f, options: [...(f.options ?? []), { value: name, label: name }] } : f))
+    return [{ category: { ...page, detailFields }, added: name }]
+  })
 }

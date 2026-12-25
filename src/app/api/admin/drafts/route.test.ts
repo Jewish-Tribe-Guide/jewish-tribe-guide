@@ -46,6 +46,7 @@ beforeEach(() => {
   vi.stubEnv('OPENAI_API_KEY', 'test-key')
   m.getAdminUserForCommunity.mockResolvedValue({ email: 'admin@x.co' })
   m.canAskGoogle.mockReturnValue(true)
+  m.withCertifier.mockReturnValue([])
   m.close.mockResolvedValue(undefined)
   m.listPendingSubmissions.mockResolvedValue([])
   m.listWatches.mockResolvedValue({ available: true, watches: [] })
@@ -163,7 +164,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   it('a certifier that isn’t one of the page’s choices is added before the list is read, and the page’s cache thrown away', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
     const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
-    m.withCertifier.mockReturnValue({ category: withIt, added: 'Made-up Vaad' })
+    m.withCertifier.mockReturnValue([{ category: withIt, added: 'Made-up Vaad' }])
     await send({ given: 'vaad.example/list' })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.updateCategory).toHaveBeenCalledWith('philly', 'restaurant', { fields: withIt.detailFields })
