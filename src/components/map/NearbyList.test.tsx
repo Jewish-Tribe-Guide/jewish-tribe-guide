@@ -241,9 +241,10 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
 
   // With no location set, the list starts in the middle of town rather than
   // at whatever sorts first by name or upvotes (Nov 18, item 18 of the
-  // public review), and says no distance, since there's nothing to measure
-  // from.
-  it('with no location, starts from the community’s centre, without distances', () => {
+  // public review). It said no distance until Dec 24, when the user had
+  // the rule removed: it says how far from the centre, as a category
+  // page's rows do, and never "You are here".
+  it('with no location, starts from the community’s centre, and says how far from it', () => {
     renderWithProviders(
       <PinnedProvider>
         <NearbyList
@@ -260,7 +261,18 @@ describe('NearbyList row swipe (desktop trackpad)', () => {
     const near = screen.getByText('Zayde’s Market')
     const far = screen.getByText('Aardvark Deli')
     expect(near.compareDocumentPosition(far) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.queryByText(/\d mi$/)).not.toBeInTheDocument()
+    expect(screen.getAllByTestId('row-distance').map((d) => d.textContent)).toEqual(['0.7 mi', '27.6 mi'])
+  })
+
+  it('a place at the very centre says feet, not “You are here”, with no location set', () => {
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[makePoint({ id: 'mid', name: 'Made-up Market', lat: 40, lng: -75 })]} userLocation={null} onViewListing={vi.fn()} />
+      </PinnedProvider>,
+      { community: { mapCenter: { lat: 40, lng: -75 } } },
+    )
+    expect(screen.getByTestId('row-distance')).toHaveTextContent('under 100 ft')
+    expect(screen.queryByText('You are here')).toBeNull()
   })
 
   // Every status says where it came from and when, as the Eruv page does
@@ -349,7 +361,7 @@ describe('NearbyList — what a row says', () => {
     expect(screen.getByTestId('row-checked').className).toMatch(/text-checked/)
   })
 
-  it('no location set: no distance; a place nothing dates has no Checked line', () => {
+  it('a place nothing dates has no Checked line', () => {
     const raw = makeListing({ id: 'judah', category: 'restaurant', name: 'Judah', hours: everyDay })
     renderWithProviders(
       <PinnedProvider>
@@ -357,7 +369,6 @@ describe('NearbyList — what a row says', () => {
       </PinnedProvider>,
       { content: { categories: [food] } },
     )
-    expect(screen.queryByTestId('row-distance')).toBeNull()
     expect(screen.queryByTestId('row-checked')).toBeNull()
   })
 

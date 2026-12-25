@@ -2,7 +2,7 @@
 
 import { NewLabel } from '@/components/NewLabel'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { haversineMiles } from '@/lib/geo'
+import { haversineMiles, milesText } from '@/lib/geo'
 import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
 import SwipeRow, { SwipeRowGroup, type SwipeAction } from '@/components/SwipeRow'
@@ -33,7 +33,9 @@ import { pointerHover } from '@/lib/pointerHover'
 
 type LatLng = { lat: number; lng: number }
 type InputPoint = MapPoint & { filterId: string; raw?: DirectoryResource }
-export type ScoredPoint = InputPoint & { miles: number | null }
+/** `fromCentre`: `miles` counts from the community's centre, no location
+ *  being set. */
+export type ScoredPoint = InputPoint & { miles: number | null; fromCentre?: boolean }
 /** An eruv whose lines are on the map, with its status now and where and
  *  when that was read ("From centercityeruv.com, 2:55 PM"), or null. */
 export type NearbyEruv = { id: string; name: string; tone: EruvTone; label: string; checked: string | null }
@@ -102,14 +104,17 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
   // all one: "Food" on every row of a Food list says nothing.
   const mixed = new Set(points.map((p) => p.filterId)).size > 1
 
-  // With no location, the list starts in the middle of town: the
-  // community's centre, without saying a distance from it (Nov 18).
+  // With no location, the list starts in the middle of town, the
+  // community's centre (Nov 18), and says how far from it, as a category
+  // page's rows do. It said no distance until Dec 24 (the user: "Remove
+  // the rule"): Set location now says "Central <region> · Distances
+  // count from here", and two rules for one row was a difference.
   const center = useCommunityCenter()
   const sorted = useMemo<ScoredPoint[]>(() => {
     const from = userLocation ?? center
     const scored = points.map((p) => {
       const away = from ? haversineMiles(from, { lat: p.lat, lng: p.lng }) : null
-      return { p: { ...p, miles: userLocation ? away : null }, away }
+      return { p: { ...p, miles: away, fromCentre: !userLocation }, away }
     })
     return scored
       .sort((a, b) => {
@@ -279,7 +284,9 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
             </span>
             {p.miles !== null && (
               <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500 desktop:text-[0.8125rem]" data-testid="row-distance">
-                {distanceLabel(p.miles)}
+                {/* From the visitor: "You are here" when it is. From the
+                    centre: the lists' own words, never that. */}
+                {p.fromCentre ? milesText(p.miles) : distanceLabel(p.miles)}
               </span>
             )}
           </span>
