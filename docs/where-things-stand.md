@@ -13,6 +13,38 @@ behind the open list followed it, so this file is the open list and what's
 decided. Look there for why something
 was built the way it was; this file is what's open.
 
+## Start here (written Dec 25, at the end of a very long session)
+
+Read `docs/design.md` first: it is the agreed design, and every change is
+judged by whether it moves toward it. Claude leads; the owner is asked
+only for writes to live, what visitors see, and whether Claude's judging
+of a reader is right. No fix without a measure first.
+
+- **Open:** PR 536 (`claude/day1-next`), the night's work. Don't push to
+  it. New work goes on `claude/day1-lists`, branched from its tip.
+- **Next, in order:**
+  1. **Mekor's list on the general list reader.** Its own reader is
+     `mekorWatch.ts`. The list names a certifier for each place (the
+     reading already gives it, as `agency`); the general reader still puts
+     one certifier, the list's, on every row. By the design: Mekor's list
+     is whole about the IKC's places (its own certifier) and only a
+     mention of every other certifier's, so it may add those and never
+     take one off; Keystone-K is never changed from it. Measure against
+     `compareMekor` on dev's data first, as `scripts/exam/listsNight.mts`
+     does for Keystone-K, and move it on dev only when they agree.
+  2. **KCL's list:** a PDF of bare names. Needs the list reader to read a
+     file, and to use a list of bare names only to confirm.
+  3. **The rehearsal's reading gaps**, with the exams that exist
+     (`npm run exam`): Anshei Chesed's times weren't read; neither Five
+     Towns mikvah got hours.
+  4. **Then** the second city nobody tuned for, as Day 1's bar.
+- **Waiting on the owner:** PR 536 merged and deployed, then their word to
+  move Keystone-K's list on live (one row; it would file two cards, counted
+  read-only by `.pwtmp/keystoneLive.mts`). Menus off on the owner's console.
+  A look at the rehearsal's 86 drafts at `/fivetowns/admin` on a preview.
+- **On dev now:** Keystone-K's list runs on the general reader. The hidden
+  `fivetowns` community holds the third rehearsal's drafts.
+
 ## The main product: one box (the scoreboard, kept current)
 
 The user, Dec 24: "are we actually going to get the main product
