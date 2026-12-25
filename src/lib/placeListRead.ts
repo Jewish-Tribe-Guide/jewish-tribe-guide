@@ -16,6 +16,9 @@ import { DEFAULT_READER_MODEL } from './readQuestion'
 export type ListedPlace = {
   name: string
   address?: string
+  /** Its phone as the list gives it: what tells a place under another
+   *  spelling or street number is the same one (placeListWatch.ts). */
+  phone?: string
   city?: string
   state?: string
   kind?: string
@@ -38,6 +41,7 @@ export const LIST_PROMPT = `You are reading part of a kosher certification agenc
 List every place in this part, exactly as the page gives it. For each:
 - name: the place's name as the page spells it
 - address: the street address as given, or "" if none
+- phone: its phone number as given, or ""
 - city: the city or town as given, or ""
 - state: the state, province or country as given, or ""
 - kind: what the page calls it (Restaurant, Bakery, Caterer, Manufacturing facility…), or ""

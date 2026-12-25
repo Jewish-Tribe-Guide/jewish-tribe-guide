@@ -23,7 +23,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceList, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -194,7 +194,7 @@ export async function runPlaceListWatch(
   }
 
   // ── Places on the list the guide lacks ──────────────────────────────────
-  const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address })), ...waiting]
+  const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address, phone: r.phone })), ...waiting]
   const lacking = read.places.filter((p) => !knownByName(p, names))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
   let count = { drafted: 0, notReached: 0 }
@@ -247,11 +247,36 @@ export async function runPlaceListWatch(
     goneFiled++
   }
 
+  // ── Places the list names that don't say its certifier ─────────────────
+  // Every name of the list found in the page's own words, as above; it
+  // needn't be whole: a place named is named.
+  const adds = read.notOnPage === 0 ? listAdds(who, read.places, guide.rows, guide.categories) : []
+  let addsFiled = 0
+  for (const a of adds) {
+    if (before.has(a.key)) continue
+    const l = a.listing
+    const note = listAddNote(a, who, url)
+    const payload = {
+      category: l.category,
+      name: l.name,
+      anchorId: l.anchor_id,
+      distance: l.distance,
+      address: l.address ?? '',
+      phone: l.phone ?? '',
+      details: a.details,
+      source: { readBy: 'ai', from: `${who}’s list`, named: who, note },
+      listGone: { list: url, key: a.key },
+    } as unknown as ResourceSubmission
+    await reach.fileGone(community, { listing: l, details: a.details, cert: a.cert, left: [], key: a.key }, payload, note, by)
+    addsFiled++
+  }
+
   await reach.confirm(community, standing.agree, who)
 
-  const filed = count.drafted + goneFiled
+  const filed = count.drafted + goneFiled + addsFiled
   const differences = [
     ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
+    ...adds.map((x) => listDifference(x.listing.name, `On the list, and doesn’t say ${x.cert}`, before.has(x.key) ? 'before' : 'now')),
     ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
     ...(amended ? [`${amended} waiting in To do ${amended === 1 ? 'is' : 'are'} on the list: its certifier put on ${amended === 1 ? 'it' : 'them'}`] : []),
   ]
@@ -264,7 +289,7 @@ export async function runPlaceListWatch(
         : notReached
           ? `${notReached} new ${notReached === 1 ? 'place waits' : 'places wait'} for the next reading.`
         : undefined
-  const check = { ...listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + count.drafted, filed, differences }), from: 'page' as const, ...(note ? { note } : {}) }
+  const check = { ...listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences }), from: 'page' as const, ...(note ? { note } : {}) }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.

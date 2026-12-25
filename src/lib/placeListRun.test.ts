@@ -74,6 +74,20 @@ describe('a list given in Add’s box, read again at night', () => {
     expect(out).toMatchObject({ ok: true, filed: 0, pageHash: HASH })
   })
 
+  // Dec 25: what Keystone-K's own reader called an update.
+  it('a place the list names that doesn’t say its certifier gets one card to add it, and isn’t asked twice', async () => {
+    const rows = [row('1', 'Made-up Grill', [])]
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Made-up Grill' }] }, { rows }) })
+    expect(out).toMatchObject({ ok: true, filed: 1 })
+    expect(filedGone.map((f) => [f.id, (f.payload.details as Record<string, unknown>).kosherCert ?? (f.payload.details as Record<string, unknown>).supervision, (f.payload.listGone as { key: string }).key])).toEqual([['1', ['Made-up Vaad'], 'add:1:Made-up Vaad']])
+    expect(filedGone[0].note).toContain('the guide doesn’t say Made-up Vaad')
+    // Turned down once: the card it filed is in what was filed before.
+    filedGone = []
+    const again = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Made-up Grill' }] }, { rows, earlier: [{ id: 's1', status: 'rejected', payload: { listGone: { list: URL_, key: 'add:1:Made-up Vaad' } } }] as never }) })
+    expect(again).toMatchObject({ ok: true, filed: 0 })
+    expect(filedGone).toEqual([])
+  })
+
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
     const out = await runPlaceListWatch(watch, { aiReads: 0 }, { reach: reach({ places: [{ name: 'Made-up Grill' }] }) })
     expect(out).toEqual({ ok: true, filed: 0, skipped: true })

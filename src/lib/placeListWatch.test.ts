@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -30,6 +30,20 @@ describe('a list an admin gave, kept', () => {
     expect(knownByName({ name: 'Made-up Pizza' }, known)).toBe(true)
     expect(knownByName({ name: 'Made-up Pizza', address: '99 Oak Ave' }, known)).toBe(false)
     expect(knownByName({ name: 'Made-up Deli', address: '10 Elm St' }, known)).toBe(false)
+  })
+
+  // Measured on a real list against its own reader, Dec 25: by name alone,
+  // 16 places the guide had were called new.
+  it('a place under another spelling or a shorter name is the same one by its phone, or by its street number', () => {
+    const guide = [{ name: 'Made-up Mediterranean Grille', address: '9311 Elm Rd, Elmtown', phone: '(555) 613-6110' }, { name: "Mama's Vegetarian Falafel", address: '18 S 20th St', phone: '555-751-0477' }]
+    // A misspelling, and a street number one door off: the phone says so.
+    expect(knownByName({ name: 'Made-up Mediterranian Grille', address: '9313 Elm Rd', phone: '555.613.6110' }, guide)).toBe(true)
+    // No phone on the list: the same street number, one name within the other.
+    expect(knownByName({ name: 'Mama’s Falafel', address: '18 S 20th St' }, guide)).toBe(true)
+    // A shared phone isn't enough between names with nothing in common (a counter inside a shop).
+    expect(knownByName({ name: 'Elm Sushi', address: '1 Far Rd', phone: '555-613-6110' }, guide)).toBe(false)
+    // Nor a shared street number.
+    expect(knownByName({ name: 'Elm Sushi', address: '18 S 20th St' }, guide)).toBe(false)
   })
 
   it('says its certifier by the page’s hechsher field, whatever the page or field is called', () => {
@@ -130,5 +144,38 @@ describe('a place already waiting that the list names', () => {
 
   it('a place the list doesn’t name, another branch, or one on a page with no hechsher is left alone', () => {
     expect(run([draft('s4', 'Made-up Deli'), draft('s5', 'Made-up Chain', {}, '9 Oak St'), { ...draft('s6', 'Made-up Grill'), payload: { category: 'shuls', name: 'Made-up Grill', details: {} } } as never])).toEqual([])
+  })
+})
+
+// What Keystone-K's own reader called an update: for any certifier's list
+// (Dec 25), so that reader can go.
+describe('a place the list names that doesn’t say its certifier', () => {
+  const typed = { ...eats, detailFields: [...eats.detailFields, { key: 't', type: 'select', label: 'Type', options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }] }] } as unknown as CategoryConfig
+  const list = [{ name: 'Made-up Grill', address: '4 Oak Ave', food_type: 'Meat' }, { name: 'Elm Street Bagels', address: '9 Elm St' }]
+
+  it('is given the certifier, kept beside one it has, and the list’s Meat or Dairy where it has none', () => {
+    const rows = [
+      place('1', 'Made-up Grill', [], { address: '4 Oak Ave, Elmtown' }),
+      place('2', 'Elm Street Bagels', ['Other Vaad'], { address: '9 Elm St, Elmtown', details: { supervision: ['Other Vaad'], t: 'Dairy' } }),
+      place('3', 'Made-up Deli', [], { address: '1 Ash Rd' }),
+      place('4', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave' }),
+    ]
+    const adds = listAdds('Made-up Vaad', list, rows, [shuls, typed])
+    expect(adds.map((a) => [a.listing.id, a.details.supervision, a.details.t, a.type, a.key])).toEqual([
+      ['1', ['Made-up Vaad'], 'Meat', 'Meat', 'add:1:Made-up Vaad'],
+      // Its own Dairy stays: the list says nothing of it.
+      ['2', ['Other Vaad', 'Made-up Vaad'], 'Dairy', null, 'add:2:Made-up Vaad'],
+    ])
+    expect(listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving adds Made-up Vaad, and Meat.')
+  })
+
+  it('a field that holds one choice as a word, not a list, takes the certifier as a word', () => {
+    const [a] = listAdds('Made-up Vaad', list, [place('1', 'Made-up Grill', '', { address: '4 Oak Ave' })], [eats])
+    expect(a.details.supervision).toBe('Made-up Vaad')
+  })
+
+  it('another branch at another street number, a place not approved, and a page with no such certifier are left alone', () => {
+    expect(listAdds('Made-up Vaad', list, [place('1', 'Made-up Grill', [], { address: '77 Far Rd' }), place('2', 'Elm Street Bagels', [], { status: 'archived' })], [eats])).toEqual([])
+    expect(listAdds('Unknown Council', list, [place('1', 'Made-up Grill', [], { address: '4 Oak Ave' })], [eats])).toEqual([])
   })
 })

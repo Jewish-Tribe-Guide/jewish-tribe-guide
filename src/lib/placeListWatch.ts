@@ -52,17 +52,53 @@ export function sameListName(a: string, b: string): boolean {
   return x === y || (Math.min(x.length, y.length) >= MIN_PREFIX && (x.startsWith(y) || y.startsWith(x)))
 }
 
-/** Whether a place the list names is one the guide knows, by name: asked
- *  before Google is, so a list of eighty places the guide has costs no
- *  eighty paid calls a night. Two branches of a chain, each with its own
- *  street number, are two places. */
-export function knownByName(place: Pick<ListedPlace, 'name' | 'address'>, known: readonly { name: string; address?: string | null }[]): boolean {
-  const n = streetNumber(place.address)
-  return known.some((k) => {
-    if (!sameListName(place.name, k.name)) return false
-    const m = streetNumber(k.address)
-    return !n || !m || n === m
-  })
+const phoneKey = (p: string | null | undefined) => {
+  const d = (p ?? '').replace(/\D/g, '')
+  return d.length >= 10 ? d.slice(-10) : null
+}
+
+/** Words that say what kind of place it is, not which. */
+const KIND_WORDS = new Set(['the', 'and', 'kosher', 'cafe', 'bakery', 'grill', 'grille', 'restaurant', 'pizza', 'market', 'deli', 'shop', 'store', 'catering', 'company', 'food', 'foods', 'kitchen', 'factory', 'soft', 'ice', 'water'])
+const ownWords = (name: string) => baseName(name).split(' ').filter((w) => w.length >= 3 && !KIND_WORDS.has(w))
+/** Two names that could be one place's under another spelling: a word of
+ *  its own in both, or the same first letters. Not enough alone. */
+const namesNear = (a: string, b: string) => ownWords(a).some((w) => ownWords(b).includes(w)) || (compact(a).length >= 4 && compact(a).slice(0, 4) === compact(b).slice(0, 4))
+
+/** A place as a list or the guide gives it, for telling two as one. */
+export type ListKnown = { name: string; address?: string | null; phone?: string | null }
+
+/** Whether a place a list names is this one. Measured on Keystone-K's
+ *  list against its own reader (Dec 25, scripts/exam/listsNight.mts): by
+ *  name alone, 16 places the guide has were called new and 8 called gone,
+ *  for a spelling ("Judah Mediterranian Grille"), a shorter name ("Mama's
+ *  Falafel"), or a street number one door off ("7878" for "7848"). Its
+ *  phone settles nearly all of them. So, in order:
+ *  - the same phone, and names that could be one place's;
+ *  - the same name, and no two different street numbers (two branches of
+ *    a chain are two places);
+ *  - the same street number, and one name's words all in the other's. */
+export function sameListPlace(a: ListKnown, b: ListKnown): boolean {
+  const [pa, pb] = [phoneKey(a.phone), phoneKey(b.phone)]
+  if (pa && pb && pa === pb && namesNear(a.name, b.name)) return true
+  const [na, nb] = [streetNumber(a.address), streetNumber(b.address)]
+  if (sameListName(a.name, b.name)) return !na || !nb || na === nb
+  return !!na && na === nb && nameWithin(a.name, b.name)
+}
+
+/** One name's words all in the other's: "Mama's Falafel" in "Mama's
+ *  Vegetarian Falafel". Kinds count here: at one street number, a deli
+ *  and a pizza shop of one name are two places. */
+function nameWithin(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((n) => baseName(n).split(' ').filter((w) => w.length >= 3))
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x]
+  return short.length > 0 && short.every((w) => long.includes(w))
+}
+
+/** Whether a place the list names is one the guide knows: asked before
+ *  Google is, so a list of eighty places the guide has costs no eighty
+ *  paid calls a night. */
+export function knownByName(place: ListKnown, known: readonly ListKnown[]): boolean {
+  return known.some((k) => sameListPlace(place, k))
 }
 
 /** Whether a place says this certifier in its page's hechsher field: how
@@ -73,7 +109,7 @@ export function saysCertifier(values: Record<string, unknown>, category: Pick<Ca
   return !!field && !!cert && selectValues(values[field.key]).includes(cert)
 }
 
-export type ListListing = { id: string; name: string; category: string; status: string; details: Record<string, unknown> }
+export type ListListing = { id: string; name: string; category: string; status: string; details: Record<string, unknown>; address?: string | null; phone?: string | null }
 
 /** A listing that says the list's certifier and isn't on the list, with
  *  what approving its card leaves: the listing without that certifier. */
@@ -83,7 +119,7 @@ export type ListGone<L extends ListListing = ListListing> = { listing: L; detail
  *  (`says`), those of them the list names (`agree`), and those no name on
  *  it could be (`gone`). One whose name only starts like a list's name, too
  *  short to tell, is neither: it may well be there. */
-export function listStanding<L extends ListListing>(who: string, places: readonly Pick<ListedPlace, 'name'>[], listings: readonly L[], categories: readonly CategoryConfig[]): { says: L[]; agree: string[]; gone: ListGone<L>[] } {
+export function listStanding<L extends ListListing>(who: string, places: readonly ListKnown[], listings: readonly L[], categories: readonly CategoryConfig[]): { says: L[]; agree: string[]; gone: ListGone<L>[] } {
   const says: L[] = []
   const agree: string[] = []
   const gone: ListGone<L>[] = []
@@ -97,7 +133,7 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
       if (!saysCertifier(l.details, c, who)) continue
       const has = selectValues(l.details[field.key])
       says.push(l)
-      if (places.some((p) => sameListName(p.name, l.name))) {
+      if (places.some((p) => sameListPlace(p, l))) {
         agree.push(l.id)
         continue
       }
@@ -110,6 +146,45 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
     }
   }
   return { says, agree, gone }
+}
+
+/** A listing the list names that doesn't say its certifier, with what
+ *  approving its card leaves: the listing with the certifier added, and
+ *  its Meat, Dairy or Parve where the list gives one and the listing has
+ *  none. What Keystone-K's own reader called an update (keystoneWatch.ts);
+ *  here for any certifier's list (Dec 25), so that reader can go. */
+export type ListAdd<L extends ListListing = ListListing> = { listing: L; details: Record<string, unknown>; cert: string; type: string | null; key: string }
+
+/** The guide's places a list names that don't say its certifier yet. By
+ *  name, with the street number as a guard (knownByName): two branches of
+ *  a chain are two places. A place that says another certifier keeps it. */
+export function listAdds<L extends ListListing>(who: string, places: readonly ListedPlace[], listings: readonly L[], categories: readonly CategoryConfig[]): ListAdd<L>[] {
+  const out: ListAdd<L>[] = []
+  for (const c of categories) {
+    const f = draftFieldsOf(c)
+    const cert = f.hechsher ? agencyChoice(who, f.hechsher.options ?? []) : ''
+    if (!f.hechsher || !cert) continue
+    for (const l of listings) {
+      if (l.category !== c.id || l.status !== 'approved' || saysCertifier(l.details, c, who)) continue
+      const listed = places.find((p) => sameListPlace(p, l))
+      if (!listed) continue
+      const has = selectValues(l.details[f.hechsher.key])
+      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: Array.isArray(l.details[f.hechsher.key]) || has.length ? [...has, cert] : cert }
+      const blank = !f.foodType || selectValues(l.details[f.foodType.key]).length === 0
+      const type = f.foodType && blank && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
+      if (f.foodType && type) details[f.foodType.key] = type.value
+      out.push({ listing: l, details, cert, type: type?.value ?? null, key: `add:${l.id}:${cert}` })
+    }
+  }
+  return out
+}
+
+/** The card's note for a certifier to add. */
+export function listAddNote(a: ListAdd, who: string, url: string): string {
+  return [
+    `${who}’s list of the places it certifies names this place, and the guide doesn’t say ${a.cert}: ${url}`,
+    `Approving adds ${a.cert}${a.type ? `, and ${a.type}` : ''}. Rejecting leaves it as it is, and it isn’t asked again.`,
+  ].join('\n')
 }
 
 /** Past this many of its places looking gone at once, it's the page that
