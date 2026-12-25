@@ -184,6 +184,36 @@ export function listAddNote(a: ListAdd, who: string, url: string): string {
   ].join('\n')
 }
 
+/** A suggestion about a listing that an admin turned down, from anyone. */
+export type Refused = { operation: string; targetId: string | null; payload: Record<string, unknown> | null }
+
+const asSet = (v: unknown) => JSON.stringify([...selectValues(v)].sort())
+
+/** Whether an admin has already turned this down, whoever asked. A no is
+ *  about the thing proposed, not about which reader proposed it: moving
+ *  Keystone-K's list to this reader would have asked again about six
+ *  things refused under the reader written for it (live, Dec 25).
+ *  - A new place: one turned down as new, by which place it is.
+ *  - A change to a listing: a refused change that would have left one of
+ *    its fields as this one would, or (for a hechsher taken off) a
+ *    refused removal of the listing. */
+export function refusedNew(place: PlaceKeys, refused: readonly Refused[]): boolean {
+  return refused.some((r) => {
+    const p = r.payload as { name?: unknown; address?: unknown; phone?: unknown; details?: Record<string, unknown> } | null
+    return r.operation === 'create' && typeof p?.name === 'string' && samePlace(place, { name: p.name, address: typeof p.address === 'string' ? p.address : null, phone: typeof p.phone === 'string' ? p.phone : null, details: p.details ?? null })
+  })
+}
+
+export function refusedChange(listing: ListListing, proposed: Record<string, unknown>, refused: readonly Refused[], removes = false): boolean {
+  const changed = Object.keys(proposed).filter((k) => asSet(proposed[k]) !== asSet(listing.details[k]))
+  return refused.some((r) => {
+    if (r.targetId !== listing.id) return false
+    if (removes && r.operation === 'delete') return true
+    const d = (r.payload as { details?: Record<string, unknown> } | null)?.details
+    return r.operation === 'update' && !!d && changed.some((k) => k in d && asSet(d[k]) === asSet(proposed[k]))
+  })
+}
+
 /** The guide's places whose own page on the list is still linked from
  *  the list's page: on the list, whatever the reader made of its name. A
  *  check of the page itself, by code. Without it a place whose name the

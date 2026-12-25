@@ -88,6 +88,15 @@ describe('a list given in Add’s box, read again at night', () => {
     expect(filedGone).toEqual([])
   })
 
+  it('what an admin turned down under another reader isn’t asked again: a new place, and a hechsher to take off', async () => {
+    const rows = [row('2', 'Made-up Deli', ['Made-up Vaad'])]
+    const refused = [{ operation: 'create', targetId: null, payload: { name: 'Made-up Grill' } }, { operation: 'delete', targetId: '2', payload: null }]
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Made-up Grill' }, { name: 'Elm Street Bagels' }, { name: 'Oak Cafe' }, { name: 'Ash Bakery' }] }, { rows, refused }) })
+    expect(out).toMatchObject({ ok: true })
+    expect(filedGone).toEqual([])
+    expect(search.mock.calls.map((c) => String(c[0])).some((q) => q.includes('Made-up Grill'))).toBe(false)
+  })
+
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
     const out = await runPlaceListWatch(watch, { aiReads: 0 }, { reach: reach({ places: [{ name: 'Made-up Grill' }] }) })
     expect(out).toEqual({ ok: true, filed: 0, skipped: true })

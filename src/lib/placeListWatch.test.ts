@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, refusedChange, refusedNew, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -218,5 +218,28 @@ describe('a place whose own page on the list is still linked from it', () => {
       place('3', 'Made-up Grill', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://vaad.example/list' } }),
     ]
     expect([...stillLinked(rows, page, 'https://vaad.example/list')]).toEqual(['1'])
+  })
+})
+
+// Moving a list from one reader to another must not ask again what an
+// admin turned down under the first (live, Dec 25: six things).
+describe('what an admin has turned down, whoever asked', () => {
+  const grill = place('1', 'Made-up Grill', ['Made-up Vaad'])
+  it('a new place refused as new isn’t new again, by which place it is', () => {
+    const refused = [{ operation: 'create', targetId: null, payload: { name: 'Made-up Dining at Elm College', address: '39 Elm St', details: {} } }]
+    expect(refusedNew({ name: 'Made-up Dining at Elm College', address: '39 Elm Street' }, refused)).toBe(true)
+    expect(refusedNew({ name: 'Elm Street Bagels' }, refused)).toBe(false)
+    // Refused as a change to a listing is not refused as a new place.
+    expect(refusedNew({ name: 'Made-up Grill' }, [{ operation: 'update', targetId: '1', payload: { name: 'Made-up Grill' } }])).toBe(false)
+  })
+
+  it('a hechsher taken off: refused as that change, or as the listing’s removal; another listing’s, or another change, is not', () => {
+    const off = { supervision: [] }
+    expect(refusedChange(grill, off, [{ operation: 'delete', targetId: '1', payload: null }], true)).toBe(true)
+    expect(refusedChange(grill, off, [{ operation: 'update', targetId: '1', payload: { details: { supervision: [] } } }], true)).toBe(true)
+    expect(refusedChange(grill, off, [{ operation: 'delete', targetId: '2', payload: null }], true)).toBe(false)
+    expect(refusedChange(grill, off, [{ operation: 'update', targetId: '1', payload: { details: { supervision: ['Made-up Vaad', 'Other Vaad'] } } }], true)).toBe(false)
+    // A refused removal says nothing of a certifier to add.
+    expect(refusedChange(place('3', 'Made-up Deli', []), { supervision: ['Made-up Vaad'] }, [{ operation: 'delete', targetId: '3', payload: null }])).toBe(false)
   })
 })

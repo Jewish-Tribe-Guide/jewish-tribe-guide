@@ -23,7 +23,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -58,6 +58,9 @@ export type ListGuide = {
   pending: { id: string; payload: Record<string, unknown>; note?: string | null }[]
   /** Everything filed from this list before. */
   earlier: Earlier[]
+  /** Every suggestion about a listing an admin has turned down, from
+   *  anyone: what they refused isn't asked again (refusedNew). */
+  refused?: Refused[]
 }
 
 /** How the run reaches the page, the AI, Google and the database: the real
@@ -81,15 +84,16 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
   const supabase = getAdminClient()
   const from = (path: string) =>
     readAll((a, b) => supabase.from('submission').select('id,status,payload').eq('community_id', community).eq(path, url).order('id').range(a, b))
-  const [c, categories, rows, pending, drafts, cards] = await Promise.all([
+  const [c, categories, rows, pending, drafts, cards, turnedDown] = await Promise.all([
     readCommunity(community),
     listCategoriesUncached(community),
     listResourcesForAdmin(community),
     listPendingSubmissions(community),
     from('payload->draft->>given'),
     from('payload->listGone->>list'),
+    readAll((x, y) => supabase.from('submission').select('operation,target_id,payload').eq('community_id', community).eq('status', 'rejected').eq('target_type', 'listing').order('id').range(x, y)),
   ])
-  const failed = drafts.error ?? cards.error
+  const failed = drafts.error ?? cards.error ?? turnedDown.error
   if (failed) throw new Error(`Couldn’t read earlier suggestions: ${failed.message}`)
   return {
     community: c,
@@ -97,6 +101,7 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
     rows,
     pending: pending.filter((s) => s.operation === 'create' && s.target_type === 'listing').map((s) => ({ id: s.id, payload: s.payload as Record<string, unknown>, note: (s as { note?: string | null }).note ?? null })),
     earlier: [...((drafts.data ?? []) as Earlier[]), ...((cards.data ?? []) as Earlier[])],
+    refused: ((turnedDown.data ?? []) as { operation: string; target_id: string | null; payload: Record<string, unknown> | null }[]).map((r) => ({ operation: r.operation, targetId: r.target_id, payload: r.payload })),
   }
 }
 
@@ -199,7 +204,9 @@ export async function runPlaceListWatch(
   // ── Places on the list the guide lacks ──────────────────────────────────
   const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address, phone: r.phone, details: r.details as Record<string, unknown> })), ...waiting]
   // A maker or a bottler on the list isn't a place to add.
-  const lacking = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, names))
+  const refused = guide.refused ?? []
+  // Nor one an admin has turned down as new, whoever suggested it.
+  const lacking = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, names) && !refusedNew(p, refused))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
   let count = { drafted: 0, notReached: 0 }
   let unasked = false
@@ -230,7 +237,7 @@ export async function runPlaceListWatch(
   const held = sure && tooManyGone(standing.says.length, standing.gone.length)
   // One whose own page on the list is still linked from it hasn't left.
   const linked = stillLinked(guide.rows, page.body, page.url ?? url)
-  const gone = sure && !held ? standing.gone.filter((g) => !linked.has(g.listing.id)) : []
+  const gone = sure && !held ? standing.gone.filter((g) => !linked.has(g.listing.id) && !refusedChange(g.listing, g.details, refused, true)) : []
   const before = new Set(guide.earlier.map((e) => listGoneFiled(e.payload)?.key).filter(Boolean))
   const by = { name: listWatchName(who) }
   let goneFiled = 0
@@ -256,7 +263,7 @@ export async function runPlaceListWatch(
   // ── Places the list names that don't say its certifier ─────────────────
   // Every name of the list found in the page's own words, as above; it
   // needn't be whole: a place named is named.
-  const adds = read.notOnPage === 0 ? listAdds(who, read.places, guide.rows, guide.categories) : []
+  const adds = read.notOnPage === 0 ? listAdds(who, read.places, guide.rows, guide.categories).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
   let addsFiled = 0
   for (const a of adds) {
     if (before.has(a.key)) continue
