@@ -230,8 +230,11 @@ export default function LocationControl({ controls }: Props) {
         // button-name rule caught it once).
         ariaLabel={label}
         // A computer keeps the pill with its words, under 44px tall, so
-        // tap-44 widens where a tap lands.
-        className="desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
+        // tap-44 widens where a tap lands. Narrower than 1024 its words
+        // are cut sooner: "Central Philadelphia" is longer than "Set
+        // location" was, and at 820 it took the search under the 220 it
+        // needs to type in (desktop-home-widths.spec.ts).
+        className="desktop:h-auto desktop:w-auto desktop:max-w-[150px] lg:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
         <span className="hidden truncate desktop:block">{shown}</span>
       </LocationPinButton>
@@ -247,7 +250,10 @@ export default function LocationControl({ controls }: Props) {
         open &&
         createPortal(
           <ActionDialog isOpen onClose={() => setOpen(false)} title="Set location" action={done}>
-            <div className="-mx-2">{list}</div>
+            {/* The window pads 24 and the rows reach out 20: 4 more takes
+                them to its edges. (It was 8, which pushed them 4 past and
+                gave the window a sideways scroll; set-location.spec.ts.) */}
+            <div className="-mx-1">{list}</div>
           </ActionDialog>,
           document.body,
         )
