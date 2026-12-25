@@ -206,3 +206,10 @@ describe('what an ending says', () => {
     expect(sentLine({ state: 'no-events' })).toBe('This guide has no page for events')
   })
 })
+
+describe('the look line for a list', () => {
+  it('says about how many when its addresses were counted, and only its name when the reader told it', () => {
+    expect(lookLine({ kind: 'list', name: 'Made-up Vaad', about: 30 })).toEqual({ kind: 'A list of places', what: 'Made-up Vaad · about 30 places' })
+    expect(lookLine({ kind: 'list', name: 'Made-up Council', about: 0 })).toEqual({ kind: 'A list of places', what: 'Made-up Council' })
+  })
+})

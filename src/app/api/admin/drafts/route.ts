@@ -74,7 +74,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
     if (slow) return slow
     const peek = draftReach(apiKey, community)
     try {
-      return Response.json({ ok: true, look: await lookAtGiven(given, peek.open) })
+      return Response.json({ ok: true, look: await lookAtGiven(given, peek.open, peek.pageIs) })
     } finally {
       await peek.close?.().catch(() => {})
     }

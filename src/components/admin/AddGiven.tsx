@@ -19,7 +19,7 @@ import { ADMIN_CARD, ADMIN_SEARCH, adminInputClass } from './AdminUI'
 // reading, ready to check in To do, or why not. Sending never waits on
 // the reading.
 
-type Why = 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-ask' | 'listed' | 'waiting' | 'which-page' | 'failed' | 'late' | 'calendar' | 'list-added' | 'have-list' | 'no-events'
+type Why = 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-ask' | 'listed' | 'waiting' | 'which-page' | 'failed' | 'late' | 'calendar' | 'list-added' | 'have-list' | 'no-events' | 'list-file'
 /** `list`: a list of places being read, each place a draft of its own;
  *  `key`, the list's address as its drafts carry it, and `found`, how many
  *  have arrived. */
@@ -43,6 +43,7 @@ export const WHY: Record<Why, string> = {
   'list-added': 'Added. New places on it will be in To do',
   'have-list': 'Already added',
   'no-events': 'This guide has no page for events',
+  'list-file': 'Its list is a file. The guide can’t read that here yet',
 }
 
 /** An ending's words. A calendar that switched the guide's hidden page of
@@ -85,7 +86,8 @@ export function withDrafts(sent: readonly Sent[], drafts: readonly DraftRow[], n
 /** What the green line says for a look, and whether it's a warning. */
 export function lookLine(look: GivenLook): { kind: string; what: string; warn?: boolean } {
   if (look.kind === 'calendar') return { kind: 'A calendar', what: 'Its events will be in To do' }
-  if (look.kind === 'list') return { kind: 'A list of places', what: `${look.name} · about ${look.about} places` }
+  // A list told by the reader and not by a count of its addresses has no count to give.
+  if (look.kind === 'list') return { kind: 'A list of places', what: look.about > 1 ? `${look.name} · about ${look.about} places` : look.name }
   if (look.kind === 'wont-open') return { kind: 'That website wouldn’t open', what: '', warn: true }
   return { kind: 'A place', what: look.by === 'name' ? 'We’ll look for it on Google Maps' : look.by === 'maps' ? 'From its Google Maps link' : (look.name ?? '') }
 }

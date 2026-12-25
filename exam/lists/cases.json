@@ -1,0 +1,12 @@
+[
+ { "url": "https://vaadhakashrus.org/establishments/", "is": "list", "note": "The Vaad of the Five Towns: names, towns, Meat or Dairy; no streets." },
+ { "url": "https://keystone-k.org/establishments/", "is": "list", "note": "Keystone-K, Philadelphia." },
+ { "url": "https://www.mekorhabracha.org/center-city", "is": "list", "note": "Mekor Habracha's list of what the IKC certifies." },
+ { "url": "https://www.kclkashrus.org/", "is": "list-file", "note": "KCL: the list is a PDF its home page links, \"See Complete Listing\"." },
+ { "url": "https://www.yihewlett.org", "is": "place", "note": "A shul's own site." },
+ { "url": "https://www.yiwoodmere.org", "is": "place", "note": "A shul's own site, with links to community pages (mikvah, eruv, kashrus)." },
+ { "url": "https://www.bethsholomlawrence.org", "is": "place", "note": "A shul's own site." },
+ { "url": "https://www.guraljcc.org", "is": "place", "note": "A JCC with two campuses and many programmes: one place." },
+ { "url": "https://www.mekorhabracha.org/", "is": "place", "note": "A shul whose site also has a list on another page." },
+ { "url": "https://theweitzman.org/", "is": "place", "note": "A museum." }
+]
