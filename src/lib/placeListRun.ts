@@ -23,13 +23,16 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
 import { getAdminClient } from '@/lib/supabase/admin'
+import { listWatches } from '@/lib/watchStore'
+import { KEYSTONE_CERT } from '@/lib/keystoneWatch'
+import { KCL_NAME, isKclList } from '@/lib/kclWatch'
 import { listCheck, listDifference, type Watch, type WatchOutcome } from '@/lib/watches'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import type { ResourceRow, ResourceSubmission } from '@/types'
@@ -58,6 +61,9 @@ export type ListGuide = {
   pending: { id: string; payload: Record<string, unknown>; note?: string | null }[]
   /** Everything filed from this list before. */
   earlier: Earlier[]
+  /** The certifiers that have a list of their own in this guide: what
+   *  another list says of them in passing is theirs to say (rowCerts). */
+  ownLists?: string[]
   /** Every suggestion about a listing an admin has turned down, from
    *  anyone: what they refused isn't asked again (refusedNew). */
   refused?: Refused[]
@@ -80,11 +86,20 @@ export type ListRunReach = {
   amend: (community: string, id: string, payload: ResourceSubmission, note: string | null) => Promise<boolean>
 }
 
+/** The certifiers with a list of their own among a guide's sources, other
+ *  than this one: each list an admin gave is named for its certifier, and
+ *  the two still read by code written for them are Keystone-K's and KCL's. */
+export function ownListsOf(watches: readonly Pick<Watch, 'kind' | 'url' | 'label' | 'active' | 'createdBy'>[], url: string): string[] {
+  return watches
+    .filter((w) => w.active && w.url !== url)
+    .flatMap((w) => (isPlaceListWatch({ createdBy: w.createdBy ?? null }) && w.label ? [w.label] : w.kind === 'keystone_list' ? [KEYSTONE_CERT] : isKclList(w.url) ? [KCL_NAME] : []))
+}
+
 async function readGuide(community: string, url: string): Promise<ListGuide> {
   const supabase = getAdminClient()
   const from = (path: string) =>
     readAll((a, b) => supabase.from('submission').select('id,status,payload').eq('community_id', community).eq(path, url).order('id').range(a, b))
-  const [c, categories, rows, pending, drafts, cards, turnedDown] = await Promise.all([
+  const [c, categories, rows, pending, drafts, cards, turnedDown, watched] = await Promise.all([
     readCommunity(community),
     listCategoriesUncached(community),
     listResourcesForAdmin(community),
@@ -92,6 +107,7 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
     from('payload->draft->>given'),
     from('payload->listGone->>list'),
     readAll((x, y) => supabase.from('submission').select('operation,target_id,payload').eq('community_id', community).eq('status', 'rejected').eq('target_type', 'listing').order('id').range(x, y)),
+    listWatches(community),
   ])
   const failed = drafts.error ?? cards.error ?? turnedDown.error
   if (failed) throw new Error(`Couldn’t read earlier suggestions: ${failed.message}`)
@@ -101,6 +117,7 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
     rows,
     pending: pending.filter((s) => s.operation === 'create' && s.target_type === 'listing').map((s) => ({ id: s.id, payload: s.payload as Record<string, unknown>, note: (s as { note?: string | null }).note ?? null })),
     earlier: [...((drafts.data ?? []) as Earlier[]), ...((cards.data ?? []) as Earlier[])],
+    ownLists: ownListsOf(watched.watches, url),
     refused: ((turnedDown.data ?? []) as { operation: string; target_id: string | null; payload: Record<string, unknown> | null }[]).map((r) => ({ operation: r.operation, targetId: r.target_id, payload: r.payload })),
   }
 }
@@ -263,7 +280,7 @@ export async function runPlaceListWatch(
   // ── Places the list names that don't say its certifier ─────────────────
   // Every name of the list found in the page's own words, as above; it
   // needn't be whole: a place named is named.
-  const adds = read.notOnPage === 0 ? listAdds(who, read.places, guide.rows, guide.categories).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
+  const adds = read.notOnPage === 0 ? listAdds(who, read.places, guide.rows, guide.categories, guide.ownLists ?? []).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
   let addsFiled = 0
   for (const a of adds) {
     if (before.has(a.key)) continue

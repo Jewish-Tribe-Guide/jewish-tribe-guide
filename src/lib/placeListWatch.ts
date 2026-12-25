@@ -92,6 +92,23 @@ export function saysCertifier(values: Record<string, unknown>, category: Pick<Ca
   return !!field && !!cert && selectValues(values[field.key]).includes(cert)
 }
 
+/** The certifiers a list's row says the place has, as the page's choices.
+ *  A certifier's own list names none per row: each place has the list's
+ *  (`who`). A list that names one per place (Mekor Habracha's, of the
+ *  IKC's places and every other kosher place in town) is whole about its
+ *  own certifier and only a mention of the others (docs/design.md): the
+ *  others can be added from it and never taken off. A mention of a
+ *  certifier that has a list of its own in this guide (`ownLists`) is
+ *  that list's to say, and is passed over: Mekor's reader never changed
+ *  Keystone-K, for the same reason. */
+export function rowCerts(place: { agency?: string | null }, who: string, options: readonly { value: string; label?: string }[], ownLists: readonly string[] = []): string[] {
+  const own = agencyChoice(who, options)
+  if (!place.agency?.trim()) return own ? [own] : []
+  const theirs = new Set(ownLists.map((o) => agencyChoice(o, options)).filter(Boolean))
+  const said = place.agency.split(/\s*(?:,|;|&|\/|\+|\band\b)\s*/i).map((a) => agencyChoice(a, options)).filter(Boolean)
+  return [...new Set(said)].filter((c) => c === own || !theirs.has(c))
+}
+
 export type ListListing = { id: string; name: string; category: string; status: string; details: Record<string, unknown>; address?: string | null; phone?: string | null }
 
 /** A listing that says the list's certifier and isn't on the list, with
@@ -116,12 +133,17 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
       if (!saysCertifier(l.details, c, who)) continue
       const has = selectValues(l.details[field.key])
       says.push(l)
-      if (places.some((p) => sameListPlace(p, l))) {
+      const rows = places.filter((p) => sameListPlace(p, l))
+      if (rows.some((p) => rowCerts(p as { agency?: string | null }, who, field.options ?? []).includes(cert))) {
         agree.push(l.id)
         continue
       }
+      // On the list, and under another certifier only: the list doesn't
+      // say this one of it (the owner, Oct 18: the guide must not say a
+      // hechsher where it isn't). Not on it by name at all: gone, unless
+      // a name too short to tell could be it.
       const mine = compact(l.name)
-      if (!mine || keys.some((k) => k.startsWith(mine) || mine.startsWith(k))) continue
+      if (!rows.length && (!mine || keys.some((k) => k.startsWith(mine) || mine.startsWith(k)))) continue
       const left = has.filter((v) => v !== cert)
       // As the listing keeps it: several choices, or one.
       const value = Array.isArray(l.details[field.key]) ? left : (left[0] ?? '')
@@ -141,7 +163,7 @@ export type ListAdd<L extends ListListing = ListListing> = { listing: L; details
 /** The guide's places a list names that don't say its certifier yet. By
  *  name, with the street number as a guard (knownByName): two branches of
  *  a chain are two places. A place that says another certifier keeps it. */
-export function listAdds<L extends ListListing>(who: string, places: readonly ListedPlace[], listings: readonly L[], categories: readonly CategoryConfig[]): ListAdd<L>[] {
+export function listAdds<L extends ListListing>(who: string, places: readonly ListedPlace[], listings: readonly L[], categories: readonly CategoryConfig[], ownLists: readonly string[] = []): ListAdd<L>[] {
   const out: ListAdd<L>[] = []
   for (const c of categories) {
     const f = draftFieldsOf(c)
@@ -151,7 +173,11 @@ export function listAdds<L extends ListListing>(who: string, places: readonly Li
       if (l.category !== c.id || l.status !== 'approved') continue
       const listed = places.find((p) => sameListPlace(p, l))
       if (!listed) continue
-      if (saysCertifier(l.details, c, who)) {
+      // What this row says the place has (its own certifier, where the
+      // list names one per place) that the guide doesn't say yet.
+      const hasNow = selectValues(l.details[f.hechsher.key])
+      const missing = rowCerts(listed, who, f.hechsher.options ?? [], ownLists).filter((x) => !hasNow.includes(x))
+      if (missing.length === 0) {
         // It says the certifier already: only the list's Meat, Dairy or
         // Parve, where the guide has none.
         const kind = f.foodType && selectValues(l.details[f.foodType.key]).length === 0 && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
@@ -165,11 +191,11 @@ export function listAdds<L extends ListListing>(who: string, places: readonly Li
       const gate = f.hechsher.showIf
       if (gate && l.details[gate.field] !== undefined && l.details[gate.field] !== '' && l.details[gate.field] !== gate.equals) continue
       const has = selectValues(l.details[f.hechsher.key])
-      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: Array.isArray(l.details[f.hechsher.key]) || has.length ? [...has, cert] : cert }
+      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: Array.isArray(l.details[f.hechsher.key]) || has.length || missing.length > 1 ? [...has, ...missing] : missing[0] }
       const blank = !f.foodType || selectValues(l.details[f.foodType.key]).length === 0
       const type = f.foodType && blank && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
       if (f.foodType && type) details[f.foodType.key] = type.value
-      out.push({ listing: l, details, cert, type: type?.value ?? null, key: `add:${l.id}:${cert}` })
+      out.push({ listing: l, details, cert: missing.join(', '), type: type?.value ?? null, key: `add:${l.id}:${missing.join('+')}` })
     }
   }
   return out

@@ -55,7 +55,7 @@ export async function draftList(
       else count.notFound++
       return
     }
-    const found = { ...got.found, fromList: { who: list.who, url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) } }
+    const found = { ...got.found, fromList: { who: p.agency?.trim() || list.who, url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) } }
     // Found while another of the same place was being found: one draft.
     if (filed.some((k) => (!!found.place && k.placeId === found.place.placeId) || (!!found.website && k.website === found.website))) return void count.waiting++
     filed.push({ id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website })
