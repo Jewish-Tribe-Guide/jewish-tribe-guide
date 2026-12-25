@@ -234,7 +234,7 @@ export default function LocationControl({ controls }: Props) {
         // are cut sooner: "Central Philadelphia" is longer than "Set
         // location" was, and at 820 it took the search under the 220 it
         // needs to type in (desktop-home-widths.spec.ts).
-        className="desktop:h-auto desktop:w-auto desktop:max-w-[150px] lg:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
+        className="desktop:h-auto desktop:w-auto desktop:max-w-[150px] desktop:min-[1024px]:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
         <span className="hidden truncate desktop:block">{shown}</span>
       </LocationPinButton>

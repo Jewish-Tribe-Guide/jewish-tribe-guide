@@ -1323,12 +1323,12 @@ describe('ResourceMapView — the map’s own location control', () => {
 
   it('shows the control on the fullscreen desktop map', () => {
     renderFullscreen(mapControls())
-    expect(screen.getByRole('button', { name: 'Set location' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Set location/ })).toBeInTheDocument()
   })
 
   it('does not show the control on the boxed desktop map, where the sticky header pill already covers it', () => {
     renderBoxed(mapControls())
-    expect(screen.queryByRole('button', { name: 'Set location' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Set location/ })).not.toBeInTheDocument()
   })
 
   it('drives the site-wide controls, so an address set here is set everywhere', async () => {
@@ -1336,7 +1336,7 @@ describe('ResourceMapView — the map’s own location control', () => {
     const controls = mapControls()
     renderFullscreen(controls)
 
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     await user.click(screen.getByTestId('location-current'))
 
     expect(controls.onStartTracking).toHaveBeenCalled()
@@ -1354,7 +1354,7 @@ describe('ResourceMapView — the map’s own location control', () => {
   it('sits on the chips’ row, just left of the corner’s button, the chips ending a gap before it', () => {
     renderFullscreen(mapControls())
     const control = screen.getByTestId('map-location-control')
-    expect(control).toContainElement(screen.getByRole('button', { name: 'Set location' }))
+    expect(control).toContainElement(screen.getByRole('button', { name: /^Set location/ }))
     const corner = screen.getByTestId('map-top-corner')
     expect(corner).toContainElement(control)
     expect(corner.className).toMatch(/\bshrink-0\b/)
@@ -1371,7 +1371,7 @@ describe('ResourceMapView — the map’s own location control', () => {
 
   it('renders nothing for a caller with no location to set (the admin preview map)', () => {
     renderFullscreen(undefined)
-    expect(screen.queryByRole('button', { name: 'Set location' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Set location/ })).not.toBeInTheDocument()
   })
 
   it('stays off mobile, where the header is collapsed rather than covered', () => {
@@ -1389,7 +1389,7 @@ describe('ResourceMapView — the map’s own location control', () => {
       </PinnedProvider>,
       { content: { categories: [makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })] } },
     )
-    expect(screen.queryByRole('button', { name: 'Set location' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Set location/ })).not.toBeInTheDocument()
   })
 })
 
