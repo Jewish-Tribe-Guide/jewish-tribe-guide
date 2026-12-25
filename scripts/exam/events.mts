@@ -15,7 +15,7 @@
 // by a line: each page is read `readings` times (default 2) and a line is
 // said with how many gave it.
 //
-// `judged` in a case: `right` and `wrong` are lines the reader gave,
+// What was judged (exam/events/judged/<id>.json): `right` and `wrong` are lines the reader gave,
 // `missed` are events on the page it didn't give. Each is
 // "<date> <time or all day> | <title>"; a line is its day and its title,
 // with its time: a right title at a wrong time is a wrong line. `by` says
@@ -53,7 +53,7 @@ if (!apiKey) {
 }
 
 const { readEventsSource } = await import('../../src/lib/eventsRun')
-const { eventsToKeep, titleKey } = await import('../../src/lib/eventsWatch')
+const { entryWhen, eventsToKeep, titleKey } = await import('../../src/lib/eventsWatch')
 const { readEventsPage, pageTextEntries } = await import('../../src/lib/eventsPageReader')
 const { htmlToText } = await import('../../src/lib/menuReader')
 const { dayInTimezone } = await import('../../src/lib/isoDay')
@@ -68,14 +68,19 @@ const slim = (body: string) =>
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/data:[a-z]+\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/gi, '')
 
-const lineOf = (e: { date: string; time: string | null; title: string }) => `${e.date} ${e.time ?? 'all day'} | ${e.title.replace(/\s+/g, ' ').trim()}`
+// A line is the event as the watch would file it: its day, and its times
+// as the When field holds them (entryWhen), not as the page wrote them.
+const lineOf = (e: { date: string; time: string | null; end?: string | null; title: string }) => {
+  const when = entryWhen(e as never) as { date: string; start?: string; end?: string }
+  return `${when.date} ${when.start ? `${when.start}${when.end ? `–${when.end}` : ''}` : 'all day'} | ${e.title.replace(/\s+/g, ' ').trim()}`
+}
 /** A line's day, title and time, however its title is spaced or cased. */
 export const keyOf = (line: string) => {
   const [when, ...rest] = line.split(' | ')
   return `${when.trim().toLowerCase()}|${titleKey(rest.join(' | '))}`
 }
 
-async function readCase(c: Case, readings: number): Promise<{ lines: Map<string, { line: string; seen: number }>; kind: string; failed?: string }> {
+async function readCase(c: Case, readings: number): Promise<{ lines: Map<string, { line: string; seen: number }>; dropped: Set<string>; kind: string; failed?: string }> {
   const fetchImpl = (async (input: RequestInfo | URL) => {
     const target = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url
     const got = c.fetched[target]
@@ -85,9 +90,12 @@ async function readCase(c: Case, readings: number): Promise<{ lines: Map<string,
   const render = async () => (c.drawn ? { url: c.drawn.url, body: c.drawn.body, title: '', frames: [] } : null)
   const read = await readEventsSource(c.url, { timezone: c.timezone, today: c.today, fetchImpl, render: render as never })
   const lines = new Map<string, { line: string; seen: number }>()
-  if (!read.ok) return { lines, kind: 'not read', failed: read.error }
+  const dropped = new Set<string>()
+  if (!read.ok) return { lines, dropped, kind: 'not read', failed: read.error }
   const add = (entries: Parameters<typeof eventsToKeep>[0]) => {
-    for (const e of eventsToKeep(entries, c.today)) {
+    const kept = eventsToKeep(entries, c.today)
+    for (const e of entries) if (!kept.includes(e) && e.date >= c.today) dropped.add(lineOf(e))
+    for (const e of kept) {
       const line = lineOf(e)
       const had = lines.get(keyOf(line))
       lines.set(keyOf(line), { line: had?.line ?? line, seen: (had?.seen ?? 0) + 1 })
@@ -96,10 +104,10 @@ async function readCase(c: Case, readings: number): Promise<{ lines: Map<string,
   if (!read.text) {
     add(read.entries)
     for (const l of lines.values()) l.seen = readings
-    return { lines, kind: read.kind ?? 'nothing by code' }
+    return { lines, dropped, kind: read.kind ?? 'nothing by code' }
   }
   for (let i = 0; i < readings; i++) add(pageTextEntries(await readEventsPage(read.text, { title: read.title, apiKey: apiKey! }).catch(() => []), c.today))
-  return { lines, kind: 'words, read by the AI' }
+  return { lines, dropped, kind: 'words, read by the AI' }
 }
 
 if (args[0] === 'save') {
@@ -150,6 +158,15 @@ if (!cases.length) {
   process.exit(1)
 }
 
+// What was judged is kept beside the pages, one small file a page
+// (exam/events/judged/<id>.json), so it can be read and written without
+// the page itself.
+const judgedDir = path.resolve('exam', 'events', 'judged')
+for (const c of cases) {
+  const file = path.join(judgedDir, `${c.id}.json`)
+  if (existsSync(file)) c.judged = { by: null, right: [], wrong: [], missed: [], ...(JSON.parse(readFileSync(file, 'utf8')) as Partial<Judged>) }
+}
+
 if (args[0] === 'lines') {
   for (const c of cases.filter((x) => x.id.includes(args[1] ?? ''))) {
     const body = c.drawn?.body ?? c.fetched[c.url]?.body ?? Object.values(c.fetched).find((f) => f.status === 200)?.body ?? ''
@@ -192,6 +209,8 @@ for (const c of cases) {
     console.log(`  ${right.has(k) ? 'right ' : wrong.has(k) ? 'WRONG ' : found.some((m) => keyOf(m) === k) ? 'found ' : '?     '}${l.line}${l.seen < readings ? `   (${l.seen} of ${readings} readings)` : ''}`)
   }
   for (const l of lost) console.log(`  LOST  ${l}`)
+  // What the reader gave and the keeping rules left out, for a page of words: where a missed event went.
+  if (got.kind === 'words, read by the AI') for (const l of [...got.dropped].sort()) console.log(`  left out by rule: ${l}`)
   for (const l of c.judged.missed.filter((m) => !keys.has(keyOf(m)))) console.log(`  miss  ${l}`)
 }
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}%` : 'none judged')
