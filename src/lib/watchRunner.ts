@@ -48,6 +48,11 @@ export async function runWatch(
       const error = quietError(watch.pageChangedAt ?? null, watch.createdAt ?? new Date(now).toISOString(), now)
       return error ? { ok: false, error } : { ok: true, filed: watch.lastFiled ?? 0 }
     }
+    // A list on the general list reader, however it got there: one an
+    // admin gave in Add's box, or one moved off the reader written for
+    // it. Asked first: Mekor's and KCL's readers are chosen by the list's
+    // address, which doesn't change when a list is moved (Dec 25).
+    if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full })
     if (watch.kind === 'keystone_list') {
       const run = await runKeystoneWatch(watch.communityId, watch.url, { closedBefore: watch.lastCheck?.closedOnGoogle, now })
       return run.ok ? { ok: true, filed: run.filed, check: { ...listCheck(run), listRead: run.listRead, ...closedOf(run) } } : { ok: false, error: run.error }
@@ -75,9 +80,6 @@ export async function runWatch(
     // page of words read by the AI when they changed (eventsPageReader.ts);
     // each new event filed to To do (eventsWatch.ts).
     if (isEventsSourceWatch({ createdBy: watch.createdBy ?? null })) return await runEventsSource(watch.communityId, { url: watch.url, label: watch.label ?? watch.url }, { pageHash: watch.pageHash ?? null, budget, full })
-    // A list of places an admin gave in Add's box: read by the AI when its
-    // words changed, for places that joined it or left it (placeListWatch.ts).
-    if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full })
     // A food place's menu, read by the AI only when it changed (menuWatch.ts).
     if (watch.createdBy === MENU_WATCH_CREATOR) {
       return await runMenuWatch({ communityId: watch.communityId, url: watch.url, resourceId: watch.resourceId ?? null, pageHash: watch.pageHash ?? null }, budget, { full })

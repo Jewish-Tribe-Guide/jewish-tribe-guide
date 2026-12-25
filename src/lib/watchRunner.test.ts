@@ -45,6 +45,15 @@ describe('runWatch: a newsletter', () => {
 describe('runWatch: Mekor Habracha’s list', () => {
   const mekorList = { communityId: 'philly', kind: 'website' as const, url: 'https://www.mekorhabracha.org/center-city' }
 
+  // Dec 25: a list is moved to the general reader by how its row is
+  // marked. Its address doesn't change, so that has to be asked first.
+  it('once moved to the general list reader, is read by it and not by the reader written for it', async () => {
+    given.run.mockResolvedValue({ ok: true, filed: 0 })
+    expect(await runWatch({ ...mekorList, createdBy: 'place list', label: 'IKC' })).toEqual({ ok: true, filed: 0 })
+    expect(given.run).toHaveBeenCalledWith(expect.objectContaining({ communityId: 'philly', url: mekorList.url, label: 'IKC' }), undefined, expect.anything())
+    expect(mekor.run).not.toHaveBeenCalled()
+  })
+
   it('is read place by place, not watched for a change', async () => {
     mekor.run.mockResolvedValue({ ok: true, entries: 78, matching: 60, findings: 18, filed: 18, closedOnGoogle: [] })
     expect(await runWatch(mekorList)).toEqual({
