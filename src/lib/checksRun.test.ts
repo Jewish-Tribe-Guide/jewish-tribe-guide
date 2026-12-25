@@ -37,6 +37,8 @@ describe('what kind of check a watch is', () => {
     expect(kind({ kind: 'keystone_list' })).toBe('kosher')
     expect(kind({ url: 'https://www.mekorhabracha.org/center-city' })).toBe('kosher')
     expect(kind({ url: 'https://www.kclkashrus.org/' })).toBe('kosher')
+    // A list an admin gave in Add's box (placeListWatch.ts).
+    expect(kind({ url: 'https://vaad.example/list', createdBy: 'place list' })).toBe('kosher')
     expect(kind({ url: 'https://refuah.com/hospitals/jx77h9d00qztqgbbe8e0rfj1r589mgf5', resourceId: 'hosp' })).toBe('hospitals')
     expect(kind({ createdBy: ERUV_WEBSITE_CREATOR })).toBe('eruv')
     expect(kind({ createdBy: MENU_WATCH_CREATOR, resourceId: 'food' })).toBe('menus')

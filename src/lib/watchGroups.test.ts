@@ -44,6 +44,9 @@ describe('watchGroupOf', () => {
     expect(watchGroupOf(mekor)).toBe('kosher')
     // It went under Other until Nov 4.
     expect(watchGroupOf(kcl)).toBe('kosher')
+    // A list an admin gave in Add's box, with no reader of its own (Dec
+    // 24): a list like the others, so it shows in Places under Lists.
+    expect(watchGroupOf(watch({ id: 'given', url: 'https://vaad.example/list', label: 'Made-up Vaad', createdBy: 'place list' }))).toBe('kosher')
     expect(watchGroupOf(refuah)).toBe('hospital')
     expect(watchGroupOf(menu)).toBe('menu')
     // A shul's times, from its website or its newsletter, are one (Oct 20).

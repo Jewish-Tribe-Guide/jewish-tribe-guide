@@ -9,10 +9,10 @@ import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
 import { listPendingSubmissions, submitListingCreate } from '@/lib/submissionStore'
-import { draftList, withCertifier } from '@/lib/placeListDraft'
+import { withCertifier } from '@/lib/placeListDraft'
+import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
 import { updateCategory } from '@/lib/categoryStore'
 import { revalidatePublicContent } from '@/lib/revalidateContent'
-import { readPlaceList } from '@/lib/placeListRead'
 import { agencyNamed } from '@/lib/kosherAgencies'
 import { isKosherListWatch } from '@/lib/kosherListWatch'
 import { EVENTS_SOURCE_CREATOR } from '@/lib/eventsSource'
@@ -38,9 +38,10 @@ import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
 //   source, and its events arrive in To do as they always have;
 // - a list the nightly job knows how to read (Keystone-K's, Mekor
 //   Habracha's, KCL's) is added for it to read, as Lists' own Add does;
-// - any other list of places is read now, and each place the guide lacks
-//   is drafted (placeListDraft.ts). It isn't read again after that.
-// Both show in Places, under Lists, but for the last.
+// - any other list of places is kept too, and read now by the AI
+//   (placeListRun.ts): each place the guide lacks is drafted
+//   (placeListDraft.ts), and it is read again each night its words change.
+// All three show in Places, under Lists.
 //
 // GET: the drafts waiting in To do, for the Add box's "Sent today".
 //
@@ -57,11 +58,6 @@ const READ_MS = 240_000
 const LIMIT = { limit: 30, windowSec: 600 }
 // A look is one page opened at most, and one is made per thing typed.
 const LOOK_LIMIT = { limit: 120, windowSec: 600 }
-
-/** A list's places are read in full until this long after it was given,
- *  then filed with their own sites unread, and none started after the stop. */
-const LIST_QUICK_MS = 150_000
-const LIST_STOP_MS = 225_000
 
 export const POST = adminRead(async (request: Request, { community, admin }) => {
   const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown; look?: unknown; note?: unknown } | null
@@ -131,10 +127,10 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
         })
         return Response.json({ ok: true, state: 'list-added', name: got.name, given: url })
       }
+      // Any other list of places: kept, and read now by the reader every
+      // list gets (placeListRun.ts). Each place the guide lacks is drafted,
+      // and the list is read again each night its words change.
       const who = agencyNamed(`${got.name} ${url}`)?.agency ?? got.name
-      const started = Date.now()
-      const page = got.home
-      handed = true
       after(async () => {
         try {
           // Its certifier becomes one of the page's choices, so its places
@@ -145,16 +141,10 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
             await updateCategory(community.slug, more.category.id, { fields: more.category.detailFields })
             await revalidatePublicContent({ communities: [community.slug] })
           }
-          await draftList(
-            { who, url, page },
-            { community, categories: more ? categories.map((c) => (c.id === more.category.id ? more.category : c)) : categories, listed, waiting },
-            { ...reach, readList: (w, u, text) => readPlaceList(w, u, text, { apiKey }) },
-            { quickAfter: started + LIST_QUICK_MS, stopAfter: started + LIST_STOP_MS, file: async (d) => void (await submitListingCreate(community.slug, withSaid(d, note))) },
-          )
+          const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
+          if (added) await runAndRecord(added, undefined, undefined, { full: true })
         } catch (err) {
-          reportServerError('[admin/drafts] could not draft the list:', err)
-        } finally {
-          await reach.close?.().catch(() => {})
+          reportServerError('[admin/drafts] could not read the list:', err)
         }
       })
       return Response.json({ ok: true, state: 'list', name: who, given: url })

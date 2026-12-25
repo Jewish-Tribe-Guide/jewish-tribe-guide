@@ -19,6 +19,8 @@ vi.mock('./websiteWatch', () => ({ readWebsite: m.readWebsite, WATCH_FETCH_HEADE
 const eruv = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./eruvWebsiteRun', () => ({ runEruvWebsiteWatch: eruv.run }))
 vi.mock('./watchStore', () => ({ updateWatch: vi.fn() }))
+const given = vi.hoisted(() => ({ run: vi.fn() }))
+vi.mock('./placeListRun', () => ({ runPlaceListWatch: given.run }))
 
 const { runWatch, runAndRecord } = await import('./watchRunner')
 const now = Date.parse('2026-11-20T12:00:00Z')
@@ -151,4 +153,24 @@ it('runWatch: an eruv’s website is read for its Details, not watched for a cha
   expect(await runWatch({ communityId: 'philly', kind: 'website', url: 'https://lowermerioneruv.org/', createdBy: ERUV_WEBSITE_CREATOR })).toEqual({ ok: true, filed: 1 })
   expect(eruv.run).toHaveBeenCalledWith('philly', 'https://lowermerioneruv.org/')
   expect(m.readWebsite).not.toHaveBeenCalled()
+})
+
+// Dec 24: until now a list given in Add's box was read once and never
+// again; it had no watch, and one made by hand only had its page opened.
+describe('runWatch: a list an admin gave in Add’s box', () => {
+  const list = { communityId: 'made-up', kind: 'website' as const, url: 'https://vaad.example/list', label: 'Made-up Vaad', createdBy: 'place list', pageHash: 'last words' }
+
+  it('is read by the list reader, with the night’s AI reads and its last fingerprint', async () => {
+    given.run.mockResolvedValue({ ok: true, filed: 2, pageHash: 'new words' })
+    const budget = { aiReads: 3 }
+    expect(await runWatch(list, budget, now)).toEqual({ ok: true, filed: 2, pageHash: 'new words' })
+    expect(given.run).toHaveBeenCalledWith({ communityId: 'made-up', url: list.url, label: 'Made-up Vaad', pageHash: 'last words' }, budget, { full: false })
+    expect(m.readWebsite).not.toHaveBeenCalled()
+  })
+
+  it('is read in full when it has just been given', async () => {
+    given.run.mockResolvedValue({ ok: true, filed: 0 })
+    await runWatch(list, undefined, now, { full: true })
+    expect(given.run.mock.calls[0][2]).toEqual({ full: true })
+  })
 })

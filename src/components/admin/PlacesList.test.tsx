@@ -350,6 +350,27 @@ describe('Places', () => {
       expect(screen.getByTestId('lists-screen')).not.toHaveTextContent(/read|watch/i)
     })
 
+    // Dec 24: a list given in Add's box has no reader of its own, so no
+    // coverage names it; its places are those that say its certifier.
+    it('a list given in Add’s box is listed like the others, with the places that say its certifier', async () => {
+      const vaad = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Made-up Vaad', status: 'Read Dec 23', bad: false, page: '', watch: { id: 'w9', active: true, url: 'https://vaad.example/list' } }], fixes: [], lastAt: null }
+      const page = makeCategory({ id: 'food', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'kosherCert', label: 'Hechsher', type: 'select', holds: 'hechsher', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] })
+      const charlie = place('Charlie')
+      const places = [place('Alpha'), { ...charlie, listing: { ...charlie.listing, kosherCert: ['Made-up Vaad'] } }]
+      window.history.replaceState(null, '', '/philly/admin/places?lists=')
+      vi.mocked(fetchJson).mockImplementation(async (url) => {
+        const u = String(url)
+        if (u.includes('/api/admin/listings')) return { ok: true, places, categories: [page] }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: [page] }
+        if (u.includes('watches/events')) return { ok: true, sources: [] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [] }
+        if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
+        return { ok: true, available: true, kinds: [vaad], off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
+      })
+      renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
+      await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Made-up VaadFood · 1 place']))
+    })
+
     it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {
       const user = userEvent.setup()
       renderFood('?lists=Keystone-K')
@@ -368,7 +389,8 @@ describe('Places', () => {
       expect(posted()).toEqual([{ action: 'remove', id: 'w1' }])
       expect(await within(head).findByTestId('list-removed')).toHaveTextContent('Removed')
       await user.click(within(head).getByRole('button', { name: 'Undo' }))
-      expect(posted()[1]).toEqual({ action: 'add', url: 'https://keystone.example/list', purpose: 'kosher' })
+      // Named, so a list with no reader of its own comes back as that list (placeListWatch.ts).
+      expect(posted()[1]).toEqual({ action: 'add', url: 'https://keystone.example/list', purpose: 'kosher', label: 'Keystone-K' })
       expect(await within(head).findByRole('button', { name: 'Remove' })).toBeInTheDocument()
     })
 
