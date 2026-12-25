@@ -179,6 +179,10 @@ food and mikvahs from the templates:
   place's own website (since Dec 24 one that is links itself; else, since
   Dec 7, a new sender waits in To do for its place, or events only); a page the automatic search didn't find.
 - **Kosher lists: works once the admin gives the list** (since Dec 24).
+  The Add box takes a page for a list when it gives 8 or more street
+  addresses, or names 12 or more places a line each with Meat, Dairy or
+  Parve beside the name (`looksLikeList`; a list of names and towns
+  with neither is still taken for one place).
   A certifier's list given in the Add box is kept (Places, under Lists)
   and read by the AI the day it's given and on any night its words
   change (`placeListRun.ts`): a place that joined it arrives in To do as

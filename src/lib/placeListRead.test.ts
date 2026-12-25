@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { LIST_PROMPT, looksLikeList, readPlaceList } from './placeListRead'
+import { LIST_PROMPT, listPlacesAbout, looksLikeList, readPlaceList } from './placeListRead'
 
 // Made-up places and a made-up agency throughout.
 const answer = (places: unknown[], extra: Record<string, unknown> = {}) =>
@@ -58,5 +58,44 @@ describe('a list or one place’s own site', () => {
     expect(looksLikeList('Visit us at 12 Elm St, 40 Oak Avenue or 7 N Pine Rd. Call 215-555-0100. Open since 1987.')).toBe(false)
     // The same address said over and over is one address.
     expect(looksLikeList(Array.from({ length: 20 }, () => 'Find us at 12 Elm St.').join(' '))).toBe(false)
+  })
+
+  // Dec 24: the Vaad of the Five Towns' list gives each place's name, town
+  // and Meat, Dairy or Parve, and no street, so the Add box took the whole
+  // page for one place and asked "which page is it for?".
+  const TOWNS = ['Elmtown', 'Oakville', 'Pine Hollow']
+  const KINDS = ['Meat Restaurant', 'Dairy Pizza', 'Parve Caterer', 'Meat Dairy Parve Supermarket']
+  const rows = (n: number) => Array.from({ length: n }, (_, i) => `Call\nMade-up Place ${String.fromCharCode(65 + i)} ${TOWNS[i % 3]} ${KINDS[i % 4]}`).join('\n')
+
+  it('a certifier’s page of names and towns, each said to be Meat, Dairy or Parve, is a list with no street on it', () => {
+    const page = `Establishments\nStores and caterers under the Made-up Vaad’s supervision.\n${rows(40)}`
+    expect(looksLikeList(page)).toBe(true)
+    expect(listPlacesAbout(page)).toBe(40)
+    // Too few to be a list: a handful of rows is a place's own page.
+    expect(looksLikeList(rows(5))).toBe(false)
+  })
+
+  it('a restaurant’s own site is not one: its three branches, its menu’s dairy dishes and prices, its own line on supervision', () => {
+    const site = [
+      'Made-up Pizza',
+      'Three locations: Elmtown, Oakville and Pine Hollow',
+      'Made-up Pizza Elmtown Dairy Pizza',
+      'Made-up Pizza Oakville Dairy Pizza',
+      'Made-up Pizza Pine Hollow Dairy Pizza',
+      'Our menu',
+      'Dairy',
+      'Dairy Entrees',
+      // A dish with its price; a heading; a sentence; the word in passing.
+      ...Array.from({ length: 20 }, (_, i) => `Made-up Pie ${i} Dairy $${12 + i}.95`),
+      ...Array.from({ length: 20 }, (_, i) => `Dairy Special ${i}`),
+      ...Array.from({ length: 20 }, (_, i) => `Our Pie ${i} is Dairy.`),
+      ...Array.from({ length: 20 }, (_, i) => `Slice number ${i}, dairy`),
+      'We are a dairy restaurant under the supervision of the Made-up Vaad. All our meat substitutes are parve.',
+    ].join('\n')
+    expect(looksLikeList(site)).toBe(false)
+  })
+
+  it('one place named twice on a list counts once', () => {
+    expect(listPlacesAbout(`${rows(14)}\n${rows(14)}`)).toBe(14)
   })
 })

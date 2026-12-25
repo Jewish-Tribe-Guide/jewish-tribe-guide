@@ -10,7 +10,7 @@ import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
 import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
-import { listAddresses, LIST_ADDRESSES, looksLikeList } from './placeListRead'
+import { listPlacesAbout, looksLikeList } from './placeListRead'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
 import { saysMessianic } from './saysMessianic'
@@ -108,8 +108,8 @@ export async function lookAtGiven(raw: string, open: DraftReach['open']): Promis
   const home = await open(given.url)
   if (!home) return { kind: 'wont-open' }
   const name = siteName(home.body) || new URL(given.url).hostname.replace(/^www\./, '').split('.')[0]
-  const about = listAddresses(htmlToText(home.body))
-  return about >= LIST_ADDRESSES ? { kind: 'list', name, about } : { kind: 'place', by: 'website', name }
+  const text = htmlToText(home.body)
+  return looksLikeList(text) ? { kind: 'list', name, about: listPlacesAbout(text) } : { kind: 'place', by: 'website', name }
 }
 
 /** Finds what was given: the place on Google, the page it belongs on, and
