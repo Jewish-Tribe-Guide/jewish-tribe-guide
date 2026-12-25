@@ -125,6 +125,6 @@ describe('an events page of words (Dec 8)', () => {
 
   it('counts what it would send in Add a source', async () => {
     const read = await previewEventsSource('philly', URL_, site(PAGE, READ), NOW, { apiKey: 'k', renderer: null })
-    expect(read).toEqual({ ok: true, title: expect.stringContaining('Weitzman'), kind: 'events page', found: 2 })
+    expect(read).toEqual({ ok: true, title: expect.stringContaining('Weitzman'), kind: 'events page', found: 2, url: URL_ })
   })
 })
