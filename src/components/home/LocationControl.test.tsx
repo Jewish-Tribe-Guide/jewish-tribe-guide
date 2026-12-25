@@ -89,11 +89,36 @@ function InCommunity({ start = '', over = {} }: { start?: string; over?: Partial
 const use = (...list: { label: string; lat: number; lng: number }[]) => window.localStorage.setItem('jpc:used-locations', JSON.stringify(list))
 const rows = (testId: string) => screen.queryAllByTestId(testId).map((r) => r.textContent)
 
+// The user, Dec 24: "on desktop should we say central philadelphia
+// instead of set location since we do have a location set?"
+describe('LocationControl, the pill with nothing set', () => {
+  it('in a community it says the centre, named for what it does, its pin an outline', () => {
+    render(<InCommunity />)
+    const pill = screen.getByRole('button', { name: 'Set location: Central Philadelphia' })
+    expect(pill).toHaveTextContent(/^Central Philadelphia$/)
+    expect(pill.querySelector('svg')!.getAttribute('fill')).not.toBe('currentColor')
+  })
+
+  it('a place chosen, or live, is what it says instead', () => {
+    render(<InCommunity start="Made-up Hospital" />)
+    expect(screen.getByRole('button', { name: 'Made-up Hospital' })).toHaveTextContent(/^Made-up Hospital$/)
+    cleanup()
+    render(
+      <CommunityProvider community={makeCommunity({ region: 'Philadelphia' })} communities={[]}>
+        <HeaderCollapseProvider>
+          <LocationControl controls={controls({ tracking: true, address: 'Current location', coords: { lat: 1, lng: 1 } })} />
+        </HeaderCollapseProvider>
+      </CommunityProvider>,
+    )
+    expect(screen.getByRole('button', { name: 'Live' })).toBeInTheDocument()
+  })
+})
+
 describe('LocationControl, the list', () => {
   it('opens on the search box, then Nearby: current location and the centre, which is in use with nothing set', async () => {
     const user = userEvent.setup()
     render(<InCommunity />)
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     const list = screen.getByTestId('location-list')
     expect(within(list).getByRole('textbox', { name: 'Search for an address' })).toHaveValue('')
     expect(within(list).getAllByRole('heading').map((h) => h.textContent)).toEqual(['Nearby'])
@@ -110,7 +135,7 @@ describe('LocationControl, the list', () => {
     const onCoords = vi.fn()
     const onAddressChange = vi.fn()
     render(<InCommunity over={{ onCoords, onAddressChange }} />)
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     expect(rows('location-used')).toEqual(['12 Made-up StPhiladelphia, PA 19100', 'Made-up Hospital'])
     await user.click(screen.getAllByTestId('location-used')[1])
     expect(onAddressChange).toHaveBeenCalledWith('Made-up Hospital')
@@ -160,7 +185,7 @@ describe('LocationControl, the list', () => {
     const onStartTracking = vi.fn()
     const onStopTracking = vi.fn()
     renderControl(controls({ onStartTracking }))
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     await user.click(screen.getByTestId('location-current'))
     expect(onStartTracking).toHaveBeenCalledTimes(1)
     cleanup()
@@ -175,7 +200,7 @@ describe('LocationControl, the list', () => {
   it('outside a community (the admin’s preview): no centre row, and it still opens', async () => {
     const user = userEvent.setup()
     renderControl(controls())
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     expect(screen.getByRole('textbox', { name: 'Search for an address' })).toBeInTheDocument()
     expect(screen.queryByTestId('location-centre')).toBeNull()
   })
@@ -203,12 +228,12 @@ describe('LocationControl, what holds the list', () => {
   it('a computer: a window named Set location, the box focused, Done and Escape close it', async () => {
     const user = userEvent.setup()
     render(<InCommunity />)
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     const dialog = screen.getByRole('dialog', { name: 'Set location' })
     await vi.waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'Search for an address' })).toHaveFocus())
     await user.click(within(dialog).getByRole('button', { name: 'Done' }))
     expect(screen.queryByRole('dialog', { name: 'Set location' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Set location' })).toBeNull()
   })
@@ -219,7 +244,7 @@ describe('LocationControl, what holds the list', () => {
     asPhone()
     const user = userEvent.setup()
     render(<InCommunity />)
-    await user.click(screen.getByRole('button', { name: 'Set location' }))
+    await user.click(screen.getByRole('button', { name: /^Set location/ }))
     const sheet = screen.getByRole('dialog', { name: 'Set location' })
     expect(within(sheet).getByRole('textbox', { name: 'Search for an address' })).not.toHaveFocus()
     expect(within(sheet).getByRole('button', { name: 'Done' })).toBeInTheDocument()

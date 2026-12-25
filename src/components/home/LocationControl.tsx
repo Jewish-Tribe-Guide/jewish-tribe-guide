@@ -94,7 +94,6 @@ export default function LocationControl({ controls }: Props) {
   // Only a resolved address counts as "set": typed text with no
   // coordinate behind it measures nothing.
   const resolvedAddress = controls.coords ? controls.address : ''
-  const label = controls.tracking ? 'Live' : resolvedAddress || 'Set location'
 
   // useOptionalLocation and the optional region: this also renders in the
   // admin's category preview, with a hand-built `controls` and no
@@ -102,6 +101,13 @@ export default function LocationControl({ controls }: Props) {
   const location = useOptionalLocation()
   const region = useOptionalCommunityRegion()
   const centre = region ? `Central ${region}` : ''
+  // With nothing set, a computer's pill says where distances count from,
+  // the community's centre, not "Set location" (the user, Dec 24: "we do
+  // have a location set"). Its pin stays an outline, filled only for a
+  // place the visitor chose. The button is still named for what it does,
+  // with the words it shows inside that name.
+  const shown = controls.tracking ? 'Live' : resolvedAddress || centre || 'Set location'
+  const label = !controls.tracking && !resolvedAddress && centre ? `Set location: ${centre}` : shown
 
   // What's typed is the box's own until a row is picked: typing changes
   // nothing that's set (it used to clear the place in use at the first
@@ -227,7 +233,7 @@ export default function LocationControl({ controls }: Props) {
         // tap-44 widens where a tap lands.
         className="desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
-        <span className="hidden truncate desktop:block">{label}</span>
+        <span className="hidden truncate desktop:block">{shown}</span>
       </LocationPinButton>
       {mobile ? (
         <MobileSheet isOpen={open} onClose={() => setOpen(false)} title="Set location" action={done} draggable fit tall>
