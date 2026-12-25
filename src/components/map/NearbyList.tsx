@@ -8,14 +8,16 @@ import SavedBadge from '@/components/SavedBadge'
 import SwipeRow, { SwipeRowGroup, type SwipeAction } from '@/components/SwipeRow'
 import { CategoryGlyph } from '@/lib/categoryIcons'
 import { categoryCircleStyle } from '@/lib/categoryCircle'
-import { PHOTO_FIELD_KEY, type CategoryConfig } from '@/lib/categories'
+import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig } from '@/lib/categories'
 import { usePinned } from '@/lib/pinnedContext'
 import { useCategories } from '@/lib/useCategories'
 import { useNow } from '@/lib/useNow'
 import { listingRowFacts, type RowFact } from '@/lib/listingRow'
 import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
 import { FACT_TONE } from '@/components/resources/rowFactTone'
-import { useCommunityCenter, useCommunitySlug } from '@/lib/communityContext'
+import { useCommunityCenter, useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
+import { rowChecked } from '@/lib/rowChecked'
+import { whenFieldOf } from '@/lib/whenField'
 import { useShareLink } from '@/lib/useShareLink'
 import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
@@ -86,6 +88,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
   const categories = useCategories()
   const community = useCommunitySlug()
   const clock = useNow()
+  const timezone = useCommunityTimezone()
   const byId = useMemo(() => new Map((categories ?? []).map((c) => [c.id, c])), [categories])
   const places = useMemo(() => {
     const listings = points.flatMap((p) => (p.raw ? [p.raw] : []))
@@ -167,6 +170,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
               category={byId.get(p.filterId) ?? null}
               place={places.get(p.id) ?? null}
               now={clock === null ? null : new Date(clock)}
+              checked={checkedOf(p, byId.get(p.filterId) ?? null, clock, timezone)}
               showCategory={mixed}
               canViewListing={canViewListing}
               onSelect={() => (onSelectPlace ? onSelectPlace(p) : onViewListing!(p.filterId, p.id))}
@@ -184,9 +188,12 @@ type RowProps = {
   point: ScoredPoint
   /** Its category, for the facts line; null when it no longer resolves. */
   category: CategoryConfig | null
-  /** Where it is, in the row's words: "Bella Vista". */
+  /** Where it is, in the row's words: "Bella Vista"; said only on a row
+   *  with no facts of its own. */
   place: string | null
   now: Date | null
+  /** "Checked Dec 12", as a category page's row says it; null for none. */
+  checked: string | null
   /** Say its category first on the second line (a list of several kinds). */
   showCategory: boolean
   canViewListing: boolean
@@ -202,7 +209,15 @@ function rowFacts(p: ScoredPoint, category: CategoryConfig | null, now: Date | n
   return listingRowFacts(item, category, now).filter((f) => !f.ownLine)
 }
 
-function NearbyRow({ point: p, category, place, now, showCategory, canViewListing, onSelect, onTogglePin }: RowProps) {
+/** A row's "Checked <date>", on the same terms as a category page's
+ *  (GenericListingCard): not on a page with a Status field, whose row says
+ *  when its status was checked, nor on one of dated things. */
+function checkedOf(p: ScoredPoint, category: CategoryConfig | null, clock: number | null, timezone: string): string | null {
+  if (!p.raw || !category || statusFieldOf(category) || whenFieldOf(category)) return null
+  return rowChecked(p.raw, clock, timezone, category)?.text ?? null
+}
+
+function NearbyRow({ point: p, category, place, now, checked, showCategory, canViewListing, onSelect, onTogglePin }: RowProps) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, p.filterId, p.raw ? listingSlug(p.raw) : p.id)
   const { share, copied } = useShareLink(listingPath, p.name)
@@ -254,10 +269,19 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
           {p.pinned && <SavedBadge />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={`block truncate font-semibold ${canViewListing ? 'text-slate-900 group-hover:text-blue-600 transition-colors' : 'text-slate-900'}`} data-testid="nearby-name">
-            {p.name}
-            <NewLabel item={p.raw} className="ml-1.5" />
-            {place && <span className="text-[0.84375rem] font-normal text-slate-500"> · {place}</span>}
+          {/* The name's size and the distance beside it, as a category
+              page's row has them (the user, Dec 24: the Map's rows "look
+              slightly different from others. Like distance"). */}
+          <span className="flex items-baseline gap-2">
+            <span className={`block min-w-0 flex-1 truncate text-[1.0625rem] font-semibold desktop:text-[1.125rem] ${canViewListing ? 'text-slate-900 group-hover:text-blue-600 transition-colors' : 'text-slate-900'}`} data-testid="nearby-name">
+              {p.name}
+              <NewLabel item={p.raw} className="ml-1.5" />
+            </span>
+            {p.miles !== null && (
+              <span className="shrink-0 whitespace-nowrap text-[0.875rem] text-slate-500 desktop:text-[0.8125rem]" data-testid="row-distance">
+                {distanceLabel(p.miles)}
+              </span>
+            )}
           </span>
           {facts.length > 0 ? (
             <span className="block truncate text-[0.84375rem] text-slate-600" data-testid="nearby-facts">
@@ -291,7 +315,22 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
               ) : (
                 p.categoryLabel
               )}
-              {!place && p.address ? ` · ${p.address}` : ''}
+              {/* Where it is, for a row with nothing else to say. Beside
+                  the name until Dec 24, on every row: at the lists' name
+                  size it was cut to "Ritte…", and a list's row says no
+                  neighbourhood (the user: the Map's rows "look slightly
+                  different… Like distance and neighborhood"). */}
+              {place ? ` · ${place}` : p.address ? ` · ${p.address}` : ''}
+            </span>
+          )}
+          {checked && (
+            // The same footnote as a category page's row: the tick and its
+            // words in the checked blue-grey, a little smaller.
+            <span className="flex items-center gap-1 text-[0.8125rem] text-checked desktop:text-[0.78125rem]" data-testid="row-checked">
+              <svg aria-hidden="true" data-testid="row-checked-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              {checked}
             </span>
           )}
         </span>
@@ -320,11 +359,6 @@ function NearbyRow({ point: p, category, place, now, showCategory, canViewListin
         >
           <CategoryGlyph categoryId={p.filterId} icon={p.glyph ?? '📍'} className="h-4 w-4" />
         </span>
-        {p.miles !== null && (
-          <span className="text-xs font-semibold tabular-nums text-slate-500">
-            {distanceLabel(p.miles)}
-          </span>
-        )}
       </div>
     </SwipeRow>
   )

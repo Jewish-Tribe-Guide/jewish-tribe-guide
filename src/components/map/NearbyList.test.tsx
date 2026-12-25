@@ -327,6 +327,40 @@ describe('NearbyList — what a row says', () => {
     expect(screen.queryByText(/1 Main St/)).not.toBeInTheDocument()
   })
 
+  // The user, Dec 24: the Map's rows "look slightly different from
+  // others. Like distance". As a category page's row: the distance beside
+  // the name, in its size, and "Checked <date>" under the facts.
+  it('says how far beside the name, and when it was checked, as a category page’s row does', () => {
+    const raw = makeListing({ id: 'judah', category: 'restaurant', name: 'Judah', address: '1 Main St, Philadelphia, PA 19103, USA', hours: everyDay, confirmedAt: '2026-12-12T15:00:00Z' })
+    const point = makePoint({ id: 'judah', filterId: 'restaurant', name: 'Judah', categoryLabel: 'Food', address: raw.address, raw } as Partial<MapPoint & { filterId: string }>)
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[point]} userLocation={{ lat: point.lat + 0.01, lng: point.lng }} onViewListing={vi.fn()} />
+      </PinnedProvider>,
+      { content: { categories: [food] } },
+    )
+    const far = screen.getByTestId('row-distance')
+    expect(far).toHaveTextContent(/^0\.7 mi$/)
+    expect(far.className).toMatch(/text-\[0\.875rem\] text-slate-500/)
+    // On the name's own line, not under a badge at the row's end.
+    expect(far.parentElement).toBe(screen.getByTestId('nearby-name').parentElement)
+    expect(screen.getByTestId('nearby-name').className).toMatch(/text-\[1\.0625rem\]/)
+    expect(screen.getByTestId('row-checked')).toHaveTextContent('Checked Dec 12')
+    expect(screen.getByTestId('row-checked').className).toMatch(/text-checked/)
+  })
+
+  it('no location set: no distance; a place nothing dates has no Checked line', () => {
+    const raw = makeListing({ id: 'judah', category: 'restaurant', name: 'Judah', hours: everyDay })
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[makePoint({ id: 'judah', filterId: 'restaurant', name: 'Judah', categoryLabel: 'Food', raw } as Partial<MapPoint & { filterId: string }>)]} userLocation={null} onViewListing={vi.fn()} />
+      </PinnedProvider>,
+      { content: { categories: [food] } },
+    )
+    expect(screen.queryByTestId('row-distance')).toBeNull()
+    expect(screen.queryByTestId('row-checked')).toBeNull()
+  })
+
   it('a hospital, with no listing behind it, still says what and where', () => {
     renderWithProviders(
       <PinnedProvider>

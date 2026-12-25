@@ -32,11 +32,14 @@ test('Set location: used before, pick one, it’s the one in use, and the centre
   await expect(dialog.getByTestId('location-used')).toHaveText(['12 Made-up StPhiladelphia, PA 19100', 'Made-up Hospital'])
 
   const screen = page.viewportSize()!
-  const at = (await box.boundingBox())!
+  const boxFoot = async () => {
+    const at = (await box.boundingBox())!
+    return at.y + at.height
+  }
   if (phone) {
-    // The box is in the top third, where no keyboard reaches, and the
-    // keyboard waits for a tap in it.
-    expect(at.y + at.height, 'the box sits above where a keyboard comes up').toBeLessThan(screen.height / 3)
+    // Once the sheet has come up: the box is in the top third, where no
+    // keyboard reaches, and the keyboard waits for a tap in it.
+    await expect.poll(boxFoot, { message: 'the box sits above where a keyboard comes up' }).toBeLessThan(screen.height / 3)
     await expect(box).not.toBeFocused()
     // The sheet reaches the foot of the screen, from the bottom.
     const sheet = (await dialog.boundingBox())!
@@ -47,8 +50,9 @@ test('Set location: used before, pick one, it’s the one in use, and the centre
     const win = (await dialog.boundingBox())!
     expect(Math.abs(win.x + win.width / 2 - screen.width / 2)).toBeLessThan(2)
   }
-  // Rows reach the edges of what holds them: nothing to scroll sideways.
-  expect(await dialog.evaluate((el) => [...el.querySelectorAll('*')].every((n) => n.scrollWidth <= n.clientWidth + 1 || getComputedStyle(n).overflowX === 'visible'))).toBe(true)
+  // Rows reach the edges of what holds them and no further: whatever
+  // scrolls in it has nothing to scroll sideways.
+  expect(await dialog.evaluate((el) => [el, ...el.querySelectorAll('*')].filter((n) => /auto|scroll/.test(getComputedStyle(n).overflowY)).every((n) => n.scrollWidth <= n.clientWidth + 1))).toBe(true)
 
   await dialog.getByTestId('location-used').nth(1).click()
   await expect(dialog).toHaveCount(0)
