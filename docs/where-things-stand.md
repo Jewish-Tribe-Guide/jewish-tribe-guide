@@ -25,7 +25,7 @@ arrives in To do filled in. Update this table as each row closes.
 | A place (name, website, Maps link) | Works in the box; tried on real places | Nothing |
 | A list | **Works in the box** (Dec 24). A list the nightly job knows is added for it; any other is read once and each place drafted, its certifier added to the page's choices. Tried on Dallas Kosher's list with nothing saved: 7 of 8 drafted in 41s, 3 with nothing to look at | Watching a list's places land in To do through the screen; rereading an unknown list nightly |
 | A calendar | **In the box** (Dec 24), known by its address; added to the events the site reads | Trying it on a real calendar |
-| A newsletter | Outside the box: sign the guide's address up; To do asks which place the first email is from, with a guess | After shipping: link it without asking when the sender's address is at the place's own website (the user's idea, Dec 24) |
+| A newsletter | Outside the box: sign the guide's address up; To do asks which place the first email is from, with a guess | Built Dec 24, in a pull request: it links itself when the sender's address is at the place's own website, an eruv's too; else To do asks as before |
 
 The two stopgap buttons came off Lists the same day, once the box took a list and a calendar.
 
@@ -246,7 +246,7 @@ offer?" Claude: yes, in this order.
    Places is every fact nothing reads. By kind: shuls and minyanim,
    restaurants, mikvahs, eruv, events.
 4. More places: certifiers' lists and calendars through the box; the
-   newsletter linking itself (the first build after shipping).
+   newsletter linking itself (built Dec 24, in a pull request).
 
 Held to: no new screens or redesigns until step 2 is done.
 
