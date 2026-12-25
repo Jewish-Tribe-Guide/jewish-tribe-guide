@@ -84,12 +84,12 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
 
   const [categories, rows, pending] = await Promise.all([listCategoriesUncached(community.slug), listResourcesForAdmin(community.slug), listPendingSubmissions(community.slug)])
   const byId = new Map(categories.map((c) => [c.id, c]))
-  const listed = rows.filter((r) => r.status === 'approved' || r.status === 'archived').map((r) => known(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category)))
+  const listed = rows.filter((r) => r.status === 'approved' || r.status === 'archived').map((r) => known(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone }))
   const waiting = pending
     .filter((s) => s.operation === 'create' && s.target_type === 'listing')
     .map((s) => {
-      const p = s.payload as { name?: string; category?: string; details?: Record<string, unknown> }
-      return known(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''))
+      const p = s.payload as { name?: string; category?: string; address?: string; phone?: string; details?: Record<string, unknown> }
+      return known(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''), { address: p.address, phone: p.phone })
     })
 
   const reach = draftReach(apiKey, community)

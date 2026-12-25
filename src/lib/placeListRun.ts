@@ -176,7 +176,7 @@ export async function runPlaceListWatch(
 
   const guide = await reach.guide(community, url)
   const byId = new Map(guide.categories.map((c) => [c.id, c]))
-  const listed: KnownPlace[] = guide.rows.map((r) => knownPlace(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category)))
+  const listed: KnownPlace[] = guide.rows.map((r) => knownPlace(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone }))
   // Waiting, from anyone; and what this list's own drafts were, approved
   // or not: one an admin turned down isn't drafted again.
   const drafted = [...guide.pending, ...guide.earlier.filter((e) => !listGoneFiled(e.payload) && !guide.pending.some((p) => p.id === e.id))]

@@ -101,8 +101,8 @@ describe('POST /api/admin/drafts', () => {
     ])
     expect(await (await send({ given: 'deli.example', page: 'restaurant' })).json()).toEqual({ ok: true, state: 'listed', name: 'Made-up Deli', id: 'l1' })
     const where = m.findGiven.mock.calls[0][1]
-    expect(where.listed).toEqual([{ id: 'l1', name: 'Made-up Deli', placeId: 'p1', website: 'https://deli.example/' }])
-    expect(where.waiting).toEqual([{ id: 's1', name: 'Waiting Cafe', placeId: 'p9', website: 'https://cafe.example/' }])
+    expect(where.listed).toEqual([expect.objectContaining({ id: 'l1', name: 'Made-up Deli', placeId: 'p1', website: 'https://deli.example/' })])
+    expect(where.waiting).toEqual([expect.objectContaining({ id: 's1', name: 'Waiting Cafe', placeId: 'p9', website: 'https://cafe.example/' })])
     expect(where.page).toBe('restaurant')
     expect(m.afterCallbacks).toHaveLength(0)
     expect(m.close).toHaveBeenCalledTimes(1)

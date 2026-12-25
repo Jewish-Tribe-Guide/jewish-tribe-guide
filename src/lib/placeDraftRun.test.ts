@@ -113,6 +113,25 @@ const found = (over: Partial<FoundPlace>): FoundPlace => ({ given: 'x', how: 'na
 
 // The rehearsal, Dec 24, and the user's "google it, find a primary source
 // and then … put it into google maps". Made-up places in the same shapes.
+// docs/design.md, step 1: the Add box asks the one identity. Until Dec 25
+// it went by Google's id or the website alone.
+describe('already in the guide, or waiting: by which place it is', () => {
+  const where = (listed: Parameters<typeof findGiven>[1]['listed']) => ({ community, categories: [], listed, waiting: [] })
+  const branch = (placeId: string, address: string) => ({ placeId, name: 'Elm Ice', hours: null, phone: null, address, website: 'https://elmice.example/', businessStatus: 'OPERATIONAL', types: ['restaurant'] }) as never
+
+  it('a chain’s second branch is not the first, though they share a name and a website', async () => {
+    const r = reach({ places: [branch('g2', '77 Ash Rd, Elmtown')] })
+    const got = await findGiven('Elm Ice Ash Rd', where([{ id: 'l1', name: 'Elm Ice', placeId: 'g1', website: 'https://elmice.example/', address: '4 Oak Ave, Elmtown' }]), r)
+    expect(got).not.toMatchObject({ why: 'listed' })
+  })
+
+  it('a place the guide has with no Google id is still known, by its name and where it is', async () => {
+    const r = reach({ places: [branch('g2', '4 Oak Ave, Elmtown')] })
+    const got = await findGiven('Elm Ice', where([{ id: 'l1', name: 'Elm Ice', address: '4 Oak Ave, Elmtown' }]), r)
+    expect(got).toMatchObject({ ok: false, why: 'listed', id: 'l1' })
+  })
+})
+
 describe('a name given: the place’s own words, and its own site', () => {
   const neighbour = google({ placeId: 'p-near', name: 'The Rivertown - Elmtown Community Mikvah', address: '5 Oak St, Rivertown, PA 19000, USA', website: 'https://rivertownmikvah.example/', types: [] })
   const site = 'https://ohrmadeup.example/mikvah.html'

@@ -12,6 +12,7 @@ import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, ty
 import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
 import { pageLinks, readPageIs, type PageIs, type PageLink } from './pageIsList'
+import { samePlace } from './placeIdentity'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
 import { saysMessianic } from './saysMessianic'
@@ -83,7 +84,9 @@ export type FoundPlace = {
 }
 
 /** A place the guide has, or one waiting in To do. */
-export type KnownPlace = { id: string; name: string; placeId?: string | null; website?: string | null }
+/** A place the guide has or has waiting, with what tells it from another
+ *  (placeIdentity.ts). */
+export type KnownPlace = { id: string; name: string; placeId?: string | null; website?: string | null; address?: string | null; phone?: string | null; details?: Record<string, unknown> | null }
 
 export type FindAnswer =
   | { ok: true; found: FoundPlace }
@@ -235,7 +238,11 @@ export async function findGiven(
 
   if (place?.name) name = place.name
   if (place?.businessStatus === 'CLOSED_PERMANENTLY') return { ok: false, why: 'closed', name }
-  const same = (k: KnownPlace) => (!!place && k.placeId === place.placeId) || sameSite(k.website, website)
+  // Which place this is, asked the one way (placeIdentity.ts). Until Dec
+  // 25: Google's id or the website alone, so a chain's second branch was
+  // "already in the guide", and a place with neither could be added twice.
+  const mine = { name, address: place?.address ?? siteAddress, phone: place?.phone ?? null, website, placeId: place?.placeId ?? null }
+  const same = (k: KnownPlace) => samePlace(mine, k)
   const have = where.listed.find(same)
   if (have) return { ok: false, why: 'listed', name: have.name, id: have.id }
   const queued = where.waiting.find(same)

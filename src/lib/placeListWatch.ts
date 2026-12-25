@@ -1,9 +1,8 @@
 import { selectValues, type CategoryConfig } from './categories'
-import { baseName } from './keystoneWatch'
 import { draftFieldsOf } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import type { ListedPlace } from './placeListRead'
-import { notSomewhereToGo, ownWords } from './listHandRules'
+import { notSomewhereToGo } from './listHandRules'
 
 export { notSomewhereToGo }
 import type { Watch } from './watches'
@@ -39,50 +38,13 @@ export const isPlaceListWatch = (w: Pick<Watch, 'createdBy'>) => w.createdBy ===
  *  "… (automated)" (activity.ts). */
 export const listWatchName = (who: string) => `${who} list (automated)`
 
-/** A name with its branch, spaces and filler gone (kclWatch's compact). */
-const compact = (name: string) => baseName(name.split(/\s+\|\s+/)[0]).replace(/ /g, '')
+import { compact, knownPlaceAmong, sameName, samePlace, wholeName, linkKey, type PlaceKeys } from './placeIdentity'
 
-/** Shorter than this and a name starting another tells nothing. */
-const MIN_PREFIX = 6
-
-const streetNumber = (address: string | null | undefined) => address?.match(/^\s*(\d+)/)?.[1] ?? null
-
-/** Whether two names are one place's: the same, or one starting the other
- *  ("Made-up Grill" and "Made-up Grill & Bar"). */
-export function sameListName(a: string, b: string): boolean {
-  const [x, y] = [compact(a), compact(b)]
-  if (!x || !y) return false
-  return x === y || (Math.min(x.length, y.length) >= MIN_PREFIX && (x.startsWith(y) || y.startsWith(x)))
-}
-
-const phoneKey = (p: string | null | undefined) => {
-  const d = (p ?? '').replace(/\D/g, '')
-  return d.length >= 10 ? d.slice(-10) : null
-}
-
-/** Two names that could be one place's under another spelling: a word of
- *  its own in both, or the same first letters. Not enough alone. */
-const namesNear = (a: string, b: string) => ownWords(a).some((w) => ownWords(b).includes(w)) || (compact(a).length >= 4 && compact(a).slice(0, 4) === compact(b).slice(0, 4))
-
-/** A place as a list or the guide gives it, for telling two as one.
- *  `link`: the list's own page for it; `details`: a guide place's fields,
- *  one of which may hold that page's address. */
-export type ListKnown = { name: string; address?: string | null; phone?: string | null; link?: string | null; details?: Record<string, unknown> | null }
-
-/** An address as compared: no http or www, no query, no closing slash. */
-const linkKey = (url: string) => url.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '')
-
-const wholeName = (name: string) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
-
-/** Whether a guide place keeps this list page's address in any of its
- *  fields: the surest sign it is that place, whatever either is called
- *  (Keystone-K's own reader matched by it first, keystoneWatch.ts). No
- *  field is named: any that holds the address counts. */
-function holdsLink(details: Record<string, unknown> | null | undefined, link: string | null | undefined): boolean {
-  if (!link || !details) return false
-  const want = linkKey(link)
-  return Object.values(details).some((v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim()) && linkKey(v) === want)
-}
+// The names lists have used for the one identity (placeIdentity.ts).
+export const sameListName = sameName
+export const sameListPlace = samePlace
+export const knownByName = knownPlaceAmong
+export type ListKnown = PlaceKeys
 
 /** Each place with the list's own page for it, where its name on the
  *  page is a link to another page of the same site. Code reads the links;
@@ -111,48 +73,16 @@ export function withListLinks<P extends { name: string }>(places: readonly P[], 
     if (key && !byName.has(key)) byName.set(key, url.toString())
   }
   return places.map((p) => {
-    const link = byName.get(wholeName(p.name))
+    // The name as written; or, where the reader gave it without what the
+    // page adds in brackets ("… (plain pretzels only)"), the one link
+    // whose words begin with it or that it begins with.
+    const mine = wholeName(p.name)
+    const near = mine.length >= 8 ? [...byName.keys()].filter((k) => k.startsWith(mine) || mine.startsWith(k)) : []
+    const link = byName.get(mine) ?? (near.length === 1 ? byName.get(near[0]) : undefined)
     return link ? { ...p, link } : { ...p }
   })
 }
 
-/** Whether a place a list names is this one. Measured on Keystone-K's
- *  list against its own reader (Dec 25, scripts/exam/listsNight.mts): by
- *  name alone, 16 places the guide has were called new and 8 called gone,
- *  for a spelling ("Judah Mediterranian Grille"), a shorter name ("Mama's
- *  Falafel"), or a street number one door off ("7878" for "7848"). Its
- *  phone settles nearly all of them. So, in order:
- *  - the list's own page for the place, held in one of the guide place's
- *    fields: that place, whatever either is called;
- *  - the same phone, and names that could be one place's;
- *  - the same name, and no two different street numbers (two branches of
- *    a chain are two places);
- *  - the same street number, and one name's words all in the other's. */
-export function sameListPlace(a: ListKnown, b: ListKnown): boolean {
-  // The list's own page for it, kept in the guide's place: that place.
-  if (holdsLink(b.details, a.link) || holdsLink(a.details, b.link)) return true
-  const [pa, pb] = [phoneKey(a.phone), phoneKey(b.phone)]
-  if (pa && pb && pa === pb && namesNear(a.name, b.name)) return true
-  const [na, nb] = [streetNumber(a.address), streetNumber(b.address)]
-  if (sameListName(a.name, b.name)) return !na || !nb || na === nb
-  return !!na && na === nb && nameWithin(a.name, b.name)
-}
-
-/** One name's words all in the other's: "Mama's Falafel" in "Mama's
- *  Vegetarian Falafel". Kinds count here: at one street number, a deli
- *  and a pizza shop of one name are two places. */
-function nameWithin(a: string, b: string): boolean {
-  const [x, y] = [a, b].map((n) => baseName(n).split(' ').filter((w) => w.length >= 3))
-  const [short, long] = x.length <= y.length ? [x, y] : [y, x]
-  return short.length > 0 && short.every((w) => long.includes(w))
-}
-
-/** Whether a place the list names is one the guide knows: asked before
- *  Google is, so a list of eighty places the guide has costs no eighty
- *  paid calls a night. */
-export function knownByName(place: ListKnown, known: readonly ListKnown[]): boolean {
-  return known.some((k) => sameListPlace(place, k))
-}
 
 /** Whether a place says this certifier in its page's hechsher field: how
  *  Places counts the places on a list with no reader of its own. */

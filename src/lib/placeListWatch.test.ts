@@ -190,6 +190,13 @@ describe('the list’s own page for a place, and what isn’t a place to go', ()
     expect(got.map((p) => p.link?.replace('https://vaad.example', ''))).toEqual(['/kosher/made-up-grill/', '/kosher/elm-ice-ash-plaza/', '/kosher/elm-ice-oak-ave/', undefined, undefined, undefined])
   })
 
+  it('a name the reader gave without what the page adds in brackets still gets its one link', () => {
+    const page = '<a href="/kosher/elm-twisters/">Elm Twisters Pretzel Factory (plain pretzels only)</a> <a href="/kosher/elm-ice-oak/">Elm Ice – Oak Ave.</a> <a href="/kosher/elm-ice-ash/">Elm Ice – Ash Plaza</a>'
+    const got = withListLinks([{ name: 'Elm Twisters Pretzel Factory' }, { name: 'Elm Ice' }], page, 'https://vaad.example/list')
+    // Two links begin with "Elm Ice": neither is taken.
+    expect(got.map((p) => p.link?.replace('https://vaad.example', ''))).toEqual(['/kosher/elm-twisters/', undefined])
+  })
+
   it('a guide place that holds that page in any of its fields is that place, whatever either is called', () => {
     const guide = [{ name: 'NY Bagel & Deli Shop', address: '1120 Ash St', details: { anything: 'https://www.vaad.example/kosher/new-york-bagel/?x=1' } }]
     expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/new-york-bagel' }, guide)).toBe(true)
