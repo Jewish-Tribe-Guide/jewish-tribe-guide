@@ -1,9 +1,10 @@
 # The design
 
-**Proposed by Claude on Dec 25, 2026, at the owner's request ("What are we
-doing and where do we want to go and what do we need to do to get there.
-What's the design."). Not yet agreed. Until the owner says yes it is a
-proposal, and nothing here is a decision.**
+**Agreed Dec 25, 2026.** Proposed by Claude at the owner's request ("What
+are we doing and where do we want to go and what do we need to do to get
+there. What's the design."), and the owner's answer: "Yes, build to it".
+It is the reference for every change: one that doesn't move toward it is
+questioned before it is made.
 
 It is written from what the product is for, not from what the code does
 today. Where the code differs, the code is what should move.
