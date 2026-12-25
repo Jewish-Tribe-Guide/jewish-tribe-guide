@@ -22,7 +22,9 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { isMinyanLink } from './minyanLinks'
-import type { Watch } from './watches'
+import { SHARED_HOST } from './movementLists'
+import { sameSite } from './placeDraftGiven'
+import type { Watch, WatchCheck } from './watches'
 
 /** The `created_by` of a newsletter sender's watch, so the daily run knows
  *  it isn't a page to fetch, and the Watches tab says what it does. */
@@ -91,6 +93,15 @@ export function isWaitingSender(w: Pick<Watch, 'createdBy' | 'url' | 'resourceId
   return w.createdBy === NEWSLETTER_WATCH_CREATOR && w.url.startsWith('mailto:') && !w.resourceId
 }
 
+/** A sender an admin answered about (a place, events only, or neither)
+ *  and then took off or undid: it waits in To do again, and never links
+ *  itself (`ownSitePlace`). The mark is kept on its watch's `lastCheck`,
+ *  with its card's email if it has one. */
+export function answeredCheck(before: WatchCheck | null | undefined, now: string): WatchCheck {
+  const email = before?.email
+  return { at: email?.at ?? now, what: 'times', from: null, result: 'nothing', read: [], differences: [], queue: null, ...(email ? { email } : {}), answered: true }
+}
+
 /** A place's newsletter, as its listing's rows name it (board Rows2,
  *  Dec 7): one more source on every row its emails can change. */
 export type PlaceNewsletter = Pick<Watch, 'id' | 'url' | 'active' | 'pageChangedAt'>
@@ -152,6 +163,34 @@ export function guessPlace<T extends { id: string; website?: string | null }>(ad
     const host = p.website ? hostOf(p.website) : null
     return !!host && domains.some((d) => same(d, host))
   })
+  return found.length === 1 ? found[0] : null
+}
+
+/** A sender an admin took off, before its next email: nothing to show or
+ *  ask about until one comes. */
+export function isForgottenSender(w: Pick<Watch, 'createdBy' | 'url' | 'resourceId' | 'lastCheck'>): boolean {
+  return isWaitingSender(w) && !!w.lastCheck?.answered && !w.lastCheck.email
+}
+
+/** Addresses anyone can have: a mail provider's, a mailing service's, a
+ *  list host's. One names no place, whatever a listing gives as its
+ *  website. */
+const MAIL_PROVIDER =
+  /(?:^|\.)(?:gmail\.com|googlemail\.com|googlegroups\.com|outlook\.com|hotmail\.com|live\.com|msn\.com|yahoo\.com|ymail\.com|aol\.com|icloud\.com|me\.com|mac\.com|proton\.me|protonmail\.com|comcast\.net|verizon\.net|att\.net|groups\.io|mailchimp\.com|mailchimpapp\.com|mcsv\.net|list-manage\.com|constantcontact\.com|ccsend\.com|sendgrid\.net|substack\.com|mailerlite\.com|brevo\.com|sendinblue\.com)$/i
+
+/**
+ * The place a new sender's newsletter links itself to (the user, Dec 24):
+ * the one place whose own website is the site the address is at, the same
+ * host, "www." or not (`sameSite`). Stricter than `guessPlace`, which only
+ * offers a guess for an admin to confirm: no domain under the website's
+ * (mail.shul.example is not shul.example), one address only (the one its
+ * watch has), and never an address at a mail provider or a host many
+ * places share. Two places on one site, or none, is no place.
+ */
+export function ownSitePlace<T extends { id: string; website?: string | null }>(address: string, places: readonly T[]): T | null {
+  const domain = address.split('@')[1]?.toLowerCase()
+  if (!domain || MAIL_PROVIDER.test(domain) || SHARED_HOST.test(domain)) return null
+  const found = places.filter((p) => sameSite(p.website, domain))
   return found.length === 1 ? found[0] : null
 }
 

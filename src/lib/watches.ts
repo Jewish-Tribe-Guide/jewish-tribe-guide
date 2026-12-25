@@ -57,6 +57,9 @@ export type Watch = {
  *   list     a list's counts: places on it, how many match the guide, how
  *            many differ, how many of those were filed this time */
 export type WatchCheck = {
+  /** A newsletter sender an admin answered about, then took off or
+   *  undid: it never links itself to a place (newsletter.ts). */
+  answered?: true
   at: string
   what: 'times' | 'hours' | 'dishes' | 'list' | 'contacts' | 'details'
   /** Where it read: the page, the page and its calendar, a PDF, the

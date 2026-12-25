@@ -3,13 +3,13 @@ import { GUIDE_PAGE_ERROR, isGuidePage } from '@/lib/guidePage'
 import { adminRead } from '@/lib/adminRoute'
 import { listApprovedResources } from '@/lib/resourceStore'
 import { listCategories } from '@/lib/categoryStore'
-import { addWatch, getWatch, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
+import { addWatch, getWatch, getWatchByUrl, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
 import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
 import { UUID } from '@/lib/itemMarkRoutes'
 import { refuahHospitalId } from '@/lib/refuahWatch'
 import { LISTING_PAGE_WATCH_CREATOR, listingPageLabel, pageReadsFor } from '@/lib/listingPageWatch'
-import { isEventsOnlyNewsletter, isIgnoredSender, isNewsletterWatch, isWaitingSender, NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR, NEWSLETTER_WATCH_CREATOR, newsletterUrl, senderAddress } from '@/lib/newsletter'
+import { answeredCheck, isEventsOnlyNewsletter, isIgnoredSender, isNewsletterWatch, isWaitingSender, NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR, NEWSLETTER_WATCH_CREATOR, newsletterUrl, senderAddress } from '@/lib/newsletter'
 import { readSenderEmail } from '@/lib/senderEmailRead'
 import { isWatchPurpose, purposeInfo, sourceProblem } from '@/lib/watchPurposes'
 import { enforceRateLimit } from '@/lib/rateLimit'
@@ -55,7 +55,9 @@ import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
 //      events-only one is removed with 'remove'.
 // POST /api/admin/watches  body: { action: 'ignore' | 'unignore', id }
 //      A sender that isn't a shul: its emails are skipped. 'unignore' puts
-//      it back in To do (the card's Undo); remove forgets it altogether.
+//      it back in To do (the card's Undo). Removing a newsletter an admin
+//      answered about keeps its sender, waiting and marked, so its next
+//      email asks in To do and never links itself to a place (Dec 24).
 // POST /api/admin/watches  body: { action: 'job-off' | 'job-on', kind }
 //      Refused since Dec 24: a whole job on or off is the site owner's
 //      (/api/admin/communities/:slug/watching).
@@ -129,8 +131,14 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       const address = senderAddress(body.url)!
       const label = typeof body?.label === 'string' && body.label.trim() ? body.label.trim().slice(0, 120) : address
       const added = await addWatch(community.slug, { kind: 'website', url: newsletterUrl(address), resourceId: body.resourceId as string, label, createdBy: NEWSLETTER_WATCH_CREATOR })
-      if (!added) return Response.json({ ok: false, errors: ['The guide already has that newsletter.'] }, { status: 409 })
-      return Response.json({ ok: true, watch: added })
+      if (added) return Response.json({ ok: true, watch: added })
+      // One waiting to be linked (a new sender, or one taken off before)
+      // is linked, as its To do card's Link does.
+      const waiting = await getWatchByUrl(community.slug, newsletterUrl(address))
+      if (!waiting || !isWaitingSender(waiting)) return Response.json({ ok: false, errors: ['The guide already has that newsletter.'] }, { status: 409 })
+      const patch = { resourceId: body.resourceId as string, active: true }
+      await updateWatch(community.slug, waiting.id, patch)
+      return Response.json({ ok: true, watch: { ...waiting, ...patch } })
     }
 
     if (action === 'add') {
@@ -213,7 +221,8 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
     }
     if (action === 'unignore') {
       if (!isIgnoredSender(existing)) return Response.json({ ok: false, errors: ['That sender isn’t ignored.'] }, { status: 400 })
-      const patch = { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false }
+      // Asked again in To do, and never linked to a place on its own.
+      const patch = { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false, lastCheck: answeredCheck(existing.lastCheck, new Date().toISOString()) }
       await updateWatch(community.slug, id, patch)
       return Response.json({ ok: true, watch: { ...existing, ...patch } })
     }
@@ -226,6 +235,14 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       return Response.json({ ok: true, watch: { ...existing, ...patch } })
     }
     if (action === 'remove') {
+      // A newsletter an admin answered about (a place's, events only, or
+      // ignored) is kept, waiting and marked: forgotten, its next email
+      // would be a new sender's, and could link itself to a place
+      // (newsletterRun.ts). Its next email asks in To do, as before.
+      if (existing.url.startsWith('mailto:') && (isIgnoredSender(existing) || (isNewsletterWatch(existing) && !isWaitingSender(existing)))) {
+        await updateWatch(community.slug, id, { createdBy: NEWSLETTER_WATCH_CREATOR, resourceId: null, active: false, pageHash: null, lastCheck: answeredCheck(null, new Date().toISOString()) })
+        return Response.json({ ok: true })
+      }
       await removeWatch(community.slug, id)
       return Response.json({ ok: true })
     }

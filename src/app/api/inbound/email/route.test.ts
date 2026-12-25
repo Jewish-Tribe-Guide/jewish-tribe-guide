@@ -171,7 +171,17 @@ describe('POST /api/inbound/email', () => {
     m.get.mockResolvedValue({ data: received({ from: 'news@shop.example', headers: { From: 'Shop <news@shop.example>', 'List-Id': '<news.shop.example>', 'List-Unsubscribe': '<https://shop.example/u>' } }), error: null })
     expect(await (await POST(req())).json()).toMatchObject({ status: 'waiting', watchId: 'w-new' })
     expect(m.receiveNewsletter).toHaveBeenCalled()
-    expect(m.keepNewSender).toHaveBeenCalledWith('philly', expect.objectContaining({ from: 'Shop <news@shop.example>', receivedId: 'em_1' }))
+    expect(m.keepNewSender).toHaveBeenCalledWith('philly', expect.objectContaining({ from: 'Shop <news@shop.example>', receivedId: 'em_1' }), undefined, expect.anything())
+    expect(m.sendForwardedEmail).not.toHaveBeenCalled()
+  })
+
+  // Dec 24: a new sender at a place's own website links itself and is
+  // read, so the route hands over what a read needs and says what came of it.
+  it('lets a new sender link itself: what it needs to be read, and the read’s answer', async () => {
+    m.get.mockResolvedValue({ data: received({ from: 'office@elmstreetshul.example', headers: { From: 'Elm Street Shul <office@elmstreetshul.example>', 'List-Unsubscribe': '<https://elmstreetshul.example/u>' } }), error: null })
+    m.keepNewSender.mockResolvedValue({ status: 'read', filed: 1 })
+    expect(await (await POST(req())).json()).toMatchObject({ ok: true, status: 'read', filed: 1 })
+    expect(m.keepNewSender.mock.calls[0][3]).toMatchObject({ apiKey: 'k', communityName: expect.any(String), where: expect.objectContaining({ timezone: expect.any(String) }), tellAdmins: true })
     expect(m.sendForwardedEmail).not.toHaveBeenCalled()
   })
 

@@ -9,7 +9,7 @@ import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
-import { agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, outLinks, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
+import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
 import { listAddresses, LIST_ADDRESSES, looksLikeList } from './placeListRead'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
@@ -18,6 +18,7 @@ import { readShort, type ShortAsk, type ShortRead } from './shortDescription'
 import type { SubmissionSource } from './submissionSource'
 import { supervisionSaid } from './supervisionSaid'
 import { formatPhone } from './validation'
+import { findOwnSite } from './webFind'
 import { WATCH_FETCH_HEADERS } from './websiteWatch'
 import type { ResourceSubmission } from '@/types'
 
@@ -45,6 +46,10 @@ export type DraftReach = {
   open: (url: string) => Promise<Page | null>
   /** A short link's long one. */
   follow: (url: string) => Promise<string>
+  /** The place's own website, from a web search for its name (webFind.ts):
+   *  for a place Google Maps hasn't got, or has with no website. Left out,
+   *  nothing searches the web. */
+  findSite?: (name: string, near: string) => Promise<string | null>
   readPages: (category: CategoryConfig, draft: ReadNowDraft) => Promise<ReadNowAnswer>
   movement: (ask: MovementAsk) => Promise<MovementRead>
   short: (ask: ShortAsk) => Promise<ShortRead>
@@ -63,6 +68,9 @@ export type FoundPlace = {
   place: Place | null
   /** Its home page, when finding it opened it. */
   home: Page | null
+  /** Found by a web search for its name, and not on Google Maps: its
+   *  address is its own site's. */
+  fromItsSite?: boolean
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
@@ -118,6 +126,8 @@ export async function findGiven(
   let website: string | null = null
   let home: Page | null = null
   let place: Place | null = null
+  // Where its own site says it is, for a place found there and not on Maps.
+  let siteAddress: string | null = null
 
   if (given.kind === 'website') {
     website = given.url
@@ -149,14 +159,46 @@ export async function findGiven(
     const said = given.kind === 'maps' ? mapsName(await reach.follow(given.url).catch(() => given.url)) : given.name
     if (!said) return { ok: false, why: 'maps-link' }
     name = said
-    const found = await reach.search(`${said} ${near(where.community)}`)
+    const region = near(where.community)
+    const found = await reach.search(`${said} ${region}`)
     if (found === null) return { ok: false, why: 'cant-ask', name: said }
-    // The first of Google's that shares its name: its guess at anything
+    // The first of Google's that carries the name's own words. Sharing one
+    // word was enough until Dec 24, and "Agudas Achim Lawrence Mikvah"
+    // was taken for a neighbour, "The Far Rockaway - Lawrence Community
+    // Mikvah", whose hours were then filled in. Google's guess at anything
     // else is not what was asked for.
-    const hit = found.find((c) => namesOverlap(c.name, said.split(',')[0]))
+    const hit = found.find((c) => nameCarries(c.name, said, { address: c.address, region }))
     place = hit ? await reach.place(hit.placeId) : null
-    if (!place) return { ok: false, why: 'not-found', name: said }
-    website = place.website
+    website = place?.website ?? null
+    // The way a person finds it (the user, Dec 24): search the web for its
+    // own site, then Google Maps for the place itself. For a place Maps
+    // hasn't got (a mikvah inside a shul has no pin of its own), or has
+    // with no website. The site must say the name, and where Maps has the
+    // place, give Maps' address: two witnesses that agree.
+    if ((!place || !website) && reach.findSite) {
+      const url = await reach.findSite(said, region).catch(() => null)
+      const page = url ? await reach.open(url).catch(() => null) : null
+      const text = page ? htmlToText(page.body) : ''
+      const own = ownWords(said, { address: place?.address, region })
+      const saysIt = !!page && (nameCarries(siteName(page.body), said, { address: place?.address, region }) || (own.length > 0 && own.every((w) => text.toLowerCase().includes(w))))
+      if (page && saysIt && (!place || pageGivesAddress(text, place.address))) {
+        website = page.url
+        home = page
+        if (!place) {
+          // Maps, asked again by what the site says: a place there at the
+          // site's own address, under this name.
+          // The address after its name: its own site may list others too.
+          const at = addressOnPage(text, said)
+          for (const c of at ? ((await reach.search(`${said} ${at}`)) ?? []).slice(0, 3) : []) {
+            if (!nameCarries(c.name, said, { address: c.address, region }) || !pageGivesAddress(text, c.address)) continue
+            place = await reach.place(c.placeId)
+            if (place) break
+          }
+          if (!place) siteAddress = at
+        }
+      }
+    }
+    if (!place && !home) return { ok: false, why: 'not-found', name: said }
   }
 
   if (place?.name) name = place.name
@@ -173,7 +215,7 @@ export async function findGiven(
   if (!page) return { ok: false, why: 'which-page', name }
   return {
     ok: true,
-    found: { given: raw.trim(), how: given.kind, ...page, name, address: place?.address ?? '', phone: place?.phone ? formatPhone(place.phone) : '', website, place, home },
+    found: { given: raw.trim(), how: given.kind, ...page, name, address: place?.address ?? siteAddress ?? '', phone: place?.phone ? formatPhone(place.phone) : '', website, place, home, ...(given.kind !== 'website' && !place && home ? { fromItsSite: true } : {}) },
   }
 }
 
@@ -207,7 +249,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
   if (hasPhone) tried.push({ key: 'phone', label: 'Phone', blankWhy: g ? 'Google has none' : 'Not found on Google Maps' })
   const websiteField = field(websiteKeyOf(category))
   if (websiteField) tried.push({ key: websiteField.key, label: websiteField.label, blankWhy: 'Google has none' })
-  set(websiteField, found.website, { from: found.how === 'website' ? 'sender' : 'google' })
+  set(websiteField, found.website, { from: found.how === 'website' ? 'sender' : g?.website && sameSite(g.website, found.website) ? 'google' : 'site' })
   if (g) {
     if (found.address) sources.address = { from: 'google' }
     if (phone) sources.phone = { from: 'google' }
@@ -228,7 +270,11 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       }
     }
   } else {
-    doubts.push({ key: 'place', label: 'Google Maps', why: 'No place there has this website', kind: 'doubt' })
+    // Found by its own site (a web search for the name): its address is
+    // what that site says, and a person looks at it, with no second
+    // witness.
+    if (found.fromItsSite && found.address) sources.address = { from: 'site', url: found.website ?? undefined }
+    doubts.push({ key: 'place', label: 'Google Maps', why: found.fromItsSite ? 'Not on Google Maps: found by its own website' : 'No place there has this website', kind: 'doubt' })
   }
 
   // Its own site.
@@ -236,6 +282,11 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
   const text = home ? htmlToText(home.body) : ''
   const site = (said: string) => (!found.website ? 'No website to read' : !home ? 'Its website wouldn’t open' : said)
   if (found.website && !home) doubts.push({ key: websiteField?.key ?? 'website', label: 'Website', why: 'It wouldn’t open, so nothing was read from it', kind: 'doubt' })
+  // Two witnesses (the user, Dec 24): the place's own site and Google
+  // Maps. A site that gives a street address, and not Maps', may be
+  // another place's, or the place has moved: a person looks.
+  const siteSays = g && home ? addressOnPage(text) : null
+  if (g && siteSays && !pageGivesAddress(text, g.address)) doubts.push({ key: 'address', label: 'Address', why: `Its site gives another: ${siteSays}`, kind: 'doubt' })
   const others = async (wants: readonly RegExp[]): Promise<Page[]> => {
     const got: Page[] = []
     for (const u of home ? linkedPages(home.body, home.url, wants) : []) {
@@ -392,6 +443,7 @@ export function draftReach(apiKey: string, community: Pick<Community, 'name' | '
       const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10_000) })
       return res.url || url
     },
+    findSite: (name, where) => findOwnSite(name, where, { apiKey }),
     readPages: (category, draft) => readPageNow(category, draft, null, { apiKey, communityName: community.name, where: community }),
     movement: (ask) => readMovementAgreed(ask, { apiKey }),
     short: (ask) => readShort(ask, { apiKey }),
