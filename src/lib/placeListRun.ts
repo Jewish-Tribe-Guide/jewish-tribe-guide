@@ -23,7 +23,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -228,7 +228,9 @@ export async function runPlaceListWatch(
   const standing = listStanding(who, read.places, guide.rows, guide.categories)
   const sure = read.whole && read.notOnPage === 0
   const held = sure && tooManyGone(standing.says.length, standing.gone.length)
-  const gone = sure && !held ? standing.gone : []
+  // One whose own page on the list is still linked from it hasn't left.
+  const linked = stillLinked(guide.rows, page.body, page.url ?? url)
+  const gone = sure && !held ? standing.gone.filter((g) => !linked.has(g.listing.id)) : []
   const before = new Set(guide.earlier.map((e) => listGoneFiled(e.payload)?.key).filter(Boolean))
   const by = { name: listWatchName(who) }
   let goneFiled = 0
@@ -275,7 +277,7 @@ export async function runPlaceListWatch(
     addsFiled++
   }
 
-  await reach.confirm(community, standing.agree, who)
+  await reach.confirm(community, [...new Set([...standing.agree, ...standing.says.filter((l) => linked.has(l.id)).map((l) => l.id)])], who)
 
   const filed = count.drafted + goneFiled + addsFiled
   const differences = [

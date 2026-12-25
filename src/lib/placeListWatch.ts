@@ -184,6 +184,25 @@ export function listAddNote(a: ListAdd, who: string, url: string): string {
   ].join('\n')
 }
 
+/** The guide's places whose own page on the list is still linked from
+ *  the list's page: on the list, whatever the reader made of its name. A
+ *  check of the page itself, by code. Without it a place whose name the
+ *  reader gave two ways on two nights ("… Pretzel Factory", with and
+ *  without what the page adds in brackets) was called gone one night in
+ *  two (the list exam, Dec 25), and approving that card takes a hechsher
+ *  off a place that has it. */
+export function stillLinked<L extends ListListing>(listings: readonly L[], html: string, base: string): Set<string> {
+  const onPage = new Set<string>()
+  for (const m of html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1/gi)) {
+    try {
+      onPage.add(linkKey(new URL(m[2], base).toString()))
+    } catch {}
+  }
+  onPage.delete(linkKey(base))
+  const held = (l: L) => Object.values(l.details).some((v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim()) && onPage.has(linkKey(v)))
+  return new Set(listings.filter(held).map((l) => l.id))
+}
+
 /** Past this many of its places looking gone at once, it's the page that
  *  changed, not the certifier dropping half its places: nothing is said
  *  to have left (Keystone-K's MIN_ENTRIES, for a list of any size). */

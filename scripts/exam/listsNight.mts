@@ -22,7 +22,7 @@ if (!apiKey || !url || url === process.env.PROD_SUPABASE_URL) {
 const db = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
 const { KEYSTONE_LIST_URL, compareKeystone, parseKeystoneList } = await import('../../src/lib/keystoneWatch')
 const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
-const { knownByName, listAdds, listStanding, notSomewhereToGo, withListLinks } = await import('../../src/lib/placeListWatch')
+const { knownByName, listAdds, listStanding, notSomewhereToGo, stillLinked, withListLinks } = await import('../../src/lib/placeListWatch')
 const { htmlToText } = await import('../../src/lib/menuReader')
 
 const COMMUNITY = 'philly'
@@ -53,7 +53,9 @@ console.log(`links put on ${read.places.filter((p) => p.link).length} of ${read.
 const approved = food.filter((r) => r.status === 'approved')
 const known = food.map((r) => ({ name: r.name as string, address: r.address as string | null, phone: r.phone as string | null, details: r.details as Record<string, unknown> }))
 const fresh = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, known))
-const standing = listStanding(WHO, read.places, approved as never, categories)
+const standing0 = listStanding(WHO, read.places, approved as never, categories)
+const linked = stillLinked(approved as never, html, KEYSTONE_LIST_URL)
+const standing = { ...standing0, gone: standing0.gone.filter((g) => !linked.has(g.listing.id)) }
 const adds = listAdds(WHO, read.places, approved as never, categories)
 
 const key = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()

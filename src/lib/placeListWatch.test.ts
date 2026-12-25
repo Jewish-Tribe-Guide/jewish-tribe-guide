@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -206,5 +206,17 @@ describe('the list’s own page for a place, and what isn’t a place to go', ()
   it('a maker, a bottler or a wholesaler isn’t a place to add; a shop with products in its name is', () => {
     expect([{ name: 'Made-up Bottling Group' }, { name: 'Fresh Curd', notes: 'Tofu bearing a symbol' }, { name: 'Betty Inc. (Wholesale – with symbol only)' }, { name: 'Made-up Foods', kind: 'Manufacturing facility' }].map(notSomewhereToGo)).toEqual([true, true, true, true])
     expect([{ name: 'Made-up Nut Products' }, { name: 'Made-up Grill', kind: 'Restaurant', notes: 'Meat' }].map(notSomewhereToGo)).toEqual([false, false])
+  })
+})
+
+describe('a place whose own page on the list is still linked from it', () => {
+  it('hasn’t left, whatever the reader made of its name; one with no such link, or another list’s, is told by its name as before', () => {
+    const page = '<a href="/kosher/elm-twisters/">Elm Twisters Pretzel Factory (plain pretzels only)</a> <a href="/list">Establishments</a>'
+    const rows = [
+      place('1', 'Elm Twisters Bakery', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://www.vaad.example/kosher/elm-twisters' } }),
+      place('2', 'Made-up Deli', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://vaad.example/kosher/made-up-deli/' } }),
+      place('3', 'Made-up Grill', ['Made-up Vaad'], { details: { supervision: ['Made-up Vaad'], cert: 'https://vaad.example/list' } }),
+    ]
+    expect([...stillLinked(rows, page, 'https://vaad.example/list')]).toEqual(['1'])
   })
 })
