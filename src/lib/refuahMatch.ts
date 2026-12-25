@@ -29,6 +29,30 @@ export const MATCH_MILES = 0.2
 /** One of Refuah's hospitals, as its list gives it. */
 export type RefuahListed = { _id: string; name: string; formattedAddress?: string; latitude: number; longitude: number }
 
+/** The field a page keeps a hospital's own page on Refuah in, or null:
+ *  the link field one of its hospitals already has a Refuah page in, else
+ *  the page's one link field shown as a line in the listing (the shape
+ *  made for it, Oct 6: `linkInDetails`). Known by what it holds and how
+ *  it's shown, never by what it's called. Until Dec 25 a hospital
+ *  suggested from Refuah had its Refuah page only in the card's note, and
+ *  the field stood empty (the user: "it didn't put in the refuah link"). */
+export function refuahLinkField(
+  fields: readonly { key: string; type: string; linkInDetails?: boolean }[],
+  hospitals: readonly object[],
+  isRefuahPage: (url: string) => boolean,
+): string | null {
+  const links = fields.filter((f) => f.type === 'url')
+  // A listing as read holds its fields beside its name; a row as stored, under `details`.
+  const valueOf = (h: object, key: string) => (h as Record<string, unknown>)[key] ?? ((h as { details?: Record<string, unknown> | null }).details ?? {})[key]
+  const used = links.find((f) => hospitals.some((h) => {
+    const v = valueOf(h, f.key)
+    return typeof v === 'string' && isRefuahPage(v.split('?')[0])
+  }))
+  if (used) return used.key
+  const lines = links.filter((f) => f.linkInDetails)
+  return lines.length === 1 ? lines[0].key : null
+}
+
 export function refuahPageUrl(id: string): string {
   return `https://refuah.com/hospitals/${id}`
 }
