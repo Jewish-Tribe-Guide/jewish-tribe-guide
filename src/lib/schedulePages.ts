@@ -128,6 +128,23 @@ export const MIKVAH_LINK_WORDS: LinkWords = {
   oneOccasion: /\b(events?|\d{4} \d{2} \d{2})\b/,
 }
 
+/** A site's page of events (Dec 25): the finder a shul's times and a
+ *  mikvah's hours are found with, its words swapped. Until then an events
+ *  source was the one address an admin gave, and most sites keep their
+ *  events on a page nobody would guess (the Five Towns rehearsal: five
+ *  sites, every one's events on its home page or a link from it). A page
+ *  of past events, of davening times or of rentals is never it. */
+export const EVENT_LINK_WORDS: LinkWords = {
+  says: [
+    [/\b(upcoming events?|events? calendar|calendar of events|events?)\b/, 5],
+    [/\b(calendar|programs?|programming|happenings|upcoming|what[’']?s (on|happening))\b/, 4],
+    [/\b(classes|learning|adult education|lectures?|community|youth|sisterhood|newsletter|bulletin|announcements)\b/, 1.5],
+  ],
+  never: /\b(past|archive\w*|donat\w*|give|giving|login|log in|sign in|dues|pay\w*|shop|store|cart|jobs?|careers?|contact|staff|clergy|board|history|rentals?|venue|weddings?|photos?|gallery|privacy|terms|minyan\w*|davening|daven|zmanim|sponsor\w*)\b/,
+  // Nothing is one occasion's page here: an event's own page is an event.
+  oneOccasion: /(?!)/,
+}
+
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 
 /** A page for months that are over: its words name months and a year,
