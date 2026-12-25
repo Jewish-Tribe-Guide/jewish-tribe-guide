@@ -26,7 +26,7 @@ if (!apiKey || !url || url === process.env.PROD_SUPABASE_URL) {
 const db = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } })
 const { MEKOR_LIST_URL, compareMekor, parseMekorList, pendingCreates } = await import('../../src/lib/mekorWatch')
 const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
-const { knownByName, listAdds, listStanding, notSomewhereToGo, stillLinked, withListLinks } = await import('../../src/lib/placeListWatch')
+const { anothersToSay, knownByName, listAdds, listStanding, notSomewhereToGo, stillLinked, withListLinks } = await import('../../src/lib/placeListWatch')
 const { fetchPublic, htmlToText } = await import('../../src/lib/menuReader')
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 
@@ -58,7 +58,7 @@ const oldAdd = old.flatMap((f) => (f.kind === 'hechsher' && f.added.length ? [`$
 const reading = await readPlaceListTwice(WHO, MEKOR_LIST_URL, htmlToText(html), { apiKey })
 const places = withListLinks(reading.places, html, MEKOR_LIST_URL)
 const known = [...all.map((r) => ({ name: r.name as string, address: r.address as string | null, phone: r.phone as string | null, details: r.details as Record<string, unknown> })), ...pending.map((p) => ({ name: p.name, address: p.address, phone: p.phone, details: p.details }))]
-const fresh = places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, known))
+const fresh = places.filter((p) => !notSomewhereToGo(p) && !anothersToSay(p, OWN_LISTS) && !knownByName(p, known))
 const s0 = listStanding(WHO, places, approved as never, categories)
 const linked = stillLinked(approved as never, html, MEKOR_LIST_URL)
 const gone = s0.gone.filter((g) => !linked.has(g.listing.id))

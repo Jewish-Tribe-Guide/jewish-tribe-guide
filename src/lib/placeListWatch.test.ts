@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -257,6 +257,23 @@ describe('a list that names a certifier for each place', () => {
     expect(rowCerts({ agency: 'Made-up Vaad and Third K' }, 'Made-up Vaad', options)).toEqual(['Made-up Vaad', 'Third-K'])
     expect(rowCerts({ agency: 'Other Vaad, Third-K' }, 'Made-up Vaad', options, ['Third-K'])).toEqual(['Other Vaad'])
     expect(rowCerts({ agency: 'Somebody Unheard Of' }, 'Made-up Vaad', options)).toEqual([])
+  })
+
+  // Dev, Dec 25: a real run read no certifier for one bakery, and it was to be given the list's own.
+  it('a row with no certifier read, on a list that names them, says nothing: not the list’s own, not confirmed, not gone', () => {
+    const list = [{ name: 'Made-up Grill', agency: 'Made-up Vaad' }, { name: 'Elm Street Bagels' }, { name: 'Oak Cafe', agency: '' }]
+    const rows = [place('1', 'Made-up Grill', ['Made-up Vaad']), place('2', 'Elm Street Bagels', ['Other Vaad']), place('3', 'Oak Cafe', ['Made-up Vaad'])]
+    expect(rowCerts({}, 'Made-up Vaad', options, [], true)).toEqual([])
+    expect(listAdds('Made-up Vaad', list, rows, [three])).toEqual([])
+    const s = listStanding('Made-up Vaad', list as never, rows, [three])
+    expect([s.agree, s.gone]).toEqual([['1'], []])
+  })
+
+  it('a row named only under a certifier with a list of its own here is that list’s to say, the place included', () => {
+    expect(anothersToSay({ agency: 'Third K' }, ['Third-K'])).toBe(true)
+    expect(anothersToSay({ agency: 'Third-K, Other Vaad' }, ['Third-K'])).toBe(false)
+    expect(anothersToSay({ agency: 'Other Vaad' }, ['Third-K'])).toBe(false)
+    expect(anothersToSay({}, ['Third-K'])).toBe(false)
   })
 
   it('a place on the list under another certifier only doesn’t have the list’s own: a card to take it off', () => {

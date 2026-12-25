@@ -23,7 +23,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -223,7 +223,8 @@ export async function runPlaceListWatch(
   // A maker or a bottler on the list isn't a place to add.
   const refused = guide.refused ?? []
   // Nor one an admin has turned down as new, whoever suggested it.
-  const lacking = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, names) && !refusedNew(p, refused))
+  // Nor one the list names only under a certifier with a list of its own here.
+  const lacking = read.places.filter((p) => !notSomewhereToGo(p) && !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
   let count = { drafted: 0, notReached: 0 }
   let unasked = false

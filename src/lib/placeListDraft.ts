@@ -35,6 +35,8 @@ export async function draftList(
 ): Promise<ListDraftCount> {
   const now = opts.now ?? Date.now
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
+  // A list that names a certifier for its places: a row with none read is given none.
+  const named = read.places.some((p) => !!p.agency?.trim())
   const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notReached: 0, whole: read.whole }
   // A list of places a certifier names goes on a page with a hechsher: a
   // bakery or a grocery on it is still one of its places. Where the page
@@ -55,7 +57,7 @@ export async function draftList(
       else count.notFound++
       return
     }
-    const found = { ...got.found, fromList: { who: p.agency?.trim() || list.who, url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) } }
+    const found = { ...got.found, fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) } }
     // Found while another of the same place was being found: one draft.
     if (filed.some((k) => (!!found.place && k.placeId === found.place.placeId) || (!!found.website && k.website === found.website))) return void count.waiting++
     filed.push({ id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website })

@@ -23,15 +23,14 @@ of a reader is right. No fix without a measure first.
 - **Open:** PR 536 (`claude/day1-next`), the night's work. Don't push to
   it. New work goes on `claude/day1-lists`, branched from its tip.
 - **Next, in order:**
-  1. **Mekor's list on the general list reader.** Its own reader is
-     `mekorWatch.ts`. The list names a certifier for each place (the
-     reading already gives it, as `agency`); the general reader still puts
-     one certifier, the list's, on every row. By the design: Mekor's list
-     is whole about the IKC's places (its own certifier) and only a
-     mention of every other certifier's, so it may add those and never
-     take one off; Keystone-K is never changed from it. Measure against
-     `compareMekor` on dev's data first, as `scripts/exam/listsNight.mts`
-     does for Keystone-K, and move it on dev only when they agree.
+  1. **Mekor's list on the general list reader: DONE on dev, Dec 25** (`claude/day1-lists`). Its row is marked for the general reader, as "IKC". What it took:
+     - **A list that names a certifier for each place** (`rowCerts`): whole about its own (a place on it under another certifier only gets a card to take the IKC off), a mention of the others (added, never taken off), and silent about one with a list of its own here (`ownListsOf`: Keystone-K, KCL), the place itself included (`anothersToSay`).
+     - **A row with no certifier read, on such a list, says nothing.** Found by the real run on dev, not by the comparison: one reading left a Keystone-K bakery's blank and it was to be given the IKC. Fixed with a test that fails the old way; the wrong card and a duplicate draft that run made in dev's To do were turned down by Claude.
+     - **The run asks how a row is marked before its address** (`watchRunner.ts`): Mekor's reader was chosen by the list's address, so marking the row would have changed nothing.
+     - **The one identity knows one spot numbered two ways** (a few doors off, a digit mistyped; `placeMatch.ts`'s comparisons), names that begin with the same word at one spot, and a name a letter apart at one phone. A counter inside a shop stays its own place.
+     - Tried and taken back out: giving each row every link in its part of the page. It tied two places the list itself has wrong and mistied five others.
+     **Measured** (`scripts/exam/listsNightMekor.mts`, dev's data beside `compareMekor`, two runs alike): nothing to take a hechsher off, nothing to add, no new place. Mekor's own reader finds two the general one doesn't: places the guide has archived, which it would bring back and the general reader leaves alone (an admin took them off). **A real run on dev through the site:** 76 read, 24 confirmed, nothing filed. **Against live, read only:** the move would file nothing. Keystone-K's comparison is unchanged (9 of 11, 3 alone). Unit 9,861.
+     **To move live's:** this branch merged and deployed after PR 536, then the row marked, with the owner's word.
   2. **KCL's list:** a PDF of bare names. Needs the list reader to read a
      file, and to use a list of bare names only to confirm.
   3. **The rehearsal's reading gaps**, with the exams that exist
