@@ -13,6 +13,7 @@ const m = vi.hoisted(() => ({
   canAskGoogle: vi.fn(),
   withCertifier: vi.fn(),
   updateCategory: vi.fn(),
+  listCategoriesUncached: vi.fn(),
   listWatches: vi.fn(),
   addWatch: vi.fn(),
   runAndRecord: vi.fn(),
@@ -23,7 +24,7 @@ vi.mock('next/server', () => ({ after: (fn: () => unknown) => void m.afterCallba
 vi.mock('@/lib/revalidateContent', () => ({ revalidatePublicContent: m.revalidatePublicContent }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ resolveCommunity: async () => ({ slug: 'philly', name: 'Philly' }), communitySlugFromRequest: () => 'philly' }))
-vi.mock('@/lib/categoryStore', () => ({ updateCategory: m.updateCategory, listCategoriesUncached: async () => [{ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'website', type: 'url', label: 'Website' }, { key: 's', type: 'text', label: 'Short' }] }] }))
+vi.mock('@/lib/categoryStore', () => ({ updateCategory: m.updateCategory, listCategoriesUncached: m.listCategoriesUncached }))
 vi.mock('@/lib/resourceStore', () => ({ listResourcesForAdmin: m.listResourcesForAdmin }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingCreate: m.submitListingCreate, listPendingSubmissions: m.listPendingSubmissions }))
 vi.mock('@/lib/googlePlaces', () => ({ canAskGoogle: m.canAskGoogle }))
@@ -46,6 +47,7 @@ beforeEach(() => {
   vi.stubEnv('OPENAI_API_KEY', 'test-key')
   m.getAdminUserForCommunity.mockResolvedValue({ email: 'admin@x.co' })
   m.canAskGoogle.mockReturnValue(true)
+  m.listCategoriesUncached.mockResolvedValue([{ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'website', type: 'url', label: 'Website' }, { key: 's', type: 'text', label: 'Short' }] }])
   m.withCertifier.mockReturnValue([])
   m.close.mockResolvedValue(undefined)
   m.listPendingSubmissions.mockResolvedValue([])
@@ -181,6 +183,35 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   })
 
   it('a calendar is added to the events it reads, named by its own title; with no page of events, it says so', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
+    expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'no-events' })
+    expect(m.afterCallbacks).toHaveLength(0)
+  })
+
+  // The rehearsal, Dec 24: a new guide's page of events starts hidden, and
+  // its first calendar was refused with "This guide has no page for events".
+  it('a calendar given where the page of events is hidden switches it on, says so, and is read', async () => {
+    const events = { id: 'events', label: 'Event', pluralLabel: 'Events', active: false, detailFields: [{ key: 'when', type: 'when', label: 'When' }] }
+    m.listCategoriesUncached.mockResolvedValue([category, events])
+    m.updateCategory.mockResolvedValue({ ...events, active: true })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
+    expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'calendar', given: 'https://shul.example/calendar', turnedOn: 'Events' })
+    expect(m.updateCategory).toHaveBeenCalledWith('philly', 'events', { active: true })
+    expect(m.revalidatePublicContent).toHaveBeenCalledWith({ communities: ['philly'] })
+    await Promise.all(m.afterCallbacks.map((f) => f()))
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: 'https://shul.example/calendar' }))
+  })
+
+  it('a page of events that is on already is left alone, and nothing is said of it', async () => {
+    m.listCategoriesUncached.mockResolvedValue([category, { id: 'events', label: 'Event', pluralLabel: 'Events', active: true, detailFields: [{ key: 'when', type: 'when', label: 'When' }] }])
+    m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
+    expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'calendar', given: 'https://shul.example/calendar' })
+    expect(m.updateCategory).not.toHaveBeenCalled()
+  })
+
+  it('a page that couldn’t be switched on: the calendar isn’t added', async () => {
+    m.listCategoriesUncached.mockResolvedValue([category, { id: 'events', label: 'Event', pluralLabel: 'Events', active: false, detailFields: [{ key: 'when', type: 'when', label: 'When' }] }])
+    m.updateCategory.mockResolvedValue(null)
     m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
     expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'no-events' })
     expect(m.afterCallbacks).toHaveLength(0)

@@ -23,7 +23,7 @@ type Why = 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-
 /** `list`: a list of places being read, each place a draft of its own;
  *  `key`, the list's address as its drafts carry it, and `found`, how many
  *  have arrived. */
-export type Sent = { given: string; state: 'finding' | 'reading' | 'ready' | 'list' | Why; name?: string; id?: string; look?: number; key?: string; found?: number; at: number }
+export type Sent = { given: string; state: 'finding' | 'reading' | 'ready' | 'list' | Why; name?: string; id?: string; look?: number; key?: string; found?: number; turnedOn?: string; at: number }
 type DraftRow = { id: string; given: string; name: string; look: number; at: string }
 
 /** What each ending says, in a few words. */
@@ -44,6 +44,10 @@ export const WHY: Record<Why, string> = {
   'have-list': 'Already added',
   'no-events': 'This guide has no page for events',
 }
+
+/** An ending's words. A calendar that switched the guide's hidden page of
+ *  events on says so: a page went on the site, and the admin should know. */
+export const sentLine = (s: Pick<Sent, 'state' | 'turnedOn'>): string => (s.state === 'calendar' && s.turnedOn ? `${WHY.calendar}. The ${s.turnedOn} page is on now` : WHY[s.state as Why])
 
 /** How long a reading is shown as reading before it's said to be late:
  *  the route gives it four minutes, then files what Google gave. */
@@ -167,8 +171,8 @@ export default function AddGiven({ token, categories }: { token: string; categor
   const set = (at: number, next: Partial<Sent>) => setSent((list) => list.map((s) => (s.at === at ? { ...s, ...next } : s)))
   async function sendOne(given: string, at: number, page?: string, said?: string) {
     try {
-      const got = await api.post<{ state: Sent['state']; name?: string; id?: string; given?: string }>('/api/admin/drafts', { given, ...(page ? { page } : {}), ...(said ? { note: said } : {}) })
-      set(at, { state: got.state, name: got.name, id: got.id, ...(got.given ? { key: got.given } : {}) })
+      const got = await api.post<{ state: Sent['state']; name?: string; id?: string; given?: string; turnedOn?: string }>('/api/admin/drafts', { given, ...(page ? { page } : {}), ...(said ? { note: said } : {}) })
+      set(at, { state: got.state, name: got.name, id: got.id, ...(got.given ? { key: got.given } : {}), ...(got.turnedOn ? { turnedOn: got.turnedOn } : {}) })
     } catch {
       set(at, { state: 'failed' })
     }
@@ -284,7 +288,7 @@ function SentRow({ s, now, community, pages, onPick }: { s: Sent; now: number; c
   const ready = s.state === 'ready' || (s.state === 'list' && !!s.found) || s.state === 'calendar' || s.state === 'list-added'
   const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'} in To do`
   const line =
-    s.state === 'finding' ? 'Finding it' : s.state === 'reading' ? 'Reading' : s.state === 'ready' ? (s.look ? `Ready to check · ${s.look} to look at` : 'Ready to check') : s.state === 'list' ? (s.found ? (listBusy ? `Reading the list · ${places(s.found)}` : places(s.found)) : listBusy ? 'Reading the list' : 'No new places on it') : WHY[s.state]
+    s.state === 'finding' ? 'Finding it' : s.state === 'reading' ? 'Reading' : s.state === 'ready' ? (s.look ? `Ready to check · ${s.look} to look at` : 'Ready to check') : s.state === 'list' ? (s.found ? (listBusy ? `Reading the list · ${places(s.found)}` : places(s.found)) : listBusy ? 'Reading the list' : 'No new places on it') : sentLine(s)
   const body = (
     <>
       {busy ? (
