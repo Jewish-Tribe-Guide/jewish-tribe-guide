@@ -144,3 +144,16 @@ describe('what a page says of itself, and what a web search answered', () => {
     expect(ownSiteFrom('## [Madeup Mikvah](https://www.google.com/maps/search/Madeup+Mikvah) is at 200 Broadway.')).toBeNull()
   })
 })
+
+// A city never read (Memphis, Dec 26): "Zayde’s NYC Deli" was given, and
+// Google's "NYC Deli & Market", a corner shop, was drafted for it.
+describe('a name is matched by the word it begins with', () => {
+  const where = { region: 'Elmtown, PA' }
+  it('a place that has the rest of the name and not its first word is another place', () => {
+    expect(nameCarries('ELM Deli & Market', 'Zev’s ELM Deli Elmtown', where)).toBe(false)
+    expect(nameCarries('Zev’s ELM Deli', 'Zev’s ELM Deli Elmtown', where)).toBe(true)
+    // A longer name still allows a word left out, never its first.
+    expect(nameCarries('Made-up Israel of Oak Park', 'Made-up Israel of the Oak Park Area', where)).toBe(true)
+    expect(nameCarries('Israel of the Oak Park Area', 'Made-up Israel of the Oak Park Area', where)).toBe(false)
+  })
+})

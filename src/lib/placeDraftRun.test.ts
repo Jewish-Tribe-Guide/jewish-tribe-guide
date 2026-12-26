@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fillDraft, findGiven, lookAtGiven, type DraftReach, type FoundPlace } from './placeDraftRun'
+import { fillDraft, findGiven, keptAddress, lookAtGiven, type DraftReach, type FoundPlace } from './placeDraftRun'
 import type { CategoryConfig } from './categories'
 import type { PlaceSync } from './googlePlaces'
 
@@ -404,5 +404,19 @@ describe('filling the draft', () => {
     const r = reach({ pages: { 'https://madeupshul.example/': words }, readPages: vi.fn(async () => { throw new Error('down') }), movement: vi.fn(async () => { throw new Error('down') }) })
     const d = await fillDraft(found({}), { community }, r)
     expect(d.draft.look.map((l) => l.why)).toEqual(['Its pages couldn’t be read', 'Its site doesn’t say'])
+  })
+})
+
+// A city never read (Memphis, Dec 26): its mikvah's page is one of an app
+// for many mikvahs, which shows the page and then calls its address
+// "/home". Saved as that, the draft's website led to nobody's page.
+describe('the address kept for a place’s own page', () => {
+  it('is the one searched for when the site’s app has dropped the page’s own path', () => {
+    expect(keptAddress('https://www.booking.example/elmtownmikvah', 'https://www.booking.example/home')).toBe('https://www.booking.example/elmtownmikvah')
+  })
+  it('is where it ended up otherwise: a site that moved, a page that keeps its path, a home page', () => {
+    expect(keptAddress('http://old.example/hours', 'https://new.example/hours')).toBe('https://new.example/hours')
+    expect(keptAddress('https://shul.example/mikvah', 'https://www.shul.example/mikvah/')).toBe('https://www.shul.example/mikvah/')
+    expect(keptAddress('http://shul.example/', 'https://www.shul.example/welcome')).toBe('https://www.shul.example/welcome')
   })
 })

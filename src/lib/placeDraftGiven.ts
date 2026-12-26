@@ -211,7 +211,8 @@ export function ownWords(asked: string, where: { address?: string | null; region
 
 /** Whether a place found carries the name given: every one of its own
  *  words for a name of one or two, most of them (three of four, two of
- *  three) for a longer one, to allow a "The" or an "of the" spelled out.
+ *  three) for a longer one, to allow a "The" or an "of the" spelled out,
+ *  and always the word the name begins with.
  *  A name with no words of its own ("Lawrence Mikvah") is matched by its
  *  whole text, as before. */
 export function nameCarries(foundName: string, asked: string, where: { address?: string | null; region?: string | null } = {}): boolean {
@@ -222,6 +223,11 @@ export function nameCarries(foundName: string, asked: string, where: { address?:
     return all.length > 0 && all.every((w) => has.has(w))
   }
   const found = own.filter((w) => has.has(w)).length
+  // The word a name begins with is the one that says which place it is:
+  // "Zayde's NYC Deli" is not "NYC Deli & Market", though that has two of
+  // its three words (a city never read, Dec 26: a corner shop was drafted
+  // for a kosher deli, with nothing to say it might be wrong).
+  if (!has.has(own[0])) return false
   return own.length <= 2 ? found === own.length : found >= Math.ceil(own.length * 0.6)
 }
 

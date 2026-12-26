@@ -126,6 +126,19 @@ async function listOn(home: Page, reach: Pick<DraftReach, 'open' | 'pageIs'>): P
   return (await reach.pageIs(words, []).catch((): PageIs => ({ kind: 'place' }))).kind === 'list' ? { page: linked } : null
 }
 
+/** The address to keep for a page: where it ended up, unless that is the
+ *  same site with the page's own path gone from it. */
+export function keptAddress(asked: string, opened: string): string {
+  try {
+    const [a, o] = [new URL(asked), new URL(opened)]
+    const path = a.pathname.replace(/\/+$/, '')
+    const sameSite = a.hostname.replace(/^www\./, '') === o.hostname.replace(/^www\./, '')
+    return sameSite && path.length > 1 && !o.pathname.toLowerCase().includes(path.toLowerCase()) ? asked : opened
+  } catch {
+    return opened
+  }
+}
+
 /** What a thing given would be taken for, said before it's sent (Add's
  *  green line, board M2, Dec 24): a place, a list of places with about
  *  how many, or a calendar. Only a website is opened, to tell a list
@@ -218,7 +231,11 @@ export async function findGiven(
       const own = ownWords(said, { address: place?.address, region })
       const saysIt = !!page && (nameCarries(siteName(page.body), said, { address: place?.address, region }) || (own.length > 0 && own.every((w) => text.toLowerCase().includes(w))))
       if (page && saysIt && (!place || pageGivesAddress(text, place.address))) {
-        website = page.url
+        // The address that leads to it. A site that is one app for many
+        // places shows a place's page and then calls its own address
+        // "/home" (a mikvah's booking site, Dec 26): opened afresh, that
+        // address is nobody's. The address searched for still leads there.
+        website = keptAddress(url!, page.url)
         home = page
         if (!place) {
           // Maps, asked again by what the site says: a place there at the
