@@ -93,6 +93,9 @@ export type ListRunReach = {
   amend: (community: string, id: string, payload: ResourceSubmission, note: string | null) => Promise<boolean>
 }
 
+/** What a run says when a list's page gave it no place at all. */
+export const NO_PLACES_READ = 'Read no places from this list; its page may have changed. Nothing filed.'
+
 /** The files a page links (PDFs), by their addresses. */
 export function listFiles(html: string, base: string): string[] {
   return pageLinks(html, base).map((l) => l.url).filter((u) => /\.pdf(?:[?#]|$)/i.test(u)).sort()
@@ -240,7 +243,7 @@ export async function runPlaceListWatch(
   const reading = await reach.readList(who, url, text)
   // The list's own page for each place, from the page's links.
   const read = { ...reading, places: withListLinks(reading.places, page.body, page.url ?? url) }
-  if (read.places.length === 0) return { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' }
+  if (read.places.length === 0) return { ok: false, error: NO_PLACES_READ }
 
   const guide = await reach.guide(community, url)
   const byId = new Map(guide.categories.map((c) => [c.id, c]))

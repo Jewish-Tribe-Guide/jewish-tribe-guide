@@ -100,9 +100,6 @@ export type FindAnswer =
    *  24: "isn't it all just adding one link?"). */
   | { ok: false; why: 'calendar'; url: string }
   | { ok: false; why: 'list'; name: string; home: Page }
-  /** Its list is a file its page links to (a PDF): found, and not read
-   *  here yet. */
-  | { ok: false; why: 'list-file'; name: string }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
 
@@ -184,8 +181,11 @@ export async function findGiven(
     // A page that lists places, or links to its list, is a list, each
     // place its own draft.
     const list = where.onePlace ? null : await listOn(home, reach)
-    if (list && 'file' in list) return { ok: false, why: 'list-file', name }
-    if (list) return { ok: false, why: 'list', name, home: list.page }
+    // A list kept as a file: the page given is what is kept and read each
+    // night, since the file's own address changes with each edition, and
+    // the run reads the file from it (placeListRun's listBehind, Dec 26;
+    // until then the Add box could only say the list was a file).
+    if (list) return { ok: false, why: 'list', name, home: 'file' in list ? home : list.page }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
     // (Google had Mekor Habracha under an older web address, Dec 24). A

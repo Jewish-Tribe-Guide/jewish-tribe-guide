@@ -18,7 +18,8 @@ import { isKosherListWatch } from '@/lib/kosherListWatch'
 import { EVENTS_SOURCE_CREATOR } from '@/lib/eventsSource'
 import { previewEventsSource } from '@/lib/eventsRun'
 import { whenFieldOf } from '@/lib/whenField'
-import { addWatch, listWatches } from '@/lib/watchStore'
+import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
+import { NO_PLACES_READ } from '@/lib/placeListRun'
 import { runAndRecord } from '@/lib/watchRunner'
 import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
 
@@ -151,7 +152,20 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
           for (const page of more) await updateCategory(community.slug, page.category.id, { fields: page.category.detailFields })
           if (more.length) await revalidatePublicContent({ communities: [community.slug] })
           const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
-          if (added) await runAndRecord(added, undefined, undefined, { full: true })
+          if (!added) return
+          const { outcome } = await runAndRecord(added, undefined, undefined, { full: true })
+          // Taken for a list, and not one place could be read from it (a
+          // directory of certifiers, given in a city never read, Dec 26):
+          // not kept as a source that fails every night, and the choice
+          // added for it is taken back.
+          if (!outcome.ok && outcome.error === NO_PLACES_READ) {
+            await removeWatch(community.slug, added.id)
+            for (const page of more) {
+              const was = categories.find((c) => c.id === page.category.id)
+              if (was) await updateCategory(community.slug, was.id, { fields: was.detailFields })
+            }
+            if (more.length) await revalidatePublicContent({ communities: [community.slug] })
+          }
         } catch (err) {
           reportServerError('[admin/drafts] could not read the list:', err)
         }

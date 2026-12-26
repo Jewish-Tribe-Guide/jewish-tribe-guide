@@ -193,8 +193,8 @@ npx tsx scripts/exam/lists.mts          # every case
 npx tsx scripts/exam/lists.mts kcl      # cases whose address has "kcl"
 ```
 
-Whether the Add box takes a page for a list of places, a page whose list
-is a file it links to, or one place's own site (`pageIsList.ts`, Dec 25).
+Whether the Add box takes a page for a list of places (its own, or one it
+links to, a file included) or for one place's own site (`pageIsList.ts`, Dec 25).
 `exam/lists/cases.json` holds addresses and the answer a person knows, so
 the pages are read live and a site that changes can change a result. It
 asks nothing of Google and reads no database. Run it twice: the AI is

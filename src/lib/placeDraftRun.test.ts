@@ -258,9 +258,11 @@ describe('what a thing given would be taken for, before it’s sent', () => {
       expect(await lookAtGiven('council.example', r.open, r.pageIs)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Council' })
     })
 
-    it('a list that is a file is said to be one, and nothing is drafted from it', async () => {
+    // Dec 26: the nightly run reads a list from its file, so the page that
+    // links it is kept as the list. Until then: "Its list is a file".
+    it('a list that is a file: the page given is the list to keep, since the file’s address changes with each edition', async () => {
       const r = reach({ pages: site, pageIs: vi.fn(async () => ({ kind: 'links' as const, url: 'https://council.example/files/List-2027.pdf', file: true })) })
-      expect(await findGiven('council.example', where, r)).toEqual({ ok: false, why: 'list-file', name: 'Made-up Council' })
+      expect(await findGiven('council.example', where, r)).toMatchObject({ ok: false, why: 'list', name: 'Made-up Council', home: { url: 'https://council.example/' } })
       expect(r.search).not.toHaveBeenCalled()
     })
 
