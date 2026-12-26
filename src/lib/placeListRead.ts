@@ -1,4 +1,4 @@
-import { LIST_ADDRESSES, LIST_ROWS, listAddresses, listPlacesAbout, listRows, looksLikeList } from './listHandRules'
+import { listPlacesAbout, looksLikeList } from './listHandRules'
 import { listFoodType } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
 import { DEFAULT_READER_MODEL } from './readQuestion'
@@ -165,4 +165,4 @@ export async function readPlaceListTwice(who: string, url: string, text: string,
   return mergeListReads(a, b)
 }
 
-export { LIST_ADDRESSES, LIST_ROWS, listAddresses, listPlacesAbout, listRows, looksLikeList }
+export { listPlacesAbout, looksLikeList }
