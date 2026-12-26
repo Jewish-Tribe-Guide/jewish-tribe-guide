@@ -29,7 +29,9 @@ let readList: ReturnType<typeof vi.fn>
 
 function reach(read: Partial<ListRead> & { places: ListRead['places'] }, guide: Partial<ListGuide> = {}, google: (PlaceSync & { placeId: string })[] = []): Partial<ListRunReach> {
   search = vi.fn(async (q: string) => google.filter((p) => q.toLowerCase().includes((p.name ?? '').toLowerCase())).map((p) => ({ placeId: p.placeId, name: p.name ?? '', address: p.address ?? '' })))
-  readList = vi.fn(async () => ({ whole: true, leftOut: 0, notOnPage: 0, ...read }))
+  // Each made-up place has a town, as a list that can add places gives one: a
+  // list of bare names only confirms (below).
+  readList = vi.fn(async () => ({ whole: true, leftOut: 0, notOnPage: 0, ...read, places: read.places.map((p) => ({ city: 'Elmtown', ...p })) }))
   return {
     open: async () => ({ url: URL_, body: BODY }),
     readList: readList as never,
@@ -95,6 +97,48 @@ describe('a list given in Add’s box, read again at night', () => {
     expect(out).toMatchObject({ ok: true })
     expect(filedGone).toEqual([])
     expect(search.mock.calls.map((c) => String(c[0])).some((q) => q.includes('Made-up Grill'))).toBe(false)
+  })
+
+  // KCL's list (Dec 26): a file of names and nothing else, linked from its home page.
+  describe('a list kept behind a link, of bare names', () => {
+    const names = [{ name: 'Made-up Grill', city: '' }, { name: 'Elm Street Bagels', city: '' }, { name: 'Oak Cafe', city: '' }]
+    const rows = [row('1', 'Made-up Grill', ['Made-up Vaad']), row('2', 'Made-up Deli', ['Made-up Vaad']), row('3', 'Elm Street Bagels', [])]
+
+    it('is read from what the page links to, not from the page', async () => {
+      const r = reach({ places: names }, { rows })
+      const out = await runPlaceListWatch(watch, undefined, { reach: { ...r, listBehind: async () => ({ text: 'Made-up Grill\nElm Street Bagels\nOak Cafe', url: 'https://vaad.example/files/list-2027.pdf' }) } })
+      expect(readList).toHaveBeenCalledWith('Made-up Vaad', URL_, 'Made-up Grill\nElm Street Bagels\nOak Cafe')
+      expect(out).toMatchObject({ ok: true })
+    })
+
+    it('only confirms: no place is drafted from a name, none is given the certifier, and one that says it and isn’t there gets its card', async () => {
+      const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: names }, { rows }) })
+      expect(filedNew).toEqual([])
+      expect(search).not.toHaveBeenCalled()
+      expect(confirmed).toEqual(['1'])
+      // The deli says the certifier and no name could be it; the bagel shop, on the list, isn't marked from a name alone.
+      expect(filedGone.map((f) => [f.id, (f.payload.listGone as { key: string }).key.split(':')[0]])).toEqual([['2', 'gone']])
+      expect(out).toMatchObject({ ok: true, filed: 1 })
+    })
+
+    it('a file that can’t be read is said, and nothing is filed', async () => {
+      const r = reach({ places: names }, { rows })
+      const out = await runPlaceListWatch(watch, undefined, { reach: { ...r, listBehind: async () => ({ error: 'The list’s file answered 404' }) } })
+      expect(out).toEqual({ ok: false, error: 'The list’s file answered 404' })
+      expect(readList).not.toHaveBeenCalled()
+    })
+
+    it('a new edition of the file is a change, though the page’s words are the same', async () => {
+      const body = (file: string) => `<p>Made-up Vaad certifies places across Elmtown.</p><a href="/files/${file}">See Complete Listing</a>`
+      const first = await runPlaceListWatch({ ...watch, pageHash: null }, undefined, { reach: { ...reach({ places: names }, { rows }), open: async () => ({ url: URL_, body: body('list-june.pdf') }) } })
+      const june = (first as { pageHash?: string }).pageHash
+      expect(june).toBeTruthy()
+      const same = await runPlaceListWatch({ ...watch, pageHash: june }, undefined, { reach: { ...reach({ places: names }, { rows }), open: async () => ({ url: URL_, body: body('list-june.pdf') }) } })
+      expect(same).toEqual({ ok: true, filed: 0, pageHash: june })
+      expect(readList).not.toHaveBeenCalled()
+      await runPlaceListWatch({ ...watch, pageHash: june }, undefined, { reach: { ...reach({ places: names }, { rows }), open: async () => ({ url: URL_, body: body('list-december.pdf') }) } })
+      expect(readList).toHaveBeenCalled()
+    })
   })
 
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
