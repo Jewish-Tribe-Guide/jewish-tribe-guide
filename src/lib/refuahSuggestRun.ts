@@ -10,7 +10,7 @@ import { askGoogleIfOpen, withPlaceId } from '@/lib/kosherListRun'
 import { readRefuahHospital, readRefuahNear } from '@/lib/refuahRun'
 import { REFUAH_NAME, REFUAH_WATCH_NAME, refuahFields, refuahHospitalId } from '@/lib/refuahWatch'
 import { readAll } from '@/lib/readAll'
-import { isNotOnRefuah, refuahPageUrl, refuahToSuggest, type RefuahSuggestion } from '@/lib/refuahMatch'
+import { isNotOnRefuah, refuahLinkField, refuahPageUrl, refuahToSuggest, type RefuahSuggestion } from '@/lib/refuahMatch'
 
 // Hospitals suggested from Refuah's own list (decided Dec 23): the
 // database and network half; refuahMatch.ts has the rule (refuahToSuggest).
@@ -59,6 +59,8 @@ export async function suggestRefuahHospitals(
   const watched = new Set(watches.filter((w) => !isNotOnRefuah(w)).flatMap((w) => refuahHospitalId(w.url) ?? []))
   const all = refuahToSuggest(list, hospitals, where.mapCenter, { watched, asked })
 
+  // Where the page keeps a hospital's Refuah page: filled for each one suggested.
+  const linkKey = refuahLinkField(page.detailFields, hospitals, (url) => !!refuahHospitalId(url))
   const suggested: RefuahSuggested[] = []
   for (const s of all.slice(0, most)) {
     const record = await readRefuahHospital(s._id, fetcher)
@@ -81,7 +83,7 @@ export async function suggestRefuahHospitals(
         distance: null,
         address,
         phone: '',
-        details: withPlaceId({ ...entries }, 'placeId' in google ? google.placeId : undefined),
+        details: withPlaceId({ ...entries, ...(linkKey ? { [linkKey]: refuahPageUrl(s._id) } : {}) }, 'placeId' in google ? google.placeId : undefined),
         // Refuah's own position for it, so it is on the map as approved.
         geo: { lat: s.latitude, lng: s.longitude },
         submittedBy: { name: REFUAH_WATCH_NAME },

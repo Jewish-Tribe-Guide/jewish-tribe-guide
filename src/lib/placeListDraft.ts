@@ -1,3 +1,4 @@
+import { listedShop } from './listHandRules'
 import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
@@ -79,16 +80,6 @@ function unreadSaid(d: DraftSubmission): DraftSubmission {
   return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
 }
 
-/** The list's own word for a place is a shop's: where food is bought to
- *  take home, not eaten. A shop that is also somewhere to eat ("Restaurant,
- *  Grocery"; a bakery or a bagel shop called a "Market") isn't one. */
-const SHOP_WORD = /\b(?:super\s?market|grocery|grocer|mini\s?market|market|butcher|fish(?: store| market)?|meat market)\b/i
-const EATING_WORD = /\b(?:restaurant|caf[eé]|pizza|pizzeria|take\s?-?out|deli|bagels?|sushi|grill|bakery|caterer|catering|ice cream)\b/i
-export function listedShop(p: Pick<ListedPlace, 'kind' | 'store_type'>): boolean {
-  const called = `${p.kind ?? ''} ${p.store_type ?? ''}`
-  return SHOP_WORD.test(called) && !EATING_WORD.test(called)
-}
-
 const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical|hechsher|supervision)\b/i
 
 /** The page a certifier's places go on, with that certifier among its
@@ -110,3 +101,5 @@ export function withCertifier(categories: readonly CategoryConfig[], who: string
     return [{ category: { ...page, detailFields }, added: name }]
   })
 }
+
+export { listedShop }

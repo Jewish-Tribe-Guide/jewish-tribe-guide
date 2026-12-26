@@ -113,6 +113,25 @@ const found = (over: Partial<FoundPlace>): FoundPlace => ({ given: 'x', how: 'na
 
 // The rehearsal, Dec 24, and the user's "google it, find a primary source
 // and then … put it into google maps". Made-up places in the same shapes.
+// docs/design.md, step 1: the Add box asks the one identity. Until Dec 25
+// it went by Google's id or the website alone.
+describe('already in the guide, or waiting: by which place it is', () => {
+  const where = (listed: Parameters<typeof findGiven>[1]['listed']) => ({ community, categories: [], listed, waiting: [] })
+  const branch = (placeId: string, address: string) => ({ placeId, name: 'Elm Ice', hours: null, phone: null, address, website: 'https://elmice.example/', businessStatus: 'OPERATIONAL', types: ['restaurant'] }) as never
+
+  it('a chain’s second branch is not the first, though they share a name and a website', async () => {
+    const r = reach({ places: [branch('g2', '77 Ash Rd, Elmtown')] })
+    const got = await findGiven('Elm Ice Ash Rd', where([{ id: 'l1', name: 'Elm Ice', placeId: 'g1', website: 'https://elmice.example/', address: '4 Oak Ave, Elmtown' }]), r)
+    expect(got).not.toMatchObject({ why: 'listed' })
+  })
+
+  it('a place the guide has with no Google id is still known, by its name and where it is', async () => {
+    const r = reach({ places: [branch('g2', '4 Oak Ave, Elmtown')] })
+    const got = await findGiven('Elm Ice', where([{ id: 'l1', name: 'Elm Ice', address: '4 Oak Ave, Elmtown' }]), r)
+    expect(got).toMatchObject({ ok: false, why: 'listed', id: 'l1' })
+  })
+})
+
 describe('a name given: the place’s own words, and its own site', () => {
   const neighbour = google({ placeId: 'p-near', name: 'The Rivertown - Elmtown Community Mikvah', address: '5 Oak St, Rivertown, PA 19000, USA', website: 'https://rivertownmikvah.example/', types: [] })
   const site = 'https://ohrmadeup.example/mikvah.html'
@@ -209,6 +228,55 @@ describe('what a thing given would be taken for, before it’s sent', () => {
     expect(await lookAtGiven('towns.example/establishments', r.open)).toEqual({ kind: 'list', name: 'Made-up Vaad', about: 30 })
     expect(await findGiven('towns.example/establishments', { community, categories: [], listed: [], waiting: [] }, r)).toMatchObject({ ok: false, why: 'list', name: 'Made-up Vaad' })
     expect(r.search).not.toHaveBeenCalled()
+  })
+
+  // Dec 25: a list kept behind a link ("See Complete Listing"), or worded
+  // with no street and no Meat or Dairy beside each name, was one place.
+  describe('a list the count of addresses doesn’t show: the reader says, checked', () => {
+    const where = { community, categories: [], listed: [], waiting: [] }
+    const home = '<title>Made-up Council</title><p>We certify establishments across Elmtown.</p><a href="/places">Certified Establishments</a><a href="/files/List-2027.pdf">See Complete Listing</a>'
+    const places = '<title>Made-up Council</title><h1>Where to eat</h1><ul><li>Made-up Grill</li><li>Elm Street Bagels</li><li>The Made-up Bakery</li></ul>'
+    const site = { 'https://council.example/': home, 'https://council.example/places': places }
+
+    it('a page the reader says is a list is one, to the look and to the finding', async () => {
+      const r = reach({ pages: { 'https://council.example/places': places }, pageIs: vi.fn(async () => ({ kind: 'list' as const })) })
+      expect(await lookAtGiven('council.example/places', r.open, r.pageIs)).toEqual({ kind: 'list', name: 'Made-up Council', about: 0 })
+      expect(await findGiven('council.example/places', where, r)).toMatchObject({ ok: false, why: 'list', home: { url: 'https://council.example/places' } })
+      expect(r.search).not.toHaveBeenCalled()
+    })
+
+    it('a page that links to its list: the linked page is the list, and what is kept and read each night', async () => {
+      const pageIs = vi.fn(async (text: string, _links: readonly { url: string; says: string }[]) => (text.includes('Where to eat') ? { kind: 'list' as const } : { kind: 'links' as const, url: 'https://council.example/places', file: false }))
+      const r = reach({ pages: site, pageIs })
+      expect(await findGiven('council.example', where, r)).toMatchObject({ ok: false, why: 'list', name: 'Made-up Council', home: { url: 'https://council.example/places' } })
+      // The reader was handed the page's own links, to choose among.
+      expect(pageIs.mock.calls[0][1]).toEqual([{ url: 'https://council.example/places', says: 'Certified Establishments' }, { url: 'https://council.example/files/List-2027.pdf', says: 'See Complete Listing' }])
+    })
+
+    it('a linked page that isn’t a list itself leaves the site one place', async () => {
+      const r = reach({ pages: site, pageIs: vi.fn(async (text: string) => (text.includes('Where to eat') ? { kind: 'place' as const } : { kind: 'links' as const, url: 'https://council.example/places', file: false })) })
+      expect(await lookAtGiven('council.example', r.open, r.pageIs)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Council' })
+    })
+
+    it('a list that is a file is said to be one, and nothing is drafted from it', async () => {
+      const r = reach({ pages: site, pageIs: vi.fn(async () => ({ kind: 'links' as const, url: 'https://council.example/files/List-2027.pdf', file: true })) })
+      expect(await findGiven('council.example', where, r)).toEqual({ ok: false, why: 'list-file', name: 'Made-up Council' })
+      expect(r.search).not.toHaveBeenCalled()
+    })
+
+    it('a page with many addresses is a list without asking the reader; one place’s site, asked, stays a place', async () => {
+      const asked = vi.fn(async () => ({ kind: 'place' as const }))
+      const r = reach({ pages, pageIs: asked })
+      expect(await lookAtGiven('vaad.example/list', r.open, r.pageIs)).toMatchObject({ kind: 'list', about: 12 })
+      expect(asked).not.toHaveBeenCalled()
+      expect(await lookAtGiven('madeupshul.example', r.open, r.pageIs)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Shul' })
+      expect(asked).toHaveBeenCalledTimes(1)
+    })
+
+    it('a reader that fails leaves the page one place, as before', async () => {
+      const r = reach({ pages: site, pageIs: vi.fn(async () => { throw new Error('down') }) })
+      expect(await lookAtGiven('council.example', r.open, r.pageIs)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Council' })
+    })
   })
 
   it('a calendar is known by its address, unopened; a site that won’t open says so', async () => {

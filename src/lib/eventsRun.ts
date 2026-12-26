@@ -19,6 +19,7 @@ import { drawnInTurn } from '@/lib/nightDraw'
 import type { MenuReadBudget } from '@/lib/menuWatchRun'
 import { hasWrittenDate, pageTextEntries, pageTextHash, readEventsPage } from '@/lib/eventsPageReader'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
+import { searchEventsPages, type EventsPageFound, type EventsPageRead } from '@/lib/eventsFind'
 import { MAX_FEED_BYTES, calendarFeeds, icsEntries, isIcs, type CalendarEntry } from '@/lib/calendarFeed'
 import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { eventLinkFieldOf, hostFieldsOf, readHost, readWhen, whenFieldOf, type When } from '@/lib/whenField'
@@ -41,6 +42,7 @@ import {
   type PendingEvent,
   waitingFromOthers,
   type AlsoWaiting,
+  titleKey,
 } from '@/lib/eventsWatch'
 
 /** Days back a calendar is read, so a weekly thing is told by its last
@@ -98,7 +100,9 @@ export async function readEventsSource(
   return { ok: true, title, kind: null, entries: [], ...(hasWrittenDate(text) ? { text } : {}) }
 }
 
-/** Add a source's look at a page before it's added (V2e, V2f): its name,
+/** `find`: when the page lists no events, the site is searched for the
+ *  page that does, and `url` is that page's.
+ *  Add a source's look at a page before it's added (V2e, V2f): its name,
  *  what kind of page it is, and how many events it would send to To do.
  *  A page of words is read by the AI once here, as Check now reads it. */
 export async function previewEventsSource(
@@ -106,7 +110,7 @@ export async function previewEventsSource(
   url: string,
   fetchImpl?: typeof fetch,
   now = Date.now(),
-  { apiKey = process.env.OPENAI_API_KEY, renderer }: { apiKey?: string; renderer?: ReturnType<typeof pageRenderer> | null } = {},
+  { apiKey = process.env.OPENAI_API_KEY, renderer, find = false }: { apiKey?: string; renderer?: ReturnType<typeof pageRenderer> | null; find?: boolean } = {},
 ) {
   const { timezone } = await readCommunity(community)
   const today = dayInTimezone(timezone, now)
@@ -114,15 +118,40 @@ export async function previewEventsSource(
   let read: SourceRead
   try {
     read = await readEventsSource(url, { timezone, today, fetchImpl, render: drawer?.render ?? null })
+    if (!read.ok) return read
+    const entries = read.text && apiKey ? pageTextEntries(await readEventsPage(read.text, { title: read.title, apiKey, fetchImpl }), today) : read.entries
+    const found = eventsToKeep(entries, today).length
+    const kind = read.text && apiKey ? ('events page' as const) : read.kind
+    if (found || !find) return { ok: true as const, title: read.title, kind, found, url }
+    // The address given lists none: the site's own page of events, found
+    // as a shul's schedule is (Dec 25). Until then a site's home page or
+    // a calendar of davening times was kept as a source that gave nothing.
+    const [best] = await findEventsPages(url, { timezone, today, apiKey, render: drawer?.render ?? null, fetchImpl }).catch(() => [])
+    return best ? { ok: true as const, title: best.title, kind: best.kind, found: best.found, url: best.url } : { ok: true as const, title: read.title, kind, found, url }
   } finally {
     await drawer?.close()
   }
-  if (!read.ok) return read
-  if (read.text && apiKey) {
-    const entries = pageTextEntries(await readEventsPage(read.text, { title: read.title, apiKey, fetchImpl }), today)
-    return { ok: true as const, title: read.title, kind: 'events page' as const, found: eventsToKeep(entries, today).length }
-  }
-  return { ok: true as const, title: read.title, kind: read.kind, found: eventsToKeep(read.entries, today).length }
+}
+
+/** A page read for the finder (eventsFind.ts): its events to come, each
+ *  as its title and day. A page of words is read by the AI. */
+export async function eventsOnPage(
+  url: string,
+  { timezone, today, apiKey, render, fetchImpl }: { timezone: string; today: string; apiKey?: string; render: Render | null; fetchImpl?: typeof fetch },
+): Promise<EventsPageRead> {
+  const read = await readEventsSource(url, { timezone, today, fetchImpl, render })
+  if (!read.ok) return null
+  const entries = read.text && apiKey ? pageTextEntries(await readEventsPage(read.text, { title: read.title, apiKey, fetchImpl }), today) : read.entries
+  return { title: read.title, kind: read.text ? 'events page' : read.kind, events: eventsToKeep(entries, today).map((e) => `${titleKey(e.title)}|${e.date}`) }
+}
+
+/** A site's pages of events, found from any address on it (eventsFind.ts):
+ *  the address given and its links, the fullest page first. */
+export async function findEventsPages(
+  website: string,
+  { timezone, today, apiKey = process.env.OPENAI_API_KEY, render, fetchImpl }: { timezone: string; today: string; apiKey?: string; render: Render | null; fetchImpl?: typeof fetch },
+): Promise<EventsPageFound[]> {
+  return searchEventsPages(website, { render, read: (url) => eventsOnPage(url, { timezone, today, apiKey, render, fetchImpl }) })
 }
 
 /** The page events go on: the first one on the site with a When field. The

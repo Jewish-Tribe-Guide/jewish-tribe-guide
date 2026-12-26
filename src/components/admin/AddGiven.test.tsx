@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event'
 import type { CategoryConfig } from '@/lib/categories'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
-import AddGiven, { LATE_MS, lookLine, lookWithoutOpening, withDrafts, type Sent } from './AddGiven'
+import AddGiven, { LATE_MS, lookLine, lookWithoutOpening, sentLine, withDrafts, type Sent } from './AddGiven'
 
 // The guide's form (boards M2, M3): give a website or a name, see what
 // it's taken for, and under the form where each one is. Made-up places only.
@@ -196,5 +196,20 @@ describe('what was sent, with what has arrived', () => {
   it('a refusal stays as it was', () => {
     const no: Sent = { given: 'x', state: 'not-found', at: now - 1 }
     expect(withDrafts([no], [], now)).toEqual([no])
+  })
+})
+
+describe('what an ending says', () => {
+  it('a calendar that switched the hidden page of events on says so; one that didn’t says only that it was added', () => {
+    expect(sentLine({ state: 'calendar', turnedOn: 'Events' })).toBe('Added. Its events will be in To do. The Events page is on now')
+    expect(sentLine({ state: 'calendar' })).toBe('Added. Its events will be in To do')
+    expect(sentLine({ state: 'no-events' })).toBe('This guide has no page for events')
+  })
+})
+
+describe('the look line for a list', () => {
+  it('says about how many when its addresses were counted, and only its name when the reader told it', () => {
+    expect(lookLine({ kind: 'list', name: 'Made-up Vaad', about: 30 })).toEqual({ kind: 'A list of places', what: 'Made-up Vaad · about 30 places' })
+    expect(lookLine({ kind: 'list', name: 'Made-up Council', about: 0 })).toEqual({ kind: 'A list of places', what: 'Made-up Council' })
   })
 })

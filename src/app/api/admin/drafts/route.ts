@@ -74,7 +74,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
     if (slow) return slow
     const peek = draftReach(apiKey, community)
     try {
-      return Response.json({ ok: true, look: await lookAtGiven(given, peek.open) })
+      return Response.json({ ok: true, look: await lookAtGiven(given, peek.open, peek.pageIs) })
     } finally {
       await peek.close?.().catch(() => {})
     }
@@ -84,12 +84,12 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
 
   const [categories, rows, pending] = await Promise.all([listCategoriesUncached(community.slug), listResourcesForAdmin(community.slug), listPendingSubmissions(community.slug)])
   const byId = new Map(categories.map((c) => [c.id, c]))
-  const listed = rows.filter((r) => r.status === 'approved' || r.status === 'archived').map((r) => known(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category)))
+  const listed = rows.filter((r) => r.status === 'approved' || r.status === 'archived').map((r) => known(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone }))
   const waiting = pending
     .filter((s) => s.operation === 'create' && s.target_type === 'listing')
     .map((s) => {
-      const p = s.payload as { name?: string; category?: string; details?: Record<string, unknown> }
-      return known(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''))
+      const p = s.payload as { name?: string; category?: string; address?: string; phone?: string; details?: Record<string, unknown> }
+      return known(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''), { address: p.address, phone: p.phone })
     })
 
   const reach = draftReach(apiKey, community)
@@ -103,7 +103,18 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       const same = (a: string) => a.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') === url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '')
       if (watches.some((w) => w.active && same(w.url))) return Response.json({ ok: true, state: 'have-list' })
       if (got.why === 'calendar') {
-        if (!categories.some((c) => c.active !== false && whenFieldOf(c))) return Response.json({ ok: true, state: 'no-events' })
+        // Every guide has a page of events, hidden until it's wanted
+        // (eventsPage.ts). Giving a calendar is wanting it: the page is
+        // switched on, and the answer says so (the rehearsal, Dec 24: a
+        // new guide refused its first calendar).
+        let turnedOn: string | undefined
+        if (!categories.some((c) => c.active !== false && whenFieldOf(c))) {
+          const hidden = categories.find((c) => whenFieldOf(c))
+          const on = hidden && (await updateCategory(community.slug, hidden.id, { active: true }))
+          if (!on) return Response.json({ ok: true, state: 'no-events' })
+          await revalidatePublicContent({ communities: [community.slug] })
+          turnedOn = on.pluralLabel || on.label
+        }
         after(async () => {
           try {
             const read = await previewEventsSource(community.slug, url)
@@ -113,7 +124,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
             reportServerError('[admin/drafts] could not add the calendar:', err)
           }
         })
-        return Response.json({ ok: true, state: 'calendar', given: url })
+        return Response.json({ ok: true, state: 'calendar', given: url, ...(turnedOn ? { turnedOn } : {}) })
       }
       // A list the nightly job reads with its own tested reader.
       if (isKosherListWatch({ kind: kindForUrl(url), url })) {

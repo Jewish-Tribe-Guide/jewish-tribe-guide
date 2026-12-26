@@ -8,11 +8,11 @@ import { fillDraft, type DraftReach, type DraftSubmission, type FoundPlace, type
 // draft (api/admin/drafts, messageDraft.ts).
 
 /** A place in the guide, or waiting in To do, as findGiven knows one. */
-export function knownPlace(id: string, name: string, details: Record<string, unknown> | null | undefined, category: CategoryConfig | undefined): KnownPlace {
+export function knownPlace(id: string, name: string, details: Record<string, unknown> | null | undefined, category: CategoryConfig | undefined, at: { address?: string | null; phone?: string | null } = {}): KnownPlace {
   const d = details ?? {}
   const key = category ? websiteKeyOf(category) : undefined
   const placeId = d.verifiedPlaceId ?? d.placeId
-  return { id, name, placeId: typeof placeId === 'string' ? placeId : null, website: key && typeof d[key] === 'string' ? (d[key] as string) : null }
+  return { id, name, placeId: typeof placeId === 'string' ? placeId : null, website: key && typeof d[key] === 'string' ? (d[key] as string) : null, address: at.address ?? null, phone: at.phone ?? null, details: d }
 }
 
 /** The draft with Google's facts alone, when the reading ran out of time:

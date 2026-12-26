@@ -1,8 +1,10 @@
 import { selectValues, type CategoryConfig } from './categories'
-import { baseName } from './keystoneWatch'
 import { draftFieldsOf } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import type { ListedPlace } from './placeListRead'
+import { notSomewhereToGo } from './listHandRules'
+
+export { notSomewhereToGo }
 import type { Watch } from './watches'
 
 // ── A list of places given in Add's box, kept and read again (Dec 24) ─────
@@ -36,34 +38,51 @@ export const isPlaceListWatch = (w: Pick<Watch, 'createdBy'>) => w.createdBy ===
  *  "… (automated)" (activity.ts). */
 export const listWatchName = (who: string) => `${who} list (automated)`
 
-/** A name with its branch, spaces and filler gone (kclWatch's compact). */
-const compact = (name: string) => baseName(name.split(/\s+\|\s+/)[0]).replace(/ /g, '')
+import { compact, knownPlaceAmong, sameName, samePlace, wholeName, linkKey, type PlaceKeys } from './placeIdentity'
 
-/** Shorter than this and a name starting another tells nothing. */
-const MIN_PREFIX = 6
+// The names lists have used for the one identity (placeIdentity.ts).
+export const sameListName = sameName
+export const sameListPlace = samePlace
+export const knownByName = knownPlaceAmong
+export type ListKnown = PlaceKeys
 
-const streetNumber = (address: string | null | undefined) => address?.match(/^\s*(\d+)/)?.[1] ?? null
-
-/** Whether two names are one place's: the same, or one starting the other
- *  ("Made-up Grill" and "Made-up Grill & Bar"). */
-export function sameListName(a: string, b: string): boolean {
-  const [x, y] = [compact(a), compact(b)]
-  if (!x || !y) return false
-  return x === y || (Math.min(x.length, y.length) >= MIN_PREFIX && (x.startsWith(y) || y.startsWith(x)))
-}
-
-/** Whether a place the list names is one the guide knows, by name: asked
- *  before Google is, so a list of eighty places the guide has costs no
- *  eighty paid calls a night. Two branches of a chain, each with its own
- *  street number, are two places. */
-export function knownByName(place: Pick<ListedPlace, 'name' | 'address'>, known: readonly { name: string; address?: string | null }[]): boolean {
-  const n = streetNumber(place.address)
-  return known.some((k) => {
-    if (!sameListName(place.name, k.name)) return false
-    const m = streetNumber(k.address)
-    return !n || !m || n === m
+/** Each place with the list's own page for it, where its name on the
+ *  page is a link to another page of the same site. Code reads the links;
+ *  the reader is never asked for an address it could invent. */
+export function withListLinks<P extends { name: string }>(places: readonly P[], html: string, base: string): (P & { link?: string })[] {
+  const site = (() => {
+    try {
+      return new URL(base).hostname.replace(/^www\./, '')
+    } catch {
+      return ''
+    }
+  })()
+  const plainText = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&#8217;|&rsquo;|&#039;|&apos;/g, '’').replace(/&#8211;|&ndash;/g, '–').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
+  const byName = new Map<string, string>()
+  for (const m of html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1[^>]*>([\s\S]*?)<\/a>/gi)) {
+    let url: URL
+    try {
+      url = new URL(m[2], base)
+    } catch {
+      continue
+    }
+    if (!/^https?:$/.test(url.protocol) || url.hostname.replace(/^www\./, '') !== site || linkKey(url.toString()) === linkKey(base)) continue
+    // The whole name as written, branch and all: two branches of one
+    // name each have their own page (Rita's at Grant Ave and at Yorktown).
+    const key = wholeName(plainText(m[3]))
+    if (key && !byName.has(key)) byName.set(key, url.toString())
+  }
+  return places.map((p) => {
+    // The name as written; or, where the reader gave it without what the
+    // page adds in brackets ("… (plain pretzels only)"), the one link
+    // whose words begin with it or that it begins with.
+    const mine = wholeName(p.name)
+    const near = mine.length >= 8 ? [...byName.keys()].filter((k) => k.startsWith(mine) || mine.startsWith(k)) : []
+    const link = byName.get(mine) ?? (near.length === 1 ? byName.get(near[0]) : undefined)
+    return link ? { ...p, link } : { ...p }
   })
 }
+
 
 /** Whether a place says this certifier in its page's hechsher field: how
  *  Places counts the places on a list with no reader of its own. */
@@ -73,7 +92,7 @@ export function saysCertifier(values: Record<string, unknown>, category: Pick<Ca
   return !!field && !!cert && selectValues(values[field.key]).includes(cert)
 }
 
-export type ListListing = { id: string; name: string; category: string; status: string; details: Record<string, unknown> }
+export type ListListing = { id: string; name: string; category: string; status: string; details: Record<string, unknown>; address?: string | null; phone?: string | null }
 
 /** A listing that says the list's certifier and isn't on the list, with
  *  what approving its card leaves: the listing without that certifier. */
@@ -83,7 +102,7 @@ export type ListGone<L extends ListListing = ListListing> = { listing: L; detail
  *  (`says`), those of them the list names (`agree`), and those no name on
  *  it could be (`gone`). One whose name only starts like a list's name, too
  *  short to tell, is neither: it may well be there. */
-export function listStanding<L extends ListListing>(who: string, places: readonly Pick<ListedPlace, 'name'>[], listings: readonly L[], categories: readonly CategoryConfig[]): { says: L[]; agree: string[]; gone: ListGone<L>[] } {
+export function listStanding<L extends ListListing>(who: string, places: readonly ListKnown[], listings: readonly L[], categories: readonly CategoryConfig[]): { says: L[]; agree: string[]; gone: ListGone<L>[] } {
   const says: L[] = []
   const agree: string[] = []
   const gone: ListGone<L>[] = []
@@ -97,7 +116,7 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
       if (!saysCertifier(l.details, c, who)) continue
       const has = selectValues(l.details[field.key])
       says.push(l)
-      if (places.some((p) => sameListName(p.name, l.name))) {
+      if (places.some((p) => sameListPlace(p, l))) {
         agree.push(l.id)
         continue
       }
@@ -110,6 +129,108 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
     }
   }
   return { says, agree, gone }
+}
+
+/** A listing the list names that doesn't say its certifier, with what
+ *  approving its card leaves: the listing with the certifier added, and
+ *  its Meat, Dairy or Parve where the list gives one and the listing has
+ *  none. What Keystone-K's own reader called an update (keystoneWatch.ts);
+ *  here for any certifier's list (Dec 25), so that reader can go. */
+export type ListAdd<L extends ListListing = ListListing> = { listing: L; details: Record<string, unknown>; cert: string; type: string | null; key: string; /** Only its Meat, Dairy or Parve: it says the certifier already. */ only?: 'type' }
+
+/** The guide's places a list names that don't say its certifier yet. By
+ *  name, with the street number as a guard (knownByName): two branches of
+ *  a chain are two places. A place that says another certifier keeps it. */
+export function listAdds<L extends ListListing>(who: string, places: readonly ListedPlace[], listings: readonly L[], categories: readonly CategoryConfig[]): ListAdd<L>[] {
+  const out: ListAdd<L>[] = []
+  for (const c of categories) {
+    const f = draftFieldsOf(c)
+    const cert = f.hechsher ? agencyChoice(who, f.hechsher.options ?? []) : ''
+    if (!f.hechsher || !cert) continue
+    for (const l of listings) {
+      if (l.category !== c.id || l.status !== 'approved') continue
+      const listed = places.find((p) => sameListPlace(p, l))
+      if (!listed) continue
+      if (saysCertifier(l.details, c, who)) {
+        // It says the certifier already: only the list's Meat, Dairy or
+        // Parve, where the guide has none.
+        const kind = f.foodType && selectValues(l.details[f.foodType.key]).length === 0 && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
+        if (f.foodType && kind) out.push({ listing: l, details: { ...l.details, [f.foodType.key]: kind.value }, cert, type: kind.value, key: `type:${l.id}:${kind.value}`, only: 'type' })
+        continue
+      }
+      // Where the page shows its hechsher only for one answer of another
+      // field (a shop's, only for a Kosher Store) and this place has
+      // another answer, the field isn't its to fill: a supermarket with a
+      // certified counter is not a kosher store.
+      const gate = f.hechsher.showIf
+      if (gate && l.details[gate.field] !== undefined && l.details[gate.field] !== '' && l.details[gate.field] !== gate.equals) continue
+      const has = selectValues(l.details[f.hechsher.key])
+      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: Array.isArray(l.details[f.hechsher.key]) || has.length ? [...has, cert] : cert }
+      const blank = !f.foodType || selectValues(l.details[f.foodType.key]).length === 0
+      const type = f.foodType && blank && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
+      if (f.foodType && type) details[f.foodType.key] = type.value
+      out.push({ listing: l, details, cert, type: type?.value ?? null, key: `add:${l.id}:${cert}` })
+    }
+  }
+  return out
+}
+
+/** The card's note for a certifier to add. */
+export function listAddNote(a: ListAdd, who: string, url: string): string {
+  if (a.only === 'type') return [`${who}’s list says this place is ${a.type}, and the guide doesn’t say: ${url}`, `Approving sets ${a.type}. Rejecting leaves it as it is, and it isn’t asked again.`].join('\n')
+  return [
+    `${who}’s list of the places it certifies names this place, and the guide doesn’t say ${a.cert}: ${url}`,
+    `Approving adds ${a.cert}${a.type ? `, and ${a.type}` : ''}. Rejecting leaves it as it is, and it isn’t asked again.`,
+  ].join('\n')
+}
+
+/** A suggestion about a listing that an admin turned down, from anyone. */
+export type Refused = { operation: string; targetId: string | null; payload: Record<string, unknown> | null }
+
+const asSet = (v: unknown) => JSON.stringify([...selectValues(v)].sort())
+
+/** Whether an admin has already turned this down, whoever asked. A no is
+ *  about the thing proposed, not about which reader proposed it: moving
+ *  Keystone-K's list to this reader would have asked again about six
+ *  things refused under the reader written for it (live, Dec 25).
+ *  - A new place: one turned down as new, by which place it is.
+ *  - A change to a listing: a refused change that would have left one of
+ *    its fields as this one would, or (for a hechsher taken off) a
+ *    refused removal of the listing. */
+export function refusedNew(place: PlaceKeys, refused: readonly Refused[]): boolean {
+  return refused.some((r) => {
+    const p = r.payload as { name?: unknown; address?: unknown; phone?: unknown; details?: Record<string, unknown> } | null
+    return r.operation === 'create' && typeof p?.name === 'string' && samePlace(place, { name: p.name, address: typeof p.address === 'string' ? p.address : null, phone: typeof p.phone === 'string' ? p.phone : null, details: p.details ?? null })
+  })
+}
+
+export function refusedChange(listing: ListListing, proposed: Record<string, unknown>, refused: readonly Refused[], removes = false): boolean {
+  const changed = Object.keys(proposed).filter((k) => asSet(proposed[k]) !== asSet(listing.details[k]))
+  return refused.some((r) => {
+    if (r.targetId !== listing.id) return false
+    if (removes && r.operation === 'delete') return true
+    const d = (r.payload as { details?: Record<string, unknown> } | null)?.details
+    return r.operation === 'update' && !!d && changed.some((k) => k in d && asSet(d[k]) === asSet(proposed[k]))
+  })
+}
+
+/** The guide's places whose own page on the list is still linked from
+ *  the list's page: on the list, whatever the reader made of its name. A
+ *  check of the page itself, by code. Without it a place whose name the
+ *  reader gave two ways on two nights ("… Pretzel Factory", with and
+ *  without what the page adds in brackets) was called gone one night in
+ *  two (the list exam, Dec 25), and approving that card takes a hechsher
+ *  off a place that has it. */
+export function stillLinked<L extends ListListing>(listings: readonly L[], html: string, base: string): Set<string> {
+  const onPage = new Set<string>()
+  for (const m of html.matchAll(/<a\b[^>]*\bhref\s*=\s*(["'])(.*?)\1/gi)) {
+    try {
+      onPage.add(linkKey(new URL(m[2], base).toString()))
+    } catch {}
+  }
+  onPage.delete(linkKey(base))
+  const held = (l: L) => Object.values(l.details).some((v) => typeof v === 'string' && /^https?:\/\//i.test(v.trim()) && onPage.has(linkKey(v)))
+  return new Set(listings.filter(held).map((l) => l.id))
 }
 
 /** Past this many of its places looking gone at once, it's the page that

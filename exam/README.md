@@ -152,3 +152,50 @@ Whether a place a kosher list names is the place Google has. The cases
   `short.mts build <trial> <set>` from a trial's `truth.json`.
 
 The set-aside sets are measured, never fixed against.
+
+## The events exam
+
+```bash
+npx tsx scripts/exam/events.mts                     # every saved page, two readings each
+npx tsx scripts/exam/events.mts 3 --only weitzman   # one page, three readings
+npx tsx scripts/exam/events.mts --set set-aside     # only the pages the reader wasn't built on
+npx tsx scripts/exam/events.mts lines weitzman      # a page's words, to judge its lines against
+npx tsx scripts/exam/events.mts save <set> <timezone> <url> …   # save pages as cases
+```
+
+Today's events reader (`readEventsSource`, the AI for a page of words,
+`eventsToKeep`) over saved events pages (Dec 25). A case holds every address
+the reader fetched and what came back, the page as a browser drew it, and
+the day, so a run is the reader's work and not the site's. A calendar feed
+or a page's own event data is read by code and is the same every run; a
+page of words is read by the AI afresh.
+
+A line is `<date> <time or all day> | <title>`. `judged` in a case holds the
+lines marked `right` and `wrong`, the events on the page the reader `missed`,
+and who judged (`by`: `person` or `claude`). A run says how many right lines
+are still read, how many wrong ones still are, how many missed ones are read
+now, and how many lines nobody has judged.
+
+Two sets: `tuned`, Philly's own sources, which the reader was built on; and
+`set-aside`, pages in cities it had never read (Atlanta, the Five Towns).
+A change is judged on the set-aside pages.
+
+The pages are other people's and a calendar can name people (a bar mitzvah,
+a shiva), so `exam/events/` is git-ignored, as `exam/kosher-match/` is: the
+cases are on the machine that saved them. A saved page's events pass, so a
+case is as of the day it was saved.
+
+
+## The list exam, its first part: what a page is
+
+```bash
+npx tsx scripts/exam/lists.mts          # every case
+npx tsx scripts/exam/lists.mts kcl      # cases whose address has "kcl"
+```
+
+Whether the Add box takes a page for a list of places, a page whose list
+is a file it links to, or one place's own site (`pageIsList.ts`, Dec 25).
+`exam/lists/cases.json` holds addresses and the answer a person knows, so
+the pages are read live and a site that changes can change a result. It
+asks nothing of Google and reads no database. Run it twice: the AI is
+asked afresh each time.
