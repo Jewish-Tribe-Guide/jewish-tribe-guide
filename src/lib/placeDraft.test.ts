@@ -83,7 +83,11 @@ describe('the page a certified place goes on', () => {
   it('a supermarket given by name goes on the page of shops; a restaurant doesn’t, though shops stand first', () => {
     expect(draftCategory({ name: 'Made-up Market', types: ['supermarket', 'food'] }, [shops, eats])?.category.id).toBe('shops')
     expect(draftCategory({ name: 'Made-up Grill', types: ['restaurant', 'food'] }, [shops, eats])?.category.id).toBe('eats')
-    // A shop with a café in it is somewhere to eat.
-    expect(draftCategory({ name: 'Made-up Cafe Market', types: ['supermarket', 'cafe'] }, [shops, eats])?.category.id).toBe('eats')
+    // A supermarket is a shop whatever counters it has (Google calls one a
+    // supermarket, a bakery and a restaurant); a takeout with shelves is
+    // somewhere to eat.
+    expect(draftCategory({ name: 'Made-up Glatt', types: ['bakery', 'food', 'grocery_or_supermarket', 'restaurant', 'store', 'supermarket'] }, [shops, eats])?.category.id).toBe('shops')
+    expect(draftCategory({ name: 'Made-up Express', types: ['food', 'grocery_or_supermarket', 'meal_takeaway', 'restaurant', 'store'] }, [shops, eats])?.category.id).toBe('eats')
+    expect(draftCategory({ name: 'Made-up Grocery', types: ['food', 'grocery_or_supermarket', 'store'] }, [shops, eats])?.category.id).toBe('shops')
   })
 })

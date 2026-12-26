@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, refusedChange, refusedNew, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -29,7 +29,7 @@ describe('a list an admin gave, kept', () => {
     expect(knownByName({ name: 'Made-up Pizza', address: '10 Elm Street' }, known)).toBe(true)
     expect(knownByName({ name: 'Made-up Pizza' }, known)).toBe(true)
     expect(knownByName({ name: 'Made-up Pizza', address: '99 Oak Ave' }, known)).toBe(false)
-    expect(knownByName({ name: 'Made-up Deli', address: '10 Elm St' }, known)).toBe(false)
+    expect(knownByName({ name: 'Oak Deli', address: '10 Elm St' }, known)).toBe(false)
   })
 
   // Measured on a real list against its own reader, Dec 25: by name alone,
@@ -241,5 +241,65 @@ describe('what an admin has turned down, whoever asked', () => {
     expect(refusedChange(grill, off, [{ operation: 'update', targetId: '1', payload: { details: { supervision: ['Made-up Vaad', 'Other Vaad'] } } }], true)).toBe(false)
     // A refused removal says nothing of a certifier to add.
     expect(refusedChange(place('3', 'Made-up Deli', []), { supervision: ['Made-up Vaad'] }, [{ operation: 'delete', targetId: '3', payload: null }])).toBe(false)
+  })
+})
+
+// A list that names a certifier for each place (Mekor Habracha's, of the
+// IKC's places and the rest of the town's): whole about its own, a
+// mention of the others (docs/design.md).
+describe('a list that names a certifier for each place', () => {
+  const options = [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }, { value: 'Other Vaad', label: 'Other Vaad' }, { value: 'Third-K', label: 'Third-K' }]
+  const three = { ...eats, detailFields: [{ ...eats.detailFields[0], options }] } as unknown as CategoryConfig
+
+  it('a row’s certifiers are the ones it names; with none named, the list’s own; one with a list of its own here is that list’s to say', () => {
+    expect(rowCerts({}, 'Made-up Vaad', options)).toEqual(['Made-up Vaad'])
+    expect(rowCerts({ agency: 'Other Vaad' }, 'Made-up Vaad', options)).toEqual(['Other Vaad'])
+    expect(rowCerts({ agency: 'Made-up Vaad and Third K' }, 'Made-up Vaad', options)).toEqual(['Made-up Vaad', 'Third-K'])
+    expect(rowCerts({ agency: 'Other Vaad, Third-K' }, 'Made-up Vaad', options, ['Third-K'])).toEqual(['Other Vaad'])
+    expect(rowCerts({ agency: 'Somebody Unheard Of' }, 'Made-up Vaad', options)).toEqual([])
+  })
+
+  // Dev, Dec 25: a real run read no certifier for one bakery, and it was to be given the list's own.
+  it('a row with no certifier read, on a list that names them, says nothing: not the list’s own, not confirmed, not gone', () => {
+    const list = [{ name: 'Made-up Grill', agency: 'Made-up Vaad' }, { name: 'Elm Street Bagels' }, { name: 'Oak Cafe', agency: '' }]
+    const rows = [place('1', 'Made-up Grill', ['Made-up Vaad']), place('2', 'Elm Street Bagels', ['Other Vaad']), place('3', 'Oak Cafe', ['Made-up Vaad'])]
+    expect(rowCerts({}, 'Made-up Vaad', options, [], true)).toEqual([])
+    expect(listAdds('Made-up Vaad', list, rows, [three])).toEqual([])
+    const s = listStanding('Made-up Vaad', list as never, rows, [three])
+    expect([s.agree, s.gone]).toEqual([['1'], []])
+  })
+
+  it('a row named only under a certifier with a list of its own here is that list’s to say, the place included', () => {
+    expect(anothersToSay({ agency: 'Third K' }, ['Third-K'])).toBe(true)
+    expect(anothersToSay({ agency: 'Third-K, Other Vaad' }, ['Third-K'])).toBe(false)
+    expect(anothersToSay({ agency: 'Other Vaad' }, ['Third-K'])).toBe(false)
+    expect(anothersToSay({}, ['Third-K'])).toBe(false)
+  })
+
+  it('a place on the list under another certifier only doesn’t have the list’s own: a card to take it off', () => {
+    const rows = [place('1', 'Made-up Grill', ['Made-up Vaad']), place('2', 'Elm Street Bagels', ['Made-up Vaad', 'Other Vaad'])]
+    const s = listStanding('Made-up Vaad', [{ name: 'Made-up Grill', agency: 'Made-up Vaad' }, { name: 'Elm Street Bagels', agency: 'Other Vaad' }] as never, rows, [three])
+    expect(s.agree).toEqual(['1'])
+    expect(s.gone.map((g) => [g.listing.id, g.details.supervision])).toEqual([['2', ['Other Vaad']]])
+  })
+
+  it('another certifier it mentions can be added, never taken off; and not one with a list of its own', () => {
+    const rows = [place('1', 'Made-up Grill', ['Made-up Vaad', 'Third-K']), place('2', 'Elm Street Bagels', [])]
+    const list = [{ name: 'Made-up Grill', agency: 'Made-up Vaad' }, { name: 'Elm Street Bagels', agency: 'Other Vaad, Third-K' }]
+    // Third-K, which the list doesn't say of the grill, stays on it: no card.
+    expect(listAdds('Made-up Vaad', list, rows, [three]).map((a) => [a.listing.id, a.details.supervision, a.key])).toEqual([['2', ['Other Vaad', 'Third-K'], 'add:2:Other Vaad+Third-K']])
+    expect(listAdds('Made-up Vaad', list, rows, [three], ['Third-K']).map((a) => [a.listing.id, a.details.supervision])).toEqual([['2', ['Other Vaad']]])
+  })
+})
+
+// A supermarket named before its certifier's list was given (the third
+// Five Towns rehearsal): on the page of shops, the list says its certifier
+// and so that it is a kosher store.
+describe('a waiting shop that the list names', () => {
+  const shops = { id: 'shops', label: 'Shop', pluralLabel: 'Shops', active: true, detailFields: [{ key: 'isKosher', type: 'select', label: 'Kosher Store', options: [{ value: 'Kosher Store', label: 'Kosher Store' }, { value: 'Kosher Items', label: 'Kosher Items' }] }, { key: 'cert', type: 'select', label: 'Certification', holds: 'hechsher', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }], showIf: { field: 'isKosher', equals: 'Kosher Store' } }] } as unknown as CategoryConfig
+  it('is given the certifier and the answer its field shows for; an answer it has already is kept', () => {
+    const waiting = [{ id: 'w1', payload: { name: 'Made-up Glatt', category: 'shops', details: {} } }, { id: 'w2', payload: { name: 'Elm Market', category: 'shops', details: { isKosher: 'Kosher Items' } } }]
+    const got = waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', [{ name: 'Made-up Glatt' }, { name: 'Elm Market' }], waiting, [shops])
+    expect(got.map((w) => [w.id, (w.payload.details as Record<string, unknown>).cert, (w.payload.details as Record<string, unknown>).isKosher])).toEqual([['w1', 'Made-up Vaad', 'Kosher Store'], ['w2', 'Made-up Vaad', 'Kosher Items']])
   })
 })

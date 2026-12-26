@@ -15,7 +15,10 @@ import { readCommunity, type Community } from '@/lib/communityStore'
 import { KOSHER_SECTION } from '@/lib/boxDates'
 import { pageTextHash } from '@/lib/eventsPageReader'
 import { canAskGoogle } from '@/lib/googlePlaces'
+import { extractText, getDocumentProxy } from 'unpdf'
 import { listPieces } from '@/lib/listPieces'
+import { looksLikeList } from '@/lib/listHandRules'
+import { pageLinks, readPageIs } from '@/lib/pageIsList'
 import { fetchPublic, htmlToText } from '@/lib/menuReader'
 import type { MenuReadBudget } from '@/lib/menuWatchRun'
 import { drawnInTurn } from '@/lib/nightDraw'
@@ -23,13 +26,16 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
 import { getAdminClient } from '@/lib/supabase/admin'
+import { listWatches } from '@/lib/watchStore'
+import { KEYSTONE_CERT } from '@/lib/keystoneWatch'
+import { KCL_NAME, isKclList } from '@/lib/kclWatch'
 import { listCheck, listDifference, type Watch, type WatchOutcome } from '@/lib/watches'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import type { ResourceRow, ResourceSubmission } from '@/types'
@@ -58,6 +64,9 @@ export type ListGuide = {
   pending: { id: string; payload: Record<string, unknown>; note?: string | null }[]
   /** Everything filed from this list before. */
   earlier: Earlier[]
+  /** The certifiers that have a list of their own in this guide: what
+   *  another list says of them in passing is theirs to say (rowCerts). */
+  ownLists?: string[]
   /** Every suggestion about a listing an admin has turned down, from
    *  anyone: what they refused isn't asked again (refusedNew). */
   refused?: Refused[]
@@ -69,6 +78,10 @@ export type ListRunReach = {
   /** The list's page; `undrawn` when it needed a browser the night had no
    *  turn for. */
   open: (url: string) => Promise<Page | { undrawn: true } | null>
+  /** The list's own words, when they aren't the page's: the page a link
+   *  leads to, or the file ("See Complete Listing", KCL's PDF). Null: the
+   *  page is the list, or nothing says otherwise. */
+  listBehind?: (page: Page) => Promise<{ text: string; url: string } | { error: string } | null>
   readList: (who: string, url: string, text: string) => Promise<ListRead>
   guide: (community: string, url: string) => Promise<ListGuide>
   drafting: (guide: ListGuide) => DraftReach
@@ -80,11 +93,40 @@ export type ListRunReach = {
   amend: (community: string, id: string, payload: ResourceSubmission, note: string | null) => Promise<boolean>
 }
 
+/** The files a page links (PDFs), by their addresses. */
+export function listFiles(html: string, base: string): string[] {
+  return pageLinks(html, base).map((l) => l.url).filter((u) => /\.pdf(?:[?#]|$)/i.test(u)).sort()
+}
+
+/** A list with nothing on any row but a name. */
+export const bareNames = (places: readonly { address?: string; city?: string; phone?: string }[]) => places.length > 0 && places.every((p) => !p.address?.trim() && !p.city?.trim() && !p.phone?.trim())
+
+/** A file's words: a PDF's text, a line to a line. */
+async function fileText(url: string): Promise<string | { error: string }> {
+  try {
+    const res = await fetch(url, { headers: WATCH_FETCH_HEADERS, cache: 'no-store', signal: AbortSignal.timeout(30_000) })
+    if (!res.ok) return { error: `The list’s file answered ${res.status}` }
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(await res.arrayBuffer())), { mergePages: true })
+    return String(text)
+  } catch (err) {
+    return { error: `Couldn’t read the list’s file (${err instanceof Error ? err.message : String(err)})` }
+  }
+}
+
+/** The certifiers with a list of their own among a guide's sources, other
+ *  than this one: each list an admin gave is named for its certifier, and
+ *  the two still read by code written for them are Keystone-K's and KCL's. */
+export function ownListsOf(watches: readonly Pick<Watch, 'kind' | 'url' | 'label' | 'active' | 'createdBy'>[], url: string): string[] {
+  return watches
+    .filter((w) => w.active && w.url !== url)
+    .flatMap((w) => (isPlaceListWatch({ createdBy: w.createdBy ?? null }) && w.label ? [w.label] : w.kind === 'keystone_list' ? [KEYSTONE_CERT] : isKclList(w.url) ? [KCL_NAME] : []))
+}
+
 async function readGuide(community: string, url: string): Promise<ListGuide> {
   const supabase = getAdminClient()
   const from = (path: string) =>
     readAll((a, b) => supabase.from('submission').select('id,status,payload').eq('community_id', community).eq(path, url).order('id').range(a, b))
-  const [c, categories, rows, pending, drafts, cards, turnedDown] = await Promise.all([
+  const [c, categories, rows, pending, drafts, cards, turnedDown, watched] = await Promise.all([
     readCommunity(community),
     listCategoriesUncached(community),
     listResourcesForAdmin(community),
@@ -92,6 +134,7 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
     from('payload->draft->>given'),
     from('payload->listGone->>list'),
     readAll((x, y) => supabase.from('submission').select('operation,target_id,payload').eq('community_id', community).eq('status', 'rejected').eq('target_type', 'listing').order('id').range(x, y)),
+    listWatches(community),
   ])
   const failed = drafts.error ?? cards.error ?? turnedDown.error
   if (failed) throw new Error(`Couldn’t read earlier suggestions: ${failed.message}`)
@@ -101,6 +144,7 @@ async function readGuide(community: string, url: string): Promise<ListGuide> {
     rows,
     pending: pending.filter((s) => s.operation === 'create' && s.target_type === 'listing').map((s) => ({ id: s.id, payload: s.payload as Record<string, unknown>, note: (s as { note?: string | null }).note ?? null })),
     earlier: [...((drafts.data ?? []) as Earlier[]), ...((cards.data ?? []) as Earlier[])],
+    ownLists: ownListsOf(watched.watches, url),
     refused: ((turnedDown.data ?? []) as { operation: string; target_id: string | null; payload: Record<string, unknown> | null }[]).map((r) => ({ operation: r.operation, targetId: r.target_id, payload: r.payload })),
   }
 }
@@ -125,6 +169,19 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
     },
     // Twice, as one (mergeListReads): only on a night the list's words changed.
     readList: (who, url, text) => readPlaceListTwice(who, url, text, { apiKey: apiKey! }),
+    // Asked of the reader, checked (pageIsList.ts): the page a link leads
+    // to, or the file.
+    async listBehind(page) {
+      if (!apiKey) return null
+      const is = await readPageIs(htmlToText(page.body), pageLinks(page.body, page.url), { apiKey })
+      if (is.kind !== 'links') return null
+      if (is.file) {
+        const text = await fileText(is.url)
+        return typeof text === 'string' ? { text, url: is.url } : text
+      }
+      const linked = await fetchPublic(is.url, { headers: WATCH_FETCH_HEADERS }).catch(() => null)
+      return linked?.type === 'html' ? { text: htmlToText(linked.body), url: linked.url } : { error: 'Couldn’t open the page the list is on' }
+    },
     guide: readGuide,
     drafting: (guide) => draftReach(apiKey!, guide.community),
     fileNew: async (community, draft) => void (await submitListingCreate(community, draft)),
@@ -160,8 +217,10 @@ export async function runPlaceListWatch(
   const page = await reach.open(url)
   if (page && 'undrawn' in page) return { ok: true, filed: 0, skipped: true }
   if (!page) return { ok: false, error: 'Couldn’t open this list' }
-  const text = htmlToText(page.body)
-  const hash = pageTextHash(text)
+  const pageText = htmlToText(page.body)
+  // The page's words and the files it links: a list kept as a file has a
+  // new address with each edition (KCL's), and the page's words don't change.
+  const hash = pageTextHash(`${pageText}\n${listFiles(page.body, page.url ?? url).join('\n')}`)
   const last = watch.pageHash ?? null
   // The same words as the last reading: nothing to read. One that wasn't
   // whole is read once more (partHash).
@@ -171,9 +230,13 @@ export async function runPlaceListWatch(
     if (budget.aiReads <= 0) return { ok: true, filed: 0, skipped: true }
     // A long list is read a piece at a time: each piece is one of the
     // night's reads, though a list is never refused for being long.
-    budget.aiReads = Math.max(0, budget.aiReads - listPieces(text).length)
+    budget.aiReads = Math.max(0, budget.aiReads - listPieces(pageText).length)
   }
 
+  // Where the list's words are: this page, or what it links to.
+  const behind = looksLikeList(pageText) || !reach.listBehind ? null : await reach.listBehind(page).catch(() => null)
+  if (behind && 'error' in behind) return { ok: false, error: behind.error }
+  const text = behind?.text ?? pageText
   const reading = await reach.readList(who, url, text)
   // The list's own page for each place, from the page's links.
   const read = { ...reading, places: withListLinks(reading.places, page.body, page.url ?? url) }
@@ -206,7 +269,12 @@ export async function runPlaceListWatch(
   // A maker or a bottler on the list isn't a place to add.
   const refused = guide.refused ?? []
   // Nor one an admin has turned down as new, whoever suggested it.
-  const lacking = read.places.filter((p) => !notSomewhereToGo(p) && !knownByName(p, names) && !refusedNew(p, refused))
+  // Nor one the list names only under a certifier with a list of its own here.
+  // A list of bare names (no address, town or phone on any row) can only
+  // confirm: a name alone isn't taken for a place the guide lacks, nor for
+  // one that doesn't say the certifier (kclWatch.ts's rule, for any list).
+  const bare = bareNames(read.places)
+  const lacking = bare ? [] : read.places.filter((p) => !notSomewhereToGo(p) && !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
   let count = { drafted: 0, notReached: 0 }
   let unasked = false
@@ -263,7 +331,7 @@ export async function runPlaceListWatch(
   // ── Places the list names that don't say its certifier ─────────────────
   // Every name of the list found in the page's own words, as above; it
   // needn't be whole: a place named is named.
-  const adds = read.notOnPage === 0 ? listAdds(who, read.places, guide.rows, guide.categories).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
+  const adds = read.notOnPage === 0 && !bare ? listAdds(who, read.places, guide.rows, guide.categories, guide.ownLists ?? []).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
   let addsFiled = 0
   for (const a of adds) {
     if (before.has(a.key)) continue

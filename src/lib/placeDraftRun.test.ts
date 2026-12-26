@@ -306,6 +306,19 @@ describe('filling the draft', () => {
     expect(vi.mocked(r.movement).mock.calls[0][0].parts).toHaveLength(2)
   })
 
+  // The third Five Towns rehearsal, Dec 25: Anshei Chesed's site posts each
+  // week's times and no usual schedule. Its four dated parts were read, and
+  // the draft said "No times found on its site" beside them.
+  it('a shul whose site posts this week’s times and no usual schedule says that, not that none were found', async () => {
+    const r = reach({
+      pages: { 'https://madeupshul.example/': words },
+      readPages: vi.fn(async () => ({ state: 'done' as const, details: { minyanim: [], minyanim_schedules: [{ id: 'w1', from: '2026-12-25', to: '2026-12-26' }] }, phone: '' })) as never,
+    })
+    const d = await fillDraft(found({}), { community }, r)
+    expect(d.draft.look.find((l) => l.key === 'minyanim')).toEqual({ key: 'minyanim', label: 'Minyanim', why: 'Its site posts this week’s times, read below, and no usual schedule', kind: 'blank' })
+    expect(d.details.minyanim_schedules).toHaveLength(1)
+  })
+
   it('a shul whose site gives no times and says no movement: both to look at, with why', async () => {
     const d = await fillDraft(found({}), { community }, reach({ pages: { 'https://madeupshul.example/': words } }))
     expect(d.draft.look).toEqual([

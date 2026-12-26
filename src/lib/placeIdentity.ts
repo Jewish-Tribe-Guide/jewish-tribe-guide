@@ -1,5 +1,6 @@
 import { baseName } from './keystoneWatch'
 import { ownWords } from './listHandRules'
+import { doorsOff, oneDigitOff, sameSpot, streetNumber } from './placeMatch'
 
 // ── Which place is this? The one answer (docs/design.md, step 1) ───────────
 // A place is known by what makes it that place: Google's identity for it,
@@ -20,8 +21,9 @@ import { ownWords } from './listHandRules'
 //   2. A source's own page for the place, held in one of the guide
 //      place's fields.
 //   3. The same phone, and names that could be one place's.
-//   4. The same name, and no two different street numbers.
-//   5. The same street number, and one name's words all in the other's.
+//   4. The same name, and not two different spots.
+//   5. The same spot, and names that begin with the same word of their
+//      own.
 //   6. The same website, names that could be one place's, and no two
 //      different street numbers.
 // Pure. The readers written for one list each (keystoneWatch.ts,
@@ -34,7 +36,6 @@ export const compact = (name: string) => baseName(name.split(/\s+\|\s+/)[0]).rep
 /** Shorter than this and a name starting another tells nothing. */
 const MIN_PREFIX = 6
 
-const streetNumber = (address: string | null | undefined) => address?.match(/^\s*(\d+)/)?.[1] ?? null
 
 /** Whether two names are one place's: the same, or one starting the other
  *  ("Made-up Grill" and "Made-up Grill & Bar"). */
@@ -51,7 +52,30 @@ const phoneKey = (p: string | null | undefined) => {
 
 /** Two names that could be one place's under another spelling: a word of
  *  its own in both, or the same first letters. Not enough alone. */
-const namesNear = (a: string, b: string) => ownWords(a).some((w) => ownWords(b).includes(w)) || (compact(a).length >= 4 && compact(a).slice(0, 4) === compact(b).slice(0, 4))
+const namesNear = (a: string, b: string) => ownWords(a).some((w) => ownWords(b).some((v) => wordNear(w, v))) || (compact(a).length >= 4 && compact(a).slice(0, 4) === compact(b).slice(0, 4))
+
+/** One word under two spellings: the same, one beginning the other, or a
+ *  letter apart ("rollings" and "rolings"). Short words must be the same. */
+function wordNear(a: string, b: string): boolean {
+  if (a === b) return true
+  if (Math.min(a.length, b.length) < 5) return false
+  if (a.startsWith(b) || b.startsWith(a)) return true
+  if (Math.abs(a.length - b.length) > 1) return false
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a]
+  let i = 0
+  while (i < short.length && short[i] === long[i]) i++
+  return short.slice(i) === long.slice(i + 1) || (short.length === long.length && short.slice(i + 1) === long.slice(i + 1))
+}
+
+/** Two names that begin with the same word of their own: "Rita's South
+ *  Street West" and "Rita's Italian Ice". At one spot that is one place;
+ *  a counter inside a shop ("Simply Sushi – Gourmet Glatt", in Gourmet
+ *  Glatt) begins with its own. */
+function sameStart(a: string, b: string): boolean {
+  const [x, y] = [ownWords(a)[0], ownWords(b)[0]]
+  if (x && y) return wordNear(x, y)
+  return compact(a).length >= 4 && compact(a).slice(0, 4) === compact(b).slice(0, 4)
+}
 
 /** A place as a list or the guide gives it, for telling two as one.
  *  `link`: the list's own page for it; `details`: a guide place's fields,
@@ -93,14 +117,26 @@ export function samePlace(a: PlaceKeys, b: PlaceKeys): boolean {
   // The list's own page for it, kept in the guide's place: that place.
   if (holdsLink(b.details, a.link) || holdsLink(a.details, b.link)) return true
   const [pa, pb] = [phoneKey(a.phone), phoneKey(b.phone)]
+  const here = sameWhere(a.address, b.address)
+  // The same phone, and names that could be one place's under another
+  // spelling ("Rollings Bakery" and "Roling's Bakery").
   if (pa && pb && pa === pb && namesNear(a.name, b.name)) return true
-  const [na, nb] = [streetNumber(a.address), streetNumber(b.address)]
-  if (sameName(a.name, b.name)) return !na || !nb || na === nb
-  if (na && na === nb && nameWithin(a.name, b.name)) return true
+  // Two different street numbers on it say two branches, unless they are
+  // one building numbered two ways (a few doors off, or a digit mistyped).
+  const apart = !!streetNumber(a.address ?? '') && !!streetNumber(b.address ?? '') && !here
+  if (sameName(a.name, b.name)) return !apart
+  if (here && sameStart(a.name, b.name)) return true
   // Its own website, and names that could be one place's, with no two
   // different street numbers: a chain's branches share a site and are
   // told apart by where they are.
-  return hostOf(a.website) !== null && hostOf(a.website) === hostOf(b.website) && (!na || !nb || na === nb) && namesNear(a.name, b.name)
+  return hostOf(a.website) !== null && hostOf(a.website) === hostOf(b.website) && !apart && namesNear(a.name, b.name)
+}
+
+/** The same spot: the same number on the same street, or one building
+ *  numbered two ways, a few doors off on the same side or with one digit
+ *  mistyped (placeMatch.ts, where a list is matched to Google). */
+function sameWhere(a: string | null | undefined, b: string | null | undefined): boolean {
+  return !!a && !!b && (sameSpot(a, b) || doorsOff(a, b) !== null || doorsOff(b, a) !== null || oneDigitOff(a, b))
 }
 
 const hostOf = (u: string | null | undefined) => {
@@ -110,15 +146,6 @@ const hostOf = (u: string | null | undefined) => {
   } catch {
     return null
   }
-}
-
-/** One name's words all in the other's: "Mama's Falafel" in "Mama's
- *  Vegetarian Falafel". Kinds count here: at one street number, a deli
- *  and a pizza shop of one name are two places. */
-function nameWithin(a: string, b: string): boolean {
-  const [x, y] = [a, b].map((n) => baseName(n).split(' ').filter((w) => w.length >= 3))
-  const [short, long] = x.length <= y.length ? [x, y] : [y, x]
-  return short.length > 0 && short.every((w) => long.includes(w))
 }
 
 /** Whether a place the list names is one the guide knows: asked before

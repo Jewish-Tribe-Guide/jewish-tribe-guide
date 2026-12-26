@@ -28,9 +28,22 @@ describe('which place is this?', () => {
     expect(samePlace({ name: 'Made-up Pizza', address: '99 Oak Ave' }, { name: 'Made-up Pizza', address: '10 Elm St' })).toBe(false)
   })
 
-  it('5. the same street number and one name within the other; never two businesses at one address', () => {
-    expect(samePlace({ name: 'Mama’s Falafel', address: '18 S 20th St' }, { name: "Mama's Vegetarian Falafel", address: '18 S 20th St, Elmtown' })).toBe(true)
-    expect(samePlace({ name: 'Made-up Deli', address: '10 Elm St' }, { name: 'Made-up Pizza', address: '10 Elm St' })).toBe(false)
+  it('4b. one building numbered two ways is one spot: a few doors off, or a digit mistyped', () => {
+    expect(samePlace({ name: 'Made-up Enrichment Center', address: '345 Elm Ave, Elmtown' }, { name: 'Made-up Enrichment Center', address: '349 Elm Ave, Elmtown' })).toBe(true)
+    expect(samePlace({ name: 'Made-up Bakery', address: '7878 Elm Ave, Elmtown' }, { name: 'Made-up Bakery', address: '7848 Elm Ave, Elmtown' })).toBe(true)
+    // A branch elsewhere on the street is another place.
+    expect(samePlace({ name: 'Elm Ice', address: '3417 Oak St, Elmtown' }, { name: 'Elm Ice', address: '3730 Oak St, Elmtown' })).toBe(false)
+  })
+
+  it('5. the same spot and names that begin with the same word of their own; a counter inside a shop is its own place', () => {
+    expect(samePlace({ name: 'Mama’s Falafel', address: '18 S 20th St, Elmtown' }, { name: "Mama's Vegetarian Falafel", address: '18 S 20th St, Elmtown' })).toBe(true)
+    expect(samePlace({ name: 'Rina’s South Street West', address: '2124 South St, Elmtown', phone: '555-428-3533' }, { name: "Rina's Italian Ice & Frozen Custard", address: '2124 South St, Elmtown', phone: '555-273-0573' })).toBe(true)
+    expect(samePlace({ name: 'Simply Sushi – Oak Glatt', address: '137 Spruce St, Elmtown' }, { name: 'Oak Glatt', address: '137 Spruce St, Elmtown' })).toBe(false)
+    expect(samePlace({ name: 'Elm Street Deli', address: '10 Elm St, Elmtown' }, { name: 'Made-up Pizza', address: '10 Elm St, Elmtown' })).toBe(false)
+  })
+
+  it('3b. a name a letter apart, at the same phone', () => {
+    expect(samePlace({ name: 'Rollings Bakery', phone: '555-635-5524' }, { name: "Roling's Bakery", phone: '(555) 635-5524' })).toBe(true)
   })
 
   it('6. its own website, with names that could be one place’s and no two different street numbers', () => {
