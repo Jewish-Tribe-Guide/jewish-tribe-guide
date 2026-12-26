@@ -349,6 +349,15 @@ export function waitingNamedOnList(who: string, url: string, places: readonly Li
     if (cert && blank(f.hechsher.key)) {
       details[f.hechsher.key] = cert
       gave.push(f.hechsher.key)
+      // Where the page shows its hechsher only for one answer of another
+      // field (a shop's, only for a kosher store), a place its certifier
+      // lists has that answer: said with the certifier, as when a list's
+      // own draft is filled (placeDraftRun.ts).
+      const gate = f.hechsher.showIf
+      if (gate && blank(gate.field)) {
+        details[gate.field] = gate.equals
+        gave.push(gate.field)
+      }
     }
     const type = f.foodType && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
     if (f.foodType && type && blank(f.foodType.key)) {

@@ -99,8 +99,17 @@ export function hechsherPage(categories: readonly CategoryConfig[], shop: boolea
   return live.find((c) => isShopPage(c) === shop) ?? live[0] ?? null
 }
 
-/** Google's kinds for a shop that sells food to take home. */
-const SHOP_TYPES = new Set(['grocery_or_supermarket', 'supermarket'])
+/** Whether Google's kinds say a shop that sells food to take home. A
+ *  supermarket is one whatever counters it has: Google calls Gourmet
+ *  Glatt a supermarket, a bakery and a restaurant, and by its bakery it
+ *  was filed with the places to eat (the third Five Towns rehearsal, Dec
+ *  25). "Grocery or supermarket" alone, beside a kind of place to eat, is
+ *  a takeout with shelves (Seasons Express): somewhere to eat. */
+const EATING_TYPES = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery'])
+function isShopByGoogle(types: readonly string[]): boolean {
+  if (types.includes('supermarket')) return true
+  return types.includes('grocery_or_supermarket') && !types.some((t) => EATING_TYPES.has(t))
+}
 
 /** Google's kinds for a place that sells food (placeMatch.ts keeps the
  *  same list for matching). */
@@ -127,7 +136,7 @@ export function draftCategory(place: { name: string; types: readonly string[] },
   const of = (kind: DraftKind, category: CategoryConfig | undefined) => (category ? { kind, category } : null)
   if (SAYS_MIKVAH.test(place.name)) return of('mikvah', live.find((c) => draftFieldsOf(c).namedHours.length > 0 && !draftFieldsOf(c).minyanim))
   if (place.types.includes('synagogue') || (place.types.some((t) => WORSHIP.has(t)) && SAYS_SHUL.test(place.name))) return of('shul', live.find((c) => !!draftFieldsOf(c).minyanim && !draftFieldsOf(c).hechsher) ?? live.find((c) => !!draftFieldsOf(c).minyanim))
-  if (place.types.some((t) => FOOD.has(t))) return of('food', hechsherPage(live, place.types.some((t) => SHOP_TYPES.has(t)) && !place.types.some((t) => t === 'restaurant' || t === 'bakery' || t === 'cafe')) ?? undefined)
+  if (place.types.some((t) => FOOD.has(t))) return of('food', hechsherPage(live, isShopByGoogle(place.types)) ?? undefined)
   return null
 }
 

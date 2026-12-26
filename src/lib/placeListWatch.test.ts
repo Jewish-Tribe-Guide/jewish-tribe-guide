@@ -291,3 +291,15 @@ describe('a list that names a certifier for each place', () => {
     expect(listAdds('Made-up Vaad', list, rows, [three], ['Third-K']).map((a) => [a.listing.id, a.details.supervision])).toEqual([['2', ['Other Vaad']]])
   })
 })
+
+// A supermarket named before its certifier's list was given (the third
+// Five Towns rehearsal): on the page of shops, the list says its certifier
+// and so that it is a kosher store.
+describe('a waiting shop that the list names', () => {
+  const shops = { id: 'shops', label: 'Shop', pluralLabel: 'Shops', active: true, detailFields: [{ key: 'isKosher', type: 'select', label: 'Kosher Store', options: [{ value: 'Kosher Store', label: 'Kosher Store' }, { value: 'Kosher Items', label: 'Kosher Items' }] }, { key: 'cert', type: 'select', label: 'Certification', holds: 'hechsher', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }], showIf: { field: 'isKosher', equals: 'Kosher Store' } }] } as unknown as CategoryConfig
+  it('is given the certifier and the answer its field shows for; an answer it has already is kept', () => {
+    const waiting = [{ id: 'w1', payload: { name: 'Made-up Glatt', category: 'shops', details: {} } }, { id: 'w2', payload: { name: 'Elm Market', category: 'shops', details: { isKosher: 'Kosher Items' } } }]
+    const got = waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', [{ name: 'Made-up Glatt' }, { name: 'Elm Market' }], waiting, [shops])
+    expect(got.map((w) => [w.id, (w.payload.details as Record<string, unknown>).cert, (w.payload.details as Record<string, unknown>).isKosher])).toEqual([['w1', 'Made-up Vaad', 'Kosher Store'], ['w2', 'Made-up Vaad', 'Kosher Items']])
+  })
+})
