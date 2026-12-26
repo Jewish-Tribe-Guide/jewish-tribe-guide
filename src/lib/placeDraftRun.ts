@@ -476,7 +476,12 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     const sections = hoursSections(category, f.namedHours.map((x) => x.key))
     const given = sections.filter((s) => [s.hours, s.notes].some((k) => k && k in sources))
     for (const s of given) if (s.section !== s.hours) details[s.section] = true
-    if (!given.length && f.namedHours.length) blanks.push({ key: f.namedHours[0].key, label: 'Hours', why: site(state === 'failed' ? 'Its pages couldn’t be read' : 'No hours found on its site'), kind: 'blank' })
+    // A site that is one app for many places keeps which one you came for
+    // in the browser (keptAddress): its Hours screen, opened on its own, is
+    // nobody's. Said as that, not as "no hours" (Memphis's mikvah, Dec 26;
+    // known since the Dec 22 trial, and not yet read).
+    const rewritten = !!home && !!found.website && home.url !== found.website && keptAddress(found.website, home.url) === found.website
+    if (!given.length && f.namedHours.length) blanks.push({ key: f.namedHours[0].key, label: 'Hours', why: site(state === 'failed' ? 'Its pages couldn’t be read' : rewritten ? 'Its hours are on a screen of its site that only opens from inside it. Not read' : 'No hours found on its site'), kind: 'blank' })
   }
 
   const logo = home ? findLogo(home.body, home.url, found.name)?.url : undefined

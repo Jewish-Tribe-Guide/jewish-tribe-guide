@@ -393,6 +393,15 @@ describe('filling the draft', () => {
     expect(none.details.womenTevillah).toBeUndefined()
   })
 
+  // Memphis's mikvah (Dec 26): its page is one of an app for many mikvahs,
+  // which keeps which one you came for in the browser. Its Hours screen
+  // opened on its own is nobody's, and the draft said "No hours found".
+  it('a mikvah whose hours are on a screen that only opens from inside its site says so', async () => {
+    const m = found({ kind: 'mikvah', category: mikvahs, name: 'Made-up Mikvah', website: 'https://booking.example/madeupmikvah', place: null, home: { url: 'https://booking.example/home', body: words } })
+    const d = await fillDraft(m, { community }, reach({ pages: { 'https://booking.example/madeupmikvah': words } }))
+    expect(d.draft.look.find((l) => l.key === 'women_s_hours')?.why).toBe('Its hours are on a screen of its site that only opens from inside it. Not read')
+  })
+
   it('a place Google doesn’t have is said so, first', async () => {
     const d = await fillDraft(found({ how: 'website', place: null, address: '', phone: '' }), { community }, reach({ pages: { 'https://madeupshul.example/': words } }))
     expect(d.draft.look[0]).toEqual({ key: 'place', label: 'Google Maps', why: 'No place there has this website', kind: 'doubt' })

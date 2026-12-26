@@ -157,3 +157,12 @@ describe('a name is matched by the word it begins with', () => {
     expect(nameCarries('Israel of the Oak Park Area', 'Made-up Israel of the Oak Park Area', where)).toBe(false)
   })
 })
+
+// Memphis's mikvah, Dec 26: its address was on its own page, after a
+// welcome, with a space before the comma, and was not read.
+describe('an address a little way down a place’s own page', () => {
+  it('is read past a welcome, and with a space left before its comma', () => {
+    const page = `Made-up Mikvah HOURS DONATE MAKE RESERVATION BECOME A MEMBER Welcome to the newly designed Made-up Mikvah at Elm Street Shul If you have any questions, please contact the Rabbi 555 683 7485 New Modern Design Handicap Accessible Mikvah Location 400 S. Oak Road Elmtown , PA 19000 USA 555 625 1016`
+    expect(addressOnPage(page, 'Made-up Mikvah')).toBe('400 S. Oak Road, Elmtown, PA 19000')
+  })
+})

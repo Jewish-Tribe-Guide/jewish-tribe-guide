@@ -252,11 +252,14 @@ export function addressOnPage(pageText: string, after?: string): string | null {
     const [first, second] = own.map((w) => w.replace(/s$/, '(?:s|th)'))
     const at = text.toLowerCase().replace(/[’']/g, '').search(new RegExp(second ? String.raw`\b${first}\b[^.]{0,40}?\b${second}\b` : String.raw`\b${first}\b`))
     if (at < 0) return null
-    text = text.slice(at, at + 260)
+    // Far enough to pass a welcome and reach "Location" (a mikvah's own
+    // page, Dec 26), near enough to stay with this place on a page of several.
+    text = text.slice(at, at + 420)
   }
   const number = String.raw`\b(\d{1,5}(?:-\d{1,4})?[A-Z]?\s+`
   const town = String.raw`([A-Z][A-Za-z.’'-]{1,20}(?:\s[A-Z][A-Za-z.’'-]{1,20}){0,2}?)`
-  const end = String.raw`,?\s+([A-Z]{2})\b\.?(?:,?\s+(\d{5})(?:-\d{4})?\b)?`
+  // "Memphis , TN": a page's markup can leave a space before the comma.
+  const end = String.raw`\s*,?\s+([A-Z]{2})\b\.?(?:,?\s+(\d{5})(?:-\d{4})?\b)?`
   // The street's own word ends it ("12 Oak Street Rivertown NY 11000").
   const typed = text.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{0,36}?\\b${STREET_END}\\b\\.?),?\\s+${town}${end}`))
   // Or a comma does ("200 Broadway, Lawrence, NY 11559").
