@@ -57,6 +57,16 @@ export async function suggestRefuahHospitals(
   // A hospital an admin said isn't on Refuah keeps its say; a Refuah page
   // on any watch is a hospital the guide has.
   const watched = new Set(watches.filter((w) => !isNotOnRefuah(w)).flatMap((w) => refuahHospitalId(w.url) ?? []))
+  // And one suggested before is known by its Refuah page too, kept in its
+  // note and its link field: it is filed under Google's name (below), which
+  // needn't be Refuah's, so its name alone would have it suggested again.
+  for (const s of (data ?? []) as Earlier[]) {
+    if (s.payload?.category !== page.id) continue
+    for (const found of JSON.stringify(s.payload).matchAll(/https:\/\/refuah\.com\/hospitals\/[A-Za-z0-9]+/g)) {
+      const id = refuahHospitalId(found[0])
+      if (id) watched.add(id)
+    }
+  }
   const all = refuahToSuggest(list, hospitals, where.mapCenter, { watched, asked })
 
   // Where the page keeps a hospital's Refuah page: filled for each one suggested.
@@ -78,7 +88,12 @@ export async function suggestRefuahHospitals(
       community,
       {
         category: page.id,
-        name: s.name,
+        // Google's name for the place it is tied to, as a place added in
+        // Add's box is named (placeDraftRun.ts): Refuah's own had
+        // "Deleware" and "Universty" on live (the user, Dec 27: "how is that
+        // possible if it's connected to google"). Refuah's when Google
+        // didn't find it, or found a place of another name.
+        name: ('name' in google && google.name) || s.name,
         anchorId: 'community',
         distance: null,
         address,
