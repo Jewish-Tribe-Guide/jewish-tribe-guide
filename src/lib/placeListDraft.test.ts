@@ -69,6 +69,15 @@ describe('a list given: each place on it, drafted', () => {
     expect(filed[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'On Another Vaad’s list, which isn’t one of this page’s choices', kind: 'doubt' })
   })
 
+  // The owner, Dec 26: a campus dining hall belongs if it's public, and it's hard to know.
+  it('an institution’s own dining hall is drafted with the question for the admin, first; another place has none', async () => {
+    const drafts: DraftSubmission[] = []
+    await draftList(list, base, reach([g('p1', 'Made-up Dining Commons'), g('p2', 'Elm Street Bagels')], [{ name: 'Made-up Dining Commons', host: 'Made-up University' }, { name: 'Elm Street Bagels' }]), { file: async (d) => void drafts.push(d), ...forever })
+    const of = (name: string) => drafts.find((d) => d.name === name)!.draft.look
+    expect(of('Made-up Dining Commons')[0]).toEqual({ key: 'kind', label: 'Open to the public?', why: 'Part of Made-up University: it may serve only its own people', kind: 'doubt' })
+    expect(of('Elm Street Bagels').some((l) => l.key === 'kind')).toBe(false)
+  })
+
   it('past the quick mark a place is filed with its site unread, said as that', async () => {
     const filed: DraftSubmission[] = []
     const r = reach([g('1', 'Made-up Bakery', { website: 'https://bakery.example/' })], [{ name: 'Made-up Bakery' }])

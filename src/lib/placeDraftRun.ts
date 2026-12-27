@@ -83,7 +83,7 @@ export type FoundPlace = {
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
-  fromList?: { who: string; url: string; foodType?: string }
+  fromList?: { who: string; url: string; foodType?: string; /** The institution whose own dining hall or café the list shows this to be. */ host?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -377,6 +377,11 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     return 'done'
   }
 
+  // An institution's own dining hall or café: public ones belong in the
+  // guide, and a list doesn't say which it is. Neither left out unseen nor
+  // filed as any other place: the admin, who knows the town, says. A no
+  // is remembered (refusedNew), so it is asked once.
+  if (found.fromList?.host) doubts.unshift({ key: 'kind', label: 'Open to the public?', why: `Part of ${found.fromList.host}: it may serve only its own people`, kind: 'doubt' })
   let notAShul: string | undefined
   if (kind === 'shul') {
     const messianic = saysMessianic(found.name, text)

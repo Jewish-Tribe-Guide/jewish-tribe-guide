@@ -86,10 +86,10 @@ if (!existsSync(dir) || !readdirSync(dir).length) {
 }
 const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
 // Which rows aren't somewhere to go, judged (exam/lists/pages/_not-to-go.json).
-type Marks = Record<string, { not: string[]; unsure: string[] } | string>
+type Marks = Record<string, { not: string[]; unsure: string[]; ask?: string[] } | string>
 const marksFile = path.join(dir, '_not-to-go.json')
 const marks: Marks = existsSync(marksFile) ? JSON.parse(readFileSync(marksFile, 'utf8')) : {}
-const visit = { not: 0, notOut: 0, wronglyOut: 0, go: 0 }
+const visit = { not: 0, notOut: 0, wronglyOut: 0, go: 0, ask: 0, asked: 0, askedWrongly: 0 }
 const only = process.argv[2]
 const total = { key: 0, got: 0, extra: 0, whole: 0, cases: 0 }
 for (const file of readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort()) {
@@ -124,8 +124,18 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json') && !f.star
     visit.wronglyOut += wrongly.length
     visit.go += c.names.filter((n) => !marked(n, m.not) && !marked(n, m.unsure)).length
     console.log(`   not places to go: ${caught.length} of ${m.not.length} left out${m.not.length > caught.length ? ` (kept: ${m.not.filter((n) => !isOut(n)).join(' ; ')})` : ''}; places to go left out by mistake: ${wrongly.length}${wrongly.length ? ` (${wrongly.join(' ; ')})` : ''}`)
+    // An institution's own dining hall: the draft asks the admin.
+    const hosted = read.places.filter((p) => p.host?.trim())
+    const ask = m.ask ?? []
+    const asked = ask.filter((n) => near(same(n), new Set(hosted.map((p) => same(p.name)))))
+    const askedWrongly = hosted.filter((p) => !marked(p.name, ask))
+    visit.ask += ask.length
+    visit.asked += asked.length
+    visit.askedWrongly += askedWrongly.length
+    console.log(`   put to the admin: ${asked.length} of ${ask.length}${ask.length > asked.length ? ` (not asked: ${ask.filter((n) => !asked.includes(n)).join(' ; ')})` : ''}; asked of a place that needs no asking: ${askedWrongly.length}${askedWrongly.length ? ` (${askedWrongly.map((p) => `${p.name} [${p.host}]`).join(' ; ')})` : ''}`)
   }
 }
 console.log(`\nlists, the reading: ${total.got} of ${total.key} names read (${total.key ? Math.round((100 * total.got) / total.key) : 0}%) on ${total.cases} lists; ${total.extra} names the keys don’t have; ${total.whole} of ${total.cases} read whole`)
 if (visit.not) console.log(`lists, not a place to go (marks: ${marks.by}): ${visit.notOut} of ${visit.not} left out; ${visit.wronglyOut} of ${visit.go} places to go left out by mistake`)
+if (visit.ask) console.log(`lists, put to the admin (marks: ${marks.by}): ${visit.asked} of ${visit.ask} institutions' dining halls asked about; ${visit.askedWrongly} other places asked about`)
 process.exit(0)
