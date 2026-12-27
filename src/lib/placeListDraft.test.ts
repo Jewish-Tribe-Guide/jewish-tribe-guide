@@ -116,6 +116,10 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
 
   it('a name that isn’t plainly a certifier’s adds nothing: a page titled Home is no certifier', () => {
     expect(withCertifier([food], 'Home')).toEqual([])
+    // One word that only says what such a body does is nobody's name.
+    expect(withCertifier([food], 'Kashrus')).toEqual([])
+    expect(withCertifier([food], 'Kosher')).toEqual([])
+    expect(withCertifier([food], 'Elmtown Kashrus')[0]?.added).toBe('Elmtown Kashrus')
     expect(withCertifier([food], 'GoDaddy')).toEqual([])
     expect(withCertifier([food], '')).toEqual([])
     // An agency known here is added by its name.
@@ -159,6 +163,35 @@ describe('a list’s shops, on the page of shops', () => {
     // A restaurant's page has no such gate, and gets no such answer.
     expect(got['Made-up Grill'].details).toMatchObject({ kosherCert: 'Made-up Vaad', t: 'Meat' })
     expect(got['Made-up Grill'].details.isKosher).toBeUndefined()
+  })
+
+  // Washington's directory, Dec 26: its kinds are tabs, not words on a
+  // row, and two supermarkets were filed under Food.
+  it('a row whose kind the list doesn’t say is a shop when Google says it is one; and one not on Maps keeps the list’s name', async () => {
+    const filed: DraftSubmission[] = []
+    const unsaid = [{ name: 'Made-up Market', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St' }, { name: 'Elm Caterers', address: '9 Far Rd' }]
+    const r = reach([g('1', 'Made-up Market', { types: ['supermarket', 'grocery_or_supermarket'] }), g('2', 'Made-up Grill', { types: ['restaurant'] })], unsaid, { findSite: vi.fn(async () => null) })
+    await draftList(list, { ...base, categories: [shops, shuls, eats] }, r, { ...forever, file: async (d) => void filed.push(d) })
+    const by = Object.fromEntries(filed.map((d) => [d.name, d]))
+    expect(by['Made-up Market'].category).toBe('shops')
+    expect(by['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad', isKosher: 'Kosher Store' })
+    expect(by['Made-up Grill'].category).toBe('restaurant')
+    // Never "Elm Caterers, 9 Far Rd" for a name.
+    expect(Object.keys(by).some((n) => n.includes(','))).toBe(false)
+  })
+
+  // Washington's directory, Dec 26: one business listed by its counters.
+  it('a business the list names as a bakery and as a supermarket is one draft, on the page of shops', async () => {
+    const filed: DraftSubmission[] = []
+    const counters = [{ name: 'Made-up Market Bakery', kind: 'Bakery', address: '1 Elm St' }, { name: 'Made-up Market', kind: 'Supermarket', address: '1 Elm St' }]
+    await draftList(list, { ...base, categories: [shops, shuls, eats] }, reach([g('1', 'Made-up Market', { types: ['supermarket'] })], counters), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => [d.name, d.category])).toEqual([['Made-up Market', 'shops']])
+  })
+
+  it('a row that names only a supermarket’s bakery is still filed as the supermarket Google says it is', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, { ...base, categories: [shops, shuls, eats] }, reach([g('1', 'Made-up Market', { types: ['bakery', 'supermarket', 'grocery_or_supermarket'] }), g('2', 'Made-up Bakery', { types: ['bakery'] })], [{ name: 'Made-up Market Bakery', kind: 'Bakery', address: '1 Elm St' }, { name: 'Made-up Bakery', kind: 'Bakery', address: '2 Elm St' }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(Object.fromEntries(filed.map((d) => [d.name, d.category]))).toEqual({ 'Made-up Market': 'shops', 'Made-up Bakery': 'restaurant' })
   })
 
   it('where the page of shops has no certification field, they stay on the one page that has, as before', async () => {

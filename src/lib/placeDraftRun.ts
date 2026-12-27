@@ -9,9 +9,9 @@ import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
-import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
+import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
-import { pageLinks, readPageIs, type PageIs, type PageLink } from './pageIsList'
+import { pageLinks, readListOwner, readPageIs, type PageIs, type PageLink } from './pageIsList'
 import { samePlace } from './placeIdentity'
 import { schedulesKey } from './schedules'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
@@ -51,6 +51,8 @@ export type DraftReach = {
    *  of their addresses (pageIsList.ts): a list, a page that links to its
    *  list, or one place. Without it, one place, as before Dec 25. */
   pageIs?: (text: string, links: readonly PageLink[]) => Promise<PageIs>
+  /** Whose list a page is, in its own words, or null (pageIsList.ts). */
+  listOwner?: (text: string) => Promise<string | null>
   /** A short link's long one. */
   follow: (url: string) => Promise<string>
   /** The place's own website, from a web search for its name (webFind.ts):
@@ -185,7 +187,15 @@ export async function findGiven(
     // night, since the file's own address changes with each edition, and
     // the run reads the file from it (placeListRun's listBehind, Dec 26;
     // until then the Add box could only say the list was a file).
-    if (list) return { ok: false, why: 'list', name, home: 'file' in list ? home : list.page }
+    if (list) {
+      const kept = 'file' in list ? home : list.page
+      // Whose list it is, in the page's own words, where a reader can be
+      // asked: its places take that name as their certifier, and a page's
+      // title ("Kashrus") is not one.
+      const words = kept === home ? htmlToText(home.body) : `${htmlToText(home.body)}\n${htmlToText(kept.body)}`
+      const owner = reach.listOwner ? await reach.listOwner(words).catch(() => null) : null
+      return { ok: false, why: 'list', name: owner ?? name, home: kept }
+    }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
     // (Google had Mekor Habracha under an older web address, Dec 24). A
@@ -216,7 +226,7 @@ export async function findGiven(
     // was taken for a neighbour, "The Far Rockaway - Lawrence Community
     // Mikvah", whose hours were then filled in. Google's guess at anything
     // else is not what was asked for.
-    const hit = found.find((c) => nameCarries(c.name, said, { address: c.address, region }))
+    const hit = found.find((c) => nameCarries(c.name, said, { address: c.address, region })) ?? found.find((c) => carriesAt(c.name, c.address, said, { region }))
     place = hit ? await reach.place(hit.placeId) : null
     website = place?.website ?? null
     // The way a person finds it (the user, Dec 24): search the web for its
@@ -524,6 +534,7 @@ export function draftReach(apiKey: string, community: Pick<Community, 'name' | '
     },
     findSite: (name, where) => findOwnSite(name, where, { apiKey }),
     pageIs: (text, links) => readPageIs(text, links, { apiKey }),
+    listOwner: (text) => readListOwner(text, { apiKey }),
     readPages: (category, draft) => readPageNow(category, draft, null, { apiKey, communityName: community.name, where: community }),
     movement: (ask) => readMovementAgreed(ask, { apiKey }),
     short: (ask) => readShort(ask, { apiKey }),

@@ -253,6 +253,15 @@ describe('what a thing given would be taken for, before it’s sent', () => {
       expect(pageIs.mock.calls[0][1]).toEqual([{ url: 'https://council.example/places', says: 'Certified Establishments' }, { url: 'https://council.example/files/List-2027.pdf', says: 'See Complete Listing' }])
     })
 
+    // Washington's Vaad's list, Dec 26: named "Kashrus", for its page's title.
+    it('the list is named for whose it is, where the page says, and for its title only when nothing does', async () => {
+      const pageIs = vi.fn(async () => ({ kind: 'list' as const }))
+      const named = reach({ pages: { 'https://council.example/places': places }, pageIs, listOwner: vi.fn(async () => 'Vaad Harabanim of Greater Elmtown') })
+      expect(await findGiven('council.example/places', where, named)).toMatchObject({ why: 'list', name: 'Vaad Harabanim of Greater Elmtown' })
+      const unnamed = reach({ pages: { 'https://council.example/places': places }, pageIs, listOwner: vi.fn(async () => null) })
+      expect(await findGiven('council.example/places', where, unnamed)).toMatchObject({ why: 'list', name: 'Made-up Council' })
+    })
+
     it('a linked page that isn’t a list itself leaves the site one place', async () => {
       const r = reach({ pages: site, pageIs: vi.fn(async (text: string) => (text.includes('Where to eat') ? { kind: 'place' as const } : { kind: 'links' as const, url: 'https://council.example/places', file: false })) })
       expect(await lookAtGiven('council.example', r.open, r.pageIs)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Council' })

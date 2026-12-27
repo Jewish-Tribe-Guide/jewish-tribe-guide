@@ -1,3 +1,4 @@
+import { sameSpot } from './placeMatch'
 // ── What an admin gave, and what a site's pages say by code (Dec 24) ──────
 // The draft's parts that read words without the AI (placeDraft.ts): what
 // kind of thing was typed, a website's own name, the pages a site keeps
@@ -161,11 +162,15 @@ const STREET_WORD = /^(?:n|s|e|w|ne|nw|se|sw|north|south|east|west|st|street|ave
 export function pageGivesAddress(pageText: string, address: string | null | undefined): boolean {
   const first = address?.split(',')[0]?.trim() ?? ''
   const number = first.match(/^(\d+)/)?.[1]
-  const street = first.replace(/^\d+[a-z]?(?:-\d+[a-z]?)?\s+/i, '').split(/\s+/).find((w) => !STREET_WORD.test(w) && /[a-z]/i.test(w))
+  const parts = first.replace(/^\d+[a-z]?(?:-\d+[a-z]?)?\s+/i, '').split(/\s+/)
+  // A street named by one letter is its name, not a direction: "2801 N St
+  // NW" is on N Street (Washington, Dec 26: flagged as another address).
+  const street = parts.find((w) => !STREET_WORD.test(w) && /[a-z]/i.test(w)) ?? (/^[a-z]$/i.test(parts[0] ?? '') ? parts[0] : undefined)
   if (!number || !street) return false
   const word = street.toLowerCase().replace(/[^a-z0-9]/g, '')
   const text = pageText.toLowerCase()
-  for (const m of text.matchAll(new RegExp(`\\b${number}\\b`, 'g'))) {
+  // A letter after the number is part of it: "1370B Lamberton Dr".
+  for (const m of text.matchAll(new RegExp(`\\b${number}[a-z]?\\b`, 'g'))) {
     if (text.slice(m.index, m.index + 60).replace(/[^a-z0-9 ]/g, '').split(/\s+/).slice(1, 5).includes(word)) return true
   }
   return false
@@ -227,8 +232,26 @@ export function nameCarries(foundName: string, asked: string, where: { address?:
   // "Zayde's NYC Deli" is not "NYC Deli & Market", though that has two of
   // its three words (a city never read, Dec 26: a corner shop was drafted
   // for a kosher deli, with nothing to say it might be wrong).
-  if (!has.has(own[0])) return false
+  // Not "The", "A" or "An", which a list writes and Google leaves off: with
+  // those counted, "The Pit Barrel Poultry Company" wasn't Google's "Pit
+  // Barrel Poultry Co" (Washington's list, Dec 26, the day this was added).
+  const first = own.find((w) => !/^(?:the|and|for|von|van|del|los|las)$/.test(w))
+  if (first && !has.has(first)) return false
   return own.length <= 2 ? found === own.length : found >= Math.ceil(own.length * 0.6)
+}
+
+/** Whether a place found is the one given by a name and its address (a
+ *  list's row): at the address given, and carrying the word the name
+ *  begins with. A list writes a name out ("Holy Chow Kosher Chinese
+ *  Takeout", "Signature Catering") where Maps has it short or spelled its
+ *  own way ("Holy Chow!", "Signature Caterers"); the address settles it
+ *  (Washington's directory, Dec 26: five such places were left off Maps). */
+export function carriesAt(foundName: string, foundAddress: string | null | undefined, asked: string, where: { region?: string | null } = {}): boolean {
+  const [name, ...rest] = asked.split(',')
+  const at = rest.join(',').trim()
+  if (!at || !foundAddress || !sameSpot(at, foundAddress)) return false
+  const first = ownWords(name, where).find((w) => !/^(?:the|and|for)$/.test(w))
+  return !!first && nameWords(foundName).some((w) => w === first || (first.length >= 5 && (w.startsWith(first.slice(0, 5)) || first.startsWith(w.slice(0, 5)))))
 }
 
 const STREET_END = String.raw`(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway|Tpke|Turnpike)`

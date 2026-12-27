@@ -3,7 +3,7 @@ import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
 import { agencyNamed } from './kosherAgencies'
-import { draftFieldsOf, hechsherPage } from './placeDraft'
+import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import type { ListRead, ListedPlace } from './placeListRead'
@@ -46,7 +46,12 @@ export async function draftList(
   const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
   // What this run has filed, so two lines of one place file one draft.
   const filed: KnownPlace[] = []
-  const queue = [...read.places]
+  // A list can name one business several times, by its counters: a
+  // supermarket, its bakery, its caterer (Washington's directory, Dec 26).
+  // They are one place on Maps and one draft, so the row that calls it a
+  // shop goes first: a supermarket with a bakery is a supermarket, and it
+  // was filed under Food for its bakery.
+  const queue = [...read.places].sort((a, b) => Number(listedShop(b)) - Number(listedShop(a)))
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) return void count.notReached++
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
@@ -57,7 +62,24 @@ export async function draftList(
       else count.notFound++
       return
     }
-    const found = { ...got.found, fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) } }
+    // Where the list's own words don't say what kind of place it is (a
+    // directory with its kinds as tabs: Washington's, Dec 26, where two
+    // supermarkets were filed under Food), Google's kinds say whether it
+    // is a shop.
+    const unsaid = !p.kind?.trim() && !p.store_type?.trim()
+    // And a place Google calls a supermarket is one whichever of its
+    // counters the row names: the list's readings differ from night to
+    // night in which row comes first and what it is called (the third
+    // Washington run still filed two supermarkets by their bakery rows).
+    const types = got.found.place?.types ?? []
+    const shops = got.found.place && (types.includes('supermarket') || (unsaid && isShopByGoogle(types))) ? hechsherPage(where.categories, true) : null
+    const found = {
+      ...got.found,
+      ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
+      // Not on Maps: named as the list names it, not by its name and address run together.
+      ...(got.found.place ? {} : { name: p.name.trim() }),
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) },
+    }
     // Found while another of the same place was being found: one draft.
     if (filed.some((k) => (!!found.place && k.placeId === found.place.placeId) || (!!found.website && k.website === found.website))) return void count.waiting++
     filed.push({ id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website })
@@ -95,7 +117,11 @@ const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical
  *  Grocery where it has one): empty when there's none or nothing to add. */
 export function withCertifier(categories: readonly CategoryConfig[], who: string): { category: CategoryConfig; added: string }[] {
   const name = who.trim().replace(/\s+/g, ' ').slice(0, 80)
-  if (!name || (!agencyNamed(name) && !SAYS_CERTIFIER.test(name))) return []
+  // One word that only says what such a body does ("Kashrus", a page's
+  // title on Washington's Vaad's site, Dec 26) names nobody: it became a
+  // choice visitors could filter by.
+  const words = name.split(/\s+/).filter((w) => /[a-z]/i.test(w))
+  if (!name || (!agencyNamed(name) && (!SAYS_CERTIFIER.test(name) || words.length < 2))) return []
   return categories.flatMap((page) => {
     const field = page.active !== false ? draftFieldsOf(page).hechsher : null
     if (!field || agencyChoice(name, field.options ?? [])) return []

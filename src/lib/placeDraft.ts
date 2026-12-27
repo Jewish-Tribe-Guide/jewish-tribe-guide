@@ -106,7 +106,7 @@ export function hechsherPage(categories: readonly CategoryConfig[], shop: boolea
  *  25). "Grocery or supermarket" alone, beside a kind of place to eat, is
  *  a takeout with shelves (Seasons Express): somewhere to eat. */
 const EATING_TYPES = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery'])
-function isShopByGoogle(types: readonly string[]): boolean {
+export function isShopByGoogle(types: readonly string[]): boolean {
   if (types.includes('supermarket')) return true
   return types.includes('grocery_or_supermarket') && !types.some((t) => EATING_TYPES.has(t))
 }
