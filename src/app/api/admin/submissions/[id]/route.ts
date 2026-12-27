@@ -10,6 +10,9 @@ import { sendReviewActionNotification, sendStatusChangeDigest } from '@/lib/emai
 import { loadSyncableListing, syncOneListing } from '@/lib/syncListing'
 import { getResourceRowById } from '@/lib/resourceStore'
 import { getCategoryById } from '@/lib/categoryStore'
+import { keepPagesRead } from '@/lib/hoursJobRun'
+import { readDraft } from '@/lib/placeDraft'
+import { websiteKeyOf } from '@/lib/googleJob'
 import { listSubscribersForCategory } from '@/lib/subscriberStore'
 import { sendNewListingNotification, sendClosureNotification } from '@/lib/subscriberEmail'
 import { siteUrl } from '@/lib/siteUrl'
@@ -111,6 +114,27 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
   // failure here must never affect the approval that already happened.
   // 'update' is deliberately excluded — subscribers only opted into add/
   // closure, never edits.
+  // A new place whose times or hours were read from its own site when it
+  // was drafted: those pages are its sources from now on, so tonight's run
+  // reads them and doesn't go looking for them again (hoursJobRun.ts,
+  // keepPagesRead). Best-effort, after the answer, as the emails are.
+  const pagesRead = decision === 'approved' && submission.operation === 'create' ? (readDraft((submission.payload as { draft?: unknown } | null)?.draft)?.pages ?? []) : []
+  if (pagesRead.length && submission.target_id) {
+    const targetId = submission.target_id
+    after(async () => {
+      try {
+        const resource = await getResourceRowById(targetId, community.slug)
+        const category = resource ? await getCategoryById(community.slug, resource.category) : null
+        if (!resource || !category) return
+        const key = websiteKeyOf(category)
+        const site = key ? (resource.details as Record<string, unknown> | null)?.[key] : null
+        await keepPagesRead(community.slug, { id: resource.id, name: resource.name }, typeof site === 'string' && site.trim() ? site.trim() : null, pagesRead)
+      } catch (err) {
+        reportServerError('[admin/submissions/:id] Keeping the pages read failed:', err)
+      }
+    })
+  }
+
   if (decision === 'approved' && (submission.operation === 'create' || submission.operation === 'delete')) {
     after(async () => {
       try {

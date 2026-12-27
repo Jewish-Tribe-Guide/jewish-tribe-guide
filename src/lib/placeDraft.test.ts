@@ -53,6 +53,9 @@ describe('a draft listing', () => {
     expect(readDraft(draft)).toEqual({ given: 'shul.example', sources: { address: { from: 'google' } }, look: [{ key: 'nusach', label: 'Nusach', why: 'Not on its site', kind: 'blank' }], logo: 'https://shul.example/logo.png' })
     // What the admin wrote beside it comes back; blank words don't.
     expect(readDraft({ given: 'x', sources: {}, look: [], said: 'They moved in June' })?.said).toBe('They moved in June')
+    // The pages its times were read from: kept, and only what is a page of a job.
+    expect(readDraft({ given: 'x', sources: {}, look: [], pages: [{ url: 'https://shul.example/davening', job: 'times' }, { url: 'javascript:1', job: 'times' }, { url: 'https://shul.example/x', job: 'other' }, 'nope'] })?.pages).toEqual([{ url: 'https://shul.example/davening', job: 'times' }])
+    expect(readDraft({ given: 'x', sources: {}, look: [] })?.pages).toBeUndefined()
     expect(readDraft({ given: 'x', sources: {}, look: [], said: '  ' })).toEqual({ given: 'x', sources: {}, look: [] })
     expect(readDraft(undefined)).toBeNull()
     expect(readDraft({ given: 'x' })).toBeNull()
