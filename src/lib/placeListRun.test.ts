@@ -151,6 +151,14 @@ describe('a list given in Add’s box, read again at night', () => {
     expect(confirmed).toContain('1')
   })
 
+  // Washington, Dec 26: 44 rows, 31 drafts, and nothing said which were missing.
+  it('says by name which rows it made no draft for, and why', async () => {
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Nowhere Doughnuts' }], namedNotToGo: ['Made-up Bottling Co'] }, {}, [g('p1', 'Elm Street Bagels')]) })
+    const lines = (out as { check: { differences: string[] } }).check.differences
+    expect(lines).toContain('Not found on Google Maps or the web, so not drafted: Nowhere Doughnuts')
+    expect(lines).toContain('Taken for not places to go, so not drafted: Made-up Bottling Co')
+  })
+
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
     const out = await runPlaceListWatch(watch, { aiReads: 0 }, { reach: reach({ places: [{ name: 'Made-up Grill' }] }) })
     expect(out).toEqual({ ok: true, filed: 0, skipped: true })

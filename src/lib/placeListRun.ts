@@ -280,7 +280,7 @@ export async function runPlaceListWatch(
   const bare = bareNames(read.places)
   const lacking = bare ? [] : read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
-  let count = { drafted: 0, notReached: 0 }
+  let count: { drafted: number; notReached: number; notFoundNames?: string[] } = { drafted: 0, notReached: 0 }
   let unasked = false
   if (tonight.length) {
     // No Google to find them on: left, and said (below).
@@ -369,6 +369,11 @@ export async function runPlaceListWatch(
     ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
     ...adds.map((x) => listDifference(x.listing.name, `On the list, and doesn’t say ${x.cert}`, before.has(x.key) ? 'before' : 'now')),
     ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
+    // What the list names and no draft was made for, by name: a list of
+    // 44 gave 31 drafts and nothing said which rows were missing
+    // (Washington, Dec 26).
+    ...(count.notFoundNames?.length ? [`Not found on Google Maps or the web, so not drafted: ${count.notFoundNames.join('; ')}`] : []),
+    ...(tonight.length && read.namedNotToGo?.length ? [`Taken for not places to go, so not drafted: ${read.namedNotToGo.join('; ')}`] : []),
     ...(amended ? [`${amended} waiting in To do ${amended === 1 ? 'is' : 'are'} on the list: its certifier put on ${amended === 1 ? 'it' : 'them'}`] : []),
   ]
   const note = held

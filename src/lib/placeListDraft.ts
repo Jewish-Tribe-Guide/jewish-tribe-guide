@@ -22,7 +22,7 @@ import type { ListRead, ListedPlace } from './placeListRead'
 // read in full (their own sites too); once `quickAfter` has passed the
 // rest are filed with what Google and the list give, their sites unread.
 
-export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; notReached: number; whole: boolean }
+export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; notReached: number; whole: boolean }
 
 /** Places off one list drafted at a time: each asks Google and may draw
  *  its site in a browser. */
@@ -38,7 +38,7 @@ export async function draftList(
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
   // A list that names a certifier for its places: a row with none read is given none.
   const named = read.places.some((p) => !!p.agency?.trim())
-  const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notReached: 0, whole: read.whole }
+  const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: read.whole }
   // A list of places a certifier names goes on a page with a hechsher: a
   // bakery or a grocery on it is still one of its places. Where the page
   // of shops has one too, what the list's own word calls a shop goes
@@ -69,7 +69,10 @@ export async function draftList(
     if (!got || !got.ok) {
       if (got?.why === 'listed') count.listed++
       else if (got?.why === 'waiting') count.waiting++
-      else count.notFound++
+      else {
+        count.notFound++
+        count.notFoundNames.push(p.name)
+      }
       return
     }
     // Where the list's own words don't say what kind of place it is (a

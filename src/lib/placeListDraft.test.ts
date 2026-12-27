@@ -33,7 +33,7 @@ describe('a list given: each place on it, drafted', () => {
     const filed: DraftSubmission[] = []
     const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill', { types: ['restaurant'] })], [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St', food_type: 'Meat' }])
     const count = await draftList(list, base, r, { ...forever, file: async (d) => void filed.push(d) })
-    expect(count).toEqual({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notReached: 0, whole: true })
+    expect(count).toEqual({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: true })
     expect(filed.map((d) => [d.name, d.category, d.details.kosherCert, d.details.t])).toEqual(expect.arrayContaining([['Made-up Bakery', 'restaurant', 'Made-up Vaad', undefined], ['Made-up Grill', 'restaurant', 'Made-up Vaad', 'Meat']]))
     const grill = filed.find((d) => d.name === 'Made-up Grill')!
     expect(grill.draft.sources.kosherCert).toEqual({ from: 'list', url: 'https://vaad.example/list' })
