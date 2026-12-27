@@ -3079,6 +3079,9 @@ link is for 3417 Spruce and we list 3730 Spruce; 12 IKC certificates we
 link have run out (14 by the rerun's count); Keystone-K gives
 Roling's Bakery as 7878 Montgomery, ours 7848.
 
+
+**Keystone-K's first night on the one list reader, on live (Dec 27, 07:00 UTC): it ran, and did almost nothing. Cause found and fixed on `claude/day1-second-city`; NOT on live until that branch merges and deploys.** Read with the read-only key: no error; 48 places read; **1 of the guide's places confirmed (about 39 predicted); nothing filed (2 predicted: Kosher Crops as new, House of Kosher to add Keystone-K)**; none of the six earlier refusals asked again. Nothing wrong was written: 38 places only went without their check that night. **Cause:** `namesCertifiers` took a list for one that names a certifier per place when any one row had one, and a row with none is then given nothing (the Dec 25 rule that stopped a wrong IKC card). One reading in four of Keystone-K's page gives a single row a certifier, its own ("Rita's Water Ice – Grant Ave. [Keystone-K]"; four readings of the saved page, Dec 27), which silenced the other 47. **Fix:** a list names certifiers when most of its rows do. Tests fail on the old rule; Mekor's comparison, a list that does name them, is unchanged. **Mekor's and KCL's lists stay on their own readers** (both ran normally that night) until Keystone-K has had a clean night with the fix deployed. Claude's prediction was from one reading; the thing that varies between readings is what it missed.
+
 ## Your ideas to come back to (gathered Dec 16)
 
 - **Claude's (Dec 27): a mikvah's hours by date.** Washington's mikvah posts a month of hours night by night in a linked Google Sheet, because it opens by nightfall. The guide holds a weekly table and notes. Reading a linked sheet and holding dated hours for a mikvah would be new; how many mikvahs post this way isn't measured. Not built.

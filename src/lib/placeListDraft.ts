@@ -8,6 +8,7 @@ import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import { samePlace } from './placeIdentity'
 import type { ListRead, ListedPlace } from './placeListRead'
+import { namesCertifiers } from './placeListWatch'
 
 // ── A list given in Add's box: each place on it, drafted (Dec 24) ─────────
 // The user: "A list is a list of places", and "isn't it all just adding
@@ -37,7 +38,7 @@ export async function draftList(
   const now = opts.now ?? Date.now
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
   // A list that names a certifier for its places: a row with none read is given none.
-  const named = read.places.some((p) => !!p.agency?.trim())
+  const named = namesCertifiers(read.places)
   const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: read.whole }
   // A list of places a certifier names goes on a page with a hechsher: a
   // bakery or a grocery on it is still one of its places. Where the page
