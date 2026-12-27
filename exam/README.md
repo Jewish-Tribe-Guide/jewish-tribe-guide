@@ -199,3 +199,25 @@ links to, a file included) or for one place's own site (`pageIsList.ts`, Dec 25)
 the pages are read live and a site that changes can change a result. It
 asks nothing of Google and reads no database. Run it twice: the AI is
 asked afresh each time.
+
+## The list exam, its other parts
+
+```bash
+npx tsx scripts/exam/listsRead.mts save      # save four real lists as cases, with their answer keys
+npx tsx scripts/exam/listsRead.mts           # the reading: names read, names lacking, names invented
+npx tsx scripts/exam/listsNight.mts          # a night's reading of Keystone-K's beside its own reader
+npx tsx scripts/exam/listsNightMekor.mts     # the same for Mekor Habracha's
+npx tsx scripts/exam/listsNightKcl.mts       # the same for KCL's
+```
+
+`listsRead.mts` is the one to run before changing what the list reader is
+asked: today's reader over saved lists, marked against the names each is
+known to have, from something other than the reader being marked (a list's
+own reader's parse of the page, by code; for Washington's directory, the
+entries its page lays out). The saved pages are other people's and are
+git-ignored (`exam/lists/pages/`).
+
+The `listsNight*` scripts read live pages and dev's guide (read only), and
+say what a night's run would file beside what the reader written for that
+list finds. They are for moving a list onto the one reader, and go when
+the readers written by hand do.
