@@ -90,6 +90,15 @@ describe('a list given: each place on it, drafted', () => {
     expect(of('Another Caterer')).toMatchObject({ address: '', phone: '' })
   })
 
+  // Washington, Dec 26: a summer camp both readings kept, drafted as any restaurant.
+  it('a place on Maps that Google calls neither a food place nor a shop is drafted with that question; a caterer isn’t', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, base, reach([g('1', 'Made-up Camp', { types: ['establishment', 'point_of_interest'] }), g('2', 'Made-up Caterers', { types: ['establishment', 'food'] })], [{ name: 'Made-up Camp' }, { name: 'Made-up Caterers' }]), { ...forever, file: async (d) => void filed.push(d) })
+    const of = (name: string) => filed.find((d) => d.name === name)!.draft.look
+    expect(of('Made-up Camp')[0]).toEqual({ key: 'kind', label: 'A place to go?', why: 'Google Maps doesn’t call it a place that sells food, or a shop', kind: 'doubt' })
+    expect(of('Made-up Caterers').some((l) => l.key === 'kind')).toBe(false)
+  })
+
   it('a row two readings disagreed about is drafted with that question first', async () => {
     const filed: DraftSubmission[] = []
     await draftList(list, base, reach([g('1', 'Made-up Camp')], [{ name: 'Made-up Camp', toGoUnsure: true }]), { ...forever, file: async (d) => void filed.push(d) })

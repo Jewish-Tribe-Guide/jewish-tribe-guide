@@ -114,6 +114,15 @@ export function isShopByGoogle(types: readonly string[]): boolean {
 /** Google's kinds for a place that sells food (placeMatch.ts keeps the
  *  same list for matching). */
 const FOOD = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery', 'food', 'grocery_or_supermarket', 'supermarket'])
+/** Whether Google itself calls a place one that sells food, or a shop.
+ *  A second witness beside a list's row, for a draft on a page of places
+ *  to eat or shop. Looked at across three cities' drafts (Dec 26, 115
+ *  places): the only two with neither kind were a summer camp and a
+ *  cooking school. It says nothing of a caterer or a distributor: Google
+ *  gives both "food" and no more. */
+export function sellsFoodByGoogle(types: readonly string[]): boolean {
+  return types.some((t) => FOOD.has(t) || t === 'store')
+}
 const SAYS_MIKVAH = /\bmikva(?:h|os|ot)?\b|\bmikveh\b/i
 /** Google files many a shul as a church or just a place of worship
  *  (Mekor Habracha, Dec 24): it's a shul when its own name says so. */

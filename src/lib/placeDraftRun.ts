@@ -8,7 +8,7 @@ import { agencyNamed, listLinksOn } from './kosherAgencies'
 import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
-import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
+import { sellsFoodByGoogle, draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
 import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
 import { pageLinks, readListOwner, readPageIs, type PageIs, type PageLink } from './pageIsList'
@@ -392,7 +392,10 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
   // guide, and a list doesn't say which it is. Neither left out unseen nor
   // filed as any other place: the admin, who knows the town, says. A no
   // is remembered (refusedNew), so it is asked once.
-  if (found.fromList?.toGoUnsure) doubts.unshift({ key: 'kind', label: 'A place to go?', why: 'One reading of the list took it for a maker, a supplier or an institution’s own kitchen', kind: 'doubt' })
+  // Google's own word for the place, where it has one: on Maps, for a
+  // page of places to eat or shop, and Google calls it neither.
+  if (kind === 'food' && g?.types?.length && !sellsFoodByGoogle(g.types)) doubts.unshift({ key: 'kind', label: 'A place to go?', why: 'Google Maps doesn’t call it a place that sells food, or a shop', kind: 'doubt' })
+  else if (found.fromList?.toGoUnsure) doubts.unshift({ key: 'kind', label: 'A place to go?', why: 'One reading of the list took it for a maker, a supplier or an institution’s own kitchen', kind: 'doubt' })
   if (found.fromList?.host) doubts.unshift({ key: 'kind', label: 'Open to the public?', why: `Part of ${found.fromList.host}: it may serve only its own people`, kind: 'doubt' })
   let notAShul: string | undefined
   if (kind === 'shul') {
