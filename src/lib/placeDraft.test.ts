@@ -56,6 +56,8 @@ describe('a draft listing', () => {
     // The pages its times were read from: kept, and only what is a page of a job.
     expect(readDraft({ given: 'x', sources: {}, look: [], pages: [{ url: 'https://shul.example/davening', job: 'times' }, { url: 'javascript:1', job: 'times' }, { url: 'https://shul.example/x', job: 'other' }, 'nope'] })?.pages).toEqual([{ url: 'https://shul.example/davening', job: 'times' }])
     expect(readDraft({ given: 'x', sources: {}, look: [] })?.pages).toBeUndefined()
+    // And a page's fingerprint, when it is one.
+    expect(readDraft({ given: 'x', sources: {}, look: [], pages: [{ url: 'https://shul.example/a', job: 'times', hash: 'ab12cd34ef56ab12cd34' }, { url: 'https://shul.example/b', job: 'times', hash: 'not a hash' }] })?.pages).toEqual([{ url: 'https://shul.example/a', job: 'times', hash: 'ab12cd34ef56ab12cd34' }, { url: 'https://shul.example/b', job: 'times' }])
     expect(readDraft({ given: 'x', sources: {}, look: [], said: '  ' })).toEqual({ given: 'x', sources: {}, look: [] })
     expect(readDraft(undefined)).toBeNull()
     expect(readDraft({ given: 'x' })).toBeNull()

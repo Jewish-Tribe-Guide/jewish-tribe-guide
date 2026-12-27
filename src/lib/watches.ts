@@ -118,11 +118,6 @@ export type WatchCheck = {
    *  closed, and when, so they aren't asked about again every night
    *  (kosherListRun.ts's knownClosed, Nov 18). */
   closedOnGoogle?: { name: string; at: string }[]
-  /** A shul's page: the day (YYYY-MM-DD) the AI last read it, so it's
-   *  read again each Friday and Saturday morning even when it hasn't
-   *  changed (weeklyReadDue in listingPageRun.ts, Oct 26). Older checks
-   *  hold the Sunday of the week read, which compares the same way. */
-  readWeek?: string
   /** A shul's page: what it read, as sources (shulTimes.ts), for the
    *  shul's other pages to weigh beside theirs (shulPageRead.ts). */
   shulReads?: SourceRead[]

@@ -7,14 +7,14 @@ import { approvedIn, listResourcesForAdmin, normalizeRow } from '@/lib/resourceS
 import { addWatch, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
 import { fetchPublic, troubleClause, type Trouble } from '@/lib/menuReader'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
-import { readListingPage, type PageSource } from '@/lib/listingPageRun'
+import { listedAs, readListingPage, type PageSource } from '@/lib/listingPageRun'
 import type { HoursPage } from '@/lib/hoursPages'
 import { findPages } from '@/lib/pageFinder'
 import { pageRenderer } from '@/lib/renderPage'
 import { MIKVAH_LINK_WORDS, SHUL_LINK_WORDS } from '@/lib/schedulePages'
 import type { Render } from '@/lib/menuReader'
 import { HOURS_FOUND_CREATOR, HOURS_SEARCHED_CREATOR, PAGE_JOBS, foundPageLabel, homePageWatchChanges, hoursJobCategories, ownSiteCategories, hoursSearchedUrl, hoursWatchChanges, isHoursOff, isHoursSearched, jobWords, hoursPagesToRead, searchDue, searchReason, timesPagesToRead, type PageJob } from '@/lib/hoursJob'
-import { isListingPageWatch } from '@/lib/listingPageWatch'
+import { isListingPageWatch, pageReadsFor } from '@/lib/listingPageWatch'
 import { runAndRecord } from '@/lib/watchRunner'
 import { siteCategories } from '@/lib/watchFindings'
 import type { Watch } from '@/lib/watches'
@@ -270,6 +270,14 @@ export async function syncHoursWatches(reach: HoursReach = {}, ms = SEARCH_DEADL
   }
 }
 
+/** What makes a page's reading at Add its baseline: the job it was read
+ *  for, and the listing's own times or hours as approved (listedAs). Null for a kind of place whose pages aren't read. */
+export type PageBaseline = { job: PageJob; listedAs: string; at: string }
+export function pageBaseline(row: ResourceRow, category: CategoryConfig, now = Date.now()): PageBaseline | null {
+  const reads = pageReadsFor(category)
+  return reads ? { job: reads.kind, listedAs: listedAs(normalizeRow(row), reads), at: new Date(now).toISOString() } : null
+}
+
 /** The pages a place's times or hours were read from when it was added
  *  (placeDraft.ts, `pages`), made its sources as it is approved: each a
  *  page found, read from tonight on, and its search recorded as having
@@ -281,14 +289,35 @@ export async function syncHoursWatches(reach: HoursReach = {}, ms = SEARCH_DEADL
  *  search under its own clock. On a city nobody had tuned for, two shuls of
  *  three were left with nothing reading their times: each site "took too
  *  long to read", an hour after Add had read it. Returns how many were kept. */
-export async function keepPagesRead(community: string, place: { id: string; name: string }, website: string | null, pages: readonly { url: string; job: PageJob }[]): Promise<number> {
+export async function keepPagesRead(
+  community: string,
+  place: { id: string; name: string },
+  website: string | null,
+  pages: readonly { url: string; job: PageJob; hash?: string }[],
+  baseline?: PageBaseline | null,
+): Promise<number> {
   if (!pages.length) return 0
   const { watches, available } = await listWatches(community)
   if (!available) return 0
   let kept = 0
   for (const page of pages) {
     if (watches.some((w) => w.resourceId === place.id && w.url === page.url)) continue
-    if (await addWatch(community, { kind: 'website', url: page.url, resourceId: place.id, label: foundPageLabel(place.name, null), createdBy: HOURS_FOUND_CREATOR })) kept++
+    const w = await addWatch(community, { kind: 'website', url: page.url, resourceId: place.id, label: foundPageLabel(place.name, null), createdBy: HOURS_FOUND_CREATOR })
+    if (!w) continue
+    kept++
+    // The reading that filled the draft is this page's baseline: its
+    // fingerprint, and the listing it was read into. Its first night finds
+    // an unchanged page and a listing as it was compared, and leaves it
+    // (Dec 27: three of four new places got a card the night they were
+    // added, two for the second reading of an unchanged page differing
+    // from the first). A shul's page is read again when a new week comes
+    // into view, or its words change (pageFingerprint).
+    if (page.hash && baseline && baseline.job === page.job) {
+      await updateWatch(community, w.id, {
+        pageHash: page.hash,
+        lastCheck: { at: baseline.at, what: page.job, from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: baseline.listedAs },
+      })
+    }
   }
   for (const job of new Set(pages.map((p) => p.job))) await recordSearch(community, place, job, null, watches, website)
   return kept
