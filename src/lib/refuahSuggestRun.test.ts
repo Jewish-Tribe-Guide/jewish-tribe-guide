@@ -120,3 +120,28 @@ describe('suggestRefuahHospitals', () => {
     expect(got.ok && [got.suggested.length, got.left]).toEqual([1, 1])
   })
 })
+
+// The user, Dec 27: "I'm intrigued that the delaware hospital got spelled wrong. how is that possible if it's connected to google".
+describe('a suggested hospital’s name', () => {
+  const misspelt = { ...general, name: 'Springfield Genral Hospital' }
+  it('is Google’s when Google found the place it is tied to', async () => {
+    m.google.mockResolvedValue({ closed: false, line: 'Google: open (as "Springfield General Hospital").', placeId: 'place-1', name: 'Springfield General Hospital' })
+    await suggestRefuahHospitals('philly', { fetcher: refuah([misspelt]) })
+    expect((m.submit.mock.calls[0][1] as { name: string }).name).toBe('Springfield General Hospital')
+  })
+
+  it('is Refuah’s when Google didn’t find it, or tied it to no place', async () => {
+    m.google.mockResolvedValue({ closed: false, line: 'Google: couldn’t find it.' })
+    await suggestRefuahHospitals('philly', { fetcher: refuah([misspelt]) })
+    expect((m.submit.mock.calls[0][1] as { name: string }).name).toBe('Springfield Genral Hospital')
+  })
+
+  it('one suggested before under Google’s name isn’t suggested again under Refuah’s', async () => {
+    // An id as Refuah's are: twenty letters and digits or more.
+    const id = 'abcdefghij0123456789abcd'
+    records[id] = { ...(records.gen1 as object), _id: id }
+    m.earlier = [{ status: 'rejected', submitted_by: { name: REFUAH_WATCH_NAME }, payload: { category: 'hospital', name: 'Springfield General Hospital', source: { original: `On Refuah: ${refuahPageUrl(id)}. Refuah has 2 contacts for it.` } } }]
+    await suggestRefuahHospitals('philly', { fetcher: refuah([{ ...misspelt, _id: id }]) })
+    expect(m.submit).not.toHaveBeenCalled()
+  })
+})

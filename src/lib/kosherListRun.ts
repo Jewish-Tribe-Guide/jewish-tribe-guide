@@ -21,7 +21,9 @@ import { readAll } from '@/lib/readAll'
 
 /** `placeId`: the place Google found, to file with a new place, so
  *  approving it fills the listing from Google at once (the user, Nov 2). */
-export type GoogleSays = { closed: boolean; line: string; placeId?: string }
+/** `name`: Google's own name for that place, given with `placeId` and only
+ *  then: the name of the place the listing will be tied to. */
+export type GoogleSays = { closed: boolean; line: string; placeId?: string; name?: string }
 
 /** Whether Google says a place a list names is still open, as a line for
  *  its card. */
@@ -37,7 +39,7 @@ export async function askGoogleIfOpen(name: string, address: string): Promise<Go
   // Kept only when Google's name for it is the list's, as approval asks of
   // a place picked by address (withResolvedPlaceId): Find Place's first
   // answer can be the building, or the shop next door.
-  const place = g.name && namesOverlap(g.name, name) ? { placeId: g.placeId } : {}
+  const place = g.name && namesOverlap(g.name, name) ? { placeId: g.placeId, name: g.name } : {}
   if (g.businessStatus === 'CLOSED_TEMPORARILY') return { closed: false, line: `Google: temporarily closed${as}.`, ...place }
   return { closed: false, line: `Google: open${as}.`, ...place }
 }
