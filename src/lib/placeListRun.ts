@@ -26,7 +26,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -269,7 +269,8 @@ export async function runPlaceListWatch(
 
   // ── Places on the list the guide lacks ──────────────────────────────────
   const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address, phone: r.phone, details: r.details as Record<string, unknown> })), ...waiting]
-  // A maker or a bottler on the list isn't a place to add.
+  // (A maker, a bottler or an institution's kitchen is left out by the
+  // reading itself: the reader is asked, and its rows are not in `read`.)
   const refused = guide.refused ?? []
   // Nor one an admin has turned down as new, whoever suggested it.
   // Nor one the list names only under a certifier with a list of its own here.
@@ -277,7 +278,7 @@ export async function runPlaceListWatch(
   // confirm: a name alone isn't taken for a place the guide lacks, nor for
   // one that doesn't say the certifier (kclWatch.ts's rule, for any list).
   const bare = bareNames(read.places)
-  const lacking = bare ? [] : read.places.filter((p) => !notSomewhereToGo(p) && !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
+  const lacking = bare ? [] : read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
   let count = { drafted: 0, notReached: 0 }
   let unasked = false
@@ -303,7 +304,13 @@ export async function runPlaceListWatch(
   // ── Places that say its certifier and aren't on it ─────────────────────
   // Only from a list read whole, every name of it found in the page's own
   // words: a place the reader missed is not a place that left.
-  const standing = listStanding(who, read.places, guide.rows, guide.categories)
+  // On the list for this purpose: every row the list names, those the
+  // reading took for not a place to go included. The reader's answer to
+  // that is a judgement, and one night in two it left out a pretzel shop
+  // the guide has (the list exam, Dec 26): a place the list still names
+  // hasn't left it, whatever the reader makes of it.
+  const named = [...read.places, ...(read.namedNotToGo ?? []).map((name) => ({ name }))]
+  const standing = listStanding(who, named, guide.rows, guide.categories)
   const sure = read.whole && read.notOnPage === 0
   const held = sure && tooManyGone(standing.says.length, standing.gone.length)
   // One whose own page on the list is still linked from it hasn't left.

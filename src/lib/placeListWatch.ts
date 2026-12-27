@@ -2,9 +2,6 @@ import { selectValues, type CategoryConfig } from './categories'
 import { draftFieldsOf } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import type { ListedPlace } from './placeListRead'
-import { notSomewhereToGo } from './listHandRules'
-
-export { notSomewhereToGo }
 import type { Watch } from './watches'
 
 // ── A list of places given in Add's box, kept and read again (Dec 24) ─────

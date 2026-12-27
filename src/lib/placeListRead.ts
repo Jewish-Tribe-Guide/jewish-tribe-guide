@@ -56,7 +56,7 @@ List every place in this part, exactly as the page gives it. For each:
 - all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
 - not_kosher: what the page says isn't under the supervision, in few words, or ""
 - still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
-- own_people_only: true if the page's words (its name, kind or notes) show it is a kitchen or food service only for its own people, where a visitor can't buy food: a shul's, school's, camp's, nursing home's or hospital's kitchen, a dining hall for an institution's own students or residents, a meal program, a factory, a wholesaler, a supplier to other businesses; false if it's a place anyone can buy food from (a restaurant, bakery, store, supermarket, grocery, butcher, fish store, caterer, a café or dining hall on a campus, at a Hillel or in a shul that sells meals to visitors); a word in its name ("Factory", "Kitchen") or a list's label ("Cafe", "Restaurant") is not enough to say true: only words saying it doesn't sell to the public (manufacturing facility, wholesale, food program, members or residents only) do. A kitchen in a shul, school, camp or other institution ("Kosher Kitchen @ Congregation …") is true unless the page says it sells meals to visitors; a dining hall or café is not a kitchen; null if the words don't tell
+- own_people_only: true if the page's words (its name, kind, notes, or the heading it sits under) show it is not somewhere a member of the public goes to eat or to shop. Two sorts. (1) It makes, packs or supplies: a factory, a manufacturer, a bottler, a maker of a product ("Tofu bearing a symbol", "products with symbol only"), a wholesaler, a distributor or a supplier to other businesses. (2) It feeds the people of an institution: a shul's, school's, camp's or retreat centre's kitchen, a nursing home's, home for the aged's or hospital's, a meal or food program, a hotel listed for its kosher events or catering programme and not for a restaurant of its own. false if it's a place anyone can buy food from: a restaurant, takeout, bakery, ice cream or doughnut shop, store, supermarket, grocery, butcher, fish store, caterer, a café or dining hall on a campus, at a Hillel or in a shul that sells meals to visitors. A word in its name ("Factory", "Kitchen", "Products") or a list's label ("Cafe", "Restaurant") is not enough to say true: a pretzel shop called a "Pretzel Factory" and a bistro called a "Factory" sell to anyone. A kitchen in a shul, school, camp or other institution ("Kosher Kitchen @ Congregation …") is true unless the page says it sells meals to visitors; a dining hall or café is not a kitchen; null if the words don't tell
 
 Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
 
@@ -102,6 +102,13 @@ export type ListRead = {
   whole: boolean
   /** Left out by rule: no longer certified, or serving only its own people. */
   leftOut: number
+  /** Their names: what the reading took for not a place to go, or no
+   *  longer certified. For the exam, and for saying what was left out. */
+  leftOutNames?: string[]
+  /** Those of them the list still names and the reading took for not a
+   *  place to go: on the list all the same, so a guide place among them
+   *  hasn't left it (placeListRun.ts). */
+  namedNotToGo?: string[]
   /** Names the reading gave that the page's words don't have: dropped. */
   notOnPage: number
 }
@@ -133,7 +140,7 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   const kept = all.filter((p) => !dropped.includes(p))
   const words = bare(text)
   const places = kept.filter((p) => words.includes(bare(p.name)))
-  return { places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, notOnPage: kept.length - places.length }
+  return { places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
 }
 
 /** Two readings of one list as one: every place either gave, and for a
@@ -156,7 +163,11 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
       if ((cur === undefined || cur === null || cur === '') && v !== undefined && v !== null && v !== '') (had as Record<string, unknown>)[k] = v
     }
   }
-  return { ...a, places: [...out.values()], whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), notOnPage: Math.min(a.notOnPage, b.notOnPage) }
+  // Left out only when both readings left it out: one that either kept is a place.
+  const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.has(key(n)))
+  // Named by the list, whichever reading left it out: either is enough to know it is there.
+  const namedNotToGo = [...new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])])]
+  return { ...a, places: [...out.values()], whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
 
 /** A list read twice and made one (mergeListReads). */

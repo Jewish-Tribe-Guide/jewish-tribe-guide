@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { waitingNamedOnList, listAdds, listAddNote, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -183,7 +183,7 @@ describe('a place the list names that doesn’t say its certifier', () => {
   })
 })
 
-describe('the list’s own page for a place, and what isn’t a place to go', () => {
+describe('the list’s own page for a place', () => {
   const html = '<a href="/kosher/made-up-grill/">Made-up Grill</a> <a href="/kosher/elm-ice-oak-ave/">Elm Ice – Oak Ave.</a> <a href="/kosher/elm-ice-ash-plaza/">Elm Ice – Ash Plaza</a> <a href="https://elsewhere.example/x">Made-up Deli</a> <a href="/list">Made-up Bakery</a>'
   it('each place gets the page its own name links to: a branch its own, never another site’s or the list itself', () => {
     const got = withListLinks([{ name: 'Made-up Grill' }, { name: 'Elm Ice – Ash Plaza' }, { name: 'Elm Ice – Oak Ave.' }, { name: 'Made-up Deli' }, { name: 'Made-up Bakery' }, { name: 'Unlinked Cafe' }], html, 'https://vaad.example/list')
@@ -203,10 +203,6 @@ describe('the list’s own page for a place, and what isn’t a place to go', ()
     expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/other' }, guide)).toBe(false)
   })
 
-  it('a maker, a bottler or a wholesaler isn’t a place to add; a shop with products in its name is', () => {
-    expect([{ name: 'Made-up Bottling Group' }, { name: 'Fresh Curd', notes: 'Tofu bearing a symbol' }, { name: 'Betty Inc. (Wholesale – with symbol only)' }, { name: 'Made-up Foods', kind: 'Manufacturing facility' }].map(notSomewhereToGo)).toEqual([true, true, true, true])
-    expect([{ name: 'Made-up Nut Products' }, { name: 'Made-up Grill', kind: 'Restaurant', notes: 'Meat' }].map(notSomewhereToGo)).toEqual([false, false])
-  })
 })
 
 describe('a place whose own page on the list is still linked from it', () => {

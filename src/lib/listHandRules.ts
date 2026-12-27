@@ -17,8 +17,13 @@ import type { ListedPlace } from './placeListRead'
 //
 // 1. looksLikeList     is this page a list?             (the count of addresses)
 // 2. listedShop        is this row a shop?              (the list's word for it)
-// 3. notSomewhereToGo  is this row a place to go?       (maker, bottler, wholesaler)
-// 4. ownWords          which words of a name are its own (not "bakery", "grill")
+// 3. ownWords          which words of a name are its own (not "bakery", "grill")
+//
+// Taken out, Dec 26: "is this row a place to go?", a list of words for a
+// maker, a bottler, a wholesaler. Measured on the list exam it left out a
+// pretzel shop and a bistro for the word "Factory" in their names, and
+// caught nothing in Washington. The reader is asked instead, of each row
+// (placeListRead.ts, own_people_only), and its answer is what the exam marks.
 //
 // Not here, because they are not guesses: matching by a place's link,
 // phone or street number (sameListPlace), and every check of a reading
@@ -101,25 +106,7 @@ export function listedShop(p: Pick<ListedPlace, 'kind' | 'store_type'>): boolean
   return SHOP_WORD.test(called) && !EATING_WORD.test(called)
 }
 
-// ── 3. Is this row a place to go? ───────────────────────────────────────
-// Met: Keystone-K's list, Dec 25: a bottler, a tofu maker and a wholesaler
-// among its restaurants. Its page's words don't say which section a row
-// is in; its own reader read that from the page's styling.
-// Replaced by: the reader saying of each row whether a person goes there,
-// judged on the list exam (scripts/exam/listsNight.mts).
-
-/** A list entry that isn't somewhere to go: a maker, a bottler, a
- *  wholesaler. A certifier lists them beside its restaurants; a guide of
- *  places doesn't (Keystone-K's own reader left out "wholesale products, a
- *  tofu maker: not places to go"). By the list's own words for it: its
- *  name, what it is called, and what is said of its certification. */
-export function notSomewhereToGo(place: Pick<ListedPlace, 'name' | 'kind' | 'notes'>): boolean {
-  const said = `${place.name} ${place.kind ?? ''} ${place.notes ?? ''}`
-  // What it makes carries the symbol, not the place: "Tofu bearing a symbol", "Products with symbol only".
-  return /\b(manufactur\w*|wholesale\w*|factor(y|ies)|bottl\w*|distribut\w*|industrial|commissar\w*)\b|\b(with|bearing)\s+(a\s+|the\s+|our\s+)?symbol\b/i.test(said)
-}
-
-// ── 4. Which words of a name are its own? ───────────────────────────────
+// ── 3. Which words of a name are its own? ───────────────────────────────
 // Met: Keystone-K's list, Dec 25: "Roling's Bakery" and "Tasty Twisters
 // Bakery" share only "bakery". Used only beside a matching phone, to keep
 // a counter inside a shop from being taken for the shop.

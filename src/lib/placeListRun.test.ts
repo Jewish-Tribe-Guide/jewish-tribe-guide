@@ -141,6 +141,16 @@ describe('a list given in Add’s box, read again at night', () => {
     })
   })
 
+  // The list exam, Dec 26: one reading in two took a pretzel shop the guide has for a maker.
+  it('a guide place the list still names, which the reading took for not a place to go, hasn’t left the list', async () => {
+    const rows = [row('1', 'Made-up Pretzel Co', ['Made-up Vaad']), row('2', 'Made-up Deli', ['Made-up Vaad'])]
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Oak Cafe' }, { name: 'Ash Bakery' }], namedNotToGo: ['Made-up Pretzel Co'] }, { rows }) })
+    expect(out).toMatchObject({ ok: true })
+    // Only the deli, which the list doesn't name at all, gets a card.
+    expect(filedGone.map((f) => f.id)).toEqual(['2'])
+    expect(confirmed).toContain('1')
+  })
+
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
     const out = await runPlaceListWatch(watch, { aiReads: 0 }, { reach: reach({ places: [{ name: 'Made-up Grill' }] }) })
     expect(out).toEqual({ ok: true, filed: 0, skipped: true })

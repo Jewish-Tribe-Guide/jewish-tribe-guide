@@ -85,9 +85,14 @@ if (!existsSync(dir) || !readdirSync(dir).length) {
   process.exit(1)
 }
 const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
+// Which rows aren't somewhere to go, judged (exam/lists/pages/_not-to-go.json).
+type Marks = Record<string, { not: string[]; unsure: string[] } | string>
+const marksFile = path.join(dir, '_not-to-go.json')
+const marks: Marks = existsSync(marksFile) ? JSON.parse(readFileSync(marksFile, 'utf8')) : {}
+const visit = { not: 0, notOut: 0, wronglyOut: 0, go: 0 }
 const only = process.argv[2]
 const total = { key: 0, got: 0, extra: 0, whole: 0, cases: 0 }
-for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
+for (const file of readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort()) {
   const c = JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as Case
   if (only && !c.id.includes(only)) continue
   const t = Date.now()
@@ -106,6 +111,21 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json')).sort()) {
   console.log(`\n${c.id} (saved ${c.savedAt.slice(0, 10)}; key: ${c.key}): ${c.names.length - lacking.length} of ${c.names.length} names read; ${extra.length} the key doesn’t have; whole: ${read.whole}; ${Math.round((Date.now() - t) / 1000)}s`)
   if (lacking.length) console.log(`   lacking: ${lacking.slice(0, 12).join(' ; ')}${lacking.length > 12 ? ` … and ${lacking.length - 12} more` : ''}`)
   if (extra.length) console.log(`   not in the key: ${extra.slice(0, 12).join(' ; ')}${extra.length > 12 ? ` … and ${extra.length - 12} more` : ''}`)
+  // Not a place to go: what the reading itself leaves out, beside the marks.
+  const m = marks[c.id]
+  if (m && typeof m !== 'string') {
+    const out = read.leftOutNames ?? []
+    const isOut = (n: string) => near(same(n), new Set(out.map(same)))
+    const marked = (n: string, list: string[]) => near(same(n), new Set(list.map(same)))
+    const caught = m.not.filter(isOut)
+    const wrongly = out.filter((n) => !marked(n, m.not) && !marked(n, m.unsure))
+    visit.not += m.not.length
+    visit.notOut += caught.length
+    visit.wronglyOut += wrongly.length
+    visit.go += c.names.filter((n) => !marked(n, m.not) && !marked(n, m.unsure)).length
+    console.log(`   not places to go: ${caught.length} of ${m.not.length} left out${m.not.length > caught.length ? ` (kept: ${m.not.filter((n) => !isOut(n)).join(' ; ')})` : ''}; places to go left out by mistake: ${wrongly.length}${wrongly.length ? ` (${wrongly.join(' ; ')})` : ''}`)
+  }
 }
 console.log(`\nlists, the reading: ${total.got} of ${total.key} names read (${total.key ? Math.round((100 * total.got) / total.key) : 0}%) on ${total.cases} lists; ${total.extra} names the keys don’t have; ${total.whole} of ${total.cases} read whole`)
+if (visit.not) console.log(`lists, not a place to go (marks: ${marks.by}): ${visit.notOut} of ${visit.not} left out; ${visit.wronglyOut} of ${visit.go} places to go left out by mistake`)
 process.exit(0)
