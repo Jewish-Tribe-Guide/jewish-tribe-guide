@@ -43,7 +43,7 @@ export type PlaceDraft = {
   /** The pages of its own site its times or hours were read from: on
    *  approval they become the place's sources, read every night
    *  (hoursJobRun.ts, keepPagesRead). */
-  pages?: { url: string; job: 'hours' | 'times' }[]
+  pages?: { url: string; job: 'hours' | 'times'; hash?: string }[]
   /** A logo found on its site: offered, never taken on its own. */
   logo?: string
   /** Its own words, when it calls itself Messianic (saysMessianic.ts): not
@@ -195,7 +195,7 @@ export function readDraft(v: unknown): PlaceDraft | null {
   })
   const pages = (Array.isArray(o.pages) ? o.pages : []).flatMap((x) => {
     const g = x as Record<string, unknown> | null
-    return g && typeof g.url === 'string' && /^https?:\/\//.test(g.url) && (g.job === 'hours' || g.job === 'times') ? [{ url: g.url, job: g.job as 'hours' | 'times' }] : []
+    return g && typeof g.url === 'string' && /^https?:\/\//.test(g.url) && (g.job === 'hours' || g.job === 'times') ? [{ url: g.url, job: g.job as 'hours' | 'times', ...(typeof g.hash === 'string' && /^[a-f0-9]{16,}$/.test(g.hash) ? { hash: g.hash } : {}) }] : []
   })
   return { given: o.given, sources: o.sources as Record<string, DraftSource>, look, ...(pages.length ? { pages } : {}), ...(typeof o.logo === 'string' ? { logo: o.logo } : {}), ...(typeof o.notAShul === 'string' ? { notAShul: o.notAShul } : {}), ...(typeof o.said === 'string' && o.said.trim() ? { said: o.said } : {}) }
 }

@@ -1,3 +1,4 @@
+import { menuHash } from './menuWatch'
 import { randomUUID } from 'node:crypto'
 import type { CategoryConfig } from './categories'
 import { contactFields, readContacts as readPageContacts } from './contactRead'
@@ -34,7 +35,7 @@ export type ReadNowDraft = { name: string; address: string; phone: string; detai
 /** `pages`: the pages that were opened and read for it, and which job's
  *  they are: kept with the place, so upkeep reads the page its times came
  *  from and doesn't go looking for it again (Dec 27). */
-export type ReadNowAnswer = { state: 'done'; phone?: string; details: Record<string, unknown>; pages?: { url: string; job: 'hours' | 'times' }[] } | { state: 'none' | 'failed' | 'not-found' }
+export type ReadNowAnswer = { state: 'done'; phone?: string; details: Record<string, unknown>; pages?: { url: string; job: 'hours' | 'times'; /** The page's fingerprint as it was read, when it gave something: its baseline. */ hash?: string }[] } | { state: 'none' | 'failed' | 'not-found' }
 /** An email looked for (boards *14). */
 export type EmailNowAnswer =
   | { state: 'no-answer' }
@@ -99,16 +100,20 @@ async function readPagesNow(
   let details = { ...draft.details }
   let phone = draft.phone
   let opened = 0
-  const pages: string[] = []
+  const pages: { url: string; hash?: string }[] = []
   const read = (u: string) => readListingPage(u, { timezone: where.timezone, pictures: reads.kind === 'times', render }).catch(() => null)
   for (const u of urls) {
     const source = await read(u)
     if (!source) continue
     opened++
-    pages.push(u)
     const listing = blank(category, { ...draft, phone, details })
     const reading = await readPageFor(listing, category, reads, source, { apiKey, communityName, where })
     const got = reading.proposal?.submission as { phone?: unknown; details?: Record<string, unknown> } | undefined
+    // What it gave is on the draft, so this reading is the page's
+    // baseline: its fingerprint is kept, and its first night finds it
+    // unchanged (hoursJobRun.ts, keepPagesRead). A page that gave nothing
+    // has none, and is read on its first night as any page found is.
+    pages.push({ url: u, ...(got?.details && Object.keys(got.details).length ? { hash: menuHash(source) } : {}) })
     if (got?.details) details = { ...details, ...got.details }
     if (typeof got?.phone === 'string') phone = got.phone
     if (source.contacts) {
@@ -121,7 +126,7 @@ async function readPagesNow(
   }
   if (!opened) return { state: 'failed' }
   const got = answer(draft, phone, details)
-  return got.state === 'done' ? { ...got, pages: pages.map((u) => ({ url: u, job: reads.kind })) } : got
+  return got.state === 'done' ? { ...got, pages: pages.map((p) => ({ ...p, job: reads.kind })) } : got
 }
 
 /** The latest email from that address, read for the shul's times. */

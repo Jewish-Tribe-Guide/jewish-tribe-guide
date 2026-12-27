@@ -10,7 +10,7 @@ import { sendReviewActionNotification, sendStatusChangeDigest } from '@/lib/emai
 import { loadSyncableListing, syncOneListing } from '@/lib/syncListing'
 import { getResourceRowById } from '@/lib/resourceStore'
 import { getCategoryById } from '@/lib/categoryStore'
-import { keepPagesRead } from '@/lib/hoursJobRun'
+import { keepPagesRead, pageBaseline } from '@/lib/hoursJobRun'
 import { readDraft } from '@/lib/placeDraft'
 import { websiteKeyOf } from '@/lib/googleJob'
 import { listSubscribersForCategory } from '@/lib/subscriberStore'
@@ -128,7 +128,10 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
         if (!resource || !category) return
         const key = websiteKeyOf(category)
         const site = key ? (resource.details as Record<string, unknown> | null)?.[key] : null
-        await keepPagesRead(community.slug, { id: resource.id, name: resource.name }, typeof site === 'string' && site.trim() ? site.trim() : null, pagesRead)
+        // Approved as it was read: that reading is each page's baseline.
+        // One the admin changed first is compared with its pages tonight.
+        const asRead = body.payload === undefined && body.only === undefined
+        await keepPagesRead(community.slug, { id: resource.id, name: resource.name }, typeof site === 'string' && site.trim() ? site.trim() : null, pagesRead, asRead ? pageBaseline(resource, category, community.timezone) : null)
       } catch (err) {
         reportServerError('[admin/submissions/:id] Keeping the pages read failed:', err)
       }
