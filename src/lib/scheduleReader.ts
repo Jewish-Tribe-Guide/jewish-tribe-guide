@@ -1585,8 +1585,12 @@ export async function readRegular(
   },
 ): Promise<RegularReading & { model: string }> {
   const messages = regularMessages(source, days, shulName, { describe })
+  // The first reading these words got, whatever week it was read in
+  // (sameWords below). Recalled on every read, so it stays kept.
+  const words = ['the same words, whatever the week', regularMessages(source, { today: '', days: [] }, shulName, { describe })]
+  const first = memo?.recall(words, model, '')
   const kept = memo?.recall(messages, model, days.today)
-  if (kept !== undefined) return { ...tidyRegularReading(kept, source, days, newId), model }
+  if (kept !== undefined) return { ...sameWords(tidyRegularReading(kept, source, days, newId), first, source, days, newId), model }
   // Only the watch's reads, which are kept: a paste goes to a person.
   if (!memo) return { ...tidyRegularReading(await callReader(messages, { apiKey, model, fetchImpl }), source, days, newId), model }
   const tidied = (r: unknown) => tidyRegularReading(r, source, days, () => '')
@@ -1605,7 +1609,31 @@ export async function readRegular(
   const reading = tidyRegularReading(whole, source, days, newId)
   // Kept with the others only when they saw something it didn't.
   if (agreed) memo.keep(messages, model, days.today, reading.seenOnce ? whole : raw)
-  return { ...reading, model }
+  // And as these words' first reading, when they had none.
+  if (agreed && first === undefined) memo.keep(words, model, '', raw)
+  return { ...sameWords(reading, first, source, days, newId), model }
+}
+
+/** The same words give the same usual times, whatever week they are read
+ *  in. A page is asked again when a new week comes into view, for that
+ *  week's dated times, and the question holds the week's days, so the
+ *  whole answer came back afresh: the usual times with it. Measured Dec
+ *  27 on eight pages, each read once and then three times a week later
+ *  with nothing changed: the usual times differed in 12 of 24 (a kollel's
+ *  learning at 6:15 there and gone, a Friday night service by two names,
+ *  a line tagged winter then summer). Each difference is a card for an
+ *  admin about a page that didn't change.
+ *
+ *  So the first agreed reading of these words stands for their usual
+ *  times (those with no date), and what kind of message it is; a later
+ *  reading of the same words gives only its dated times. Words that
+ *  change are other words, read afresh. */
+function sameWords(reading: RegularReading, first: unknown, source: ScheduleSource, days: ReadingDays, newId: () => string): RegularReading {
+  if (first === undefined || first === null || typeof first !== 'object') return reading
+  const was = tidyRegularReading(first, source, days, newId)
+  const usual = was.times.filter((t) => !t.date)
+  if (!usual.length) return reading
+  return { ...reading, kind: was.kind, complete: was.complete, season: was.season, times: [...usual, ...reading.times.filter((t) => !!t.date)] }
 }
 
 /** What a reading says, for telling whether two readings agree: each
