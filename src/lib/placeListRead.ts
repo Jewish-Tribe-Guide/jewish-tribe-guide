@@ -39,6 +39,10 @@ export type ListedPlace = {
    *  can't tell, so the draft asks the admin (the owner, Dec 26: "I would
    *  if it's public but I think it's hard to know if it is"). */
   host?: string
+  /** Set here, never read off the page: of two readings, one took it for
+   *  not a place to go (a maker, a supplier, an institution's own kitchen)
+   *  and one for a place. Can't tell, so the draft asks (mergeListReads). */
+  toGoUnsure?: boolean
 }
 
 // A listing's own choices, as Philly's food page has them (Dec 21).
@@ -146,7 +150,7 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   const kept = all.filter((p) => !dropped.includes(p))
   const words = bare(text)
   // A host is the page's own words, or it isn't given.
-  const places = kept.filter((p) => words.includes(bare(p.name))).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
+  const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
   return { places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
 }
 
@@ -170,6 +174,12 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
       if ((cur === undefined || cur === null || cur === '') && v !== undefined && v !== null && v !== '') (had as Record<string, unknown>)[k] = v
     }
   }
+  // One reading kept it and the other left it out as not a place to go:
+  // kept, and said to be in doubt (Washington, Dec 26: a camp and a
+  // produce distributor were drafted as any restaurant on the nights one
+  // reading of two kept them).
+  const outOnce = new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])].map(key))
+  for (const [k, p] of out) if (outOnce.has(k)) p.toGoUnsure = true
   // Left out only when both readings left it out: one that either kept is a place.
   const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.has(key(n)))
   // Named by the list, whichever reading left it out: either is enough to know it is there.

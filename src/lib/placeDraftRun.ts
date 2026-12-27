@@ -83,7 +83,7 @@ export type FoundPlace = {
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
-  fromList?: { who: string; url: string; foodType?: string; /** The institution whose own dining hall or café the list shows this to be. */ host?: string }
+  fromList?: { who: string; url: string; foodType?: string; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -341,6 +341,17 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     // what that site says, and a person looks at it, with no second
     // witness.
     if (found.fromItsSite && found.address) sources.address = { from: 'site', url: found.website ?? undefined }
+    // Not on Maps, and the list gives its address or phone: the list is
+    // a witness to them, and they are filed as its word (Washington, Dec
+    // 26: a caterer's draft had neither, with both on the list's page).
+    if (!found.address && found.fromList?.address) {
+      found = { ...found, address: found.fromList.address }
+      sources.address = { from: 'list', url: found.fromList!.url }
+    }
+    if (!phone && found.fromList?.phone) {
+      phone = formatPhone(found.fromList.phone)
+      sources.phone = { from: 'list', url: found.fromList.url }
+    }
     doubts.push({ key: 'place', label: 'Google Maps', why: found.fromItsSite ? 'Not on Google Maps: found by its own website' : 'No place there has this website', kind: 'doubt' })
   }
 
@@ -381,6 +392,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
   // guide, and a list doesn't say which it is. Neither left out unseen nor
   // filed as any other place: the admin, who knows the town, says. A no
   // is remembered (refusedNew), so it is asked once.
+  if (found.fromList?.toGoUnsure) doubts.unshift({ key: 'kind', label: 'A place to go?', why: 'One reading of the list took it for a maker, a supplier or an institution’s own kitchen', kind: 'doubt' })
   if (found.fromList?.host) doubts.unshift({ key: 'kind', label: 'Open to the public?', why: `Part of ${found.fromList.host}: it may serve only its own people`, kind: 'doubt' })
   let notAShul: string | undefined
   if (kind === 'shul') {

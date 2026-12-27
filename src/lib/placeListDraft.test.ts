@@ -69,6 +69,33 @@ describe('a list given: each place on it, drafted', () => {
     expect(filed[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'On Another Vaad’s list, which isn’t one of this page’s choices', kind: 'doubt' })
   })
 
+  // Washington, Dec 26: a charity's bakery and its café, each on Maps at its own address, share a website.
+  it('two places on Maps that share a website are two drafts', async () => {
+    const filed: DraftSubmission[] = []
+    const site = { website: 'https://sunflower.example/' }
+    await draftList(list, base, reach([g('1', 'Made-up Sunflower Bakery', site), g('2', 'Cafe Made-up Sunflower', site)], [{ name: 'Made-up Sunflower Bakery' }, { name: 'Cafe Made-up Sunflower' }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => d.name).sort()).toEqual(['Cafe Made-up Sunflower', 'Made-up Sunflower Bakery'])
+  })
+
+  // Washington, Dec 26: a caterer not on Maps was drafted with no address, and the list gives one.
+  it('a place not on Maps is filed with the list’s own address and phone, only as its page writes them', async () => {
+    const filed: DraftSubmission[] = []
+    const page = { url: list.url, body: '<p>Made-up Caterers</p><p>12 Oak Rd</p><p>Phone: (215) 555-0100</p><p>Another Caterer</p>' }
+    const rows = [{ name: 'Made-up Caterers', address: '12 Oak Rd', city: 'Made-up City', state: 'PA', phone: '(215) 555-0100' }, { name: 'Another Caterer', address: '99 Invented Ave', phone: '(215) 555-0199' }]
+    const site = async (name: string) => ({ url: `https://${name.split(' ')[0].toLowerCase()}.example/`, body: `<title>${name}</title>` })
+    await draftList({ ...list, page }, base, reach([], rows, { findSite: vi.fn(async (name: string) => (await site(name)).url), open: vi.fn(async (u: string) => ({ url: u, body: `<title>${u.includes('made-up') ? 'Made-up Caterers' : 'Another Caterer'}</title>`, type: 'html' })) } as never), { ...forever, file: async (d) => void filed.push(d) })
+    const of = (name: string) => filed.find((d) => d.name === name)!
+    expect(of('Made-up Caterers')).toMatchObject({ address: '12 Oak Rd, Made-up City, PA', phone: '(215) 555-0100' })
+    expect(of('Made-up Caterers').draft.sources.address).toEqual({ from: 'list', url: list.url })
+    expect(of('Another Caterer')).toMatchObject({ address: '', phone: '' })
+  })
+
+  it('a row two readings disagreed about is drafted with that question first', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, base, reach([g('1', 'Made-up Camp')], [{ name: 'Made-up Camp', toGoUnsure: true }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed[0].draft.look[0]).toEqual({ key: 'kind', label: 'A place to go?', why: 'One reading of the list took it for a maker, a supplier or an institution’s own kitchen', kind: 'doubt' })
+  })
+
   // The owner, Dec 26: a campus dining hall belongs if it's public, and it's hard to know.
   it('an institution’s own dining hall is drafted with the question for the admin, first; another place has none', async () => {
     const drafts: DraftSubmission[] = []

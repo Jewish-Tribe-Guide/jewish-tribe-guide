@@ -6,6 +6,7 @@ import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
+import { samePlace } from './placeIdentity'
 import type { ListRead, ListedPlace } from './placeListRead'
 
 // ── A list given in Add's box: each place on it, drafted (Dec 24) ─────────
@@ -44,6 +45,15 @@ export async function draftList(
   // there (the rehearsal, Dec 24: Gourmet Glatt and KolSave were filed
   // under Food).
   const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
+  // The list's own address and phone for a row, only as its page writes
+  // them: a street the reading gave that the page doesn't have is no witness.
+  const words = htmlToText(list.page.body).replace(/\s+/g, ' ')
+  const onPage = (v?: string) => (v?.trim() && words.includes(v.trim().replace(/\s+/g, ' ')) ? v.trim() : '')
+  const said = (p: ListedPlace) => {
+    const street = onPage(p.address)
+    const address = street ? [street, p.city?.trim(), p.state?.trim()].filter(Boolean).join(', ') : ''
+    return { ...(address ? { address } : {}), ...(onPage(p.phone) ? { phone: onPage(p.phone) } : {}) }
+  }
   // What this run has filed, so two lines of one place file one draft.
   const filed: KnownPlace[] = []
   // A list can name one business several times, by its counters: a
@@ -78,11 +88,16 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}) },
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
-    if (filed.some((k) => (!!found.place && k.placeId === found.place.placeId) || (!!found.website && k.website === found.website))) return void count.waiting++
-    filed.push({ id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website })
+    // Which place it is, asked the one way (placeIdentity.ts). Until Dec
+    // 26 this asked its own: the same website was the same place, so a
+    // bakery and the café of the same charity, each on Maps at its own
+    // address, were one draft (Washington's Sunflower Bakery was lost).
+    const mine: KnownPlace = { id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website, address: found.place?.address ?? p.address ?? null, phone: found.place?.phone ?? p.phone ?? null }
+    if (filed.some((k) => samePlace(mine, k))) return void count.waiting++
+    filed.push(mine)
     // Past the quick mark its own site isn't read: the reach opens nothing.
     const quick = now() > opts.quickAfter
     const draft = await fillDraft(quick ? { ...found, home: null, website: found.website } : found, { community: where.community, shortExamples: where.shortExamples }, quick ? { ...reach, open: async () => null } : reach)
