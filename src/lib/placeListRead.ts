@@ -133,7 +133,7 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   const kept = all.filter((p) => !dropped.includes(p))
   const words = bare(text)
   const places = kept.filter((p) => words.includes(bare(p.name)))
-  return { places, whole: readWhole({ piecesFailed: failed, places: all.length, statedCount: stated }).whole, leftOut: dropped.length, notOnPage: kept.length - places.length }
+  return { places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, notOnPage: kept.length - places.length }
 }
 
 /** Two readings of one list as one: every place either gave, and for a
