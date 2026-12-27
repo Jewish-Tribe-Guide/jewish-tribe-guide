@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { addressOnPage, nameCarries, ownSiteFrom, ownWords, agencyChoice, isCalendarAddress, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
+import { carriesAt, addressOnPage, nameCarries, ownSiteFrom, ownWords, agencyChoice, isCalendarAddress, pageGivesAddress, linkedPages, listNames, mapsName, outLinks, readGiven, sameSite, siteName, splitGiven, SHUL_ABOUT_LINKS } from './placeDraftGiven'
 
 describe('what an admin gave', () => {
   it('tells a website, a Maps link and a name apart', () => {
@@ -142,5 +142,58 @@ describe('what a page says of itself, and what a web search answered', () => {
     // A sentence with a map link before the site: the site is still found.
     expect(ownSiteFrom('## [Madeup Mikvah](https://www.google.com/maps/search/Madeup+Mikvah) Its page is https://madeupshul.example/mikvah.html.')).toBe('https://madeupshul.example/mikvah.html')
     expect(ownSiteFrom('## [Madeup Mikvah](https://www.google.com/maps/search/Madeup+Mikvah) is at 200 Broadway.')).toBeNull()
+  })
+})
+
+// A city never read (Memphis, Dec 26): "Zayde’s NYC Deli" was given, and
+// Google's "NYC Deli & Market", a corner shop, was drafted for it.
+describe('a name is matched by the word it begins with', () => {
+  const where = { region: 'Elmtown, PA' }
+  it('a place that has the rest of the name and not its first word is another place', () => {
+    expect(nameCarries('ELM Deli & Market', 'Zev’s ELM Deli Elmtown', where)).toBe(false)
+    expect(nameCarries('Zev’s ELM Deli', 'Zev’s ELM Deli Elmtown', where)).toBe(true)
+    // A longer name still allows a word left out, never its first.
+    expect(nameCarries('Made-up Israel of Oak Park', 'Made-up Israel of the Oak Park Area', where)).toBe(true)
+    expect(nameCarries('Israel of the Oak Park Area', 'Made-up Israel of the Oak Park Area', where)).toBe(false)
+  })
+
+  it('a "The" the list writes and Google leaves off is not the word a name begins with', () => {
+    expect(nameCarries('Oak Barrel Poultry Co', 'The Oak Barrel Poultry Company', where)).toBe(true)
+    expect(nameCarries('Barrel Poultry Co', 'The Oak Barrel Poultry Company', where)).toBe(false)
+  })
+})
+
+// Memphis's mikvah, Dec 26: its address was on its own page, after a
+// welcome, with a space before the comma, and was not read.
+describe('an address a little way down a place’s own page', () => {
+  it('is read past a welcome, and with a space left before its comma', () => {
+    const page = `Made-up Mikvah HOURS DONATE MAKE RESERVATION BECOME A MEMBER Welcome to the newly designed Made-up Mikvah at Elm Street Shul If you have any questions, please contact the Rabbi 555 683 7485 New Modern Design Handicap Accessible Mikvah Location 400 S. Oak Road Elmtown , PA 19000 USA 555 625 1016`
+    expect(addressOnPage(page, 'Made-up Mikvah')).toBe('400 S. Oak Road, Elmtown, PA 19000')
+  })
+})
+
+// Washington, Dec 26: two drafts said "Its site gives another" address
+// when the site gave the same one.
+describe('a site that gives Google’s address, written its own way', () => {
+  it('a number with a letter after it, and a street named by one letter', () => {
+    expect(pageGivesAddress('Visit us at 1370B Elmwood Dr., Elmtown, PA 19000', '1370B Elmwood Dr, Elmtown, PA 19000, USA')).toBe(true)
+    expect(pageGivesAddress('5787\n2801 N Street, NW Elmtown, DC 20007', '2801 N St NW, Elmtown, DC 20007, USA')).toBe(true)
+    // Another street at the same number is still another address.
+    expect(pageGivesAddress('2801 Oak Street, Elmtown', '2801 N St NW, Elmtown, DC 20007, USA')).toBe(false)
+  })
+})
+
+// Washington's directory, Dec 26: places written out on the list and short
+// on Maps, at the very same address, were left off Maps.
+describe('a place found at the address a list gives, under a name that begins the same', () => {
+  const where = { region: 'Elmtown, PA' }
+  it('is that place, though the list writes more of the name or spells it its own way', () => {
+    expect(carriesAt('Holy Elm!', '1331 Oak Dr, Elmtown, PA 19000, USA', 'Holy Elm Kosher Chinese Takeout, 1331 Oak Drive, Elmtown, PA', where)).toBe(true)
+    expect(carriesAt('Signature Caterers', '5412 Ash Rd, Elmtown, PA 19000, USA', 'Signature Catering, 5412 Ash Road, Elmtown', where)).toBe(true)
+  })
+  it('is not, at another address, under another name at that address, or with no address given', () => {
+    expect(carriesAt('Holy Elm!', '77 Far Rd, Elmtown, PA', 'Holy Elm Kosher Chinese Takeout, 1331 Oak Drive, Elmtown, PA', where)).toBe(false)
+    expect(carriesAt('Oak Pizza', '1331 Oak Dr, Elmtown, PA', 'Holy Elm Kosher Chinese Takeout, 1331 Oak Drive, Elmtown, PA', where)).toBe(false)
+    expect(carriesAt('Holy Elm!', '1331 Oak Dr, Elmtown, PA', 'Holy Elm Kosher Chinese Takeout', where)).toBe(false)
   })
 })

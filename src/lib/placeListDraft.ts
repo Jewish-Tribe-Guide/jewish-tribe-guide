@@ -3,10 +3,12 @@ import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
 import { agencyNamed } from './kosherAgencies'
-import { draftFieldsOf, hechsherPage } from './placeDraft'
+import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
+import { samePlace } from './placeIdentity'
 import type { ListRead, ListedPlace } from './placeListRead'
+import { namesCertifiers } from './placeListWatch'
 
 // ── A list given in Add's box: each place on it, drafted (Dec 24) ─────────
 // The user: "A list is a list of places", and "isn't it all just adding
@@ -21,7 +23,7 @@ import type { ListRead, ListedPlace } from './placeListRead'
 // read in full (their own sites too); once `quickAfter` has passed the
 // rest are filed with what Google and the list give, their sites unread.
 
-export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; notReached: number; whole: boolean }
+export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; notReached: number; whole: boolean }
 
 /** Places off one list drafted at a time: each asks Google and may draw
  *  its site in a browser. */
@@ -36,17 +38,31 @@ export async function draftList(
   const now = opts.now ?? Date.now
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
   // A list that names a certifier for its places: a row with none read is given none.
-  const named = read.places.some((p) => !!p.agency?.trim())
-  const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notReached: 0, whole: read.whole }
+  const named = namesCertifiers(read.places)
+  const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: read.whole }
   // A list of places a certifier names goes on a page with a hechsher: a
   // bakery or a grocery on it is still one of its places. Where the page
   // of shops has one too, what the list's own word calls a shop goes
   // there (the rehearsal, Dec 24: Gourmet Glatt and KolSave were filed
   // under Food).
   const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
+  // The list's own address and phone for a row, only as its page writes
+  // them: a street the reading gave that the page doesn't have is no witness.
+  const words = htmlToText(list.page.body).replace(/\s+/g, ' ')
+  const onPage = (v?: string) => (v?.trim() && words.includes(v.trim().replace(/\s+/g, ' ')) ? v.trim() : '')
+  const said = (p: ListedPlace) => {
+    const street = onPage(p.address)
+    const address = street ? [street, p.city?.trim(), p.state?.trim()].filter(Boolean).join(', ') : ''
+    return { ...(address ? { address } : {}), ...(onPage(p.phone) ? { phone: onPage(p.phone) } : {}) }
+  }
   // What this run has filed, so two lines of one place file one draft.
   const filed: KnownPlace[] = []
-  const queue = [...read.places]
+  // A list can name one business several times, by its counters: a
+  // supermarket, its bakery, its caterer (Washington's directory, Dec 26).
+  // They are one place on Maps and one draft, so the row that calls it a
+  // shop goes first: a supermarket with a bakery is a supermarket, and it
+  // was filed under Food for its bakery.
+  const queue = [...read.places].sort((a, b) => Number(listedShop(b)) - Number(listedShop(a)))
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) return void count.notReached++
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
@@ -54,13 +70,38 @@ export async function draftList(
     if (!got || !got.ok) {
       if (got?.why === 'listed') count.listed++
       else if (got?.why === 'waiting') count.waiting++
-      else count.notFound++
+      else {
+        count.notFound++
+        count.notFoundNames.push(p.name)
+      }
       return
     }
-    const found = { ...got.found, fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}) } }
+    // Where the list's own words don't say what kind of place it is (a
+    // directory with its kinds as tabs: Washington's, Dec 26, where two
+    // supermarkets were filed under Food), Google's kinds say whether it
+    // is a shop.
+    const unsaid = !p.kind?.trim() && !p.store_type?.trim()
+    // And a place Google calls a supermarket is one whichever of its
+    // counters the row names: the list's readings differ from night to
+    // night in which row comes first and what it is called (the third
+    // Washington run still filed two supermarkets by their bakery rows).
+    const types = got.found.place?.types ?? []
+    const shops = got.found.place && (types.includes('supermarket') || (unsaid && isShopByGoogle(types))) ? hechsherPage(where.categories, true) : null
+    const found = {
+      ...got.found,
+      ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
+      // Not on Maps: named as the list names it, not by its name and address run together.
+      ...(got.found.place ? {} : { name: p.name.trim() }),
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...said(p) },
+    }
     // Found while another of the same place was being found: one draft.
-    if (filed.some((k) => (!!found.place && k.placeId === found.place.placeId) || (!!found.website && k.website === found.website))) return void count.waiting++
-    filed.push({ id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website })
+    // Which place it is, asked the one way (placeIdentity.ts). Until Dec
+    // 26 this asked its own: the same website was the same place, so a
+    // bakery and the café of the same charity, each on Maps at its own
+    // address, were one draft (Washington's Sunflower Bakery was lost).
+    const mine: KnownPlace = { id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website, address: found.place?.address ?? p.address ?? null, phone: found.place?.phone ?? p.phone ?? null }
+    if (filed.some((k) => samePlace(mine, k))) return void count.waiting++
+    filed.push(mine)
     // Past the quick mark its own site isn't read: the reach opens nothing.
     const quick = now() > opts.quickAfter
     const draft = await fillDraft(quick ? { ...found, home: null, website: found.website } : found, { community: where.community, shortExamples: where.shortExamples }, quick ? { ...reach, open: async () => null } : reach)
@@ -95,7 +136,11 @@ const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical
  *  Grocery where it has one): empty when there's none or nothing to add. */
 export function withCertifier(categories: readonly CategoryConfig[], who: string): { category: CategoryConfig; added: string }[] {
   const name = who.trim().replace(/\s+/g, ' ').slice(0, 80)
-  if (!name || (!agencyNamed(name) && !SAYS_CERTIFIER.test(name))) return []
+  // One word that only says what such a body does ("Kashrus", a page's
+  // title on Washington's Vaad's site, Dec 26) names nobody: it became a
+  // choice visitors could filter by.
+  const words = name.split(/\s+/).filter((w) => /[a-z]/i.test(w))
+  if (!name || (!agencyNamed(name) && (!SAYS_CERTIFIER.test(name) || words.length < 2))) return []
   return categories.flatMap((page) => {
     const field = page.active !== false ? draftFieldsOf(page).hechsher : null
     if (!field || agencyChoice(name, field.options ?? [])) return []

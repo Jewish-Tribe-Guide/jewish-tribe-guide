@@ -111,3 +111,14 @@ describe('two readings of one list, as one', () => {
   })
 })
 
+// Washington, Dec 26: a camp and a produce distributor, kept by one reading of two.
+describe('two readings that disagree on whether a row is a place to go', () => {
+  it('keep it, and say it is in doubt; one both kept is in none', async () => {
+    const { mergeListReads } = await import('./placeListRead')
+    const a = { places: [{ name: 'Made-up Camp' }, { name: 'Elm Street Bagels' }], whole: true, leftOut: 0, notOnPage: 0, leftOutNames: [], namedNotToGo: [] }
+    const b = { places: [{ name: 'Elm Street Bagels' }], whole: true, leftOut: 1, notOnPage: 0, leftOutNames: ['Made-up Camp'], namedNotToGo: ['Made-up Camp'] }
+    const got = mergeListReads(a as never, b as never)
+    expect(got.places.find((p) => p.name === 'Made-up Camp')?.toGoUnsure).toBe(true)
+    expect(got.places.find((p) => p.name === 'Elm Street Bagels')?.toGoUnsure).toBeUndefined()
+  })
+})

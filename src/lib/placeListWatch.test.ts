@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { waitingNamedOnList, listAdds, listAddNote, notSomewhereToGo, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { namesCertifiers, waitingNamedOnList, listAdds, listAddNote, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -183,7 +183,7 @@ describe('a place the list names that doesn’t say its certifier', () => {
   })
 })
 
-describe('the list’s own page for a place, and what isn’t a place to go', () => {
+describe('the list’s own page for a place', () => {
   const html = '<a href="/kosher/made-up-grill/">Made-up Grill</a> <a href="/kosher/elm-ice-oak-ave/">Elm Ice – Oak Ave.</a> <a href="/kosher/elm-ice-ash-plaza/">Elm Ice – Ash Plaza</a> <a href="https://elsewhere.example/x">Made-up Deli</a> <a href="/list">Made-up Bakery</a>'
   it('each place gets the page its own name links to: a branch its own, never another site’s or the list itself', () => {
     const got = withListLinks([{ name: 'Made-up Grill' }, { name: 'Elm Ice – Ash Plaza' }, { name: 'Elm Ice – Oak Ave.' }, { name: 'Made-up Deli' }, { name: 'Made-up Bakery' }, { name: 'Unlinked Cafe' }], html, 'https://vaad.example/list')
@@ -203,10 +203,6 @@ describe('the list’s own page for a place, and what isn’t a place to go', ()
     expect(knownByName({ name: 'New York Bagel', link: 'https://vaad.example/kosher/other' }, guide)).toBe(false)
   })
 
-  it('a maker, a bottler or a wholesaler isn’t a place to add; a shop with products in its name is', () => {
-    expect([{ name: 'Made-up Bottling Group' }, { name: 'Fresh Curd', notes: 'Tofu bearing a symbol' }, { name: 'Betty Inc. (Wholesale – with symbol only)' }, { name: 'Made-up Foods', kind: 'Manufacturing facility' }].map(notSomewhereToGo)).toEqual([true, true, true, true])
-    expect([{ name: 'Made-up Nut Products' }, { name: 'Made-up Grill', kind: 'Restaurant', notes: 'Meat' }].map(notSomewhereToGo)).toEqual([false, false])
-  })
 })
 
 describe('a place whose own page on the list is still linked from it', () => {
@@ -261,7 +257,8 @@ describe('a list that names a certifier for each place', () => {
 
   // Dev, Dec 25: a real run read no certifier for one bakery, and it was to be given the list's own.
   it('a row with no certifier read, on a list that names them, says nothing: not the list’s own, not confirmed, not gone', () => {
-    const list = [{ name: 'Made-up Grill', agency: 'Made-up Vaad' }, { name: 'Elm Street Bagels' }, { name: 'Oak Cafe', agency: '' }]
+    // Most of its rows name one: a list that names them (namesCertifiers).
+    const list = [{ name: 'Made-up Grill', agency: 'Made-up Vaad' }, { name: 'Ash Bakery', agency: 'Other Vaad' }, { name: 'Pine Deli', agency: 'Other Vaad' }, { name: 'Elm Street Bagels' }, { name: 'Oak Cafe', agency: '' }]
     const rows = [place('1', 'Made-up Grill', ['Made-up Vaad']), place('2', 'Elm Street Bagels', ['Other Vaad']), place('3', 'Oak Cafe', ['Made-up Vaad'])]
     expect(rowCerts({}, 'Made-up Vaad', options, [], true)).toEqual([])
     expect(listAdds('Made-up Vaad', list, rows, [three])).toEqual([])
@@ -301,5 +298,20 @@ describe('a waiting shop that the list names', () => {
     const waiting = [{ id: 'w1', payload: { name: 'Made-up Glatt', category: 'shops', details: {} } }, { id: 'w2', payload: { name: 'Elm Market', category: 'shops', details: { isKosher: 'Kosher Items' } } }]
     const got = waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', [{ name: 'Made-up Glatt' }, { name: 'Elm Market' }], waiting, [shops])
     expect(got.map((w) => [w.id, (w.payload.details as Record<string, unknown>).cert, (w.payload.details as Record<string, unknown>).isKosher])).toEqual([['w1', 'Made-up Vaad', 'Kosher Store'], ['w2', 'Made-up Vaad', 'Kosher Items']])
+  })
+})
+
+// Live, Dec 27: Keystone-K's first night on this reader confirmed 1 place of 38.
+describe('one row read with a certifier of its own, on a list that names none', () => {
+  const page = { id: 'food', label: 'Food', pluralLabel: 'Food', active: true, detailFields: [{ key: 'kosherCert', type: 'select', label: 'Kosher Certification', holds: 'hechsher', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] } as never
+  const listing = (id: string, name: string) => ({ id, name, category: 'food', status: 'approved', address: '', phone: '', anchor_id: 'c', distance: null, details: { kosherCert: ['Made-up Vaad'] } }) as never
+  it('doesn’t silence the rest: every place the list names is still confirmed', () => {
+    const rows = [{ name: 'Elm Street Bagels' }, { name: 'Oak Cafe' }, { name: 'Ash Bakery' }, { name: 'Made-up Water Ice', agency: 'Made-up Vaad' }]
+    const got = listStanding('Made-up Vaad', rows, [listing('1', 'Elm Street Bagels'), listing('2', 'Oak Cafe'), listing('3', 'Made-up Water Ice')], [page])
+    expect(got.agree.sort()).toEqual(['1', '2', '3'])
+  })
+  it('a list that names a certifier on most rows is still one that names them', () => {
+    expect(namesCertifiers([{ agency: 'A' }, { agency: 'B' }, { agency: '' }])).toBe(true)
+    expect(namesCertifiers([{ agency: 'A' }, {}, {}, {}])).toBe(false)
   })
 })

@@ -1,3 +1,4 @@
+import { sameSpot } from './placeMatch'
 // ── What an admin gave, and what a site's pages say by code (Dec 24) ──────
 // The draft's parts that read words without the AI (placeDraft.ts): what
 // kind of thing was typed, a website's own name, the pages a site keeps
@@ -161,11 +162,15 @@ const STREET_WORD = /^(?:n|s|e|w|ne|nw|se|sw|north|south|east|west|st|street|ave
 export function pageGivesAddress(pageText: string, address: string | null | undefined): boolean {
   const first = address?.split(',')[0]?.trim() ?? ''
   const number = first.match(/^(\d+)/)?.[1]
-  const street = first.replace(/^\d+[a-z]?(?:-\d+[a-z]?)?\s+/i, '').split(/\s+/).find((w) => !STREET_WORD.test(w) && /[a-z]/i.test(w))
+  const parts = first.replace(/^\d+[a-z]?(?:-\d+[a-z]?)?\s+/i, '').split(/\s+/)
+  // A street named by one letter is its name, not a direction: "2801 N St
+  // NW" is on N Street (Washington, Dec 26: flagged as another address).
+  const street = parts.find((w) => !STREET_WORD.test(w) && /[a-z]/i.test(w)) ?? (/^[a-z]$/i.test(parts[0] ?? '') ? parts[0] : undefined)
   if (!number || !street) return false
   const word = street.toLowerCase().replace(/[^a-z0-9]/g, '')
   const text = pageText.toLowerCase()
-  for (const m of text.matchAll(new RegExp(`\\b${number}\\b`, 'g'))) {
+  // A letter after the number is part of it: "1370B Lamberton Dr".
+  for (const m of text.matchAll(new RegExp(`\\b${number}[a-z]?\\b`, 'g'))) {
     if (text.slice(m.index, m.index + 60).replace(/[^a-z0-9 ]/g, '').split(/\s+/).slice(1, 5).includes(word)) return true
   }
   return false
@@ -211,7 +216,8 @@ export function ownWords(asked: string, where: { address?: string | null; region
 
 /** Whether a place found carries the name given: every one of its own
  *  words for a name of one or two, most of them (three of four, two of
- *  three) for a longer one, to allow a "The" or an "of the" spelled out.
+ *  three) for a longer one, to allow a "The" or an "of the" spelled out,
+ *  and always the word the name begins with.
  *  A name with no words of its own ("Lawrence Mikvah") is matched by its
  *  whole text, as before. */
 export function nameCarries(foundName: string, asked: string, where: { address?: string | null; region?: string | null } = {}): boolean {
@@ -222,7 +228,30 @@ export function nameCarries(foundName: string, asked: string, where: { address?:
     return all.length > 0 && all.every((w) => has.has(w))
   }
   const found = own.filter((w) => has.has(w)).length
+  // The word a name begins with is the one that says which place it is:
+  // "Zayde's NYC Deli" is not "NYC Deli & Market", though that has two of
+  // its three words (a city never read, Dec 26: a corner shop was drafted
+  // for a kosher deli, with nothing to say it might be wrong).
+  // Not "The", "A" or "An", which a list writes and Google leaves off: with
+  // those counted, "The Pit Barrel Poultry Company" wasn't Google's "Pit
+  // Barrel Poultry Co" (Washington's list, Dec 26, the day this was added).
+  const first = own.find((w) => !/^(?:the|and|for|von|van|del|los|las)$/.test(w))
+  if (first && !has.has(first)) return false
   return own.length <= 2 ? found === own.length : found >= Math.ceil(own.length * 0.6)
+}
+
+/** Whether a place found is the one given by a name and its address (a
+ *  list's row): at the address given, and carrying the word the name
+ *  begins with. A list writes a name out ("Holy Chow Kosher Chinese
+ *  Takeout", "Signature Catering") where Maps has it short or spelled its
+ *  own way ("Holy Chow!", "Signature Caterers"); the address settles it
+ *  (Washington's directory, Dec 26: five such places were left off Maps). */
+export function carriesAt(foundName: string, foundAddress: string | null | undefined, asked: string, where: { region?: string | null } = {}): boolean {
+  const [name, ...rest] = asked.split(',')
+  const at = rest.join(',').trim()
+  if (!at || !foundAddress || !sameSpot(at, foundAddress)) return false
+  const first = ownWords(name, where).find((w) => !/^(?:the|and|for)$/.test(w))
+  return !!first && nameWords(foundName).some((w) => w === first || (first.length >= 5 && (w.startsWith(first.slice(0, 5)) || first.startsWith(w.slice(0, 5)))))
 }
 
 const STREET_END = String.raw`(?:St|Street|Ave|Avenue|Rd|Road|Blvd|Boulevard|Dr|Drive|Ln|Lane|Way|Pl|Place|Ct|Court|Pike|Hwy|Highway|Pkwy|Parkway|Tpke|Turnpike)`
@@ -246,11 +275,14 @@ export function addressOnPage(pageText: string, after?: string): string | null {
     const [first, second] = own.map((w) => w.replace(/s$/, '(?:s|th)'))
     const at = text.toLowerCase().replace(/[’']/g, '').search(new RegExp(second ? String.raw`\b${first}\b[^.]{0,40}?\b${second}\b` : String.raw`\b${first}\b`))
     if (at < 0) return null
-    text = text.slice(at, at + 260)
+    // Far enough to pass a welcome and reach "Location" (a mikvah's own
+    // page, Dec 26), near enough to stay with this place on a page of several.
+    text = text.slice(at, at + 420)
   }
   const number = String.raw`\b(\d{1,5}(?:-\d{1,4})?[A-Z]?\s+`
   const town = String.raw`([A-Z][A-Za-z.’'-]{1,20}(?:\s[A-Z][A-Za-z.’'-]{1,20}){0,2}?)`
-  const end = String.raw`,?\s+([A-Z]{2})\b\.?(?:,?\s+(\d{5})(?:-\d{4})?\b)?`
+  // "Memphis , TN": a page's markup can leave a space before the comma.
+  const end = String.raw`\s*,?\s+([A-Z]{2})\b\.?(?:,?\s+(\d{5})(?:-\d{4})?\b)?`
   // The street's own word ends it ("12 Oak Street Rivertown NY 11000").
   const typed = text.match(new RegExp(`${number}[A-Za-z0-9][A-Za-z0-9 .’'-]{0,36}?\\b${STREET_END}\\b\\.?),?\\s+${town}${end}`))
   // Or a comma does ("200 Broadway, Lawrence, NY 11559").

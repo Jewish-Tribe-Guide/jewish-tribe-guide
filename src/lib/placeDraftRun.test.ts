@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fillDraft, findGiven, lookAtGiven, type DraftReach, type FoundPlace } from './placeDraftRun'
+import { fillDraft, findGiven, keptAddress, lookAtGiven, type DraftReach, type FoundPlace } from './placeDraftRun'
 import type { CategoryConfig } from './categories'
 import type { PlaceSync } from './googlePlaces'
 
@@ -253,14 +253,25 @@ describe('what a thing given would be taken for, before it’s sent', () => {
       expect(pageIs.mock.calls[0][1]).toEqual([{ url: 'https://council.example/places', says: 'Certified Establishments' }, { url: 'https://council.example/files/List-2027.pdf', says: 'See Complete Listing' }])
     })
 
+    // Washington's Vaad's list, Dec 26: named "Kashrus", for its page's title.
+    it('the list is named for whose it is, where the page says, and for its title only when nothing does', async () => {
+      const pageIs = vi.fn(async () => ({ kind: 'list' as const }))
+      const named = reach({ pages: { 'https://council.example/places': places }, pageIs, listOwner: vi.fn(async () => 'Vaad Harabanim of Greater Elmtown') })
+      expect(await findGiven('council.example/places', where, named)).toMatchObject({ why: 'list', name: 'Vaad Harabanim of Greater Elmtown' })
+      const unnamed = reach({ pages: { 'https://council.example/places': places }, pageIs, listOwner: vi.fn(async () => null) })
+      expect(await findGiven('council.example/places', where, unnamed)).toMatchObject({ why: 'list', name: 'Made-up Council' })
+    })
+
     it('a linked page that isn’t a list itself leaves the site one place', async () => {
       const r = reach({ pages: site, pageIs: vi.fn(async (text: string) => (text.includes('Where to eat') ? { kind: 'place' as const } : { kind: 'links' as const, url: 'https://council.example/places', file: false })) })
       expect(await lookAtGiven('council.example', r.open, r.pageIs)).toEqual({ kind: 'place', by: 'website', name: 'Made-up Council' })
     })
 
-    it('a list that is a file is said to be one, and nothing is drafted from it', async () => {
+    // Dec 26: the nightly run reads a list from its file, so the page that
+    // links it is kept as the list. Until then: "Its list is a file".
+    it('a list that is a file: the page given is the list to keep, since the file’s address changes with each edition', async () => {
       const r = reach({ pages: site, pageIs: vi.fn(async () => ({ kind: 'links' as const, url: 'https://council.example/files/List-2027.pdf', file: true })) })
-      expect(await findGiven('council.example', where, r)).toEqual({ ok: false, why: 'list-file', name: 'Made-up Council' })
+      expect(await findGiven('council.example', where, r)).toMatchObject({ ok: false, why: 'list', name: 'Made-up Council', home: { url: 'https://council.example/' } })
       expect(r.search).not.toHaveBeenCalled()
     })
 
@@ -393,6 +404,15 @@ describe('filling the draft', () => {
     expect(none.details.womenTevillah).toBeUndefined()
   })
 
+  // Memphis's mikvah (Dec 26): its page is one of an app for many mikvahs,
+  // which keeps which one you came for in the browser. Its Hours screen
+  // opened on its own is nobody's, and the draft said "No hours found".
+  it('a mikvah whose hours are on a screen that only opens from inside its site says so', async () => {
+    const m = found({ kind: 'mikvah', category: mikvahs, name: 'Made-up Mikvah', website: 'https://booking.example/madeupmikvah', place: null, home: { url: 'https://booking.example/home', body: words } })
+    const d = await fillDraft(m, { community }, reach({ pages: { 'https://booking.example/madeupmikvah': words } }))
+    expect(d.draft.look.find((l) => l.key === 'women_s_hours')?.why).toBe('Its hours are on a screen of its site that only opens from inside it. Not read')
+  })
+
   it('a place Google doesn’t have is said so, first', async () => {
     const d = await fillDraft(found({ how: 'website', place: null, address: '', phone: '' }), { community }, reach({ pages: { 'https://madeupshul.example/': words } }))
     expect(d.draft.look[0]).toEqual({ key: 'place', label: 'Google Maps', why: 'No place there has this website', kind: 'doubt' })
@@ -404,5 +424,19 @@ describe('filling the draft', () => {
     const r = reach({ pages: { 'https://madeupshul.example/': words }, readPages: vi.fn(async () => { throw new Error('down') }), movement: vi.fn(async () => { throw new Error('down') }) })
     const d = await fillDraft(found({}), { community }, r)
     expect(d.draft.look.map((l) => l.why)).toEqual(['Its pages couldn’t be read', 'Its site doesn’t say'])
+  })
+})
+
+// A city never read (Memphis, Dec 26): its mikvah's page is one of an app
+// for many mikvahs, which shows the page and then calls its address
+// "/home". Saved as that, the draft's website led to nobody's page.
+describe('the address kept for a place’s own page', () => {
+  it('is the one searched for when the site’s app has dropped the page’s own path', () => {
+    expect(keptAddress('https://www.booking.example/elmtownmikvah', 'https://www.booking.example/home')).toBe('https://www.booking.example/elmtownmikvah')
+  })
+  it('is where it ended up otherwise: a site that moved, a page that keeps its path, a home page', () => {
+    expect(keptAddress('http://old.example/hours', 'https://new.example/hours')).toBe('https://new.example/hours')
+    expect(keptAddress('https://shul.example/mikvah', 'https://www.shul.example/mikvah/')).toBe('https://www.shul.example/mikvah/')
+    expect(keptAddress('http://shul.example/', 'https://www.shul.example/welcome')).toBe('https://www.shul.example/welcome')
   })
 })

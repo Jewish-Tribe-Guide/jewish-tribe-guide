@@ -26,7 +26,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, notSomewhereToGo, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -92,6 +92,9 @@ export type ListRunReach = {
    *  False when it's no longer waiting (decided meanwhile). */
   amend: (community: string, id: string, payload: ResourceSubmission, note: string | null) => Promise<boolean>
 }
+
+/** What a run says when a list's page gave it no place at all. */
+export const NO_PLACES_READ = 'Read no places from this list; its page may have changed. Nothing filed.'
 
 /** The files a page links (PDFs), by their addresses. */
 export function listFiles(html: string, base: string): string[] {
@@ -240,7 +243,7 @@ export async function runPlaceListWatch(
   const reading = await reach.readList(who, url, text)
   // The list's own page for each place, from the page's links.
   const read = { ...reading, places: withListLinks(reading.places, page.body, page.url ?? url) }
-  if (read.places.length === 0) return { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' }
+  if (read.places.length === 0) return { ok: false, error: NO_PLACES_READ }
 
   const guide = await reach.guide(community, url)
   const byId = new Map(guide.categories.map((c) => [c.id, c]))
@@ -266,7 +269,8 @@ export async function runPlaceListWatch(
 
   // ── Places on the list the guide lacks ──────────────────────────────────
   const names = [...guide.rows.map((r) => ({ name: r.name, address: r.address, phone: r.phone, details: r.details as Record<string, unknown> })), ...waiting]
-  // A maker or a bottler on the list isn't a place to add.
+  // (A maker, a bottler or an institution's kitchen is left out by the
+  // reading itself: the reader is asked, and its rows are not in `read`.)
   const refused = guide.refused ?? []
   // Nor one an admin has turned down as new, whoever suggested it.
   // Nor one the list names only under a certifier with a list of its own here.
@@ -274,9 +278,9 @@ export async function runPlaceListWatch(
   // confirm: a name alone isn't taken for a place the guide lacks, nor for
   // one that doesn't say the certifier (kclWatch.ts's rule, for any list).
   const bare = bareNames(read.places)
-  const lacking = bare ? [] : read.places.filter((p) => !notSomewhereToGo(p) && !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
+  const lacking = bare ? [] : read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
-  let count = { drafted: 0, notReached: 0 }
+  let count: { drafted: number; notReached: number; notFoundNames?: string[] } = { drafted: 0, notReached: 0 }
   let unasked = false
   if (tonight.length) {
     // No Google to find them on: left, and said (below).
@@ -300,7 +304,13 @@ export async function runPlaceListWatch(
   // ── Places that say its certifier and aren't on it ─────────────────────
   // Only from a list read whole, every name of it found in the page's own
   // words: a place the reader missed is not a place that left.
-  const standing = listStanding(who, read.places, guide.rows, guide.categories)
+  // On the list for this purpose: every row the list names, those the
+  // reading took for not a place to go included. The reader's answer to
+  // that is a judgement, and one night in two it left out a pretzel shop
+  // the guide has (the list exam, Dec 26): a place the list still names
+  // hasn't left it, whatever the reader makes of it.
+  const named = [...read.places, ...(read.namedNotToGo ?? []).map((name) => ({ name }))]
+  const standing = listStanding(who, named, guide.rows, guide.categories)
   const sure = read.whole && read.notOnPage === 0
   const held = sure && tooManyGone(standing.says.length, standing.gone.length)
   // One whose own page on the list is still linked from it hasn't left.
@@ -370,7 +380,16 @@ export async function runPlaceListWatch(
         : notReached
           ? `${notReached} new ${notReached === 1 ? 'place waits' : 'places wait'} for the next reading.`
         : undefined
-  const check = { ...listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences }), from: 'page' as const, ...(note ? { note } : {}) }
+  // What the list names and no draft was made for, by name: a list of 44
+  // gave 31 drafts and nothing said which rows were missing (Washington,
+  // Dec 26). One the guide has is not missing.
+  const notFound = count.notFoundNames ?? []
+  // One the other reading kept is among the list's places, and drafted
+  // with the question: not left out.
+  const kept = new Set(read.places.map((p) => p.name.trim().toLowerCase()))
+  const notToGo = (read.namedNotToGo ?? []).filter((name) => !kept.has(name.trim().toLowerCase()) && !knownByName({ name }, names))
+  const counted = listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences })
+  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}) }, from: 'page' as const, ...(note ? { note } : {}) }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.

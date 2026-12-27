@@ -371,6 +371,25 @@ describe('Places', () => {
       await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Made-up VaadFood · 1 place']))
     })
 
+    // Dec 26, the user: "Yes, show it".
+    it('one list names the rows of it that got no draft, and why; a list with none says nothing', async () => {
+      const vaad = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Made-up Vaad', status: 'Read Dec 23', bad: false, page: '', watch: { id: 'w9', active: true, url: 'https://vaad.example/list', notFound: ['Nowhere Doughnuts', 'Elm Sourdough'], notToGo: ['Made-up Bottling Co'] } }], fixes: [], lastAt: null }
+      window.history.replaceState(null, '', '/philly/admin/places?lists=Made-up%20Vaad')
+      vi.mocked(fetchJson).mockImplementation(async (url) => {
+        const u = String(url)
+        if (u.includes('/api/admin/listings')) return { ok: true, places: [], categories: [] }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: [] }
+        if (u.includes('watches/events')) return { ok: true, sources: [] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [] }
+        if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
+        return { ok: true, available: true, kinds: [vaad], off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
+      })
+      renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
+      const head = await screen.findByTestId('one-list')
+      expect(within(head).getByTestId('list-not-found')).toHaveTextContent('Not found: Nowhere Doughnuts, Elm Sourdough')
+      expect(within(head).getByTestId('list-not-to-go')).toHaveTextContent('Left out, not somewhere to go: Made-up Bottling Co')
+    })
+
     it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {
       const user = userEvent.setup()
       renderFood('?lists=Keystone-K')
@@ -380,6 +399,8 @@ describe('Places', () => {
       expect(screen.queryByRole('button', { name: 'Open Charlie' })).toBeNull()
       expect(within(head).getByRole('link', { name: 'keystone.example/list' })).toHaveAttribute('href', 'https://keystone.example/list')
       expect(head).not.toHaveTextContent(/read|watch|Dec 23/i)
+      expect(within(head).queryByTestId('list-not-found')).toBeNull()
+      expect(within(head).queryByTestId('list-not-to-go')).toBeNull()
       // No search or filters here: it's the list's own screen.
       expect(screen.queryByRole('searchbox')).toBeNull()
       const posted = () => vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))

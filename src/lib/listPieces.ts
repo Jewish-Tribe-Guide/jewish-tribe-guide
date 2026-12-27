@@ -86,9 +86,13 @@ export function joinPieces<T extends Read>(pieces: readonly (readonly T[])[]): T
 /** Whether a reading can stand for the whole list: every piece came back,
  *  and the count agrees with the page's own when it gives one. A reading
  *  that can't is never used to say a place has left the list. */
-export function readWhole(read: { piecesFailed: number; places: number; statedCount?: number | null }): { whole: boolean; why: string | null } {
+export function readWhole(read: { piecesFailed: number; places: number; statedCount?: number | null; /** Rows read, before one place listed twice is counted once. */ rows?: number }): { whole: boolean; why: string | null } {
   if (read.piecesFailed) return { whole: false, why: `${read.piecesFailed} part${read.piecesFailed === 1 ? '' : 's'} of the list couldn’t be read` }
-  if (read.statedCount && read.statedCount !== read.places) return { whole: false, why: `the page says ${read.statedCount} places, and ${read.places} were read` }
+  // A page counts its rows, and may list one place twice, under two kinds:
+  // its count agrees with the rows read, not with the places (Washington's
+  // directory says 46 and has 44 places, Dec 26; it was never whole, so
+  // nothing could ever be said to have left it).
+  if (read.statedCount && read.statedCount !== read.places && read.statedCount !== read.rows) return { whole: false, why: `the page says ${read.statedCount} places, and ${read.places} were read` }
   return { whole: true, why: null }
 }
 

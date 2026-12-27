@@ -105,3 +105,50 @@ export async function readPageIs(text: string, links: readonly PageLink[], { api
   } catch {}
   return checkPageIs(raw, text, links)
 }
+
+// ── Whose list is it? ──────────────────────────────────────────────────────
+// A list is named for the body that keeps it, since its places take that
+// name as their certifier. The name used to be the page's own title, and
+// Washington's Vaad's list, on a page titled "Kashrus", put "Kashrus" on
+// 28 places and into the guide's choices (Dec 26). The reader says whose
+// list it is, in the page's own words; code keeps it only when those words
+// are on the page.
+
+export function listOwnerMessages(text: string): unknown[] {
+  return [
+    {
+      role: 'system',
+      content: `You are shown the words of a web page that lists places, or links to such a list: the places a kosher certifier certifies, or a directory someone keeps. Say whose list it is: the full name of the body that keeps or certifies it, exactly as the page writes it ("Vaad Harabanim of Greater Elmtown", "Elmtown Kosher"). Not a page's heading ("Kashrus", "Establishments", "Directory"), not a slogan, not one of the places. If the page doesn't name it, say null. Never work a name out.
+
+Answer in JSON: {"who":"…"} or {"who":null}.`,
+    },
+    { role: 'user', content: text.slice(0, MAX_TEXT) },
+  ]
+}
+
+/** The reader's answer, kept only when the page says it in those words,
+ *  and it is a name: two words or more, of a sensible length. */
+export function checkListOwner(raw: unknown, text: string): string | null {
+  const who = raw && typeof raw === 'object' ? (raw as { who?: unknown }).who : null
+  if (typeof who !== 'string') return null
+  const name = who.trim().replace(/\s+/g, ' ')
+  if (name.length < 5 || name.length > 80 || name.split(' ').length < 2) return null
+  return plain(text).includes(plain(name)) ? name : null
+}
+
+export async function readListOwner(text: string, { apiKey, model = DEFAULT_READER_MODEL, fetchImpl = fetch }: { apiKey: string; model?: string; fetchImpl?: typeof fetch }): Promise<string | null> {
+  const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model, response_format: { type: 'json_object' }, messages: listOwnerMessages(text) }),
+    signal: AbortSignal.timeout(30_000),
+  })
+  if (!res.ok) return null
+  const body = (await res.json().catch(() => ({}))) as { choices?: { message?: { content?: string } }[] }
+  try {
+    return checkListOwner(JSON.parse(body.choices?.[0]?.message?.content ?? '{}'), text)
+  } catch {
+    return null
+  }
+}
+

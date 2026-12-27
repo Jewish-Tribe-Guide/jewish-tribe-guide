@@ -79,7 +79,10 @@ export type WatchCheck = {
   queue: 'filed' | 'before' | 'waiting' | null
   /** Anything else worth a line: days left to the newsletter, say. */
   note?: string
-  list?: { listed: number; matching: number; differences: number; filed: number }
+  /** `notFound`, `notToGo`: rows of the list no draft was made for, by
+   *  name: not found on Maps or the web, or taken for not somewhere to go
+   *  (a maker, a hotel's events programme). Shown under the list in Places. */
+  list?: { listed: number; matching: number; differences: number; filed: number; notFound?: string[]; notToGo?: string[] }
   /** A shul's page: the parts of its times it gave (timesParts.ts), for
    *  Shul times' Reads to name it by. */
   parts?: PartGiven[]

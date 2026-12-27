@@ -201,3 +201,14 @@ describe('a sentence that only sends the reader round the site (Dec 23, the thir
   })
 })
 
+// Washington's mikvah, Dec 26 ("refresh the webpage…" kept as a note), and the
+// exam's AJU case ("hours will be changing… stay tuned"). What decides it is
+// the reader's answer, marked by the mikvah exam; this only keeps the question asked.
+describe('what a note never takes: the website’s own housekeeping', () => {
+  it('is asked of the reader', async () => {
+    const { sectionNotesPrompt } = await import('./sectionNotes')
+    const asked = sectionNotesPrompt([{ key: 'womenNotes', label: 'Women' }])
+    expect(asked).toContain('a line about the website and not the place')
+    expect(asked).toContain("hours will change which doesn't give the new hours")
+  })
+})

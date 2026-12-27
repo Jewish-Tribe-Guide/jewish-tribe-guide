@@ -17,6 +17,7 @@ const m = vi.hoisted(() => ({
   listWatches: vi.fn(),
   addWatch: vi.fn(),
   runAndRecord: vi.fn(),
+  removeWatch: vi.fn(),
   previewEventsSource: vi.fn(),
   afterCallbacks: [] as Array<() => unknown>,
 }))
@@ -31,7 +32,8 @@ vi.mock('@/lib/googlePlaces', () => ({ canAskGoogle: m.canAskGoogle }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: vi.fn() }))
 vi.mock('@/lib/placeListDraft', () => ({ withCertifier: m.withCertifier }))
-vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch }))
+vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch, removeWatch: m.removeWatch }))
+vi.mock('@/lib/placeListRun', () => ({ NO_PLACES_READ: 'Read no places from this list; its page may have changed. Nothing filed.' }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: m.runAndRecord }))
 vi.mock('@/lib/eventsRun', () => ({ previewEventsSource: m.previewEventsSource }))
 vi.mock('@/lib/placeDraftRun', () => ({ findGiven: m.findGiven, lookAtGiven: m.lookAtGiven, fillDraft: m.fillDraft, draftReach: () => ({ close: m.close, open: vi.fn() }) }))
@@ -53,6 +55,7 @@ beforeEach(() => {
   m.listPendingSubmissions.mockResolvedValue([])
   m.listWatches.mockResolvedValue({ available: true, watches: [] })
   m.addWatch.mockResolvedValue({ id: 'w-new' })
+  m.runAndRecord.mockResolvedValue({ outcome: { ok: true, filed: 0 } })
   m.previewEventsSource.mockResolvedValue({ ok: true, title: 'Made-up Shul’s calendar', kind: 'calendar', found: 4 })
   m.listResourcesForAdmin.mockResolvedValue([
     { id: 'l1', name: 'Made-up Deli', status: 'approved', category: 'restaurant', details: { verifiedPlaceId: 'p1', website: 'https://deli.example/', s: 'Deli sandwiches' } },
@@ -153,6 +156,31 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     expect(m.runAndRecord).toHaveBeenCalledWith({ id: 'w-new' }, undefined, undefined, { full: true })
     expect(m.close).toHaveBeenCalledTimes(1)
     expect(m.updateCategory).not.toHaveBeenCalled()
+  })
+
+  // A city never read, Dec 26: a directory of certifiers was taken for a
+  // list, kept, and read no places, that night and every night after.
+  it('a page taken for a list that gives no place at all isn’t kept, and the choice added for it is taken back', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
+    m.withCertifier.mockReturnValue([{ category: withIt, added: 'Made-up Vaad' }])
+    m.runAndRecord.mockResolvedValue({ outcome: { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' } })
+    await send({ given: 'vaad.example/list' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.removeWatch).toHaveBeenCalledWith('philly', 'w-new')
+    // The page's fields as they were before the choice was added.
+    const [, page, back] = m.updateCategory.mock.calls.at(-1) as [string, string, { fields: { key: string }[] }]
+    expect(page).toBe('restaurant')
+    expect(back.fields.some((f) => f.key === 'kosherCert')).toBe(false)
+    expect(m.updateCategory).toHaveBeenCalledTimes(2)
+  })
+
+  it('a list that fails some other way, or reads its places, is kept', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.runAndRecord.mockResolvedValue({ outcome: { ok: false, error: 'Couldn’t open this list' } })
+    await send({ given: 'vaad.example/list' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.removeWatch).not.toHaveBeenCalled()
   })
 
   it('the same list given again says it’s already added, and nothing is read', async () => {

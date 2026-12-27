@@ -2,9 +2,6 @@ import { selectValues, type CategoryConfig } from './categories'
 import { draftFieldsOf } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import type { ListedPlace } from './placeListRead'
-import { notSomewhereToGo } from './listHandRules'
-
-export { notSomewhereToGo }
 import type { Watch } from './watches'
 
 // ── A list of places given in Add's box, kept and read again (Dec 24) ─────
@@ -113,8 +110,14 @@ export function anothersToSay(place: { agency?: string | null }, ownLists: reado
   return said.length > 0 && said.every((a) => !!agencyChoice(a, theirs))
 }
 
-/** Whether a list names a certifier for its places: any row of it does. */
-export const namesCertifiers = (places: readonly { agency?: string | null }[]) => places.some((p) => !!p.agency?.trim())
+/** Whether a list names a certifier for its places: most of its rows do.
+ *  Until Dec 27 any one row did, and one reading in four gives a single
+ *  row of Keystone-K's own list a certifier (its own, from that row's
+ *  words): the whole list was then taken for one that names a certifier
+ *  per place, its other 47 rows said nothing, and its first night on live
+ *  confirmed 1 place of 38 and filed nothing. A list that names them
+ *  (Mekor's) does on nearly every row. */
+export const namesCertifiers = (places: readonly { agency?: string | null }[]) => places.filter((p) => !!p.agency?.trim()).length * 2 > places.length
 
 export function rowCerts(place: { agency?: string | null }, who: string, options: readonly { value: string; label?: string }[], ownLists: readonly string[] = [], named = false): string[] {
   const own = agencyChoice(who, options)

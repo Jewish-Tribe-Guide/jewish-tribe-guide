@@ -141,6 +141,23 @@ describe('a list given in Add’s box, read again at night', () => {
     })
   })
 
+  // The list exam, Dec 26: one reading in two took a pretzel shop the guide has for a maker.
+  it('a guide place the list still names, which the reading took for not a place to go, hasn’t left the list', async () => {
+    const rows = [row('1', 'Made-up Pretzel Co', ['Made-up Vaad']), row('2', 'Made-up Deli', ['Made-up Vaad'])]
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Oak Cafe' }, { name: 'Ash Bakery' }], namedNotToGo: ['Made-up Pretzel Co'] }, { rows }) })
+    expect(out).toMatchObject({ ok: true })
+    // Only the deli, which the list doesn't name at all, gets a card.
+    expect(filedGone.map((f) => f.id)).toEqual(['2'])
+    expect(confirmed).toContain('1')
+  })
+
+  // Washington, Dec 26: 44 rows, 31 drafts, and nothing said which were missing.
+  it('says by name which rows it made no draft for, and why', async () => {
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Nowhere Doughnuts' }], namedNotToGo: ['Made-up Bottling Co', 'Elm Street Bagels'] }, {}, [g('p1', 'Elm Street Bagels')]) })
+    // The bagel shop, which one reading of two kept, is drafted: not left out.
+    expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notFound: ['Nowhere Doughnuts'], notToGo: ['Made-up Bottling Co'] })
+  })
+
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
     const out = await runPlaceListWatch(watch, { aiReads: 0 }, { reach: reach({ places: [{ name: 'Made-up Grill' }] }) })
     expect(out).toEqual({ ok: true, filed: 0, skipped: true })

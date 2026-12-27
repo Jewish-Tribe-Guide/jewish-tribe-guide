@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { checkPageIs, pageLinks, readPageIs } from './pageIsList'
+import { checkListOwner, checkPageIs, pageLinks, readPageIs } from './pageIsList'
 
 // Made-up pages throughout.
 const list = 'Made-up Vaad\nPlaces we certify\nMade-up Grill\nElm Street Bagels\nCafé Olé\nThe Made-up Bakery'
@@ -51,5 +51,20 @@ describe('asking the reader', () => {
   it('a reader that fails or answers nonsense leaves the page one place', async () => {
     expect(await readPageIs(list, [], { apiKey: 'k', fetchImpl: answer({}, false) })).toEqual({ kind: 'place' })
     expect(await readPageIs(list, [], { apiKey: 'k', fetchImpl: answer('not json') })).toEqual({ kind: 'place' })
+  })
+})
+
+// Washington's Vaad's list, Dec 26: on a page titled "Kashrus", every place
+// was given "Kashrus" as its certifier.
+describe('whose list it is, the reader’s answer checked', () => {
+  const page = 'Kashrus\nThe Vaad Harabanim of Greater Elmtown certifies the establishments below.\nBrowse all establishments'
+  it('is kept when the page says it in those words', () => {
+    expect(checkListOwner({ who: 'Vaad Harabanim of Greater Elmtown' }, page)).toBe('Vaad Harabanim of Greater Elmtown')
+    expect(checkListOwner({ who: 'vaad harabanim  of greater elmtown' }, page)).toBe('vaad harabanim of greater elmtown')
+  })
+  it('is nobody when the page doesn’t say it, or it is one word, or no answer', () => {
+    expect(checkListOwner({ who: 'Elmtown Kosher Council' }, page)).toBeNull()
+    expect(checkListOwner({ who: 'Kashrus' }, page)).toBeNull()
+    for (const raw of [{ who: null }, {}, null, 'Vaad']) expect(checkListOwner(raw, page)).toBeNull()
   })
 })

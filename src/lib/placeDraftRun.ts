@@ -8,10 +8,10 @@ import { agencyNamed, listLinksOn } from './kosherAgencies'
 import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
-import { draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
-import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName } from './placeDraftGiven'
+import { sellsFoodByGoogle, draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
+import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
-import { pageLinks, readPageIs, type PageIs, type PageLink } from './pageIsList'
+import { pageLinks, readListOwner, readPageIs, type PageIs, type PageLink } from './pageIsList'
 import { samePlace } from './placeIdentity'
 import { schedulesKey } from './schedules'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
@@ -51,6 +51,8 @@ export type DraftReach = {
    *  of their addresses (pageIsList.ts): a list, a page that links to its
    *  list, or one place. Without it, one place, as before Dec 25. */
   pageIs?: (text: string, links: readonly PageLink[]) => Promise<PageIs>
+  /** Whose list a page is, in its own words, or null (pageIsList.ts). */
+  listOwner?: (text: string) => Promise<string | null>
   /** A short link's long one. */
   follow: (url: string) => Promise<string>
   /** The place's own website, from a web search for its name (webFind.ts):
@@ -81,7 +83,7 @@ export type FoundPlace = {
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
-  fromList?: { who: string; url: string; foodType?: string }
+  fromList?: { who: string; url: string; foodType?: string; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -100,9 +102,6 @@ export type FindAnswer =
    *  24: "isn't it all just adding one link?"). */
   | { ok: false; why: 'calendar'; url: string }
   | { ok: false; why: 'list'; name: string; home: Page }
-  /** Its list is a file its page links to (a PDF): found, and not read
-   *  here yet. */
-  | { ok: false; why: 'list-file'; name: string }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
 
@@ -124,6 +123,19 @@ async function listOn(home: Page, reach: Pick<DraftReach, 'open' | 'pageIs'>): P
   const words = htmlToText(linked.body)
   if (looksLikeList(words)) return { page: linked }
   return (await reach.pageIs(words, []).catch((): PageIs => ({ kind: 'place' }))).kind === 'list' ? { page: linked } : null
+}
+
+/** The address to keep for a page: where it ended up, unless that is the
+ *  same site with the page's own path gone from it. */
+export function keptAddress(asked: string, opened: string): string {
+  try {
+    const [a, o] = [new URL(asked), new URL(opened)]
+    const path = a.pathname.replace(/\/+$/, '')
+    const sameSite = a.hostname.replace(/^www\./, '') === o.hostname.replace(/^www\./, '')
+    return sameSite && path.length > 1 && !o.pathname.toLowerCase().includes(path.toLowerCase()) ? asked : opened
+  } catch {
+    return opened
+  }
 }
 
 /** What a thing given would be taken for, said before it's sent (Add's
@@ -171,8 +183,19 @@ export async function findGiven(
     // A page that lists places, or links to its list, is a list, each
     // place its own draft.
     const list = where.onePlace ? null : await listOn(home, reach)
-    if (list && 'file' in list) return { ok: false, why: 'list-file', name }
-    if (list) return { ok: false, why: 'list', name, home: list.page }
+    // A list kept as a file: the page given is what is kept and read each
+    // night, since the file's own address changes with each edition, and
+    // the run reads the file from it (placeListRun's listBehind, Dec 26;
+    // until then the Add box could only say the list was a file).
+    if (list) {
+      const kept = 'file' in list ? home : list.page
+      // Whose list it is, in the page's own words, where a reader can be
+      // asked: its places take that name as their certifier, and a page's
+      // title ("Kashrus") is not one.
+      const words = kept === home ? htmlToText(home.body) : `${htmlToText(home.body)}\n${htmlToText(kept.body)}`
+      const owner = reach.listOwner ? await reach.listOwner(words).catch(() => null) : null
+      return { ok: false, why: 'list', name: owner ?? name, home: kept }
+    }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
     // (Google had Mekor Habracha under an older web address, Dec 24). A
@@ -203,7 +226,7 @@ export async function findGiven(
     // was taken for a neighbour, "The Far Rockaway - Lawrence Community
     // Mikvah", whose hours were then filled in. Google's guess at anything
     // else is not what was asked for.
-    const hit = found.find((c) => nameCarries(c.name, said, { address: c.address, region }))
+    const hit = found.find((c) => nameCarries(c.name, said, { address: c.address, region })) ?? found.find((c) => carriesAt(c.name, c.address, said, { region }))
     place = hit ? await reach.place(hit.placeId) : null
     website = place?.website ?? null
     // The way a person finds it (the user, Dec 24): search the web for its
@@ -218,7 +241,11 @@ export async function findGiven(
       const own = ownWords(said, { address: place?.address, region })
       const saysIt = !!page && (nameCarries(siteName(page.body), said, { address: place?.address, region }) || (own.length > 0 && own.every((w) => text.toLowerCase().includes(w))))
       if (page && saysIt && (!place || pageGivesAddress(text, place.address))) {
-        website = page.url
+        // The address that leads to it. A site that is one app for many
+        // places shows a place's page and then calls its own address
+        // "/home" (a mikvah's booking site, Dec 26): opened afresh, that
+        // address is nobody's. The address searched for still leads there.
+        website = keptAddress(url!, page.url)
         home = page
         if (!place) {
           // Maps, asked again by what the site says: a place there at the
@@ -314,6 +341,17 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     // what that site says, and a person looks at it, with no second
     // witness.
     if (found.fromItsSite && found.address) sources.address = { from: 'site', url: found.website ?? undefined }
+    // Not on Maps, and the list gives its address or phone: the list is
+    // a witness to them, and they are filed as its word (Washington, Dec
+    // 26: a caterer's draft had neither, with both on the list's page).
+    if (!found.address && found.fromList?.address) {
+      found = { ...found, address: found.fromList.address }
+      sources.address = { from: 'list', url: found.fromList!.url }
+    }
+    if (!phone && found.fromList?.phone) {
+      phone = formatPhone(found.fromList.phone)
+      sources.phone = { from: 'list', url: found.fromList.url }
+    }
     doubts.push({ key: 'place', label: 'Google Maps', why: found.fromItsSite ? 'Not on Google Maps: found by its own website' : 'No place there has this website', kind: 'doubt' })
   }
 
@@ -350,6 +388,15 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     return 'done'
   }
 
+  // An institution's own dining hall or café: public ones belong in the
+  // guide, and a list doesn't say which it is. Neither left out unseen nor
+  // filed as any other place: the admin, who knows the town, says. A no
+  // is remembered (refusedNew), so it is asked once.
+  // Google's own word for the place, where it has one: on Maps, for a
+  // page of places to eat or shop, and Google calls it neither.
+  if (kind === 'food' && g?.types?.length && !sellsFoodByGoogle(g.types)) doubts.unshift({ key: 'kind', label: 'A place to go?', why: 'Google Maps doesn’t call it a place that sells food, or a shop', kind: 'doubt' })
+  else if (found.fromList?.toGoUnsure) doubts.unshift({ key: 'kind', label: 'A place to go?', why: 'One reading of the list took it for a maker, a supplier or an institution’s own kitchen', kind: 'doubt' })
+  if (found.fromList?.host) doubts.unshift({ key: 'kind', label: 'Open to the public?', why: `Part of ${found.fromList.host}: it may serve only its own people`, kind: 'doubt' })
   let notAShul: string | undefined
   if (kind === 'shul') {
     const messianic = saysMessianic(found.name, text)
@@ -459,7 +506,12 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     const sections = hoursSections(category, f.namedHours.map((x) => x.key))
     const given = sections.filter((s) => [s.hours, s.notes].some((k) => k && k in sources))
     for (const s of given) if (s.section !== s.hours) details[s.section] = true
-    if (!given.length && f.namedHours.length) blanks.push({ key: f.namedHours[0].key, label: 'Hours', why: site(state === 'failed' ? 'Its pages couldn’t be read' : 'No hours found on its site'), kind: 'blank' })
+    // A site that is one app for many places keeps which one you came for
+    // in the browser (keptAddress): its Hours screen, opened on its own, is
+    // nobody's. Said as that, not as "no hours" (Memphis's mikvah, Dec 26;
+    // known since the Dec 22 trial, and not yet read).
+    const rewritten = !!home && !!found.website && home.url !== found.website && keptAddress(found.website, home.url) === found.website
+    if (!given.length && f.namedHours.length) blanks.push({ key: f.namedHours[0].key, label: 'Hours', why: site(state === 'failed' ? 'Its pages couldn’t be read' : rewritten ? 'Its hours are on a screen of its site that only opens from inside it. Not read' : 'No hours found on its site'), kind: 'blank' })
   }
 
   const logo = home ? findLogo(home.body, home.url, found.name)?.url : undefined
@@ -502,6 +554,7 @@ export function draftReach(apiKey: string, community: Pick<Community, 'name' | '
     },
     findSite: (name, where) => findOwnSite(name, where, { apiKey }),
     pageIs: (text, links) => readPageIs(text, links, { apiKey }),
+    listOwner: (text) => readListOwner(text, { apiKey }),
     readPages: (category, draft) => readPageNow(category, draft, null, { apiKey, communityName: community.name, where: community }),
     movement: (ask) => readMovementAgreed(ask, { apiKey }),
     short: (ask) => readShort(ask, { apiKey }),

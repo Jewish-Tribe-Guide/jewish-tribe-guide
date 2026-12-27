@@ -24,7 +24,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   return realFetch(input, init)
 }) as typeof fetch
 
-type Case = { url: string; is: 'list' | 'list-file' | 'place'; note?: string }
+type Case = { url: string; is: 'list' | 'place'; note?: string }
 const only = process.argv[2]
 const cases = (JSON.parse(readFileSync('exam/lists/cases.json', 'utf8')) as Case[]).filter((c) => !only || c.url.includes(only))
 const { draftReach, findGiven } = await import('../../src/lib/placeDraftRun')
@@ -38,7 +38,7 @@ for (const c of cases) {
   let where = ''
   try {
     const a = await findGiven(c.url, { community: { region: 'Nowhere, ZZ' } as never, categories: [], listed: [], waiting: [] }, noGoogle as never)
-    got = a.ok ? 'place' : a.why === 'list' ? 'list' : a.why === 'list-file' ? 'list-file' : a.why
+    got = a.ok ? 'place' : a.why
     if (!a.ok && a.why === 'list') where = a.home.url
   } catch (e) {
     got = /one place/.test(String(e)) ? 'place' : `error: ${String(e).slice(0, 60)}`
