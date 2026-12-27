@@ -125,7 +125,7 @@ export type KindMiss = { name: string; why: string; page: string }
 export type TrackedSource = { name: string; status: string; bad: boolean; page: string; watch?: ListSwitch }
 /** A kosher list's own watch, for its Stop and Read again: a list isn't
  *  one place's, so it's turned off here (the Kosher page's switch). */
-export type ListSwitch = { id: string; active: boolean; url: string }
+export type ListSwitch = { id: string; active: boolean; url: string; /** Rows of the list its last reading made no draft for (watches.ts, `list`). */ notFound?: string[]; notToGo?: string[] }
 
 export type NightKindView = {
   id: NightKindId
@@ -277,7 +277,7 @@ function trackedWatches(kind: NightKind, watches: readonly Watch[], unread: read
     const status = place ? { status: 'Menu never read', bad: true, at: 0 } : w.active ? watchStatus(w) : { status: 'Stopped', bad: false, at: 0 }
     const key = w.resourceId ?? w.id
     const line = places.get(key)
-    if (!line) places.set(key, { name: place?.name ?? watchName(w), pages: 1, best: status, page: pageOf(kind, w, listings), ...(list ? { watch: { id: w.id, active: w.active, url: w.url } } : {}) })
+    if (!line) places.set(key, { name: place?.name ?? watchName(w), pages: 1, best: status, page: pageOf(kind, w, listings), ...(list ? { watch: { id: w.id, active: w.active, url: w.url, ...(w.lastCheck?.list?.notFound?.length ? { notFound: w.lastCheck.list.notFound } : {}), ...(w.lastCheck?.list?.notToGo?.length ? { notToGo: w.lastCheck.list.notToGo } : {}) } } : {}) })
     else {
       line.pages++
       if ((status.bad && !line.best.bad) || (status.bad === line.best.bad && status.at > line.best.at)) line.best = status

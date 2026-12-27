@@ -153,10 +153,9 @@ describe('a list given in Add’s box, read again at night', () => {
 
   // Washington, Dec 26: 44 rows, 31 drafts, and nothing said which were missing.
   it('says by name which rows it made no draft for, and why', async () => {
-    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Nowhere Doughnuts' }], namedNotToGo: ['Made-up Bottling Co'] }, {}, [g('p1', 'Elm Street Bagels')]) })
-    const lines = (out as { check: { differences: string[] } }).check.differences
-    expect(lines).toContain('Not found on Google Maps or the web, so not drafted: Nowhere Doughnuts')
-    expect(lines).toContain('Taken for not places to go, so not drafted: Made-up Bottling Co')
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Nowhere Doughnuts' }], namedNotToGo: ['Made-up Bottling Co', 'Elm Street Bagels'] }, {}, [g('p1', 'Elm Street Bagels')]) })
+    // The bagel shop, which one reading of two kept, is drafted: not left out.
+    expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notFound: ['Nowhere Doughnuts'], notToGo: ['Made-up Bottling Co'] })
   })
 
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {

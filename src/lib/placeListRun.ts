@@ -369,11 +369,6 @@ export async function runPlaceListWatch(
     ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
     ...adds.map((x) => listDifference(x.listing.name, `On the list, and doesn’t say ${x.cert}`, before.has(x.key) ? 'before' : 'now')),
     ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
-    // What the list names and no draft was made for, by name: a list of
-    // 44 gave 31 drafts and nothing said which rows were missing
-    // (Washington, Dec 26).
-    ...(count.notFoundNames?.length ? [`Not found on Google Maps or the web, so not drafted: ${count.notFoundNames.join('; ')}`] : []),
-    ...(tonight.length && read.namedNotToGo?.length ? [`Taken for not places to go, so not drafted: ${read.namedNotToGo.join('; ')}`] : []),
     ...(amended ? [`${amended} waiting in To do ${amended === 1 ? 'is' : 'are'} on the list: its certifier put on ${amended === 1 ? 'it' : 'them'}`] : []),
   ]
   const note = held
@@ -385,7 +380,16 @@ export async function runPlaceListWatch(
         : notReached
           ? `${notReached} new ${notReached === 1 ? 'place waits' : 'places wait'} for the next reading.`
         : undefined
-  const check = { ...listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences }), from: 'page' as const, ...(note ? { note } : {}) }
+  // What the list names and no draft was made for, by name: a list of 44
+  // gave 31 drafts and nothing said which rows were missing (Washington,
+  // Dec 26). One the guide has is not missing.
+  const notFound = count.notFoundNames ?? []
+  // One the other reading kept is among the list's places, and drafted
+  // with the question: not left out.
+  const kept = new Set(read.places.map((p) => p.name.trim().toLowerCase()))
+  const notToGo = (read.namedNotToGo ?? []).filter((name) => !kept.has(name.trim().toLowerCase()) && !knownByName({ name }, names))
+  const counted = listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences })
+  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}) }, from: 'page' as const, ...(note ? { note } : {}) }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.
