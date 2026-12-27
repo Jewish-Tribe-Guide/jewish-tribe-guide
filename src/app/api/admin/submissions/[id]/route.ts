@@ -131,7 +131,7 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
         // Approved as it was read: that reading is each page's baseline.
         // One the admin changed first is compared with its pages tonight.
         const asRead = body.payload === undefined && body.only === undefined
-        await keepPagesRead(community.slug, { id: resource.id, name: resource.name }, typeof site === 'string' && site.trim() ? site.trim() : null, pagesRead, asRead ? pageBaseline(resource, category, community.timezone) : null)
+        await keepPagesRead(community.slug, { id: resource.id, name: resource.name }, typeof site === 'string' && site.trim() ? site.trim() : null, pagesRead, asRead ? pageBaseline(resource, category) : null)
       } catch (err) {
         reportServerError('[admin/submissions/:id] Keeping the pages read failed:', err)
       }

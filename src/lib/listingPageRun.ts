@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { dayInTimezone } from '@/lib/isoDay'
 import { readCommunity } from '@/lib/communityStore'
@@ -300,15 +301,22 @@ export type PageReading = {
   hoursGiven?: string[]
 }
 
-/** The last morning a shul's page was due its read, changed or not (the
- *  user, Oct 26): Friday's (Thursday night's run), for this Shabbos's
- *  times, and Saturday's (Friday night's), for the week after it, so it's
- *  up at havdalah; nothing posts on Shabbos. A read since then is enough.
- *  On a Saturday the weeks read include the next one (calendarWeeks). */
-export function weeklyReadDue(today: string): string {
-  const weekday = new Date(`${today}T12:00:00Z`).getUTCDay()
-  if (weekday >= 5) return today
-  return new Date(Date.parse(`${today}T12:00:00Z`) - (weekday + 1) * 86_400_000).toISOString().slice(0, 10)
+/** A page's fingerprint: its words, and for a shul's page the weeks it is
+ *  read for (this week and next, pageWeeks). So every shul page is read
+ *  when either changes, as a calendar always was: a calendar's text is its
+ *  entries for those weeks, and a calendar posted as pictures names them
+ *  (withPictures). A sheet of a season's times, the same file for months,
+ *  was the one page that never looked changed when a new week came into
+ *  view, and from Oct 26 a rule read every shul's page each Friday and
+ *  Saturday, changed or not, to make up for it. The owner, Dec 27: "I
+ *  don't get why this is different than a calendar". It isn't: both are
+ *  dated times, read for the same two weeks. The rule is gone. What was
+ *  read before is given back for the same words (readingMemo.ts), so a new
+ *  week is the only thing read afresh. */
+export function pageFingerprint(source: MenuSource, kind: PageReads['kind'], today: string): string {
+  const words = menuHash(source)
+  if (kind !== 'times') return words
+  return createHash('sha256').update(`${words}\nWeeks from ${pageWeeks(today).map((w) => w.from).join(', ')}`).digest('hex')
 }
 
 /** Has the AI read the page for the listing, and compares what it read
@@ -514,7 +522,8 @@ export async function runListingPageWatch(
       ...(opts.full ? { check: { what: reads.kind, from: null, result: 'unreadable', read: [], differences: [], queue: null } as const } : {}),
     }
   }
-  const pageHash = menuHash(source)
+  const today = dayInTimezone(where.timezone, opts.now ?? Date.now())
+  const pageHash = pageFingerprint(source, reads.kind, today)
   const changed = !!watch.pageHash && watch.pageHash !== pageHash
   // A page the hours or times job found (hoursJob.ts) is read on its first
   // morning, as one an admin gives is read when it's given: else its job
@@ -537,11 +546,6 @@ export async function runListingPageWatch(
   // agrees, and dates the listing without the AI.
   const listed = listedAs(listing, reads)
   const listingMoved = !!watch.pageHash && watch.lastCheck?.listedAs !== listed
-  // A shul's page is read twice a week, changed or not (the user, Oct 26):
-  // a page whose words stay put still gives the new week's times, and one
-  // read on a Thursday filed only up to Saturday week (weeklyReadDue).
-  const today = dayInTimezone(where.timezone, opts.now ?? Date.now())
-  const weekDue = reads.kind === 'times' && !!watch.pageHash && (watch.lastCheck?.readWeek ?? '') < weeklyReadDue(today)
   // A difference that waited behind a suggestion already in the queue is
   // read again in full once nothing waits for the listing: what still
   // differs is filed, what doesn't clears. It used to settle only on a
@@ -572,7 +576,7 @@ export async function runListingPageWatch(
     return o
   }
   // Else the first read sets the baseline; an unchanged page is left alone.
-  if (!opts.full && !changed && !firstFound && !contactUnread && !notesUnread && !listingMoved && !weekDue && !stoodBehind) return dated({ ok: true, filed: 0, pageHash }, stillAgrees)
+  if (!opts.full && !changed && !firstFound && !contactUnread && !notesUnread && !listingMoved && !stoodBehind) return dated({ ok: true, filed: 0, pageHash }, stillAgrees)
 
   // Changed. A suggestion already waiting, no AI, or this run's reads spent:
   // the old fingerprint stays, so the change is still news next time. A
@@ -587,7 +591,7 @@ export async function runListingPageWatch(
   const contact = contactReading ? await fileContact(watch, category, listing, contacts, contactReading, waitingNow, blocked, source.text, { now: opts.now, seen, timezone: where.timezone }) : null
   const merge = (o: WatchOutcome): WatchOutcome => withContact(o, contact, watch.lastCheck ?? null, reads.kind, checkFrom(source, { pictures: !!source.pictures?.length }))
   // Read for its phone and email alone: the rest waits for the page to change.
-  if (!opts.full && !changed && !firstFound && !notesUnread && !listingMoved && !weekDue && !stoodBehind) {
+  if (!opts.full && !changed && !firstFound && !notesUnread && !listingMoved && !stoodBehind) {
     const o = merge({ ok: true, filed: 0, pageHash })
     return dated(o, stillAgrees && o.check?.result === 'agrees')
   }
@@ -604,7 +608,7 @@ export async function runListingPageWatch(
   // so a standing difference is the listing being newer (a newsletter, an
   // approval), never filed; it says whether the two still agree. Its own
   // few reads a run, so it never takes a changed page's.
-  const compareOnly = !opts.full && !changed && !firstFound && !notesUnread && !weekDue && !stoodBehind
+  const compareOnly = !opts.full && !changed && !firstFound && !notesUnread && !stoodBehind
   if (budget && !opts.full) {
     // A shul's page takes from the run's times reads first (TIMES_READS_PER_RUN).
     if (reads.kind === 'times' && (budget.timesReads ?? 0) > 0) budget.timesReads!--
@@ -616,8 +620,7 @@ export async function runListingPageWatch(
     }
   }
   const o = merge(await readAndFile(watch, listing, category, ownReads, source, waitingNow, blocked, { ...opts, apiKey, changed, pageHash, compareOnly, where, communityName: community.name, readings: keptReadings }))
-  // A compare files nothing, so it isn't the week's read.
-  const read = o.check ? { listedAs: listed, ...(reads.kind === 'times' && !compareOnly ? { readWeek: today } : {}) } : {}
+  const read = o.check ? { listedAs: listed } : {}
   return dated(o.check ? { ...o, check: { ...o.check, ...read } } : o, o.check?.result === 'agrees')
 }
 

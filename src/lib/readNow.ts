@@ -1,4 +1,4 @@
-import { menuHash } from './menuWatch'
+import { dayInTimezone } from './isoDay'
 import { randomUUID } from 'node:crypto'
 import type { CategoryConfig } from './categories'
 import { contactFields, readContacts as readPageContacts } from './contactRead'
@@ -6,7 +6,7 @@ import { websiteKeyOf } from './googleJob'
 import { searchHoursPages } from './hoursJobRun'
 import { compareKeystone, entryFor, type KeystoneEntry } from './keystoneWatch'
 import { KOSHER_LIST_NAMES } from './kosherJob'
-import { readListingPage, readPageFor } from './listingPageRun'
+import { pageFingerprint, readListingPage, readPageFor } from './listingPageRun'
 import { pageRenderer } from './renderPage'
 import type { Render } from './menuReader'
 import { pageReadsFor } from './listingPageWatch'
@@ -113,7 +113,7 @@ async function readPagesNow(
     // baseline: its fingerprint is kept, and its first night finds it
     // unchanged (hoursJobRun.ts, keepPagesRead). A page that gave nothing
     // has none, and is read on its first night as any page found is.
-    pages.push({ url: u, ...(got?.details && Object.keys(got.details).length ? { hash: menuHash(source) } : {}) })
+    pages.push({ url: u, ...(got?.details && Object.keys(got.details).length ? { hash: pageFingerprint(source, reads.kind, dayInTimezone(where.timezone, Date.now())) } : {}) })
     if (got?.details) details = { ...details, ...got.details }
     if (typeof got?.phone === 'string') phone = got.phone
     if (source.contacts) {

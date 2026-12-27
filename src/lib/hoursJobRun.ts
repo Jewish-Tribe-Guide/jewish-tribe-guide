@@ -8,7 +8,6 @@ import { addWatch, listWatches, removeWatch, updateWatch } from '@/lib/watchStor
 import { fetchPublic, troubleClause, type Trouble } from '@/lib/menuReader'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import { listedAs, readListingPage, type PageSource } from '@/lib/listingPageRun'
-import { dayInTimezone } from '@/lib/isoDay'
 import type { HoursPage } from '@/lib/hoursPages'
 import { findPages } from '@/lib/pageFinder'
 import { pageRenderer } from '@/lib/renderPage'
@@ -272,12 +271,11 @@ export async function syncHoursWatches(reach: HoursReach = {}, ms = SEARCH_DEADL
 }
 
 /** What makes a page's reading at Add its baseline: the job it was read
- *  for, the listing's own times or hours as approved (listedAs), and the
- *  day. Null for a kind of place whose pages aren't read. */
-export type PageBaseline = { job: PageJob; listedAs: string; at: string; today: string }
-export function pageBaseline(row: ResourceRow, category: CategoryConfig, timezone: string, now = Date.now()): PageBaseline | null {
+ *  for, and the listing's own times or hours as approved (listedAs). Null for a kind of place whose pages aren't read. */
+export type PageBaseline = { job: PageJob; listedAs: string; at: string }
+export function pageBaseline(row: ResourceRow, category: CategoryConfig, now = Date.now()): PageBaseline | null {
   const reads = pageReadsFor(category)
-  return reads ? { job: reads.kind, listedAs: listedAs(normalizeRow(row), reads), at: new Date(now).toISOString(), today: dayInTimezone(timezone, now) } : null
+  return reads ? { job: reads.kind, listedAs: listedAs(normalizeRow(row), reads), at: new Date(now).toISOString() } : null
 }
 
 /** The pages a place's times or hours were read from when it was added
@@ -312,11 +310,12 @@ export async function keepPagesRead(
     // an unchanged page and a listing as it was compared, and leaves it
     // (Dec 27: three of four new places got a card the night they were
     // added, two for the second reading of an unchanged page differing
-    // from the first). A shul's page is still read on its next Friday.
+    // from the first). A shul's page is read again when a new week comes
+    // into view, or its words change (pageFingerprint).
     if (page.hash && baseline && baseline.job === page.job) {
       await updateWatch(community, w.id, {
         pageHash: page.hash,
-        lastCheck: { at: baseline.at, what: page.job, from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: baseline.listedAs, ...(page.job === 'times' ? { readWeek: baseline.today } : {}) },
+        lastCheck: { at: baseline.at, what: page.job, from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: baseline.listedAs },
       })
     }
   }

@@ -124,7 +124,7 @@ vi.mock('@/lib/supabase/admin', () => ({
   }),
 }))
 
-const { runListingPageWatch, listedAs, weeklyReadDue } = await import('./listingPageRun')
+const { runListingPageWatch, listedAs, pageFingerprint } = await import('./listingPageRun')
 const { pageReadsFor } = await import('./listingPageWatch')
 const { newMenuReadBudget } = await import('./menuWatchRun')
 
@@ -143,11 +143,6 @@ const NO_FRIDAY = 'Friday Mincha not found.'
 const NOW = Date.parse('2026-10-20T11:00:00Z')
 // Next week is read too (calendarWeeks).
 const THU_OCT_22 = Date.parse('2026-10-22T11:00:00Z')
-/** NOW's week's Sunday: a shul's page read this week (readWeek), as
- *  checks before Oct 26 kept it. */
-const THIS_WEEK = '2026-10-18'
-/** NOW's day: what a read keeps as readWeek now. */
-const TODAY = '2026-10-20'
 /** The last check, made with the listing as it is now (listedAs). */
 const lastRead = (row: { details?: Record<string, unknown> }, category: typeof shulCategory, result: WatchCheck['result'] = 'agrees'): WatchCheck => ({
   at: '2026-10-19T11:00:00Z',
@@ -158,8 +153,6 @@ const lastRead = (row: { details?: Record<string, unknown> }, category: typeof s
   differences: [],
   queue: null,
   listedAs: listedAs({ ...row, ...(row.details ?? {}) } as never, pageReadsFor(category)!),
-  // Read this week (NOW's), so not due its weekly read.
-  ...(category === shulCategory ? { readWeek: THIS_WEEK } : {}),
 })
 
 /** What the schedule reader makes of the page: Sunday's Mincha moved. */
@@ -176,9 +169,12 @@ const moved: TimesUpdate = {
 }
 const agrees: TimesUpdate = { ...moved, rows: [{ ...moved.rows[0], time: '6:15pm', status: 'same', was: undefined }] }
 
-async function hashOfPage() {
+/** The page's fingerprint as the watch keeps it: for a shul's, its words
+ *  and the weeks it's read for on that day (pageFingerprint). */
+async function hashOfPage(now = Date.now(), kind: 'times' | 'hours' = 'times') {
   const { htmlToText } = await import('./menuReader')
-  return menuHash({ url: URL_, text: htmlToText(html), pdf: null })
+  const { dayInTimezone } = await import('./isoDay')
+  return pageFingerprint({ url: URL_, text: htmlToText(html), pdf: null }, kind, dayInTimezone('America/New_York', now))
 }
 
 const PHILLY = { slug: 'philly', name: 'Philadelphia', timezone: 'America/New_York', mapCenter: { lat: 39.95, lng: -75.16 } }
@@ -232,36 +228,30 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     expect(m.writes).toEqual([])
   })
 
-  // Oct 26: a page that posts next week's times by changing nothing else
-  // (or only on a calendar the text never shows) was never read again.
-  it('an unchanged page last read in an earlier week is read again, files what differs, and says the week', async () => {
-    const lastWeek = { ...lastRead(shul, shulCategory, 'differs'), at: '2026-10-13T11:00:00Z', readWeek: '2026-10-11' }
-    const out = await runListingPageWatch({ ...watch, pageHash: await hashOfPage(), lastCheck: lastWeek }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
-    expect(out).toMatchObject({ ok: true, filed: 1, check: { result: 'differs', queue: 'filed', readWeek: TODAY } })
-    expect(m.readShulWeek).toHaveBeenCalledTimes(1)
-    // A check from before readWeek was kept is due too.
-    m.readShulWeek.mockClear()
-    await runListingPageWatch({ ...watch, pageHash: await hashOfPage(), lastCheck: { ...lastWeek, readWeek: undefined } }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+  // Dec 27, the owner: "I don't get why this is different than a calendar".
+  // A sheet of a season's times is the same file for months; a new week
+  // coming into view is what makes it read, as a calendar's does. Until
+  // then every shul's page was read each Friday and Saturday, changed or not.
+  it('an unchanged page is left alone all week, Friday and Saturday too, and read once a new week comes into view', async () => {
+    const at = (day: string) => Date.parse(`${day}T08:00:00Z`)
+    // Read on Tuesday Oct 20: the weeks of Oct 18 and Oct 25.
+    const hashed = await hashOfPage(at('2026-10-20'))
+    const read = (now: number) => runListingPageWatch({ ...watch, pageHash: hashed, lastCheck: lastRead(shul, shulCategory, 'differs') }, newMenuReadBudget(), { apiKey: 'k', now })
+    for (const day of ['2026-10-21', '2026-10-23', '2026-10-24']) expect(await read(at(day))).toEqual({ ok: true, filed: 0, pageHash: hashed })
+    expect(m.readShulWeek).not.toHaveBeenCalled()
+    // Sunday Oct 25: the week of Nov 1 is in view, and it's read.
+    const out = await read(at('2026-10-25'))
+    expect(out).toMatchObject({ ok: true, filed: 1, pageHash: await hashOfPage(at('2026-10-25')), check: { result: 'differs', queue: 'filed' } })
     expect(m.readShulWeek).toHaveBeenCalledTimes(1)
   })
 
-  // Oct 26: the week's read moved to Friday night (Saturday's run), so the
-  // week after is up at havdalah, and Thursday night (Friday's) was added,
-  // for this Shabbos's times.
-  it('an unchanged page is read again Friday morning and Saturday morning, not between', async () => {
-    const at = (iso: string) => Date.parse(iso)
-    const read = (readWeek: string, now: number) =>
-      runListingPageWatch({ ...watch, pageHash: hashed, lastCheck: { ...lastRead(shul, shulCategory, 'differs'), readWeek } }, newMenuReadBudget(), { apiKey: 'k', now })
-    const hashed = await hashOfPage()
-    // Read Sunday; Friday 3 AM (Thursday night) is due.
-    expect(await read('2026-10-25', at('2026-10-30T07:00:00Z'))).toMatchObject({ check: { readWeek: '2026-10-30' } })
-    expect(m.readShulWeek).toHaveBeenCalledTimes(1)
-    // Read Friday; Saturday 3 AM (Friday night) is due again.
-    expect(await read('2026-10-30', at('2026-10-31T07:00:00Z'))).toMatchObject({ check: { readWeek: '2026-10-31' } })
-    expect(m.readShulWeek).toHaveBeenCalledTimes(2)
-    // Read Saturday; not again Sunday to Thursday.
-    for (const day of ['2026-11-01', '2026-11-03', '2026-11-05']) expect(await read('2026-10-31', at(`${day}T08:00:00Z`))).toEqual({ ok: true, filed: 0, pageHash: hashed })
-    expect(m.readShulWeek).toHaveBeenCalledTimes(2)
+  it('pageFingerprint: a shul’s page is its words and its two weeks; a page of hours is its words alone', async () => {
+    const page = { url: URL_, text: 'Shacharis 6:30', pdf: null }
+    expect(pageFingerprint(page, 'times', '2026-10-20')).toBe(pageFingerprint(page, 'times', '2026-10-24'))
+    expect(pageFingerprint(page, 'times', '2026-10-25')).not.toBe(pageFingerprint(page, 'times', '2026-10-24'))
+    expect(pageFingerprint({ ...page, text: 'Shacharis 6:45' }, 'times', '2026-10-20')).not.toBe(pageFingerprint(page, 'times', '2026-10-20'))
+    expect(pageFingerprint(page, 'hours', '2026-10-20')).toBe(menuHash(page))
+    expect(pageFingerprint(page, 'hours', '2026-10-25')).toBe(menuHash(page))
   })
 
   // Dec 19: a month calendar's text runs from the 1st, and cut at 8,000
@@ -320,16 +310,11 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     expect(given.text).toContain('6:45am Shacharit')
   })
 
-  it('weeklyReadDue: Friday and Saturday are their own; any other day, the Saturday before', () => {
-    expect(['2026-10-25', '2026-10-26', '2026-10-29', '2026-10-30', '2026-10-31'].map(weeklyReadDue)).toEqual(['2026-10-24', '2026-10-24', '2026-10-24', '2026-10-30', '2026-10-31'])
-  })
-
-  it('a listing-moved compare is not the week’s read: it leaves readWeek as it was', async () => {
-    const before = { ...lastRead({ ...shul, details: { minyanim: [{ ...minyan, time: '6:00pm' }] } }, shulCategory), readWeek: THIS_WEEK }
+  it('a listing that moved is compared with its page again, and agrees', async () => {
+    const before = lastRead({ ...shul, details: { minyanim: [{ ...minyan, time: '6:00pm' }] } }, shulCategory)
     m.readShulWeek.mockResolvedValue({ update: agrees, model: 'cheap' })
     const out = await runListingPageWatch({ ...watch, pageHash: await hashOfPage(), lastCheck: before }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
     expect(out).toMatchObject({ ok: true, filed: 0, check: { result: 'agrees' } })
-    expect((out as { check: WatchCheck }).check.readWeek).toBeUndefined()
   })
 
 
@@ -374,7 +359,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       ok: true,
       filed: 1,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'differs', read: ['Mincha Sun 6:05 PM'], differences: ['Changed: mincha · Sun · 6:05pm, was 6:15pm'], queue: 'filed', parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY, note: NO_FRIDAY },
+      check: { what: 'times', from: 'page', result: 'differs', read: ['Mincha Sun 6:05 PM'], differences: ['Changed: mincha · Sun · 6:05pm, was 6:15pm'], queue: 'filed', parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), note: NO_FRIDAY },
     })
     expect(m.readShulWeek).toHaveBeenCalledWith({ name: 'Lower Merion Synagogue' }, 'minyanim', { text: expect.stringContaining('Sunday Mincha 6:05pm') }, 'k', expect.anything())
     expect(m.fetchDatesInfo.mock.calls[0][0]).toEqual({ latitude: PHILLY.mapCenter.lat, longitude: PHILLY.mapCenter.lng, timezone: PHILLY.timezone })
@@ -414,7 +399,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       ok: true,
       filed: 0,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, readWeek: TODAY, note: NO_FRIDAY },
+      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, note: NO_FRIDAY },
     })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
     expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
@@ -802,7 +787,7 @@ describe('runListingPageWatch: "Check now", the full check', () => {
       ok: true,
       filed: 0,
       pageHash: await hashOfPage(),
-      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), readWeek: TODAY, note: NO_FRIDAY },
+      check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: expect.any(String), note: NO_FRIDAY },
     })
     expect(m.readShulWeek).toHaveBeenCalled()
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
@@ -887,8 +872,8 @@ describe('runListingPageWatch: a mikvah’s page of hours', () => {
   // Hours don't come a week at a time: an unchanged page stays unread.
   it('is not read again each week while its page is unchanged', async () => {
     const lastWeek = { ...lastRead(mikvah, mikvahCategory as typeof shulCategory, 'differs'), at: '2026-10-06T11:00:00Z' }
-    const out = await runListingPageWatch({ ...watch, resourceId: 'mk1', pageHash: await hashOfPage(), lastCheck: lastWeek }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
-    expect(out).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage() })
+    const out = await runListingPageWatch({ ...watch, resourceId: 'mk1', pageHash: await hashOfPage(NOW, 'hours'), lastCheck: lastWeek }, newMenuReadBudget(), { apiKey: 'k', now: NOW })
+    expect(out).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage(NOW, 'hours') })
     expect(m.readMessage).not.toHaveBeenCalled()
   })
 
@@ -896,7 +881,7 @@ describe('runListingPageWatch: a mikvah’s page of hours', () => {
   // behind suggestions approved Oct 23, and said "Waiting for you" with
   // nothing to open.
   describe('a difference that waited behind a suggestion', () => {
-    const behind = async () => ({ ...watch, resourceId: 'mk1', pageHash: await hashOfPage(), lastCheck: { ...lastRead(mikvah, mikvahCategory as typeof shulCategory, 'differs'), queue: 'waiting' as const } })
+    const behind = async () => ({ ...watch, resourceId: 'mk1', pageHash: await hashOfPage(NOW, 'hours'), lastCheck: { ...lastRead(mikvah, mikvahCategory as typeof shulCategory, 'differs'), queue: 'waiting' as const } })
 
     it('is read again in full once nothing waits for the listing, and files what still differs', async () => {
       m.readMessage.mockResolvedValue(reading('19:30'))
@@ -910,7 +895,7 @@ describe('runListingPageWatch: a mikvah’s page of hours', () => {
 
     it('is left alone while a suggestion still waits', async () => {
       m.pending = [{ id: 'p', payload: { details: {} } }]
-      expect(await runListingPageWatch(await behind(), newMenuReadBudget(), { apiKey: 'k', now: NOW })).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage() })
+      expect(await runListingPageWatch(await behind(), newMenuReadBudget(), { apiKey: 'k', now: NOW })).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage(NOW, 'hours') })
       expect(m.readMessage).not.toHaveBeenCalled()
     })
   })
@@ -1115,14 +1100,14 @@ describe('runListingPageWatch: a mikvah’s sections, each filed on its own', ()
   // never read them for their notes.
   it('a page unchanged since before notes were read is read once more for them, then left alone', async () => {
     m.readMessage.mockResolvedValue(reading([{ key: 'women_s_notes', value: 'Contact us for daytime bridal appointments.' }]))
-    const same = { ...watch, resourceId: 'mk', pageHash: await hashOfPage() }
+    const same = { ...watch, resourceId: 'mk', pageHash: await hashOfPage(NOW, 'hours') }
     const daily = (w: typeof same & { lastCheck?: WatchCheck | null }) => runListingPageWatch(w, newMenuReadBudget(), { apiKey: 'k', now: NOW })
     expect(await daily(same)).toMatchObject({ ok: true, filed: 1, check: { result: 'differs' } })
     expect(m.submitListingUpdate.mock.calls[0][3]).toContain('read Oct 20')
     const check = (at: string): WatchCheck => ({ ...lastRead(place, category), at })
     expect(await daily({ ...same, lastCheck: check('2026-10-21T12:00:00Z') })).toMatchObject({ ok: true, filed: 1 })
     m.readMessage.mockClear()
-    expect(await daily({ ...same, lastCheck: check(NOTES_READ_FROM) })).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage() })
+    expect(await daily({ ...same, lastCheck: check(NOTES_READ_FROM) })).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage(NOW, 'hours') })
     expect(m.readMessage).not.toHaveBeenCalled()
   })
 
@@ -1159,7 +1144,7 @@ describe('runListingPageWatch: a mikvah’s sections, each filed on its own', ()
     m.pending = [filedFor('menTevillah', { ...place.details, men_s_hours: { sun: { open: '06:00', close: '10:00' } } }, 'https://other.example/')]
     const daily = (w: Parameters<typeof runListingPageWatch>[0]) => runListingPageWatch(w, newMenuReadBudget(), { apiKey: 'k', now: NOW })
     const first = await daily({ ...changed, resourceId: 'mk' })
-    expect(first).toMatchObject({ ok: true, filed: 0, pageHash: await hashOfPage(), check: { queue: 'waiting' } })
+    expect(first).toMatchObject({ ok: true, filed: 0, pageHash: await hashOfPage(NOW, 'hours'), check: { queue: 'waiting' } })
     m.readMessage.mockClear()
     // As the runner saves it, read since notes are (NOTES_READ_FROM).
     await daily({ ...changed, resourceId: 'mk', pageHash: first.ok ? first.pageHash! : null, lastCheck: first.ok && first.check ? { ...first.check, at: NOTES_READ_FROM } : null })
@@ -1684,9 +1669,11 @@ describe('usual times and a date stay apart', () => {
 // keep, read by code, filed as a box of their own.
 describe('runListingPageWatch: a page’s phone and email', () => {
   const withPhone = (words: string) => `<html><body><h1>Davening times</h1><p>Sunday Mincha 6:15pm. ${words} ${'Our shul welcomes everyone to daven with us. '.repeat(6)}</p></body></html>`
-  const hashOf = async (body: string) => {
+  // A shul's page: its words and its weeks (pageFingerprint).
+  const hashOf = async (body: string, now = Date.now()) => {
     const { htmlToText } = await import('./menuReader')
-    return menuHash({ url: URL_, text: htmlToText(body), pdf: null })
+    const { dayInTimezone } = await import('./isoDay')
+    return pageFingerprint({ url: URL_, text: htmlToText(body), pdf: null }, 'times', dayInTimezone('America/New_York', now))
   }
   const leyv = { ...shul, phone: '(215) 629-1995' }
   const lastCheck = { ...lastRead(shul, shulCategory), read: ['Mincha Sun 6:15 PM'] }
@@ -1741,7 +1728,9 @@ describe('runListingPageWatch: a page’s phone and email', () => {
     m.fetchPublic.mockResolvedValue({ ...page, body })
     const out = await runListingPageWatch({ ...watch, resourceId: 'r1', pageHash: 'old' }, undefined, { apiKey: 'k' })
     expect(m.readMessage).not.toHaveBeenCalled()
-    expect(out).toMatchObject({ ok: true, filed: 0, pageHash: await hashOf(body), check: { what: 'hours', result: 'nothing', contact: { same: ['phone'], changes: [] } } })
+    // A page of hours: its words alone are its fingerprint.
+    const { htmlToText } = await import('./menuReader')
+    expect(out).toMatchObject({ ok: true, filed: 0, pageHash: menuHash({ url: URL_, text: htmlToText(body), pdf: null }), check: { what: 'hours', result: 'nothing', contact: { same: ['phone'], changes: [] } } })
     // Its phone agreed, so its Contact box is dated by it (the user, Nov 5).
     expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['r1'], 'their website', ['contact'], expect.any(String))
   })

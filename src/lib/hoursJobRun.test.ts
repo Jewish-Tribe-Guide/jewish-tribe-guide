@@ -376,11 +376,11 @@ describe('keepPagesRead: the pages a new place’s times were read from', () => 
   it('a page that gave something when the draft was read starts with that reading as its baseline; one that gave nothing doesn’t', async () => {
     m.listWatches.mockResolvedValue({ watches: [], available: true })
     const read = [{ ...pages[0], hash: 'ab12cd34ef56ab12cd34' }, pages[1]]
-    const baseline = { job: 'times' as const, listedAs: 'as-approved', at: '2026-12-27T15:00:00.000Z', today: '2026-12-27' }
+    const baseline = { job: 'times' as const, listedAs: 'as-approved', at: '2026-12-27T15:00:00.000Z' }
     await keepPagesRead('philly', place, 'https://madeupshul.example/', read, baseline)
     const set = m.updateWatch.mock.calls.filter((c) => (c[2] as { pageHash?: string }).pageHash === 'ab12cd34ef56ab12cd34')
     expect(set).toHaveLength(1)
-    expect(set[0][2]).toEqual({ pageHash: 'ab12cd34ef56ab12cd34', lastCheck: { at: baseline.at, what: 'times', from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: 'as-approved', readWeek: '2026-12-27' } })
+    expect(set[0][2]).toEqual({ pageHash: 'ab12cd34ef56ab12cd34', lastCheck: { at: baseline.at, what: 'times', from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: 'as-approved' } })
     // Only that one, and the search's own record.
     expect(m.updateWatch).toHaveBeenCalledTimes(2)
     // With no baseline (the admin changed it first), no page starts as read.
