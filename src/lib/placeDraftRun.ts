@@ -373,10 +373,13 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     }
     return got
   }
+  /** The pages its times or hours were read from, kept with the draft. */
+  const pagesRead: NonNullable<PlaceDraft['pages']> = []
   /** The pages its website has for its times or its hours, read. */
   const readPages = async (): Promise<ReadNowAnswer['state']> => {
     const got = await reach.readPages(category, { name: found.name, address: found.address, phone, details: { ...details } }).catch((): ReadNowAnswer => ({ state: 'failed' }))
     if (got.state !== 'done') return got.state
+    pagesRead.push(...(got.pages ?? []))
     if (got.phone && !phone) {
       phone = got.phone
       sources.phone = { from: 'site' }
@@ -528,7 +531,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     source: found.fromList ? { readBy: 'ai', from: `${found.fromList.who}’s list, which you gave`, note: `You gave: ${found.fromList.url}` } : { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
     // A place off a list is filed under the list, so the box can say how
     // many of its places have arrived.
-    draft: { given: found.fromList?.url ?? found.given, sources, look: [...look, ...blanks], ...(logo ? { logo } : {}), ...(notAShul ? { notAShul } : {}) },
+    draft: { given: found.fromList?.url ?? found.given, sources, look: [...look, ...blanks], ...(pagesRead.length ? { pages: pagesRead } : {}), ...(logo ? { logo } : {}), ...(notAShul ? { notAShul } : {}) },
   }
 }
 

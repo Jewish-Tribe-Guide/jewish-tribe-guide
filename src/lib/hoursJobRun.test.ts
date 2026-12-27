@@ -58,7 +58,7 @@ vi.mock('@/lib/categoryStore', () => ({
   ],
 }))
 
-const { readOwnSiteNow, searchHoursPages, syncHoursWatches } = await import('./hoursJobRun')
+const { keepPagesRead, readOwnSiteNow, searchHoursPages, syncHoursWatches } = await import('./hoursJobRun')
 const { HOURS_FOUND_CREATOR, HOURS_SEARCHED_CREATOR, hoursSearchedUrl } = await import('./hoursJob')
 
 // Lower Merion's home page and two of its links, as they were Oct 21.
@@ -349,5 +349,34 @@ describe('one page at two addresses', () => {
     expect(sameWordsAsEarlier([schedule, other, `  ${schedule.replace(/\n/g, '\n\n')} `, null])).toEqual([false, false, true, false])
     // Too few words to tell two pages apart by: never called the same.
     expect(sameWordsAsEarlier(['Loading...', 'Loading...'])).toEqual([false, false])
+  })
+})
+
+// Washington's rehearsal, Dec 27.
+describe('keepPagesRead: the pages a new place’s times were read from', () => {
+  const place = { id: 'r1', name: 'Made-up Shul' }
+  const pages = [{ url: 'https://madeupshul.example/davening', job: 'times' as const }, { url: 'https://madeupshul.example/week.pdf', job: 'times' as const }]
+  beforeEach(() => {
+    vi.clearAllMocks()
+    m.addWatch.mockImplementation(async (_c: string, w: Record<string, unknown>) => ({ id: `w-${String(w.url).length}`, ...w }))
+  })
+
+  it('become its sources, each a page found; and its search is recorded as having found them', async () => {
+    m.listWatches.mockResolvedValue({ watches: [], available: true })
+    expect(await keepPagesRead('philly', place, 'https://madeupshul.example/', pages)).toBe(2)
+    expect(m.addWatch).toHaveBeenCalledWith('philly', { kind: 'website', url: pages[0].url, resourceId: 'r1', label: 'Made-up Shul · its website', createdBy: 'listing pages (found)' })
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: pages[1].url, createdBy: 'listing pages (found)' }))
+    // One search record for the job, not due again: it found pages, on this website.
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: 'https://guide.invalid/hours-search/times/r1', createdBy: 'hours search', active: false }))
+    expect(m.updateWatch).toHaveBeenCalledWith('philly', expect.any(String), expect.objectContaining({ lastError: null, pageHash: 'https://madeupshul.example/' }))
+    expect(m.updateWatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('a page it has already isn’t added twice; with none, nothing is done', async () => {
+    m.listWatches.mockResolvedValue({ watches: [{ id: 'w0', url: pages[0].url, resourceId: 'r1', createdBy: 'listing pages (found)' }], available: true })
+    expect(await keepPagesRead('philly', place, null, pages)).toBe(1)
+    vi.clearAllMocks()
+    expect(await keepPagesRead('philly', place, null, [])).toBe(0)
+    expect(m.listWatches).not.toHaveBeenCalled()
   })
 })

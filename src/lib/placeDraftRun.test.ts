@@ -299,6 +299,14 @@ describe('what a thing given would be taken for, before it’s sent', () => {
 })
 
 describe('filling the draft', () => {
+  it('keeps the pages its times were read from on the draft; a draft read from none has none', async () => {
+    const page = [{ url: 'https://madeupshul.example/davening', job: 'times' as const }]
+    const d = await fillDraft(found({}), { community }, reach({ pages: { 'https://madeupshul.example/': `<title>Made-up Shul</title>${words}` }, readPages: vi.fn(async () => ({ state: 'done' as const, details: { minyanim: [{ id: 'm1' }] }, pages: page })) }))
+    expect(d.draft.pages).toEqual(page)
+    const none = await fillDraft(found({}), { community }, reach({ pages: { 'https://madeupshul.example/': `<title>Made-up Shul</title>${words}` }, readPages: vi.fn(async () => ({ state: 'none' as const })) }))
+    expect(none.draft.pages).toBeUndefined()
+  })
+
   it('a shul: Google’s facts, its times and movement from its site, and a blank said as a blank', async () => {
     const pages = { 'https://madeupshul.example/': `<title>Made-up Shul</title><img class="logo" src="/logo.png" alt="Made-up Shul logo">${words}<a href="/about">About us</a>`, 'https://madeupshul.example/about': `About. ${words}` }
     const r = reach({

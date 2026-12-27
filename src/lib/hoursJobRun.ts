@@ -270,6 +270,30 @@ export async function syncHoursWatches(reach: HoursReach = {}, ms = SEARCH_DEADL
   }
 }
 
+/** The pages a place's times or hours were read from when it was added
+ *  (placeDraft.ts, `pages`), made its sources as it is approved: each a
+ *  page found, read from tonight on, and its search recorded as having
+ *  found them, so the morning run doesn't look again until that stands no
+ *  longer (searchDue).
+ *
+ *  Until Dec 27 adding found a shul's page, read it and kept only the
+ *  times; the morning run then looked for the page afresh, by the same
+ *  search under its own clock. On a city nobody had tuned for, two shuls of
+ *  three were left with nothing reading their times: each site "took too
+ *  long to read", an hour after Add had read it. Returns how many were kept. */
+export async function keepPagesRead(community: string, place: { id: string; name: string }, website: string | null, pages: readonly { url: string; job: PageJob }[]): Promise<number> {
+  if (!pages.length) return 0
+  const { watches, available } = await listWatches(community)
+  if (!available) return 0
+  let kept = 0
+  for (const page of pages) {
+    if (watches.some((w) => w.resourceId === place.id && w.url === page.url)) continue
+    if (await addWatch(community, { kind: 'website', url: page.url, resourceId: place.id, label: foundPageLabel(place.name, null), createdBy: HOURS_FOUND_CREATOR })) kept++
+  }
+  for (const job of new Set(pages.map((p) => p.job))) await recordSearch(community, place, job, null, watches, website)
+  return kept
+}
+
 /** Its menu watch, on its website, made its home page watch: read on its
  *  first morning as a page found is (no fingerprint yet), its menu too. */
 async function adoptMenuWatch(community: string, id: string, name: string) {
