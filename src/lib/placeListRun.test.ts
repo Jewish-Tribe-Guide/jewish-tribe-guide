@@ -60,6 +60,33 @@ beforeEach(() => {
 })
 
 describe('a list given in Add’s box, read again at night', () => {
+  // Keystone-K's list, Dec 27–28: read wrong, the reader fixed that day,
+  // the page the same, and the next night's run didn't read it. With the
+  // list reader's version raised (readerVersion.ts), an unchanged list is
+  // read once more and then left alone again. A made-up list here.
+  it('after a fix to the list reader: an unchanged list is read once more, then left alone', async () => {
+    const real = await vi.importActual<typeof import('./readerVersion')>('./readerVersion')
+    vi.resetModules()
+    vi.doMock('./readerVersion', () => ({ ...real, withReaderVersion: (f: string, r: import('./readerVersion').Reader) => real.withReaderVersion(f, r, 2) }))
+    try {
+      const fixed = (await import('./placeListRun')).runPlaceListWatch
+      const listed = [{ name: 'Made-up Grill', address: '1 Elm St' }]
+      const rows = [row('1', 'Made-up Grill', ['Made-up Vaad'])]
+      // Kept by the reader as it was: the page's words alone.
+      const out = await fixed({ ...watch, pageHash: HASH }, undefined, { reach: reach({ places: listed }, { rows }) })
+      expect(readList).toHaveBeenCalledTimes(1)
+      const now = real.withReaderVersion(HASH, 'list', 2)
+      expect(now).not.toBe(HASH)
+      expect(out).toMatchObject({ ok: true, pageHash: now })
+      const again = await fixed({ ...watch, pageHash: now }, undefined, { reach: reach({ places: listed }, { rows }) })
+      expect(again).toEqual({ ok: true, filed: 0, pageHash: now })
+      expect(readList).not.toHaveBeenCalled()
+    } finally {
+      vi.doUnmock('./readerVersion')
+      vi.resetModules()
+    }
+  })
+
   it('the same words as last night: the AI isn’t asked, and none of the night’s reads is spent', async () => {
     const budget = { aiReads: 5 }
     const out = await runPlaceListWatch({ ...watch, pageHash: HASH }, budget, { reach: reach({ places: [] }) })
