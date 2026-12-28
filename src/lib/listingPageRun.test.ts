@@ -357,7 +357,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
     const out = await runListingPageWatch({ ...watch, pageHash: await hashOfPage(), lastCheck: lastRead(shul, shulCategory) }, undefined, { apiKey: 'k', now: NOW })
     expect(out).toEqual({ ok: true, filed: 0, pageHash: await hashOfPage() })
     expect(m.readShulWeek).not.toHaveBeenCalled()
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z', ['minyanim'])
   })
 
   // The listing changed since (an approval, a newsletter): whether the page
@@ -435,7 +435,7 @@ describe('runListingPageWatch: a shul’s page of times', () => {
       check: { what: 'times', from: 'page', result: 'agrees', read: ['Mincha Sun 6:15 PM'], differences: [], queue: null, parts: [{ part: 'weekday', size: 1 }], listedAs: lastRead(shul, shulCategory).listedAs, note: NO_FRIDAY },
     })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z')
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['weekday', 'shabbos', 'week'], '2026-10-20T11:00:00.000Z', ['minyanim'])
     expect(m.writes).toEqual([])
   })
 
@@ -956,7 +956,7 @@ describe('runListingPageWatch: a mikvah’s page of hours', () => {
     m.readMessage.mockResolvedValue(reading('19:00'))
     expect(await runListingPageWatch({ ...changed, resourceId: 'mk1' }, undefined, { apiKey: 'k', now: NOW })).toMatchObject({ ok: true, filed: 0 })
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['mk1'], 'their website', ['contact'], '2026-10-20T11:00:00.000Z')
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['mk1'], 'their website', ['contact'], '2026-10-20T11:00:00.000Z', ['women_s_hours'])
     expect(m.writes).toEqual([])
   })
 })
@@ -1765,7 +1765,7 @@ describe('runListingPageWatch: a page’s phone and email', () => {
     const { htmlToText } = await import('./menuReader')
     expect(out).toMatchObject({ ok: true, filed: 0, pageHash: menuHash({ url: URL_, text: htmlToText(body), pdf: null }), check: { what: 'hours', result: 'nothing', contact: { same: ['phone'], changes: [] } } })
     // Its phone agreed, so its Contact box is dated by it (the user, Nov 5).
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['r1'], 'their website', ['contact'], expect.any(String))
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['r1'], 'their website', ['contact'], expect.any(String), ['phone'])
   })
 
   // The Kosher Grill's page, Nov 5: its phone as listed every night, and
@@ -1777,7 +1777,7 @@ describe('runListingPageWatch: a page’s phone and email', () => {
     m.fetchPublic.mockResolvedValue({ ...page, body })
     const differs = { ...lastCheck, result: 'differs' as const, differences: ['Not on the listing: Deli Sandwiches'], contact: { same: ['phone'], changes: [] } }
     await runListingPageWatch({ ...watch, pageHash: await hashOf(body), lastCheck: differs }, undefined, { apiKey: 'k', now: NOW })
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['contact'], new Date(NOW).toISOString())
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', ['s1'], 'their website', ['contact'], new Date(NOW).toISOString(), ['phone'])
   })
   // Oct 25 (the user): every kind of place. A hotel has no hours to read,
   // so its page is read for its phone and email alone, by code.

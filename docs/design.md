@@ -92,7 +92,9 @@ In order. Each step ends in something measured.
 **Proposed by Claude after a count of live, and agreed the same day**
 (the owner, asked "Do you agree to step 3 as it's now written": "Yes,
 start part 1"). **Part 1 is built** (`src/lib/factWitness.ts`; the
-count is `scripts/facts-count.mts`). Parts 2 and 3 are not. What was the
+count is `scripts/facts-count.mts`). **Part 2 is built on a branch and
+held** (`claude/step3-part2`, not to be merged until Day 1 is proven; see
+"Part 2 as built" below). Part 3 is not. What was the
 owner's to decide is at the end, with where each stands.
 
 ### Where the site is today
@@ -173,6 +175,37 @@ recording it.** Three parts, in order.
 **Done when** the count, run again, shows every fact written or
 confirmed after the build with both a witness and a date, and the six
 kinds a watch reads still at or near all of them.
+
+### Part 2 as built (Dec 28, on a branch)
+
+Smaller than proposed, because most of it was already kept. No new
+record per fact and no change to the database: two additions to what a
+place already stores.
+
+- **A check that dates a box says which of its fields it read.** Kept
+  beside the box's date and source (`ConfirmedFrom.facts`), by the watch
+  of a place's own page, by Refuah, and by an approved card from a
+  source. The answer then gives a check's date to those fields alone:
+  the contact box's, to the phone a page gave and not to the address.
+  A date from before says nothing of which and speaks for its box, as it
+  did; each night's reads replace those.
+- **An admin's approval of what a source or a watch brought is put down
+  to the admin** (`confirmedBy: admin`). Until now that date was
+  nobody's: every place added from a list's draft got one.
+
+What the proposal listed and this leaves as it is, with why:
+
+- *An edit dates the facts that changed.* It still dates the whole
+  listing, by the person. Approving is a person vouching for the place
+  (Dec 8), and that is what a visitor's date goes by; changing it would
+  change what visitors see.
+- *A place added from a draft keeps where each fact came from.* Covered
+  by the two above and what was there: what Google keeps is Google's,
+  the boxes the source gave are the source's with their fields, its own
+  page dates its boxes the first night, and the rest is the admin's who
+  approved it.
+- *A visitor's "Yes" on a box* is a person vouching for that box, and
+  stays the box's.
 
 ### What it is not
 

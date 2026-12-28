@@ -73,7 +73,7 @@ describe('runRefuahWatch', () => {
     // …and dates the hospital by Refuah (Oct 19: agreement used to leave
     // the date where the last approval put it).
     // Only the boxes Refuah gave contacts for (the user, Oct 23).
-    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', [HOSPITAL], 'Refuah', expect.any(Function))
+    expect(m.confirmFromSource).toHaveBeenCalledWith('philly', [HOSPITAL], 'Refuah', expect.any(Function), undefined, expect.any(Array))
     const boxes = m.confirmFromSource.mock.calls[0][3] as (d: Record<string, unknown>) => string[]
     expect(boxes(m.listing!.details as Record<string, unknown>)).toEqual(['liaisons'])
   })

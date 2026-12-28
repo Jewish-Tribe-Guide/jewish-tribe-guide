@@ -138,12 +138,17 @@ export type ResourceRow = {
  * level and the category-specific `details` flattened onto it.
  */
 /** An outside source's name and the date it gave a listing. */
-export type ConfirmedFrom = { from: string; at: string }
+/** `facts`: the fields in the box this source read (design step 3, Dec
+ *  28). A box can hold a phone a website gave and an address it never
+ *  mentions; without this its date spoke for both. None on a date from
+ *  before then, which speaks for the whole box as it did. */
+export type ConfirmedFrom = { from: string; at: string; facts?: string[] }
 
 /** That a person dated a listing, and the date: a visitor's "Yes"
- *  ('visitor'), or an edit an admin approved ('edit'). Both say "Confirmed
- *  by community". An admin's bulk stamp carries none: plain "Confirmed". */
-export type ConfirmedBy = { by: 'visitor' | 'edit'; at: string }
+ *  ('visitor'), an edit an admin approved ('edit'), or an admin's approval
+ *  of what a source or a watch brought ('admin', design step 3, Dec 28:
+ *  until then that date was nobody's). No screen says which. */
+export type ConfirmedBy = { by: 'visitor' | 'edit' | 'admin'; at: string }
 
 export type DirectoryResource = {
   id: string

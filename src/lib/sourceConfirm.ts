@@ -23,7 +23,9 @@ const HOUR = 3_600_000
 /** The listing's details with each of `boxes` dated by `named` at `now`,
  *  or null when there's nothing to move: each already dated by it in the
  *  last half day (a second run, "Check now"), or dated later than now. */
-export function datedBySource(details: Record<string, unknown>, named: string, boxes: readonly string[], now: string): Record<string, unknown> | null {
+/** `facts`: the fields it read, kept on each box it dates (ConfirmedFrom),
+ *  so a box's date speaks only for what the source gave (factWitness.ts). */
+export function datedBySource(details: Record<string, unknown>, named: string, boxes: readonly string[], now: string, facts?: readonly string[]): Record<string, unknown> | null {
   const dates = { ...((details.sectionConfirmed as Record<string, string> | undefined) ?? {}) }
   const from = { ...((details.sectionFrom as Record<string, { from?: unknown; at?: unknown }> | undefined) ?? {}) }
   let moved = false
@@ -32,7 +34,7 @@ export function datedBySource(details: Record<string, unknown>, named: string, b
     if (since < 0) continue
     if (from[key]?.from === named && from[key]?.at === dates[key] && since < 12 * HOUR) continue
     dates[key] = now
-    from[key] = { from: named, at: now }
+    from[key] = { from: named, at: now, ...(facts ? { facts: [...new Set(facts)] } : {}) }
     moved = true
   }
   return moved ? { ...details, sectionConfirmed: dates, sectionFrom: from } : null
@@ -49,6 +51,8 @@ export async function confirmFromSource(
   named: string,
   boxes: readonly string[] | ((details: Record<string, unknown>) => readonly string[]),
   now = new Date().toISOString(),
+  /** The fields it read on each listing (datedBySource). */
+  facts?: readonly string[] | ((details: Record<string, unknown>) => readonly string[]),
 ): Promise<number> {
   const wanted = [...new Set(ids)]
   if (wanted.length === 0) return 0
@@ -64,7 +68,7 @@ export async function confirmFromSource(
     const keys = typeof boxes === 'function' ? boxes(details) : boxes
     // Validated tonight whether or not its date moves (a second run).
     noteValidated(row.id, keys)
-    const next = datedBySource(details, named, keys, now)
+    const next = datedBySource(details, named, keys, now, typeof facts === 'function' ? facts(details) : facts)
     if (!next) continue
     const was = (details.sectionConfirmed as Record<string, string> | undefined) ?? {}
     const ifStill = Object.fromEntries([...new Set(keys)].map((key) => [`sectionConfirmed.${key}`, typeof was[key] === 'string' ? was[key] : null]))
