@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Resend } from 'resend'
-import { latestReceivedFrom, receivedAt } from './receivedEmail'
+import { latestReceivedFrom, receivedAt, receivingSwitchedOff } from './receivedEmail'
 
 // Read now's "its latest email" from what the site's own address received
 // (tracker 100), where the Gmail script answered before.
@@ -59,5 +59,33 @@ describe('latestReceivedFrom', () => {
     const { resend, list } = client([[item('e1', 'admin@mekor.org', '2026-11-27 10:00:00+00')]])
     expect(await latestReceivedFrom(resend, 'philly', 'admin@mekor.org', { now: NOW })).toBeNull()
     expect(list).not.toHaveBeenCalled()
+  })
+})
+
+// Dec 28: Resend had switched the webhook off on Dec 14, after days of
+// timed-out deliveries, and nothing on the site knew.
+describe('receivingSwitchedOff', () => {
+  const hooks = (list: unknown) => ({ webhooks: { list: vi.fn(async () => list) } }) as unknown as Resend
+  const hook = (status: string, over: Record<string, unknown> = {}) => ({ id: 'wh_1', endpoint: 'https://guide.example/api/inbound/email', events: ['email.received'], status, created_at: '2026-11-27', ...over })
+
+  it('says so when the webhook for received mail is disabled', async () => {
+    expect(await receivingSwitchedOff(hooks({ data: { data: [hook('disabled')] }, error: null }))).toBe(true)
+  })
+
+  it('says it’s on when one for received mail is enabled, whatever else is off', async () => {
+    expect(await receivingSwitchedOff(hooks({ data: { data: [hook('enabled')] }, error: null }))).toBe(false)
+    expect(await receivingSwitchedOff(hooks({ data: { data: [hook('disabled', { id: 'wh_old' }), hook('enabled')] }, error: null }))).toBe(false)
+  })
+
+  it('goes by the webhooks for received mail only', async () => {
+    const bounces = hook('disabled', { endpoint: 'https://guide.example/api/bounces', events: ['email.bounced'] })
+    expect(await receivingSwitchedOff(hooks({ data: { data: [bounces, hook('enabled')] }, error: null }))).toBe(false)
+    expect(await receivingSwitchedOff(hooks({ data: { data: [bounces] }, error: null }))).toBeNull()
+  })
+
+  it('can’t tell without a key, or when Resend doesn’t answer', async () => {
+    expect(await receivingSwitchedOff(null)).toBeNull()
+    expect(await receivingSwitchedOff(hooks({ data: null, error: { name: 'restricted_api_key' } }))).toBeNull()
+    expect(await receivingSwitchedOff({ webhooks: { list: vi.fn().mockRejectedValue(new Error('down')) } } as unknown as Resend)).toBeNull()
   })
 })
