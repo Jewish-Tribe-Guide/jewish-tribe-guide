@@ -87,7 +87,7 @@ import FreshnessFooter from './FreshnessFooter'
 import QuestionCard from './QuestionCard'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { useItemMarks, type ItemMarksApi } from './useItemMarks'
-import { dayText, isFoodCategory, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
+import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
@@ -250,12 +250,12 @@ export default function ListingView({ item, category, color, place = null, upvot
   const distance = listingDistance(item)
   const note = listingRowNote(item, category, now, { shulNote: shul?.note })
   const caveat = note?.kind === 'exception' && note.tone === 'caution' ? note : null
-  // Food: what isn't kosher is its own box, first after the buttons (the
-  // user's note 9, agreed Oct 10): the one fact that does harm if missed.
-  // Said there in full, so not again under the name or in the details. A
-  // grocery's items are kosher items in a regular store: it stays as it was.
-  const isFood = isFoodCategory(itemsF)
-  const caveatFirst = !!caveat && isFood
+  // What isn't kosher is its own box, first after the buttons (the user's
+  // note 9, agreed Oct 10): the one fact that does harm if missed. Said
+  // there in full, so not again under the name or in the details. On every
+  // page: until Dec 28 only where the page's items were called dishes, and
+  // a place with the same warning on any other page had it as a line under
+  // the name. The warning is what matters, not the page it is on.
   // A short description the admin put in the row ("Sit-down glatt kosher
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
@@ -331,13 +331,6 @@ export default function ListingView({ item, category, color, place = null, upvot
               <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
             </span>
           ))}
-        </p>
-      )}
-      {/* The warning alone, on one line: it decides the visit. What
-          isn't kosher is said in full in the details. */}
-      {caveat && !caveatFirst && (
-        <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
-          {caveat.text}
         </p>
       )}
       {upvote && <div className="mt-3 flex justify-center">{upvote}</div>}
@@ -473,7 +466,7 @@ export default function ListingView({ item, category, color, place = null, upvot
     </Card>
   )
 
-  const caveatBox = caveatFirst && (
+  const caveatBox = caveat && (
     <section className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3" data-testid="listing-caveat-box">
       <h2 className="text-base font-extrabold text-caution">{caveatTitle(category.detailFields)}</h2>
       <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-800">{caveat!.title ?? `${caveat!.text}.`}</p>
@@ -689,7 +682,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const editDetails = editRows(otherHours.length > 0 ? 'Contact and hours' : contactTitle, [
     'contact',
     ...otherHours.map((f) => (rowIds.has(`hours:${f.key}`) ? `hours:${f.key}` : 'hours')),
-    ...(quietBadges.length > 0 || (caveat?.title && !caveatFirst) ? ['facts'] : []),
+    ...(quietBadges.length > 0 ? ['facts'] : []),
     ...otherTags.map((f) => `field:${f.key}`),
   ])
   // An event's day and its host, first in the box (board N3): what it is
@@ -712,7 +705,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // A place that hosts events: "Events here", to the events page narrowed
   // to it (eventLinks.ts).
   const hosting = useEventLinks().hosting[item.id] ?? null
-  const details = (whenFields.length > 0 || hostFields.length > 0 || hosting !== null || (caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
+  const details = (whenFields.length > 0 || hostFields.length > 0 || hosting !== null || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
     <Card testId="listing-details" footer={detailsFoot} onEdit={contactDated ? undefined : editDetails}>
     {showMapTile && <ListingMapTile item={item} category={category} community={community.slug} />}
     <div className="divide-y divide-slate-100">
@@ -731,12 +724,6 @@ export default function ListingView({ item, category, color, place = null, upvot
         <HostRow key={f.key} host={readHost(item[f.key])!} community={community.slug} />
       ))}
       {hosting && <EventsHereRow hostId={item.id} page={hosting.page} dates={hosting.dates} community={community.slug} />}
-      {caveat?.title && !caveatFirst && (
-        <Row>
-          <span className="block text-[0.8125rem] font-semibold text-caution">{caveatTitle(category.detailFields)}</span>
-          <span className="text-caution" data-testid="listing-caveat-note">{caveat.title}</span>
-        </Row>
-      )}
       {showAddress && (
         // The address alone (Oct 6): how far is in the line under the name
         // already, and here it read as a second, duller copy of it.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -134,10 +134,13 @@ describe('ListingView — who and whether', () => {
     expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
   })
 
-  it('says a hechsher’s caveat under the facts, on its own; what isn’t kosher, in full, in the details', () => {
+  // Until Dec 28 a page with no dishes said this as a line under the facts
+  // and again in the details; it is the one box now, on every page.
+  it('says what isn’t kosher in its own box, in full, on a page with no dishes too', () => {
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised' } })
-    expect(screen.getByTestId('listing-caveat')).toHaveTextContent(/^Some items not certified$/)
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-caveat-note')).toHaveTextContent('The bar is not supervised')
+    expect(within(screen.getByTestId('listing-caveat-box')).getByText('The bar is not supervised')).toBeInTheDocument()
+    expect(screen.queryByTestId('listing-caveat')).not.toBeInTheDocument()
+    expect(within(screen.getByTestId('listing-details')).queryByText('The bar is not supervised')).toBeNull()
   })
 
   // The user's note 9 (agreed Oct 10): on Food, what isn't kosher is its
@@ -161,10 +164,10 @@ describe('ListingView — who and whether', () => {
     const named = food.detailFields.map((f) => (f.caveat ? { ...f, caveat: { ...f.caveat, title: 'Not kosher here' } } : f))
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised', dishes: ['Shawarma'] }, category: makeCategory({ ...food, detailFields: [...named, dishes] }) })
     expect(within(screen.getByTestId('listing-caveat-box')).getByRole('heading', { name: 'Not kosher here' })).toBeInTheDocument()
-    // A grocery's says it in the details.
+    // The same on a page with no dishes.
     cleanup()
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised' }, category: makeCategory({ ...food, detailFields: named }) })
-    expect(within(screen.getByTestId('listing-details')).getByText('Not kosher here')).toBeInTheDocument()
+    expect(within(screen.getByTestId('listing-caveat-box')).getByRole('heading', { name: 'Not kosher here' })).toBeInTheDocument()
   })
 
   // Board 4's handles: the listing's own boxes in the order the admin put them.
@@ -190,12 +193,21 @@ describe('ListingView — who and whether', () => {
     expect(after(screen.getByTestId('listing-items'), screen.getByTestId('listing-caveat-box'))).toBe(true)
   })
 
-  it('a grocery’s caveat stays under the name and in the details', () => {
+  // Dec 28: the box was only on a page whose items were called dishes. A
+  // place with the same warning on another page (here one whose items are
+  // "kosher items", and one with no items at all) had it as a line under
+  // the name. The warning is what matters, not the page.
+  it('the warning is its own box on any page, not only one whose items are dishes', () => {
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
-    view({ item: { ...judah, kosherPartial: true, kosherNote: 'The deli is not supervised', m: ['Challah'] }, category: makeCategory({ ...food, detailFields: [...food.detailFields, m] }) })
-    expect(screen.queryByTestId('listing-caveat-box')).not.toBeInTheDocument()
-    expect(screen.getByTestId('listing-caveat')).toHaveTextContent('Some items not certified')
-    expect(screen.getByTestId('listing-caveat-note')).toHaveTextContent('The deli is not supervised')
+    const item = { ...judah, kosherPartial: true, kosherNote: 'The deli is not supervised', m: ['Challah'] }
+    for (const fields of [[...food.detailFields, m], food.detailFields]) {
+      view({ item, category: makeCategory({ ...food, detailFields: fields }) })
+      expect(within(screen.getByTestId('listing-caveat-box')).getByText('The deli is not supervised')).toBeInTheDocument()
+      // Said once, in the box: not again under the name or in the details.
+      expect(screen.queryByTestId('listing-caveat')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('listing-caveat-note')).not.toBeInTheDocument()
+      cleanup()
+    }
   })
 
   it('says what isn’t kosher once: not again in About', () => {
@@ -581,6 +593,12 @@ describe('ListingView — how sure', () => {
   it('a shul says its confirmation with its times, not again at the end, and Edit opens just that box (Oct 10)', () => {
     const shuls = makeCategory({ id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Davening', type: 'minyanim', renderAs: 'row' }] })
     const shul = makeListing({ confirmedAt: '2026-09-29T05:56:24Z', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }] })
+    // The day it was written for. A date checked ninety days ago or more
+    // is asked about ("Still right?"), so on the real clock this passed
+    // until Dec 27, 2026 and failed from the 28th on, on main too.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-10T15:00:00Z'))
+    onTestFinished(() => void vi.useRealTimers())
     view({ item: shul, category: shuls })
     // In the box the times are in, “Usual Shabbos times”, once, without the
     // box's name said again (Oct 10).

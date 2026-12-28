@@ -32,6 +32,10 @@ export type ReadingMemo = {
   keep(messages: readonly unknown[], model: string, today: string, raw: unknown): void
   /** What this read used, to be saved on the watch. */
   used(): Readings
+  /** A reading a person will check before it stands (the Add box's, whose
+   *  draft an admin approves): asked once and kept as given. The watch's
+   *  own reads go straight to the queue, so they are asked until two agree. */
+  once?: boolean
 }
 
 export function readingKey(messages: readonly unknown[], model: string, today: string): string {
@@ -42,9 +46,10 @@ export function readingKey(messages: readonly unknown[], model: string, today: s
   return createHash('sha256').update(`${model}\n${words}`).digest('hex').slice(0, 32)
 }
 
-export function readingMemo(had: Readings | null | undefined): ReadingMemo {
+export function readingMemo(had: Readings | null | undefined, { once = false }: { once?: boolean } = {}): ReadingMemo {
   const used: Readings = {}
   return {
+    ...(once ? { once: true } : {}),
     recall(messages, model, today) {
       const key = readingKey(messages, model, today)
       if (!had || !Object.hasOwn(had, key)) return undefined

@@ -56,6 +56,9 @@ describe('a draft listing', () => {
     // The pages its times were read from: kept, and only what is a page of a job.
     expect(readDraft({ given: 'x', sources: {}, look: [], pages: [{ url: 'https://shul.example/davening', job: 'times' }, { url: 'javascript:1', job: 'times' }, { url: 'https://shul.example/x', job: 'other' }, 'nope'] })?.pages).toEqual([{ url: 'https://shul.example/davening', job: 'times' }])
     expect(readDraft({ given: 'x', sources: {}, look: [] })?.pages).toBeUndefined()
+    // And what the reader made of the page, for the watch's memory: an object of answers, not anything else, and no more than a page's worth.
+    const kept = readDraft({ given: 'x', sources: {}, look: [], pages: [{ url: 'https://shul.example/a', job: 'times', readings: { k1: { times: [] } } }, { url: 'https://shul.example/b', job: 'times', readings: ['no'] }, { url: 'https://shul.example/c', job: 'times', readings: { big: 'x'.repeat(500_000) } }] })?.pages
+    expect(kept).toEqual([{ url: 'https://shul.example/a', job: 'times', readings: { k1: { times: [] } } }, { url: 'https://shul.example/b', job: 'times' }, { url: 'https://shul.example/c', job: 'times' }])
     // And a page's fingerprint, when it is one.
     expect(readDraft({ given: 'x', sources: {}, look: [], pages: [{ url: 'https://shul.example/a', job: 'times', hash: 'ab12cd34ef56ab12cd34' }, { url: 'https://shul.example/b', job: 'times', hash: 'not a hash' }] })?.pages).toEqual([{ url: 'https://shul.example/a', job: 'times', hash: 'ab12cd34ef56ab12cd34' }, { url: 'https://shul.example/b', job: 'times' }])
     expect(readDraft({ given: 'x', sources: {}, look: [], said: '  ' })).toEqual({ given: 'x', sources: {}, look: [] })

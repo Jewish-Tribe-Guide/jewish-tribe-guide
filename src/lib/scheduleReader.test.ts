@@ -1263,6 +1263,23 @@ describe('reading a shul’s regular times', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(6)
   })
 
+  // Dec 28: the Add box's reading, which an admin checks, is asked once and
+  // kept; the watch's first read of the same words then gives it back.
+  it('a reading a person will check is asked once, kept, and given back to the watch without asking', async () => {
+    const answer = (day: string) => Response.json({ choices: [{ message: { content: JSON.stringify({ kind: 'schedule', times: [{ tefillah: 'shacharis', days: [day], time: '9:00', quote: 'Shacharis 9:00' }] }) } }] })
+    const fetchImpl = vi.fn()
+    for (const day of ['sun', 'mon', 'tue']) fetchImpl.mockResolvedValueOnce(answer(day))
+    const opts = { apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch, newId: id }
+    const adding = readingMemo(null, { once: true })
+    expect((await readRegular({ text: POST }, DAYS, 'SOI', { ...opts, memo: adding })).times[0].days).toEqual(['sun'])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    // The watch, with what Add kept: the same reading, nothing asked.
+    const watch = readingMemo(adding.used())
+    expect((await readRegular({ text: POST }, DAYS, 'SOI', { ...opts, memo: watch })).times[0].days).toEqual(['sun'])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(watch.once).toBeUndefined()
+  })
+
   // Dec 27: eight pages read once, then three times a week later with
   // nothing changed. The usual times differed in 12 of 24.
   it('the same words read in a later week keep the usual times they were first given, and take only that week’s dated times', async () => {
