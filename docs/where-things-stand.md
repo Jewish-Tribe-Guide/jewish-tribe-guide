@@ -6173,6 +6173,25 @@ Later ideas from the same day, not now:
     (a closed childcare row says "Closed", which its pattern lacks). Not
     fixed yet.
 
+122. **No newsletter was read from Dec 10 to Dec 28** (found Dec 28, on
+    the user's question "is it just as good as minyan reader"). Resend's
+    deliveries to `/api/inbound/email` timed out from Dec 10 and Resend
+    switched its webhook off on Dec 14 (the user read both off Resend's
+    Webhooks page); mail kept arriving at Resend. Claude's reading of
+    why, not measured: the route read the email with the AI before
+    answering, and Dec 7's second read (for events) pushed it past the
+    route's 60 seconds, so nothing was saved and every retry started
+    over. **Built Dec 28** (`claude/newsletters-quiet`): the route
+    answers within 5 seconds and finishes the read afterwards (limit
+    300s); the nightly check reads a sender's latest email if the guide
+    never took it, says when the webhook is off, and warns after 15
+    days without an email (was 30). **Yours, once it's live:** enable
+    the webhook in Resend, then check the next delivery is 200. The
+    night after, each newsletter's latest email of the last 14 days is
+    read on its own. Still open: the email reader has no exam set, and
+    reads each email once (a page is read until two readings agree). Its
+    cards on live since Oct 19: 20 approved, 16 turned down; the reasons
+    weren't gone through.
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
     cause was ours, fixed Dec 4: we read an email's plain-text copy, and

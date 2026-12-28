@@ -1,5 +1,6 @@
 import { latestEmailFrom } from './latestEmail'
-import { receiveNewsletter, type NewsletterEmail, type NewsletterResult } from './newsletterRun'
+import { emailHash, receiveNewsletter, type NewsletterEmail, type NewsletterResult } from './newsletterRun'
+import { readCommunity } from './communityStore'
 import { receivedEmailById, receivingClient } from './receivedEmail'
 import type { CommunityPlace } from './shulWeekReading'
 import type { Watch } from './watches'
@@ -30,4 +31,27 @@ export async function readSenderEmail(
   const email = await senderLatestEmail(community.slug, watch)
   if (!email) return null
   return receiveNewsletter(community.slug, email, { apiKey, communityName: community.name, where: community })
+}
+
+/**
+ * The nightly run's look for an email the guide was never handed, or whose
+ * read failed after Resend had its answer (the inbound route answers
+ * before a long read is done): the sender's latest in what the community
+ * received, when it isn't the one the watch last read and isn't older.
+ * Read as it would have been on arrival; the admins hear by the morning
+ * email. null when there's nothing missed.
+ */
+export async function readMissedEmail(
+  watch: Pick<Watch, 'communityId' | 'url'> & Partial<Pick<Watch, 'pageHash' | 'pageChangedAt'>>,
+  deps = { latest: latestEmailFrom, receive: receiveNewsletter, community: readCommunity },
+): Promise<NewsletterResult | null> {
+  const apiKey = process.env.OPENAI_API_KEY
+  if (!apiKey) return null
+  const look = await deps.latest(watch.communityId, watch.url.replace(/^mailto:/, ''))
+  if (look.state !== 'found') return null
+  const { email } = look
+  if (emailHash(email.messageId) === watch.pageHash) return null
+  if (watch.pageChangedAt && email.date && Date.parse(email.date) <= Date.parse(watch.pageChangedAt)) return null
+  const community = await deps.community(watch.communityId)
+  return deps.receive(watch.communityId, email, { apiKey, communityName: community.name, where: community })
 }

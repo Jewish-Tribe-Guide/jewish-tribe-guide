@@ -119,6 +119,14 @@ What every job has in common:
   before and none waits in To do (`shabbosReread.ts`,
   `/api/cron/shabbos-times`, Dec 4). Off with Minyan times. A shul whose
   Shabbos comes only by newsletter isn't read.
+- **An email is answered before it's read** (Dec 28). Resend hands each
+  email to `/api/inbound/email` and waits only seconds; a newsletter's
+  read can take longer. The route answers within 5 seconds and finishes
+  the read afterwards. Each night a newsletter's check also asks Resend
+  for the sender's latest email and reads it if the guide never took it
+  (`readMissedEmail`), and fails with "the webhook at Resend is switched
+  off" while it is (`receivingSwitchedOff`). A newsletter warns after 15
+  days without one, not 30.
 - **A community's admin has no Watches tab** (Dec 24). The pages below
   still open by address. A certifier's list or an events calendar is
   added and removed in Places, under Lists.

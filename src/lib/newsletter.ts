@@ -39,8 +39,9 @@ export const NEWSLETTER_IGNORED_CREATOR = 'shul newsletters: not a shul'
 export const NEWSLETTER_WATCH_NAME = 'Shul newsletter (automated)'
 
 /** A newsletter that hasn't come in this long is worth an admin's look:
- *  weekly ones skip a week now and then, never a month. */
-export const QUIET_AFTER_MS = 30 * 86_400_000
+ *  weekly ones skip a week now and then, not two running. Thirty days
+ *  until Dec 28, when five had been silent for 18 and nothing said so. */
+export const QUIET_AFTER_MS = 15 * 86_400_000
 
 /** The longest email the readers are given. */
 export const MAX_NEWSLETTER_TEXT = 8_000

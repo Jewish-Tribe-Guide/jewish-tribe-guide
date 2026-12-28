@@ -15,6 +15,8 @@ import { updateWatch } from './watchStore'
 import { stopsAfterNothing } from './hoursJob'
 import { afterRun, listCheck, MENU_WATCH_CREATOR, withoutListRead, type Watch, type WatchOutcome } from './watches'
 import { isNewsletterWatch, quietError } from './newsletter'
+import { receivingSwitchedOff } from './receivedEmail'
+import { readMissedEmail } from './senderEmailRead'
 import { isEruvWebsiteWatch } from './eruvWebsite'
 import { runEruvWebsiteWatch } from './eruvWebsiteRun'
 import { isEventsSourceWatch } from './eventsSource'
@@ -35,6 +37,20 @@ export const BUILT_IN_WATCHES: Pick<Watch, 'communityId' | 'kind' | 'url'>[] = [
 /** What Google said was closed, kept on the check for the next run. */
 const closedOf = (run: { closedSeen?: { name: string; at: string }[] }) => (run.closedSeen?.length ? { closedOnGoogle: run.closedSeen } : {})
 
+/** Said on every newsletter while Resend's webhook is off: none of them
+ *  is being read, whatever each last sent. */
+export const RECEIVING_OFF = 'The guide isn’t being handed its email: the webhook at Resend is switched off'
+
+/** Asked once a run, not once a newsletter. */
+let offAsked: { at: number; off: Promise<boolean | null> } | null = null
+const switchedOffThisRun = () => {
+  if (!offAsked || Date.now() - offAsked.at > 5 * 60_000) offAsked = { at: Date.now(), off: receivingSwitchedOff() }
+  return offAsked.off
+}
+
+/** What a newsletter's nightly check asks of the mail service. */
+export const newsletters = { switchedOff: switchedOffThisRun, readMissed: readMissedEmail }
+
 export async function runWatch(
   watch: Pick<Watch, 'communityId' | 'kind' | 'url'> & Partial<Pick<Watch, 'label' | 'resourceId' | 'createdBy' | 'pageHash' | 'pageChangedAt' | 'createdAt' | 'lastFiled' | 'lastCheck'>>,
   budget?: MenuReadBudget,
@@ -45,6 +61,11 @@ export async function runWatch(
     // A shul's newsletter comes to the guide (newsletter.ts): nothing to
     // fetch, only whether it has gone quiet. What the last one filed stays.
     if (isNewsletterWatch({ createdBy: watch.createdBy ?? null, url: watch.url })) {
+      // Unless Resend has stopped handing it over, or one was missed: the
+      // latest it received is read now (Dec 28).
+      if (await newsletters.switchedOff()) return { ok: false, error: RECEIVING_OFF }
+      const missed = await newsletters.readMissed(watch)
+      if (missed?.status === 'read') return { ok: true, filed: missed.filed }
       const error = quietError(watch.pageChangedAt ?? null, watch.createdAt ?? new Date(now).toISOString(), now)
       return error ? { ok: false, error } : { ok: true, filed: watch.lastFiled ?? 0 }
     }

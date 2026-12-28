@@ -22,16 +22,48 @@ vi.mock('./watchStore', () => ({ updateWatch: vi.fn() }))
 const given = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./placeListRun', () => ({ runPlaceListWatch: given.run }))
 
-const { runWatch, runAndRecord } = await import('./watchRunner')
+const { runWatch, runAndRecord, newsletters, RECEIVING_OFF } = await import('./watchRunner')
 const now = Date.parse('2026-11-20T12:00:00Z')
 const sender = { communityId: 'philly', kind: 'website' as const, url: 'mailto:info@mekor.org', createdBy: NEWSLETTER_WATCH_CREATOR, createdAt: '2026-10-01T00:00:00Z' }
 
-beforeEach(() => vi.resetAllMocks())
+const mail = { switchedOff: vi.spyOn(newsletters, 'switchedOff'), readMissed: vi.spyOn(newsletters, 'readMissed') }
+beforeEach(() => {
+  vi.resetAllMocks()
+  mail.switchedOff.mockResolvedValue(false)
+  mail.readMissed.mockResolvedValue(null)
+})
 
 describe('runWatch: a newsletter', () => {
   it('works while it keeps coming, keeping what the last one filed', async () => {
     expect(await runWatch({ ...sender, pageChangedAt: '2026-11-13T00:00:00Z', lastFiled: 2 }, undefined, now)).toEqual({ ok: true, filed: 2 })
     expect(m.readWebsite).not.toHaveBeenCalled()
+  })
+
+  // Dec 28: Resend had switched its webhook off on Dec 14 after days of
+  // timeouts. Mail kept arriving there, none reached the guide, and every
+  // newsletter's check said it was working.
+  it('fails while Resend isn’t handing the guide its email, whatever came last', async () => {
+    mail.switchedOff.mockResolvedValue(true)
+    expect(await runWatch({ ...sender, pageChangedAt: '2026-11-19T00:00:00Z', lastFiled: 2 }, undefined, now)).toEqual({ ok: false, error: RECEIVING_OFF })
+    expect(mail.readMissed).not.toHaveBeenCalled()
+  })
+
+  it('reads an email the guide was never handed, and says what it filed', async () => {
+    mail.readMissed.mockResolvedValue({ status: 'read', filed: 3 })
+    const watch = { ...sender, pageChangedAt: '2026-10-15T00:00:00Z', pageHash: 'h', lastFiled: 1 }
+    expect(await runWatch(watch, undefined, now)).toEqual({ ok: true, filed: 3 })
+    expect(mail.readMissed).toHaveBeenCalledWith(watch)
+  })
+
+  it('goes by the last one when the latest is one it has, or it couldn’t be told', async () => {
+    mail.switchedOff.mockResolvedValue(null)
+    mail.readMissed.mockResolvedValue({ status: 'already' })
+    expect(await runWatch({ ...sender, pageChangedAt: '2026-11-13T00:00:00Z', lastFiled: 2 }, undefined, now)).toEqual({ ok: true, filed: 2 })
+  })
+
+  it('records a missed email it couldn’t read as a failure', async () => {
+    mail.readMissed.mockRejectedValue(new Error('The AI is down'))
+    expect(await runWatch({ ...sender, pageChangedAt: '2026-11-13T00:00:00Z' }, undefined, now)).toEqual({ ok: false, error: 'The AI is down' })
   })
 
   it('fails once it has gone a month without one, so the admin is told', async () => {
