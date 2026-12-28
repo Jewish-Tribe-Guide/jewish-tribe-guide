@@ -1593,6 +1593,19 @@ export async function readRegular(
   if (kept !== undefined) return { ...sameWords(tidyRegularReading(kept, source, days, newId), first, source, days, newId), model }
   // Only the watch's reads, which are kept: a paste goes to a person.
   if (!memo) return { ...tidyRegularReading(await callReader(messages, { apiKey, model, fetchImpl }), source, days, newId), model }
+  // A reading a person will check (the Add box's): asked once, and kept
+  // as given, for the watch's first read of the same words to give back.
+  // Asked until two agree it took a shul with three pages, two of them
+  // sheets, past the Add box's four minutes (Dec 28: its draft came with
+  // no times at all).
+  if (memo.once) {
+    const raw = await callReader(messages, { apiKey, model, fetchImpl })
+    if (raw && typeof raw === 'object') {
+      memo.keep(messages, model, days.today, raw)
+      if (first === undefined) memo.keep(words, model, '', raw)
+    }
+    return { ...sameWords(tidyRegularReading(raw, source, days, newId), first, source, days, newId), model }
+  }
   const tidied = (r: unknown) => tidyRegularReading(r, source, days, () => '')
   // Every reading asked for, so what only one of them saw isn't lost
   // with it (seenByOne): they are kept beside the agreed one, in the memo

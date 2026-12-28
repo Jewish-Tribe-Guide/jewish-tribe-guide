@@ -43,7 +43,7 @@ export type PlaceDraft = {
   /** The pages of its own site its times or hours were read from: on
    *  approval they become the place's sources, read every night
    *  (hoursJobRun.ts, keepPagesRead). */
-  pages?: { url: string; job: 'hours' | 'times'; hash?: string }[]
+  pages?: { url: string; job: 'hours' | 'times'; hash?: string; readings?: Record<string, unknown> }[]
   /** A logo found on its site: offered, never taken on its own. */
   logo?: string
   /** Its own words, when it calls itself Messianic (saysMessianic.ts): not
@@ -183,6 +183,14 @@ export function draftHeadline(look: readonly DraftLook[], fine: number): { text:
   return { text: `${look.length} to look at`, sub: fine > 0 ? `The other ${fine} ${fine === 1 ? 'is' : 'are'} from its site and Google` : 'Nothing else was found', clear: false }
 }
 
+/** A page's readings as a draft carries them: the reader's answers by
+ *  key, or nothing when it isn't that, or is more than a page's worth. */
+const MAX_READINGS_CHARS = 400_000
+function keptReadings(v: unknown): Record<string, unknown> | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.keys(v).length) return null
+  return JSON.stringify(v).length <= MAX_READINGS_CHARS ? (v as Record<string, unknown>) : null
+}
+
 /** A draft as a submission carries it: read back from the payload, or
  *  null when the place came some other way. */
 export function readDraft(v: unknown): PlaceDraft | null {
@@ -195,7 +203,7 @@ export function readDraft(v: unknown): PlaceDraft | null {
   })
   const pages = (Array.isArray(o.pages) ? o.pages : []).flatMap((x) => {
     const g = x as Record<string, unknown> | null
-    return g && typeof g.url === 'string' && /^https?:\/\//.test(g.url) && (g.job === 'hours' || g.job === 'times') ? [{ url: g.url, job: g.job as 'hours' | 'times', ...(typeof g.hash === 'string' && /^[a-f0-9]{16,}$/.test(g.hash) ? { hash: g.hash } : {}) }] : []
+    return g && typeof g.url === 'string' && /^https?:\/\//.test(g.url) && (g.job === 'hours' || g.job === 'times') ? [{ url: g.url, job: g.job as 'hours' | 'times', ...(typeof g.hash === 'string' && /^[a-f0-9]{16,}$/.test(g.hash) ? { hash: g.hash } : {}), ...(keptReadings(g.readings) ? { readings: keptReadings(g.readings)! } : {}) }] : []
   })
   return { given: o.given, sources: o.sources as Record<string, DraftSource>, look, ...(pages.length ? { pages } : {}), ...(typeof o.logo === 'string' ? { logo: o.logo } : {}), ...(typeof o.notAShul === 'string' ? { notAShul: o.notAShul } : {}), ...(typeof o.said === 'string' && o.said.trim() ? { said: o.said } : {}) }
 }

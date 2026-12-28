@@ -293,7 +293,7 @@ export async function keepPagesRead(
   community: string,
   place: { id: string; name: string },
   website: string | null,
-  pages: readonly { url: string; job: PageJob; hash?: string }[],
+  pages: readonly { url: string; job: PageJob; hash?: string; readings?: Record<string, unknown> }[],
   baseline?: PageBaseline | null,
 ): Promise<number> {
   if (!pages.length) return 0
@@ -311,11 +311,13 @@ export async function keepPagesRead(
     // (Dec 27: three of four new places got a card the night they were
     // added, two for the second reading of an unchanged page differing
     // from the first). A shul's page is read again when a new week comes
-    // into view, or its words change (pageFingerprint).
+    // into view, or its words change (pageFingerprint); and what the
+    // reader made of it then is its first kept reading, so the same words
+    // read again give the same usual times.
     if (page.hash && baseline && baseline.job === page.job) {
       await updateWatch(community, w.id, {
         pageHash: page.hash,
-        lastCheck: { at: baseline.at, what: page.job, from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: baseline.listedAs },
+        lastCheck: { at: baseline.at, what: page.job, from: null, result: 'agrees', read: [], differences: [], queue: null, listedAs: baseline.listedAs, ...(page.readings ? { readings: page.readings } : {}) },
       })
     }
   }
