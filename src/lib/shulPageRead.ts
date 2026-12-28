@@ -408,7 +408,16 @@ export async function readShulPage(
         const whole = keepUnread(compareTimes(minyanim, { ...usualRead, complete: true }, { season, zmanim: info.zmanim, parts: speaks }), inWords)
         // Its Yom Tov times go with whatever it speaks for: no other part
         // holds them (West Hempstead's "Shabbat & Holidays", Dec 20).
-        spoken = { ...whole, rows: whole.rows.filter((x) => speaks.has(usualBoxOf(x.day, x)) || x.day === 'yom_tov') }
+        // A minyan the listing has that one reading of this page still
+        // gave isn't gone: it is in doubt, and the note says so (once,
+        // below). Mekor Habracha's two summer lines, on its page all
+        // along, were given by one reading and left out by the others,
+        // and were filed as no longer there (Dec 28).
+        const onceUsual = seenOnce.filter((t) => !t.date && asTime(t))
+        const withOnce = onceUsual.length ? compareTimes(minyanim, { ...usualRead, complete: true, times: [...undated, ...onceUsual] }, { season, zmanim: info.zmanim, parts: speaks }) : null
+        const stillGone = withOnce && new Set(withOnce.rows.filter((x) => x.status === 'gone').map((x) => `${x.day} ${x.rowId}`))
+        const rows = stillGone ? whole.rows.map((x) => (x.status === 'gone' && !stillGone.has(`${x.day} ${x.rowId}`) ? { ...x, status: 'kept' as const } : x)) : whole.rows
+        spoken = { ...whole, rows: rows.filter((x) => speaks.has(usualBoxOf(x.day, x)) || x.day === 'yom_tov') }
       }
     }
   }

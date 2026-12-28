@@ -61,6 +61,10 @@ What every job has in common:
   fingerprinted each morning for nothing; the AI reads only a page whose
   words changed (`listingPageWatch.ts`, `menuWatch.ts`). A capped number
   of AI reads per night; past the cap, the rest wait for the next night.
+  A shul's page that could give a time by date (a calendar, a file,
+  pictures, or words naming a day still to come, `pageDates.ts`) is also
+  read when a new week comes into view; a page of usual times only is
+  read when its words change and not before (Dec 28).
   A page drawn in a browser, or one that turns its reviews (Mike's), reads
   as changed every night. So a menu re-read keeps any dish the last
   reading quoted whose words are still on the page (`keepStillOnPage`,

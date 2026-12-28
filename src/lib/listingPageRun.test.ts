@@ -171,10 +171,10 @@ const agrees: TimesUpdate = { ...moved, rows: [{ ...moved.rows[0], time: '6:15pm
 
 /** The page's fingerprint as the watch keeps it: for a shul's, its words
  *  and the weeks it's read for on that day (pageFingerprint). */
-async function hashOfPage(now = Date.now(), kind: 'times' | 'hours' = 'times') {
+async function hashOfPage(now = Date.now(), kind: 'times' | 'hours' = 'times', body = html) {
   const { htmlToText } = await import('./menuReader')
   const { dayInTimezone } = await import('./isoDay')
-  return pageFingerprint({ url: URL_, text: htmlToText(html), pdf: null }, kind, dayInTimezone('America/New_York', now))
+  return pageFingerprint({ url: URL_, text: htmlToText(body), pdf: null }, kind, dayInTimezone('America/New_York', now))
 }
 
 const PHILLY = { slug: 'philly', name: 'Philadelphia', timezone: 'America/New_York', mapCenter: { lat: 39.95, lng: -75.16 } }
@@ -232,26 +232,59 @@ describe('runListingPageWatch: a shul’s page of times', () => {
   // A sheet of a season's times is the same file for months; a new week
   // coming into view is what makes it read, as a calendar's does. Until
   // then every shul's page was read each Friday and Saturday, changed or not.
-  it('an unchanged page is left alone all week, Friday and Saturday too, and read once a new week comes into view', async () => {
+  it('an unchanged page that names a day to come is left alone all week, Friday and Saturday too, and read once a new week comes into view', async () => {
     const at = (day: string) => Date.parse(`${day}T08:00:00Z`)
+    // A season's sheet: a date still weeks off is on it.
+    const sheet = html.replace('</p>', ' Shabbos, November 14: Mincha 4:20.</p>')
+    m.fetchPublic.mockResolvedValue({ ...page, body: sheet })
     // Read on Tuesday Oct 20: the weeks of Oct 18 and Oct 25.
-    const hashed = await hashOfPage(at('2026-10-20'))
+    const hashed = await hashOfPage(at('2026-10-20'), 'times', sheet)
     const read = (now: number) => runListingPageWatch({ ...watch, pageHash: hashed, lastCheck: lastRead(shul, shulCategory, 'differs') }, newMenuReadBudget(), { apiKey: 'k', now })
     for (const day of ['2026-10-21', '2026-10-23', '2026-10-24']) expect(await read(at(day))).toEqual({ ok: true, filed: 0, pageHash: hashed })
     expect(m.readShulWeek).not.toHaveBeenCalled()
     // Sunday Oct 25: the week of Nov 1 is in view, and it's read.
     const out = await read(at('2026-10-25'))
-    expect(out).toMatchObject({ ok: true, filed: 1, pageHash: await hashOfPage(at('2026-10-25')), check: { result: 'differs', queue: 'filed' } })
+    expect(out).toMatchObject({ ok: true, filed: 1, pageHash: await hashOfPage(at('2026-10-25'), 'times', sheet), check: { result: 'differs', queue: 'filed' } })
     expect(m.readShulWeek).toHaveBeenCalledTimes(1)
   })
 
-  it('pageFingerprint: a shul’s page is its words and its two weeks; a page of hours is its words alone', async () => {
-    const page = { url: URL_, text: 'Shacharis 6:30', pdf: null }
+  // Dec 28, the owner: "If nothing changed why would we read". Mekor
+  // Habracha's page of usual times was read again when a week began, and
+  // two lines still on it were filed as no longer there.
+  it('an unchanged page of usual times isn’t read when a new week comes into view', async () => {
+    const at = (day: string) => Date.parse(`${day}T08:00:00Z`)
+    const hashed = await hashOfPage(at('2026-10-20'))
+    const read = (now: number, pageHash = hashed) => runListingPageWatch({ ...watch, pageHash, lastCheck: lastRead(shul, shulCategory, 'differs') }, newMenuReadBudget(), { apiKey: 'k', now })
+    for (const day of ['2026-10-24', '2026-10-25', '2026-11-01']) expect(await read(at(day))).toEqual({ ok: true, filed: 0, pageHash: hashed })
+    // One whose fingerprint was kept with this week on it (every shul
+    // page's was, until Dec 28): the same words, so not read, and kept
+    // from now on as its words alone.
+    const { createHash } = await import('node:crypto')
+    const withWeek = createHash('sha256').update(`${hashed}\nWeeks from 2026-10-25, 2026-11-01`).digest('hex')
+    expect(await read(at('2026-10-27'), withWeek)).toEqual({ ok: true, filed: 0, pageHash: hashed })
+    expect(m.readShulWeek).not.toHaveBeenCalled()
+    expect(m.writes).toEqual([])
+  })
+
+  it('pageFingerprint: a shul’s page that names a day to come is its words and its two weeks; a page of hours is its words alone', async () => {
+    const page = { url: URL_, text: 'Shacharis 6:30\nShabbos, November 14: Mincha 4:20', pdf: null }
     expect(pageFingerprint(page, 'times', '2026-10-20')).toBe(pageFingerprint(page, 'times', '2026-10-24'))
     expect(pageFingerprint(page, 'times', '2026-10-25')).not.toBe(pageFingerprint(page, 'times', '2026-10-24'))
-    expect(pageFingerprint({ ...page, text: 'Shacharis 6:45' }, 'times', '2026-10-20')).not.toBe(pageFingerprint(page, 'times', '2026-10-20'))
+    expect(pageFingerprint({ ...page, text: 'Shacharis 6:45\nShabbos, November 14: Mincha 4:20' }, 'times', '2026-10-20')).not.toBe(pageFingerprint(page, 'times', '2026-10-20'))
     expect(pageFingerprint(page, 'hours', '2026-10-20')).toBe(menuHash(page))
     expect(pageFingerprint(page, 'hours', '2026-10-25')).toBe(menuHash(page))
+  })
+
+  // Dec 28: Mekor Habracha's davening page, usual times only and unchanged,
+  // was read again because a week had begun, and two lines still on it
+  // were filed as no longer there.
+  it('pageFingerprint: a shul’s page of usual times is its words alone, whatever the week', async () => {
+    const page = { url: URL_, text: 'Shacharis 6:30\nMincha 15 minutes before sunset · Summer\nTisha B’Av: Wednesday, July 22nd, Mincha 8:15pm', pdf: null }
+    expect(pageFingerprint(page, 'times', '2026-12-25')).toBe(menuHash(page))
+    expect(pageFingerprint(page, 'times', '2026-12-28')).toBe(menuHash(page))
+    // A file, pictures or a calendar can't be looked through by code: its weeks stay.
+    for (const other of [{ url: URL_, text: null, pdf: 'JVBERi0=' }, { ...page, pictures: ['https://shul.example/flyer.png'] }, { ...page, weeks: [{ from: '2026-12-27', to: '2027-01-02', lines: [] }] }])
+      expect(pageFingerprint(other as Parameters<typeof pageFingerprint>[0], 'times', '2026-12-25')).not.toBe(pageFingerprint(other as Parameters<typeof pageFingerprint>[0], 'times', '2026-12-28'))
   })
 
   // Dec 19: a month calendar's text runs from the 1st, and cut at 8,000
