@@ -11,6 +11,7 @@
 //
 // It replaced a place of the day (board T5, Dec 16; the user, Dec 24:
 // "corny and clearly not based on anything"). Only what the site holds.
+import { useState } from 'react'
 import Link from 'next/link'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
@@ -23,7 +24,7 @@ import { addDays, dayInTimezone } from '@/lib/isoDay'
 import { dayAndMinutesInTimezone } from '@/lib/hours'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { whenTimeText, readHost, hostFieldsOf } from '@/lib/whenField'
-import { feedMore, feedPosts, type FeedPost } from '@/lib/homeFeed'
+import { FEED_MORE_STEP, feedPosts, feedRest, type FeedPost } from '@/lib/homeFeed'
 import { minyanimLeftRows } from '@/lib/searchScreen'
 import { rightNowChosen } from '@/lib/phoneHome'
 import { TEFILLAH_LABELS } from '@/lib/davening'
@@ -56,6 +57,26 @@ export default function HomeFeed({
   /** The admin's Right now picks (site settings); null for the ready-made ones. */
   choice?: readonly string[] | null
 }) {
+  // How many rows "Show more" has brought in. Kept for the visit, so Back
+  // from a place opened far down the feed returns to a feed still that
+  // long (the page is drawn again, and would start at its first rows).
+  const kept = `jpc:home-feed-more:${communitySlug}`
+  const [shown, setShown] = useState(() => {
+    if (typeof window === 'undefined') return 0
+    try {
+      return Math.max(0, Number(window.sessionStorage.getItem(kept)) || 0)
+    } catch {
+      return 0
+    }
+  })
+  const showMore = (n: number) => {
+    setShown(n)
+    try {
+      window.sessionStorage.setItem(kept, String(n))
+    } catch {
+      // Private browsing: the feed still grows, and starts short next time.
+    }
+  }
   // Nothing until the page knows the time: every post is about now.
   if (!listings || now === null) return null
   const today = dayInTimezone(timezone, now)
@@ -66,48 +87,27 @@ export default function HomeFeed({
   const asked = { listings, categories, today, now: new Date(now), from, openPages, minyanim: schedule ? (minyanimLeftRows(schedule, 500)?.slots ?? []) : [] }
   const posts = feedPosts(asked)
   if (posts.length === 0) return null
-  const more = feedMore(asked)
-  const events = categories.find((c) => posts.some((p) => p.kind === 'event' && p.category.id === c.id))
-  const minyanPage = schedule?.linkCategoryId
-  const leftOut = more.open.length > 0 || (more.minyanim > 0 && !!minyanPage) || !!events
-  const pill = 'rounded-full border border-slate-300 px-3.5 py-1.5 text-[0.875rem] font-semibold text-ink hover:bg-slate-50'
+  // What the first rows left out, brought in ten at a time (feedRest).
+  const rest = feedRest(asked)
+  const extra = rest.slice(0, shown)
+  const left = rest.length - extra.length
+  const row = (post: FeedPost) => <Post key={keyOf(post)} post={post} categories={categories} communitySlug={communitySlug} now={now} nowMinutes={nowMinutes} today={today} from={from} />
   return (
     <div data-testid="home-feed" className="mt-6 -mx-5">
-      {posts.map((post) => (
-        <Post key={keyOf(post)} post={post} categories={categories} communitySlug={communitySlug} now={now} nowMinutes={nowMinutes} today={today} from={from} />
-      ))}
+      {posts.map(row)}
+      {extra.map(row)}
       <div className="flex flex-col items-center gap-3 border-t border-slate-200 px-5 py-5" data-testid="feed-end">
-        {/* Only when it's true: with places still open that aren't above,
-            the buttons under say so, and "That's it for now" under six of
-            53 said the opposite (the user, Dec 24). */}
-        {!leftOut && <p className="text-[0.875rem] text-muted">That’s it for now</p>}
-        {/* What the feed left out, each a way to all of it: a feed shows
-            some of each kind, and says how many more there are. */}
-        <div className="flex flex-wrap justify-center gap-2" data-testid="feed-more">
-          {/* The three pages with the most left: on dev six pages had
-              something open, and six links is a list of its own. */}
-          {/* None loads its page until tapped, as Right now's rows don't:
-              on screen with the rest of the home, each fetched a whole
-              category page on every visit (found Dec 24, when
-              intent-prefetch.spec.ts failed at an hour places were open). */}
-          {/* The whole count, not what's left after the ones above: "50 more
-              open in Food" read as fifty open (the user, Dec 24). */}
-          {more.open.slice(0, 3).map(({ category, total }) => (
-            <Link key={category.id} href={`${routes.slug(communitySlug, category.id)}?openNow=1`} prefetch={false} className={pill}>
-              All {total} open in {category.pluralLabel}
-            </Link>
-          ))}
-          {more.minyanim > 0 && minyanPage && (
-            <Link href={`${routes.slug(communitySlug, minyanPage)}?davening=1`} prefetch={false} className={pill}>
-              All minyanim today
-            </Link>
-          )}
-          {events && (
-            <Link href={routes.slug(communitySlug, events.id)} prefetch={false} className={pill}>
-              All {events.pluralLabel.toLowerCase()}
-            </Link>
-          )}
-        </div>
+        {/* One button, and more of the same under it, on this page: no
+            choosing a page to go to. Right now, beside the feed, has a row
+            for each page with places open. Only when there is more: "That's
+            it for now" under six of 53 said the opposite (the user, Dec 24). */}
+        {left > 0 ? (
+          <button type="button" onClick={() => showMore(shown + FEED_MORE_STEP)} data-testid="feed-more" className="cursor-pointer rounded-full border border-slate-300 px-5 py-2 text-[0.9375rem] font-semibold text-ink hover:bg-slate-50">
+            Show more
+          </button>
+        ) : (
+          <p className="text-[0.875rem] text-muted">That’s it for now</p>
+        )}
       </div>
     </div>
   )

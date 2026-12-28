@@ -32,7 +32,7 @@ export type FeedPost =
  *  more, enough to scroll (the user, Dec 24, on seeing five: "should it
  *  be everything?"; not everything, since 74 open places would be a list
  *  of open places, but "Yes, raise them"). What a kind leaves out is
- *  counted, and the feed's end says so (feedMore). Open places stay the
+ *  kept for "Show more" at the feed's foot (feedRest). Open places stay the
  *  fewest for their number, so the other kinds don't run out first. */
 export const FEED_LIMITS = { event: 5, open: 6, minyan: 4, new: 2 } as const
 /** With no event this week and no minyan left today, the open places have
@@ -114,29 +114,30 @@ export function mixed(by: Record<Kind, FeedPost[]>): FeedPost[] {
   }
 }
 
-/** What the feed left out, for its end to say: the open places of each
- *  page that aren't shown, the minyanim still to come today past the
- *  ones shown, the events this week past the ones shown. `total`: every
- *  open place on that page, the shown ones too, which is what the link
- *  says: "50 more open in Food" read as fifty open, not fifty besides
- *  the three above (the user, Dec 24: "this confused me"). */
-export type FeedMore = { open: { category: CategoryConfig; count: number; total: number }[]; minyanim: number; events: number }
+/** How many more rows one "Show more" brings. */
+export const FEED_MORE_STEP = 10
 
-export function feedMore({ listings, categories, today, now, from, minyanim = [], openPages }: Parameters<typeof feedPosts>[0]): FeedMore {
-  const all = openNow(listings, categories, now, from, openPages)
-  const shown = new Set(all.slice(0, openLimit(eventsThisWeek(listings, categories, today).length, minyanim.length)).map((o) => o.item.id))
-  const pages = new Map<string, { category: CategoryConfig; count: number; total: number }>()
-  for (const o of all) {
-    const at = pages.get(o.category.id) ?? { category: o.category, count: 0, total: 0 }
-    at.total++
-    if (!shown.has(o.item.id)) at.count++
-    pages.set(o.category.id, at)
-  }
-  return {
-    open: [...pages.values()].filter((p) => p.count > 0).sort((a, b) => b.count - a.count),
-    minyanim: Math.max(0, minyanim.length - FEED_LIMITS.minyan),
-    events: Math.max(0, eventsThisWeek(listings, categories, today).length - FEED_LIMITS.event),
-  }
+/** What the feed holds past its first rows, mixed the same way, for "Show
+ *  more" at its foot to bring in ten at a time (the owner, Dec 28: "it
+ *  just opens more on this page. No thinking page"). Until then the foot
+ *  was a button for each page with places still open ("All 41 open in
+ *  Food"), each going to another page and each already a row of Right now
+ *  beside it. The first rows stay as they are and in their order: these
+ *  come after. Every open place, minyan left today and event this week
+ *  the first rows left out; places new to the guide stay the first two. */
+export function feedRest({ listings, categories, today, now, from, minyanim = [], openPages }: Parameters<typeof feedPosts>[0]): FeedPost[] {
+  const events = eventsThisWeek(listings, categories, today)
+  const byId = new Map(listings.map((l) => [l.id, l]))
+  const pages = new Map(categories.map((c) => [c.id, c]))
+  return mixed({
+    event: events.slice(FEED_LIMITS.event).map((e) => ({ kind: 'event' as const, ...e })),
+    open: openNow(listings, categories, now, from, openPages).slice(openLimit(events.length, minyanim.length)).map((o) => ({ kind: 'open' as const, ...o })),
+    minyan: minyanim.slice(FEED_LIMITS.minyan).map((slot) => {
+      const shul = (slot.shulId && byId.get(slot.shulId)) || null
+      return { kind: 'minyan' as const, slot, shul, category: shul ? (pages.get(shul.category) ?? null) : null }
+    }),
+    new: [],
+  })
 }
 
 /** The feed: what's happening now, mixed. `minyanim` are the ones still

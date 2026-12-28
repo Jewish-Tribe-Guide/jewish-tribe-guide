@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
-import { eventsThisWeek, feedMore, feedPosts, mixed, newPlaces, openNow, FEED_LIMITS, type FeedPost } from './homeFeed'
+import { eventsThisWeek, feedPosts, feedRest, mixed, newPlaces, openNow, FEED_LIMITS, type FeedPost } from './homeFeed'
 import type { MinyanSlot } from './upcomingDavening'
 
 const page = (id: string, fields: { key: string; type: string }[] = []) =>
@@ -53,7 +53,7 @@ describe('the feed of what is happening now', () => {
     expect(openNow(listings, [eats, clinic, events], now, at(39.95)).map((o) => o.item.id)).toEqual(['ward', 'deli'])
     expect(openNow(listings, [eats, clinic, events], now, at(39.95), ['eats']).map((o) => o.item.id)).toEqual(['deli'])
     expect(feedPosts({ listings, categories: [eats, clinic, events], today: '2026-12-23', now, from: at(39.95), openPages: ['eats'] }).map((p) => p.kind === 'open' && p.item.id)).toEqual(['deli'])
-    expect(feedMore({ listings, categories: [eats, clinic, events], today: '2026-12-23', now, from: at(39.95), openPages: [] }).open).toEqual([])
+    expect(feedRest({ listings, categories: [eats, clinic, events], today: '2026-12-23', now, from: at(39.95), openPages: [] })).toEqual([])
   })
 
   it('a new place is one added in the last month, the newest first', () => {
@@ -89,12 +89,16 @@ describe('the feed of what is happening now', () => {
     const minyan = got.filter((p) => p.kind === 'minyan')
     expect(minyan[0]).toMatchObject({ shul: { id: 'shulA' } })
     expect(minyan[1]).toMatchObject({ shul: null })
-    // What it left out is counted, for the feed's end to say.
-    expect(feedMore(asked)).toMatchObject({ open: [{ category: { id: 'eats' }, count: 3, total: 9 }], minyanim: 3, events: 2 })
+    // What it left out comes after, for "Show more": the three open places, three minyanim and two events past the first rows, and no place twice.
+    const rest = feedRest(asked)
+    const left = (kind: FeedPost['kind']) => rest.filter((p) => p.kind === kind).length
+    expect([left('event'), left('open'), left('minyan'), left('new')]).toEqual([2, 3, 3, 0])
+    const idOf = (p: FeedPost) => (p.kind === 'minyan' ? `${p.slot.shulName}:${p.slot.minutes}` : p.item.id)
+    expect(rest.map(idOf).filter((id) => got.map(idOf).includes(id))).toEqual([])
   })
 
-  it('leaves nothing out to count when everything fits', () => {
-    expect(feedMore({ listings: [open('only', 39.96)], categories: [eats, events], today: '2026-12-23', now, from: at(39.95) })).toEqual({ open: [], minyanim: 0, events: 0 })
+  it('has nothing more when everything fits', () => {
+    expect(feedRest({ listings: [open('only', 39.96)], categories: [eats, events], today: '2026-12-23', now, from: at(39.95) })).toEqual([])
   })
 
   it('with nothing on, open or new, there is no post', () => {
