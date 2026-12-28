@@ -210,9 +210,12 @@ kinds a watch reads still at or near all of them.
 
 ## Step 4, proposed Dec 28: finding
 
-**Proposed by Claude, not agreed.** Written, then rewritten the same day
-around what a day of measuring found (the owner: "Rewrite it"). Nothing
-here is built. The owner's decisions are at the end.
+**Proposed by Claude; its five decisions made by the owner the same
+day** ("go with your picks except that I think the site's own reading
+can try for number 2"). Written, then rewritten around what a day of
+measuring found (the owner: "Rewrite it"). Nothing here is built, and
+by decision 5 nothing is to be until Day 1 is proven and step 3's
+second part is merged. The decisions are at the end, as made.
 
 ### The idea
 
@@ -343,20 +346,24 @@ Each part measured before it is built, as the readers were.
 3. The shelf for the rest (directories, mikvah.org).
 4. A screen for setting a city up, where its first drafts arrive.
 
-### The owner's to decide
+### The owner's decisions, Dec 28
 
-1. **Which kinds.** Claude's view: shuls, where to eat and shop,
-   mikvahs, and hospitals as they are.
-2. **Sources that turn automated readers away.** Chabad's directory
-   refuses a plain request; the Reform movement's and Shtetly's rules
-   files say no to AI readers by name. Claude doesn't read those and
-   doesn't build a way past a site's check: that limit is Claude's, not
-   a rule of the owner's. Whether the site's own reader should read a
-   directory whose rules file allows it but whose server refuses is the
-   owner's question. The web search found the Chabad houses anyway.
-3. **How a new city's first drafts arrive.** A hundred or more at once
-   would bury To do. Claude's view: a screen of its own for setting a
-   city up. It is an admin screen and wants a drawing.
-4. **GoDaven.** Decided Dec 22: a lead only. Unchanged; it refused a
-   plain request for its data in any case.
-5. **When.** After Day 1 is proven and step 3's second part is merged.
+1. **Which kinds.** Shuls, where to eat and shop, mikvahs, and
+   hospitals as they are (Claude's pick, taken).
+2. **Sources that turn automated readers away.** The owner's own, not
+   Claude's pick: **the site's reader may try a directory whose rules
+   file allows it though its server refused a plain request** (Chabad's:
+   its rules file names an address for its centers as allowed). As Claude
+   understands it, and to be corrected if wrong: it asks as the site's
+   reader already asks any page, by the address the rules file allows,
+   and takes what it is given. If it meets a check for automated
+   visitors or a refusal, it stops and says so. Claude does not build a
+   way through such a check; that limit is Claude's and is unchanged.
+   A site whose rules file says no to AI readers by name (the Reform
+   movement's, Shtetly's) is not read at all.
+3. **How a new city's first drafts arrive.** A screen of its own for
+   setting a city up, drawn for the owner before it is built (Claude's
+   pick, taken).
+4. **GoDaven.** A lead only, as decided Dec 22. Unchanged.
+5. **When.** After Day 1 is proven and step 3's second part is merged
+   (Claude's pick, taken).
