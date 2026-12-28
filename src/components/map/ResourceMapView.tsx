@@ -727,13 +727,24 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // on the very first render, before isMobile has corrected itself — without
   // this dep the effect ran once against the stale `isMobile === false`,
   // took the desktop branch, and never got another chance to raise the sheet.
+  //
+  // Not while Filters is open: a switch flipped in it that left one place
+  // closed the sheet under the visitor's finger and opened that place
+  // (found Dec 28, when one childcare place was open; the owner: "Yes,
+  // change it"). The commit is held, and surfaced once Filters closes, with
+  // whatever is showing then.
   // Reacts to a commit (the deps below), reading the rest as it is then.
+  const heldCommitRef = useRef(false)
   const surfaceCommit = useEffectEvent(() => {
     if (suppressNextCommitEffectRef.current) {
       suppressNextCommitEffectRef.current = false
       return
     }
     if (!searchActive) return
+    if (filtersOpen) {
+      heldCommitRef.current = true
+      return
+    }
     if (isMobile) {
       if (visiblePoints.length === 1) nearbySheetRef.current?.selectPoint(visiblePoints[0])
       else if (visiblePoints.length > 1) nearbySheetRef.current?.raise()
@@ -748,6 +759,12 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     }
   })
   useEffect(() => surfaceCommit(), [committedQuery, filtersKey, isMobile])
+  const surfaceHeldCommit = useEffectEvent(() => {
+    if (filtersOpen || !heldCommitRef.current) return
+    heldCommitRef.current = false
+    surfaceCommit()
+  })
+  useEffect(() => surfaceHeldCommit(), [filtersOpen])
 
   const {
     categoriesOpen,
