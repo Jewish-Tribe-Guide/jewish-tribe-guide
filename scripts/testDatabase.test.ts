@@ -113,3 +113,19 @@ describe('starting the database', () => {
     expect(s.calls).toEqual(['start', 'stop', 'wait', 'start'])
   })
 })
+
+// Supabase's own ports (54320 to 54329) are inside the range Linux and
+// macOS hand out for outgoing connections, so one the machine already had
+// open could be sitting on the database's: CI failed to start it twice on
+// Dec 28, "failed to bind host port 0.0.0.0:54322/tcp: address already in
+// use", on a fresh runner and again after stopping and waiting.
+describe('the local database’s ports', () => {
+  it('are all below the range the system gives out', async () => {
+    const { readFileSync } = await import('node:fs')
+    const ports = [...readFileSync('supabase/config.toml', 'utf8').matchAll(/^\s*(\w*port)\s*=\s*(\d+)\s*$/gm)].map((m) => ({ name: m[1], port: Number(m[2]) }))
+    expect(ports.length).toBeGreaterThanOrEqual(6)
+    // Linux gives out 32768 to 60999, macOS 49152 to 65535.
+    expect(ports.filter((p) => p.port >= 32768)).toEqual([])
+  })
+})
+
