@@ -41,6 +41,7 @@ import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
 import { writesComingDates } from '@/lib/pageDates'
+import { withReaderVersion } from '@/lib/readerVersion'
 import { readSectionHours } from '@/lib/sectionHours'
 import { readSectionNotes } from '@/lib/sectionNotes'
 import { framesMarkup, mayHoldFramedWords } from '@/lib/framedWords'
@@ -317,8 +318,10 @@ export type PageReading = {
  *  week is the only thing read afresh. */
 export function pageFingerprint(source: PageSource, kind: PageReads['kind'], today: string): string {
   const words = menuHash(source)
-  if (kind !== 'times' || !givesDates(source, today)) return words
-  return withWeeks(words, today)
+  // With its reader's version, so a fix to the reader reads its pages once
+  // more (readerVersion.ts).
+  if (kind !== 'times' || !givesDates(source, today)) return withReaderVersion(words, kind)
+  return withReaderVersion(withWeeks(words, today), kind)
 }
 
 const withWeeks = (words: string, today: string) => createHash('sha256').update(`${words}\nWeeks from ${pageWeeks(today).map((w) => w.from).join(', ')}`).digest('hex')
@@ -343,7 +346,7 @@ function givesDates(source: PageSource, today: string): boolean {
  *  has just gone by. Nothing changed, so nothing is read. */
 function sameWordsNoDates(source: PageSource, kind: PageReads['kind'], today: string, kept: string | null | undefined): boolean {
   if (kind !== 'times' || !kept || givesDates(source, today)) return false
-  return kept === withWeeks(menuHash(source), today)
+  return kept === withReaderVersion(withWeeks(menuHash(source), today), kind)
 }
 
 /** Has the AI read the page for the listing, and compares what it read
