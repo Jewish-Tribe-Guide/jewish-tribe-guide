@@ -5,6 +5,7 @@ import { useBodyScrollLock } from '@/lib/useBodyScrollLock'
 import BodyPortal from '@/components/BodyPortal'
 import BackIconButton from '@/components/BackIconButton'
 import { useBackdropClose } from '@/lib/useBackdropClose'
+import { useKeyboardCover } from '@/components/useKeyboardCover'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 
 type Props = {
@@ -237,6 +238,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
   const [dragHeight, setDragHeight] = useState<number | null>(null)
   const dragRef = useRef<DragState | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const keyboardCover = useKeyboardCover(isOpen)
   const contentDragRef = useRef<ContentDragState | null>(null)
   const momentumFrameRef = useRef<number | null>(null)
   const [viewportH, setViewportH] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight))
@@ -772,6 +774,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
             className={`overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:calc(1rem+env(safe-area-inset-bottom))] pb-(--sheet-pb) ${draggable && !hug ? 'touch-none' : ''}`}
           >
             {fit || hug || openTo ? <div ref={fitRef}>{children}</div> : children}
+            {/* Room to bring the last rows above an iPhone's keyboard, which
+                comes up over the sheet (useKeyboardCover.ts). After the
+                content, so a `fit` sheet's own height isn't measured with it. */}
+            {keyboardCover > 0 && <div aria-hidden="true" data-testid="sheet-keyboard-room" style={{ height: keyboardCover }} />}
           </div>
         </div>
       </div>
