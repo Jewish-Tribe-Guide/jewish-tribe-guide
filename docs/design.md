@@ -207,3 +207,156 @@ kinds a watch reads still at or near all of them.
 4. **When.** Not before Day 1 is proven: a clean second night for
    Keystone-K's list, and Mekor's and KCL's lists moved. Part 1 changes
    no data and could go first.
+
+## Step 4, proposed Dec 28: finding
+
+**Proposed by Claude, not agreed.** Written, then rewritten the same day
+around what a day of measuring found (the owner: "Rewrite it"). Nothing
+here is built. The owner's decisions are at the end.
+
+### The idea
+
+**Finding is several nets, and nothing goes on the guide from one net
+alone.** The information is out there (the owner: "It feels like it's
+out there, just hard to put altogether"). No one source has it all, and
+none needs to. Each net catches what the others miss, and where two
+agree, or a place's own site says what it is, there is a draft.
+
+Everything after the draft already exists: Places says which place it
+is, its own site is read for its times or hours, and an admin approves
+it in To do. Finding adds leads. It adds no new path to the guide.
+
+### Three kinds of source
+
+- **A place's own site.** The only source for its times and hours.
+- **An authority speaking for its own.** A certifier about what it
+  certifies, the OU about its shuls (the owner: "that's reliable"), a
+  state's register. Reliable that the place exists and belongs; nothing
+  more.
+- **A lead.** An aggregator, a web search, what an AI remembers. It may
+  point at a place. It is never proof, and never puts one on the guide.
+
+### What was measured, Dec 28
+
+All read only. *Checked* means Claude read the figure off the page
+itself; the rest is the report of agents Claude briefed.
+
+| Net | Measured on | Result |
+| --- | --- | --- |
+| A certifier's list | Philly's food | 70 of 74 places are on a list we read |
+| A web search for a city's shuls | Philly, twice | 119 each time, 114 the same; all 14 of the guide's; 46 that Google's places didn't have, most of them independent minyanim, Chabad houses and Sephardic shuls |
+| Google's "synagogue" places | Philly, Dec 22 | 13 of the guide's 14; 90 places, about 20 of them not shuls |
+| Shuls' own sites, followed to what they link | Four cities | The local certifier was linked in 3 of 4, twice from one shul's site; a mikvah in 1 of 8 |
+| Directories that speak for their members | The web | Four read plainly with an address and a website (the OU's; the Conservative movement's, 516; Young Israel's, 111; the Reform movement's, which turns away AI readers by name) |
+| Published lists of certifying agencies | The web | No complete one; three that overlap (an association's members, about 110, *checked*; kashrut.com's; New York State's) |
+| New York State's register | Its page, *checked* | 1,290 kosher places, each with its certifier; 338 certifiers, 244 of them certifying one place |
+| mikvah.org | Its page, *checked* | 522 mikvahs in 344 cities; no dates, about half with a website |
+
+Two things Claude said that day and the measures corrected: that a
+search answers differently each time (the two agreed on 114 of 119,
+though they are one model given the same words), and that the Friday
+re-read job reads pages that haven't changed (it doesn't).
+
+### The plan, kind by kind
+
+**Shuls.**
+1. *Leads:* a web search for the city's shuls, done once when the city
+   is set up. It was the strongest net tried.
+2. *A second opinion:* Google's place, or a directory that speaks for
+   its members.
+3. *The gate:* the shul's own site gives davening times (agreed for
+   shuls Dec 22). Then it is a draft.
+A shul that is only a lead, with no site of its own, waits unseen.
+
+**Where to eat and shop.**
+1. *The city's certifiers,* found two ways: from a register of
+   agencies gathered once for every city (the owner's idea: "find them
+   all upfront ... like refuah"), and from the city's own shuls, whose
+   sites link to the local one. Either is offered to an admin as a hint
+   ("Found: Vaad of X's list. Add it?"), never added on its own: a
+   wrong list is forty wrong drafts.
+2. *Their lists,* read by the list reader as today. A list is an
+   authority, so a place on it is a draft once Places has found it.
+3. *The tail:* a rabbi who certifies one bakery is in no register.
+   Those come from people.
+
+**Mikvahs.** The weakest. One national lead (mikvah.org) and no
+authority, and shuls mostly don't link to theirs.
+1. *Leads:* mikvah.org for the area, and each shul's own site searched
+   for a mikvah page, as the trial did.
+2. *The gate:* the mikvah's own site, or the site of the shul it is in,
+   says it is one. Half have no site listed; those wait for a person.
+
+**Hospitals.** Refuah, as today. Nothing new.
+
+**Everything else** (hotels, schools, childcare, groups, a quarter of
+Philly's guide): no source names them. A person adds them, and that
+stays.
+
+### What can be gathered ahead of any city
+
+The owner: "new cities can read from some sources we already have
+ready." A shelf, kept by the site owner and never shown to a
+community's admin: the register of certifiers and each one's list,
+the directories of shuls, mikvah.org. A new city takes what falls
+inside its area. What can't be gathered ahead is what is asked around
+a point or by a city's name: Google's places, and the web search.
+
+From a directory only a place's name, address, website and movement are
+kept, never a person's details. The OU's data holds those beside each
+shul (*checked*).
+
+### How to know how much is missing
+
+- **Overlap between nets.** Where two nets find mostly the same places,
+  little is missing; where they barely overlap, a lot is.
+- **An aggregator as a yardstick** (the owner's idea). What it has that
+  the finder missed is worth a look; what it has that nothing confirms
+  is not a miss. Shtetly's rules file names Claude's readers and says
+  no, so the owner looks there by hand and gives Claude what they see.
+
+### Done when
+
+A city neither of us has tuned for gets a first draft from its name
+alone, and against a key made by hand it has most of the shuls, places
+to eat and mikvahs, with few an admin would turn down. On Philly's
+shuls the search found all 14; "most" and "few" for a new city are for
+the first real try to set, not guessed here.
+
+### What it is not
+
+- **Not adding places on its own.** Everything found is a draft in To
+  do. Trust is step 5.
+- **Not a nightly job.** A web search took about seven minutes and 160
+  page reads a city. It is for setting a city up, and perhaps a few
+  times a year after.
+- **Not a census.** A tail no source lists will always arrive through
+  people.
+
+### Order to build in
+
+Each part measured before it is built, as the readers were.
+1. The shul finder: search, second opinion, gate. Tried on a city not
+   yet seen, with a key made by hand.
+2. The register of certifiers, gathered and kept; a new city handed
+   the ones that cover it.
+3. The shelf for the rest (directories, mikvah.org).
+4. A screen for setting a city up, where its first drafts arrive.
+
+### The owner's to decide
+
+1. **Which kinds.** Claude's view: shuls, where to eat and shop,
+   mikvahs, and hospitals as they are.
+2. **Sources that turn automated readers away.** Chabad's directory
+   refuses a plain request; the Reform movement's and Shtetly's rules
+   files say no to AI readers by name. Claude doesn't read those and
+   doesn't build a way past a site's check: that limit is Claude's, not
+   a rule of the owner's. Whether the site's own reader should read a
+   directory whose rules file allows it but whose server refuses is the
+   owner's question. The web search found the Chabad houses anyway.
+3. **How a new city's first drafts arrive.** A hundred or more at once
+   would bury To do. Claude's view: a screen of its own for setting a
+   city up. It is an admin screen and wants a drawing.
+4. **GoDaven.** Decided Dec 22: a lead only. Unchanged; it refused a
+   plain request for its data in any case.
+5. **When.** After Day 1 is proven and step 3's second part is merged.
