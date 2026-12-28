@@ -207,3 +207,110 @@ kinds a watch reads still at or near all of them.
 4. **When.** Not before Day 1 is proven: a clean second night for
    Keystone-K's list, and Mekor's and KCL's lists moved. Part 1 changes
    no data and could go first.
+
+## Step 4, proposed Dec 28: finding
+
+**Proposed by Claude, not agreed.** The owner asked for it ("Write the
+proposal") after a first look at where finding stands. Nothing here is
+built. The owner's decisions are at the end.
+
+### Where the site is today
+
+Philly's 171 places, and what could have found each (live, read only,
+Dec 28; the shuls' figure is the Dec 22 trial's):
+
+| Page | Places | What could find them | How well |
+| --- | --- | --- | --- |
+| Food | 74 | A certifier's list | 70 are on a list we read |
+| Synagogues | 14 | Google's "synagogue" places | 13 of 14, and 77 more to sift |
+| Hospitals | 15 | Refuah's directory | Already files suggestions |
+| Mikvahs | 4 | mikvah.org | Not measured for Philly; 1 of 4 is on Google |
+| Grocery | 23 | A list, for a kosher store | 5; the rest are ordinary stores |
+| The rest | 41 | Nothing | A person added each |
+
+So where a source exists, it finds nearly everything. Three things are
+missing, and they are the step:
+
+1. **Nobody told a new city its sources.** Philly's lists were given by
+   name. A new city's certifiers have to be found first.
+2. **Google finds too much.** 77 "synagogues" the guide doesn't have,
+   churches and offices among them.
+3. **The finders for shuls and mikvahs are trial scripts.** The list
+   reader is part of the site; they are not.
+
+### What finding is
+
+**A finder is a witness that lists places.** That is all it is in this
+design: Google asked for the synagogues around a point, mikvah.org's
+directory for a state, a certifier's list. Each says "these places
+exist, here", and nothing else. What happens next is already built: a
+place the guide lacks becomes a draft through Places (one answer to
+"which place is this?"), its own site is read for its times or hours,
+and an admin approves it in To do. So finding adds witnesses of one
+kind. It adds no new path to the guide.
+
+Three parts, in order, each measured before it is built.
+
+1. **Sources that are the same in every city are known, not searched
+   for.** For shuls: Google's places of that type, and the national
+   directories that answer a plain request. For mikvahs: mikvah.org.
+   For hospitals: Refuah's directory, where it covers the city. Given a
+   city's centre, each is asked. This is the trial scripts made part of
+   the site, as the list reader was, with the same exams.
+   *Measure:* each finder over Philly and the three rehearsal cities,
+   beside the guide and what an admin gave by hand.
+
+2. **A city's own sources are found: its kosher certifiers.** The hard
+   part, and the one nothing does today. Two ways in, both tried before
+   either is built: the national agencies' lists, filtered to the city;
+   and a web search for the city's own vaad, read for the page that
+   lists what it certifies. What it finds is a list's address, which
+   the list reader takes from there. It is a hint to an admin first
+   ("Found: Vaad of X's list. Add it?"), never added on its own: a wrong
+   list is forty wrong drafts.
+   *Measure:* five cities whose certifiers we know (Philly, Memphis,
+   Washington, the Five Towns, Baltimore). Does it name each one's
+   lists, and does it name any that aren't?
+
+3. **What a finder lists is sifted before anyone sees it.** The rule
+   agreed Dec 22 for shuls, made general: a place from one finder alone
+   is not drafted. It is drafted when a second witness agrees, or when
+   its own site says what it is (davening times on a shul's, hours on a
+   mikvah's). The rest wait, unseen, for a second witness.
+   *Measure:* Philly's 77 extra "synagogues". How many pass, and of
+   those, how many a person would call a shul.
+
+**Done when** a city neither of us has tuned for gets a first draft
+from its name alone, and against a key made by hand it finds most of
+the shuls, places to eat and mikvahs, with few an admin would turn down.
+The numbers for "most" and "few" come from the measures above; they
+aren't guessed here.
+
+### What it is not
+
+- **Not adding places on its own.** Everything found is a draft in To
+  do. Trust is step 5.
+- **Not the quarter of the guide no source names.** Hotels, schools,
+  childcare, groups: a person adds those, and that stays.
+- **Not a new city's whole setup.** Pages, fields and the look are
+  already ready-made. This is only its places.
+
+### The owner's to decide
+
+1. **Which kinds.** Claude's view: the Day 1 three (shuls, where to eat
+   and shop, mikvahs), and hospitals since Refuah already works.
+2. **Sources that turn a plain request away.** Chabad's, USCJ's and
+   URJ's directories answer one with a refusal, though their robots
+   files allow it. Claude's view: leave them out. Google already finds
+   13 of 14, and the standing rule is not to work around a site that
+   says no.
+3. **How a new city's first drafts arrive.** A list files ten a night
+   today. A new city would have a hundred or more. All at once in
+   setup, or a few a night? Claude's view: all at once, on a screen of
+   its own for setting a city up, so To do isn't buried. That is an
+   admin screen and wants a drawing.
+4. **GoDaven.** Decided Dec 22: a lead only. It can say a minyan may
+   exist; it never puts one on the guide. Unchanged here.
+5. **When.** After Day 1 is proven and step 3's second part is merged.
+   The first measure (part 2's five cities) reads the web only and
+   could be run sooner.
