@@ -65,6 +65,11 @@ What every job has in common:
   pictures, or words naming a day still to come, `pageDates.ts`) is also
   read when a new week comes into view; a page of usual times only is
   read when its words change and not before (Dec 28).
+  A reader that has been fixed reads its pages once more: each of the
+  list reader, a shul page's and a place page's has a number that is part
+  of its pages' fingerprints (`readerVersion.ts`, Dec 28), raised on
+  purpose with a fix that changes what a reading files. Menus, events
+  and the other readers have none yet.
   A page drawn in a browser, or one that turns its reviews (Mike's), reads
   as changed every night. So a menu re-read keeps any dish the last
   reading quoted whose words are still on the page (`keepStillOnPage`,

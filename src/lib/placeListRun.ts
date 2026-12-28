@@ -14,6 +14,7 @@ import { listCategoriesUncached } from '@/lib/categoryStore'
 import { readCommunity, type Community } from '@/lib/communityStore'
 import { KOSHER_SECTION } from '@/lib/boxDates'
 import { pageTextHash } from '@/lib/eventsPageReader'
+import { withReaderVersion } from '@/lib/readerVersion'
 import { canAskGoogle } from '@/lib/googlePlaces'
 import { extractText, getDocumentProxy } from 'unpdf'
 import { listPieces } from '@/lib/listPieces'
@@ -223,7 +224,9 @@ export async function runPlaceListWatch(
   const pageText = htmlToText(page.body)
   // The page's words and the files it links: a list kept as a file has a
   // new address with each edition (KCL's), and the page's words don't change.
-  const hash = pageTextHash(`${pageText}\n${listFiles(page.body, page.url ?? url).join('\n')}`)
+  // And the list reader's version: a fix to it reads every list once more
+  // (readerVersion.ts).
+  const hash = withReaderVersion(pageTextHash(`${pageText}\n${listFiles(page.body, page.url ?? url).join('\n')}`), 'list')
   const last = watch.pageHash ?? null
   // The same words as the last reading: nothing to read. One that wasn't
   // whole is read once more (partHash).
