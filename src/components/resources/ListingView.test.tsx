@@ -73,22 +73,34 @@ describe('ListingView — who and whether', () => {
     expect(screen.queryByText(/from central/)).toBeNull()
   })
 
-  // Dec 12 (board food-top, the user: "yeah gray line. you can just do
-  // it"): on Food the grey line is what doesn't change, the hechsher
-  // beside meat, dairy or parve, then the area and the distance; the next line says
-  // only whether it's open; then its own words, or what kind of place it
-  // is when it has none. Replaces Oct 15's "Opens Fri 4 PM · Parve · IKC".
-  it('on Food, its own words or else its kind under the name, the hechsher on the grey line, the status alone and last; elsewhere each keeps its own line', () => {
+  // Dec 27, the owner: everything chosen shows on the one line, in the
+  // page's own order, what it is, where, then how it's kosher: "Restaurant
+  // · Rittenhouse · 0.5 mi · Dairy · IKC". From Dec 12 (board food-top) one
+  // field was left off the line as the place's kind, and said only when
+  // the place had no words of its own; on live's order that was meat,
+  // dairy or parve, which a restaurant with a short description then said
+  // nowhere. Its own words are still straight under the name, the status
+  // alone and last.
+  it('on Food, one line of everything chosen: the first, where and how far, then the rest; its own words above it, the status last; elsewhere each keeps its own line', () => {
     const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '11:00', close: '15:00' }]))
     const tagline: CategoryField = { key: 'tagline', label: 'Short description', type: 'text', renderAs: 'row', showInHeader: true, headerMaxLength: 60 }
     const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', renderAs: 'badge', showCountInHeader: true, countLabel: 'main dish' }
     const item = { ...judah, hours: everyDay, tagline: 'Vegan Dine In' }
     const withDishes = makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] })
     view({ item, category: withDishes, place: 'Bustleton' })
-    // Meat or dairy and the hechsher, not the kind: "Restaurant · Keystone-K"
-    // is what this said until the kind came off it (on the dev database
-    // Food's fields are in an older order, and it read right there).
-    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Keystone-K · Bustleton · 11\.2 mi$/)
+    // This page's order: meat or dairy, the hechsher, the store's type.
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
+    // In live's order, the store's type first: as the owner asked for it.
+    cleanup()
+    const asLive = makeCategory({ ...food, detailFields: [hours, website, description, foodType, t, cert, certLink, tagline, dishes] })
+    view({ item, category: asLive, place: 'Bustleton' })
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi · Meat · Keystone-K$/)
+    // The hechsher switched off the row is on the listing all the same.
+    cleanup()
+    view({ item, category: makeCategory({ ...food, detailFields: [hours, website, description, foodType, t, { ...cert, onCard: false }, certLink, tagline, dishes] }), place: 'Bustleton' })
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi · Meat · Keystone-K$/)
+    cleanup()
+    view({ item, category: withDishes, place: 'Bustleton' })
     const status = screen.getByTestId('listing-status')
     expect(status).not.toHaveTextContent(/Keystone-K|Meat/)
     // Its own words come straight under the name (board listing-top-dec13,
@@ -102,12 +114,12 @@ describe('ListingView — who and whether', () => {
     expect(said.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
     expect(screen.getByTestId('listing-kind').nextElementSibling).toBe(status)
 
-    // No words of its own: what kind of place it is takes their line.
+    // No words of its own: the one line is straight under the name, and says it all.
     cleanup()
     view({ item: { ...item, tagline: '' }, category: withDishes, place: 'Bustleton' })
-    const kind = screen.getByTestId('listing-facts')
-    expect(kind).toHaveTextContent(/^Restaurant$/)
-    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(kind)
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
+    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
 
     // A grocery: its facts on their own line, the description under them.
     cleanup()

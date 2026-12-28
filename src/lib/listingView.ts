@@ -93,6 +93,31 @@ export function listingFacts(item: DirectoryResource, category: CategoryConfig, 
   })
 }
 
+/** A food place's one line of facts, as the page's fields have them:
+ *  everything chosen for a listing (listingLineFields), in the page's own
+ *  order, nothing picked out and said elsewhere. `first` is the first
+ *  field that says anything, which leads the line; `rest` follows where
+ *  the place is: "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC" (the
+ *  owner, Dec 27: what it is, where, then how it's kosher).
+ *
+ *  Until then one field was taken for the place's kind, by being the last
+ *  choice on the page, left off the line, and said only where the place
+ *  had no words of its own. On live's order that field was meat, dairy or
+ *  parve, so a restaurant with a short description said it nowhere (the
+ *  owner: "I don't see meat/dairy stuff on listing. Did we hardcode
+ *  this? I thought it's just that the things will show up on that line"). */
+export function listingLine(item: DirectoryResource, category: CategoryConfig): { first: string[]; rest: string[] } {
+  const items = itemsField(category)
+  const hasItems = !!items && selectValues(item[items.key]).length + selectValues(item[`${items.key}_sometimes`]).length > 0
+  const said = listingLineFields(category.detailFields)
+    .map((f) => {
+      const labels = f.type === 'boolean' ? (item[f.key] ? [f.filterLabel ?? f.label] : []) : optionLabels(f, item[f.key])
+      return labels.filter((l) => !(hasItems && f.key === items!.countReplacesKey && saysTheSame(l, items!)))
+    })
+    .filter((labels) => labels.length > 0)
+  return { first: said[0] ?? [], rest: said.slice(1).flat() }
+}
+
 /** How far, for the top's grey line, said the way a row says it: "0.3 mi",
  *  always (the user, Dec 12: "either have distance or not"). From the
  *  visitor when they've set a location, otherwise from the community's

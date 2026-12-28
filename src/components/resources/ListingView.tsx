@@ -32,6 +32,7 @@ import {
   listingActions,
   listingDistance,
   listingFacts,
+  listingLine,
   listingKind,
   leadBox,
   caveatTitle,
@@ -262,18 +263,17 @@ export default function ListingView({ item, category, color, place = null, upvot
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
-  // Food's top (Dec 12, board food-top): the grey line is what doesn't
-  // change, "Dairy · IKC · Rittenhouse · 0.5 mi"; the next says only
-  // whether it's open; then its own words, or, when it has none, what kind
-  // of place it is ("Restaurant · Catering").
-  // A food place's grey line is its deciding facts (meat, dairy or parve,
-  // and the hechsher), every badge but the kind (listingFacts), then where.
-  // It took the kind first until Dec 12, which read "Parve" only on the dev
-  // database, whose Food fields are in the order before Sep 30's; on the
-  // live order it read "Restaurant · IKC" and lost Parve.
+  // Food's top is one line: everything chosen for a listing, in the
+  // page's own order, with where it is after the first (listingLine):
+  // "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC". From Dec 12 (board
+  // food-top) one field was left off it as the place's kind and said only
+  // when the place had no words of its own; that is gone (the owner, Dec
+  // 27). Any other page says its kind and where, its facts on their own line.
   const where = category.hasAddress === false ? null : place
-  const kindLine = (isFood ? [...facts, where] : [listingKind(item, category), where]).filter(Boolean).join(' · ')
-  const shownFacts = isFood ? (tagline ? [] : [listingKind(item, category)]) : facts
+  const line = isFood ? listingLine(item, category) : { first: [listingKind(item, category)], rest: [] }
+  const lineBefore = [...line.first, where].filter(Boolean).join(' · ')
+  const lineAfter = line.rest.join(' · ')
+  const shownFacts = isFood ? [] : facts
   // The admin's short description, straight under the name: what the place
   // is, then the details, then whether it's open, last over the buttons
   // (board listing-top-dec13, B; the user, Dec 13: "we can do B").
@@ -315,21 +315,16 @@ export default function ListingView({ item, category, color, place = null, upvot
         <NewLabel item={item} className="ml-2 -translate-y-0.5" />
       </Title>
       {taglineText}
-      {/* A food place with no words of its own: its kind, in their place. */}
-      {isFood && shownFacts.length > 0 && (
-        <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
-        </p>
-      )}
-      {(kindLine || distance) && (
+      {(lineBefore || distance || lineAfter) && (
         <p className="mt-1 text-[0.9375rem] leading-snug text-muted" data-testid="listing-kind">
-          {kindLine}
+          {lineBefore}
           {distance && (
             <>
-              {kindLine && ' · '}
+              {lineBefore && ' · '}
               <span className="whitespace-nowrap">{distance}</span>
             </>
           )}
+          {lineAfter && `${lineBefore || distance ? ' · ' : ''}${lineAfter}`}
         </p>
       )}
       {status.length > 0 && (

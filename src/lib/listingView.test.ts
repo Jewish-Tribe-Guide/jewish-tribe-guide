@@ -17,6 +17,7 @@ import {
   listingActions,
   listingDistance,
   listingFacts,
+  listingLine,
   listingKind,
   mainThing,
   nearbyListings,
@@ -105,6 +106,17 @@ describe('what kind of place, and the facts that decide it', () => {
     // One the admin put on the row that isn't a filter is on the listing too.
     const onRow = { ...food, detailFields: food.detailFields.map((f) => (f.key === 'kosherCert' ? { ...f, filterable: false, onCard: true } : f)) }
     expect(listingFacts(judah, onRow)).toEqual(['Meat', 'Keystone-K'])
+  })
+
+  // Dec 27, the owner: "I thought it's just that the things will show up on that line".
+  it('listingLine: everything chosen, in the page’s order, the first apart; nothing picked out by where it sits', () => {
+    const judah = makeListing({ foodType: 'Restaurant', t: ['Meat'], kosherCert: 'Keystone-K' })
+    const order = (keys: string[]) => ({ ...food, detailFields: [...food.detailFields].sort((a, b) => (keys.indexOf(a.key) + 99) % 99 - (keys.indexOf(b.key) + 99) % 99) })
+    expect(listingLine(judah, order(['foodType', 't', 'kosherCert']))).toEqual({ first: ['Restaurant'], rest: ['Meat', 'Keystone-K'] })
+    expect(listingLine(judah, order(['t', 'kosherCert', 'foodType']))).toEqual({ first: ['Meat'], rest: ['Keystone-K', 'Restaurant'] })
+    // A field that says nothing isn't the first: the next one leads.
+    expect(listingLine(makeListing({ t: ['Dairy'], kosherCert: 'IKC' }), order(['foodType', 't', 'kosherCert']))).toEqual({ first: ['Dairy'], rest: ['IKC'] })
+    expect(listingLine(makeListing({}), food)).toEqual({ first: [], rest: [] })
   })
 
   it('Food: the kind is its type, the facts are meat/dairy/parve and the hechsher', () => {
