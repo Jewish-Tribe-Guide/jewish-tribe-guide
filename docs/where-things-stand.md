@@ -6173,6 +6173,19 @@ Later ideas from the same day, not now:
     (a closed childcare row says "Closed", which its pattern lacks). Not
     fixed yet.
 
+122. **No newsletter has been read since Dec 10** (found Dec 28, on the
+    user's question "is it just as good as minyan reader"). Live's five
+    newsletter rows last took an email on Dec 3 (the Shtiebel), Dec 4
+    (Mekor), Dec 8 (Society Hill), Dec 9 (Kol Tzedek) and Dec 10 (BZBI);
+    each is weekly. Nothing warns for 30 days (`QUIET_AFTER_MS`), so the
+    first warning would come Jan 2. Not known yet: whether the emails
+    stopped arriving or arrive and aren't taken (the key in `.env.local`
+    can only send, so the mail service's received list wasn't readable
+    from here). To look at: Resend's received list and
+    `[inbound/email]` lines in Vercel's logs. Also noted: the email
+    reader has no exam set, and reads each email once (a page is read
+    until two readings agree). Its cards on live since Oct 19: 20
+    approved, 16 turned down; the reasons weren't gone through.
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
     cause was ours, fixed Dec 4: we read an email's plain-text copy, and
