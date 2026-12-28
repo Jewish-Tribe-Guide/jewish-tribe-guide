@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { Activity, forwardRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useNow } from '@/lib/useNow'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
@@ -973,6 +974,15 @@ describe('GenericDirectory', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-05T09:00:00-04:00')) // a Monday
     try {
+      // The site's shared clock (useNow) still holds the real moment this
+      // file loaded, and gives it to a first render: the board drew the
+      // real week once, chose its day in that, and kept the place in the
+      // week of the test's Monday. So this passed or failed by the real
+      // day of the week (it failed all of Monday, Dec 28). One mount brings
+      // the clock to the test's time; a browser's first render has none.
+      const Clock = () => (useNow(), null)
+      render(<Clock />)
+      cleanup()
       renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="tue,holiday" {...handlers} />, { content: { categories: [shulCategory()] } })
       await screen.findByTestId('minyanim-view')
       expect(screen.getByRole('button', { name: 'Tomorrow' })).toHaveAttribute('aria-current', 'true')
