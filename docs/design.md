@@ -259,18 +259,26 @@ Three parts, in order, each measured before it is built.
    the site, as the list reader was, with the same exams.
    *Measure:* each finder over Philly and the three rehearsal cities,
    beside the guide and what an admin gave by hand.
+   Shuls open and close, so no register holds them; Google is the
+   finder, with the directories that list many (the OU's, 2,662 with
+   their websites; Young Israel's) as second witnesses.
 
-2. **A city's own sources are found: its kosher certifiers.** The hard
-   part, and the one nothing does today. Two ways in, both tried before
-   either is built: the national agencies' lists, filtered to the city;
-   and a web search for the city's own vaad, read for the page that
-   lists what it certifies. What it finds is a list's address, which
-   the list reader takes from there. It is a hint to an admin first
-   ("Found: Vaad of X's list. Add it?"), never added on its own: a wrong
-   list is forty wrong drafts.
-   *Measure:* five cities whose certifiers we know (Philly, Memphis,
-   Washington, the Five Towns, Baltimore). Does it name each one's
-   lists, and does it name any that aren't?
+2. **The certifiers are gathered once, for every city.** Changed the
+   day it was proposed, on a fact from the owner: "there are probably
+   only so many certifications in america ... find them all upfront so
+   when a new community is started we just read from the certifiers that
+   exist. like refuah." The first version searched for each new city's
+   vaad; that is the same hard search done over for every city. A
+   register is done once: each agency, where it certifies, and the
+   address of the page that lists what it certifies. A new city is then
+   handed the agencies that cover it, and the list reader reads them. The
+   register is the site owner's to keep, not a community's admin's. Ten
+   agencies' lists were already read in the Dec 21 trial.
+   *Measure:* gather a first register from the published lists of
+   agencies (to be found and checked; none is taken on memory), then
+   for five cities whose certifiers we know (Philly, Memphis, Washington,
+   the Five Towns, Baltimore): is each one's certifier in it, with a
+   list that reads?
 
 3. **What a finder lists is sifted before anyone sees it.** The rule
    agreed Dec 22 for shuls, made general: a place from one finder alone
@@ -302,8 +310,11 @@ aren't guessed here.
 2. **Sources that turn a plain request away.** Chabad's, USCJ's and
    URJ's directories answer one with a refusal, though their robots
    files allow it. Claude's view: leave them out. Google already finds
-   13 of 14, and the standing rule is not to work around a site that
-   says no.
+   13 of 14. The limit here is Claude's own, not a rule of the owner's
+   (the first version said it was): Claude doesn't build a way past a
+   site's check for automated visitors. Where such a directory offers
+   an address its robots file names for the purpose and that answers
+   plainly, that is fine to use.
 3. **How a new city's first drafts arrive.** A list files ten a night
    today. A new city would have a hundred or more. All at once in
    setup, or a few a night? Claude's view: all at once, on a screen of
