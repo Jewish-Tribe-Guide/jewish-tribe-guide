@@ -238,6 +238,77 @@ missing, and they are the step:
 3. **The finders for shuls and mikvahs are trial scripts.** The list
    reader is part of the site; they are not.
 
+### What a finder would rest on (surveyed Dec 28)
+
+The owner, before any city is tried: "think and plan what it would mean
+to have a finder. what we can do now, what we can find on the internet.
+what's reliable, what isn't." Three surveys of public pages, by agents
+Claude briefed; the figures marked *checked* Claude then read off the
+page itself. The rest is the agents' report and not yet checked.
+
+Three kinds of source, not two (the owner, the same day: the OU "is
+probably a primary source, not an aggregator ... we'll want to check the
+shul website, but that's reliable"):
+
+- **A place's own site.** The only source for its times and hours.
+- **An authority speaking for its own.** A certifier about what it
+  certifies, the OU about its shuls, a state's register. Reliable that
+  the place exists and belongs; nothing more.
+- **An aggregator.** A lead that something may exist. Never proof.
+
+**Kosher certifiers.**
+- No one complete register exists. Three published lists overlap enough
+  to build one: the Association of Kashrus Organizations' members
+  (about 110 names, *the page checked*), kashrut.com's list of agencies
+  with city and website (*the page checked*), and New York State's.
+- **New York State keeps a register of every kosher establishment with
+  who certifies it** (*checked*): 1,290 places, 338 certifiers named.
+  The owner's "only so many certifications" holds for agencies and not
+  for individuals: 244 of the 338 certify one place each, most of them a
+  single rabbi. The 100 largest cover 82% of the places.
+- Of 17 agencies sampled across the country, 10 publish a list that
+  reads plainly, 13 to 120 places each, most with addresses. The largest
+  national agencies were the worst: no list found for two, and two more
+  refused the request.
+- No list marks a place that has lost its certification. Leaving the
+  list is the only sign, which is what the list reader already watches.
+
+**Shuls.**
+- Four directories give a name, street address and website to a plain
+  request: the OU's, the Conservative movement's (516), the Reform
+  movement's (799) and Young Israel's (111). The OU's also holds
+  mikvahs and schools, and people's names, phones and emails beside
+  each shul (*checked*: those fields are there), which a reader must
+  drop.
+- Each speaks only for its own members. Between them they cover the
+  organised movements, and miss what belongs to none: independent
+  minyanim, most Chabad houses, most Sephardic and chassidish shuls.
+- Chabad's directory refused the request. GoDaven lists the most (9,868
+  pages worldwide) and its data refused too; it is a lead only (Dec 22).
+- The Reform movement's rules file turns away AI readers by name,
+  Claude's among them. Claude doesn't read it; whether the site's own
+  reader may is the owner's question.
+
+**Mikvahs.**
+- mikvah.org is the one national directory: 522 mikvahs in 344 cities
+  (*checked*). Chabad's "find a mikvah" sends people to it. It reads
+  plainly and its rules allow it.
+- It is an aggregator, and looks like one: no date on an entry, many
+  untouched since 2010, no women's, men's or keilim, a website on about
+  half. A lead to the mikvah's own site, where there is one.
+
+**Hospitals.**
+- Refuah is the only directory by hospital with wide reach, and the site
+  already reads it. The one other readable list covers New York and New
+  Jersey alone (30 hospitals).
+
+**What this changes.** For food, a register of agencies plus each one's
+list is real and can be gathered ahead of any city, as the owner
+proposed; New York's register is a second authority there. For shuls,
+Google finds and the directories confirm, with a known blind spot.
+For mikvahs there is one lead and no authority, so the mikvah's own site
+decides. Nothing here has been tried on a city.
+
 ### What finding is
 
 **A finder is a witness that lists places.** That is all it is in this
