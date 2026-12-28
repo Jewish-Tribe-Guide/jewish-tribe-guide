@@ -40,6 +40,7 @@ import { THEIR_WEBSITE } from '@/lib/sourceNames'
 import { pageWeeks, readShulPage } from '@/lib/shulPageRead'
 import { getReadings, otherHoursPages, otherShulPages, otherShulReads } from '@/lib/watchStore'
 import { readingMemo, type ReadingMemo, type Readings } from '@/lib/readingMemo'
+import { writesComingDates } from '@/lib/pageDates'
 import { readSectionHours } from '@/lib/sectionHours'
 import { readSectionNotes } from '@/lib/sectionNotes'
 import { framesMarkup, mayHoldFramedWords } from '@/lib/framedWords'
@@ -301,8 +302,9 @@ export type PageReading = {
   hoursGiven?: string[]
 }
 
-/** A page's fingerprint: its words, and for a shul's page the weeks it is
- *  read for (this week and next, pageWeeks). So every shul page is read
+/** A page's fingerprint: its words, and for a shul's page that could give
+ *  a time by date (givesDates) the weeks it is read for (this week and
+ *  next, pageWeeks). So such a page is read
  *  when either changes, as a calendar always was: a calendar's text is its
  *  entries for those weeks, and a calendar posted as pictures names them
  *  (withPictures). A sheet of a season's times, the same file for months,
@@ -313,10 +315,35 @@ export type PageReading = {
  *  dated times, read for the same two weeks. The rule is gone. What was
  *  read before is given back for the same words (readingMemo.ts), so a new
  *  week is the only thing read afresh. */
-export function pageFingerprint(source: MenuSource, kind: PageReads['kind'], today: string): string {
+export function pageFingerprint(source: PageSource, kind: PageReads['kind'], today: string): string {
   const words = menuHash(source)
-  if (kind !== 'times') return words
-  return createHash('sha256').update(`${words}\nWeeks from ${pageWeeks(today).map((w) => w.from).join(', ')}`).digest('hex')
+  if (kind !== 'times' || !givesDates(source, today)) return words
+  return withWeeks(words, today)
+}
+
+const withWeeks = (words: string, today: string) => createHash('sha256').update(`${words}\nWeeks from ${pageWeeks(today).map((w) => w.from).join(', ')}`).digest('hex')
+
+/** Whether a shul's page could give a time by date: a calendar, a file
+ *  or pictures (which code can't look through), or words that name a day
+ *  still to come (pageDates.ts). One that can't, a page of usual times,
+ *  has nothing a new week brings into view, so it is read when its words
+ *  change and not before. Mekor Habracha's davening page, unchanged, was
+ *  read again on Dec 28 because a week had begun, and two of its summer
+ *  lines were filed as no longer there (the owner: "If nothing changed
+ *  why would we read"). Of Philly's 17 shul pages that open without a
+ *  browser, 7 are such pages, and no reading of any of them gave a date. */
+function givesDates(source: PageSource, today: string): boolean {
+  if (source.text === null || source.pictures?.length || source.weeks?.length || source.calendar || source.calendarEmpty) return true
+  return writesComingDates(source.text, today)
+}
+
+/** The same words as were last read, on a page that names no day to come
+ *  and whose fingerprint was kept with this week on it: one read before
+ *  Dec 28, when every shul page's had its weeks, or one whose last date
+ *  has just gone by. Nothing changed, so nothing is read. */
+function sameWordsNoDates(source: PageSource, kind: PageReads['kind'], today: string, kept: string | null | undefined): boolean {
+  if (kind !== 'times' || !kept || givesDates(source, today)) return false
+  return kept === withWeeks(menuHash(source), today)
 }
 
 /** Has the AI read the page for the listing, and compares what it read
@@ -524,7 +551,7 @@ export async function runListingPageWatch(
   }
   const today = dayInTimezone(where.timezone, opts.now ?? Date.now())
   const pageHash = pageFingerprint(source, reads.kind, today)
-  const changed = !!watch.pageHash && watch.pageHash !== pageHash
+  const changed = !!watch.pageHash && watch.pageHash !== pageHash && !sameWordsNoDates(source, reads.kind, today, watch.pageHash)
   // A page the hours or times job found (hoursJob.ts) is read on its first
   // morning, as one an admin gives is read when it's given: else its job
   // page could never say what it reads until the page changed (Oct 21).
