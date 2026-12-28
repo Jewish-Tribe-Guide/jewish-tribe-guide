@@ -169,9 +169,9 @@ kinds a watch reads still at or near all of them.
 
 ### What it is not
 
-- **Not a new thing for visitors to read.** A visitor sees "Checked
-  <date>" under a box, as now. Where it came from stays the admin's to
-  see (agreed Dec 16).
+- **Not a new thing for visitors or admins to read.** A visitor sees
+  "Checked <date>" under a box, as now, and an admin's place screen
+  stays as it is.
 - **Not checking the slow facts.** An address or a description nothing
   reads keeps the date a person gave it and grows old. Whether anything
   should ever ask "still right?" of those is a separate question.
@@ -190,10 +190,13 @@ kinds a watch reads still at or near all of them.
    newest check of anything in it. That is honest about the check and
    quiet about what wasn't checked. Claude's view: leave it; an admin
    sees each fact's own.
-3. **Where does an admin see the source?** On a place in Places, beside
-   each fact: "Google · Dec 27", "Their website · Dec 28", "You · Oct
-   3", "From before the site kept this". It is an admin screen, so it
-   wants a drawing before it is built.
+3. **Who sees it.** Not a community's admin. Drawn on an admin's place
+   screen the same day and set aside (the owner: "what things are
+   necessary for an admin and what should just be for superadmin"). An
+   admin needs what changes what they do, and today's screen already says
+   the one thing that does: that Google keeps a field. The record is the
+   site owner's to look up, on a screen of its own, later. So with
+   Claude's views on 1 and 2, nothing a visitor or an admin sees changes.
 4. **When.** Not before Day 1 is proven: a clean second night for
    Keystone-K's list, and Mekor's and KCL's lists moved. Part 1 changes
    no data and could go first.
