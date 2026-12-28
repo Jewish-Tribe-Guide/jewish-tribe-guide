@@ -61,8 +61,9 @@ describe('a minyan only one reading saw', () => {
     // Two readings without the line, one with: the third decides, and the odd one out is kept beside it.
     const answers = [answer(morning), answer([...morning, ...shabbos]), answer(morning)]
     const fake = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answers.shift()) } }] }))) as unknown as typeof fetch
-    let kept: unknown
-    const memo: ReadingMemo = { recall: () => kept, keep: (_m, _model, _today, raw) => void (kept = raw), used: () => ({}) as ReturnType<ReadingMemo['used']> }
+    // Kept by the words asked, as the watch's own memo keeps them: a reading is kept under its week's question, and as its words' first reading (sameWords).
+    const kept = new Map<string, unknown>()
+    const memo: ReadingMemo = { recall: (m) => kept.get(JSON.stringify(m)), keep: (m, _model, _today, raw) => void kept.set(JSON.stringify(m), raw), used: () => ({}) as ReturnType<ReadingMemo['used']> }
     const first = await readRegular({ text: page }, days, 'Made-up Shul', { apiKey: 'test', fetchImpl: fake, memo })
     expect(first.times).toHaveLength(2)
     expect(first.seenOnce?.map(line)).toEqual(['kabbalas_shabbos fri', 'shacharis sat'])
