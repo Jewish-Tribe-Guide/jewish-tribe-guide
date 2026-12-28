@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from '@/lib/categories'
@@ -48,30 +48,56 @@ describe('the computer home’s feed', () => {
     expect(screen.getAllByTestId('feed-post').map((p) => p.getAttribute('data-kind'))).toEqual(['event', 'open', 'event'])
   })
 
-  it('has no place of the day, and ends with a way to the rest', () => {
+  it('has no place of the day, and no links to other pages at its foot', () => {
     show()
     expect(screen.getByTestId('home-feed')).not.toHaveTextContent(/place of the day/i)
     expect(screen.getByTestId('home-feed')).not.toHaveTextContent('Description from Google')
-    expect(within(screen.getByTestId('feed-end')).getByRole('link')).toHaveTextContent('All events')
+    // No buttons to other pages at its foot: Right now, beside it, has those.
+    expect(within(screen.getByTestId('feed-end')).queryByRole('link')).toBeNull()
   })
 
   // The user, Dec 24: six rows and "That's it for now" beside "53 open"
   // made the city look dead. It's said only when it's true, and with
   // nothing else in the feed more of the open places show.
   it('says “That’s it for now” only when nothing was left out', () => {
-    show()
-    expect(screen.getByTestId('feed-end')).not.toHaveTextContent('That’s it for now')
-    cleanup()
     show([listings[0]])
+    expect(screen.getByTestId('feed-end')).toHaveTextContent(/^That’s it for now$/)
+    cleanup()
+    show(Array.from({ length: 15 }, (_, i) => makeListing({ id: `d${i}`, name: `Deli ${i}`, category: 'restaurant', hours: allDay })))
+    expect(screen.getByTestId('feed-end')).not.toHaveTextContent('That’s it for now')
+  })
+
+  // The owner, Dec 28: "should we say show all open now or something? That
+  // way it's one deduction and it just opens more on this page. No thinking
+  // page." One button, and ten more rows under the ones there, which stay.
+  it('Show more brings ten more rows in place, and says “That’s it for now” at the end', async () => {
+    window.sessionStorage.clear()
+    const many = Array.from({ length: 30 }, (_, i) => makeListing({ id: `d${String(i).padStart(2, '0')}`, name: `Deli ${String(i).padStart(2, '0')}`, category: 'restaurant', hours: allDay }))
+    show(many)
+    const names = () => screen.getAllByTestId('feed-post').map((p) => p.textContent?.match(/Deli \d\d/)?.[0])
+    expect(names()).toHaveLength(12)
+    const first = names()
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(names()).toHaveLength(22)
+    // The rows there before haven't moved, and none is shown twice.
+    expect(names().slice(0, 12)).toEqual(first)
+    expect(new Set(names()).size).toBe(22)
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(names()).toHaveLength(30)
+    expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull()
     expect(screen.getByTestId('feed-end')).toHaveTextContent(/^That’s it for now$/)
   })
 
-  it('with no event and no minyan left, twelve open places show, and the rest are a button away', () => {
-    const many = Array.from({ length: 15 }, (_, i) => makeListing({ id: `d${i}`, name: `Deli ${i}`, category: 'restaurant', hours: allDay }))
+  // Back from a place opened far down the feed draws the home again: it
+  // comes back as long as it was left.
+  it('keeps how far it was opened, for the visit', async () => {
+    window.sessionStorage.clear()
+    const many = Array.from({ length: 30 }, (_, i) => makeListing({ id: `d${i}`, name: `Deli ${i}`, category: 'restaurant', hours: allDay }))
     show(many)
-    expect(screen.getAllByTestId('feed-post')).toHaveLength(12)
-    expect(screen.getByTestId('feed-end')).not.toHaveTextContent('That’s it for now')
-    expect(within(screen.getByTestId('feed-more')).getByRole('link')).toHaveTextContent('All 15 open in Food')
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    cleanup()
+    show(many)
+    expect(screen.getAllByTestId('feed-post')).toHaveLength(22)
   })
 
   // The user, Dec 24: "give people a little more information about these
@@ -93,16 +119,14 @@ describe('the computer home’s feed', () => {
     expect(within(plain).queryByTestId('feed-said')).toBeNull()
   })
 
-  it('shows some of each kind and says how many more there are', () => {
+  it('shows some of each kind, and the rest come with Show more', async () => {
+    window.sessionStorage.clear()
     const many = [...Array.from({ length: 9 }, (_, i) => makeListing({ id: `d${i}`, name: `Deli ${i}`, category: 'restaurant', hours: allDay })), ...listings.filter((l) => l.category === 'events')]
     show(many)
-    expect(screen.getAllByTestId('feed-post').filter((p) => p.getAttribute('data-kind') === 'open')).toHaveLength(6)
-    const more = within(screen.getByTestId('feed-more')).getAllByRole('link')
-    expect(more.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      // Nine are open and six are shown: the link says all nine, not "3 more".
-      ['All 9 open in Food', '/test-community/restaurant?openNow=1'],
-      ['All events', '/test-community/events'],
-    ])
+    const open = () => screen.getAllByTestId('feed-post').filter((p) => p.getAttribute('data-kind') === 'open')
+    expect(open()).toHaveLength(6)
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }))
+    expect(open()).toHaveLength(9)
   })
 
   it('draws nothing when nothing is on, open or new', () => {
