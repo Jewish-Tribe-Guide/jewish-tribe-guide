@@ -61,13 +61,15 @@ describe('ListingView — who and whether', () => {
     expect(within(heading).queryByRole('link')).toBeNull()
   })
 
-  it('says what kind of place, where, and how far, then the deciding facts in the row’s words', () => {
+  it('says what leads the place’s line, where and how far, then the rest of it, on one line', () => {
     view({ place: 'Bustleton' })
     expect(screen.getByRole('heading', { name: 'Judah Mediterranean Grille' })).toBeInTheDocument()
     // The distance the way a row says it, never "from central
     // Philadelphia" (the user, Dec 12).
-    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi$/)
-    expect(screen.getByTestId('listing-facts')).toHaveTextContent('Meat · Keystone-K')
+    // One line, the same on every page (Dec 27): this page's fields have meat
+    // or dairy first, so it leads. No second line of facts.
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
     // Said once, under the name; the address row is just the address (Oct 6).
     expect(screen.getAllByText(/11\.2 mi/)).toHaveLength(1)
     expect(screen.queryByText(/from central/)).toBeNull()
@@ -121,12 +123,14 @@ describe('ListingView — who and whether', () => {
     expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
     expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
 
-    // A grocery: its facts on their own line, the description under them.
+    // A grocery, laid out the same: one line, its description over it.
     cleanup()
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, m] }) })
     expect(screen.getByTestId('listing-status')).not.toHaveTextContent('Keystone-K')
-    expect(screen.getByTestId('listing-facts').parentElement).toBe(screen.getByTestId('listing-status').parentElement)
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · 11\.2 mi · Keystone-K · Restaurant$/)
+    expect(screen.getByTestId('listing-tagline').nextElementSibling).toBe(screen.getByTestId('listing-kind'))
     expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
   })
 
@@ -222,7 +226,7 @@ describe('ListingView — the certification’s own date', () => {
 
   it('a kosher list’s date is shown nowhere: not under the hechsher, not on a box', () => {
     view({ item: { ...judah, sectionConfirmed: { kosher: at }, sectionFrom: { kosher: { from: 'Keystone-K', at } } } })
-    expect(screen.getByTestId('listing-facts')).toBeInTheDocument()
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent('Keystone-K')
     expect(document.body).not.toHaveTextContent('Keystone-K, Oct 23')
     expect(within(screen.getByTestId('listing-about')).getByTestId('freshness')).not.toHaveTextContent('Keystone-K')
   })

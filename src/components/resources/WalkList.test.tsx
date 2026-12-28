@@ -436,7 +436,7 @@ describe('A hospital’s places within a walk', () => {
     expect(within(foodRow).queryByTestId('walk-answer')).not.toBeInTheDocument()
     expect(foodRow).not.toHaveTextContent('Nearest restaurant')
     expect(within(foodRow).getAllByRole('heading', { level: 4 }).map((h) => h.textContent)).toEqual(['Restaurant · 1', 'Bakery · 1'])
-    // The row's facts, less the Store Type it's grouped by.
+    // The row's line, less the Store Type it's grouped by.
     expect(within(foodRow).getByRole('link', { name: /20th Street Pizza/ })).toHaveTextContent('27 min20th Street PizzaParve')
 
     fireEvent.click(within(hotelRow).getByRole('button', { name: /Hotels · 2/ }))

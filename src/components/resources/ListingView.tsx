@@ -31,9 +31,7 @@ import {
   itemsField,
   listingActions,
   listingDistance,
-  listingFacts,
   listingLine,
-  listingKind,
   leadBox,
   caveatTitle,
   mainThing,
@@ -250,7 +248,6 @@ export default function ListingView({ item, category, color, place = null, upvot
 
   // ── 1 · Who and whether ────────────────────────────────────────────────
   const distance = listingDistance(item)
-  const facts = listingFacts(item, category)
   const note = listingRowNote(item, category, now, { shulNote: shul?.note })
   const caveat = note?.kind === 'exception' && note.tone === 'caution' ? note : null
   // Food: what isn't kosher is its own box, first after the buttons (the
@@ -263,17 +260,15 @@ export default function ListingView({ item, category, color, place = null, upvot
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
-  // Food's top is one line: everything chosen for a listing, in the
-  // page's own order, with where it is after the first (listingLine):
-  // "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC". From Dec 12 (board
-  // food-top) one field was left off it as the place's kind and said only
-  // when the place had no words of its own; that is gone (the owner, Dec
-  // 27). Any other page says its kind and where, its facts on their own line.
+  // The top's grey line, the same for every page: what leads it, where the
+  // place is and how far, then the rest of what is chosen for a listing
+  // (listingLine): "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC". Until
+  // Dec 27 a food page's top was laid out one way and every other page's
+  // another, with the facts on a bold line of their own.
   const where = category.hasAddress === false ? null : place
-  const line = isFood ? listingLine(item, category) : { first: [listingKind(item, category)], rest: [] }
+  const line = listingLine(item, category)
   const lineBefore = [...line.first, where].filter(Boolean).join(' · ')
   const lineAfter = line.rest.join(' · ')
-  const shownFacts = isFood ? [] : facts
   // The admin's short description, straight under the name: what the place
   // is, then the details, then whether it's open, last over the buttons
   // (board listing-top-dec13, B; the user, Dec 13: "we can do B").
@@ -336,11 +331,6 @@ export default function ListingView({ item, category, color, place = null, upvot
               <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
             </span>
           ))}
-        </p>
-      )}
-      {shownFacts.length > 0 && !isFood && (
-        <p className="mt-1 text-[0.9375rem] font-semibold text-slate-900" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
         </p>
       )}
       {/* The warning alone, on one line: it decides the visit. What
