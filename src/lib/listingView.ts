@@ -1,3 +1,4 @@
+import { listingLineFields } from './cardLines'
 import { fieldIsVisible, resolveCapabilities, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { ui } from './uiConfig'
 import { dayRangesText, placeClock, fmt12, getOpenStatus, hasAnyHours, isStructuredHours, DAY_KEYS, dayLabel, type DayKey, type DayHours } from './hours'
@@ -78,12 +79,14 @@ export function listingKind(item: DirectoryResource, category: CategoryConfig): 
  *  grocery's "Kosher store". Every filterable badge but the kind, and, as on
  *  the row, not a badge that only repeats what the items say ("Kosher
  *  Items" over a list of kosher items). */
-export function listingFacts(item: DirectoryResource, category: CategoryConfig): string[] {
+export function listingFacts(item: DirectoryResource, category: CategoryConfig, on: 'listing' | 'row' = 'listing'): string[] {
   const kind = kindField(category)?.key
   const items = itemsField(category)
   const hasItems = !!items && selectValues(item[items.key]).length + selectValues(item[`${items.key}_sometimes`]).length > 0
   const repeats = (f: CategoryField, label: string) => hasItems && f.key === items!.countReplacesKey && saysTheSame(label, items!)
-  return rowBadgeFields(category).flatMap((f) => {
+  // On the listing, whatever the row's switch says (listingLineFields); a
+  // row that says its place's facts (the walk list's) follows the switch.
+  return (on === 'row' ? rowBadgeFields(category) : listingLineFields(category.detailFields)).flatMap((f) => {
     if (f.key === kind) return []
     const labels = f.type === 'boolean' ? (item[f.key] ? [f.filterLabel ?? f.label] : []) : optionLabels(f, item[f.key])
     return labels.filter((l) => !repeats(f, l))

@@ -96,6 +96,17 @@ const whatsapp = makeCategory({ id: 'whatsapp', label: 'WhatsApp Group', hasAddr
 const FRIDAY = new Date(2026, 9, 9, 13, 30)
 
 describe('what kind of place, and the facts that decide it', () => {
+  // Dec 27, the owner: "when it's not on the row it's also not on the listing itself".
+  it('a field switched off the row is still on the listing; the row follows the switch', () => {
+    const offRow = { ...food, detailFields: food.detailFields.map((f) => (f.key === 'kosherCert' ? { ...f, onCard: false } : f)) }
+    const judah = makeListing({ foodType: 'Restaurant', t: ['Meat'], kosherCert: 'Keystone-K' })
+    expect(listingFacts(judah, offRow)).toEqual(['Meat', 'Keystone-K'])
+    expect(listingFacts(judah, offRow, 'row')).toEqual(['Meat'])
+    // One the admin put on the row that isn't a filter is on the listing too.
+    const onRow = { ...food, detailFields: food.detailFields.map((f) => (f.key === 'kosherCert' ? { ...f, filterable: false, onCard: true } : f)) }
+    expect(listingFacts(judah, onRow)).toEqual(['Meat', 'Keystone-K'])
+  })
+
   it('Food: the kind is its type, the facts are meat/dairy/parve and the hechsher', () => {
     const judah = makeListing({ foodType: 'Restaurant', t: ['Meat'], kosherCert: 'Keystone-K' })
     expect(listingKind(judah, food)).toBe('Restaurant')

@@ -502,7 +502,7 @@ function Row({ row, target, field, place }: { row: WalkRow; target: CategoryConf
   const caveat = listingRowNote(item, target, clock === null ? null : new Date(clock))
   const about = [
     ...(kind && kind.key !== field?.key ? [listingKind(item, target)] : []),
-    ...listingFacts(item, target).filter((f) => !field || !groupLabels(field).includes(f)),
+    ...listingFacts(item, target, 'row').filter((f) => !field || !groupLabels(field).includes(f)),
     ...(shul ? [shul.text] : []),
     ...(caveat?.kind === 'exception' && caveat.tone === 'caution' ? [caveat.text] : []),
   ]
