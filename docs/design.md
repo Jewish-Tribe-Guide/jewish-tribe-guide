@@ -86,3 +86,114 @@ In order. Each step ends in something measured.
   of eighty restaurants are different jobs for the AI. One shape with
   several sets of questions is the working guess; the exams will say.
 - How long a witness must be right before it is trusted. Not set.
+
+## Step 3, proposed Dec 28: who said so, and when
+
+**Proposed by Claude, not agreed.** The owner asked for it ("Write the
+proposal") after a count of live. Nothing here is built. The parts that
+are the owner's to decide are at the end.
+
+### Where the site is today
+
+Counted on live, read only, by the site's own rules for dating
+(`boxDates.ts`): Philly's 171 places hold 1,436 facts. 875 (61%) have a
+date; 684 (48%) have a date and a known source.
+
+| Kind of fact | Facts | With a date | Source known | Who, mostly |
+| --- | --- | --- | --- | --- |
+| Phone | 148 | 148 | 148 | Google |
+| Hours | 119 | 119 | 118 | Google |
+| Website | 144 | 140 | 134 | Google |
+| Hechsher | 71 | 71 | 71 | A certifier's list |
+| Davening times | 14 | 14 | 14 | The shul's website |
+| Hospital contacts | 12 | 12 | 12 | Refuah |
+| Address | 151 | 77 | 37 | Mixed |
+| Kind of place, services | 230 | 70 | 33 | A person, when anyone |
+| Description and notes | 102 | 48 | 22 | Mixed |
+| Other links | 114 | 51 | 36 | Mixed |
+| Tags and short text | 169 | 56 | 39 | A person, when anyone |
+| Photos | 148 | 67 | 18 | A person, when anyone |
+
+Three things follow.
+
+1. **The facts that go stale are already covered.** What a watch reads
+   has a date and a source, nearly all from the last thirty days.
+2. **The gap is the facts nothing reads.** Address, kind of place,
+   description, tags. About half have a date, and 191 facts have a date
+   with nobody known to have given it: a date once put on a whole
+   listing, from before the site kept who.
+3. **A date belongs to a box, not to a fact.** The site dates "the
+   contact box" or "the kosher box". Google's sync is the one exception:
+   it keeps a list of which fields it owns on a place. So where one box
+   holds a phone Google keeps and an address nobody checks, the box's one
+   date speaks for both.
+
+The count is generous where a fact sits in no box: it takes the
+listing's own date. It is Philly alone, and leaves out dishes, which are
+dated one at a time already.
+
+### What step 3 is
+
+**One answer to "who said so, and when" for any fact, and every write
+recording it.** Three parts, in order.
+
+1. **One function that answers.** Given a place and a fact, it returns
+   the witness and the date, or says nobody is known. Today that answer
+   is worked out in several places (a box's date, Google's list, the
+   listing's own date, a dish's mark), and the count had to stitch them
+   together. One function, used by every screen that shows a date or a
+   source. No data changes. Measured by the count above coming out of
+   the site's own function and not a script's.
+
+2. **Every write records its witness against the facts it touched.**
+   A watch already does, for its box. Three writes don't, or not fully:
+   - *An admin's or a visitor's edit* dates the whole listing by "an
+     edit". It should date the facts that changed, by that person.
+   - *An approved card* dates the box it changed by its source, which is
+     right, but says nothing of the facts in that box it didn't touch.
+   - *A place added from a draft* (the Add box, a list): each fact came
+     from somewhere, a list's row, Google, the place's own page, and the
+     draft knows which. Approving it should keep that.
+   Stored as one small record per fact on the place, beside what is
+   there now, so nothing is migrated and nothing already recorded is
+   lost. A fact with no record of its own falls back to its box, then to
+   the listing, as today.
+
+3. **Say plainly what isn't known.** The 191 facts dated by nobody can't
+   be recovered. The answer for them is "from before the site kept
+   this", never a guess. A fact with no date at all says so.
+
+**Done when** the count, run again, shows every fact written or
+confirmed after the build with both a witness and a date, and the six
+kinds a watch reads still at or near all of them.
+
+### What it is not
+
+- **Not a new thing for visitors to read.** A visitor sees "Checked
+  <date>" under a box, as now. Where it came from stays the admin's to
+  see (agreed Dec 16).
+- **Not checking the slow facts.** An address or a description nothing
+  reads keeps the date a person gave it and grows old. Whether anything
+  should ever ask "still right?" of those is a separate question.
+- **Not trust.** Step 5 needs to know how often a witness was later
+  contradicted. A record per fact is what would let it be counted, but
+  counting it is step 5.
+
+### The owner's to decide
+
+1. **Per fact, or per box?** The proposal records per fact underneath
+   and keeps the box as what a visitor sees. The cheaper choice is to
+   leave it per box and only fix the writes that record nobody. Claude's
+   view: per fact, because the contact box already shows one date for a
+   phone Google checked yesterday and an address nobody has.
+2. **Which date does a box show when its facts differ?** Today, the
+   newest check of anything in it. That is honest about the check and
+   quiet about what wasn't checked. Claude's view: leave it; an admin
+   sees each fact's own.
+3. **Where does an admin see the source?** On a place in Places, beside
+   each fact: "Google · Dec 27", "Their website · Dec 28", "You · Oct
+   3", "From before the site kept this". It is an admin screen, so it
+   wants a drawing before it is built.
+4. **When.** Not before Day 1 is proven: a clean second night for
+   Keystone-K's list, and Mekor's and KCL's lists moved. Part 1 changes
+   no data and could go first.
