@@ -92,21 +92,28 @@ test('Add’s box: what was sent says it’s being read, and still does after a 
   let sent: unknown = null
   await page.route('**/api/admin/drafts*', async (route) => {
     if (route.request().method() === 'POST') {
-      sent = route.request().postDataJSON()
+      const body = route.request().postDataJSON() as { look?: boolean }
+      // The look before sending (the green line): a place's own site.
+      if (body.look) return route.fulfill({ json: { ok: true, look: { kind: 'place', by: 'website', name: 'A Made-up Place' } } })
+      sent = body
       return route.fulfill({ json: { ok: true, state: 'reading', name: 'A Made-up Place' } })
     }
     return route.fulfill({ json: { ok: true, drafts: [] } })
   })
+  // Boards N2 and M2 (Dec 24): the two ways, then the guide's form.
   await openAdmin(page, `/${TEST_COMMUNITY}/admin/places?add=`)
-  const box = page.getByRole('textbox', { name: 'A place, a list or a calendar' })
+  await page.getByRole('button', { name: /^Have the guide add it/ }).click()
+  await expect.poll(() => new URL(page.url()).search).toBe('?add=&how=guide')
+  const box = page.getByRole('textbox', { name: 'What is it?' })
   await box.fill('madeup.example')
-  await page.getByRole('button', { name: 'Send' }).click()
+  // What it's taken for, before it's sent.
+  await expect(page.getByTestId('add-look')).toHaveText('A place · A Made-up Place')
+  await page.getByRole('textbox', { name: 'Anything we should know?' }).fill('They moved in June')
+  await page.getByRole('button', { name: 'Add it' }).click()
   const row = page.getByTestId('sent-row')
   await expect(row).toHaveAttribute('data-state', 'reading')
   await expect(row).toContainText('A Made-up Place')
-  expect(sent).toEqual({ given: 'madeup.example' })
-  // Filling it in yourself is still there, under it.
-  await expect(page.getByText('Or fill it in yourself')).toBeVisible()
+  expect(sent).toEqual({ given: 'madeup.example', note: 'They moved in June' })
   await page.reload()
   await expect(page.getByTestId('sent-row')).toHaveAttribute('data-state', 'reading')
 })

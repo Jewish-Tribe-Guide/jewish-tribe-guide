@@ -15,7 +15,7 @@ const shabbos = [
 ]
 const answer = (times: unknown[]) => ({ kind: 'schedule', complete: true, shape: 'schedule', times })
 
-const readWith = async (answers: unknown[]) => {
+const readWith = async (answers: unknown[], listed: unknown[] = []) => {
   const fake = (async (input: RequestInfo | URL) => {
     if (String(input).includes('openai.com')) return new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(answers.shift() ?? answer(morning)) } }] }))
     return new Response('{}', { status: 404 })
@@ -25,7 +25,7 @@ const readWith = async (answers: unknown[]) => {
     const { readShulPage } = await import('./shulPageRead')
     let kept: unknown
     const memo: ReadingMemo = { recall: () => kept, keep: (_m, _model, _today, raw) => void (kept = raw), used: () => ({}) as ReturnType<ReadingMemo['used']> }
-    const listing = { id: 'made-up', name: 'Made-up Shul', details: {} } as unknown as Parameters<typeof readShulPage>[0]
+    const listing = { id: 'made-up', name: 'Made-up Shul', details: {}, ...(listed.length ? { minyanim: listed } : {}) } as unknown as Parameters<typeof readShulPage>[0]
     const category = { slug: 'shuls', detailFields: [] } as unknown as Parameters<typeof readShulPage>[1]
     return await readShulPage(listing, category, 'minyanim', { text: page } as Parameters<typeof readShulPage>[3], 'https://shul.example/minyan', {
       apiKey: 'test',
@@ -46,6 +46,26 @@ describe('readShulPage, when one reading saw a minyan the others didn’t', () =
     expect(got.note).toContain('Seen on one reading only: ')
     expect(got.note).toMatch(/Kabbalas Shabbos Fri 6:00 PM/)
     expect(got.note).toMatch(/Shacharis Sat 9:30 AM/)
+  })
+
+  // The listing's own minyanim: the page's mornings, and its Sunday Mincha.
+  const listed = [
+    { id: 'a', tefillah: 'shacharis', days: ['mon', 'tue', 'wed', 'thu', 'fri'], time: '7:00 AM' },
+    { id: 'b', tefillah: 'shacharis', days: ['sun'], time: '8:30 AM' },
+    { id: 'c', tefillah: 'mincha', days: ['sun'], time: '1:30 PM' },
+  ]
+  const mincha = { tefillah: 'mincha', days: ['sun'], time: '1:30PM', quote: 'Sunday Mincha 1:30PM' }
+
+  it('doesn’t propose gone a minyan the listing has that one reading still gave', async () => {
+    // Mekor Habracha's summer lines, Dec 28: on the page, given by one reading of three, filed as no longer there.
+    const got = await readWith([answer(morning), answer([...morning, mincha]), answer(morning)], listed)
+    expect(got.proposal).toBeNull()
+    expect(got.note).toMatch(/Seen on one reading only: Mincha Sun 1:30 PM/)
+  })
+
+  it('still proposes gone one that no reading gave', async () => {
+    const got = await readWith([answer(morning), answer(morning)], listed)
+    expect(got.proposal?.lines.join('\n')).toMatch(/mincha · Sun · 1:30 PM/i)
   })
 
   it('names a line of the page nothing was read from, by code alone', async () => {

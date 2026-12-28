@@ -377,7 +377,10 @@ describe('a minyan that only runs when enough sign up', () => {
   // Oct 19: Mekor's week, approved as "Shabbat Schedule", listed its Tuesday
   // Maariv as "Shabbat Schedule times". Not with the usual one's WhatsApp
   // group either (the user, Nov 5: "no borrowing").
-  it('a week the shul sent out: “this week’s times”, and no usual minyan’s group', () => {
+  // Until Dec 24 the row said "this week's times" in green, and a usual
+  // time said nothing (the user: "should we do the same checked with date
+  // like the other rows?").
+  it('a week the shul sent out: no words for where the time came from, and no usual minyan’s group', () => {
     const group = { link: 'https://chat.whatsapp.com/Mekor' }
     const shul = makeListing({
       id: 'mekor',
@@ -391,8 +394,39 @@ describe('a minyan that only runs when enough sign up', () => {
     })
     renderWithProviders(<MinyanimView items={[shul]} categoryId="synagogue" />, { content: { categories: [shuls] } })
     const row = within(rowsIn()).getAllByRole('listitem')[0]
-    expect(within(row).getByTestId('minyan-whose')).toHaveTextContent('this week’s times')
+    expect(row).toHaveTextContent('5:55')
+    expect(within(row).queryByTestId('minyan-whose')).not.toBeInTheDocument()
+    expect(row).not.toHaveTextContent(/this week/i)
     expect(within(row).queryByTestId('sign-up-mark')).not.toBeInTheDocument()
+  })
+
+  it('every row says when its shul’s times were checked, a posted week’s or the usual ones, the same quiet way', () => {
+    const usual = makeListing({
+      id: 'usual',
+      name: 'Usual Shul',
+      category: 'synagogue',
+      minyanim: [{ id: 'u1', tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '6:30pm' }],
+      sectionConfirmed: { weekday: '2026-09-14T12:00:00Z' },
+      milesFromCenter: 1,
+    })
+    const week = makeListing({
+      id: 'week',
+      name: 'Week Shul',
+      category: 'synagogue',
+      minyanim: [{ id: 'u1', tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '6:40pm' }],
+      minyanim_schedules: [
+        { id: 'w', kind: 'week', name: 'Shabbat Schedule', from: '2026-10-04', to: '2026-10-08', mode: 'replace', minyanim: [{ id: 'w1', tefillah: 'mincha_maariv', on: ['2026-10-06'], time: '5:55pm' }] },
+      ],
+      sectionConfirmed: { weekday: '2026-09-01T12:00:00Z', week: '2026-10-05T12:00:00Z' },
+      milesFromCenter: 2,
+    })
+    const unchecked = makeListing({ id: 'none', name: 'Undated Shul', category: 'synagogue', minyanim: [{ id: 'u1', tefillah: 'mincha_maariv', days: ['sun', 'mon', 'tue', 'wed', 'thu'], time: '7:00pm' }], milesFromCenter: 3 })
+    renderWithProviders(<MinyanimView items={[usual, week, unchecked]} categoryId="synagogue" />, { content: { categories: [shuls] } })
+    const rowOf = (name: string) => within(rowsIn()).getAllByRole('listitem').find((li) => li.textContent!.includes(name))!
+    expect(within(rowOf('Usual Shul')).getByTestId('row-checked')).toHaveTextContent('Checked Sep 14')
+    expect(within(rowOf('Week Shul')).getByTestId('row-checked')).toHaveTextContent('Checked Oct 5')
+    // A shul nothing dates has no line, as a place's row hasn't.
+    expect(within(rowOf('Undated Shul')).queryByTestId('row-checked')).not.toBeInTheDocument()
   })
 
   // Board M1 A gave a usual time nobody checked a third line; taken off

@@ -5,6 +5,10 @@ import type { ReactNode } from 'react'
 import { photoProps } from '@/lib/imageHosts'
 import { categoryTint } from '@/lib/categoryColor'
 import { useIsMobile } from '@/lib/useIsMobile'
+import dynamic from 'next/dynamic'
+
+// A computer's alone, and only once the page is up: a phone never fetches it.
+const PageRail = dynamic(() => import('@/components/home/PageRail'), { ssr: false })
 
 type FrameProps = {
   /** The band's color — a category's own pin color (getCategoryColor), or a
@@ -17,6 +21,10 @@ type FrameProps = {
   /** A page's heading (HeroTitle): with it there's no band and no picture,
    *  only the heading over the page (Dec 24). */
   hero?: ReactNode
+  /** With `hero`: the page's own menu, drawn in the rail. */
+  rail?: ReactNode
+  /** With `hero`: false leaves Coming up out of the rail (the Zmanim page). */
+  comingUp?: boolean
   children: ReactNode
 }
 
@@ -66,23 +74,40 @@ export function HeroTitle({ eyebrow, title, line }: { eyebrow?: ReactNode; title
  *  directory screen whether or not the widget itself is visible) adds above
  *  it — 48px total — so the frame starts flush under SiteHeader instead of
  *  floating below a gap. */
-export function CategoryBandFrame({ color, imageUrl, hero, children }: FrameProps) {
+export function CategoryBandFrame({ color, imageUrl, hero, rail, comingUp, children }: FrameProps) {
   const isMobile = useIsMobile()
+  // The rail's own code is fetched where there's a rail to draw.
+  const wide = !useIsMobile('(max-width: 1279px)')
   if (isMobile) return <>{children}</>
 
   const bandImage = imageUrl?.trim() || null
 
   if (hero) {
     return (
-      // A title and no picture (Dec 24). Until then these pages (You,
-      // Zmanim, About, Privacy, What changed, Feedback) kept the photo band
-      // the category pages lost on Dec 16 (board P5), and looked like
-      // another site beside them (the user: "still have old header picture
-      // thing"). The title is hidden on a phone's first paint, before it
-      // has been measured: a phone's page has its own.
-      <div className="relative" data-testid="category-hero">
-        <div className="mx-auto hidden max-w-6xl px-4 pb-2 text-ink desktop:block">{hero}</div>
-        <div className="mx-auto max-w-6xl px-4">{children}</div>
+      // The home's three columns on a page with no map (Dec 24): its
+      // heading and what it holds in the home's middle column, and the
+      // home's rail beside it (PageRail), with the page's own menu in it.
+      // The user, of You, Zmanim, About and Privacy on a computer: "should
+      // you still have the right now and general right hand stuff there",
+      // and of About and Privacy, "really crunched". Until then these
+      // pages had a photo band (to Dec 24, morning) and then a plain title
+      // over one wide area, with the site header's bar across the top.
+      //
+      // `data-rail-page`: globals.css takes the page's own <main> to the
+      // full width for it, and hides the site header where the rail shows
+      // (its Set location and Tell us are the rail's first row). All of it
+      // `desktop:`: a phone's first paint, before it has been measured,
+      // draws this branch too, and looks like the phone's page.
+      <div className="desktop:flex desktop:items-start desktop:gap-8" data-rail-page="" data-testid="category-hero">
+        <div className="min-w-0 desktop:min-h-dvh desktop:max-w-[640px] desktop:flex-1 desktop:border-r desktop:border-slate-200 desktop:px-5 desktop:pb-16 desktop:pt-[34px]">
+          <div className="hidden pb-2 text-ink desktop:block">{hero}</div>
+          {children}
+        </div>
+        {/* Its room is held from the first paint, so the middle never moves
+            when the rail arrives. Twitter drops its own under 1280px. */}
+        <div className="sticky top-0 hidden w-[350px] shrink-0 pt-[34px] min-[1280px]:block" data-testid="page-rail">
+          {wide && <PageRail menu={rail} comingUp={comingUp} />}
+        </div>
       </div>
     )
   }

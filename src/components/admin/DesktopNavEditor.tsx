@@ -37,7 +37,6 @@ const BUILT_IN_LABELS: Record<string, string> = {
   changes: 'What changed (held back from the site)',
   about: 'About page',
   privacy: 'Privacy page',
-  feedback: 'Feedback form',
 }
 
 function newItemId(): string {
@@ -46,7 +45,7 @@ function newItemId(): string {
 
 /** A new link's name, as the site's own header calls it. Links aren't
  *  renamed here, so it has to read right on the site. */
-const LINK_NAMES: Record<string, string> = { map: 'Map', you: 'You', about: 'About', privacy: 'Privacy', feedback: 'Feedback', changes: 'What changed' }
+const LINK_NAMES: Record<string, string> = { map: 'Map', you: 'You', about: 'About', privacy: 'Privacy', changes: 'What changed' }
 
 /** What a row says its link opens, as the site's own screens are called. */
 const OPENS: Record<string, string> = {
@@ -55,7 +54,6 @@ const OPENS: Record<string, string> = {
   changes: 'What changed',
   about: 'the About page',
   privacy: 'the Privacy page',
-  feedback: 'the Feedback form',
 }
 
 type Option = { id: string; label: string }

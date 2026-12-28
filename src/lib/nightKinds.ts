@@ -1,6 +1,6 @@
 import { jobHealth, nextRunAt, NIGHTLY_JOBS, type JobId, type NightlyJob, type JobRun, type KindCount, type NightKindId, type RunKinds } from './jobRuns'
 import { watchGroupOf, type ReadsOf } from './watchGroups'
-import { isEventsOnlyNewsletter, isIgnoredSender, isNewsletterWatch } from './newsletter'
+import { isEventsOnlyNewsletter, isForgottenSender, isIgnoredSender, isNewsletterWatch } from './newsletter'
 import type { ListingInfo, SiteGap } from './listingReads'
 import { isListingPageWatch } from './listingPageWatch'
 import { isEruvWebsiteWatch } from './eruvWebsite'
@@ -125,7 +125,7 @@ export type KindMiss = { name: string; why: string; page: string }
 export type TrackedSource = { name: string; status: string; bad: boolean; page: string; watch?: ListSwitch }
 /** A kosher list's own watch, for its Stop and Read again: a list isn't
  *  one place's, so it's turned off here (the Kosher page's switch). */
-export type ListSwitch = { id: string; active: boolean; url: string }
+export type ListSwitch = { id: string; active: boolean; url: string; /** Rows of the list its last reading made no draft for (watches.ts, `list`). */ notFound?: string[]; notToGo?: string[] }
 
 export type NightKindView = {
   id: NightKindId
@@ -277,7 +277,7 @@ function trackedWatches(kind: NightKind, watches: readonly Watch[], unread: read
     const status = place ? { status: 'Menu never read', bad: true, at: 0 } : w.active ? watchStatus(w) : { status: 'Stopped', bad: false, at: 0 }
     const key = w.resourceId ?? w.id
     const line = places.get(key)
-    if (!line) places.set(key, { name: place?.name ?? watchName(w), pages: 1, best: status, page: pageOf(kind, w, listings), ...(list ? { watch: { id: w.id, active: w.active, url: w.url } } : {}) })
+    if (!line) places.set(key, { name: place?.name ?? watchName(w), pages: 1, best: status, page: pageOf(kind, w, listings), ...(list ? { watch: { id: w.id, active: w.active, url: w.url, ...(w.lastCheck?.list?.notFound?.length ? { notFound: w.lastCheck.list.notFound } : {}), ...(w.lastCheck?.list?.notToGo?.length ? { notToGo: w.lastCheck.list.notToGo } : {}) } } : {}) })
     else {
       line.pages++
       if ((status.bad && !line.best.bad) || (status.bad === line.best.bad && status.at > line.best.at)) line.best = status
@@ -313,7 +313,7 @@ export type NewsletterLine = { watchId: string; email: string; shul: string | nu
 export function newsletterLines(watches: readonly Watch[], listings?: ListingInfo): NewsletterLine[] {
   // A sender not linked yet waits inactive until it is (newsletter.ts).
   // One read for events only is the Events watch's, not a shul's.
-  const own = watches.filter((w) => (w.active || !w.resourceId) && isNewsletterWatch(w) && !isIgnoredSender(w) && !isEventsOnlyNewsletter(w))
+  const own = watches.filter((w) => (w.active || !w.resourceId) && isNewsletterWatch(w) && !isIgnoredSender(w) && !isEventsOnlyNewsletter(w) && !isForgottenSender(w))
   const day = (iso: string) => dayName(Date.parse(iso))
   return own
     .map((w) => {

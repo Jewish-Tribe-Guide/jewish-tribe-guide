@@ -152,7 +152,9 @@ describe('CategoryPreview', () => {
     expect(calls.filter((c) => c.method !== 'GET')).toEqual([])
   })
 
-  it('the page’s Tell us opens the box, which reads nothing, and filling it in yourself adds the place to the preview only', async () => {
+  // Under the box sat "Add a place yourself", the by-hand editor, which
+  // added its place to the preview only, until Dec 24.
+  it('the page’s Tell us opens the box, which reads and sends nothing, and has no other path', async () => {
     const u = userEvent.setup()
     const calls = stubFetch()
     renderWithProviders(<CategoryPreview category={FOOD} onClose={() => {}} />)
@@ -166,19 +168,7 @@ describe('CategoryPreview', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(PREVIEW_SEND_ERROR)
     expect(screen.getByLabelText('Your message')).toHaveValue('Sweet Box has a new phone number')
 
-    // The other path: the by-hand editor, a new place.
-    await u.click(screen.getByRole('button', { name: 'Add a place yourself' }))
-    await u.type(screen.getByPlaceholderText('Search by name or address…'), 'Kosher Corner')
-    await u.click(screen.getByRole('button', { name: 'Next' }))
-    // Starts with the name typed.
-    expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Kosher Corner')
-    await u.click(screen.getByTestId('editor-row-contact'))
-    await u.type(screen.getByLabelText('Address'), '1500 Walnut St')
-    await u.click(screen.getByRole('button', { name: 'Done' }))
-    await u.click(screen.getByRole('button', { name: 'Send' }))
-
-    expect(await screen.findByTestId('editor-sent')).toBeInTheDocument()
-    expect(screen.getByTestId('directory')).toHaveTextContent('Kosher Corner')
+    expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
     // Reads of the guide's listings only: no read of the message, nothing sent.
     expect(calls.filter((c) => c.method !== 'GET')).toEqual([])
     expect(calls.every((c) => c.url.includes('/api/resources'))).toBe(true)

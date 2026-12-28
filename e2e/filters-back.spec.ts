@@ -14,6 +14,11 @@ for (const where of ['category page', 'Map'] as const) {
     const { category } = await categoryWithHoursField(request, community)
     const path = where === 'Map' ? `/${community}/map` : `/${community}/${category.id}`
     const query = where === 'Map' ? `?cat=${category.id}` : ''
+    // A night hour, when nothing is open. With exactly one place open the
+    // Map opens it on its own (a lone match, as Google Maps does), closing
+    // Filters, and the seed's one childcare place is open on weekdays: this
+    // passed every night and failed by day (Dec 28).
+    await page.clock.setFixedTime(new Date('2026-10-13T03:00:00-04:00'))
 
     await page.goto(`/${community}`)
     await ready(page)

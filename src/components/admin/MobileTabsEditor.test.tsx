@@ -109,7 +109,7 @@ describe('MobileTabsEditor', () => {
     expect(screen.getByLabelText('Add a tab').closest('label')).toHaveClass('border-dashed', 'w-full')
     await user.selectOptions(screen.getByLabelText('Add a tab'), 'grocery')
     expect(screen.getByRole('button', { name: 'Grocery Stores' })).toHaveAttribute('aria-expanded', 'true')
-    await user.selectOptions(screen.getByLabelText('Add a tab'), 'feedback')
+    await user.selectOptions(screen.getByLabelText('Add a tab'), 'browse')
     expect(screen.queryByLabelText('Add a tab')).toBeNull()
     expect(screen.getByText(/Five tabs at most/)).toBeInTheDocument()
   })

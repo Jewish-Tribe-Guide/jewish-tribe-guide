@@ -464,6 +464,15 @@ describe('Newsletters', () => {
 
   // The Newsletters page (Oct 29, drawing 18b): each with its address,
   // its watch for linking one to its shul.
+  // Dec 24: a sender an admin took off is kept, marked, with no email: it
+  // isn't "to link" until its next email comes.
+  it('leaves out a sender an admin took off, until its next email', () => {
+    const off = news('gone', { resourceId: null, active: false, lastCheck: { answered: true } as never })
+    expect(newsletterLines([off])).toEqual([])
+    const back = news('gone', { resourceId: null, active: false, lastCheck: { answered: true, email: { subject: 'x' } } as never })
+    expect(newsletterLines([back]).map((l) => l.status)).toEqual(['Not linked to a shul'])
+  })
+
   it('lists each for the Newsletters page with its address and watch', () => {
     const lines = newsletterLines([news('a', { pageChangedAt: night(WATCHES_AT, 1) }), news('d', { resourceId: null, active: false })], {
       readsOf: () => null,
@@ -532,5 +541,17 @@ describe('Links', () => {
 
   it('only when a listing shows a link', () => {
     expect(nightKinds('philly', runs, [], [], NOW).map((v) => v.name)).not.toContain('Links')
+  })
+})
+
+// Dec 26: a list of 44 gave 31 drafts and nothing said which rows were missing.
+describe('a list’s rows that got no draft', () => {
+  it('go with the list to its screen in Places; a list with none carries none', () => {
+    const at = new Date(NOW).toISOString()
+    const check = { at, what: 'list', from: 'page', result: 'differs', read: [], differences: [], queue: 'filed', list: { listed: 4, matching: 0, differences: 2, filed: 2, notFound: ['Nowhere Doughnuts'], notToGo: ['Made-up Bottling Co'] } }
+    const lists = [watch({ id: 'w1', createdBy: 'place list', label: 'Made-up Vaad', url: 'https://vaad.example/list', lastCheck: check as never }), watch({ id: 'w2', createdBy: 'place list', label: 'Other Vaad', url: 'https://other.example/list' })]
+    const tracked = nightKinds('philly', {}, lists, [], NOW).find((k) => k.id === 'kosher')!.tracked
+    expect(tracked.find((t) => t.watch?.id === 'w1')!.watch).toMatchObject({ notFound: ['Nowhere Doughnuts'], notToGo: ['Made-up Bottling Co'] })
+    expect(tracked.find((t) => t.watch?.id === 'w2')!.watch).toEqual({ id: 'w2', active: true, url: 'https://other.example/list' })
   })
 })

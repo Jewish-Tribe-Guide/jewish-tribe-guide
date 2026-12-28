@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { Activity, forwardRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useNow } from '@/lib/useNow'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
@@ -338,7 +339,8 @@ describe('GenericDirectory', () => {
     // offers the rest of the guide. That was the ✕ on "in Grocery Stores",
     // which a phone no longer shows.
     // Nov 27 (board R2): no "Search the whole guide"; Add what was
-    // searched for, opening Add to this page (S2) already searching for it.
+    // searched for. It opened Add to this page (S2), a form, already
+    // searching for it, until Dec 24: it opens Tell us with it written in.
     it('found nothing: says where it looked, asks the group, and adds what was searched for', async () => {
       const user = userEvent.setup()
       renderWithProviders(<GenericDirectory category={grocery} items={stores} {...handlers} />)
@@ -349,8 +351,9 @@ describe('GenericDirectory', () => {
       expect(card.getByRole('button', { name: 'Ask in a WhatsApp group' })).toBeInTheDocument()
       expect(screen.queryByTestId('add-typed')).not.toBeInTheDocument()
       await user.click(card.getByRole('button', { name: 'Add rugelach' }))
-      expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
-      expect(screen.getByPlaceholderText('Search by name or address…')).toHaveValue('rugelach')
+      const box = await screen.findByRole('dialog', { name: 'Tell us' })
+      expect(within(box).getByRole('textbox')).toHaveValue('rugelach')
+      expect(screen.queryByRole('dialog', { name: 'Add to Grocery Stores' })).not.toBeInTheDocument()
     })
 
     // Dec 14 (board M5): a search that finds something ends with what it
@@ -386,21 +389,21 @@ describe('GenericDirectory', () => {
     expect(screen.queryByRole('button', { name: 'Clear search & filters' })).not.toBeInTheDocument()
   })
 
-  it('opens Add to this page from the empty state', async () => {
+  // It opened Add to this page, a form, until Dec 24.
+  it('opens Tell us from the empty state', async () => {
     const user = userEvent.setup()
     const onAdd = vi.fn()
     const category = makeCategory({ label: 'Grocery Store', pluralLabel: 'Grocery Stores' })
     renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} onAdd={onAdd} />)
 
     await user.click(screen.getByRole('button', { name: /Add grocery store/ }))
-    expect(await screen.findByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
+    expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
     expect(onAdd).not.toHaveBeenCalled()
   })
 
-  // The header's Tell us (tracker 115) opens the box, knowing this page:
-  // Add a place yourself goes straight to Add to it (S2).
-  it('opens the box from the header’s Tell us, adding to this category', async () => {
-    const user = userEvent.setup()
+  // The header's Tell us (tracker 115) opens the box. Under it sat "Add a
+  // place yourself", straight to Add to this page (S2), until Dec 24.
+  it('opens the box from the header’s Tell us, and the box is all there is', async () => {
     const onAdd = vi.fn()
     const category = makeCategory({
       label: 'Grocery Store',
@@ -412,11 +415,7 @@ describe('GenericDirectory', () => {
 
     act(() => requestTellUs())
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Add a place yourself' }))
-    expect(screen.getByRole('dialog', { name: 'Add to Grocery Stores' })).toBeInTheDocument()
-    await user.type(screen.getByPlaceholderText('Search by name or address…'), 'Kosher Corner')
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByTestId('editor-row-name')).toHaveTextContent('Kosher Corner')
+    expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
     expect(onAdd).not.toHaveBeenCalled()
   })
 
@@ -975,6 +974,15 @@ describe('GenericDirectory', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date('2026-10-05T09:00:00-04:00')) // a Monday
     try {
+      // The site's shared clock (useNow) still holds the real moment this
+      // file loaded, and gives it to a first render: the board drew the
+      // real week once, chose its day in that, and kept the place in the
+      // week of the test's Monday. So this passed or failed by the real
+      // day of the week (it failed all of Monday, Dec 28). One mount brings
+      // the clock to the test's time; a browser's first render has none.
+      const Clock = () => (useNow(), null)
+      render(<Clock />)
+      cleanup()
       renderWithProviders(<GenericDirectory category={shulCategory()} items={[shulItem()]} openMinyanimView initialDaveningDay="tue,holiday" {...handlers} />, { content: { categories: [shulCategory()] } })
       await screen.findByTestId('minyanim-view')
       expect(screen.getByRole('button', { name: 'Tomorrow' })).toHaveAttribute('aria-current', 'true')
@@ -2212,11 +2220,12 @@ describe('GenericDirectory — each shul’s next minyan', () => {
       expect(screen.getAllByTestId('minyan-switch')).toHaveLength(1)
       expect(within(screen.getByTestId('minyanim-view')).getByTestId('minyan-switch')).toBeInTheDocument()
       expect(within(screen.getByTestId('minyanim-rows')).getAllByTestId('minyan-open').map((a) => a.textContent)).toEqual([
-        // None sent this week's times. A usual time nobody checked says
+        // Each says when its shul's times were checked, if anything dates
+        // them (Dec 24). A usual time nobody checked says
         // nothing either, for now (the user, Dec 14: "clutter").
         '6:20 PMMekor Habracha0.2 miMincha',
-        '6:20 PMAleph Shul8.2 miMincha',
-        '6:25 PMLower Merion Synagogue5.1 miMincha',
+        '6:20 PMAleph Shul8.2 miMinchaChecked Aug 31',
+        '6:25 PMLower Merion Synagogue5.1 miMinchaChecked Aug 31',
       ])
     })
 
@@ -2272,11 +2281,13 @@ describe('GenericDirectory — each shul’s next minyan', () => {
         renderWithProviders(<GenericDirectory category={denominated} items={mixed()} openMinyanimView {...handlers} />, { content: { categories: [denominated] } })
       const heading = () => within(screen.getByTestId('minyanim-view')).getByTestId('list-heading')
       const sheet = () => screen.getByRole('dialog', { name: 'Filters' })
-      // Each row without its "Usual time · last checked" line.
+      // Each row without its festival note and its "Checked <date>" line.
       const rows = () =>
         within(screen.getAllByTestId('minyanim-rows')[0])
           .getAllByTestId('minyan-open')
-          .map((a) => a.textContent!.replace(a.querySelector('[data-testid="minyan-whose"]')?.textContent ?? '', ''))
+          .map((a) =>
+            ['minyan-whose', 'row-checked'].reduce((text, id) => text.replace(a.querySelector(`[data-testid="${id}"]`)?.textContent ?? '', ''), a.textContent!),
+          )
 
       it('gives each minyan its shul’s denomination', async () => {
         fivePm()

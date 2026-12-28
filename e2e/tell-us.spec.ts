@@ -2,11 +2,12 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import { addButton, categoryAddButton, categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // Tell us (tracker 115, Dec 6): one box on every screen but the Map
-// (decided Oct 5), sent as it's written, with Add a place yourself one row
-// under it (P2). Read-only like everything in e2e/: nothing here reads a
+// (decided Oct 5), sent as it's written. "Add a place yourself", a row
+// under it (P2) that opened a form to fill in, went on Dec 24: a new place
+// is sent in words and fills itself in. Read-only like everything in e2e/: nothing here reads a
 // message or sends one (that would call the AI and file a suggestion).
 
-test('the home page’s Tell us opens the box, and Add a place yourself the kinds of place', async ({ page }) => {
+test('the home page’s Tell us opens the box, the one way in', async ({ page }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}`)
   await ready(page)
@@ -15,12 +16,11 @@ test('the home page’s Tell us opens the box, and Add a place yourself the kind
   const box = page.getByRole('dialog', { name: 'Tell us' })
   await expect(box.getByLabel('Your message')).toHaveAttribute('placeholder', /^e\.g\. /)
   await expect(box.getByTestId('read-by-ai')).toHaveCount(0)
-  await box.getByRole('button', { name: 'Add a place yourself' }).click()
-  // S1: what kind of place, before its name.
-  await expect(page.getByRole('dialog', { name: 'Add a place' })).toBeVisible()
+  await expect(box.getByRole('button', { name: 'Send', exact: true })).toBeVisible()
+  await expect(box.getByRole('button', { name: 'Add a place yourself' })).toHaveCount(0)
 })
 
-test('a category’s Tell us is sent as it is, and Add a place yourself goes to that page, with Back', async ({ page, request }) => {
+test('a category’s Tell us is sent as it is, with no form to fill in under it', async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}/${category.id}`)
@@ -33,11 +33,7 @@ test('a category’s Tell us is sent as it is, and Add a place yourself goes to 
   await expect(box.getByTestId('read-by-ai')).toHaveCount(0)
   await box.getByLabel('Your message').fill('Acme on 5th has challah')
   await expect(box.getByRole('button', { name: 'Send', exact: true })).toBeEnabled()
-  await box.getByRole('button', { name: 'Add a place yourself' }).click()
-  const add = page.getByRole('dialog', { name: `Add to ${category.pluralLabel}` })
-  await expect(add).toBeVisible()
-  await add.getByRole('button', { name: 'Back', exact: true }).click()
-  await expect(box.getByLabel('Your message')).toBeVisible()
+  await expect(box.getByRole('button', { name: 'Add a place yourself' })).toHaveCount(0)
 })
 
 // Board P4: Send answers at once with Sent, and You lists what this phone
@@ -83,71 +79,19 @@ test('a post sent from the box says Sent, and You lists it with where it stands'
   await expect(page).toHaveURL(new RegExp(`/${community}/you$`))
 })
 
-// The user, Nov 10: the box's steps were React state only, so the
-// browser's Back from "Add to …" closed the whole box and lost what was
-// typed (AGENTS.md: "A screen of its own is an entry in the browser's
-// history"). Each step has its own address now; Back and Forward walk them.
-test('the browser’s Back and Forward walk the box’s steps, a row’s Back keeping what was typed', async ({ page, request }) => {
-  const community = await defaultCommunity(page)
-  const { category } = await categoryWithListings(request, community)
-  await page.goto(`/${community}/${category.id}`)
-  await ready(page)
-
-  const page0 = page.url()
-  await categoryAddButton(page).click()
-  const box0 = page.getByRole('dialog', { name: 'Tell us' })
-  await expect(box0).toBeVisible()
-  const box = () => new URL(page.url()).searchParams.get('box')
-  // The box is its own root: no step in the address.
-  expect(box()).toBeNull()
-  await box0.getByRole('button', { name: 'Add a place yourself' }).click()
-  const adding = page.getByRole('dialog', { name: /^Add to / })
-  await expect(adding).toBeVisible()
-  const search = adding.getByPlaceholder('Search by name or address…')
-  const searched = await search.isVisible()
-  // From the box, the page's own Add (S2) comes straight after it: the
-  // browser's Back returns to the box, not to the kinds (S1), which the
-  // person never saw.
-  await expect.poll(box).toBe(searched ? 'find' : 'add')
-  await page.goBack()
-  await expect(box0).toBeVisible()
-  expect(box()).toBeNull()
-  await page.goForward()
-  await expect(adding).toBeVisible()
-  if (searched) {
-    await search.fill('A place')
-    await adding.getByRole('button', { name: 'Next', exact: true }).click()
-  }
-  const add = searched ? 'find/add' : 'add'
-  await expect.poll(box).toBe(add)
-  await adding.getByTestId('editor-row-name').click()
-  await expect.poll(box).toBe(`${add}/name`)
-  await page.locator('#edit-name').fill('A place typed in')
-
-  await page.goBack()
-  await expect(adding).toBeVisible()
-  await expect(page.locator('#edit-name')).toBeHidden()
-  await expect(adding.getByTestId('editor-row-name')).toContainText('A place typed in')
-
-  // Closing it takes its steps off the address (Escape: a phone's sheet
-  // has no X, it's dragged away).
-  await page.keyboard.press('Escape')
-  await expect(adding).toBeHidden()
-  await expect.poll(() => page.url()).toBe(page0)
-})
-
 // Oct 27, the user: on a phone "you don't necessarily notice the 'fill it
 // in yourself' option", and closing it is "a sudden shift in the background
 // lighting" that a listing doesn't have. At half height the link sat under
 // the screen's edge; the box now opens at its content's height. And it was
 // taken off the page the moment it closed, its dimmed backdrop with it, in
 // one frame; it slides and fades away now, as a listing does.
+// (That link went on Dec 24; the same holds for Send, the box's last row.)
 // MobileSheet's HALF_FRACTION: a sheet opens no shorter than this.
 const HALF = 0.5
 
 test.describe('the box on a phone', { tag: '@mobile' }, () => {
 
-  test('opens tall enough to show Add a place yourself, and no taller', async ({ page }) => {
+  test('opens tall enough to show Send, and no taller', async ({ page }) => {
     // A phone with Safari's bars showing: shorter than the emulated screen.
     await page.setViewportSize({ width: 375, height: 660 })
     const community = await defaultCommunity(page)
@@ -156,7 +100,7 @@ test.describe('the box on a phone', { tag: '@mobile' }, () => {
 
     await addButton(page).click()
     const box = page.getByRole('dialog', { name: 'Tell us' })
-    const link = box.getByRole('button', { name: 'Add a place yourself' })
+    const link = box.getByRole('button', { name: 'Send', exact: true })
     await expect(link).toBeVisible()
     // Once it has finished sliding up.
     await expect.poll(async () => (await box.boundingBox())?.y).toBeLessThan(660)

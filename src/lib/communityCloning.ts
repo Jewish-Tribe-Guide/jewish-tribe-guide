@@ -7,7 +7,7 @@ import { SITE_SCREENS } from './siteScreens'
 // this adds whichever it didn't bring. The Map has no row (it is the site's
 // own screen), and an Eruv is a page of places an admin adds like any other.
 // Every community also gets an Events page (eventsPage.ts), hidden until its
-// admin turns it on.
+// admin turns it on, or gives the Add box a calendar.
 
 /** The screens a new community starts with, on, unless what it was cloned
  *  from already gave it them. */

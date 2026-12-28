@@ -28,7 +28,7 @@ export const OU_LIST = 'the Orthodox Union’s synagogue list'
 export const hostOf = (url: string) => url.trim().replace(/^[a-z]+:\/\//i, '').replace(/^www\./i, '').split(/[/?#:]/)[0].toLowerCase()
 
 /** Hosts many places share: an address on one doesn't tell shuls apart. */
-const SHARED_HOST = /(?:^|\.)(?:facebook\.com|instagram\.com|google\.com|chabad\.org|shulcloud\.com|wixsite\.com|wix\.com|weebly\.com|wordpress\.com|squarespace\.com|godaddysites\.com|linktr\.ee|ou\.org|youngisrael\.org)$/i
+export const SHARED_HOST = /(?:^|\.)(?:facebook\.com|instagram\.com|google\.com|chabad\.org|shulcloud\.com|wixsite\.com|wix\.com|weebly\.com|wordpress\.com|squarespace\.com|godaddysites\.com|linktr\.ee|ou\.org|youngisrael\.org)$/i
 
 /** The OU's rows, kept to its active synagogues and the five things we
  *  take of each. */

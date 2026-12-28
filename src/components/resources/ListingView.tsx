@@ -1,7 +1,6 @@
 'use client'
 
 import { NewLabel } from '@/components/NewLabel'
-import { vcardFileName, vcardHref } from '@/lib/vcard'
 import { Fragment, Suspense, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useSheetInAddress } from './useSheetInAddress'
 import dynamic from 'next/dynamic'
@@ -32,8 +31,7 @@ import {
   itemsField,
   listingActions,
   listingDistance,
-  listingFacts,
-  listingKind,
+  listingLine,
   leadBox,
   caveatTitle,
   mainThing,
@@ -89,7 +87,7 @@ import FreshnessFooter from './FreshnessFooter'
 import QuestionCard from './QuestionCard'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { useItemMarks, type ItemMarksApi } from './useItemMarks'
-import { dayText, isFoodCategory, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
+import { dayText, itemWording, lastSeenText, seenLabel, type ItemMark, type ItemWording } from '@/lib/itemMarks'
 import JoinLinkCheck from './JoinLinkCheck'
 import { EruvStatusBox, EruvStatusIn } from './EruvStatus'
 import { readEruvStatus } from '@/lib/eruvFieldTypes'
@@ -250,31 +248,27 @@ export default function ListingView({ item, category, color, place = null, upvot
 
   // ── 1 · Who and whether ────────────────────────────────────────────────
   const distance = listingDistance(item)
-  const facts = listingFacts(item, category)
   const note = listingRowNote(item, category, now, { shulNote: shul?.note })
   const caveat = note?.kind === 'exception' && note.tone === 'caution' ? note : null
-  // Food: what isn't kosher is its own box, first after the buttons (the
-  // user's note 9, agreed Oct 10): the one fact that does harm if missed.
-  // Said there in full, so not again under the name or in the details. A
-  // grocery's items are kosher items in a regular store: it stays as it was.
-  const isFood = isFoodCategory(itemsF)
-  const caveatFirst = !!caveat && isFood
+  // What isn't kosher is its own box, first after the buttons (the user's
+  // note 9, agreed Oct 10): the one fact that does harm if missed. Said
+  // there in full, so not again under the name or in the details. On every
+  // page: until Dec 28 only where the page's items were called dishes, and
+  // a place with the same warning on any other page had it as a line under
+  // the name. The warning is what matters, not the page it is on.
   // A short description the admin put in the row ("Sit-down glatt kosher
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
-  // Food's top (Dec 12, board food-top): the grey line is what doesn't
-  // change, "Dairy · IKC · Rittenhouse · 0.5 mi"; the next says only
-  // whether it's open; then its own words, or, when it has none, what kind
-  // of place it is ("Restaurant · Catering").
-  // A food place's grey line is its deciding facts (meat, dairy or parve,
-  // and the hechsher), every badge but the kind (listingFacts), then where.
-  // It took the kind first until Dec 12, which read "Parve" only on the dev
-  // database, whose Food fields are in the order before Sep 30's; on the
-  // live order it read "Restaurant · IKC" and lost Parve.
+  // The top's grey line, the same for every page: what leads it, where the
+  // place is and how far, then the rest of what is chosen for a listing
+  // (listingLine): "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC". Until
+  // Dec 27 a food page's top was laid out one way and every other page's
+  // another, with the facts on a bold line of their own.
   const where = category.hasAddress === false ? null : place
-  const kindLine = (isFood ? [...facts, where] : [listingKind(item, category), where]).filter(Boolean).join(' · ')
-  const shownFacts = isFood ? (tagline ? [] : [listingKind(item, category)]) : facts
+  const line = listingLine(item, category)
+  const lineBefore = [...line.first, where].filter(Boolean).join(' · ')
+  const lineAfter = line.rest.join(' · ')
   // The admin's short description, straight under the name: what the place
   // is, then the details, then whether it's open, last over the buttons
   // (board listing-top-dec13, B; the user, Dec 13: "we can do B").
@@ -316,21 +310,16 @@ export default function ListingView({ item, category, color, place = null, upvot
         <NewLabel item={item} className="ml-2 -translate-y-0.5" />
       </Title>
       {taglineText}
-      {/* A food place with no words of its own: its kind, in their place. */}
-      {isFood && shownFacts.length > 0 && (
-        <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
-        </p>
-      )}
-      {(kindLine || distance) && (
+      {(lineBefore || distance || lineAfter) && (
         <p className="mt-1 text-[0.9375rem] leading-snug text-muted" data-testid="listing-kind">
-          {kindLine}
+          {lineBefore}
           {distance && (
             <>
-              {kindLine && ' · '}
+              {lineBefore && ' · '}
               <span className="whitespace-nowrap">{distance}</span>
             </>
           )}
+          {lineAfter && `${lineBefore || distance ? ' · ' : ''}${lineAfter}`}
         </p>
       )}
       {status.length > 0 && (
@@ -342,18 +331,6 @@ export default function ListingView({ item, category, color, place = null, upvot
               <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
             </span>
           ))}
-        </p>
-      )}
-      {shownFacts.length > 0 && !isFood && (
-        <p className="mt-1 text-[0.9375rem] font-semibold text-slate-900" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
-        </p>
-      )}
-      {/* The warning alone, on one line: it decides the visit. What
-          isn't kosher is said in full in the details. */}
-      {caveat && !caveatFirst && (
-        <p className="mt-1 text-sm font-semibold text-caution" data-testid="listing-caveat">
-          {caveat.text}
         </p>
       )}
       {upvote && <div className="mt-3 flex justify-center">{upvote}</div>}
@@ -489,7 +466,7 @@ export default function ListingView({ item, category, color, place = null, upvot
     </Card>
   )
 
-  const caveatBox = caveatFirst && (
+  const caveatBox = caveat && (
     <section className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3" data-testid="listing-caveat-box">
       <h2 className="text-base font-extrabold text-caution">{caveatTitle(category.detailFields)}</h2>
       <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-800">{caveat!.title ?? `${caveat!.text}.`}</p>
@@ -705,7 +682,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   const editDetails = editRows(otherHours.length > 0 ? 'Contact and hours' : contactTitle, [
     'contact',
     ...otherHours.map((f) => (rowIds.has(`hours:${f.key}`) ? `hours:${f.key}` : 'hours')),
-    ...(quietBadges.length > 0 || (caveat?.title && !caveatFirst) ? ['facts'] : []),
+    ...(quietBadges.length > 0 ? ['facts'] : []),
     ...otherTags.map((f) => `field:${f.key}`),
   ])
   // An event's day and its host, first in the box (board N3): what it is
@@ -728,7 +705,7 @@ export default function ListingView({ item, category, color, place = null, upvot
   // A place that hosts events: "Events here", to the events page narrowed
   // to it (eventLinks.ts).
   const hosting = useEventLinks().hosting[item.id] ?? null
-  const details = (whenFields.length > 0 || hostFields.length > 0 || hosting !== null || (caveat?.title && !caveatFirst) || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
+  const details = (whenFields.length > 0 || hostFields.length > 0 || hosting !== null || showAddress || showSetLocation || showPhone || websiteName || otherHours.length > 0 || detailFields.length > 0 || contactExtra.length > 0 || quietBadges.length > 0 || otherTags.length > 0 || contactBig.length > 0) && (
     <Card testId="listing-details" footer={detailsFoot} onEdit={contactDated ? undefined : editDetails}>
     {showMapTile && <ListingMapTile item={item} category={category} community={community.slug} />}
     <div className="divide-y divide-slate-100">
@@ -747,12 +724,6 @@ export default function ListingView({ item, category, color, place = null, upvot
         <HostRow key={f.key} host={readHost(item[f.key])!} community={community.slug} />
       ))}
       {hosting && <EventsHereRow hostId={item.id} page={hosting.page} dates={hosting.dates} community={community.slug} />}
-      {caveat?.title && !caveatFirst && (
-        <Row>
-          <span className="block text-[0.8125rem] font-semibold text-caution">{caveatTitle(category.detailFields)}</span>
-          <span className="text-caution" data-testid="listing-caveat-note">{caveat.title}</span>
-        </Row>
-      )}
       {showAddress && (
         // The address alone (Oct 6): how far is in the line under the name
         // already, and here it read as a second, duller copy of it.
@@ -764,16 +735,9 @@ export default function ListingView({ item, category, color, place = null, upvot
           <a href={`tel:${item.phone!.replace(/\D/g, '')}`} className="tap-44 inline-block text-ink">
             {item.phone}
           </a>
-          {/* Save the number ahead (job 8), as Apple Maps' Add to Contacts. */}
-          <a
-            href={vcardHref({ name: item.name, phone: item.phone!, address: item.address, url: website?.href ?? null })}
-            download={vcardFileName(item.name)}
-            onClick={() => track('listing_action', { action: 'Save to contacts' })}
-            data-testid="save-contact"
-            className="tap-44 ml-3 inline-block text-[0.875rem] font-semibold text-primary"
-          >
-            Save to contacts
-          </a>
+          {/* "Save to contacts" sat here from Dec 16 (job 8) until Dec 24: it
+              didn't save on the user's phone, and beside Call it was one
+              thing too many ("I also think it might be too extra"). */}
         </Row>
       )}
       {website && websiteName && (

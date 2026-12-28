@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -61,34 +61,48 @@ describe('ListingView — who and whether', () => {
     expect(within(heading).queryByRole('link')).toBeNull()
   })
 
-  it('says what kind of place, where, and how far, then the deciding facts in the row’s words', () => {
+  it('says what leads the place’s line, where and how far, then the rest of it, on one line', () => {
     view({ place: 'Bustleton' })
     expect(screen.getByRole('heading', { name: 'Judah Mediterranean Grille' })).toBeInTheDocument()
     // The distance the way a row says it, never "from central
     // Philadelphia" (the user, Dec 12).
-    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi$/)
-    expect(screen.getByTestId('listing-facts')).toHaveTextContent('Meat · Keystone-K')
+    // One line, the same on every page (Dec 27): this page's fields have meat
+    // or dairy first, so it leads. No second line of facts.
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
     // Said once, under the name; the address row is just the address (Oct 6).
     expect(screen.getAllByText(/11\.2 mi/)).toHaveLength(1)
     expect(screen.queryByText(/from central/)).toBeNull()
   })
 
-  // Dec 12 (board food-top, the user: "yeah gray line. you can just do
-  // it"): on Food the grey line is what doesn't change, the hechsher
-  // beside meat, dairy or parve, then the area and the distance; the next line says
-  // only whether it's open; then its own words, or what kind of place it
-  // is when it has none. Replaces Oct 15's "Opens Fri 4 PM · Parve · IKC".
-  it('on Food, its own words or else its kind under the name, the hechsher on the grey line, the status alone and last; elsewhere each keeps its own line', () => {
+  // Dec 27, the owner: everything chosen shows on the one line, in the
+  // page's own order, what it is, where, then how it's kosher: "Restaurant
+  // · Rittenhouse · 0.5 mi · Dairy · IKC". From Dec 12 (board food-top) one
+  // field was left off the line as the place's kind, and said only when
+  // the place had no words of its own; on live's order that was meat,
+  // dairy or parve, which a restaurant with a short description then said
+  // nowhere. Its own words are still straight under the name, the status
+  // alone and last.
+  it('on Food, one line of everything chosen: the first, where and how far, then the rest; its own words above it, the status last; elsewhere each keeps its own line', () => {
     const everyDay = Object.fromEntries(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map((d) => [d, { open: '11:00', close: '15:00' }]))
     const tagline: CategoryField = { key: 'tagline', label: 'Short description', type: 'text', renderAs: 'row', showInHeader: true, headerMaxLength: 60 }
     const dishes: CategoryField = { key: 'dishes', label: 'Main dishes', type: 'tags', renderAs: 'badge', showCountInHeader: true, countLabel: 'main dish' }
     const item = { ...judah, hours: everyDay, tagline: 'Vegan Dine In' }
     const withDishes = makeCategory({ ...food, detailFields: [...food.detailFields, tagline, dishes] })
     view({ item, category: withDishes, place: 'Bustleton' })
-    // Meat or dairy and the hechsher, not the kind: "Restaurant · Keystone-K"
-    // is what this said until the kind came off it (on the dev database
-    // Food's fields are in an older order, and it read right there).
-    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Keystone-K · Bustleton · 11\.2 mi$/)
+    // This page's order: meat or dairy, the hechsher, the store's type.
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
+    // In live's order, the store's type first: as the owner asked for it.
+    cleanup()
+    const asLive = makeCategory({ ...food, detailFields: [hours, website, description, foodType, t, cert, certLink, tagline, dishes] })
+    view({ item, category: asLive, place: 'Bustleton' })
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi · Meat · Keystone-K$/)
+    // The hechsher switched off the row is on the listing all the same.
+    cleanup()
+    view({ item, category: makeCategory({ ...food, detailFields: [hours, website, description, foodType, t, { ...cert, onCard: false }, certLink, tagline, dishes] }), place: 'Bustleton' })
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Restaurant · Bustleton · 11\.2 mi · Meat · Keystone-K$/)
+    cleanup()
+    view({ item, category: withDishes, place: 'Bustleton' })
     const status = screen.getByTestId('listing-status')
     expect(status).not.toHaveTextContent(/Keystone-K|Meat/)
     // Its own words come straight under the name (board listing-top-dec13,
@@ -102,26 +116,31 @@ describe('ListingView — who and whether', () => {
     expect(said.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
     expect(screen.getByTestId('listing-kind').nextElementSibling).toBe(status)
 
-    // No words of its own: what kind of place it is takes their line.
+    // No words of its own: the one line is straight under the name, and says it all.
     cleanup()
     view({ item: { ...item, tagline: '' }, category: withDishes, place: 'Bustleton' })
-    const kind = screen.getByTestId('listing-facts')
-    expect(kind).toHaveTextContent(/^Restaurant$/)
-    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(kind)
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
+    expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-kind'))
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · Bustleton · 11\.2 mi · Keystone-K · Restaurant$/)
 
-    // A grocery: its facts on their own line, the description under them.
+    // A grocery, laid out the same: one line, its description over it.
     cleanup()
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
     view({ item, category: makeCategory({ ...food, detailFields: [...food.detailFields, tagline, m] }) })
     expect(screen.getByTestId('listing-status')).not.toHaveTextContent('Keystone-K')
-    expect(screen.getByTestId('listing-facts').parentElement).toBe(screen.getByTestId('listing-status').parentElement)
+    expect(screen.queryByTestId('listing-facts')).toBeNull()
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/^Meat · 11\.2 mi · Keystone-K · Restaurant$/)
+    expect(screen.getByTestId('listing-tagline').nextElementSibling).toBe(screen.getByTestId('listing-kind'))
     expect(screen.getByTestId('listing-top').querySelector('h2')!.nextElementSibling).toBe(screen.getByTestId('listing-tagline'))
   })
 
-  it('says a hechsher’s caveat under the facts, on its own; what isn’t kosher, in full, in the details', () => {
+  // Until Dec 28 a page with no dishes said this as a line under the facts
+  // and again in the details; it is the one box now, on every page.
+  it('says what isn’t kosher in its own box, in full, on a page with no dishes too', () => {
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised' } })
-    expect(screen.getByTestId('listing-caveat')).toHaveTextContent(/^Some items not certified$/)
-    expect(within(screen.getByTestId('listing-details')).getByTestId('listing-caveat-note')).toHaveTextContent('The bar is not supervised')
+    expect(within(screen.getByTestId('listing-caveat-box')).getByText('The bar is not supervised')).toBeInTheDocument()
+    expect(screen.queryByTestId('listing-caveat')).not.toBeInTheDocument()
+    expect(within(screen.getByTestId('listing-details')).queryByText('The bar is not supervised')).toBeNull()
   })
 
   // The user's note 9 (agreed Oct 10): on Food, what isn't kosher is its
@@ -145,10 +164,10 @@ describe('ListingView — who and whether', () => {
     const named = food.detailFields.map((f) => (f.caveat ? { ...f, caveat: { ...f.caveat, title: 'Not kosher here' } } : f))
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised', dishes: ['Shawarma'] }, category: makeCategory({ ...food, detailFields: [...named, dishes] }) })
     expect(within(screen.getByTestId('listing-caveat-box')).getByRole('heading', { name: 'Not kosher here' })).toBeInTheDocument()
-    // A grocery's says it in the details.
+    // The same on a page with no dishes.
     cleanup()
     view({ item: { ...judah, kosherPartial: true, kosherNote: 'The bar is not supervised' }, category: makeCategory({ ...food, detailFields: named }) })
-    expect(within(screen.getByTestId('listing-details')).getByText('Not kosher here')).toBeInTheDocument()
+    expect(within(screen.getByTestId('listing-caveat-box')).getByRole('heading', { name: 'Not kosher here' })).toBeInTheDocument()
   })
 
   // Board 4's handles: the listing's own boxes in the order the admin put them.
@@ -174,12 +193,21 @@ describe('ListingView — who and whether', () => {
     expect(after(screen.getByTestId('listing-items'), screen.getByTestId('listing-caveat-box'))).toBe(true)
   })
 
-  it('a grocery’s caveat stays under the name and in the details', () => {
+  // Dec 28: the box was only on a page whose items were called dishes. A
+  // place with the same warning on another page (here one whose items are
+  // "kosher items", and one with no items at all) had it as a line under
+  // the name. The warning is what matters, not the page.
+  it('the warning is its own box on any page, not only one whose items are dishes', () => {
     const m: CategoryField = { key: 'm', label: 'Kosher items', type: 'tags', renderAs: 'badge', showCountInHeader: true }
-    view({ item: { ...judah, kosherPartial: true, kosherNote: 'The deli is not supervised', m: ['Challah'] }, category: makeCategory({ ...food, detailFields: [...food.detailFields, m] }) })
-    expect(screen.queryByTestId('listing-caveat-box')).not.toBeInTheDocument()
-    expect(screen.getByTestId('listing-caveat')).toHaveTextContent('Some items not certified')
-    expect(screen.getByTestId('listing-caveat-note')).toHaveTextContent('The deli is not supervised')
+    const item = { ...judah, kosherPartial: true, kosherNote: 'The deli is not supervised', m: ['Challah'] }
+    for (const fields of [[...food.detailFields, m], food.detailFields]) {
+      view({ item, category: makeCategory({ ...food, detailFields: fields }) })
+      expect(within(screen.getByTestId('listing-caveat-box')).getByText('The deli is not supervised')).toBeInTheDocument()
+      // Said once, in the box: not again under the name or in the details.
+      expect(screen.queryByTestId('listing-caveat')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('listing-caveat-note')).not.toBeInTheDocument()
+      cleanup()
+    }
   })
 
   it('says what isn’t kosher once: not again in About', () => {
@@ -210,7 +238,7 @@ describe('ListingView — the certification’s own date', () => {
 
   it('a kosher list’s date is shown nowhere: not under the hechsher, not on a box', () => {
     view({ item: { ...judah, sectionConfirmed: { kosher: at }, sectionFrom: { kosher: { from: 'Keystone-K', at } } } })
-    expect(screen.getByTestId('listing-facts')).toBeInTheDocument()
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent('Keystone-K')
     expect(document.body).not.toHaveTextContent('Keystone-K, Oct 23')
     expect(within(screen.getByTestId('listing-about')).getByTestId('freshness')).not.toHaveTextContent('Keystone-K')
   })
@@ -565,6 +593,12 @@ describe('ListingView — how sure', () => {
   it('a shul says its confirmation with its times, not again at the end, and Edit opens just that box (Oct 10)', () => {
     const shuls = makeCategory({ id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Davening', type: 'minyanim', renderAs: 'row' }] })
     const shul = makeListing({ confirmedAt: '2026-09-29T05:56:24Z', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }] })
+    // The day it was written for. A date checked ninety days ago or more
+    // is asked about ("Still right?"), so on the real clock this passed
+    // until Dec 27, 2026 and failed from the 28th on, on main too.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-10T15:00:00Z'))
+    onTestFinished(() => void vi.useRealTimers())
     view({ item: shul, category: shuls })
     // In the box the times are in, “Usual Shabbos times”, once, without the
     // box's name said again (Oct 10).
@@ -683,16 +717,13 @@ describe('ListingView — how sure', () => {
     expect(screen.getAllByTestId('freshness').every((el) => screen.getByTestId('listing-details').contains(el))).toBe(true)
   })
 
-  // Job 8 (Dec 16): a number is saved ahead, as Apple Maps' Add to Contacts.
-  it('the phone row saves the place to contacts, as a card with its name, number and website', () => {
-    const website: CategoryField = { key: 'website', label: 'Website', type: 'url', renderAs: 'row' }
-    view({ item: makeListing({ name: 'Hatzolah', phone: '215-555-0100', website: 'https://example.org' }), category: makeCategory({ detailFields: [website] }) })
-    const save = within(screen.getByTestId('listing-details')).getByRole('link', { name: 'Save to contacts' })
-    expect(save).toHaveAttribute('download', 'Hatzolah.vcf')
-    const card = decodeURIComponent(save.getAttribute('href')!.split(',').slice(1).join(','))
-    expect(card).toContain('FN:Hatzolah')
-    expect(card).toContain('TEL;TYPE=WORK,VOICE:215-555-0100')
-    expect(card).toContain('URL:https://example.org')
+  // Job 8's "Save to contacts" (Dec 16) went on Dec 24: it didn't save on a
+  // phone, and the user found it "too extra" beside Call.
+  it('the phone row is the number to call, and nothing else', () => {
+    view({ item: makeListing({ name: 'Hatzolah', phone: '215-555-0100' }), category: makeCategory({ detailFields: [] }) })
+    const details = within(screen.getByTestId('listing-details'))
+    expect(details.getByRole('link', { name: '215-555-0100' })).toHaveAttribute('href', 'tel:2155550100')
+    expect(details.queryByRole('link', { name: 'Save to contacts' })).toBeNull()
   })
 
   // Oct 15, the user: an address, phone, website or email nobody got from

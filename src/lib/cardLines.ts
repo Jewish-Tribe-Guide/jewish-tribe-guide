@@ -22,11 +22,28 @@ import type { CategoryField } from './categories'
 const isChoice = (f: CategoryField) => (f.type === 'boolean' || f.type === 'select') && f.renderAs !== 'hidden'
 const isLine = (f: CategoryField) => f.type === 'text' || f.type === 'textarea'
 
+/** The rule from before the card could be chosen: a badge with a filter. */
+const decides = (f: CategoryField) => (f.renderAs ?? (f.type === 'boolean' ? 'badge' : 'row')) === 'badge' && !!f.filterable
+
 /** Whether a field is on the card's second line. */
 export function onSecondLine(f: CategoryField): boolean {
   if (!isChoice(f)) return false
-  return f.onCard ?? ((f.renderAs ?? (f.type === 'boolean' ? 'badge' : 'row')) === 'badge' && !!f.filterable)
+  return f.onCard ?? decides(f)
 }
+
+/** Whether a field is on an opened listing's line of deciding facts
+ *  ("Dairy · IKC · Rittenhouse · 0.5 mi", board food-top, Dec 12): every
+ *  badge with a filter, and anything the admin put on the row. The row's
+ *  switch takes a field off the row and not off the listing. Until Dec 27
+ *  the listing's line was the row's fields, so Kosher Certification
+ *  switched off the row on Philly's Food page went from the top of all 71
+ *  restaurants that have one (the owner: "when it's not on the row it's
+ *  also not on the listing itself"). A row is for scanning; the listing
+ *  is where the place is decided on. */
+export function onListingLine(f: CategoryField): boolean {
+  return isChoice(f) && (f.onCard === true || decides(f))
+}
+export const listingLineFields = (fields: readonly CategoryField[]) => fields.filter(onListingLine)
 
 /** Whether a field is one of the third line's short lines. */
 export const onThirdLine = (f: CategoryField) => isLine(f) && !!f.showInHeader

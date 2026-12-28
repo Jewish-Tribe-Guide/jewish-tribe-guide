@@ -83,6 +83,12 @@ export default function DraftLook({
           <p className="m-0 truncate text-[0.84375rem] text-slate-500">{[category.label, values.address.split(',').slice(1, 2)[0]?.trim()].filter(Boolean).join(' · ')}</p>
         </div>
       </div>
+      {draft.said && (
+        <p data-testid="draft-said" className="m-0 rounded-[14px] border border-slate-200 bg-white px-4 py-3 text-[0.9375rem] text-slate-900">
+          <span className="block text-[0.84375rem] text-slate-500">Said when it was added</span>
+          {draft.said}
+        </p>
+      )}
       {now.length > 0 && (
         <section aria-label="Look at these" className="flex flex-col gap-1.5">
           <h2 className="m-0 px-1 text-[0.84375rem] font-medium text-slate-500">Look at these</h2>

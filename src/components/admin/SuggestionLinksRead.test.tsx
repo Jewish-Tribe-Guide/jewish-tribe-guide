@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { CategoryConfig } from '@/lib/categories'
 import type { AdminApi } from '@/lib/adminApi'
@@ -75,7 +75,10 @@ describe('SuggestionLinksRead', () => {
     expect(screen.getByTestId('eruv-map-preview')).toBeTruthy()
     expect(screen.getByText('From the Google map on riverdaleeruv.org')).toBeTruthy()
     expect(post).toHaveBeenCalledWith('/api/admin/watches/eruv', { action: 'preview', maps: [], website: 'https://riverdaleeruv.org', find: ['status', 'map'] }, expect.any(String))
-    expect(onLinks).toHaveBeenLastCalledWith({ status: { page: 'https://riverdaleeruv.org/status' }, boundary: { url: MYMAP } })
+    // Handed over in an effect, a moment after it's drawn: checked at once,
+    // this caught the empty first call on a busy machine (CI and a full
+    // local run, Dec 24).
+    await waitFor(() => expect(onLinks).toHaveBeenLastCalledWith({ status: { page: 'https://riverdaleeruv.org/status' }, boundary: { url: MYMAP } }))
   })
 
   it('not found: says so, and a pasted link is read here before it counts', async () => {
@@ -92,7 +95,7 @@ describe('SuggestionLinksRead', () => {
     await userEvent.click(within(box.closest('form')!).getByRole('button', { name: 'Read it' }))
     expect(await screen.findByTestId('eruv-map-preview')).toBeTruthy()
     expect(post).toHaveBeenLastCalledWith('/api/admin/watches/eruv', { action: 'preview', maps: [MYMAP] }, expect.any(String))
-    expect(onLinks).toHaveBeenLastCalledWith({ boundary: { url: MYMAP } })
+    await waitFor(() => expect(onLinks).toHaveBeenLastCalledWith({ boundary: { url: MYMAP } }))
   })
 
   it('a change to the map: draws it before and after, and names a part left off', async () => {

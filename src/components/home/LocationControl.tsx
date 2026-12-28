@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import AddressInput from '@/components/intake/AddressInput'
-import { CrosshairIcon, PinIcon } from '@/components/icons'
+import AddressInput, { PinGlyph } from '@/components/intake/AddressInput'
 import LocationPinButton from '@/components/LocationPinButton'
-import { useHeaderCollapsed } from '@/lib/headerVisibility'
+import MobileSheet from '@/components/resources/MobileSheet'
+import ActionDialog from '@/components/resources/ActionDialog'
 import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
-import { useScrollLock } from '@/lib/useScrollLock'
 import { useIsMobile } from '@/lib/useIsMobile'
+import { loadUsed, storeUsed, usedParts, withUsed, type UsedLocation } from '@/lib/usedLocations'
 
 export type LocationControls = {
   address: string
@@ -39,275 +39,186 @@ type Props = {
   controls: LocationControls
 }
 
-// Header pill that anchors all distance sorting: the visitor shares their live
-// location or types an address, which powers the directory's proximity sorting.
+// The location button and what it opens (boards T1 to T3, Dec 24, drawn
+// from DoorDash's address sheet, which the user sent): one list. A search
+// box first; "Nearby", with Use current location and the community's
+// centre; then the places used before. What's typed swaps the list for
+// the addresses found, as rows. The one in use is on grey and ticked.
+//
+// A sheet from the bottom on a phone and a window on a computer, as Add
+// to You is. A sheet was tried on Dec 11 and taken back ("still janky…
+// put it back to how it was before where it came from up top"): an
+// iPhone's keyboard came up over it. This one opens at full height
+// (MobileSheet's `tall`), so the box is at the top of the screen, above
+// any keyboard, and the keyboard waits for a tap in the box. Not yet seen
+// on a real iPhone.
 export default function LocationControl({ controls }: Props) {
   const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
   const wasTracking = useRef(controls.tracking)
-  // True on the mobile map screen (see MapScreen/useCollapseHeader) — the
-  // header pill this popover would normally hang from is itself invisible
-  // there, and the only way in is the map's own pin button next to its
-  // search bar. Used below to anchor the popover under that button instead
-  // of the (invisible) header.
-  const collapsed = useHeaderCollapsed()
-  // The actual on-screen button that opened this while collapsed (the map's
-  // own pin button, passed along in the toggle event's detail — see below) —
-  // used to anchor the popover directly under IT, since the header's own
-  // trigger pill (this component's `ref` below) is invisible on this screen
-  // and has no real position to hang a `top-full` popover from.
-  const [mapAnchor, setMapAnchor] = useState<HTMLElement | null>(null)
-  // Handed to useScrollLock so a touch drag that starts inside the popover
-  // still works while the page behind it is locked — its own content can be
-  // scrolled and the address field used as normal.
-  const popoverRef = useRef<HTMLDivElement>(null)
-  // A phone gets the same box from the top as a computer. A sheet from
-  // the bottom was tried (board location-sheet) and taken back (the user,
-  // Dec 11: "still janky… put it back to how it was before where it came
-  // from up top"): an iPhone's keyboard came up over it. Across the
-  // screen, under the header: the pin isn't at the header's edge (Tell us
-  // is), so a box hanging from it ran off the left.
   const mobile = useIsMobile()
 
-  // The popover is anchored (absolute/fixed), not part of normal page flow,
-  // so nothing stops the page or map behind it from still scrolling while
-  // it's open — it would drift out from under an address the visitor is
-  // mid-type into. Locked for as long as it's open, on every screen this
-  // renders on, not just the collapsed map case.
-  useScrollLock(open, popoverRef)
-
-  // Close when tapping/clicking anywhere outside the popover. Listens during
-  // the CAPTURE phase, not bubble — the Google Map (mobile's Map tab) runs its
-  // own gesture handling on tap that stops the event from ever bubbling up to
-  // document, so a normal bubble-phase listener never saw taps on the map and
-  // the popover was stuck open. Capture runs on the way down, before the
-  // map's own handler gets a chance to swallow it, so this fires regardless.
-  //
-  // `mapAnchor` counts as "inside" too, not just `ref.current` — collapsed,
-  // the button that opens this popover lives outside `ref` entirely (see
-  // `mapAnchor` above), so without this a tap on THAT button read as an
-  // outside click: this handler closed the popover on pointerdown, and then
-  // the click's own 'jpc:toggle-location' handler immediately re-opened it
-  // (toggling what it saw as still-open), so a second tap on the button
-  // never actually closed anything.
-  //
-  // `popoverRef` counts too, separately from `ref` — collapsed, the popover
-  // is portaled to `document.body` (see the render below), so it's no
-  // longer a DOM descendant of `ref.current` for `.contains()` to find. Not
-  // collapsed, the popover already sits inside `ref` in the DOM, so this is
-  // a harmless no-op there; it's load-bearing only for the portaled case.
-  //
-  // The tap that closes it does nothing else (the user, Dec 11: tapping a
-  // listing to close the box also opened the listing). Its click is
-  // swallowed; one that never comes (a drag) frees the next click.
+  // Any component (DistanceNote) can open it without prop drilling; the
+  // Map's own pin toggles it.
   useEffect(() => {
-    if (!open) return
-    function onDown(e: PointerEvent) {
-      const target = e.target as Node
-      if (ref.current?.contains(target)) return
-      if (popoverRef.current?.contains(target)) return
-      if (mapAnchor?.contains(target)) return
-      setOpen(false)
-      const swallow = (c: Event) => { c.preventDefault(); c.stopPropagation(); done() }
-      const done = () => {
-        document.removeEventListener('click', swallow, true)
-        document.removeEventListener('pointercancel', done, true)
-        document.removeEventListener('pointerdown', done, true)
-      }
-      document.addEventListener('click', swallow, true)
-      document.addEventListener('pointercancel', done, true)
-      // A later press means this one's click never came.
-      setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
-    }
-    document.addEventListener('pointerdown', onDown, true)
-    return () => document.removeEventListener('pointerdown', onDown, true)
-  }, [open, mapAnchor])
-
-  // Allow any component (e.g. DistanceNote) to open the picker without prop drilling.
-  useEffect(() => {
-    function onOpen() { setOpen(true) }
+    const onOpen = () => setOpen(true)
+    const onToggle = () => setOpen((o) => !o)
     document.addEventListener('jpc:open-location', onOpen)
-    return () => document.removeEventListener('jpc:open-location', onOpen)
-  }, [])
-
-  // A second, TOGGLING variant of the same event — used by the mobile map's
-  // pin button, which (unlike DistanceNote's plain "open" link) is a button
-  // a visitor can tap again while the popover it opened is still up, and
-  // expects that second tap to close it, the same as tapping the header pill
-  // itself twice would. Its `detail.anchor` (the button's own DOM node) is
-  // what lets the popover drop down under it below, instead of floating
-  // detached near the bottom of the screen.
-  useEffect(() => {
-    function onToggle(e: Event) {
-      const anchor = (e as CustomEvent<{ anchor?: HTMLElement }>).detail?.anchor
-      if (anchor) setMapAnchor(anchor)
-      setOpen((o) => !o)
-    }
     document.addEventListener('jpc:toggle-location', onToggle)
-    return () => document.removeEventListener('jpc:toggle-location', onToggle)
+    return () => {
+      document.removeEventListener('jpc:open-location', onOpen)
+      document.removeEventListener('jpc:toggle-location', onToggle)
+    }
   }, [])
 
-  // Closes the popover once live tracking starts — mirrors handleCoords
-  // closing it once an address is picked, so either answer to "Where should
-  // distances be measured from?" ends the popover the same way.
-  //
-  // useWatchPosition's start() sets `tracking` true optimistically, the
-  // instant it's called — before the browser has actually asked the visitor
-  // for permission, let alone gotten an answer — and only reverts it to false
-  // once (if) the request comes back denied. So this transition alone isn't
-  // "tracking actually started," it's "tracking was just requested," and
-  // closing on it can close the popover moments before an error arrives with
-  // nowhere left to show it. The effect below re-opens if that happens.
+  // Closes once live tracking starts, as picking an address closes it.
+  // useWatchPosition's start() sets `tracking` true the instant it's
+  // called, before the browser has asked for permission, and reverts it if
+  // that's refused: so this is "tracking was just requested", and the
+  // block below reopens it when an error follows.
   useEffect(() => {
     if (controls.tracking && !wasTracking.current) setOpen(false)
     wasTracking.current = controls.tracking
   }, [controls.tracking])
 
-  // Reopens if starting tracking just failed, so geoError (rendered below,
-  // inside the popover) is never silently swallowed by the optimistic close
-  // above — the visitor needs to see why, and to still have the address
-  // input in front of them as the fallback. Skipped for a silent (mount-time
-  // auto-resume) failure — nobody just pressed anything, so there's no
-  // optimistic close to rescue and popping the popover open unprompted on
-  // page load would be the surprise, not the fix (see geoErrorSilent's doc).
-  // Reacting to a transition (error just occurred), so it's done while
-  // rendering when either changes (React's "adjust state when a prop
-  // changes"); geoErrorSilent is useLiveLocation's.
+  // Reopens if starting tracking just failed, so the reason is seen and
+  // the address box is there as the fallback. Not for a silent failure
+  // (a mount-time auto-resume): nobody pressed anything. Done while
+  // rendering, as a prop changing (React's "adjust state when a prop
+  // changes").
   const [errorSeen, setErrorSeen] = useState<{ error: unknown; silent: unknown }>({ error: null, silent: false })
   if (controls.geoError !== errorSeen.error || controls.geoErrorSilent !== errorSeen.silent) {
     setErrorSeen({ error: controls.geoError, silent: controls.geoErrorSilent })
     if (controls.geoError && !controls.geoErrorSilent) setOpen(true)
   }
 
-  // Only a resolved address counts as "set" here — typed-but-unpicked text
-  // stays in the input (see the AddressInput below) but isn't shown as the
-  // pill's own label, which would otherwise claim a location is active when
-  // there's no coordinate behind it to actually measure distances from.
+  // Only a resolved address counts as "set": typed text with no
+  // coordinate behind it measures nothing.
   const resolvedAddress = controls.coords ? controls.address : ''
-  const label = controls.tracking ? 'Live' : resolvedAddress || 'Set location'
 
-  // When the anchor came from tapping "I'm here" on a listing, `controls.address`
-  // holds that listing's NAME, not a street address — so it must not be
-  // prefilled into the address box below (a name sitting in an address field
-  // reads as a typo waiting to happen). Shown as its own summary row instead.
-  //
-  // useOptionalLocation, not useLocation: this component also renders inside
-  // the admin's category preview, which supplies a hand-built `controls`
-  // object and no LocationProvider at all. Null there simply means no listing
-  // anchor exists to summarize.
+  // useOptionalLocation and the optional region: this also renders in the
+  // admin's category preview, with a hand-built `controls` and no
+  // providers. There, no centre row and no listing to clear.
   const location = useOptionalLocation()
-  const listingAnchorName = !controls.tracking && location?.anchorListingId ? controls.address : null
-  // Until the visitor sets a location, distances are from the community's
-  // centre, and the address box says so as real text, not a grey hint (the
-  // user, Dec 11: "it should be real since that's the real location"). It
-  // replaced the "Distances from central Philadelphia" line above a
-  // phone's lists. Tapping selects it, so typing replaces it; once the
-  // visitor has typed (even down to nothing), the box is theirs until the
-  // sheet closes, or deleting the last letter would bring the centre back.
   const region = useOptionalCommunityRegion()
-  const [typed, setTyped] = useState(false)
-  if (!open && typed) setTyped(false)
   const centre = region ? `Central ${region}` : ''
-  const addressValue = controls.tracking ? '' : typed ? controls.address : controls.address || centre
+  // With nothing set, a computer's pill says where distances count from,
+  // the community's centre, not "Set location" (the user, Dec 24: "we do
+  // have a location set"). Its pin stays an outline, filled only for a
+  // place the visitor chose. The button is still named for what it does,
+  // with the words it shows inside that name.
+  const shown = controls.tracking ? 'Live' : resolvedAddress || centre || 'Set location'
+  const label = !controls.tracking && !resolvedAddress && centre ? `Set location: ${centre}` : shown
 
-  // Picking a real address (or typing one) means the visitor wants a fixed
-  // point, not a moving one — stop live tracking first, or the very next GPS
-  // tick would silently overwrite what they just typed.
-  const handleCoords = (coords: { lat: number; lng: number } | null) => {
-    if (controls.tracking) controls.onStopTracking()
-    controls.onCoords(coords)
-    if (coords) setOpen(false)
+  // What's typed is the box's own until a row is picked: typing changes
+  // nothing that's set (it used to clear the place in use at the first
+  // letter). Emptied each time it opens.
+  const [query, setQuery] = useState('')
+  const picked = useRef('')
+  const [used, setUsed] = useState<UsedLocation[]>([])
+  const [wasOpen, setWasOpen] = useState(false)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    if (open) {
+      setQuery('')
+      setUsed(loadUsed())
+    }
   }
-  const handleAddressChange = (address: string) => {
-    setTyped(true)
+
+  /** Distances count from here: a fixed point, so live tracking stops
+   *  first, or its next tick would overwrite it. */
+  const setPlace = (place: UsedLocation) => {
     if (controls.tracking) controls.onStopTracking()
-    controls.onAddressChange(address)
+    controls.onAddressChange(place.label)
+    controls.onCoords({ lat: place.lat, lng: place.lng })
+    storeUsed(withUsed(loadUsed(), place))
+    setOpen(false)
+  }
+  /** Back to nothing set: the community's centre. */
+  const clear = () => {
+    if (controls.tracking) controls.onStopTracking()
+    if (location) location.clearAnchor()
+    else {
+      controls.onAddressChange('')
+      controls.onCoords(null)
+    }
+    setOpen(false)
   }
 
-  // Shared between both popover placements below (normal vs. collapsed) —
-  // same content either way, only the wrapping div's position differs.
-  const popoverBody = (
-    <>
-      <p className="mb-3 text-sm font-semibold text-slate-900">
-        Where should distances be measured from?
-      </p>
+  // A computer's window starts in the box. Asked for once it has drawn:
+  // the window takes the focus for itself as it opens (useDialogFocus).
+  const listRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open || mobile) return
+    const frame = requestAnimationFrame(() => listRef.current?.querySelector('input')?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [open, mobile])
 
-      {controls.tracking ? (
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
-            </span>
-            Live — updating as you move
-          </span>
-          <button
-            onClick={controls.onStopTracking}
-            className="shrink-0 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            Stop
-          </button>
-        </div>
-      ) : (
-        <button
-          onClick={controls.onStartTracking}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 bg-primary/5 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 active:bg-primary/20 cursor-pointer"
-        >
-          <PinIcon className="h-4 w-4 shrink-0" />
-          Share my live location
-        </button>
-      )}
+  const fixed = !controls.tracking && !!controls.coords
+  // The place in use, when it isn't one of the used ones (a listing's
+  // "I'm here", or one set before these were kept).
+  const inUse = fixed && !used.some((u) => u.label === controls.address) ? [{ label: controls.address, lat: controls.coords!.lat, lng: controls.coords!.lng }] : []
+  const places = [...inUse, ...used]
 
-      {/* Two slots, each showing either its control or its own active
-          state: live tracking above, "a fixed point you picked" here.
-          That's why the listing anchor lands in the address input's slot
-          rather than above the live button — it IS the fixed point, so
-          keeping it here leaves the live option where it always sits
-          instead of shuffling the order once something's set. Same
-          in-place swap tracking already does with its Stop row.
-
-          The "or enter an address" divider goes with the input: above a
-          summary row it would be describing something that isn't there.
-          Clearing brings both back. */}
-      {listingAnchorName ? (
-        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
-          <span className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold text-primary">
-            <CrosshairIcon className="h-4 w-4 shrink-0" />
-            <span className="truncate">{listingAnchorName}</span>
-          </span>
-          <button
-            onClick={() => location?.clearAnchor()}
-            className="shrink-0 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 cursor-pointer"
-          >
-            Clear
-          </button>
-        </div>
-      ) : (
+  const list = (
+    <div ref={listRef} data-testid="location-list">
+      <AddressInput
+        value={query}
+        onChange={(v) => {
+          picked.current = v
+          setQuery(v)
+        }}
+        // Null as letters are typed (nothing resolved yet): nothing set
+        // changes. A row picked gives its coordinates, after its name.
+        onCoords={(coords) => coords && setPlace({ label: picked.current, ...coords })}
+        placeholder="Search for an address"
+        ariaLabel="Search for an address"
+        preferPlaceName
+        inlineSuggestions
+        searchRows
+      />
+      {!query.trim() && (
         <>
-          <div className="my-3 flex items-center gap-3 text-xs text-slate-400">
-            <span className="h-px flex-1 bg-slate-100" />
-            or enter an address
-            <span className="h-px flex-1 bg-slate-100" />
-          </div>
-
-          <AddressInput
-            value={addressValue}
-            onChange={handleAddressChange}
-            onCoords={handleCoords}
-            placeholder="Enter your address"
-            ariaLabel="Your address"
-            preferPlaceName
-            selectOnFocus
-          />
+          <Section title="Nearby">
+            <Row
+              testId="location-current"
+              icon={<ArrowGlyph />}
+              name="Use current location"
+              sub={controls.tracking ? 'Live, updating as you move' : 'Where you are now'}
+              on={controls.tracking}
+              onClick={controls.tracking ? undefined : controls.onStartTracking}
+              right={
+                controls.tracking ? (
+                  <button type="button" onClick={controls.onStopTracking} className="shrink-0 cursor-pointer rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[0.8125rem] font-semibold text-slate-700 hover:bg-slate-50">
+                    Stop
+                  </button>
+                ) : undefined
+              }
+            />
+            {controls.geoError && <p className="m-0 py-2 pl-[59px] pr-4 text-[0.8125rem] text-red-700">{controls.geoError}</p>}
+            {centre && <Row testId="location-centre" icon={<PinGlyph />} name={centre} sub={!fixed && !controls.tracking ? 'Distances count from here' : 'The middle of the community'} on={!fixed && !controls.tracking} tick onClick={!fixed && !controls.tracking ? () => setOpen(false) : clear} />}
+          </Section>
+          {places.length > 0 && (
+            <Section title="Used before">
+              {places.map((u) => {
+                const on = fixed && u.label === controls.address
+                const { name, sub } = usedParts(u.label)
+                return <Row key={u.label} testId="location-used" icon={<PinGlyph />} name={name} sub={on ? 'Distances count from here' : sub} on={on} tick onClick={() => setPlace(u)} />
+              })}
+            </Section>
+          )}
         </>
       )}
+    </div>
+  )
 
-      {controls.geoError && <p className="mt-2 text-xs text-red-600">{controls.geoError}</p>}
-    </>
+  const done = (
+    <button type="button" onClick={() => setOpen(false)} className="-my-2 -mr-2 cursor-pointer rounded-full px-3 py-2 text-[0.9375rem] font-bold text-ink hover:bg-slate-100">
+      Done
+    </button>
   )
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative">
       {/* The one location button, the Map's pin too (LocationPinButton). */}
       <LocationPinButton
         tracking={controls.tracking}
@@ -319,69 +230,87 @@ export default function LocationControl({ controls }: Props) {
         // button-name rule caught it once).
         ariaLabel={label}
         // A computer keeps the pill with its words, under 44px tall, so
-        // tap-44 widens where a tap lands.
-        className="desktop:h-auto desktop:w-auto desktop:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
+        // tap-44 widens where a tap lands. Narrower than 1024 its words
+        // are cut sooner: "Central Philadelphia" is longer than "Set
+        // location" was, and at 820 it took the search under the 220 it
+        // needs to type in (desktop-home-widths.spec.ts).
+        className="desktop:h-auto desktop:w-auto desktop:max-w-[150px] desktop:min-[1024px]:max-w-[220px] desktop:justify-start desktop:gap-1.5 desktop:border desktop:border-slate-200 desktop:bg-white desktop:px-4 desktop:py-2 desktop:text-sm desktop:font-medium desktop:shadow-sm desktop:hover:border-slate-300 desktop:hover:shadow-md"
       >
-        <span className="hidden truncate desktop:block">{label}</span>
+        <span className="hidden truncate desktop:block">{shown}</span>
       </LocationPinButton>
-
-      {open && (
-        // Two different anchors, not one shared position tweaked by a class:
-        // the normal case is `absolute`, hanging off the trigger pill inside
-        // this component's own `relative` wrapper, which is the right anchor
-        // when that pill is the thing the visitor actually tapped. Collapsed,
-        // that pill is invisible and the real trigger — the map's own pin
-        // button — lives in a completely different part of the tree
-        // (ResourceMapView), so anchoring to a wrapper here would put the
-        // sheet wherever this component happens to be mounted, not where
-        // that button is. `fixed`, positioned from `mapAnchor`'s own
-        // measured rect (passed along on the toggle event, see above),
-        // drops it directly under that button instead — same "comes down
-        // under the button" behavior as the header pill's own popover, just
-        // computed rather than relying on shared layout flow. Falls back to
-        // a plain centered-under-the-header-strip position if this ever
-        // opens collapsed without an anchor (there's currently no such path,
-        // but nothing should render off-screen if one appears later).
-        collapsed || mobile ? (
-          // Portal straight to `document.body`, not just a `fixed` div left
-          // in place — the map behind it (ResourceMapView's own fullscreen
-          // wrapper) runs Google's own heavy internal compositing, and
-          // z-index tuning alone proved unreliable against it: raising this
-          // above the map's z-50 (even to literal 9999) sometimes still lost
-          // the paint order, apparently depending on how Chromium happened
-          // to squash layers on a given render — not something a z-index
-          // number can force. A portal sidesteps the question entirely by
-          // making this the LAST element in the DOM, body-level, so it's
-          // guaranteed topmost regardless of any ancestor's stacking
-          // context or the map's own layer promotion. `visible` no longer
-          // needed here — portaled to `document.body`, this isn't a
-          // descendant of the (invisible, while collapsed) header any more
-          // for `visibility` to inherit from in the first place.
-          createPortal(
-            <div
-              ref={(el) => {
-                popoverRef.current = el
-                // A phone's header: just under its row, measured as it opens.
-                if (el && !collapsed) el.style.top = `${(ref.current?.getBoundingClientRect().bottom ?? 56) + 8}px`
-              }}
-              className="animate-[menuIn_140ms_ease-out] fixed inset-x-3 z-50 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
-              style={collapsed ? { top: (mapAnchor?.getBoundingClientRect().bottom ?? 64) + 8, transformOrigin: 'top center' } : { transformOrigin: 'top right' }}
-            >
-              {popoverBody}
-            </div>,
-            document.body,
-          )
-        ) : (
-          <div
-            ref={popoverRef}
-            style={{ transformOrigin: 'top right' }}
-            className="animate-[menuIn_140ms_ease-out] visible absolute right-0 top-full z-50 mt-2 w-[calc(100vw-2rem)] max-w-sm sm:w-80 rounded-2xl border border-slate-100 bg-white p-4 shadow-xl shadow-slate-900/10"
-          >
-            {popoverBody}
-          </div>
+      {mobile ? (
+        <MobileSheet isOpen={open} onClose={() => setOpen(false)} title="Set location" action={done} draggable fit tall>
+          {list}
+        </MobileSheet>
+      ) : (
+        // At the page's top level, not inside whatever holds the button:
+        // the home's side column restyles every button within it (its
+        // pills' border and fill), and gave the rows boxes and took the
+        // tint off the one in use. Only ever open in a browser.
+        open &&
+        createPortal(
+          <ActionDialog isOpen onClose={() => setOpen(false)} title="Set location" action={done}>
+            {/* The window pads 24 and the rows reach out 20: 4 more takes
+                them to its edges. (It was 8, which pushed them 4 past and
+                gave the window a sideways scroll; set-location.spec.ts.) */}
+            <div className="-mx-1">{list}</div>
+          </ActionDialog>,
+          document.body,
         )
       )}
     </div>
   )
 }
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="-mx-5 mt-4">
+      <h3 className="m-0 px-5 pb-1 text-[1.0625rem] font-extrabold text-ink">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+/** One row of the list: an icon, a name over a line, and a line under its
+ *  words (measured from DoorDash's: 66 high, the words 55 in). `on`: the
+ *  one distances count from, on grey, with a tick when `tick`. */
+function Row({ icon, name, sub, on = false, tick = false, right, onClick, testId }: { icon: React.ReactNode; name: string; sub?: string; on?: boolean; tick?: boolean; right?: React.ReactNode; onClick?: () => void; testId: string }) {
+  const words = (
+    <>
+      <span className="flex w-[59px] shrink-0 items-center justify-center text-ink">{icon}</span>
+      <span className="flex min-w-0 flex-1 items-center gap-3 border-b border-slate-200 py-2 pr-4">
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-[1rem] font-medium text-ink">{name}</span>
+          {sub && <span className="truncate text-[0.875rem] text-slate-500">{sub}</span>}
+        </span>
+        {right}
+        {on && tick && (
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="h-[18px] w-[18px] shrink-0 text-ink">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        )}
+      </span>
+    </>
+  )
+  // Grey, not blue: what's chosen on the public site is never blue (Dec
+  // 12, lessBlue.test.ts), though board T3 drew it blue.
+  const frame = `flex min-h-[66px] w-full items-stretch text-left ${on ? 'bg-slate-100' : ''}`
+  // A row holding its own button (Stop) isn't one itself.
+  return onClick && !right ? (
+    <button type="button" data-testid={testId} data-on={on || undefined} aria-pressed={on} onClick={onClick} className={`${frame} cursor-pointer ${on ? '' : 'hover:bg-slate-50'}`}>
+      {words}
+    </button>
+  ) : (
+    <div data-testid={testId} data-on={on || undefined} className={frame}>
+      {words}
+    </div>
+  )
+}
+
+function ArrowGlyph() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M20 4 4 11l7 2 2 7z" />
+    </svg>
+  )
+}

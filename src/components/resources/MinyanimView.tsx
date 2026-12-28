@@ -8,7 +8,8 @@ import Link from 'next/link'
 import type { DirectoryResource } from '@/types'
 import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
-import { useActiveCommunity } from '@/lib/communityContext'
+import { useActiveCommunity, useCommunityTimezone } from '@/lib/communityContext'
+import { minyanChecked } from '@/lib/rowChecked'
 import { SOME_WEEKS_MARK, TEFILLAH_LABELS } from '@/lib/davening'
 import { milesText } from '@/lib/geo'
 import { dayAndMinutesInTimezone, dayLabel } from '@/lib/hours'
@@ -363,6 +364,8 @@ export default function MinyanimView({
         slot={r.slot}
         far={howFar(byId.get(r.slot.shulId ?? ''))}
         posting={postingOf(r.slot.shulId, r.date)}
+        shul={byId.get(r.slot.shulId ?? '')}
+        now={schedule.now}
         kind={kindOfShul(r.slot)}
         href={sheet ? null : hrefOf(r)}
         onOpen={
@@ -601,10 +604,11 @@ function Showing({ count, onShowing }: { count: number; onShowing: (count: numbe
 /** One minyan, time first (board M, A rows, Dec 14): the time, the
  *  tefillah under it as a train board puts the line beside the time
  *  (Dec 15), and within the hour how soon; the shul and how far. A third line
- *  only when something is wrong with the time: nobody has confirmed it,
- *  or a Yom Tov's times aren't posted. A usual time someone checked says
- *  nothing (its date is in the listing), and this week's times say so in
- *  green. The shul's denomination under the shul; no notes, which
+ *  only when a Yom Tov's times aren't posted. Given its shul, a row ends
+ *  "Checked <date>", quietly, as a place's row does (the user, Dec 24);
+ *  until then a posted week's times said "this week's times" in green and
+ *  a usual time said nothing. A festival's own schedule still says its
+ *  name. The shul's denomination under the shul; no notes, which
  *  are on the minyan's own page (the user, Dec 14: "too noisy for a
  *  row"). Also a hotel's
  *  minyanim within a walk (WalkList) and the search screen's. */
@@ -622,10 +626,16 @@ export function MinyanRow({
   onOpen,
   on = false,
   marks = false,
+  shul,
+  now = null,
 }: {
   slot: MinyanSlot
   far: string | null
   kind?: string
+  /** The minyan's shul, for when its times were checked. */
+  shul?: DirectoryResource
+  /** For the year on a date long past (rowChecked). */
+  now?: number | null
   posting: DayPosting
   href: string | null
   onHover?: (shulId: string | null) => void
@@ -649,7 +659,9 @@ export function MinyanRow({
    *  them (the board, Dec 16). */
   marks?: boolean
 }) {
-  const posted = posting.kind === 'schedule' ? (posting.thisWeek ? 'this week’s times' : `${posting.name.replace(/\s+\d{4}$/, '')} times`) : null
+  const timezone = useCommunityTimezone()
+  const checked = shul ? (minyanChecked(shul, now, timezone)?.text ?? null) : null
+  const posted = posting.kind === 'schedule' && !posting.thisWeek ? `${posting.name.replace(/\s+\d{4}$/, '')} times` : null
   const note = posting.kind === 'not-posted' ? `Regular times · ${posting.festival} not posted` : null
   const soon = minutesAway != null && minutesAway >= 0 && minutesAway <= 60 ? (minutesAway === 0 ? 'now' : `in ${minutesAway} min`) : null
   const started = minutesAway != null && minutesAway < 0 && minutesAway >= -STARTED_GRACE_MIN ? `started ${-minutesAway} min ago` : null
@@ -681,10 +693,18 @@ export function MinyanRow({
             {note}
           </span>
         )}
+        {checked && (
+          <span className="flex items-center gap-1 text-[0.8125rem] text-checked desktop:text-[0.78125rem]" data-testid="row-checked">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {checked}
+          </span>
+        )}
       </span>
     </>
   )
-  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} note={note} posting={posting} href={href} onHover={onHover} soon={soon} started={started} minutes={minutes} gone={gone} onOpen={onOpen} on={on} marks={marks} />
+  if (tile) return <TileRow slot={slot} far={far} kind={kind} posted={posted} checked={checked} note={note} posting={posting} href={href} onHover={onHover} soon={soon} started={started} minutes={minutes} gone={gone} onOpen={onOpen} on={on} marks={marks} />
   const row = 'flex w-full items-start gap-3 py-2.5 text-left hover:bg-slate-50'
   return (
     <li {...(onHover ? pointerHover(() => slot.shulId && onHover(slot.shulId), () => onHover(null)) : {})}>
@@ -706,6 +726,7 @@ function TileRow({
   far,
   kind,
   posted,
+  checked,
   note,
   posting,
   href,
@@ -722,6 +743,7 @@ function TileRow({
   far: string | null
   kind: string
   posted: string | null
+  checked: string | null
   note: string | null
   posting: DayPosting
   href: string | null
@@ -783,6 +805,14 @@ function TileRow({
         {note && (
           <span className={`block text-[0.9375rem] ${posting.kind === 'not-posted' ? 'font-semibold text-caution' : 'text-slate-500'}`} data-testid="minyan-whose">
             {note}
+          </span>
+        )}
+        {checked && (
+          <span className="flex items-center gap-1 text-[0.8125rem] text-checked desktop:text-[0.78125rem]" data-testid="row-checked">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 shrink-0">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            {checked}
           </span>
         )}
       </span>

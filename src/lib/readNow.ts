@@ -1,3 +1,5 @@
+import { readingMemo, type Readings } from './readingMemo'
+import { dayInTimezone } from './isoDay'
 import { randomUUID } from 'node:crypto'
 import type { CategoryConfig } from './categories'
 import { contactFields, readContacts as readPageContacts } from './contactRead'
@@ -5,7 +7,7 @@ import { websiteKeyOf } from './googleJob'
 import { searchHoursPages } from './hoursJobRun'
 import { compareKeystone, entryFor, type KeystoneEntry } from './keystoneWatch'
 import { KOSHER_LIST_NAMES } from './kosherJob'
-import { readListingPage, readPageFor } from './listingPageRun'
+import { pageFingerprint, readListingPage, readPageFor } from './listingPageRun'
 import { pageRenderer } from './renderPage'
 import type { Render } from './menuReader'
 import { pageReadsFor } from './listingPageWatch'
@@ -31,7 +33,10 @@ import type { DirectoryResource } from '@/types'
 
 export type ReadNowDraft = { name: string; address: string; phone: string; details: Record<string, unknown>; coords?: { lat: number; lng: number } | null }
 /** What was read, to fill in; or why there's nothing. */
-export type ReadNowAnswer = { state: 'done'; phone?: string; details: Record<string, unknown> } | { state: 'none' | 'failed' | 'not-found' }
+/** `pages`: the pages that were opened and read for it, and which job's
+ *  they are: kept with the place, so upkeep reads the page its times came
+ *  from and doesn't go looking for it again (Dec 27). */
+export type ReadNowAnswer = { state: 'done'; phone?: string; details: Record<string, unknown>; pages?: { url: string; job: 'hours' | 'times'; /** The page's fingerprint as it was read, when it gave something: its baseline. */ hash?: string; /** What the reader made of it, as the nightly watch keeps a page's readings (readingMemo.ts). */ readings?: Readings }[] } | { state: 'none' | 'failed' | 'not-found' }
 /** An email looked for (boards *14). */
 export type EmailNowAnswer =
   | { state: 'no-answer' }
@@ -96,14 +101,28 @@ async function readPagesNow(
   let details = { ...draft.details }
   let phone = draft.phone
   let opened = 0
+  const pages: { url: string; hash?: string; readings?: Readings }[] = []
   const read = (u: string) => readListingPage(u, { timezone: where.timezone, pictures: reads.kind === 'times', render }).catch(() => null)
   for (const u of urls) {
     const source = await read(u)
     if (!source) continue
     opened++
     const listing = blank(category, { ...draft, phone, details })
-    const reading = await readPageFor(listing, category, reads, source, { apiKey, communityName, where })
+    // What the reader makes of the page is kept as the nightly watch keeps
+    // a page's readings. Until Dec 28 it was kept nowhere, so the watch's
+    // first reading of the same words started from nothing and could
+    // differ from the one the admin approved (readingMemo.ts: "the same
+    // words, the same reading" began only at the watch's first read).
+    // Asked once: an admin checks this reading before it stands.
+    const memo = readingMemo({}, { once: true })
+    const reading = await readPageFor(listing, category, reads, source, { apiKey, communityName, where, memo })
+    const readings = memo.used()
     const got = reading.proposal?.submission as { phone?: unknown; details?: Record<string, unknown> } | undefined
+    // What it gave is on the draft, so this reading is the page's
+    // baseline: its fingerprint is kept, and its first night finds it
+    // unchanged (hoursJobRun.ts, keepPagesRead). A page that gave nothing
+    // has none, and is read on its first night as any page found is.
+    pages.push({ url: u, ...(got?.details && Object.keys(got.details).length ? { hash: pageFingerprint(source, reads.kind, dayInTimezone(where.timezone, Date.now())), ...(Object.keys(readings).length ? { readings } : {}) } : {}) })
     if (got?.details) details = { ...details, ...got.details }
     if (typeof got?.phone === 'string') phone = got.phone
     if (source.contacts) {
@@ -114,7 +133,9 @@ async function readPagesNow(
       }
     }
   }
-  return opened ? answer(draft, phone, details) : { state: 'failed' }
+  if (!opened) return { state: 'failed' }
+  const got = answer(draft, phone, details)
+  return got.state === 'done' ? { ...got, pages: pages.map((p) => ({ ...p, job: reads.kind })) } : got
 }
 
 /** The latest email from that address, read for the shul's times. */

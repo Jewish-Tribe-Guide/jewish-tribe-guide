@@ -39,8 +39,8 @@ try {
   const who = agencyNamed(`${got.name} ${url}`)?.agency ?? got.name
   // As the route does: its certifier becomes one of the page's choices (here, in memory only).
   const more = withCertifier(seeded, who)
-  console.log(more ? `adds the choice: ${more.added}` : 'adds no choice')
-  const categories = more ? seeded.map((c) => (c.id === more.category.id ? more.category : c)) : seeded
+  console.log(more.length ? `adds the choice: ${more[0].added} (to ${more.map((m) => m.category.id).join(', ')})` : 'adds no choice')
+  const categories = seeded.map((c) => more.find((m) => m.category.id === c.id)?.category ?? c)
   const filed: unknown[] = []
   const count = await draftList(
     { who, url, page: got.home },

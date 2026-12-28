@@ -10,7 +10,7 @@ import { askGoogleIfOpen, withPlaceId } from '@/lib/kosherListRun'
 import { readRefuahHospital, readRefuahNear } from '@/lib/refuahRun'
 import { REFUAH_NAME, REFUAH_WATCH_NAME, refuahFields, refuahHospitalId } from '@/lib/refuahWatch'
 import { readAll } from '@/lib/readAll'
-import { isNotOnRefuah, refuahPageUrl, refuahToSuggest, type RefuahSuggestion } from '@/lib/refuahMatch'
+import { isNotOnRefuah, refuahLinkField, refuahPageUrl, refuahToSuggest, type RefuahSuggestion } from '@/lib/refuahMatch'
 
 // Hospitals suggested from Refuah's own list (decided Dec 23): the
 // database and network half; refuahMatch.ts has the rule (refuahToSuggest).
@@ -57,8 +57,20 @@ export async function suggestRefuahHospitals(
   // A hospital an admin said isn't on Refuah keeps its say; a Refuah page
   // on any watch is a hospital the guide has.
   const watched = new Set(watches.filter((w) => !isNotOnRefuah(w)).flatMap((w) => refuahHospitalId(w.url) ?? []))
+  // And one suggested before is known by its Refuah page too, kept in its
+  // note and its link field: it is filed under Google's name (below), which
+  // needn't be Refuah's, so its name alone would have it suggested again.
+  for (const s of (data ?? []) as Earlier[]) {
+    if (s.payload?.category !== page.id) continue
+    for (const found of JSON.stringify(s.payload).matchAll(/https:\/\/refuah\.com\/hospitals\/[A-Za-z0-9]+/g)) {
+      const id = refuahHospitalId(found[0])
+      if (id) watched.add(id)
+    }
+  }
   const all = refuahToSuggest(list, hospitals, where.mapCenter, { watched, asked })
 
+  // Where the page keeps a hospital's Refuah page: filled for each one suggested.
+  const linkKey = refuahLinkField(page.detailFields, hospitals, (url) => !!refuahHospitalId(url))
   const suggested: RefuahSuggested[] = []
   for (const s of all.slice(0, most)) {
     const record = await readRefuahHospital(s._id, fetcher)
@@ -76,12 +88,17 @@ export async function suggestRefuahHospitals(
       community,
       {
         category: page.id,
-        name: s.name,
+        // Google's name for the place it is tied to, as a place added in
+        // Add's box is named (placeDraftRun.ts): Refuah's own had
+        // "Deleware" and "Universty" on live (the user, Dec 27: "how is that
+        // possible if it's connected to google"). Refuah's when Google
+        // didn't find it, or found a place of another name.
+        name: ('name' in google && google.name) || s.name,
         anchorId: 'community',
         distance: null,
         address,
         phone: '',
-        details: withPlaceId({ ...entries }, 'placeId' in google ? google.placeId : undefined),
+        details: withPlaceId({ ...entries, ...(linkKey ? { [linkKey]: refuahPageUrl(s._id) } : {}) }, 'placeId' in google ? google.placeId : undefined),
         // Refuah's own position for it, so it is on the map as approved.
         geo: { lat: s.latitude, lng: s.longitude },
         submittedBy: { name: REFUAH_WATCH_NAME },

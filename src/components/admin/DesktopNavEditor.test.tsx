@@ -68,7 +68,7 @@ describe('DesktopNavEditor — tabs', () => {
     expect(row('Categories')).toHaveAccessibleDescription('Dropdown · 1 heading')
     expect(row('Map')).toHaveAccessibleDescription('Opens the Map')
     expect(row('You')).toHaveAccessibleDescription('Opens You')
-    expect(row('More')).toHaveAccessibleDescription('Dropdown · About, Feedback, Privacy')
+    expect(row('More')).toHaveAccessibleDescription('Dropdown · About, Privacy')
     expect(screen.getAllByRole('button', { name: /^Move / })).toHaveLength(4)
     expect(screen.queryByRole('button', { name: /earlier|later/ })).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
@@ -204,10 +204,10 @@ describe('DesktopNavEditor — tabs', () => {
     expect(screen.queryByRole('button', { name: 'About', expanded: false })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Who we are', expanded: false })).toBeNull()
     // Named after where it goes, a link says nothing more; named otherwise, it says where.
-    expect(screen.getByText('Feedback', { selector: 'span' }).nextSibling).toBeNull()
+    expect(screen.getByText('Privacy', { selector: 'span' }).nextSibling).toBeNull()
     expect(screen.getByText('Opens the About page')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Take Feedback off' }))
-    expect(screen.queryByText('Feedback', { selector: 'span' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Take Privacy off' }))
+    expect(screen.queryByText('Privacy', { selector: 'span' })).toBeNull()
     expect(screen.queryByRole('textbox')).toBeNull()
   })
 
@@ -227,8 +227,8 @@ describe('DesktopNavEditor — tabs', () => {
     await user.click(row('More'))
     screen.getByRole('button', { name: 'Move Privacy' }).focus()
     await user.keyboard('{ArrowUp}')
-    const [about, feedback, privacy] = more!.items!
-    expect(onChange).toHaveBeenLastCalledWith([categories, you, map, { ...more, items: [about, privacy, feedback] }])
+    const [about, privacy] = more!.items!
+    expect(onChange).toHaveBeenLastCalledWith([categories, you, map, { ...more, items: [privacy, about] }])
   })
 
   it('offers the Categories menu back only once it has been taken off', async () => {

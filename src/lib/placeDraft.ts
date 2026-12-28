@@ -40,11 +40,18 @@ export type PlaceDraft = {
   /** By the field's key ('address' and 'phone' for the place's own). */
   sources: Record<string, DraftSource>
   look: DraftLook[]
+  /** The pages of its own site its times or hours were read from: on
+   *  approval they become the place's sources, read every night
+   *  (hoursJobRun.ts, keepPagesRead). */
+  pages?: { url: string; job: 'hours' | 'times'; hash?: string; readings?: Record<string, unknown> }[]
   /** A logo found on its site: offered, never taken on its own. */
   logo?: string
   /** Its own words, when it calls itself Messianic (saysMessianic.ts): not
    *  filed as a shul without a person's say. */
   notAShul?: string
+  /** What the admin wrote beside it when adding it ("They moved in
+   *  June"): theirs to read in To do. No reader is given it. */
+  said?: string
 }
 
 /** The fields a draft tries to fill, by what each holds. A page's fields
@@ -77,9 +84,49 @@ export function draftFieldsOf(category: Pick<CategoryConfig, 'detailFields'>): D
   }
 }
 
+/** A page of shops, not of places to eat: its counted list of items is
+ *  goods ("12 kosher items"), not dishes. By the field, never by the
+ *  page's name: an admin can call it anything. */
+export function isShopPage(category: Pick<CategoryConfig, 'detailFields'>): boolean {
+  const items = category.detailFields.find((f) => f.type === 'tags' && f.showCountInHeader)
+  return !!items && (items.countLabel ?? '').trim().toLowerCase().split(/\s+/).at(-1) !== 'dish'
+}
+
+/** The page a certified place goes on: one with a hechsher field. With two
+ *  (Food and Grocery, Dec 24), a shop goes on the page of shops and
+ *  anything else on the other; with one, everything goes on it, as before
+ *  ("a bakery or a grocery on it is still one of its places"). The pages
+ *  are in the admin's order, so Grocery standing before Food sends no
+ *  restaurant to Grocery. */
+export function hechsherPage(categories: readonly CategoryConfig[], shop: boolean): CategoryConfig | null {
+  const live = categories.filter((c) => c.active !== false && !!hechsherFieldOf(c))
+  return live.find((c) => isShopPage(c) === shop) ?? live[0] ?? null
+}
+
+/** Whether Google's kinds say a shop that sells food to take home. A
+ *  supermarket is one whatever counters it has: Google calls Gourmet
+ *  Glatt a supermarket, a bakery and a restaurant, and by its bakery it
+ *  was filed with the places to eat (the third Five Towns rehearsal, Dec
+ *  25). "Grocery or supermarket" alone, beside a kind of place to eat, is
+ *  a takeout with shelves (Seasons Express): somewhere to eat. */
+const EATING_TYPES = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery'])
+export function isShopByGoogle(types: readonly string[]): boolean {
+  if (types.includes('supermarket')) return true
+  return types.includes('grocery_or_supermarket') && !types.some((t) => EATING_TYPES.has(t))
+}
+
 /** Google's kinds for a place that sells food (placeMatch.ts keeps the
  *  same list for matching). */
 const FOOD = new Set(['restaurant', 'bakery', 'cafe', 'meal_takeaway', 'meal_delivery', 'food', 'grocery_or_supermarket', 'supermarket'])
+/** Whether Google itself calls a place one that sells food, or a shop.
+ *  A second witness beside a list's row, for a draft on a page of places
+ *  to eat or shop. Looked at across three cities' drafts (Dec 26, 115
+ *  places): the only two with neither kind were a summer camp and a
+ *  cooking school. It says nothing of a caterer or a distributor: Google
+ *  gives both "food" and no more. */
+export function sellsFoodByGoogle(types: readonly string[]): boolean {
+  return types.some((t) => FOOD.has(t) || t === 'store')
+}
 const SAYS_MIKVAH = /\bmikva(?:h|os|ot)?\b|\bmikveh\b/i
 /** Google files many a shul as a church or just a place of worship
  *  (Mekor Habracha, Dec 24): it's a shul when its own name says so. */
@@ -102,7 +149,7 @@ export function draftCategory(place: { name: string; types: readonly string[] },
   const of = (kind: DraftKind, category: CategoryConfig | undefined) => (category ? { kind, category } : null)
   if (SAYS_MIKVAH.test(place.name)) return of('mikvah', live.find((c) => draftFieldsOf(c).namedHours.length > 0 && !draftFieldsOf(c).minyanim))
   if (place.types.includes('synagogue') || (place.types.some((t) => WORSHIP.has(t)) && SAYS_SHUL.test(place.name))) return of('shul', live.find((c) => !!draftFieldsOf(c).minyanim && !draftFieldsOf(c).hechsher) ?? live.find((c) => !!draftFieldsOf(c).minyanim))
-  if (place.types.some((t) => FOOD.has(t))) return of('food', live.find((c) => !!draftFieldsOf(c).hechsher))
+  if (place.types.some((t) => FOOD.has(t))) return of('food', hechsherPage(live, isShopByGoogle(place.types)) ?? undefined)
   return null
 }
 
@@ -136,6 +183,14 @@ export function draftHeadline(look: readonly DraftLook[], fine: number): { text:
   return { text: `${look.length} to look at`, sub: fine > 0 ? `The other ${fine} ${fine === 1 ? 'is' : 'are'} from its site and Google` : 'Nothing else was found', clear: false }
 }
 
+/** A page's readings as a draft carries them: the reader's answers by
+ *  key, or nothing when it isn't that, or is more than a page's worth. */
+const MAX_READINGS_CHARS = 400_000
+function keptReadings(v: unknown): Record<string, unknown> | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v) || !Object.keys(v).length) return null
+  return JSON.stringify(v).length <= MAX_READINGS_CHARS ? (v as Record<string, unknown>) : null
+}
+
 /** A draft as a submission carries it: read back from the payload, or
  *  null when the place came some other way. */
 export function readDraft(v: unknown): PlaceDraft | null {
@@ -146,5 +201,9 @@ export function readDraft(v: unknown): PlaceDraft | null {
     const x = l as Record<string, unknown> | null
     return x && typeof x.key === 'string' && typeof x.label === 'string' && typeof x.why === 'string' && (x.kind === 'blank' || x.kind === 'doubt') ? [{ key: x.key, label: x.label, why: x.why, kind: x.kind } as DraftLook] : []
   })
-  return { given: o.given, sources: o.sources as Record<string, DraftSource>, look, ...(typeof o.logo === 'string' ? { logo: o.logo } : {}), ...(typeof o.notAShul === 'string' ? { notAShul: o.notAShul } : {}) }
+  const pages = (Array.isArray(o.pages) ? o.pages : []).flatMap((x) => {
+    const g = x as Record<string, unknown> | null
+    return g && typeof g.url === 'string' && /^https?:\/\//.test(g.url) && (g.job === 'hours' || g.job === 'times') ? [{ url: g.url, job: g.job as 'hours' | 'times', ...(typeof g.hash === 'string' && /^[a-f0-9]{16,}$/.test(g.hash) ? { hash: g.hash } : {}), ...(keptReadings(g.readings) ? { readings: keptReadings(g.readings)! } : {}) }] : []
+  })
+  return { given: o.given, sources: o.sources as Record<string, DraftSource>, look, ...(pages.length ? { pages } : {}), ...(typeof o.logo === 'string' ? { logo: o.logo } : {}), ...(typeof o.notAShul === 'string' ? { notAShul: o.notAShul } : {}), ...(typeof o.said === 'string' && o.said.trim() ? { said: o.said } : {}) }
 }

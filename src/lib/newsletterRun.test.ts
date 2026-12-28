@@ -12,6 +12,10 @@ const m = vi.hoisted(() => ({
   addWatch: vi.fn(),
   listWatches: vi.fn(),
   updateWatch: vi.fn(),
+  removeWatch: vi.fn(),
+  listEruvimForAdmin: vi.fn(),
+  updateEruv: vi.fn(),
+  receiveEruvEmail: vi.fn(),
   listApprovedResources: vi.fn(),
   listCategories: vi.fn(),
   readRegular: vi.fn(),
@@ -24,7 +28,9 @@ const m = vi.hoisted(() => ({
   notify: vi.fn(),
   reportServerError: vi.fn(),
 }))
-vi.mock('@/lib/watchStore', () => ({ getWatchByUrl: m.getWatchByUrl, addWatch: m.addWatch, updateWatch: m.updateWatch, listWatches: m.listWatches }))
+vi.mock('@/lib/watchStore', () => ({ getWatchByUrl: m.getWatchByUrl, addWatch: m.addWatch, updateWatch: m.updateWatch, removeWatch: m.removeWatch, listWatches: m.listWatches }))
+vi.mock('@/lib/eruvStore', () => ({ listEruvimForAdmin: m.listEruvimForAdmin, updateEruv: m.updateEruv }))
+vi.mock('@/lib/eruvEmailRun', () => ({ receiveEruvEmail: m.receiveEruvEmail }))
 vi.mock('@/lib/resourceStore', () => ({ listApprovedResources: m.listApprovedResources }))
 vi.mock('@/lib/categoryStore', () => ({ listCategories: m.listCategories }))
 vi.mock('@/lib/scheduleReader', async (orig) => ({ ...(await orig<typeof import('./scheduleReader')>()), readRegular: m.readRegular }))
@@ -424,6 +430,167 @@ describe('a sender waiting for its place', () => {
     expect(await receiveNewsletter('philly', stranger, opts)).toEqual({ status: 'unlinked', watchId: 'w1' })
     expect(m.updateWatch).toHaveBeenCalledWith('philly', 'w1', expect.objectContaining({ lastCheck: expect.objectContaining({ email: expect.objectContaining({ subject: 'Shabbos Vayeshev', count: 2 }) }) }))
     expect(m.readMessage).not.toHaveBeenCalled()
+  })
+})
+
+// The user, Dec 24: a new sender whose address is at one place's own
+// website links itself to that place, and its email is read for it. What
+// the email says still waits in To do. Made-up places and senders.
+describe('a new sender at a place’s own website', () => {
+  const ELM = '3c9a7e10-5d24-4b6f-8a31-2f6e0d9b7c45'
+  const elm = makeListing({ id: ELM, category: 'synagogue', name: 'Elm Street Shul', website: 'https://www.elmstreetshul.example/minyanim', minyanim: regular, minyanim_schedules: [] })
+  const deli = makeListing({ id: STORE, category: 'grocery', name: 'Pine Deli', website: 'https://pinedeli.example' })
+  const SERVER = 'receive.forge.rmta.net'
+  const sent = (domain: string) => ({ auth: `${SERVER}; dkim=pass header.d=${domain}; spf=pass smtp.mailfrom=bounces.mailer.example`, authServers: [SERVER] })
+  const fromElm = { ...email, messageId: 'elm-1', receivedId: 'em_9', from: 'Elm Street Shul <Office@ElmStreetShul.example>', subject: 'Shabbos at Elm Street', ...sent('elmstreetshul.example') }
+  const reading = { apiKey: 'k', communityName: 'Riverton', where: opts.where }
+  const waiting = (more: Partial<Watch> = {}): Watch => ({ ...watch, id: 'elm-w', url: 'mailto:office@elmstreetshul.example', resourceId: null, active: false, label: 'Elm Street Shul', ...more })
+  /** The watch table, one row: what a link, a read and a card leave on it. */
+  let row: Watch | null
+  const links = () => m.updateWatch.mock.calls.filter((c) => 'resourceId' in c[2]).map((c) => c[2])
+
+  beforeEach(() => {
+    row = null
+    m.listApprovedResources.mockResolvedValue([elm, deli])
+    m.getWatchByUrl.mockImplementation(async (_c: string, url: string) => (row && row.url === url ? row : null))
+    m.addWatch.mockImplementation(async (_c: string, w: Partial<Watch>) => (row = { ...watch, lastCheck: null, ...w, id: 'elm-w' } as Watch))
+    m.updateWatch.mockImplementation(async (_c: string, _id: string, patch: Partial<Watch>) => void (row = row && { ...row, ...patch }))
+    m.listWatches.mockImplementation(async () => ({ available: true, watches: row ? [row] : [] }))
+  })
+
+  it('links itself to that place, and its first email is read for it, with no question in To do', async () => {
+    expect(await keepNewSender('riverton', fromElm, NOW, reading)).toEqual({ status: 'read', filed: 1 })
+    expect(links()).toEqual([{ resourceId: ELM, active: true }])
+    expect(row).toMatchObject({ resourceId: ELM, active: true, createdBy: NEWSLETTER_WATCH_CREATOR, pageHash: emailHash('elm-1') })
+    const { isWaitingSender, placeNewsletters } = await import('./newsletter')
+    expect(isWaitingSender(row!)).toBe(false)
+    // On the place like one an admin linked: its rows name it, and stop it.
+    expect(placeNewsletters([row!]).get(ELM)).toEqual([expect.objectContaining({ id: 'elm-w', url: 'mailto:office@elmstreetshul.example', active: true })])
+  })
+
+  it('files what the email says for an admin to approve, as a linked sender’s is', async () => {
+    await keepNewSender('riverton', fromElm, NOW, reading)
+    expect(m.submitListingUpdate).toHaveBeenCalledTimes(1)
+    const [, listingId, submission, , by] = m.submitListingUpdate.mock.calls[0]
+    expect(listingId).toBe(ELM)
+    expect(submission.source).toMatchObject({ readBy: 'ai', from: 'Elm Street Shul’s newsletter', named: 'Elm Street Shul' })
+    expect(by).toEqual({ name: NEWSLETTER_WATCH_NAME })
+  })
+
+  it('links a sender already waiting in To do when its next email comes', async () => {
+    row = waiting({ lastCheck: { email: { subject: 'Earlier', from: fromElm.from, at: '2026-10-04T13:00:00.000Z', receivedId: 'em_0', count: 1, since: '2026-10-04T13:00:00.000Z' } } as Watch['lastCheck'] })
+    expect(await receiveNewsletter('riverton', fromElm, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(links()).toEqual([{ resourceId: ELM, active: true }])
+  })
+
+  it('waits in To do, unread, at a mail provider’s address', async () => {
+    const gmail = { ...fromElm, from: 'Elm Street Shul <elmstreetshul@gmail.com>', ...sent('gmail.com') }
+    m.listApprovedResources.mockResolvedValue([{ ...elm, website: 'https://gmail.com' }, deli])
+    expect(await keepNewSender('riverton', gmail, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    expect(links()).toEqual([])
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
+    expect(row!.lastCheck?.email).toMatchObject({ subject: 'Shabbos at Elm Street', count: 1 })
+  })
+
+  it('waits when the address is only under the website’s domain', async () => {
+    const mail = { ...fromElm, from: 'Elm Street Shul <news@mail.elmstreetshul.example>', ...sent('mail.elmstreetshul.example') }
+    expect(await keepNewSender('riverton', mail, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    expect(links()).toEqual([])
+  })
+
+  it('waits when two places share the site, or none has it', async () => {
+    m.listApprovedResources.mockResolvedValue([elm, { ...deli, website: 'elmstreetshul.example/kiddush' }])
+    expect(await keepNewSender('riverton', fromElm, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    row = null
+    m.listApprovedResources.mockResolvedValue([{ ...elm, website: 'https://mapleshul.example' }, deli])
+    expect(await keepNewSender('riverton', fromElm, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    expect(links()).toEqual([])
+    expect(m.readRegular).not.toHaveBeenCalled()
+  })
+
+  it('waits when the receiving server didn’t find that site sent it: a From line is only words', async () => {
+    expect(await keepNewSender('riverton', { ...fromElm, ...sent('mailer.example') }, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    row = null
+    expect(await keepNewSender('riverton', { ...fromElm, auth: null }, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    row = null
+    expect(await keepNewSender('riverton', { ...fromElm, authServers: ['mx.elsewhere.example'] }, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+    expect(links()).toEqual([])
+  })
+
+  it('links to any kind of place: a store’s newsletter, to the store', async () => {
+    const fromDeli = { ...fromElm, messageId: 'deli-1', from: 'Pine Deli <hello@pinedeli.example>', ...sent('pinedeli.example') }
+    expect(await keepNewSender('riverton', fromDeli, NOW, reading)).toMatchObject({ status: 'read' })
+    expect(links()).toEqual([{ resourceId: STORE, active: true }])
+  })
+
+  // The user, Dec 24: "eruv should do it like any other category". A
+  // place with a Status field takes its sender as where its status comes
+  // from, as "Link it" on its listing does, and this email is read for it.
+  describe('of a place with a Status field', () => {
+    const boundaries = makeCategory({ id: 'boundary', label: 'Boundaries', detailFields: [{ key: 'state', label: 'Status', type: 'eruvStatus' }, { key: 'website', label: 'Website', type: 'url' }] })
+    const RIVER = '9e4b2d7a-1c35-4f80-b6a9-5d3c2e1f0a98'
+    const river = makeListing({ id: RIVER, category: 'boundary', name: 'Riverton Eruv', website: 'https://rivertoneruv.example' })
+    const fromRiver = { ...fromElm, messageId: 'river-1', from: 'Riverton Eruv <status@rivertoneruv.example>', subject: 'The eruv is up', ...sent('rivertoneruv.example') }
+    const eruv = (more: Record<string, unknown> = {}) => ({ id: RIVER, name: 'Riverton Eruv', statusUrl: null, statusEmail: null, ...more })
+    beforeEach(() => {
+      m.listCategories.mockResolvedValue([shuls, groceries, boundaries])
+      m.listApprovedResources.mockResolvedValue([elm, deli, river])
+      m.listEruvimForAdmin.mockResolvedValue({ eruvim: [eruv()], available: true })
+      m.receiveEruvEmail.mockResolvedValue({ status: 'eruv', eruv: RIVER, read: 'up' })
+    })
+
+    it('becomes where its status comes from, and its email is read for the status', async () => {
+      expect(await keepNewSender('riverton', fromRiver, NOW, reading)).toEqual({ status: 'eruv', eruv: RIVER, read: 'up' })
+      expect(m.updateEruv).toHaveBeenCalledWith('riverton', RIVER, { statusEmail: 'status@rivertoneruv.example' }, expect.objectContaining({ id: RIVER }))
+      expect(m.removeWatch).toHaveBeenCalledWith('riverton', 'elm-w')
+      expect(m.receiveEruvEmail).toHaveBeenCalledWith('riverton', fromRiver, { timezone: 'America/New_York', now: NOW })
+      // Never a newsletter of the place: nothing is read by the AI or filed.
+      expect(links()).toEqual([])
+      expect(m.readMessage).not.toHaveBeenCalled()
+      expect(m.submitListingUpdate).not.toHaveBeenCalled()
+    })
+
+    it('links one already waiting when its next email comes', async () => {
+      row = waiting({ url: 'mailto:status@rivertoneruv.example' })
+      expect(await receiveNewsletter('riverton', fromRiver, opts)).toEqual({ status: 'eruv', eruv: RIVER, read: 'up' })
+      expect(m.updateEruv).toHaveBeenCalledTimes(1)
+    })
+
+    it('waits when something gives its status already, a page or another address', async () => {
+      for (const has of [{ statusUrl: 'https://rivertoneruv.example/status' }, { statusEmail: 'alerts@lists.example' }]) {
+        row = null
+        m.listEruvimForAdmin.mockResolvedValue({ eruvim: [eruv(has)], available: true })
+        expect(await keepNewSender('riverton', fromRiver, NOW, reading)).toEqual({ status: 'waiting', watchId: 'elm-w' })
+      }
+      expect(m.updateEruv).not.toHaveBeenCalled()
+      expect(m.removeWatch).not.toHaveBeenCalled()
+    })
+
+    it('waits by the same rules: a mail provider’s address, an unproven sender, one an admin answered about', async () => {
+      expect(await keepNewSender('riverton', { ...fromRiver, from: 'Riverton Eruv <rivertoneruv@gmail.com>', ...sent('gmail.com') }, NOW, reading)).toMatchObject({ status: 'waiting' })
+      row = null
+      expect(await keepNewSender('riverton', { ...fromRiver, auth: null }, NOW, reading)).toMatchObject({ status: 'waiting' })
+      row = waiting({ url: 'mailto:status@rivertoneruv.example', lastCheck: { answered: true } as Watch['lastCheck'] })
+      expect(await receiveNewsletter('riverton', fromRiver, opts)).toMatchObject({ status: 'unlinked' })
+      expect(m.updateEruv).not.toHaveBeenCalled()
+    })
+  })
+
+  it('never links a sender an admin answered about: a place, events only, neither, or one taken off', async () => {
+    const answered: [Partial<Watch>, string][] = [
+      [{ resourceId: STORE, active: false }, 'paused'],
+      [{ createdBy: NEWSLETTER_EVENTS_ONLY_CREATOR, active: false }, 'paused'],
+      [{ createdBy: NEWSLETTER_IGNORED_CREATOR }, 'ignored'],
+      [{ lastCheck: { answered: true } as Watch['lastCheck'] }, 'unlinked'],
+    ]
+    for (const [more, status] of answered) {
+      row = waiting(more)
+      expect((await receiveNewsletter('riverton', fromElm, opts)).status).toBe(status)
+      expect(links()).toEqual([])
+    }
+    // Asked about again in To do, still marked.
+    expect(row!.lastCheck).toMatchObject({ answered: true, email: { subject: 'Shabbos at Elm Street' } })
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
   })
 })
 

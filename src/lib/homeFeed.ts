@@ -35,6 +35,15 @@ export type FeedPost =
  *  counted, and the feed's end says so (feedMore). Open places stay the
  *  fewest for their number, so the other kinds don't run out first. */
 export const FEED_LIMITS = { event: 5, open: 6, minyan: 4, new: 2 } as const
+/** With no event this week and no minyan left today, the open places have
+ *  the feed to themselves and more of them show: six rows and "That's it
+ *  for now" under "53 open" read as a city gone to bed (the user, Dec 24:
+ *  "it feels like the city is dead because we're only showing 6 things but
+ *  there's 53 things open still"). */
+export const OPEN_ALONE = 12
+export function openLimit(events: number, minyanim: number): number {
+  return events === 0 && minyanim === 0 ? OPEN_ALONE : FEED_LIMITS.open
+}
 
 /** What's on from today through the next `days - 1` days, soonest first. */
 export function eventsThisWeek(listings: readonly DirectoryResource[], categories: readonly CategoryConfig[], today: string, days = 7): FeedEvent[] {
@@ -107,21 +116,24 @@ export function mixed(by: Record<Kind, FeedPost[]>): FeedPost[] {
 
 /** What the feed left out, for its end to say: the open places of each
  *  page that aren't shown, the minyanim still to come today past the
- *  ones shown, the events this week past the ones shown. */
-export type FeedMore = { open: { category: CategoryConfig; count: number }[]; minyanim: number; events: number }
+ *  ones shown, the events this week past the ones shown. `total`: every
+ *  open place on that page, the shown ones too, which is what the link
+ *  says: "50 more open in Food" read as fifty open, not fifty besides
+ *  the three above (the user, Dec 24: "this confused me"). */
+export type FeedMore = { open: { category: CategoryConfig; count: number; total: number }[]; minyanim: number; events: number }
 
 export function feedMore({ listings, categories, today, now, from, minyanim = [], openPages }: Parameters<typeof feedPosts>[0]): FeedMore {
   const all = openNow(listings, categories, now, from, openPages)
-  const shown = new Set(all.slice(0, FEED_LIMITS.open).map((o) => o.item.id))
-  const left = new Map<string, { category: CategoryConfig; count: number }>()
+  const shown = new Set(all.slice(0, openLimit(eventsThisWeek(listings, categories, today).length, minyanim.length)).map((o) => o.item.id))
+  const pages = new Map<string, { category: CategoryConfig; count: number; total: number }>()
   for (const o of all) {
-    if (shown.has(o.item.id)) continue
-    const at = left.get(o.category.id) ?? { category: o.category, count: 0 }
-    at.count++
-    left.set(o.category.id, at)
+    const at = pages.get(o.category.id) ?? { category: o.category, count: 0, total: 0 }
+    at.total++
+    if (!shown.has(o.item.id)) at.count++
+    pages.set(o.category.id, at)
   }
   return {
-    open: [...left.values()].sort((a, b) => b.count - a.count),
+    open: [...pages.values()].filter((p) => p.count > 0).sort((a, b) => b.count - a.count),
     minyanim: Math.max(0, minyanim.length - FEED_LIMITS.minyan),
     events: Math.max(0, eventsThisWeek(listings, categories, today).length - FEED_LIMITS.event),
   }
@@ -130,7 +142,7 @@ export function feedMore({ listings, categories, today, now, from, minyanim = []
 /** The feed: what's happening now, mixed. `minyanim` are the ones still
  *  to come today, soonest first (searchScreen's minyanimLeftRows). */
 export function feedPosts({ listings, categories, today, now, from, minyanim = [], openPages }: { listings: readonly DirectoryResource[]; categories: readonly CategoryConfig[]; today: string; now: Date; from: LatLng | null; minyanim?: readonly MinyanSlot[]; /** The pages whose open places may be posts: Right now's. All of them when not given. */ openPages?: readonly string[] }): FeedPost[] {
-  const open = openNow(listings, categories, now, from, openPages).slice(0, FEED_LIMITS.open)
+  const open = openNow(listings, categories, now, from, openPages).slice(0, openLimit(eventsThisWeek(listings, categories, today).length, minyanim.length))
   const shown = new Set(open.map((o) => o.item.id))
   const byId = new Map(listings.map((l) => [l.id, l]))
   const pages = new Map(categories.map((c) => [c.id, c]))

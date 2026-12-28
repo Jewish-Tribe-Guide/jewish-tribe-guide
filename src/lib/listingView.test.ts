@@ -17,6 +17,8 @@ import {
   listingActions,
   listingDistance,
   listingFacts,
+  listingLine,
+  rowLine,
   listingKind,
   mainThing,
   nearbyListings,
@@ -51,7 +53,8 @@ const cert: CategoryField = {
   options: [{ value: 'Keystone-K', label: 'Keystone-K' }],
 }
 const certLink: CategoryField = { key: 'k', label: 'Certificate', type: 'url', renderAs: 'row' }
-const food = makeCategory({ id: 'restaurant', label: 'Food', detailFields: [hours, website, t, cert, foodType, certLink] })
+// The store's type first, as live's Food page has it: it leads the line.
+const food = makeCategory({ id: 'restaurant', label: 'Food', detailFields: [hours, website, foodType, t, cert, certLink] })
 
 const denomination: CategoryField = { key: 'denomination', label: 'Denomination', type: 'select', renderAs: 'badge', filterable: true }
 const minyanim: CategoryField = { key: 'minyanim', label: 'Davening Times', type: 'minyanim', renderAs: 'row' }
@@ -96,6 +99,29 @@ const whatsapp = makeCategory({ id: 'whatsapp', label: 'WhatsApp Group', hasAddr
 const FRIDAY = new Date(2026, 9, 9, 13, 30)
 
 describe('what kind of place, and the facts that decide it', () => {
+  // Dec 27, the owner: "when it's not on the row it's also not on the listing itself".
+  it('a field switched off the row is still on the listing; the row follows the switch', () => {
+    const offRow = { ...food, detailFields: food.detailFields.map((f) => (f.key === 'kosherCert' ? { ...f, onCard: false } : f)) }
+    const judah = makeListing({ foodType: 'Restaurant', t: ['Meat'], kosherCert: 'Keystone-K' })
+    expect(listingFacts(judah, offRow)).toEqual(['Meat', 'Keystone-K'])
+    expect(rowLine(judah, offRow)).toEqual(['Restaurant', 'Meat'])
+    // One the admin put on the row that isn't a filter is on the listing too.
+    const onRow = { ...food, detailFields: food.detailFields.map((f) => (f.key === 'kosherCert' ? { ...f, filterable: false, onCard: true } : f)) }
+    expect(listingFacts(judah, onRow)).toEqual(['Meat', 'Keystone-K'])
+  })
+
+  // Dec 27, the owner: "I thought it's just that the things will show up on that line".
+  it('listingLine: everything chosen, in the page’s order, the first apart; nothing picked out by where it sits', () => {
+    const judah = makeListing({ foodType: 'Restaurant', t: ['Meat'], kosherCert: 'Keystone-K' })
+    const order = (keys: string[]) => ({ ...food, detailFields: [...food.detailFields].sort((a, b) => (keys.indexOf(a.key) + 99) % 99 - (keys.indexOf(b.key) + 99) % 99) })
+    expect(listingLine(judah, order(['foodType', 't', 'kosherCert']))).toEqual({ first: ['Restaurant'], rest: ['Meat', 'Keystone-K'] })
+    expect(listingLine(judah, order(['t', 'kosherCert', 'foodType']))).toEqual({ first: ['Meat'], rest: ['Keystone-K', 'Restaurant'] })
+    // A field that says nothing isn't the first: the next one leads.
+    expect(listingLine(makeListing({ t: ['Dairy'], kosherCert: 'IKC' }), order(['foodType', 't', 'kosherCert']))).toEqual({ first: ['Dairy'], rest: ['IKC'] })
+    // Nothing chosen says anything: the page's own name leads.
+    expect(listingLine(makeListing({}), food)).toEqual({ first: ['Food'], rest: [] })
+  })
+
   it('Food: the kind is its type, the facts are meat/dairy/parve and the hechsher', () => {
     const judah = makeListing({ foodType: 'Restaurant', t: ['Meat'], kosherCert: 'Keystone-K' })
     expect(listingKind(judah, food)).toBe('Restaurant')
@@ -106,16 +132,20 @@ describe('what kind of place, and the facts that decide it', () => {
     expect(listingKind(makeListing({ denomination: 'Orthodox (Ashkenazi)' }), shuls)).toBe('Orthodox (Ashkenazi)')
   })
 
-  it('a grocery: its kosher badge is a fact, not a kind, so the kind is the category', () => {
+  // Dec 27: no field is "a fact, not a kind" by which page it is on. The
+  // first choice that says anything leads, here as anywhere.
+  it('a grocery: its first choice leads its line, as on any page', () => {
     const store = makeListing({ isKosher: 'Kosher Store', m: ['Challah'] })
-    expect(listingKind(store, grocery)).toBe('Grocery Store')
-    expect(listingFacts(store, grocery)).toEqual(['Kosher Store'])
+    expect(listingKind(store, grocery)).toBe('Kosher Store')
+    expect(listingFacts(store, grocery)).toEqual([])
   })
 
   it('a grocery: as on the row, not "Kosher Items" over a list of kosher items', () => {
-    expect(listingFacts(makeListing({ isKosher: 'Kosher Items', m: ['Challah'] }), grocery)).toEqual([])
+    // Its items say it, so nothing leads but the page's own name.
+    const withItems = makeListing({ isKosher: 'Kosher Items', m: ['Challah'] })
+    expect([listingKind(withItems, grocery), listingFacts(withItems, grocery)]).toEqual(['Grocery Store', []])
     // With no items listed yet, it's the only thing saying so.
-    expect(listingFacts(makeListing({ isKosher: 'Kosher Items', m: [] }), grocery)).toEqual(['Kosher Items'])
+    expect(listingKind(makeListing({ isKosher: 'Kosher Items', m: [] }), grocery)).toBe('Kosher Items')
   })
 
   it('a mikvah: yes/no badges are facts, in their filter words', () => {

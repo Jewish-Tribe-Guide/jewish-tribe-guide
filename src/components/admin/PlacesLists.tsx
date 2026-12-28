@@ -25,7 +25,7 @@ import type { AdminApi } from '@/lib/adminApi'
  *  which are places"); until then a calendar was added on the Events
  *  job's page under Watches (EventSources). An event doesn't keep which
  *  calendar it came from, so a calendar has no count and no rows. */
-export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean }
+export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[] }
 
 /** A list by its name, however it's written: the nightly job names it
  *  "Keystone-K" and a place's coverage "Keystone-K’s list". */
@@ -97,7 +97,7 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
   const remove = () => run(() => api.post('/api/admin/watches', { action: 'remove', id: list.id }, 'Could not remove it.'), 'Could not remove it.', true)
   const undo = () =>
     run(
-      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher' }, 'Could not put it back.')),
+      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher', label: list.name }, 'Could not put it back.')),
       'Could not put it back.',
       false,
     )
@@ -125,6 +125,19 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
           </button>
         )}
       </div>
+      {/* What's on the list and not in the guide or To do, by name (the
+          user, Dec 26: "Yes, show it"): about the list's places, said
+          once, with nothing to press. */}
+      {!!list.notFound?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-not-found">
+          Not found: {list.notFound.join(', ')}
+        </p>
+      )}
+      {!!list.notToGo?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-not-to-go">
+          Left out, not somewhere to go: {list.notToGo.join(', ')}
+        </p>
+      )}
       {error && <p className="m-0 text-sm text-red-700">{error}</p>}
     </div>
   )

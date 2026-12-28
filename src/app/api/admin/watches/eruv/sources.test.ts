@@ -10,6 +10,9 @@ const m = vi.hoisted(() => ({
   readEruvMap: vi.fn(),
   saveEmailRead: vi.fn(),
   previewEruv: vi.fn(),
+  addWatch: vi.fn(),
+  getWatchByUrl: vi.fn(),
+  updateWatch: vi.fn(),
 }))
 vi.mock('@/lib/eruvSiteRead', () => ({ previewEruv: m.previewEruv }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
@@ -17,7 +20,7 @@ vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForC
 vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: () => 'philly', resolveCommunity: async () => ({ slug: 'philly', timezone: 'America/New_York' }) }))
 vi.mock('@/lib/eruvFind', () => ({ findEruvStatusPages: m.findEruvStatusPages }))
 vi.mock('@/lib/eruvLines', () => ({ readEruvMap: m.readEruvMap }))
-vi.mock('@/lib/watchStore', () => ({ listWatches: vi.fn(), addWatch: vi.fn() }))
+vi.mock('@/lib/watchStore', () => ({ listWatches: vi.fn(), addWatch: m.addWatch, getWatchByUrl: m.getWatchByUrl, updateWatch: m.updateWatch }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: vi.fn() }))
 vi.mock('@/lib/categoryStore', () => ({ listCategoriesUncached: vi.fn() }))
 vi.mock('@/lib/watchFindingStore', () => ({ jobFindings: vi.fn() }))
@@ -115,6 +118,24 @@ describe("POST /api/admin/watches/eruv { action: 'save' }", () => {
     expect((await POST(req(edit('https://centercityeruv.com/new.geojson')))).status).toBe(200)
     expect(m.readEruvMap).toHaveBeenCalledTimes(1)
     expect(m.saveLineRead).toHaveBeenCalledWith('philly', 'center-city', save)
+  })
+
+  // Dec 24: a sender at the place's own website links itself; one an admin
+  // took off must not. Its sender is kept, waiting and marked.
+  it('a status email taken off keeps its sender marked, so it never links itself again', async () => {
+    m.addWatch.mockReset()
+    m.updateWatch.mockReset()
+    m.addWatch.mockResolvedValue({ id: 'w-kept', lastCheck: null })
+    m.listEruvimForAdmin.mockResolvedValue({ eruvim: [eruv({ statusEmail: 'status@rivertoneruv.example' })], available: true })
+    expect((await POST(req({ action: 'save', id: 'center-city', edit: { statusUrl: '', statusEmail: '' } }))).status).toBe(200)
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: 'mailto:status@rivertoneruv.example', resourceId: null, active: false }))
+    expect(m.updateWatch).toHaveBeenCalledWith('philly', 'w-kept', { lastCheck: expect.objectContaining({ answered: true }) })
+    // Linking one (none before), or saving the same one, marks nothing.
+    m.updateWatch.mockReset()
+    await POST(req({ action: 'save', id: 'center-city', edit: { statusEmail: 'status@rivertoneruv.example' } }))
+    m.listEruvimForAdmin.mockResolvedValue({ eruvim: [eruv({})], available: true })
+    await POST(req({ action: 'save', id: 'center-city', edit: { statusEmail: 'status@rivertoneruv.example' } }))
+    expect(m.updateWatch).not.toHaveBeenCalled()
   })
 
   it('the same address isn’t read again', async () => {

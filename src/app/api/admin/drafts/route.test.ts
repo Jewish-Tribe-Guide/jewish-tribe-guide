@@ -7,15 +7,17 @@ const m = vi.hoisted(() => ({
   listPendingSubmissions: vi.fn(),
   listResourcesForAdmin: vi.fn(),
   findGiven: vi.fn(),
+  lookAtGiven: vi.fn(),
   fillDraft: vi.fn(),
   close: vi.fn(async () => {}),
   canAskGoogle: vi.fn(),
-  draftList: vi.fn(),
   withCertifier: vi.fn(),
   updateCategory: vi.fn(),
+  listCategoriesUncached: vi.fn(),
   listWatches: vi.fn(),
   addWatch: vi.fn(),
   runAndRecord: vi.fn(),
+  removeWatch: vi.fn(),
   previewEventsSource: vi.fn(),
   afterCallbacks: [] as Array<() => unknown>,
 }))
@@ -23,18 +25,18 @@ vi.mock('next/server', () => ({ after: (fn: () => unknown) => void m.afterCallba
 vi.mock('@/lib/revalidateContent', () => ({ revalidatePublicContent: m.revalidatePublicContent }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ resolveCommunity: async () => ({ slug: 'philly', name: 'Philly' }), communitySlugFromRequest: () => 'philly' }))
-vi.mock('@/lib/categoryStore', () => ({ updateCategory: m.updateCategory, listCategoriesUncached: async () => [{ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'website', type: 'url', label: 'Website' }, { key: 's', type: 'text', label: 'Short' }] }] }))
+vi.mock('@/lib/categoryStore', () => ({ updateCategory: m.updateCategory, listCategoriesUncached: m.listCategoriesUncached }))
 vi.mock('@/lib/resourceStore', () => ({ listResourcesForAdmin: m.listResourcesForAdmin }))
 vi.mock('@/lib/submissionStore', () => ({ submitListingCreate: m.submitListingCreate, listPendingSubmissions: m.listPendingSubmissions }))
 vi.mock('@/lib/googlePlaces', () => ({ canAskGoogle: m.canAskGoogle }))
 vi.mock('@/lib/rateLimit', () => ({ enforceRateLimit: async () => null }))
 vi.mock('@/lib/serverError', () => ({ reportServerError: vi.fn() }))
-vi.mock('@/lib/placeListDraft', () => ({ draftList: m.draftList, withCertifier: m.withCertifier }))
-vi.mock('@/lib/placeListRead', () => ({ readPlaceList: vi.fn() }))
-vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch }))
+vi.mock('@/lib/placeListDraft', () => ({ withCertifier: m.withCertifier }))
+vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, addWatch: m.addWatch, removeWatch: m.removeWatch }))
+vi.mock('@/lib/placeListRun', () => ({ NO_PLACES_READ: 'Read no places from this list; its page may have changed. Nothing filed.' }))
 vi.mock('@/lib/watchRunner', () => ({ runAndRecord: m.runAndRecord }))
 vi.mock('@/lib/eventsRun', () => ({ previewEventsSource: m.previewEventsSource }))
-vi.mock('@/lib/placeDraftRun', () => ({ findGiven: m.findGiven, fillDraft: m.fillDraft, draftReach: () => ({ close: m.close }) }))
+vi.mock('@/lib/placeDraftRun', () => ({ findGiven: m.findGiven, lookAtGiven: m.lookAtGiven, fillDraft: m.fillDraft, draftReach: () => ({ close: m.close, open: vi.fn() }) }))
 
 const { GET, POST } = await import('./route')
 const send = (body: unknown) => POST(new Request('http://x/api/admin/drafts', { method: 'POST', body: JSON.stringify(body) }))
@@ -47,12 +49,14 @@ beforeEach(() => {
   vi.stubEnv('OPENAI_API_KEY', 'test-key')
   m.getAdminUserForCommunity.mockResolvedValue({ email: 'admin@x.co' })
   m.canAskGoogle.mockReturnValue(true)
+  m.listCategoriesUncached.mockResolvedValue([{ id: 'restaurant', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'website', type: 'url', label: 'Website' }, { key: 's', type: 'text', label: 'Short' }] }])
+  m.withCertifier.mockReturnValue([])
   m.close.mockResolvedValue(undefined)
   m.listPendingSubmissions.mockResolvedValue([])
   m.listWatches.mockResolvedValue({ available: true, watches: [] })
   m.addWatch.mockResolvedValue({ id: 'w-new' })
+  m.runAndRecord.mockResolvedValue({ outcome: { ok: true, filed: 0 } })
   m.previewEventsSource.mockResolvedValue({ ok: true, title: 'Made-up Shul’s calendar', kind: 'calendar', found: 4 })
-  m.draftList.mockResolvedValue({ read: 0 })
   m.listResourcesForAdmin.mockResolvedValue([
     { id: 'l1', name: 'Made-up Deli', status: 'approved', category: 'restaurant', details: { verifiedPlaceId: 'p1', website: 'https://deli.example/', s: 'Deli sandwiches' } },
     { id: 'l2', name: 'Refused Place', status: 'rejected', category: 'restaurant', details: { placeId: 'p2' } },
@@ -72,6 +76,26 @@ describe('POST /api/admin/drafts', () => {
     expect(m.revalidatePublicContent).not.toHaveBeenCalled()
   })
 
+  // Board M2 (Dec 24): what it's taken for, before it's sent.
+  it('a look says what a thing would be taken for, and finds, files and reads nothing', async () => {
+    m.lookAtGiven.mockResolvedValue({ kind: 'list', name: 'Made-up Vaad', about: 40 })
+    expect(await (await send({ given: 'vaad.example/list', look: true })).json()).toEqual({ ok: true, look: { kind: 'list', name: 'Made-up Vaad', about: 40 } })
+    expect(m.lookAtGiven.mock.calls[0][0]).toBe('vaad.example/list')
+    expect(m.findGiven).not.toHaveBeenCalled()
+    expect(m.listResourcesForAdmin).not.toHaveBeenCalled()
+    expect(m.afterCallbacks).toHaveLength(0)
+    expect(m.submitListingCreate).not.toHaveBeenCalled()
+    expect(m.close).toHaveBeenCalledTimes(1)
+  })
+
+  it('what the admin wrote beside it is kept with the draft, for To do', async () => {
+    m.findGiven.mockResolvedValue({ ok: true, found })
+    m.fillDraft.mockResolvedValue({ name: 'Made-up Grill', draft: { given: 'Made-up Grill', sources: {}, look: [] } })
+    await send({ given: 'Made-up Grill', note: '  They moved in June ' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.submitListingCreate).toHaveBeenCalledWith('philly', { name: 'Made-up Grill', draft: { given: 'Made-up Grill', sources: {}, look: [], said: 'They moved in June' } })
+  })
+
   it('tells the finder what the guide has and what is waiting, by Google’s place and website; a refused place is neither', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'listed', name: 'Made-up Deli', id: 'l1' })
     m.listPendingSubmissions.mockResolvedValue([
@@ -80,8 +104,8 @@ describe('POST /api/admin/drafts', () => {
     ])
     expect(await (await send({ given: 'deli.example', page: 'restaurant' })).json()).toEqual({ ok: true, state: 'listed', name: 'Made-up Deli', id: 'l1' })
     const where = m.findGiven.mock.calls[0][1]
-    expect(where.listed).toEqual([{ id: 'l1', name: 'Made-up Deli', placeId: 'p1', website: 'https://deli.example/' }])
-    expect(where.waiting).toEqual([{ id: 's1', name: 'Waiting Cafe', placeId: 'p9', website: 'https://cafe.example/' }])
+    expect(where.listed).toEqual([expect.objectContaining({ id: 'l1', name: 'Made-up Deli', placeId: 'p1', website: 'https://deli.example/' })])
+    expect(where.waiting).toEqual([expect.objectContaining({ id: 's1', name: 'Waiting Cafe', placeId: 'p9', website: 'https://cafe.example/' })])
     expect(where.page).toBe('restaurant')
     expect(m.afterCallbacks).toHaveLength(0)
     expect(m.close).toHaveBeenCalledTimes(1)
@@ -119,33 +143,63 @@ describe('POST /api/admin/drafts', () => {
 describe('POST /api/admin/drafts: a list or a calendar', () => {
   const home = { url: 'https://vaad.example/list', body: '<p>list</p>' }
 
-  it('a list of places is read after the answer, each place filed as a draft', async () => {
+  // Dec 24: until now such a list was read once here and never again:
+  // nothing was saved, so it wasn't under Lists and no night read it.
+  it('a list of places is kept, and read after the answer by the reader every night uses', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
     expect(await (await send({ given: 'vaad.example/list' })).json()).toEqual({ ok: true, state: 'list', name: 'Made-up Vaad', given: 'https://vaad.example/list' })
-    expect(m.draftList).not.toHaveBeenCalled()
-    for (const fn of m.afterCallbacks.splice(0)) await fn()
-    const [list, where, , opts] = m.draftList.mock.calls[0]
-    expect(list).toEqual({ who: 'Made-up Vaad', url: 'https://vaad.example/list', page: home })
-    expect(where.listed).toHaveLength(1)
-    expect(opts.stopAfter).toBeGreaterThan(opts.quickAfter)
-    await opts.file({ name: 'Made-up Bakery' })
-    expect(m.submitListingCreate).toHaveBeenCalledWith('philly', { name: 'Made-up Bakery' })
-    expect(m.close).toHaveBeenCalledTimes(1)
-    // Not kept for the nightly job: it has no reader for this list.
     expect(m.addWatch).not.toHaveBeenCalled()
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    // Not tied to one place, named for whose list it is.
+    expect(m.addWatch).toHaveBeenCalledWith('philly', { kind: 'website', url: 'https://vaad.example/list', resourceId: null, label: 'Made-up Vaad', createdBy: 'place list' })
+    // Read now, in full: each place the guide lacks is drafted.
+    expect(m.runAndRecord).toHaveBeenCalledWith({ id: 'w-new' }, undefined, undefined, { full: true })
+    expect(m.close).toHaveBeenCalledTimes(1)
     expect(m.updateCategory).not.toHaveBeenCalled()
   })
 
-  it('a certifier that isn’t one of the page’s choices is added before its places are drafted, and the page’s cache thrown away', async () => {
+  // A city never read, Dec 26: a directory of certifiers was taken for a
+  // list, kept, and read no places, that night and every night after.
+  it('a page taken for a list that gives no place at all isn’t kept, and the choice added for it is taken back', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
     const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
-    m.withCertifier.mockReturnValue({ category: withIt, added: 'Made-up Vaad' })
+    m.withCertifier.mockReturnValue([{ category: withIt, added: 'Made-up Vaad' }])
+    m.runAndRecord.mockResolvedValue({ outcome: { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' } })
+    await send({ given: 'vaad.example/list' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.removeWatch).toHaveBeenCalledWith('philly', 'w-new')
+    // The page's fields as they were before the choice was added.
+    const [, page, back] = m.updateCategory.mock.calls.at(-1) as [string, string, { fields: { key: string }[] }]
+    expect(page).toBe('restaurant')
+    expect(back.fields.some((f) => f.key === 'kosherCert')).toBe(false)
+    expect(m.updateCategory).toHaveBeenCalledTimes(2)
+  })
+
+  it('a list that fails some other way, or reads its places, is kept', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.runAndRecord.mockResolvedValue({ outcome: { ok: false, error: 'Couldn’t open this list' } })
+    await send({ given: 'vaad.example/list' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.removeWatch).not.toHaveBeenCalled()
+  })
+
+  it('the same list given again says it’s already added, and nothing is read', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.listWatches.mockResolvedValue({ available: true, watches: [{ id: 'w1', active: true, url: 'https://www.vaad.example/list/', createdBy: 'place list' }] })
+    expect(await (await send({ given: 'vaad.example/list' })).json()).toEqual({ ok: true, state: 'have-list' })
+    expect(m.afterCallbacks).toHaveLength(0)
+    expect(m.addWatch).not.toHaveBeenCalled()
+  })
+
+  it('a certifier that isn’t one of the page’s choices is added before the list is read, and the page’s cache thrown away', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
+    m.withCertifier.mockReturnValue([{ category: withIt, added: 'Made-up Vaad' }])
     await send({ given: 'vaad.example/list' })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.updateCategory).toHaveBeenCalledWith('philly', 'restaurant', { fields: withIt.detailFields })
     expect(m.revalidatePublicContent).toHaveBeenCalledWith({ communities: ['philly'] })
-    expect(m.draftList.mock.calls[0][1].categories).toEqual([withIt])
-    expect(m.updateCategory.mock.invocationCallOrder[0]).toBeLessThan(m.draftList.mock.invocationCallOrder[0])
+    expect(m.updateCategory.mock.invocationCallOrder[0]).toBeLessThan(m.runAndRecord.mock.invocationCallOrder[0])
   })
 
   it('a list the nightly job knows is added for it to read, and nothing is drafted here', async () => {
@@ -154,10 +208,38 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ kind: 'keystone_list', resourceId: null, createdBy: 'admin@x.co' }))
     expect(m.runAndRecord).toHaveBeenCalled()
-    expect(m.draftList).not.toHaveBeenCalled()
   })
 
   it('a calendar is added to the events it reads, named by its own title; with no page of events, it says so', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
+    expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'no-events' })
+    expect(m.afterCallbacks).toHaveLength(0)
+  })
+
+  // The rehearsal, Dec 24: a new guide's page of events starts hidden, and
+  // its first calendar was refused with "This guide has no page for events".
+  it('a calendar given where the page of events is hidden switches it on, says so, and is read', async () => {
+    const events = { id: 'events', label: 'Event', pluralLabel: 'Events', active: false, detailFields: [{ key: 'when', type: 'when', label: 'When' }] }
+    m.listCategoriesUncached.mockResolvedValue([category, events])
+    m.updateCategory.mockResolvedValue({ ...events, active: true })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
+    expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'calendar', given: 'https://shul.example/calendar', turnedOn: 'Events' })
+    expect(m.updateCategory).toHaveBeenCalledWith('philly', 'events', { active: true })
+    expect(m.revalidatePublicContent).toHaveBeenCalledWith({ communities: ['philly'] })
+    await Promise.all(m.afterCallbacks.map((f) => f()))
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ url: 'https://shul.example/calendar' }))
+  })
+
+  it('a page of events that is on already is left alone, and nothing is said of it', async () => {
+    m.listCategoriesUncached.mockResolvedValue([category, { id: 'events', label: 'Event', pluralLabel: 'Events', active: true, detailFields: [{ key: 'when', type: 'when', label: 'When' }] }])
+    m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
+    expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'calendar', given: 'https://shul.example/calendar' })
+    expect(m.updateCategory).not.toHaveBeenCalled()
+  })
+
+  it('a page that couldn’t be switched on: the calendar isn’t added', async () => {
+    m.listCategoriesUncached.mockResolvedValue([category, { id: 'events', label: 'Event', pluralLabel: 'Events', active: false, detailFields: [{ key: 'when', type: 'when', label: 'When' }] }])
+    m.updateCategory.mockResolvedValue(null)
     m.findGiven.mockResolvedValue({ ok: false, why: 'calendar', url: 'https://shul.example/calendar' })
     expect(await (await send({ given: 'shul.example/calendar' })).json()).toEqual({ ok: true, state: 'no-events' })
     expect(m.afterCallbacks).toHaveLength(0)

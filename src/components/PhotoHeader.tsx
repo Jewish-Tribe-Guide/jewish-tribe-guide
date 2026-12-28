@@ -16,10 +16,10 @@ const PHOTO_HEADER_COLOR = '#334155'
  *  is from then. On a phone this renders `children` alone, and the page
  *  keeps its own title. `searchOnPhoto` is kept for its callers and no
  *  longer moves anything. */
-export default function PhotoHeader({ eyebrow, title, children }: { eyebrow?: ReactNode; title: string; searchOnPhoto?: boolean; children: ReactNode }) {
+export default function PhotoHeader({ eyebrow, title, rail, children }: { eyebrow?: ReactNode; title: string; searchOnPhoto?: boolean; /** The page's own menu, for the rail on a computer. */ rail?: ReactNode; children: ReactNode }) {
   const settings = useSiteSettings()
   return (
-    <CategoryBandFrame color={PHOTO_HEADER_COLOR} imageUrl={settings.desktopHeroImage?.url ?? null} hero={<HeroTitle eyebrow={eyebrow} title={title} />}>
+    <CategoryBandFrame color={PHOTO_HEADER_COLOR} imageUrl={settings.desktopHeroImage?.url ?? null} hero={<HeroTitle eyebrow={eyebrow} title={title} />} rail={rail}>
       <div aria-hidden="true" className="hidden h-4 desktop:block" />
       {children}
     </CategoryBandFrame>

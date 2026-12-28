@@ -92,6 +92,10 @@ type Props = {
    *  replaces it: the location sheet, whose box shows the place in use
    *  (Dec 11), as a browser's address bar does. */
   selectOnFocus?: boolean
+  /** With `inlineSuggestions`: a search box (grey, a magnifier) over plain
+   *  rows, each with a pin and a line under its words, in a sheet or a
+   *  window that is the search (Set location, boards T1 and T2, Dec 24). */
+  searchRows?: boolean
 }
 
 // Renders our own input and dropdown over Google's Autocomplete DATA API
@@ -104,7 +108,7 @@ type Props = {
 // inline under the field like everywhere else in this app. This is that same
 // underlying API, just rendered with our own markup, so it's a normal inline
 // dropdown on every screen size.
-export default function AddressInput({ value, onChange, placeholder = 'Address or location', onCoords, onPlaceSelect, includedPrimaryTypes, disableAutocomplete, preferPlaceName, suggestionNote, inlineSuggestions, id, ariaLabel, autoFocus, searchOnMount, listBefore, listAfter, hideSuggestion, selectOnFocus }: Props) {
+export default function AddressInput({ value, onChange, placeholder = 'Address or location', onCoords, onPlaceSelect, includedPrimaryTypes, disableAutocomplete, preferPlaceName, suggestionNote, inlineSuggestions, id, ariaLabel, autoFocus, searchOnMount, listBefore, listAfter, hideSuggestion, selectOnFocus, searchRows }: Props) {
   const near = useCommunityCenter()
   const [authFailed, setAuthFailed] = useState(mapsAuthFailed())
   const [open, setOpen] = useState(false)
@@ -270,23 +274,35 @@ export default function AddressInput({ value, onChange, placeholder = 'Address o
       {/* The input and its ✕ together: an inline list below would otherwise
           put the ✕ halfway down the list. */}
       <div className="relative">
-        <TextInput
-        id={id}
-        aria-label={ariaLabel}
-        autoFocus={autoFocus}
-        type="text"
-        autoComplete="off"
-        value={value}
-        onChange={handleChange}
-        onKeyDown={handleKeyDown}
-        onFocus={(e) => {
-          if (selectOnFocus) e.currentTarget.select()
-          if (suggestions.length > 0) setOpen(true)
-        }}
-        placeholder={resolving ? 'Loading…' : placeholder}
-        disabled={resolving}
-        className={value && !resolving ? 'pr-9' : undefined}
-      />
+        {searchRows && (
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        )}
+        {(() => {
+          const shared = {
+            id,
+            'aria-label': ariaLabel,
+            autoFocus,
+            type: 'text',
+            autoComplete: 'off',
+            value,
+            onChange: handleChange,
+            onKeyDown: handleKeyDown,
+            onFocus: (e: React.FocusEvent<HTMLInputElement>) => {
+              if (selectOnFocus) e.currentTarget.select()
+              if (suggestions.length > 0) setOpen(true)
+            },
+            placeholder: resolving ? 'Loading…' : placeholder,
+            disabled: resolving,
+          }
+          return searchRows ? (
+            <input {...shared} className="h-12 w-full rounded-xl border-2 border-transparent bg-slate-100 pl-11 pr-9 text-[1rem] text-ink placeholder:text-slate-500 focus:border-primary focus:bg-white focus:outline-none" />
+          ) : (
+            <TextInput {...shared} className={value && !resolving ? 'pr-9' : undefined} />
+          )
+        })()}
 
       {value && !resolving && (
         <button
@@ -311,11 +327,31 @@ export default function AddressInput({ value, onChange, placeholder = 'Address o
         if (shown.length === 0 && !extra) return null
         return (
           <div
-            className={`mt-1 overflow-hidden rounded-md border border-slate-200 bg-white ${inlineSuggestions ? 'divide-y divide-slate-100' : 'absolute inset-x-0 top-full z-10 shadow-lg'}`}
+            data-testid="address-suggestions"
+            className={searchRows ? '-mx-5 mt-2' : `mt-1 overflow-hidden rounded-md border border-slate-200 bg-white ${inlineSuggestions ? 'divide-y divide-slate-100' : 'absolute inset-x-0 top-full z-10 shadow-lg'}`}
           >
             {extra && listBefore}
             {shown.map((s) => {
               const note = suggestionNote?.(s.prediction.placeId)
+              if (searchRows) {
+                return (
+                  <button
+                    key={s.prediction.placeId}
+                    type="button"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => selectSuggestion(s)}
+                    className={`flex min-h-[66px] w-full cursor-pointer items-stretch text-left ${suggestions.indexOf(s) === highlighted ? 'bg-slate-100' : 'hover:bg-slate-50'}`}
+                  >
+                    <span className="flex w-[59px] shrink-0 items-center justify-center text-ink">
+                      <PinGlyph />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col justify-center border-b border-slate-200 py-2 pr-4">
+                      <span className="truncate text-[1rem] font-medium text-ink">{s.mainText}</span>
+                      {s.secondaryText && <span className="truncate text-[0.875rem] text-slate-500">{s.secondaryText}</span>}
+                    </span>
+                  </button>
+                )
+              }
               return (
                 <button
                   key={s.prediction.placeId}
@@ -341,6 +377,16 @@ export default function AddressInput({ value, onChange, placeholder = 'Address o
         )
       })()}
     </div>
+  )
+}
+
+/** The pin before an address's row. */
+export function PinGlyph() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+      <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </svg>
   )
 }
 

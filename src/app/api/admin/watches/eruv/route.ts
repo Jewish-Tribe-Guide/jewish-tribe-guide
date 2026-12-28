@@ -9,7 +9,8 @@ import { findEruvStatusPages } from '@/lib/eruvFind'
 import { previewEruv, type PreviewAsk } from '@/lib/eruvSiteRead'
 import { pageRenderer } from '@/lib/renderPage'
 import { enforceRateLimit } from '@/lib/rateLimit'
-import { addWatch, listWatches } from '@/lib/watchStore'
+import { addWatch, getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
+import { answeredCheck, NEWSLETTER_WATCH_CREATOR, newsletterUrl } from '@/lib/newsletter'
 import { runAndRecord } from '@/lib/watchRunner'
 import { ERUV_WEBSITE_CREATOR, eruvWebsiteUrl, eruvWebsiteWatchChanges, isEruvWebsiteWatch } from '@/lib/eruvWebsite'
 import type { EruvJobLoaded } from '@/lib/eruvJob'
@@ -105,6 +106,13 @@ export const POST = adminRead(async (request: Request, { community }) => {
   }
 })
 
+/** A sender an admin took off a place: waiting, marked as answered. */
+async function keepAnswered(community: string, address: string): Promise<void> {
+  const url = newsletterUrl(address)
+  const watch = (await addWatch(community, { kind: 'website', url, resourceId: null, label: address, createdBy: NEWSLETTER_WATCH_CREATOR, active: false })) ?? (await getWatchByUrl(community, url))
+  if (watch) await updateWatch(community, watch.id, { lastCheck: answeredCheck(watch.lastCheck, new Date().toISOString()) })
+}
+
 const link = (v: unknown): string | undefined => (typeof v === 'string' && /^https?:\/\/\S+$/i.test(v.trim()) && v.length <= 600 ? v.trim() : undefined)
 const FINDS = ['status', 'map', 'phone', 'alerts'] as const
 
@@ -146,6 +154,10 @@ async function sourceAction(request: Request, community: { slug: string; timezon
       const read = readEruvEdit(body.edit)
       if (!read.ok) return bad(read.error)
       await updateEruv(community.slug, id, read.edit, eruv)
+      // Its status email taken off: the sender is kept, waiting and marked,
+      // so its next email asks on the listing and never links itself again
+      // (newsletterRun.ts, Dec 24).
+      if ('statusEmail' in read.edit && eruv.statusEmail && read.edit.statusEmail !== eruv.statusEmail) await keepAnswered(community.slug, eruv.statusEmail)
       // A new map address is read at once: nothing else reads it till night,
       // and the public route only serves what's saved.
       if (read.edit.lineUrl && read.edit.lineUrl !== eruv.lineUrl) await readAndSaveMap(community.slug, await one(community.slug, id))

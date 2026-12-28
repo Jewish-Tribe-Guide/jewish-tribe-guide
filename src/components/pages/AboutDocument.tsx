@@ -42,9 +42,8 @@ export default function AboutDocument({ title, eyebrow, body, staysRight }: Prop
   return (
     <main className={`${PAGE_COLUMN} pt-4 ${TAB_BAR_CLEARANCE} desktop:pb-12 desktop:pt-8`}>
       <PageScreenHeader title={title} />
-      <PhotoHeader eyebrow={eyebrow} title={title}>
-        <div data-testid="page-document" className="mb-4 desktop:mb-0 desktop:grid desktop:grid-cols-[240px_minmax(0,760px)] desktop:items-start desktop:gap-10 desktop:pt-3">
-          {contents ? <PageContents items={contents} /> : <div aria-hidden="true" />}
+      <PhotoHeader eyebrow={eyebrow} title={title} rail={contents ? <PageContents items={contents} /> : undefined}>
+        <div data-testid="page-document" className="mb-4 desktop:mb-0 desktop:pt-3">
           <div className="flex flex-col gap-3 desktop:gap-4">
             <h1 className="sr-only desktop:hidden">{title}</h1>
             {eyebrow && <p className="mx-0.5 text-sm font-semibold text-slate-500 desktop:hidden">{eyebrow}</p>}

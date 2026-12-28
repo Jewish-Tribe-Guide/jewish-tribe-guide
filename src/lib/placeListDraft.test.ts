@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { draftList, withCertifier } from './placeListDraft'
+import { draftList, listedShop, withCertifier } from './placeListDraft'
 import type { DraftReach, DraftSubmission } from './placeDraftRun'
 import type { CategoryConfig } from './categories'
 import type { PlaceSync } from './googlePlaces'
@@ -33,7 +33,7 @@ describe('a list given: each place on it, drafted', () => {
     const filed: DraftSubmission[] = []
     const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill', { types: ['restaurant'] })], [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St', food_type: 'Meat' }])
     const count = await draftList(list, base, r, { ...forever, file: async (d) => void filed.push(d) })
-    expect(count).toEqual({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notReached: 0, whole: true })
+    expect(count).toEqual({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: true })
     expect(filed.map((d) => [d.name, d.category, d.details.kosherCert, d.details.t])).toEqual(expect.arrayContaining([['Made-up Bakery', 'restaurant', 'Made-up Vaad', undefined], ['Made-up Grill', 'restaurant', 'Made-up Vaad', 'Meat']]))
     const grill = filed.find((d) => d.name === 'Made-up Grill')!
     expect(grill.draft.sources.kosherCert).toEqual({ from: 'list', url: 'https://vaad.example/list' })
@@ -69,6 +69,51 @@ describe('a list given: each place on it, drafted', () => {
     expect(filed[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'On Another Vaad’s list, which isn’t one of this page’s choices', kind: 'doubt' })
   })
 
+  // Washington, Dec 26: a charity's bakery and its café, each on Maps at its own address, share a website.
+  it('two places on Maps that share a website are two drafts', async () => {
+    const filed: DraftSubmission[] = []
+    const site = { website: 'https://sunflower.example/' }
+    await draftList(list, base, reach([g('1', 'Made-up Sunflower Bakery', site), g('2', 'Cafe Made-up Sunflower', site)], [{ name: 'Made-up Sunflower Bakery' }, { name: 'Cafe Made-up Sunflower' }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => d.name).sort()).toEqual(['Cafe Made-up Sunflower', 'Made-up Sunflower Bakery'])
+  })
+
+  // Washington, Dec 26: a caterer not on Maps was drafted with no address, and the list gives one.
+  it('a place not on Maps is filed with the list’s own address and phone, only as its page writes them', async () => {
+    const filed: DraftSubmission[] = []
+    const page = { url: list.url, body: '<p>Made-up Caterers</p><p>12 Oak Rd</p><p>Phone: (215) 555-0100</p><p>Another Caterer</p>' }
+    const rows = [{ name: 'Made-up Caterers', address: '12 Oak Rd', city: 'Made-up City', state: 'PA', phone: '(215) 555-0100' }, { name: 'Another Caterer', address: '99 Invented Ave', phone: '(215) 555-0199' }]
+    const site = async (name: string) => ({ url: `https://${name.split(' ')[0].toLowerCase()}.example/`, body: `<title>${name}</title>` })
+    await draftList({ ...list, page }, base, reach([], rows, { findSite: vi.fn(async (name: string) => (await site(name)).url), open: vi.fn(async (u: string) => ({ url: u, body: `<title>${u.includes('made-up') ? 'Made-up Caterers' : 'Another Caterer'}</title>`, type: 'html' })) } as never), { ...forever, file: async (d) => void filed.push(d) })
+    const of = (name: string) => filed.find((d) => d.name === name)!
+    expect(of('Made-up Caterers')).toMatchObject({ address: '12 Oak Rd, Made-up City, PA', phone: '(215) 555-0100' })
+    expect(of('Made-up Caterers').draft.sources.address).toEqual({ from: 'list', url: list.url })
+    expect(of('Another Caterer')).toMatchObject({ address: '', phone: '' })
+  })
+
+  // Washington, Dec 26: a summer camp both readings kept, drafted as any restaurant.
+  it('a place on Maps that Google calls neither a food place nor a shop is drafted with that question; a caterer isn’t', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, base, reach([g('1', 'Made-up Camp', { types: ['establishment', 'point_of_interest'] }), g('2', 'Made-up Caterers', { types: ['establishment', 'food'] })], [{ name: 'Made-up Camp' }, { name: 'Made-up Caterers' }]), { ...forever, file: async (d) => void filed.push(d) })
+    const of = (name: string) => filed.find((d) => d.name === name)!.draft.look
+    expect(of('Made-up Camp')[0]).toEqual({ key: 'kind', label: 'A place to go?', why: 'Google Maps doesn’t call it a place that sells food, or a shop', kind: 'doubt' })
+    expect(of('Made-up Caterers').some((l) => l.key === 'kind')).toBe(false)
+  })
+
+  it('a row two readings disagreed about is drafted with that question first', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, base, reach([g('1', 'Made-up Camp')], [{ name: 'Made-up Camp', toGoUnsure: true }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed[0].draft.look[0]).toEqual({ key: 'kind', label: 'A place to go?', why: 'One reading of the list took it for a maker, a supplier or an institution’s own kitchen', kind: 'doubt' })
+  })
+
+  // The owner, Dec 26: a campus dining hall belongs if it's public, and it's hard to know.
+  it('an institution’s own dining hall is drafted with the question for the admin, first; another place has none', async () => {
+    const drafts: DraftSubmission[] = []
+    await draftList(list, base, reach([g('p1', 'Made-up Dining Commons'), g('p2', 'Elm Street Bagels')], [{ name: 'Made-up Dining Commons', host: 'Made-up University' }, { name: 'Elm Street Bagels' }]), { file: async (d) => void drafts.push(d), ...forever })
+    const of = (name: string) => drafts.find((d) => d.name === name)!.draft.look
+    expect(of('Made-up Dining Commons')[0]).toEqual({ key: 'kind', label: 'Open to the public?', why: 'Part of Made-up University: it may serve only its own people', kind: 'doubt' })
+    expect(of('Elm Street Bagels').some((l) => l.key === 'kind')).toBe(false)
+  })
+
   it('past the quick mark a place is filed with its site unread, said as that', async () => {
     const filed: DraftSubmission[] = []
     const r = reach([g('1', 'Made-up Bakery', { website: 'https://bakery.example/' })], [{ name: 'Made-up Bakery' }])
@@ -98,7 +143,7 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
   const options = (c: CategoryConfig | undefined) => c?.detailFields.find((f) => f.key === 'kosherCert')?.options?.map((o) => o.value)
 
   it('is added when it isn’t one, and its places can then say it', async () => {
-    const got = withCertifier([shuls, food], 'Another Vaad')!
+    const [got] = withCertifier([shuls, food], 'Another Vaad')
     expect(got.added).toBe('Another Vaad')
     expect(options(got.category)).toEqual(['Made-up Vaad', 'Another Vaad'])
     // The page it was given isn't changed.
@@ -110,19 +155,98 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
   })
 
   it('one that is a choice already, however it’s written, adds nothing', () => {
-    expect(withCertifier([food], 'Made-up Vaad')).toBeNull()
-    expect(withCertifier([food], 'Made-up Vaad of Greater Made-up City')).toBeNull()
+    expect(withCertifier([food], 'Made-up Vaad')).toEqual([])
+    expect(withCertifier([food], 'Made-up Vaad of Greater Made-up City')).toEqual([])
   })
 
   it('a name that isn’t plainly a certifier’s adds nothing: a page titled Home is no certifier', () => {
-    expect(withCertifier([food], 'Home')).toBeNull()
-    expect(withCertifier([food], 'GoDaddy')).toBeNull()
-    expect(withCertifier([food], '')).toBeNull()
+    expect(withCertifier([food], 'Home')).toEqual([])
+    // One word that only says what such a body does is nobody's name.
+    expect(withCertifier([food], 'Kashrus')).toEqual([])
+    expect(withCertifier([food], 'Kosher')).toEqual([])
+    expect(withCertifier([food], 'Elmtown Kashrus')[0]?.added).toBe('Elmtown Kashrus')
+    expect(withCertifier([food], 'GoDaddy')).toEqual([])
+    expect(withCertifier([food], '')).toEqual([])
     // An agency known here is added by its name.
-    expect(withCertifier([food], 'Star-K')?.added).toBe('Star-K')
+    expect(withCertifier([food], 'Star-K')[0]?.added).toBe('Star-K')
   })
 
   it('a guide with no page that has a hechsher adds nothing', () => {
-    expect(withCertifier([shuls], 'Another Vaad')).toBeNull()
+    expect(withCertifier([shuls], 'Another Vaad')).toEqual([])
+  })
+})
+
+// The rehearsal, Dec 24: a certifier's supermarkets were filed under Food.
+// With a certification field on the page of shops, shown only for a
+// Kosher Store, they go there as Kosher Stores with their certifier.
+describe('a list’s shops, on the page of shops', () => {
+  const cert = (options: string[]) => ({ key: 'kosherCert', type: 'select', label: 'Kosher Certification', holds: 'hechsher', options: options.map((v) => ({ value: v, label: v })), showIf: { field: 'isKosher', equals: 'Kosher Store' } })
+  const shops = {
+    id: 'shops', label: 'Shop', pluralLabel: 'Shops', active: true,
+    detailFields: [{ key: 'isKosher', type: 'select', label: 'Kosher Store', options: [{ value: 'Kosher Store', label: 'Kosher Store' }, { value: 'Kosher Items', label: 'Kosher Items' }] }, cert(['Made-up Vaad']), { key: 'm', type: 'tags', label: 'Kosher items available', countLabel: 'kosher item', showCountInHeader: true }],
+  } as unknown as CategoryConfig
+  const eats = { ...food, detailFields: [...food.detailFields, { key: 'dishes', type: 'tags', label: 'Main dishes', countLabel: 'dish', showCountInHeader: true }] } as unknown as CategoryConfig
+  const rows = [{ name: 'Made-up Market', kind: 'Supermarket' }, { name: 'Made-up Grill', kind: 'Restaurant', food_type: 'Meat' }, { name: 'Made-up Butcher', kind: 'Butcher' }, { name: 'Made-up Bagels', kind: 'Restaurant, Grocery' }]
+  const places = [g('1', 'Made-up Market', { types: ['supermarket'] }), g('2', 'Made-up Grill', { types: ['restaurant'] }), g('3', 'Made-up Butcher'), g('4', 'Made-up Bagels', { types: ['restaurant'] })]
+  const drafted = async (categories: CategoryConfig[]) => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, { ...base, categories }, reach(places, rows), { ...forever, file: async (d) => void filed.push(d) })
+    return Object.fromEntries(filed.map((d) => [d.name, d]))
+  }
+
+  it('what the list calls a shop is one; a shop that is also somewhere to eat isn’t', () => {
+    expect(['Supermarket', 'Butcher', 'Grocery', 'Fish Store', 'Mini Market'].map((kind) => listedShop({ kind }))).toEqual([true, true, true, true, true])
+    expect(['Restaurant', 'Restaurant, Grocery', 'Bakery', 'Cafe, Bagels', 'Caterer', ''].map((kind) => listedShop({ kind }))).toEqual([false, false, false, false, false, false])
+  })
+
+  // Shops stands before Eats, as Grocery stands before Food in a guide.
+  it('shops go to the page of shops as Kosher Stores, with the certifier; everything else to the page of dishes', async () => {
+    const got = await drafted([shops, shuls, eats])
+    expect(Object.fromEntries(Object.entries(got).map(([name, d]) => [name, d.category]))).toEqual({ 'Made-up Market': 'shops', 'Made-up Butcher': 'shops', 'Made-up Grill': 'restaurant', 'Made-up Bagels': 'restaurant' })
+    expect(got['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad', isKosher: 'Kosher Store' })
+    expect(got['Made-up Market'].draft.sources.isKosher).toEqual({ from: 'list', url: 'https://vaad.example/list' })
+    // A restaurant's page has no such gate, and gets no such answer.
+    expect(got['Made-up Grill'].details).toMatchObject({ kosherCert: 'Made-up Vaad', t: 'Meat' })
+    expect(got['Made-up Grill'].details.isKosher).toBeUndefined()
+  })
+
+  // Washington's directory, Dec 26: its kinds are tabs, not words on a
+  // row, and two supermarkets were filed under Food.
+  it('a row whose kind the list doesn’t say is a shop when Google says it is one; and one not on Maps keeps the list’s name', async () => {
+    const filed: DraftSubmission[] = []
+    const unsaid = [{ name: 'Made-up Market', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St' }, { name: 'Elm Caterers', address: '9 Far Rd' }]
+    const r = reach([g('1', 'Made-up Market', { types: ['supermarket', 'grocery_or_supermarket'] }), g('2', 'Made-up Grill', { types: ['restaurant'] })], unsaid, { findSite: vi.fn(async () => null) })
+    await draftList(list, { ...base, categories: [shops, shuls, eats] }, r, { ...forever, file: async (d) => void filed.push(d) })
+    const by = Object.fromEntries(filed.map((d) => [d.name, d]))
+    expect(by['Made-up Market'].category).toBe('shops')
+    expect(by['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad', isKosher: 'Kosher Store' })
+    expect(by['Made-up Grill'].category).toBe('restaurant')
+    // Never "Elm Caterers, 9 Far Rd" for a name.
+    expect(Object.keys(by).some((n) => n.includes(','))).toBe(false)
+  })
+
+  // Washington's directory, Dec 26: one business listed by its counters.
+  it('a business the list names as a bakery and as a supermarket is one draft, on the page of shops', async () => {
+    const filed: DraftSubmission[] = []
+    const counters = [{ name: 'Made-up Market Bakery', kind: 'Bakery', address: '1 Elm St' }, { name: 'Made-up Market', kind: 'Supermarket', address: '1 Elm St' }]
+    await draftList(list, { ...base, categories: [shops, shuls, eats] }, reach([g('1', 'Made-up Market', { types: ['supermarket'] })], counters), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => [d.name, d.category])).toEqual([['Made-up Market', 'shops']])
+  })
+
+  it('a row that names only a supermarket’s bakery is still filed as the supermarket Google says it is', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, { ...base, categories: [shops, shuls, eats] }, reach([g('1', 'Made-up Market', { types: ['bakery', 'supermarket', 'grocery_or_supermarket'] }), g('2', 'Made-up Bakery', { types: ['bakery'] })], [{ name: 'Made-up Market Bakery', kind: 'Bakery', address: '1 Elm St' }, { name: 'Made-up Bakery', kind: 'Bakery', address: '2 Elm St' }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(Object.fromEntries(filed.map((d) => [d.name, d.category]))).toEqual({ 'Made-up Market': 'shops', 'Made-up Bakery': 'restaurant' })
+  })
+
+  it('where the page of shops has no certification field, they stay on the one page that has, as before', async () => {
+    const plain = { ...shops, detailFields: shops.detailFields.filter((f) => f.key !== 'kosherCert') } as unknown as CategoryConfig
+    const got = await drafted([plain, shuls, eats])
+    expect(Object.values(got).map((d) => d.category)).toEqual(['restaurant', 'restaurant', 'restaurant', 'restaurant'])
+  })
+
+  it('a new certifier becomes a choice on every page that has the field', () => {
+    const added = withCertifier([shops, shuls, eats], 'Another Vaad')
+    expect(added.map((a) => [a.category.id, a.category.detailFields.find((f) => f.key === 'kosherCert')?.options?.map((o) => o.value)])).toEqual([['shops', ['Made-up Vaad', 'Another Vaad']], ['restaurant', ['Made-up Vaad', 'Another Vaad']]])
   })
 })

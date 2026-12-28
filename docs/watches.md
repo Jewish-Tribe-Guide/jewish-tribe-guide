@@ -48,11 +48,11 @@ Nine jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** pages with minyanim, named hours or bikur cholim fields, which have jobs of their own (`hoursJob.ts`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
 | **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
 | **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes, and listed dishes no longer on a menu read whole (text or PDF, not photos), waiting on Main dishes; nothing is taken off without an admin | Automatic once the place has a menu link |
-| **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`) | Keystone-K's, KCL's and Mekor's lists | The hechsher field, and new places on a list (to the `restaurant` page for now) | Code for each list (below) |
+| **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`); with two (Food, and a page of shops that has one, Dec 24), a shop goes on the page of shops and anything else on the other (`hechsherPage`) | Keystone-K's, KCL's and Mekor's lists, each by code written for it; and, since Dec 24, any other list of places an admin gives in the Add box (`placeListWatch.ts`, `placeListRun.ts`): its page is fingerprinted each night and read by the AI (`readPlaceList`) only when its words change, a night's read for each piece of a long list | The hechsher field, and new places on a list (the three known lists: to the `restaurant` page for now; a given list: to the first shown page with a hechsher field). A given list sends To do a draft for each place on it the guide lacks (at most 10 a night, their own sites unread; the rest the next night) and one card for each place that says its certifier and is no longer on it, to take the certifier off or keep it. A reading that wasn't whole, or that gave a name the page's words don't have, never says a place left; nor one where over half its places look gone at once (the page changed). One not whole is read once more the next night, then waits for the page to change | Code for each of the three (below); any other list by giving its address in the Add box, which names it for its certifier and adds the certifier to the hechsher field's choices. It shows in Places under Lists, with Remove  **Since Dec 25–26, on dev, all three of Philly's lists run on that one reader** (`docs/design.md`; `placeIdentity.ts` says which place a row is; `listHandRules.ts` holds its rules written by hand): a list may name a certifier for each place (Mekor's), be a file behind a link, or be bare names that only confirm (KCL's). Live's three still run on the readers written for them until their rows are moved. |
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment"); a section's notes come from the page that gives its hours, and from another page only when none of the place's pages does (Dec 21) | Automatic page search, or an admin gives the page |
 | **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes, and (since Dec 23, on this branch) hospitals Refuah has near the community that the guide lacks, each sent to the admin as a new hospital with Refuah's help for it and Google's place (`refuahSuggestRun.ts`; a few a night, never one suggested before) | Automatic: matched to the nearest Refuah page each day, when the names are one hospital's as well (`refuahMatchRun.ts`, `sameHospitalName`); a hospital next door under another name waits |
 | **Eruv status and map** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails; its map file each night | Up or down, and its Map line; turned off on Watches, or per page on the Status or Map field, none of them is read | An admin gives the page or sender |
-| **Events** | The first shown page with a **When**-type field (`eventsPageOf`); runs only while there is one | Calendars and events pages the admin adds on the job page, the watch's own, not a place's (a shul's, a school's, a city's); by code first: an iCal feed the page links or embeds, else the page's own events (`eventsRun.ts`); else a page of words with written dates is drawn in a browser and read by the AI, only when its words change (or on Check now), one AI read from the nightly budget. The AI copies each event's name, day as written and times; our code works out the date, and only a written month and day count (`eventsPageReader.ts`, Dec 8). An event the AI left out is never filed as gone | Nothing on its own: a new event, one whose time moved, and one gone from its calendar each go to To do. Left out: services, minyanim, anything every week (classes too), members-only events and days the place is closed ("Building Closed", Dec 8) (`eventsWatch.ts`). The host is the one place whose website is the source's site; its address is the event's, as calendars give none. The event's own page goes in the Events page's one link-type field (Event page), never the calendar page itself; a new or changed one waits in To do as "Its event page has a change" (Dec 8) | An admin, "+ Add a source": a page, or a newsletter's email address (an events-only newsletter, or a shul's with its events turned back on). Each newsletter read for events is listed among the sources, ✕ turning off its events only (Dec 7). A shul's newsletter and a post sent with "+ Add" propose one-time events too (`messageEvents.ts`, Dec 7): the AI copies the day as written and our code works out the date; same rules, and none twice (a source skips any event waiting in To do but its own with the same name and day). One that may be the same as a listed or waiting one (same day, and the same host or a close name, unless both starts are over an hour apart) is filed with a flag for the admin, never skipped (`maySameEventAs`) |
+| **Events** | The first shown page with a **When**-type field (`eventsPageOf`); runs only while there is one. A calendar given to the Add box where that page is hidden switches it on (Dec 25) | Calendars and events pages the admin adds on the job page, the watch's own, not a place's (a shul's, a school's, a city's); by code first: an iCal feed the page links or embeds, else the page's own events (`eventsRun.ts`); else a page of words with written dates is drawn in a browser and read by the AI, only when its words change (or on Check now), one AI read from the nightly budget. The AI copies each event's name, day as written and times; our code works out the date, and only a written month and day count (`eventsPageReader.ts`, Dec 8). An event the AI left out is never filed as gone | Nothing on its own: a new event, one whose time moved, and one gone from its calendar each go to To do. Left out: services, minyanim, anything every week (classes too), members-only events and days the place is closed ("Building Closed", Dec 8) (`eventsWatch.ts`). The host is the one place whose website is the source's site; its address is the event's, as calendars give none. The event's own page goes in the Events page's one link-type field (Event page), never the calendar page itself; a new or changed one waits in To do as "Its event page has a change" (Dec 8) | An admin, "+ Add a source": a page, or a newsletter's email address (an events-only newsletter, or a shul's with its events turned back on). Each newsletter read for events is listed among the sources, ✕ turning off its events only (Dec 7). A shul's newsletter and a post sent with "+ Add" propose one-time events too (`messageEvents.ts`, Dec 7): the AI copies the day as written and our code works out the date; same rules, and none twice (a source skips any event waiting in To do but its own with the same name and day). One that may be the same as a listed or waiting one (same day, and the same host or a close name, unless both starts are over an hour apart) is filed with a flag for the admin, never skipped (`maySameEventAs`) |
 | **Broken links** | Every link no other job reads | Opens it every Sunday | Nothing; a dead link goes to To do | Automatic |
 
 What every job has in common:
@@ -61,6 +61,10 @@ What every job has in common:
   fingerprinted each morning for nothing; the AI reads only a page whose
   words changed (`listingPageWatch.ts`, `menuWatch.ts`). A capped number
   of AI reads per night; past the cap, the rest wait for the next night.
+  A shul's page that could give a time by date (a calendar, a file,
+  pictures, or words naming a day still to come, `pageDates.ts`) is also
+  read when a new week comes into view; a page of usual times only is
+  read when its words change and not before (Dec 28).
   A page drawn in a browser, or one that turns its reviews (Mike's), reads
   as changed every night. So a menu re-read keeps any dish the last
   reading quoted whose words are still on the page (`keepStillOnPage`,
@@ -84,6 +88,26 @@ What every job has in common:
   week's, and a day it leaves out has no minyan; a time or two goes to an
   admin as a question; a newsletter never changes the usual times (item
   82, Dec 3).
+- **A newsletter links itself to its place** (Dec 24). A newsletter from
+  a sender nobody has linked is linked, without a question in To do, when
+  its address is at exactly one place's own website: the same host,
+  "www." or not (`ownSitePlace` in `newsletter.ts`, `linkItself` in
+  `newsletterRun.ts`), and the receiving server found that domain really
+  sent it (`emailAuth.ts`). That email is then read for the place. Never
+  by a mail provider's address (Gmail, Outlook), a mailing service's or a
+  host many places share; two places on one site, or none, is no link.
+  Otherwise it waits in To do with a guess, as before. A place of any
+  kind, in any community. For a place with a Status-type field (an eruv)
+  the sender becomes where its status comes from, as "Link it" on its
+  listing does, and that email is read for the status, which goes live as
+  any status email does (the user, Dec 24: "eruv should do it like any
+  other category"); only when nothing gives its status yet, by page or
+  email. What the email says still waits in To do. It
+  shows on the place like one an admin linked, and is stopped there the
+  same way. A sender an admin answered about is never linked this way: a
+  place's, events only and ignored are left alone, and one taken off (a status email
+  emptied on its listing too) or put back in To do is marked (`answered`
+  on its watch) and asks again at its next email.
 - **A shul's Shabbos is read again on Friday afternoon.** Every hour from
   noon until an hour before candle lighting, local, a shul with no
   Shabbos for this week yet is read again, if its own pages gave one
@@ -154,14 +178,29 @@ food and mikvahs from the templates:
   read for what Google lacks; a shul's schedule page searched for from its
   website; menus once a menu link exists; mikvah pages; Refuah's hospitals
   (if Refuah covers the city); broken links.
-- **Needs the admin:** eruv pages and senders; newsletters (since Dec 7
-  a new sender waits in To do for its place, or events only); a page the automatic search didn't find.
-- **Doesn't work at all:** kosher lists. Keystone-K, KCL and Mekor each
-  have a reader written for their page, and new places they find are
-  filed into Philly's Food page by its address (`kosherJob.ts:128`).
-  "Add a kosher list" accepts any address, but any list other than those
-  three is only watched for *the page changing*: the admin gets "the page
-  changed", not "this place lost its hechsher".
+- **Needs the admin:** eruv pages, and an eruv's sender when its address isn't at the eruv's own website; signing up to a
+  newsletter, and saying whose it is when its address isn't at the
+  place's own website (since Dec 24 one that is links itself; else, since
+  Dec 7, a new sender waits in To do for its place, or events only); a page the automatic search didn't find.
+- **Kosher lists: works once the admin gives the list** (since Dec 24).
+  The Add box takes a page for a list when it gives 8 or more street
+  addresses, or names 12 or more places a line each with Meat, Dairy or
+  Parve beside the name (`looksLikeList`; a list of names and towns
+  with neither is still taken for one place).
+  A certifier's list given in the Add box is kept (Places, under Lists)
+  and read by the AI the day it's given and on any night its words
+  change (`placeListRun.ts`): a place that joined it arrives in To do as
+  a draft, and a place in the guide that says its certifier and is no
+  longer on it gets a card to take the certifier off or keep it. No
+  agency or page is named in that code: whose list it is comes from the
+  watch, and where its places go from the hechsher field. What it
+  doesn't do: change Meat or Dairy on a place the guide has, or notice a
+  place that's on the list under a quite different name (the card says
+  to check). Keystone-K, KCL and Mekor keep the readers written for
+  their pages, which still file new places into Philly's Food page by
+  its address (`kosherJob.ts:128`). Not yet tried on a real list night
+  after night: the reader's score on lists is from the Dec 21-23 trials,
+  on a single reading each.
 - **Unknown:** how well the shul reader does on sites it has never seen.
   See below.
 

@@ -18,6 +18,8 @@ const m = vi.hoisted(() => ({
   sendNewListingNotification: vi.fn(),
   sendClosureNotification: vi.fn(),
   runWalkRoutesAfterChange: vi.fn(),
+  keepPagesRead: vi.fn(),
+  pageBaseline: vi.fn(),
   revalidateTag: vi.fn(),
   afterCallbacks: [] as Array<() => unknown>,
   ReviewEditError: class ReviewEditError extends Error {},
@@ -50,6 +52,7 @@ vi.mock('@/lib/subscriberEmail', () => ({
   sendClosureNotification: m.sendClosureNotification,
 }))
 vi.mock('@/lib/siteUrl', () => ({ siteUrl: () => 'https://site.test' }))
+vi.mock('@/lib/hoursJobRun', () => ({ keepPagesRead: m.keepPagesRead, pageBaseline: m.pageBaseline }))
 vi.mock('@/lib/walkRouteJob', () => ({ runWalkRoutesAfterChange: m.runWalkRoutesAfterChange }))
 
 const { PATCH } = await import('./route')
@@ -395,5 +398,41 @@ describe('PATCH /api/admin/submissions/:id — Google sync after approval', () =
     await patch({ status: 'approved' })
     await runAfter()
     expect(m.revalidateTag).not.toHaveBeenCalled()
+  })
+})
+
+// Washington's rehearsal, Dec 27: two shuls of three had nothing reading
+// their times, because the page Add read wasn't kept for the nightly run.
+describe('a new place approved, whose times were read from its own site', () => {
+  const draft = { given: 'Made-up Shul', sources: {}, look: [], pages: [{ url: 'https://madeupshul.example/davening', job: 'times' }] }
+  it('keeps the pages they were read from as its sources, with its website', async () => {
+    m.approveSubmission.mockResolvedValue(submission('create', { payload: { name: 'Made-up Shul', draft } }))
+    m.getResourceRowById.mockResolvedValue({ id: 'res1', name: 'Made-up Shul', category: 'synagogue', details: { website: 'https://madeupshul.example/' } })
+    m.getCategoryById.mockResolvedValue({ pluralLabel: 'Synagogues', detailFields: [{ key: 'website', type: 'url', label: 'Website' }] })
+    m.pageBaseline.mockReturnValue({ job: 'times', listedAs: 'as-approved' })
+    expect((await patch({ status: 'approved' })).status).toBe(200)
+    await runAfter()
+    // Approved as it was read: with the baseline, so its first night doesn't read the page again.
+    expect(m.keepPagesRead).toHaveBeenCalledWith('ues', { id: 'res1', name: 'Made-up Shul' }, 'https://madeupshul.example/', draft.pages, { job: 'times', listedAs: 'as-approved' })
+  })
+
+  it('one the admin changed before approving has no baseline: its pages are compared with it tonight', async () => {
+    m.approveSubmission.mockResolvedValue(submission('create', { payload: { name: 'Made-up Shul', draft } }))
+    m.getResourceRowById.mockResolvedValue({ id: 'res1', name: 'Made-up Shul', category: 'synagogue', details: {} })
+    m.getCategoryById.mockResolvedValue({ pluralLabel: 'Synagogues', detailFields: [] })
+    await patch({ status: 'approved', payload: { name: 'Made-up Shul', details: {} } })
+    await runAfter()
+    expect(m.keepPagesRead).toHaveBeenCalledWith('ues', { id: 'res1', name: 'Made-up Shul' }, null, draft.pages, null)
+    expect(m.pageBaseline).not.toHaveBeenCalled()
+  })
+
+  it('does nothing for a place with no pages on its draft, an edit, or one turned down', async () => {
+    await patch({ status: 'approved' })
+    m.approveSubmission.mockResolvedValue(submission('update', { payload: { draft } }))
+    await patch({ status: 'approved' })
+    m.rejectSubmission.mockResolvedValue(submission('create', { payload: { draft } }))
+    await patch({ status: 'rejected' })
+    await runAfter()
+    expect(m.keepPagesRead).not.toHaveBeenCalled()
   })
 })

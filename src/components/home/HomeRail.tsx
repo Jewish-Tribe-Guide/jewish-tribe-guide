@@ -21,6 +21,8 @@ const MORE = 'mt-4 inline-block text-[0.9375rem] text-primary hover:underline'
 export default function HomeRail({
   rightNow,
   actions,
+  menu,
+  yourPlaces = true,
   zmanim,
   categories,
   communitySlug,
@@ -31,6 +33,11 @@ export default function HomeRail({
   /** Right now, the rail's first box (the user, Dec 16). */
   rightNow: ReactNode
   actions: ReactNode
+  /** A page's own menu ("On this page"), over Right now: on a page that
+   *  isn't the home (PageRail). */
+  menu?: ReactNode
+  /** False where the rail is the page's own (its menu): no Your places. */
+  yourPlaces?: boolean
   zmanim: ZmanimData | null
   categories: CategoryConfig[]
   communitySlug: string
@@ -44,9 +51,10 @@ export default function HomeRail({
       {/* At the rail's right edge, where Right now's box ends (the user,
           Dec 24: they "don't extend to end of right now"). */}
       <div className="flex items-center justify-end gap-2 [&_button]:!border [&_button]:!border-slate-200 [&_button]:!bg-surface [&_button]:!px-4 [&_button]:!py-2 [&_button]:!shadow-none [&_button:hover]:!bg-slate-100">{actions}</div>
+      {menu && <section className={BOX} data-testid="rail-menu">{menu}</section>}
       {rightNow && <section className={`${BOX} [&_h2]:!text-[1.25rem] [&_h2]:!font-extrabold`} data-testid="rail-right-now">{rightNow}</section>}
       <ComingUp zmanim={zmanim} timezone={timezone} now={now} href={zmanimHref} />
-      <YourPlaces communitySlug={communitySlug} now={now} from={from} />
+      {yourPlaces && <YourPlaces communitySlug={communitySlug} now={now} from={from} />}
     </aside>
   )
 }

@@ -3,7 +3,8 @@ import type { CategoryCapabilities, CategoryField } from './categories'
 // ── Events, a page every community has (Dec 5) ──────────────────────────────
 // An event is its own listing on a page with a When field (whenField.ts), so
 // it's edited like any listing: Places, Edit listing, To do. The site gives
-// every community that page, hidden until its admin turns it on; it can then
+// every community that page, hidden until its admin turns it on or gives the
+// Add box a calendar (which switches it on, Dec 25); it can then
 // be a bottom tab like any page (MobileTabsEditor). Nothing in code treats it
 // as special: it is an ordinary page with these fields, which an admin can
 // rename, change or hide.

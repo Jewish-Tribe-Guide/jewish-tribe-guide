@@ -148,6 +148,15 @@ html {
   html:has([data-home-desktop]) [data-site-header] {
     display: none;
   }
+  /* A page with no map has the home's three columns (CategoryBandFrame's
+   * `data-rail-page`, Dec 24): its own <main>, a narrow centred column
+   * for a phone, is the full width, the middle column and the rail in it. */
+  html:has([data-rail-page]) main:has([data-rail-page]) {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: 0;
+    padding-top: 0;
+  }
   /* A category page has none either (board P5, Dec 16): its search row
    * carries them, as the home's does (GenericDirectory). What sticks to
    * the top of the window then sticks to the top, not under a header
@@ -156,6 +165,17 @@ html {
     display: none;
   }
   html:has([data-category-top]) {
+    --chrome-top: 0px;
+  }
+}
+
+/* Where the rail shows, it carries Set location and Tell us, so the site
+ * header's bar is gone, as on the home; narrower, the bar stays. */
+@media (min-width: 1280px) and (min-height: 640px) {
+  html:has([data-rail-page]) [data-site-header] {
+    display: none;
+  }
+  html:has([data-rail-page]) {
     --chrome-top: 0px;
   }
 }

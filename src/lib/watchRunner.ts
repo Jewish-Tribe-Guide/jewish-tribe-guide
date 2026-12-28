@@ -19,6 +19,8 @@ import { isEruvWebsiteWatch } from './eruvWebsite'
 import { runEruvWebsiteWatch } from './eruvWebsiteRun'
 import { isEventsSourceWatch } from './eventsSource'
 import { runEventsSource } from './eventsRun'
+import { isPlaceListWatch } from './placeListWatch'
+import { runPlaceListWatch } from './placeListRun'
 
 // Runs a watch and records how it went (watches.ts has the rules). Shared by
 // the daily cron and the admin tab's "Check now". Server-only.
@@ -46,6 +48,11 @@ export async function runWatch(
       const error = quietError(watch.pageChangedAt ?? null, watch.createdAt ?? new Date(now).toISOString(), now)
       return error ? { ok: false, error } : { ok: true, filed: watch.lastFiled ?? 0 }
     }
+    // A list on the general list reader, however it got there: one an
+    // admin gave in Add's box, or one moved off the reader written for
+    // it. Asked first: Mekor's and KCL's readers are chosen by the list's
+    // address, which doesn't change when a list is moved (Dec 25).
+    if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full })
     if (watch.kind === 'keystone_list') {
       const run = await runKeystoneWatch(watch.communityId, watch.url, { closedBefore: watch.lastCheck?.closedOnGoogle, now })
       return run.ok ? { ok: true, filed: run.filed, check: { ...listCheck(run), listRead: run.listRead, ...closedOf(run) } } : { ok: false, error: run.error }

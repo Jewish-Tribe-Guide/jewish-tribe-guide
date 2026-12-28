@@ -369,7 +369,7 @@ describe('SiteSettingsEditor — Home page', () => {
 })
 
 describe('SiteSettingsEditor — the header', () => {
-  // Feedback moved to the Forms tab (FeedbackEditor.test.tsx). The name and
+  // Feedback's own settings went with its page (Dec 24). The name and
   // logo came back from Settings (the user, Nov 4: "Why does settings have
   // name and logo there? Versus site"): they're the header's.
   it('the phone’s tabs have no count beside them', async () => {
@@ -390,11 +390,11 @@ describe('SiteSettingsEditor — the header', () => {
     expect(sentBody()).toEqual({ name: 'Philly Jewish Guide' })
   })
 
-  // Forms saves the feedback form on its own. This draft may hold what it
-  // was before, so sending it whole put it back.
+  // Another screen saves the home's words on its own. This draft may hold
+  // what they were before, so sending it whole put them back.
   it('saves only what changed here', async () => {
     const user = userEvent.setup()
-    await renderEditor({ ...SITE_SETTINGS_DEFAULTS, name: 'Old name', feedbackHeading: 'Old heading' })
+    await renderEditor({ ...SITE_SETTINGS_DEFAULTS, name: 'Old name', heroTitle: 'Old heading' })
     const top = screen.getByRole('region', { name: 'Header' })
     await user.click(within(top).getByRole('button', { name: 'Map' }))
     await user.click(within(top).getAllByRole('button', { name: 'Take Map off' })[0]!)

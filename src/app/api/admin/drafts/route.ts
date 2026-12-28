@@ -2,27 +2,26 @@ import { after } from 'next/server'
 import { adminRead } from '@/lib/adminRoute'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { canAskGoogle } from '@/lib/googlePlaces'
-import { websiteKeyOf } from '@/lib/googleJob'
 import { draftFieldsOf, readDraft } from '@/lib/placeDraft'
-import { draftReach, fillDraft, findGiven, type DraftReach, type DraftSubmission, type FoundPlace, type KnownPlace } from '@/lib/placeDraftRun'
+import { draftReach, fillDraft, findGiven, lookAtGiven } from '@/lib/placeDraftRun'
+import { fillDraftUnread as unread, knownPlace as known, withSaid } from '@/lib/placeDraftParts'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
 import { listPendingSubmissions, submitListingCreate } from '@/lib/submissionStore'
-import { draftList, withCertifier } from '@/lib/placeListDraft'
+import { withCertifier } from '@/lib/placeListDraft'
+import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
 import { updateCategory } from '@/lib/categoryStore'
 import { revalidatePublicContent } from '@/lib/revalidateContent'
-import { readPlaceList } from '@/lib/placeListRead'
 import { agencyNamed } from '@/lib/kosherAgencies'
 import { isKosherListWatch } from '@/lib/kosherListWatch'
 import { EVENTS_SOURCE_CREATOR } from '@/lib/eventsSource'
 import { previewEventsSource } from '@/lib/eventsRun'
 import { whenFieldOf } from '@/lib/whenField'
-import { addWatch, listWatches } from '@/lib/watchStore'
+import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
+import { NO_PLACES_READ } from '@/lib/placeListRun'
 import { runAndRecord } from '@/lib/watchRunner'
 import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
-import type { CategoryConfig } from '@/lib/categories'
-import type { Community } from '@/lib/communityStore'
 
 // /api/admin/drafts — a whole draft listing from one thing given (Dec 24;
 // placeDraftRun.ts). The user: "an admin gives one thing and approves a
@@ -40,9 +39,10 @@ import type { Community } from '@/lib/communityStore'
 //   source, and its events arrive in To do as they always have;
 // - a list the nightly job knows how to read (Keystone-K's, Mekor
 //   Habracha's, KCL's) is added for it to read, as Lists' own Add does;
-// - any other list of places is read now, and each place the guide lacks
-//   is drafted (placeListDraft.ts). It isn't read again after that.
-// Both show in Places, under Lists, but for the last.
+// - any other list of places is kept too, and read now by the AI
+//   (placeListRun.ts): each place the guide lacks is drafted
+//   (placeListDraft.ts), and it is read again each night its words change.
+// All three show in Places, under Lists.
 //
 // GET: the drafts waiting in To do, for the Add box's "Sent today".
 //
@@ -57,44 +57,40 @@ export const maxDuration = 300
 /** The reading, given this long; then what Google gave is filed alone. */
 const READ_MS = 240_000
 const LIMIT = { limit: 30, windowSec: 600 }
-
-const known = (id: string, name: string, details: Record<string, unknown> | null | undefined, category: CategoryConfig | undefined): KnownPlace => {
-  const d = details ?? {}
-  const key = category ? websiteKeyOf(category) : undefined
-  const placeId = d.verifiedPlaceId ?? d.placeId
-  return { id, name, placeId: typeof placeId === 'string' ? placeId : null, website: key && typeof d[key] === 'string' ? (d[key] as string) : null }
-}
-
-/** The draft with Google's facts alone, when the reading ran out of time:
- *  the site is said to be unread, not to have refused. */
-async function unread(found: FoundPlace, community: Community, reach: DraftReach): Promise<DraftSubmission> {
-  const d = await fillDraft({ ...found, home: null }, { community }, { ...reach, open: async () => null })
-  const said = (why: string) => why.replace('It wouldn’t open, so nothing was read from it', 'Reading it took too long, so nothing was read from it').replace('Its website wouldn’t open', 'Its website took too long to read')
-  return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
-}
-
-/** A list's places are read in full until this long after it was given,
- *  then filed with their own sites unread, and none started after the stop. */
-const LIST_QUICK_MS = 150_000
-const LIST_STOP_MS = 225_000
+// A look is one page opened at most, and one is made per thing typed.
+const LOOK_LIMIT = { limit: 120, windowSec: 600 }
 
 export const POST = adminRead(async (request: Request, { community, admin }) => {
-  const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown; look?: unknown; note?: unknown } | null
   const given = typeof body?.given === 'string' ? body.given.trim().slice(0, 500) : ''
   if (!given) return Response.json({ ok: false, errors: ['Nothing was given.'] }, { status: 400 })
+  // What the admin wrote beside it: kept with each draft, for To do.
+  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : ''
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey || !canAskGoogle()) return Response.json({ ok: false, errors: ['The readers aren’t set up here.'] }, { status: 503 })
+  // A look before sending (the green line): files nothing, asks Google
+  // nothing, and opens the page only when a website was given.
+  if (body?.look === true) {
+    const slow = await enforceRateLimit(request, 'admin-draft-look', LOOK_LIMIT)
+    if (slow) return slow
+    const peek = draftReach(apiKey, community)
+    try {
+      return Response.json({ ok: true, look: await lookAtGiven(given, peek.open, peek.pageIs) })
+    } finally {
+      await peek.close?.().catch(() => {})
+    }
+  }
   const limited = await enforceRateLimit(request, 'admin-draft', LIMIT)
   if (limited) return limited
 
   const [categories, rows, pending] = await Promise.all([listCategoriesUncached(community.slug), listResourcesForAdmin(community.slug), listPendingSubmissions(community.slug)])
   const byId = new Map(categories.map((c) => [c.id, c]))
-  const listed = rows.filter((r) => r.status === 'approved' || r.status === 'archived').map((r) => known(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category)))
+  const listed = rows.filter((r) => r.status === 'approved' || r.status === 'archived').map((r) => known(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone }))
   const waiting = pending
     .filter((s) => s.operation === 'create' && s.target_type === 'listing')
     .map((s) => {
-      const p = s.payload as { name?: string; category?: string; details?: Record<string, unknown> }
-      return known(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''))
+      const p = s.payload as { name?: string; category?: string; address?: string; phone?: string; details?: Record<string, unknown> }
+      return known(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''), { address: p.address, phone: p.phone })
     })
 
   const reach = draftReach(apiKey, community)
@@ -108,7 +104,18 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       const same = (a: string) => a.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '') === url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '')
       if (watches.some((w) => w.active && same(w.url))) return Response.json({ ok: true, state: 'have-list' })
       if (got.why === 'calendar') {
-        if (!categories.some((c) => c.active !== false && whenFieldOf(c))) return Response.json({ ok: true, state: 'no-events' })
+        // Every guide has a page of events, hidden until it's wanted
+        // (eventsPage.ts). Giving a calendar is wanting it: the page is
+        // switched on, and the answer says so (the rehearsal, Dec 24: a
+        // new guide refused its first calendar).
+        let turnedOn: string | undefined
+        if (!categories.some((c) => c.active !== false && whenFieldOf(c))) {
+          const hidden = categories.find((c) => whenFieldOf(c))
+          const on = hidden && (await updateCategory(community.slug, hidden.id, { active: true }))
+          if (!on) return Response.json({ ok: true, state: 'no-events' })
+          await revalidatePublicContent({ communities: [community.slug] })
+          turnedOn = on.pluralLabel || on.label
+        }
         after(async () => {
           try {
             const read = await previewEventsSource(community.slug, url)
@@ -118,7 +125,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
             reportServerError('[admin/drafts] could not add the calendar:', err)
           }
         })
-        return Response.json({ ok: true, state: 'calendar', given: url })
+        return Response.json({ ok: true, state: 'calendar', given: url, ...(turnedOn ? { turnedOn } : {}) })
       }
       // A list the nightly job reads with its own tested reader.
       if (isKosherListWatch({ kind: kindForUrl(url), url })) {
@@ -132,30 +139,35 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
         })
         return Response.json({ ok: true, state: 'list-added', name: got.name, given: url })
       }
+      // Any other list of places: kept, and read now by the reader every
+      // list gets (placeListRun.ts). Each place the guide lacks is drafted,
+      // and the list is read again each night its words change.
       const who = agencyNamed(`${got.name} ${url}`)?.agency ?? got.name
-      const started = Date.now()
-      const page = got.home
-      handed = true
       after(async () => {
         try {
           // Its certifier becomes one of the page's choices, so its places
           // can say it (placeListDraft's withCertifier). The one thing this
           // route changes that a visitor can see: a new choice to filter by.
           const more = withCertifier(categories, who)
-          if (more) {
-            await updateCategory(community.slug, more.category.id, { fields: more.category.detailFields })
-            await revalidatePublicContent({ communities: [community.slug] })
+          for (const page of more) await updateCategory(community.slug, page.category.id, { fields: page.category.detailFields })
+          if (more.length) await revalidatePublicContent({ communities: [community.slug] })
+          const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
+          if (!added) return
+          const { outcome } = await runAndRecord(added, undefined, undefined, { full: true })
+          // Taken for a list, and not one place could be read from it (a
+          // directory of certifiers, given in a city never read, Dec 26):
+          // not kept as a source that fails every night, and the choice
+          // added for it is taken back.
+          if (!outcome.ok && outcome.error === NO_PLACES_READ) {
+            await removeWatch(community.slug, added.id)
+            for (const page of more) {
+              const was = categories.find((c) => c.id === page.category.id)
+              if (was) await updateCategory(community.slug, was.id, { fields: was.detailFields })
+            }
+            if (more.length) await revalidatePublicContent({ communities: [community.slug] })
           }
-          await draftList(
-            { who, url, page },
-            { community, categories: more ? categories.map((c) => (c.id === more.category.id ? more.category : c)) : categories, listed, waiting },
-            { ...reach, readList: (w, u, text) => readPlaceList(w, u, text, { apiKey }) },
-            { quickAfter: started + LIST_QUICK_MS, stopAfter: started + LIST_STOP_MS, file: async (d) => void (await submitListingCreate(community.slug, d)) },
-          )
         } catch (err) {
-          reportServerError('[admin/drafts] could not draft the list:', err)
-        } finally {
-          await reach.close?.().catch(() => {})
+          reportServerError('[admin/drafts] could not read the list:', err)
         }
       })
       return Response.json({ ok: true, state: 'list', name: who, given: url })
@@ -172,7 +184,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       try {
         const timedOut = new Promise<null>((done) => setTimeout(() => done(null), READ_MS))
         const filled = (await Promise.race([fillDraft(found, { community, shortExamples }, reach).catch((err) => (reportServerError('[admin/drafts] reading failed:', err), null)), timedOut])) ?? (await unread(found, community, reach))
-        await submitListingCreate(community.slug, filled)
+        await submitListingCreate(community.slug, withSaid(filled, note))
       } catch (err) {
         reportServerError('[admin/drafts] could not file the draft:', err)
       } finally {

@@ -1255,11 +1255,60 @@ describe('reading a shul’s regular times', () => {
     const changed = readingMemo(nextDay.used())
     expect((await readRegular({ text: `${POST}\nKiddush follows` }, DAYS, 'SOI', { ...opts, memo: changed })).times[0].days).toEqual(['mon'])
     expect(fetchImpl).toHaveBeenCalledTimes(5)
-    expect(Object.values(changed.used())).toHaveLength(1)
+    // This week's reading of them, and their first reading whatever the week (sameWords).
+    expect(Object.values(changed.used())).toHaveLength(2)
     expect(Object.keys(changed.used())).not.toEqual(Object.keys(first.used()))
     // No memo: asked once each time, as the paste box is.
     expect((await readRegular({ text: POST }, DAYS, 'SOI', opts)).times[0].days).toEqual(['wed'])
     expect(fetchImpl).toHaveBeenCalledTimes(6)
+  })
+
+  // Dec 28: the Add box's reading, which an admin checks, is asked once and
+  // kept; the watch's first read of the same words then gives it back.
+  it('a reading a person will check is asked once, kept, and given back to the watch without asking', async () => {
+    const answer = (day: string) => Response.json({ choices: [{ message: { content: JSON.stringify({ kind: 'schedule', times: [{ tefillah: 'shacharis', days: [day], time: '9:00', quote: 'Shacharis 9:00' }] }) } }] })
+    const fetchImpl = vi.fn()
+    for (const day of ['sun', 'mon', 'tue']) fetchImpl.mockResolvedValueOnce(answer(day))
+    const opts = { apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch, newId: id }
+    const adding = readingMemo(null, { once: true })
+    expect((await readRegular({ text: POST }, DAYS, 'SOI', { ...opts, memo: adding })).times[0].days).toEqual(['sun'])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    // The watch, with what Add kept: the same reading, nothing asked.
+    const watch = readingMemo(adding.used())
+    expect((await readRegular({ text: POST }, DAYS, 'SOI', { ...opts, memo: watch })).times[0].days).toEqual(['sun'])
+    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(watch.once).toBeUndefined()
+  })
+
+  // Dec 27: eight pages read once, then three times a week later with
+  // nothing changed. The usual times differed in 12 of 24.
+  it('the same words read in a later week keep the usual times they were first given, and take only that week’s dated times', async () => {
+    const answer = (times: unknown[]) => Response.json({ choices: [{ message: { content: JSON.stringify({ kind: 'schedule', times }) } }] })
+    const usual = { tefillah: 'shacharis', days: ['sun'], time: '9:00', quote: 'Shacharis 9:00' }
+    const fetchImpl = vi.fn()
+    // The first week: two readings that agree.
+    for (let i = 0; i < 2; i++) fetchImpl.mockResolvedValueOnce(answer([usual]))
+    // A week later the AI gives Monday for the same line, and a dated time for the new week.
+    const later = [{ ...usual, days: ['mon'] }, { tefillah: 'mincha', days: [], date: '2026-10-17', time: '5:50', quote: 'Mincha/Maariv 5:59' }]
+    for (let i = 0; i < 2; i++) fetchImpl.mockResolvedValueOnce(answer(later))
+    const opts = { apiKey: 'k', fetchImpl: fetchImpl as unknown as typeof fetch, newId: id }
+    const first = readingMemo(null)
+    await readRegular({ text: POST }, DAYS, 'SOI', { ...opts, memo: first })
+    const nextWeek = { today: '2026-10-15', days: ['2026-10-15', '2026-10-16', '2026-10-17'].map((date) => ({ date, names: [] })) }
+    const memo = readingMemo(first.used())
+    const r = await readRegular({ text: POST }, nextWeek, 'SOI', { ...opts, memo })
+    // Asked again, for the new week: four answers in all.
+    expect(fetchImpl).toHaveBeenCalledTimes(4)
+    expect(r.times.filter((t) => !t.date).map((t) => t.days)).toEqual([['sun']])
+    expect(r.times.filter((t) => t.date).map((t) => t.date)).toEqual(['2026-10-17'])
+    // And the week after that, still Sunday: the first reading is kept on.
+    for (let i = 0; i < 2; i++) fetchImpl.mockResolvedValueOnce(answer([{ ...usual, days: ['tue'] }]))
+    const third = await readRegular({ text: POST }, { today: '2026-10-22', days: [{ date: '2026-10-22', names: [] }] }, 'SOI', { ...opts, memo: readingMemo(memo.used()) })
+    expect(third.times.map((t) => t.days)).toEqual([['sun']])
+    // Other words are other words: read afresh, Tuesday and all.
+    for (let i = 0; i < 2; i++) fetchImpl.mockResolvedValueOnce(answer([{ ...usual, days: ['tue'] }]))
+    const changed = await readRegular({ text: `${POST}\nKiddush follows` }, nextWeek, 'SOI', { ...opts, memo: readingMemo(memo.used()) })
+    expect(changed.times.map((t) => t.days)).toEqual([['tue']])
   })
 
   // Dec 20, the Philly trial: single reads now and then gave Sons of

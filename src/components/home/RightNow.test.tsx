@@ -245,7 +245,7 @@ describe('Right now', () => {
 
   // Board right-now-photos-dec14, C (the user, Dec 14: "Yes, next minyan's
   // shul"): the minyan row pictures the next minyan's shul, with the rest
-  // of that tefillah left today behind it; tomorrow's first, alone.
+  // of that tefillah behind it, today's or, since Dec 24, tomorrow's.
   it('the minyan row shows the next minyan’s shul, and how many more are left behind it', () => {
     at('2026-10-13T12:30:00-04:00')
     const minyanim = {
@@ -265,12 +265,20 @@ describe('Right now', () => {
     expect(within(row).getByTestId('right-now-more')).toHaveTextContent('+1')
     expect(within(row).queryByTestId('right-now-icon')).toBeNull()
     cleanup()
-    // Tomorrow's first (Society Hill's 4:30): its shul alone.
+    // Tomorrow's first (Society Hill's 4:30), the only one: its shul alone.
     at('2026-10-13T22:30:00-04:00')
     show('2026-10-13T22:30:00-04:00', week, ['synagogue'], minyanim, pictured)
     ;[row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
     expect(within(row).getByTestId('right-now-face')).toHaveAttribute('title', 'Society Hill Synagogue')
     expect(within(row).queryByTestId('right-now-more')).toBeNull()
+    cleanup()
+    // Two tomorrow: "2 tomorrow", so the first's picture with "+1" behind
+    // it, as the rows of open places have (the user, Dec 24).
+    const two = { ...minyanim, shuls: [...minyanim.shuls!, { id: 'mekor2', name: 'Made-up Shul', minyanim: [{ id: 'm9', tefillah: 'mincha_maariv', days: ['wed'], time: '4:45pm' }] }] } as Partial<MinyanSchedule>
+    show('2026-10-13T22:30:00-04:00', week, ['synagogue'], two, pictured)
+    ;[row] = within(screen.getByTestId('right-now')).getAllByTestId('right-now-row')
+    expect(row).toHaveTextContent(/2 tomorrow/)
+    expect(within(row).getByTestId('right-now-more')).toHaveTextContent('+1')
   })
 
   // Dec 13: 52px rows, so the circles aren't squeezed (at 44px, the tap

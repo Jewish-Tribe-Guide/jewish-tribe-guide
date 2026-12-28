@@ -93,6 +93,30 @@ async function landedOn(address: string) {
 }
 
 describe('MapPlaceDetail', () => {
+  // The user, Dec 24: the Map's opened listing lacked the neighbourhood a
+  // category page's has. Worked out here when none is handed in, so a
+  // place reads the same wherever it's opened; null still says none.
+  it('says where it is on the grey line when the host hands in no place, as the Map doesn’t', () => {
+    const category = makeCategory({ id: 'grocery', label: 'Grocery Store' })
+    const item = makeListing({ id: 'abc123def456', name: 'Made-up Market', geo: { lat: 39.9496, lng: -75.1718 } })
+    const show = (place?: string | null) =>
+      renderWithProviders(
+        <PinnedProvider>
+          <MapPlaceDetail item={item} category={category} color="#000" onBack={() => {}} {...(place === undefined ? {} : { place })} />
+        </PinnedProvider>,
+        { community: { slug: 'philly' } },
+      )
+    show()
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/Rittenhouse/)
+    cleanup()
+    show('Made-up Corner')
+    expect(screen.getByTestId('listing-kind')).toHaveTextContent(/Made-up Corner/)
+    expect(screen.getByTestId('listing-kind')).not.toHaveTextContent(/Rittenhouse/)
+    cleanup()
+    show(null)
+    expect(screen.queryByText(/Rittenhouse/)).toBeNull()
+  })
+
   // Dec 1: the open listing is the place; its name no longer links to the
   // listing's own page (Share gives the address).
   it('shows the name as a heading, not a link to the listing\'s own page', () => {

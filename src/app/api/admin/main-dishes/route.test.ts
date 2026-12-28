@@ -90,8 +90,8 @@ const food = makeCategory({
   label: 'Food',
   detailFields: [
     { key: 'website', label: 'Website', type: 'url', coreSection: true },
-    { key: 't', label: 'Food Type', type: 'select', renderAs: 'badge', filterable: true },
     { key: 'foodType', label: 'Store Type', type: 'select', renderAs: 'badge', filterable: true },
+    { key: 't', label: 'Food Type', type: 'select', renderAs: 'badge', filterable: true },
     { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' },
   ],
 })

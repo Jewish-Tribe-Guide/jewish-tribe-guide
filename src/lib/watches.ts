@@ -57,6 +57,9 @@ export type Watch = {
  *   list     a list's counts: places on it, how many match the guide, how
  *            many differ, how many of those were filed this time */
 export type WatchCheck = {
+  /** A newsletter sender an admin answered about, then took off or
+   *  undid: it never links itself to a place (newsletter.ts). */
+  answered?: true
   at: string
   what: 'times' | 'hours' | 'dishes' | 'list' | 'contacts' | 'details'
   /** Where it read: the page, the page and its calendar, a PDF, the
@@ -76,7 +79,10 @@ export type WatchCheck = {
   queue: 'filed' | 'before' | 'waiting' | null
   /** Anything else worth a line: days left to the newsletter, say. */
   note?: string
-  list?: { listed: number; matching: number; differences: number; filed: number }
+  /** `notFound`, `notToGo`: rows of the list no draft was made for, by
+   *  name: not found on Maps or the web, or taken for not somewhere to go
+   *  (a maker, a hotel's events programme). Shown under the list in Places. */
+  list?: { listed: number; matching: number; differences: number; filed: number; notFound?: string[]; notToGo?: string[] }
   /** A shul's page: the parts of its times it gave (timesParts.ts), for
    *  Shul times' Reads to name it by. */
   parts?: PartGiven[]
@@ -112,11 +118,6 @@ export type WatchCheck = {
    *  closed, and when, so they aren't asked about again every night
    *  (kosherListRun.ts's knownClosed, Nov 18). */
   closedOnGoogle?: { name: string; at: string }[]
-  /** A shul's page: the day (YYYY-MM-DD) the AI last read it, so it's
-   *  read again each Friday and Saturday morning even when it hasn't
-   *  changed (weeklyReadDue in listingPageRun.ts, Oct 26). Older checks
-   *  hold the Sunday of the week read, which compares the same way. */
-  readWeek?: string
   /** A shul's page: what it read, as sources (shulTimes.ts), for the
    *  shul's other pages to weigh beside theirs (shulPageRead.ts). */
   shulReads?: SourceRead[]

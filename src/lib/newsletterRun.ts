@@ -26,18 +26,24 @@ import type { ScheduleSource } from '@/lib/scheduleReader'
 import type { SubmissionSource } from '@/lib/submissionSource'
 import { jobsOff } from '@/lib/jobOff'
 import { listsOf } from '@/lib/inboundEmail'
-import { addWatch, getWatchByUrl, listWatches, updateWatch } from '@/lib/watchStore'
+import { sentFrom } from '@/lib/emailAuth'
+import { addWatch, getWatchByUrl, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
+import { isEruv } from '@/lib/eruv'
+import { listEruvimForAdmin, updateEruv } from '@/lib/eruvStore'
+import { receiveEruvEmail, type EruvEmailResult } from '@/lib/eruvEmailRun'
 import { afterRun, type Watch, type WatchCheck } from '@/lib/watches'
 import type { ResourceSubmission, SubmissionRow } from '@/types'
 import {
   isEventsOnlyNewsletter,
   isIgnoredSender,
   isNewsletterWatch,
+  isWaitingSender,
   NEWSLETTER_WATCH_CREATOR,
   NEWSLETTER_WATCH_NAME,
   newsletterText,
   newsletterUrl,
   nextSenderEmail,
+  ownSitePlace,
   readsEvents,
   senderAddress,
   senderName,
@@ -84,6 +90,9 @@ export type NewsletterResult =
   | { status: 'ignored' }
   | { status: 'already' }
   | { status: 'read'; filed: number }
+  /** A new sender that linked itself to a place with a Status field: its
+   *  emails are that status from now on (eruvEmailRun.ts). */
+  | EruvEmailResult
 
 const BUCKET = 'site-assets'
 const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
@@ -146,10 +155,16 @@ export async function receiveNewsletter(
   if (!isNewsletterWatch(watch)) return { status: 'not_newsletter' }
   const eventsOnly = isEventsOnlyNewsletter(watch)
   if (!watch.resourceId && !eventsOnly) {
-    // Waiting for an admin to say whose it is: its To do card shows this
-    // one (board N1).
-    await updateWatch(community, watch.id, { lastCheck: senderCheck(nextSenderEmail(watch.lastCheck?.email, email, now)), pageChangedAt: email.date ?? now })
-    return { status: 'unlinked', watchId: watch.id }
+    // At its place's own website: linked, and read as that place's.
+    const linked = await linkItself(community, watch, email)
+    if (!linked) {
+      // Waiting for an admin to say whose it is: its To do card shows this
+      // one (board N1).
+      await updateWatch(community, watch.id, { lastCheck: senderCheck(nextSenderEmail(watch.lastCheck?.email, email, now), watch.lastCheck?.answered), pageChangedAt: email.date ?? now })
+      return { status: 'unlinked', watchId: watch.id }
+    }
+    if ('status' in linked) return readStatus(community, linked.status, email, where.timezone, now)
+    watch = linked.watch
   }
   if (!watch.active) return { status: 'paused' }
   // Minyan times turned off here (jobOff.ts): its emails are taken in and
@@ -183,8 +198,51 @@ export async function receiveNewsletter(
 }
 
 /** What a waiting sender's watch keeps: its latest email, for the card. */
-function senderCheck(email: SenderEmail): WatchCheck {
-  return { at: email.at, what: 'times', from: null, result: 'nothing', read: [], differences: [], queue: null, email }
+function senderCheck(email: SenderEmail, answered?: true): WatchCheck {
+  return { at: email.at, what: 'times', from: null, result: 'nothing', read: [], differences: [], queue: null, email, ...(answered ? { answered } : {}) }
+}
+
+/**
+ * A waiting sender links itself to its place (the user, Dec 24) when its
+ * address is at exactly one place's own website (`ownSitePlace`) and the
+ * receiving server found that domain really sent the email (emailAuth.ts:
+ * a From line is only words). Linked as an admin's Link does it, so what
+ * the email says still waits in To do. Never a sender an admin answered
+ * about before (`answered`). Null leaves it waiting, with To do's guess.
+ *
+ * A place with a Status-type field takes its sender as where its status
+ * comes from, as "Link it" on its listing does (the user, Dec 24: "eruv
+ * should do it like any other category"): `status` is that place. Only
+ * one that nothing gives a status yet, by page or email.
+ */
+async function linkItself(community: string, watch: Watch, email: NewsletterEmail): Promise<{ watch: Watch } | { status: string } | null> {
+  if (!isWaitingSender(watch) || watch.lastCheck?.answered) return null
+  const address = watch.url.replace(/^mailto:/, '')
+  if (sentFrom(email.auth, address, email.authServers) !== true) return null
+  const [listings, categories] = await Promise.all([listApprovedResources(community, { withHidden: true }), listCategories(community)])
+  const shown = new Map(categories.filter((c) => c.active !== false).map((c) => [c.id, c]))
+  const place = ownSitePlace(
+    address,
+    listings.filter((l) => shown.has(l.category)).map((l) => ({ id: l.id, category: l.category, website: typeof l.website === 'string' ? l.website : null })),
+  )
+  if (!place) return null
+  if (shown.get(place.category)!.detailFields.some((f) => f.type === 'eruvStatus')) {
+    // The Status watch matches an email by its From or its list, no other way.
+    if (address !== senderAddress(email.from) && address !== email.list) return null
+    const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => isEruv(e, place.id))
+    if (!eruv || eruv.statusUrl || eruv.statusEmail) return null
+    await updateEruv(community, eruv.id, { statusEmail: address }, eruv)
+    await removeWatch(community, watch.id)
+    return { status: eruv.id }
+  }
+  const patch = { resourceId: place.id, active: true }
+  await updateWatch(community, watch.id, patch)
+  return { watch: { ...watch, ...patch } }
+}
+
+/** The email of a sender that just became a place's status, read for it. */
+async function readStatus(community: string, id: string, email: NewsletterEmail, timezone: string, now: string): Promise<NewsletterResult> {
+  return (await receiveEruvEmail(community, email, { timezone, now })) ?? { status: 'eruv', eruv: id, read: 'no_status' }
 }
 
 /**
@@ -192,9 +250,15 @@ function senderCheck(email: SenderEmail): WatchCheck {
  * kept as a sender waiting for an admin to say whose it is, with this
  * email, so To do shows it once per sender. Keyed by the list it came
  * through, when it says, since a list sends each post from whoever wrote
- * it. Nothing is read until then.
+ * it. Nothing is read until then, unless its address is at one place's
+ * own website: then it links itself (`linkItself`).
  */
-export async function keepNewSender(community: string, email: NewsletterEmail, now = new Date().toISOString()): Promise<NewsletterResult> {
+export async function keepNewSender(
+  community: string,
+  email: NewsletterEmail,
+  now = new Date().toISOString(),
+  read?: { apiKey: string; communityName: string; where: CommunityPlace; tellAdmins?: boolean },
+): Promise<NewsletterResult> {
   const address = email.list ?? senderAddress(email.from)
   if (!address) return { status: 'not_newsletter' }
   const url = newsletterUrl(address)
@@ -205,9 +269,14 @@ export async function keepNewSender(community: string, email: NewsletterEmail, n
   const watch = added ?? (await getWatchByUrl(community, url))
   if (!watch) return { status: 'not_newsletter' }
   await updateWatch(community, watch.id, {
-    lastCheck: added ? check : senderCheck(nextSenderEmail(watch.lastCheck?.email, email, now)),
+    lastCheck: added ? check : senderCheck(nextSenderEmail(watch.lastCheck?.email, email, now), watch.lastCheck?.answered),
     pageChangedAt: email.date ?? now,
   })
+  // At its place's own website: linked, and this email read for the place
+  // (`read`, from the inbound route). Else it waits for an admin.
+  const linked = read ? await linkItself(community, watch, email) : null
+  if (linked && 'status' in linked) return readStatus(community, linked.status, email, read!.where.timezone, now)
+  if (linked) return receiveNewsletter(community, email, { ...read!, now })
   return { status: 'waiting', watchId: watch.id }
 }
 

@@ -124,8 +124,8 @@ describe('Places', () => {
   })
 
   // Board l06 (Nov 28): narrow, the four menus are one Filters button,
-  // and Add sits beside it; What are you adding? opens at the top.
-  it('in a narrow window, Filters and Add share the row, and Add goes to the top to ask what you’re adding', async () => {
+  // and Add sits beside it; Add's two ways open at the top (board N2).
+  it('in a narrow window, Filters and Add share the row, and Add goes to the top to ask which way', async () => {
     const user = userEvent.setup()
     const scrollTo = vi.fn()
     vi.stubGlobal('scrollTo', scrollTo)
@@ -137,7 +137,8 @@ describe('Places', () => {
     expect(screen.queryByRole('button', { name: /^On the site/ })).toBeNull()
     await user.click(add)
     expect(scrollTo).toHaveBeenCalledWith(0, 0)
-    expect(screen.getByRole('heading', { name: 'What are you adding?' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Add to the guide' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button').filter((b) => /add it|yourself/.test(b.textContent ?? '')).map((b) => b.textContent?.slice(0, 21))).toEqual(['Have the guide add it', 'Fill it in yourselfFo'])
     expect(screen.queryByRole('button', { name: 'Add a place' })).not.toBeInTheDocument()
     vi.unstubAllGlobals()
   })
@@ -349,6 +350,46 @@ describe('Places', () => {
       expect(screen.getByTestId('lists-screen')).not.toHaveTextContent(/read|watch/i)
     })
 
+    // Dec 24: a list given in Add's box has no reader of its own, so no
+    // coverage names it; its places are those that say its certifier.
+    it('a list given in Add’s box is listed like the others, with the places that say its certifier', async () => {
+      const vaad = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Made-up Vaad', status: 'Read Dec 23', bad: false, page: '', watch: { id: 'w9', active: true, url: 'https://vaad.example/list' } }], fixes: [], lastAt: null }
+      const page = makeCategory({ id: 'food', label: 'Food', pluralLabel: 'Food', detailFields: [{ key: 'kosherCert', label: 'Hechsher', type: 'select', holds: 'hechsher', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] })
+      const charlie = place('Charlie')
+      const places = [place('Alpha'), { ...charlie, listing: { ...charlie.listing, kosherCert: ['Made-up Vaad'] } }]
+      window.history.replaceState(null, '', '/philly/admin/places?lists=')
+      vi.mocked(fetchJson).mockImplementation(async (url) => {
+        const u = String(url)
+        if (u.includes('/api/admin/listings')) return { ok: true, places, categories: [page] }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: [page] }
+        if (u.includes('watches/events')) return { ok: true, sources: [] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [] }
+        if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
+        return { ok: true, available: true, kinds: [vaad], off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
+      })
+      renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
+      await waitFor(() => expect(within(screen.getByRole('region', { name: 'Lists added' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['Made-up VaadFood · 1 place']))
+    })
+
+    // Dec 26, the user: "Yes, show it".
+    it('one list names the rows of it that got no draft, and why; a list with none says nothing', async () => {
+      const vaad = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Made-up Vaad', status: 'Read Dec 23', bad: false, page: '', watch: { id: 'w9', active: true, url: 'https://vaad.example/list', notFound: ['Nowhere Doughnuts', 'Elm Sourdough'], notToGo: ['Made-up Bottling Co'] } }], fixes: [], lastAt: null }
+      window.history.replaceState(null, '', '/philly/admin/places?lists=Made-up%20Vaad')
+      vi.mocked(fetchJson).mockImplementation(async (url) => {
+        const u = String(url)
+        if (u.includes('/api/admin/listings')) return { ok: true, places: [], categories: [] }
+        if (u.includes('/api/admin/categories')) return { ok: true, categories: [] }
+        if (u.includes('watches/events')) return { ok: true, sources: [] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [] }
+        if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
+        return { ok: true, available: true, kinds: [vaad], off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
+      })
+      renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
+      const head = await screen.findByTestId('one-list')
+      expect(within(head).getByTestId('list-not-found')).toHaveTextContent('Not found: Nowhere Doughnuts, Elm Sourdough')
+      expect(within(head).getByTestId('list-not-to-go')).toHaveTextContent('Left out, not somewhere to go: Made-up Bottling Co')
+    })
+
     it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {
       const user = userEvent.setup()
       renderFood('?lists=Keystone-K')
@@ -358,6 +399,8 @@ describe('Places', () => {
       expect(screen.queryByRole('button', { name: 'Open Charlie' })).toBeNull()
       expect(within(head).getByRole('link', { name: 'keystone.example/list' })).toHaveAttribute('href', 'https://keystone.example/list')
       expect(head).not.toHaveTextContent(/read|watch|Dec 23/i)
+      expect(within(head).queryByTestId('list-not-found')).toBeNull()
+      expect(within(head).queryByTestId('list-not-to-go')).toBeNull()
       // No search or filters here: it's the list's own screen.
       expect(screen.queryByRole('searchbox')).toBeNull()
       const posted = () => vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))
@@ -367,7 +410,8 @@ describe('Places', () => {
       expect(posted()).toEqual([{ action: 'remove', id: 'w1' }])
       expect(await within(head).findByTestId('list-removed')).toHaveTextContent('Removed')
       await user.click(within(head).getByRole('button', { name: 'Undo' }))
-      expect(posted()[1]).toEqual({ action: 'add', url: 'https://keystone.example/list', purpose: 'kosher' })
+      // Named, so a list with no reader of its own comes back as that list (placeListWatch.ts).
+      expect(posted()[1]).toEqual({ action: 'add', url: 'https://keystone.example/list', purpose: 'kosher', label: 'Keystone-K' })
       expect(await within(head).findByRole('button', { name: 'Remove' })).toBeInTheDocument()
     })
 
@@ -587,12 +631,15 @@ describe('Places', () => {
     const user = userEvent.setup()
     renderPlaces()
     await user.click(await screen.findByRole('button', { name: 'Add a place' }))
+    await user.click(screen.getByRole('button', { name: /^Fill it in yourself/ }))
     // Board U2 (Nov 26): the categories as rows, a tap goes on; no menu, no Next.
+    // Board M4 (Dec 24): each says how many places it has.
     expect(screen.getByText('Step 1 of 3')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Which page is it for?' })).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).toBeNull()
     expect(screen.queryByRole('button', { name: 'Next' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
-    await user.click(screen.getByRole('button', { name: 'Food' }))
+    await user.click(screen.getByRole('button', { name: /^Food/ }))
     expect(screen.getByRole('heading', { name: 'Add to Food' })).toBeInTheDocument()
     expect(screen.getByText('Step 2 of 3')).toBeInTheDocument()
     expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
@@ -637,44 +684,77 @@ describe('Places, the way back from a place', () => {
 
   // Board U2 (Nov 26): each step of Add is an entry, so Back steps through
   // them, and once it's added it's back on the list, over both.
-  it('Add’s steps are entries: Back from finding it is What are you adding?, then the list', async () => {
+  it('Add’s steps are entries: Back from finding it is by hand’s pages, then the two ways, then the list', async () => {
     const user = userEvent.setup()
     renderPlaces()
     const before = window.history.length
     await user.click(await screen.findByRole('button', { name: 'Add a place' }))
     await waitFor(() => expect(here()).toBe('/philly/admin/places?add='))
-    await user.click(screen.getByRole('button', { name: 'Food' }))
+    await user.click(screen.getByRole('button', { name: /^Fill it in yourself/ }))
+    await waitFor(() => expect(here()).toBe('/philly/admin/places?add=&how=hand'))
+    await user.click(screen.getByRole('button', { name: /^Food/ }))
     await waitFor(() => expect(here()).toBe('/philly/admin/places?add=food&from=pick'))
-    expect(window.history.length).toBe(before + 2)
+    expect(window.history.length).toBe(before + 3)
+    pop('/philly/admin/places?add=&how=hand')
+    expect(await screen.findByRole('heading', { name: 'Which page is it for?' })).toBeInTheDocument()
     pop('/philly/admin/places?add=')
-    expect(await screen.findByRole('heading', { name: 'What are you adding?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Add to the guide' })).toBeInTheDocument()
     pop('/philly/admin/places')
     expect(await screen.findByRole('region', { name: 'Places' })).toBeInTheDocument()
     pop('/philly/admin/places?add=food&from=pick')
     expect(await screen.findByRole('heading', { name: 'Add to Food' })).toBeInTheDocument()
   })
 
-  // Seen in a real browser, Nov 26: the screen's own Back went over both,
-  // to the list, as it read the address before the router had written it.
-  it('Find’s own Back is What are you adding?', async () => {
+  // Boards N2 and M2 (Dec 24): the guide's form is a screen of its own,
+  // over the two ways.
+  it('the guide’s form is an entry over the two ways, and its Back is the two ways', async () => {
     const user = userEvent.setup()
     renderPlaces()
     await user.click(await screen.findByRole('button', { name: 'Add a place' }))
-    await user.click(screen.getByRole('button', { name: 'Food' }))
-    await screen.findByRole('heading', { name: 'Add to Food' })
+    await waitFor(() => expect(here()).toBe('/philly/admin/places?add='))
+    await user.click(screen.getByRole('button', { name: /^Have the guide add it/ }))
+    await waitFor(() => expect(here()).toBe('/philly/admin/places?add=&how=guide'))
+    expect(screen.getByRole('heading', { name: 'Have the guide add it' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'What is it?' })).toBeInTheDocument()
     const go = vi.spyOn(window.history, 'go').mockImplementation((n = 0) => {
       expect(n).toBe(-1)
       pop('/philly/admin/places?add=')
     })
-    await user.click(screen.getAllByRole('button', { name: /Back/ })[0])
-    expect(await screen.findByRole('heading', { name: 'What are you adding?' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Add to the guide/ }))
+    expect(await screen.findByRole('button', { name: /^Fill it in yourself/ })).toBeInTheDocument()
     go.mockRestore()
   })
 
-  it('a reload on What are you adding? opens it', async () => {
+  // Seen in a real browser, Nov 26: the screen's own Back went over both,
+  // to the list, as it read the address before the router had written it.
+  it('Find’s own Back is by hand’s pages', async () => {
+    const user = userEvent.setup()
+    renderPlaces()
+    await user.click(await screen.findByRole('button', { name: 'Add a place' }))
+    await user.click(screen.getByRole('button', { name: /^Fill it in yourself/ }))
+    await user.click(screen.getByRole('button', { name: /^Food/ }))
+    await screen.findByRole('heading', { name: 'Add to Food' })
+    const go = vi.spyOn(window.history, 'go').mockImplementation((n = 0) => {
+      expect(n).toBe(-1)
+      pop('/philly/admin/places?add=&how=hand')
+    })
+    await user.click(screen.getAllByRole('button', { name: /Back/ })[0])
+    expect(await screen.findByRole('heading', { name: 'Which page is it for?' })).toBeInTheDocument()
+    go.mockRestore()
+  })
+
+  it('a reload on Add’s two ways, or on either way, opens it', async () => {
     window.history.replaceState(null, '', '/philly/admin/places?add=')
     renderPlaces()
-    expect(await screen.findByRole('heading', { name: 'What are you adding?' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Add to the guide' })).toBeInTheDocument()
+    cleanup()
+    window.history.replaceState(null, '', '/philly/admin/places?add=&how=guide')
+    renderPlaces()
+    expect(await screen.findByRole('heading', { name: 'Have the guide add it' })).toBeInTheDocument()
+    cleanup()
+    window.history.replaceState(null, '', '/philly/admin/places?add=&how=hand')
+    renderPlaces()
+    expect(await screen.findByRole('heading', { name: 'Which page is it for?' })).toBeInTheDocument()
   })
 
   it('a reload on a place opens it', async () => {

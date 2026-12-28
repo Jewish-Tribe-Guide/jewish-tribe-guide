@@ -13,7 +13,7 @@ import { loadPlaces } from '@/lib/loadPlaces'
 export { forgetLoadedPlaces } from '@/lib/loadPlaces'
 import { useNow } from '@/lib/useNow'
 import { listingRowNote } from '@/lib/listingRow'
-import { kindField, listingFacts, listingKind } from '@/lib/listingView'
+import { listingKind, rowLine } from '@/lib/listingView'
 import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
 import { listingSlug } from '@/lib/listingSlug'
 import { mapQueryString, routes } from '@/lib/routes'
@@ -392,6 +392,8 @@ function WalkMinyanim({
                       key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`}
                       slot={s}
                       far={walkText(s.shulId)}
+                      shul={shul}
+                      now={schedule.now}
                       posting={(s.shulId && schedule.posting[s.shulId]?.[day.date]) || { kind: 'regular' }}
                       href={shul ? routes.listing(community, target.id, listingSlug(shul)) : null}
                       onHover={onMap ? onMap.highlight.set : undefined}
@@ -496,11 +498,10 @@ function Row({ row, target, field, place }: { row: WalkRow; target: CategoryConf
   const clock = useNow()
   const shul = useNextMinyan(row.item.id)
   const { item, minutes } = row
-  const kind = kindField(target)
   const caveat = listingRowNote(item, target, clock === null ? null : new Date(clock))
   const about = [
-    ...(kind && kind.key !== field?.key ? [listingKind(item, target)] : []),
-    ...listingFacts(item, target).filter((f) => !field || !groupLabels(field).includes(f)),
+    // The place's line as a row says it, less what the list is grouped by.
+    ...rowLine(item, target).filter((f) => !field || !groupLabels(field).includes(f)),
     ...(shul ? [shul.text] : []),
     ...(caveat?.kind === 'exception' && caveat.tone === 'caution' ? [caveat.text] : []),
   ]

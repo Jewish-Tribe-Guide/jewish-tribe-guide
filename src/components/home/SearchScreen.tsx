@@ -392,7 +392,7 @@ function MinyanRows({ minyanim, schedule, listings, categories, coords, center, 
           const page = shul && category ? routes.listing(community, category.id, listingSlug(shul)) : null
           const far = shul?.geo ? milesText(haversineMiles(from, shul.geo)) : null
           return (
-            <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} tile slot={s} far={far} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={page} minutesAway={today ? s.minutes - schedule.nowMinutes : null} />
+            <MinyanRow key={`${s.shulId}:${s.tefillah}:${s.minutes}:${i}`} tile slot={s} far={far} shul={shul} now={schedule.now} kind={shul && category ? listingKind(shul, category) : ''} posting={schedule.posting[s.shulId ?? '']?.[day.date] || { kind: 'regular' }} href={page} minutesAway={today ? s.minutes - schedule.nowMinutes : null} />
           )
         })}
       </ul>

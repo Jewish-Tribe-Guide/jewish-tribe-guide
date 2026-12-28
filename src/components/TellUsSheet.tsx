@@ -196,7 +196,7 @@ export default function TellUsSheet({
   const title =
     stepTitle ??
     heading ??
-    (add ? (category ? addTitle(category) : KIND_TITLE) : about && kind === 'menu' ? 'Add their menu' : about && kind === 'times' ? `Update ${about.name}` : WRITE_TITLE)
+    (about && kind === 'menu' ? 'Add their menu' : about && kind === 'times' ? `Update ${about.name}` : WRITE_TITLE)
   const onBack = hasBack ? () => back.current() : undefined
   // The plain first screen says what it's for, under a large title.
   const lead = title === WRITE_TITLE && !hasBack ? WRITE_LEAD : undefined
@@ -364,7 +364,13 @@ export function TellUsBody({
   // The listing it's about (board L2): its chip can be taken off, and then
   // it's about nothing in particular.
   const [about, setAbout] = useState(aboutProp)
-  const root: Step = add ? (pageCategory ? (straightToForm(pageCategory) ? 'add' : 'find') : 'kind') : 'write'
+  // Every Add opens on the box, with what was typed already in it (Dec
+  // 24). Until then an Add (a search that found nothing, a page's own Add)
+  // opened on the form to fill in by hand: the kinds of place, or the
+  // page's own "Add to Food". A visitor's words now fill the place in
+  // themselves (messageDraft.ts), so there is one thing to do (the user:
+  // "then it's just one thing for a viewer to see/do").
+  const root = 'write' as Step
   const [step, setStepOnly] = useState<Step>(root)
   // Filling it in yourself: the listing found, or the place to add, and
   // where Back goes from there.
@@ -480,7 +486,7 @@ export function TellUsBody({
   }
   const fetchOrPreview = useFetchOrPreview()
   const turnstileActive = useTurnstileActive()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(add && query ? query : '')
   const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([])
   const [reading, setReading] = useState<Reading | null>(null)
   const [busy, setBusy] = useState<'read' | 'send' | null>(null)
@@ -866,24 +872,12 @@ export function TellUsBody({
     }
   }
   // The other path, under the box: the listing's own editor, or whatever
-  // opened the box offers; otherwise "Add a place yourself" (board P2),
-  // which starts at the kind of place, or at the page's own when it's known.
-  // The listing's own editor only while the box is still about it: with its
-  // chip taken off, the box is about nothing in particular, and so is the
-  // link (Dec 7): Add a place yourself, as the page offers it.
-  const yourself = onEditYourself && (about || !aboutProp)
-    ? { label: yourselfLabel ?? 'Edit it yourself', run: onEditYourself }
-    : !about && !kind && addable.length > 0
-      ? {
-          label: 'Add a place yourself',
-          run: () => {
-            setAiPlace(null)
-            if (pageCategory && straightToForm(pageCategory)) startAdding({}, pageCategory)
-            else if (pageCategory) openFind(false, pageCategory)
-            else openKind()
-          },
-        }
-      : null
+  // opened the box offers. The listing's own editor only while the box is
+  // still about it: with its chip taken off, the box is about nothing in
+  // particular, and has no other path. "Add a place yourself" was that
+  // path (board P2) until Dec 24: a new place is sent in words, and fills
+  // itself in.
+  const yourself = onEditYourself && (about || !aboutProp) ? { label: yourselfLabel ?? 'Edit it yourself', run: onEditYourself } : null
   const yourselfLink = yourself ? (
     <button
       type="button"

@@ -191,8 +191,8 @@ match, kept true by the watches.
   a guide can do is get the number to someone who doesn't know it (a
   newcomer, a hospital visitor) before it's needed: Hatzolah, Bikur
   Cholim and rabbis are an ordinary category, found by searching
-  "hatzolah", each with "Save to contacts", the way the iPhone's
-  emergency contacts are set up in advance. The user wondered whether
+  "hatzolah". (Each had "Save to contacts" from Dec 16 to Dec 24, when
+  it came off: it didn't save on a phone and read as one thing too many.) The user wondered whether
   the site is "everything Jewish Philadelphia"; for now it stays the
   guide in the definition above, and grows only if people ask.
 - **A change shows on the thing it changes** (the user, Dec 16; job

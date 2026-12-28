@@ -40,12 +40,14 @@ describe('fieldLooks: a field on a made-up place', () => {
   })
 
   it('puts it where the listing does: the kind line, the facts, or a box', () => {
-    expect(listingLook(page, kind, item)).toEqual({ at: 'kind', parts: [{ text: 'Restaurant', mine: true }] })
-    const facts = listingLook(page, foodType, item)
+    // What leads the line is the first choice on the page that says anything
+    // (Dec 27): on this page meat or dairy; the rest follow in the page's order.
+    expect(listingLook(page, foodType, item)).toEqual({ at: 'kind', parts: [{ text: 'Meat', mine: true }] })
+    const facts = listingLook(page, kind, item)
     expect(facts.at).toBe('facts')
     expect(facts.at === 'facts' && facts.parts).toEqual([
-      { text: 'Meat', mine: true },
       { text: 'Keystone-K', mine: false },
+      { text: 'Restaurant', mine: true },
     ])
     expect(listingLook(page, delivery, item)).toMatchObject({ at: 'box', title: 'About', label: null })
     // Delivery's group is its part: Delivery's own box, as the listing
@@ -100,11 +102,11 @@ describe('fieldLooks: a field on a made-up place', () => {
 
   it('draws the opened listing: kind, facts with open now first, the buttons, the boxes', () => {
     const screen = listingScreen(page, foodType, item)
-    expect(screen.kind).toEqual([{ text: 'Restaurant', mine: false }])
+    expect(screen.kind).toEqual([{ text: 'Meat', mine: true }])
     expect(screen.facts).toEqual([
       { text: 'Open until 9 PM', mine: false, tone: 'open' },
-      { text: 'Meat', mine: true },
       { text: 'Keystone-K', mine: false },
+      { text: 'Restaurant', mine: false },
     ])
     expect(screen.actions.map((a) => a.label)).toEqual(['Call', 'Share'])
     expect(screen.boxes.find((b) => b.mine)).toBeUndefined()

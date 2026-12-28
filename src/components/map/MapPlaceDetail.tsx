@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
 import ListingView, { type Onward } from '@/components/resources/ListingView'
@@ -14,6 +14,8 @@ import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import { useCommunitySlug, useContributions } from '@/lib/communityContext'
 import BackIconButton from '@/components/BackIconButton'
+import { useAllListings } from '@/lib/listingsContext'
+import { neighborhoodsFor, placeName, townsFrom } from '@/lib/places'
 import UpvoteButton from '@/components/resources/UpvoteButton'
 
 // The editor (address lookup, hours, photos) loads when editing starts, not
@@ -38,7 +40,8 @@ type Props = {
    *  the directory uses. A recommendation is worth giving wherever the
    *  place was found, not only where it changes a list's order (Oct 15). */
   upvote?: ReactNode
-  /** Where it is, in the row's words ("Bustleton"). */
+  /** Where it is, in the row's words ("Bustleton"). Left out, it's worked
+   *  out from the listing; null says none. */
   place?: string | null
   /** The places nearby in the same category, after the listing: the
    *  category's sheet passes them; the map has its own nearby list. */
@@ -75,9 +78,17 @@ type Props = {
  * can be corrected and recommended, the same whether you found it here or in
  * the category directory.
  */
-export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place = null, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, mapTile }: Props) {
+export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, mapTile }: Props) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, category.id, listingSlug(item))
+  // Where it is ("Rittenhouse"), on the grey line under its name. A
+  // category page hands it in; the Map never did, so a listing opened
+  // there read "Dairy · IKC" where the same one opened from its page read
+  // "Dairy · IKC · Rittenhouse" (the user, Dec 24). Worked out here when
+  // none is given, the same way (placeName), so it reads the same
+  // wherever it's opened.
+  const all = useAllListings()
+  const place = useMemo(() => (placeGiven !== undefined ? placeGiven : placeName(item, neighborhoodsFor(community), townsFrom(all ?? [item]))), [placeGiven, item, community, all])
   // Edit swaps this whole detail view for the listing-shaped editor
   // (ListingEditor), same as the desktop listing dialog —
   // scoped to this one component, since neither sheet it lives in has a

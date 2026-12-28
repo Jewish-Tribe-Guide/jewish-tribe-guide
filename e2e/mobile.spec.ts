@@ -122,7 +122,7 @@ test.describe('mobile', { tag: '@mobile' }, () => {
   // 44px tap target now, the words about 25px over the bar (58px until the
   // footer moved down to the bar on Nov 14). Positional, so
   // jsdom can't see it.
-  test('Feedback, About and Privacy are each a full tap target, near the tab bar but not crowded by it', async ({ page }) => {
+  test('About and Privacy are each a full tap target, near the tab bar but not crowded by it', async ({ page }) => {
     const community = await defaultCommunity(page)
     await page.goto(`/${community}`)
     await ready(page)
@@ -247,7 +247,7 @@ test.describe('mobile', { tag: '@mobile' }, () => {
   // has a real distance, measured from the community's centre, at the
   // right of its name (board rows-distance-right, Dec 12). A phone no
   // longer says so in a line above the list (the user, Dec 11): the header's
-  // pin opens the location sheet, whose address box says where from.
+  // pin opens Set location, whose list says where from.
   test('shows distances from the centre, and the pin’s sheet says where from', async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const { category } = await categoryWithGeocodedListings(request, community)
@@ -259,7 +259,10 @@ test.describe('mobile', { tag: '@mobile' }, () => {
     // The computer's copy under the title is in the page, hidden; no other.
     await expect(page.getByText(/^Distances from central /).locator('visible=true')).toHaveCount(0)
 
+    // Since Dec 24 as a row of the sheet's list, the one in use (board T1).
     await page.getByRole('button', { name: 'Set location' }).click()
-    await expect(page.getByRole('textbox', { name: 'Your address' })).toHaveValue(/^Central \S/)
+    const centre = page.getByTestId('location-centre')
+    await expect(centre).toHaveText(/^Central \S.*Distances count from here$/)
+    await expect(centre).toHaveAttribute('data-on', 'true')
   })
 })

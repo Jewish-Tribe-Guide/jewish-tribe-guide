@@ -95,3 +95,13 @@ describe('ownPeopleOnly', () => {
   })
 })
 
+
+// Washington's directory, Dec 26: "46 establishments", two of them listed
+// twice, so 44 places; the reading was complete and never counted whole.
+describe('a page that counts its rows, with a place listed twice', () => {
+  it('is whole when its count agrees with the rows read, though the places are fewer', () => {
+    expect(readWhole({ piecesFailed: 0, places: 44, rows: 46, statedCount: 46 }).whole).toBe(true)
+    expect(readWhole({ piecesFailed: 0, places: 44, rows: 44, statedCount: 46 })).toEqual({ whole: false, why: 'the page says 46 places, and 44 were read' })
+    expect(readWhole({ piecesFailed: 0, places: 44, statedCount: 44 }).whole).toBe(true)
+  })
+})

@@ -73,3 +73,15 @@ export function rowChecked(item: DirectoryResource, now: number | null, timezone
   const age = now === null ? 0 : now - Date.parse(at)
   return { text: `Checked ${day(at, timezone, age > 300 * 86_400_000)}` }
 }
+
+/** A minyan's row on the board: when its shul's times were last checked,
+ *  the usual ones or a posted week's, whichever is newer. The same words
+ *  as a place's row (the user, Dec 24, of the green "this week's times"
+ *  some rows had: "should we do the same checked with date like the other
+ *  rows?"). Where a time came from is the admin's to see. */
+export function minyanChecked(shul: DirectoryResource, now: number | null, timezone: string): RowChecked | null {
+  const at = latest(['weekday', 'shabbos', THIS_WEEK_SECTION].map((k) => sectionConfirmedAt(shul, k)))
+  if (!at) return null
+  const age = now === null ? 0 : now - Date.parse(at)
+  return { text: `Checked ${day(at, timezone, age > 300 * 86_400_000)}` }
+}

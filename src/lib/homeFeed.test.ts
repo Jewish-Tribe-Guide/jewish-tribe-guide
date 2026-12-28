@@ -90,7 +90,7 @@ describe('the feed of what is happening now', () => {
     expect(minyan[0]).toMatchObject({ shul: { id: 'shulA' } })
     expect(minyan[1]).toMatchObject({ shul: null })
     // What it left out is counted, for the feed's end to say.
-    expect(feedMore(asked)).toMatchObject({ open: [{ category: { id: 'eats' }, count: 3 }], minyanim: 3, events: 2 })
+    expect(feedMore(asked)).toMatchObject({ open: [{ category: { id: 'eats' }, count: 3, total: 9 }], minyanim: 3, events: 2 })
   })
 
   it('leaves nothing out to count when everything fits', () => {
