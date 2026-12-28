@@ -353,11 +353,15 @@ Each part measured before it is built, as the readers were.
 2. **Sources that turn automated readers away.** The owner's own, not
    Claude's pick: **the site's reader may try a directory whose rules
    file allows it though its server refused a plain request** (Chabad's:
-   its rules file names an address for its centers as allowed). As Claude
-   understands it, and to be corrected if wrong: it asks as the site's
-   reader already asks any page, by the address the rules file allows,
-   and takes what it is given. If it meets a check for automated
-   visitors or a refusal, it stops and says so. Claude does not build a
+   its rules file names an address for its centers as allowed). The owner, the
+   same day: "whatever we do for minyanim with the reader to get around
+   websites we can do for the other websites." What that reader does,
+   read from the code (`menuReader.ts`, `renderPage.ts`): it asks
+   plainly; a page that turns it away (401, 403, 429) it opens in a
+   real browser, as many sites turn away anything that isn't one, and
+   reads what is drawn; a "prove you're a person" page it gives up on
+   and never answers. The same reader, with the same stops, reads a
+   directory. Nothing is added to it for this. Claude does not build a
    way through such a check; that limit is Claude's and is unchanged.
    A site whose rules file says no to AI readers by name (the Reform
    movement's, Shtetly's) is not read at all.
