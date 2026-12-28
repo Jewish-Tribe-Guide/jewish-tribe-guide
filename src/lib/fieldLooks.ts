@@ -2,7 +2,7 @@ import type { DirectoryResource } from '@/types'
 import { fieldIsVisible, pickableOptions, selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { listingRowFacts, type RowFact, type RowFactTone } from './listingRow'
 import { lineChoices, onThirdLine, underName } from './cardLines'
-import { isCertificateLink, kindField, listingActions, listingFacts, listingKind } from './listingView'
+import { isCertificateLink, kindField, listingActions, listingFacts, listingKind, leadField } from './listingView'
 import { fieldBoxes } from './fieldBoxes'
 import { ownerOfPart } from './fieldParts'
 import { parseListingParts } from './listingParts'
@@ -304,7 +304,8 @@ export function listingLook(category: CategoryConfig, field: CategoryField, item
   if (field.renderAs === 'hidden') return { at: 'none' }
   const [restCategory, restItem] = without(category, item, field.key)
   const text = answerText(field, item[field.key])
-  if (kindField(category)?.key === field.key) return { at: 'kind', parts: [{ text, mine: true }] }
+  // What leads the place's line (listingView.ts, lineOf), by the page's order.
+  if (leadField(item, category)?.key === field.key) return { at: 'kind', parts: [{ text, mine: true }] }
   const facts = partsOf(listingFacts(item, category), listingFacts(restItem, restCategory))
   if (facts.some((p) => p.mine)) return { at: 'facts', parts: facts }
   // The first short line with a length cap is the listing's tagline

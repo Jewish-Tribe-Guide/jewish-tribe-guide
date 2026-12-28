@@ -31,8 +31,7 @@ import {
   itemsField,
   listingActions,
   listingDistance,
-  listingFacts,
-  listingKind,
+  listingLine,
   leadBox,
   caveatTitle,
   mainThing,
@@ -249,7 +248,6 @@ export default function ListingView({ item, category, color, place = null, upvot
 
   // ── 1 · Who and whether ────────────────────────────────────────────────
   const distance = listingDistance(item)
-  const facts = listingFacts(item, category)
   const note = listingRowNote(item, category, now, { shulNote: shul?.note })
   const caveat = note?.kind === 'exception' && note.tone === 'caution' ? note : null
   // Food: what isn't kosher is its own box, first after the buttons (the
@@ -262,18 +260,15 @@ export default function ListingView({ item, category, color, place = null, upvot
   // steakhouse"): one line, under the header.
   const tagline = category.detailFields.find((f) => f.type === 'text' && f.showInHeader && f.headerMaxLength != null && String(item[f.key] ?? '').trim())
   const status = statusLine(item, category, now, shul)
-  // Food's top (Dec 12, board food-top): the grey line is what doesn't
-  // change, "Dairy · IKC · Rittenhouse · 0.5 mi"; the next says only
-  // whether it's open; then its own words, or, when it has none, what kind
-  // of place it is ("Restaurant · Catering").
-  // A food place's grey line is its deciding facts (meat, dairy or parve,
-  // and the hechsher), every badge but the kind (listingFacts), then where.
-  // It took the kind first until Dec 12, which read "Parve" only on the dev
-  // database, whose Food fields are in the order before Sep 30's; on the
-  // live order it read "Restaurant · IKC" and lost Parve.
+  // The top's grey line, the same for every page: what leads it, where the
+  // place is and how far, then the rest of what is chosen for a listing
+  // (listingLine): "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC". Until
+  // Dec 27 a food page's top was laid out one way and every other page's
+  // another, with the facts on a bold line of their own.
   const where = category.hasAddress === false ? null : place
-  const kindLine = (isFood ? [...facts, where] : [listingKind(item, category), where]).filter(Boolean).join(' · ')
-  const shownFacts = isFood ? (tagline ? [] : [listingKind(item, category)]) : facts
+  const line = listingLine(item, category)
+  const lineBefore = [...line.first, where].filter(Boolean).join(' · ')
+  const lineAfter = line.rest.join(' · ')
   // The admin's short description, straight under the name: what the place
   // is, then the details, then whether it's open, last over the buttons
   // (board listing-top-dec13, B; the user, Dec 13: "we can do B").
@@ -315,21 +310,16 @@ export default function ListingView({ item, category, color, place = null, upvot
         <NewLabel item={item} className="ml-2 -translate-y-0.5" />
       </Title>
       {taglineText}
-      {/* A food place with no words of its own: its kind, in their place. */}
-      {isFood && shownFacts.length > 0 && (
-        <p className="mt-1 text-[0.9375rem] leading-snug text-slate-800" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
-        </p>
-      )}
-      {(kindLine || distance) && (
+      {(lineBefore || distance || lineAfter) && (
         <p className="mt-1 text-[0.9375rem] leading-snug text-muted" data-testid="listing-kind">
-          {kindLine}
+          {lineBefore}
           {distance && (
             <>
-              {kindLine && ' · '}
+              {lineBefore && ' · '}
               <span className="whitespace-nowrap">{distance}</span>
             </>
           )}
+          {lineAfter && `${lineBefore || distance ? ' · ' : ''}${lineAfter}`}
         </p>
       )}
       {status.length > 0 && (
@@ -341,11 +331,6 @@ export default function ListingView({ item, category, color, place = null, upvot
               <span className={part.strong ? `font-bold ${TONE[part.tone]}` : TONE[part.tone]}>{part.text}</span>
             </span>
           ))}
-        </p>
-      )}
-      {shownFacts.length > 0 && !isFood && (
-        <p className="mt-1 text-[0.9375rem] font-semibold text-slate-900" data-testid="listing-facts">
-          {shownFacts.join(' · ')}
         </p>
       )}
       {/* The warning alone, on one line: it decides the visit. What

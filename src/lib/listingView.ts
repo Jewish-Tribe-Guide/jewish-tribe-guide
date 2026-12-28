@@ -45,52 +45,86 @@ export function itemsField(category: CategoryConfig): CategoryField | null {
   return category.detailFields.find((f) => f.type === 'tags' && f.showCountInHeader) ?? null
 }
 
-/** The field that says what kind of place this is: the LAST select badge
- *  that isn't a caveat-carrying one (a hechsher) or the one an items count
- *  replaces on the row (a grocery's "Kosher Items", which is a deciding fact
- *  here, not a kind). Food's "Restaurant", a shul's "Orthodox (Ashkenazi)".
+/** The line of facts under a place's name, the same for every page: what
+ *  is chosen for a listing (listingLineFields), in the page's own order.
+ *  Nothing is picked out by where it sits. The first choice field that
+ *  says anything leads; where the place is follows it on the screen; the
+ *  rest come after: "Restaurant · Rittenhouse · 0.5 mi · Dairy · IKC", "Orthodox
+ *  · Bala Cynwyd · 1.2 mi", "Mikvah · Lower Merion · 2 mi · Women’s · Men’s".
+ *  A yes/no field says what a place has, not what it is, so it never
+ *  leads; a place nothing says more of leads with its page's name.
  *
- *  The last, because a category's fields put the facts that decide it first
- *  and what kind of place it is after them (agreed Sep 28, and Food's fields
- *  were reordered so on Sep 30: meat/dairy/parve, hechsher, then type). It
- *  was the first until then, and the reorder made Food's kind "Parve". */
+ *  Until Dec 27 one field was "the kind": the LAST choice on the page that
+ *  carried no caveat, left off the facts and said on a line of its own.
+ *  That fitted the order Food's fields were put in on Sep 30 (meat or
+ *  dairy, hechsher, then type) and no other: on live's order the kind was
+ *  meat, dairy or parve, and a restaurant with a short description said it
+ *  nowhere. And an opened listing asked whether its page was a food page
+ *  (by its items being called dishes) to lay its top out one of two ways.
+ *  The owner: "Did we hardcode this? I thought it's just that the things
+ *  will show up on that line", and "I thought these screens are all the
+ *  same". One rule, every page. */
+function lineOf(item: DirectoryResource, category: CategoryConfig, fields: readonly CategoryField[]): { lead: CategoryField | null; first: string[]; rest: string[] } {
+  const items = itemsField(category)
+  const hasItems = !!items && selectValues(item[items.key]).length + selectValues(item[`${items.key}_sometimes`]).length > 0
+  // Not a badge that only repeats what the items say ("Kosher Items" over
+  // a list of kosher items).
+  const said = fields
+    .map((f) => {
+      const labels = f.type === 'boolean' ? (item[f.key] ? [f.filterLabel ?? f.label] : []) : optionLabels(f, item[f.key])
+      return { f, labels: labels.filter((l) => !(hasItems && f.key === items!.countReplacesKey && saysTheSame(l, items!))) }
+    })
+    .filter((x) => x.labels.length > 0)
+  const lead = said.find((x) => x.f.type === 'select') ?? null
+  return { lead: lead?.f ?? null, first: lead?.labels ?? [], rest: said.filter((x) => x !== lead).flatMap((x) => x.labels) }
+}
+
+/** An opened listing's line: what leads it, and what follows where the
+ *  place is (lineOf). */
+export function listingLine(item: DirectoryResource, category: CategoryConfig): { first: string[]; rest: string[] } {
+  const { first, rest } = lineOf(item, category, listingLineFields(category.detailFields))
+  return { first: first.length ? first : [category.label], rest }
+}
+
+/** For the listing's editor and the admin's preview of a field, which lay
+ *  a page out with no place to ask: the choice their rows are built
+ *  around, the last choice badge that carries no caveat and isn't the one
+ *  an items count replaces. Not what a place's line shows: that is lineOf,
+ *  by the page's order. Left as it was on Dec 27, when the line changed:
+ *  the editor's rows are their own question. */
 export function kindField(category: CategoryConfig): CategoryField | null {
   const replaced = itemsField(category)?.countReplacesKey
   return category.detailFields.findLast((f) => isBadge(f) && f.type === 'select' && !f.caveat && f.key !== replaced) ?? null
 }
 
-/** What kind of place this one is, by its kind field ("Orthodox"), or ''
- *  when that says nothing: for a line that names the place already. */
-export function kindText(item: DirectoryResource, category: CategoryConfig): string {
-  const f = kindField(category)
-  return f ? optionLabels(f, item[f.key]).join(', ') : ''
+/** The field that leads this place's line, or null when its page's name does. */
+export function leadField(item: DirectoryResource, category: CategoryConfig): CategoryField | null {
+  return lineOf(item, category, listingLineFields(category.detailFields)).lead
 }
 
-/** "Restaurant", or the category's own name when nothing says more
+/** What leads this place's line ("Orthodox"), or '' when no choice says
+ *  anything: for a line that names the place already. */
+export function kindText(item: DirectoryResource, category: CategoryConfig): string {
+  return lineOf(item, category, listingLineFields(category.detailFields)).first.join(', ')
+}
+
+/** "Restaurant", or the page's own name when nothing says more
  *  ("Mikvah", "WhatsApp Group"). */
 export function listingKind(item: DirectoryResource, category: CategoryConfig): string {
-  const f = kindField(category)
-  const labels = f ? optionLabels(f, item[f.key]) : []
-  return labels.length > 0 ? labels.join(', ') : category.label
+  return listingLine(item, category).first.join(', ')
 }
 
-/** The facts that decide whether this is the place, as the row says them:
- *  "Meat", "Keystone-K"; a mikvah's "Women’s", "Men’s", "Keilim"; a
- *  grocery's "Kosher store". Every filterable badge but the kind, and, as on
- *  the row, not a badge that only repeats what the items say ("Kosher
- *  Items" over a list of kosher items). */
-export function listingFacts(item: DirectoryResource, category: CategoryConfig, on: 'listing' | 'row' = 'listing'): string[] {
-  const kind = kindField(category)?.key
-  const items = itemsField(category)
-  const hasItems = !!items && selectValues(item[items.key]).length + selectValues(item[`${items.key}_sometimes`]).length > 0
-  const repeats = (f: CategoryField, label: string) => hasItems && f.key === items!.countReplacesKey && saysTheSame(label, items!)
-  // On the listing, whatever the row's switch says (listingLineFields); a
-  // row that says its place's facts (the walk list's) follows the switch.
-  return (on === 'row' ? rowBadgeFields(category) : listingLineFields(category.detailFields)).flatMap((f) => {
-    if (f.key === kind) return []
-    const labels = f.type === 'boolean' ? (item[f.key] ? [f.filterLabel ?? f.label] : []) : optionLabels(f, item[f.key])
-    return labels.filter((l) => !repeats(f, l))
-  })
+/** A place's whole line as a row says it, what leads it first: only what
+ *  the admin left on the row, and no page's name in an empty one's place. */
+export function rowLine(item: DirectoryResource, category: CategoryConfig): string[] {
+  const { first, rest } = lineOf(item, category, rowBadgeFields(category))
+  return [...first, ...rest]
+}
+
+/** The rest of a place's line, after what leads it: "Meat", "Keystone-K";
+ *  a mikvah's "Women’s", "Men’s", "Keilim". */
+export function listingFacts(item: DirectoryResource, category: CategoryConfig): string[] {
+  return lineOf(item, category, listingLineFields(category.detailFields)).rest
 }
 
 /** How far, for the top's grey line, said the way a row says it: "0.3 mi",
