@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
@@ -581,6 +581,12 @@ describe('ListingView — how sure', () => {
   it('a shul says its confirmation with its times, not again at the end, and Edit opens just that box (Oct 10)', () => {
     const shuls = makeCategory({ id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Davening', type: 'minyanim', renderAs: 'row' }] })
     const shul = makeListing({ confirmedAt: '2026-09-29T05:56:24Z', minyanim: [{ id: 'm1', tefillah: 'shacharis', days: ['sat'], time: '9:00am' }] })
+    // The day it was written for. A date checked ninety days ago or more
+    // is asked about ("Still right?"), so on the real clock this passed
+    // until Dec 27, 2026 and failed from the 28th on, on main too.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-10-10T15:00:00Z'))
+    onTestFinished(() => void vi.useRealTimers())
     view({ item: shul, category: shuls })
     // In the box the times are in, “Usual Shabbos times”, once, without the
     // box's name said again (Oct 10).
