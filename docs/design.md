@@ -87,11 +87,13 @@ In order. Each step ends in something measured.
   several sets of questions is the working guess; the exams will say.
 - How long a witness must be right before it is trusted. Not set.
 
-## Step 3, proposed Dec 28: who said so, and when
+## Step 3, agreed Dec 28: who said so, and when
 
-**Proposed by Claude, not agreed.** The owner asked for it ("Write the
-proposal") after a count of live. Nothing here is built. The parts that
-are the owner's to decide are at the end.
+**Proposed by Claude after a count of live, and agreed the same day**
+(the owner, asked "Do you agree to step 3 as it's now written": "Yes,
+start part 1"). **Part 1 is built** (`src/lib/factWitness.ts`; the
+count is `scripts/facts-count.mts`). Parts 2 and 3 are not. What was the
+owner's to decide is at the end, with where each stands.
 
 ### Where the site is today
 
@@ -131,6 +133,11 @@ Three things follow.
 The count is generous where a fact sits in no box: it takes the
 listing's own date. It is Philly alone, and leaves out dishes, which are
 dated one at a time already.
+
+The table is the first count, by a script. Counted again by the site's
+own function once part 1 was built: 1,436 facts, 885 (62%) with a date,
+694 (48%) with a date and a known source. The ten more are descriptions
+dated under their own field, which the script missed.
 
 ### What step 3 is
 
