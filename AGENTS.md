@@ -475,7 +475,7 @@ None of those show up in `tsc`, `eslint`, or a passing build. Several looked fin
 
 ## Writing them
 
-- **Unit tests** (`src/**/*.test.ts`, Vitest, node environment) are for pure functions — time and hours logic, distance, validation, URL shapes. Anything that reads `new Date()` needs `vi.useFakeTimers()`.
+- **Unit tests** (`src/**/*.test.ts`, Vitest, node environment) are for pure functions — time and hours logic, distance, validation, URL shapes. Every test file starts at one fixed moment, not the machine's clock (`src/test/testClock.ts`, Dec 28: four tests had failed that day because the calendar moved under them), so a test that reads `new Date()` reads the same Monday on every run; one about a particular moment sets it with `vi.useFakeTimers()` and `vi.setSystemTime`. In `e2e/`, a test whose page changes with the hour or the day pins the page's clock (`page.clock.setFixedTime`, or `onDay` from `e2e/fixedDays.ts`): the Map's "Open now" tests passed every night and failed by day.
 - **E2E tests** (`e2e/*.spec.ts`, Playwright) run against a **production build**, deliberately: prerendered HTML, Cache Components and the service worker all behave differently under `next dev`, so testing the dev server would test a different application.
 - **Don't skip a test by screen size or by data (Nov 23).** A test for one
   size is tagged `{ tag: '@desktop' }` or `'@mobile'`, and the other

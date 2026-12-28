@@ -8,6 +8,11 @@ import { afterEach, beforeAll, vi } from 'vitest'
 import { forgetConfirmed } from './src/lib/confirmedHere'
 import { dropPendingMoves } from './src/components/admin/moveQueue'
 import { configure } from '@testing-library/dom'
+import { installTestClock } from './src/test/testClock'
+
+// Every test file starts at the same moment, whatever the day is
+// (testClock.ts): a test that reads the clock can't go stale by date.
+installTestClock()
 
 // findBy*/waitFor wait 1s by default. CI runs the suite under coverage, where
 // a heavy component can take longer than that to open, and main's run failed
