@@ -6,7 +6,7 @@
 // computer.
 import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 import LocationControl, { type LocationControls } from '@/components/home/LocationControl'
-import { ChevronLeftIcon, CloseIcon, CollapseIcon, ExpandIcon } from '@/components/icons'
+import { ChevronLeftIcon, CollapseIcon, ExpandIcon } from '@/components/icons'
 import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH, SIDEBAR_SEARCH_INSET } from './useMapSidebar'
 
 export default function DesktopMapChrome({
@@ -182,29 +182,18 @@ export default function DesktopMapChrome({
               <LocationControl controls={controls} />
             </div>
           )}
-          {/* Close map (the map page): a bare ✕ in the corner, where
-              a full-screen view's close is expected (Oct 15, board
-              "A"). It replaced a ‹ Back beside the search, which sat
-              on the sidebar and read as "close this panel". Away from
-              the sidebar it can only mean leave the map: back where it
-              was opened from, or home (exitFullscreen). The ← in the
-              search box is the step back within it. */}
-          {standalone && fullscreen && (
-            <button
-              type="button"
-              onClick={exitFullscreen}
-              aria-label="Close map"
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white text-slate-700 shadow-md ring-1 ring-slate-900/10 hover:bg-slate-50"
-            >
-              <CloseIcon className="h-5 w-5" />
-            </button>
-          )}
+          {/* The map page has no close of its own (Dec 28, board C): it
+              stops at the site's side column, whose Home and categories
+              are the way out, as on every page. Until then a bare ✕ sat
+              here (Oct 15), and people couldn't find it; before that a
+              ‹ Back beside the search, which read as "close this panel".
+              Escape still leaves, one step at a time. */}
           {/* Fullscreen toggle: a boxed map (the admin's category
               preview) expands to cover the viewport; Escape or this
               again collapses it, or, arriving from a listing's Map
               button, goes straight back to that listing
               (exitFullscreen). Not on the map page, whose way out is
-              the ✕. */}
+              the site's side column. */}
           {!standalone && (
             <button
               onClick={() => (fullscreen ? exitFullscreen() : setFullscreen(true))}

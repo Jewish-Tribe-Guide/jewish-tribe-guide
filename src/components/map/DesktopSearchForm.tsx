@@ -62,7 +62,7 @@ export default function DesktopSearchForm({
         {/* A place open in the sidebar: ← back to the results, where the
             magnifier sits (Oct 15, board "A", as Google Maps does). It sits
             on the panel it acts on, so it can't read as leaving the map —
-            that's the ✕ in the corner — and replaces the "‹ Back to list"
+            that's the site's side column — and replaces the "‹ Back to list"
             line that used to sit under the search. While editing, it's the
             editor's ‹ too, one step back at a time like Escape: out of an
             open row, then out of the edit, then to the results. */}
@@ -100,8 +100,8 @@ export default function DesktopSearchForm({
           }}
           className="min-w-0 flex-1 bg-transparent px-3 text-[0.9375rem] text-slate-900 placeholder:text-slate-400 focus:outline-none"
         />
-        {/* Not while a place is open: ← is the way back then, and the
-            corner ✕ (Close map) stays the only ✕ on screen. */}
+        {/* Not while a place is open: ← is the way back then, with no ✕
+            beside it to be taken for one. */}
         {input && !placeOpen && (
           <button
             type="button"
