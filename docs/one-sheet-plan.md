@@ -379,6 +379,48 @@ Map) and the Map's list are on the old sheets.
   hard case is one sheet over another, and the stopgap has nothing left
   to do.
 
+**Dec 29, afternoon: the Map is one sheet** (the owner: "got it, let's
+make the map one sheet"). Step 6, done differently from how it was
+planned.
+
+- `src/components/map/MobileNearbySheet.tsx` is the library's sheet: it
+  never closes, rests at three heights (its handle, part way, the whole
+  screen under the search), and is drawn inside the map's own box, where
+  it always was, under the tab bar. The same interface as before
+  (`selectPoint`, `collapse`, `lower`, `raise`), so the Map's own code
+  didn't change. 722 lines to about 300; the hand-written drag, fling,
+  coasting and scroll hand-off are gone.
+- **A place takes the list's spot**, a little taller than the list sits
+  so its buttons show (0.62 of the height against 0.45). The list stays
+  where it is underneath, out of reach, scrolled where it was.
+- **One ✕ on a place**, however it was opened; Back and Escape do the
+  same. No other sheet has one: pulling them down closes them, and this
+  one only lowers.
+- **Pulled down past its lowest rest it stays lowered.** The library
+  asks to close by naming no rest; refusing there
+  (`onSnapPointChange`, `details.cancel()`) is where it looks before it
+  starts closing. Refusing in `onOpenChange` alone put the sheet back
+  where it had been.
+- **The stopgap is gone** (`pushedDown`, `returningLowered`,
+  `RETURN_MS`): there is no second sheet to push down.
+- A phone's alone now. Hidden on a computer, the library's focus guards
+  were still in the page, which the accessibility check flagged.
+- Reversed with this: Dec 13's "Yes, full sheet" (a place over the tab
+  bar) and Dec 28's "keep two sheets".
+- Tests: the sheet's unit tests rewritten (17 were about the hand-written
+  drag and the second sheet); `e2e/map-back.spec.ts` has the place in
+  the one sheet, its ✕ and the list back where it was; Back, Escape and
+  a place opened by its address; pulling down never closes; a row's
+  sideways swipe leaves the sheet alone and a swipe up lifts it before
+  it scrolls; and dragging it renders nothing (React commits counted).
+
+**Still on the old sheet, one use:** a place on a category page opened
+by a link with `?item=` on a phone (`GenericListingCard`). A tap on a
+row opens the place's page; the link opened a sheet when photographed
+with Food. That wants to be the page too, and then `MobileSheet.tsx`
+and its tests go (step 7). `MobileNearbySheet`'s old code is gone, so
+`grep -rn "returningLowered" src` already finds nothing.
+
 What the old sheet has that isn't carried, and why (the owner asked
 which are needs and which are patches):
 

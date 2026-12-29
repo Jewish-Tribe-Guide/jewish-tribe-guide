@@ -125,131 +125,216 @@ test('phone: the place’s editor in the sheet is an address of its own, through
   expect(new URL(page.url()).pathname).toBe(`/${community}/map`)
 })
 
-// A listing opened on the phone's map is the category page's sheet, over
-// the tab bar, not half of the map's own sheet under it, where it seemed
-// to be all there was (the user, Dec 13: "Yes, full sheet"). Closed, the
-// map and its bar are back. Positional, so a real browser.
-test('phone: a listing opened on the map covers the tab bar, and closing it brings the bar back', { tag: '@mobile' }, async ({ page }) => {
+// The phone's Map is one sheet (the owner, Dec 29: "let's make the map one
+// sheet"), as the map apps have it. A place takes the list's spot in it,
+// under the tab bar, which stays in reach; one ✕ puts the place away,
+// however it was opened, and the list is where it was. Until then a place
+// opened in a second sheet over this one (Dec 13), with no way back that
+// could be seen from a place opened in the list (the owner found it), and
+// a stopgap for pushing it down (Dec 28). Positional, so a real browser.
+test('phone: a place takes the list’s spot in the one sheet, and its ✕ puts the list back where it was', { tag: '@mobile' }, async ({ page }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/map`)
   await ready(page)
+  const sheet = page.getByTestId('map-sheet')
+  const list = page.getByTestId('sheet-scroll')
+  const settled = () => expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'settled').toBe(0)
+  const top = () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  // All the way up, where the list scrolls, and scrolled.
   await page.getByRole('button', { name: 'Expand nearby list' }).click()
-  await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().click()
-  const listing = page.getByTestId('map-listing')
-  await expect(listing).toBeVisible()
+  await page.getByRole('button', { name: 'Drag to resize nearby list' }).click()
+  await settled()
+  const raised = await top()
+  await list.evaluate((el) => el.scrollTo(0, 300))
+  expect(await list.evaluate((el) => el.scrollTop), 'the list scrolls when it is up').toBe(300)
 
+  const row = list.getByTestId('nearby-name').nth(4)
+  const name = (await row.textContent())!.trim()
+  await row.click()
+  const place = page.getByTestId('map-listing')
+  await expect(place.getByRole('heading').first()).toHaveText(name)
+  // One sheet: the place is in the map's own, and nothing else is open.
+  expect(await sheet.evaluate((el) => !!el.querySelector('[data-testid="map-listing"]')), 'the place is in the map’s sheet').toBe(true)
+  await expect(page.getByRole('dialog')).toHaveCount(1)
+  await settled()
+  expect(await top(), 'the sheet did not move').toBe(raised)
+  // The tab bar stays in reach under it.
   const bar = page.getByRole('navigation', { name: 'Primary' })
-  const onTop = () =>
-    bar.evaluate((nav) => {
-      const r = nav.getBoundingClientRect()
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
-      return !!hit && nav.contains(hit)
-    })
-  await expect.poll(onTop, 'the listing’s sheet is over the bar').toBe(false)
-  expect(await page.getByTestId('map-sheet').evaluate((sheet) => !!sheet.querySelector('[data-testid="map-listing"]')), 'not inside the map’s own sheet').toBe(false)
+  expect(await bar.evaluate((nav) => {
+    const r = nav.getBoundingClientRect()
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return !!hit && nav.contains(hit)
+  }), 'the bar is not covered').toBe(true)
+  await expect.poll(() => new URL(page.url()).searchParams.get('place')).not.toBeNull()
 
-  await page.keyboard.press('Escape')
-  await expect(listing).toHaveCount(0)
-  await expect.poll(onTop, 'the bar is back').toBe(true)
+  // The ✕: on screen, in the sheet's corner, nothing over it.
+  const close = sheet.getByRole('button', { name: 'Close', exact: true })
+  await expect(close).toBeVisible()
+  expect(await close.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+    return { onTop: hit === el || el.contains(hit), right: window.innerWidth - r.right }
+  })).toMatchObject({ onTop: true })
+  await close.click()
+  await expect(place).toHaveCount(0)
+  await settled()
+  expect(await top(), 'the list is back at the height it had').toBe(raised)
+  expect(await list.evaluate((el) => el.scrollTop), 'and scrolled where it was').toBe(300)
   expect(new URL(page.url()).searchParams.get('place')).toBeNull()
+  await expect(sheet.getByRole('button', { name: 'Close', exact: true })).toHaveCount(0)
 })
 
-// One sheet at a time (the user, Dec 14): with the list pulled all the
-// way up, a listing opened from it showed as a second sheet over the
-// first, the list dimmed behind it. Now the list's sheet goes down out of
-// sight while the listing is open and comes back where it was.
-test('phone: the raised list goes out of sight under a listing, and comes back as it was', { tag: '@mobile' }, async ({ page }) => {
+test('phone: the ✕ is there for a place opened by its pin’s link too, and Back and Escape put a place away the same', { tag: '@mobile' }, async ({ page }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/map`)
   await ready(page)
-  const handle = page.getByRole('button', { name: 'Expand nearby list' })
-  await handle.click()
-  await page.getByRole('button', { name: 'Drag to resize nearby list' }).click()
   const sheet = page.getByTestId('map-sheet')
-  const top = () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().top))
-  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'settled').toBe(0)
-  const raised = await top()
-  const height = page.viewportSize()!.height
-  expect(raised, 'pulled up past half').toBeLessThan(height / 2)
+  const list = page.getByTestId('sheet-scroll')
+  const place = page.getByTestId('map-listing')
+  await page.getByRole('button', { name: 'Expand nearby list' }).click()
 
+  // Back.
+  await list.getByTestId('nearby-name').first().click()
+  await expect(place).toBeVisible()
+  await page.goBack()
+  await expect(place).toHaveCount(0)
+  await expect(list.getByTestId('nearby-name').first()).toBeVisible()
+  expect(new URL(page.url()).pathname).toBe(`/${community}/map`)
+
+  // Escape.
+  await list.getByTestId('nearby-name').first().click()
+  await expect(place).toBeVisible()
+  const address = page.url()
+  await page.keyboard.press('Escape')
+  await expect(place).toHaveCount(0)
+
+  // A place opened by its address (as a pin's link, or a reload, opens
+  // it), with no list tapped first: the same ✕.
+  await page.goto(address)
+  await ready(page)
+  await expect(place).toBeVisible()
+  const close = sheet.getByRole('button', { name: 'Close', exact: true })
+  await expect(close).toBeVisible()
+  await close.click()
+  await expect(place).toHaveCount(0)
+  await expect(sheet).toBeVisible()
+})
+
+// Pulling the sheet down lowers it; it never closes, and a place stays in
+// it (the ✕ is the place's way out). Until Dec 29 pushing a place's own
+// sheet down closed the place, and a stopgap left the list lowered behind
+// it without a bounce.
+test('phone: pulling the sheet down lowers it with the place still in it; it never closes', { tag: '@mobile' }, async ({ page }) => {
+  const community = await defaultCommunity(page)
+  await page.goto(`/${community}/map`)
+  await ready(page)
+  const sheet = page.getByTestId('map-sheet')
+  const settled = () => expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'settled').toBe(0)
+  const shown = async () => Math.round((await sheet.evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().bottom)) - (await sheet.boundingBox())!.y)
+  await settled()
+  expect(await shown(), 'it starts lowered, as its handle').toBe(64)
+  await page.getByRole('button', { name: 'Expand nearby list' }).click()
   await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().click()
   await expect(page.getByTestId('map-listing')).toBeVisible()
-  // Below the bottom of the map's box (which ends at the tab bar), so
-  // none of it shows.
-  const boxBottom = await sheet.evaluate((el) => Math.round(((el as HTMLElement).offsetParent as HTMLElement).getBoundingClientRect().bottom))
-  await expect.poll(top, 'the list is below the map').toBeGreaterThanOrEqual(boxBottom)
+  await settled()
+  const part = await shown()
+  expect(part, 'a place shows part way up').toBeGreaterThan(300)
 
-  await page.keyboard.press('Escape')
-  await expect(page.getByTestId('map-listing')).toHaveCount(0)
-  await expect.poll(top, 'the list is back where it was').toBe(raised)
+  // A finger on its handle, down past the foot of the screen.
+  const handle = (await sheet.getByRole('button', { name: 'Drag to resize nearby list' }).boundingBox())!
+  const x = Math.round(handle.x + handle.width / 2)
+  const y = Math.round(handle.y + handle.height / 2)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (let i = 1; i <= 14; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i * 40 }] })
+    await page.waitForTimeout(16)
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await settled()
+  await expect(sheet).toBeVisible()
+  expect(await shown(), 'lowered to its handle, not closed').toBe(64)
+  // The place is still in it, and its line names it.
+  await expect(page.getByTestId('map-listing')).toHaveCount(1)
+  await expect(page.getByTestId('sheet-peek-line')).toHaveText(/\S/)
+  expect(new URL(page.url()).searchParams.get('place')).not.toBeNull()
 })
 
-// The user, Dec 28: a place open from a half-height list, pushed down,
-// "comes back up with the list". Pushing a sheet down asks for the map, so
-// the list comes back lowered, as its handle alone; Back still brings it
-// back as it was. A drag and where things end up, so a real browser.
-test('phone: a place pushed down leaves the list lowered; Back brings it back as it was', { tag: '@mobile' }, async ({ page }) => {
+// A row's sideways swipe (Save and Share) is the row's alone: the sheet
+// under the finger doesn't move with it. And a swipe up on the list, part
+// way, lifts the sheet before it scrolls. Both were hand-written in the
+// old sheet; the library does them, and this is where it's seen.
+test('phone: a sideways swipe on a row opens the row and leaves the sheet where it is', { tag: '@mobile' }, async ({ page }) => {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/map`)
   await ready(page)
   const sheet = page.getByTestId('map-sheet')
-  const settled = () => expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'settled').toBe(0)
-  const tall = () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().height))
-  await settled()
-  const lowered = await tall()
+  const settled = () => expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'settled').toBe(0)
   await page.getByRole('button', { name: 'Expand nearby list' }).click()
   await settled()
-  const half = await tall()
-  expect(half, 'the list is up at half').toBeGreaterThan(lowered + 100)
-
-  const openPlace = async () => {
-    await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().click()
-    await expect(page.getByTestId('map-listing')).toBeVisible()
-    await expect.poll(() => page.getByRole('dialog').evaluate((el) => el.getAnimations({ subtree: true }).length), 'the place has come up').toBe(0)
-  }
-
-  // Pushed down by its handle, well past halfway.
-  await openPlace()
-  // Where the list's top edge is on every frame from here: coming back,
-  // it rose 41px past where it ends and fell again, the slide up racing
-  // the shrink to its handle (the user, Dec 28: "it goes up and down very
-  // quickly").
-  await page.evaluate(() => {
-    const w = window as unknown as { listTops: number[]; watching: boolean }
-    w.listTops = []
-    w.watching = true
-    const el = document.querySelector('[data-testid="map-sheet"]')!
-    const tick = () => {
-      w.listTops.push(Math.round(el.getBoundingClientRect().top))
-      if (w.watching) requestAnimationFrame(tick)
+  const top = () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  const part = await top()
+  const row = (await page.getByTestId('sheet-scroll').getByTestId('nearby-name').first().boundingBox())!
+  const y = Math.round(row.y + row.height / 2)
+  const cdp = await page.context().newCDPSession(page)
+  const swipe = async (from: { x: number; y: number }, by: { x: number; y: number }) => {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: from.x, y: from.y }] })
+    for (let i = 1; i <= 10; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(from.x + (by.x * i) / 10), y: Math.round(from.y + (by.y * i) / 10) }] })
+      await page.waitForTimeout(16)
     }
-    requestAnimationFrame(tick)
-  })
-  const handle = (await page.getByRole('button', { name: 'Drag to resize', exact: true }).boundingBox())!
-  const x = handle.x + handle.width / 2
-  await page.mouse.move(x, handle.y + handle.height / 2)
-  await page.mouse.down()
-  await page.mouse.move(x, handle.y + 200, { steps: 8 })
-  await page.mouse.move(x, page.viewportSize()!.height - 20, { steps: 8 })
-  await page.mouse.up()
-  await expect(page.getByTestId('map-listing')).toHaveCount(0)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+  // Left 150px, with a little down in it.
+  await swipe({ x: 300, y }, { x: -150, y: 12 })
+  await expect(page.getByTestId('sheet-scroll').getByRole('button', { name: /^Save / }).first()).toBeVisible()
   await settled()
-  expect(await tall(), 'pushed down: the list is its handle alone').toBe(lowered)
-  const tops = await page.evaluate(() => {
-    const w = window as unknown as { listTops: number[]; watching: boolean }
-    w.watching = false
-    return w.listTops
-  })
-  expect(tops.length, 'the list was watched as it came back').toBeGreaterThan(10)
-  expect(tops.at(-1)! - Math.min(...tops), 'the list comes straight up to its place, never past it and back').toBeLessThanOrEqual(2)
-  await expect(page.getByRole('button', { name: /Expand nearby list$/ })).toBeVisible()
+  expect(await top(), 'the sheet stayed where it was').toBe(part)
 
-  // Back, from a list at half: as it was.
-  await page.getByRole('button', { name: /Expand nearby list$/ }).click()
+  // Up on the list, part way: the sheet lifts, and the list hasn't scrolled.
+  await page.mouse.click(10, 10)
+  await swipe({ x: page.viewportSize()!.width - 10, y: part + 150 }, { x: 0, y: -300 })
   await settled()
-  await openPlace()
-  await page.goBack()
-  await expect(page.getByTestId('map-listing')).toHaveCount(0)
-  await settled()
-  expect(await tall(), 'Back: the list as it was, at half').toBe(half)
+  expect(await top(), 'the sheet went up').toBeLessThan(part - 100)
+  expect(await page.getByTestId('sheet-scroll').evaluate((el) => el.scrollTop), 'the list did not scroll on the way').toBe(0)
+})
+
+// What the move to the library was for (docs/one-sheet-plan.md): the old
+// sheet set React state on every finger movement, half of every second
+// while dragging on a slowed phone. Counted, never timed: how many times
+// React committed while a finger dragged the Map's sheet, and that the
+// sheet followed the finger.
+test('phone: dragging the Map’s sheet follows the finger and renders nothing', { tag: '@mobile' }, async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { reactCommits: number; __REACT_DEVTOOLS_GLOBAL_HOOK__: unknown }
+    w.reactCommits = 0
+    w.__REACT_DEVTOOLS_GLOBAL_HOOK__ = { supportsFiber: true, inject: () => 1, onCommitFiberRoot: () => void w.reactCommits++, onCommitFiberUnmount: () => {}, onPostCommitFiberRoot: () => {}, checkDCE: () => {} }
+  })
+  const community = await defaultCommunity(page)
+  await page.goto(`/${community}/map`)
+  await ready(page)
+  const sheet = page.getByTestId('map-sheet')
+  await page.getByRole('button', { name: 'Expand nearby list' }).click()
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'settled').toBe(0)
+  await page.waitForTimeout(600)
+  const commits = () => page.evaluate(() => (window as unknown as { reactCommits: number }).reactCommits)
+  expect(await commits(), 'the count is running').toBeGreaterThan(0)
+
+  const handle = (await sheet.getByRole('button', { name: 'Drag to resize nearby list' }).boundingBox())!
+  const x = Math.round(handle.x + handle.width / 2)
+  const y = Math.round(handle.y + handle.height / 2)
+  const top = (await sheet.boundingBox())!.y
+  const cdp = await page.context().newCDPSession(page)
+  const before = await commits()
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  for (let i = 1; i <= 10; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 12 }] })
+    await page.waitForTimeout(16)
+  }
+  const moved = top - (await sheet.boundingBox())!.y
+  const during = (await commits()) - before
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  expect(moved, 'the sheet followed the finger up').toBeGreaterThanOrEqual(90)
+  // One for the drag starting is allowed; ten movements are not ten renders.
+  expect(during, 'React committed while the finger moved').toBeLessThanOrEqual(2)
 })

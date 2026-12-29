@@ -1054,13 +1054,11 @@ describe('ResourceMapView — nested touch gestures', () => {
     // persists to the shared localStorage mock across tests (see
     // vitest.setup.ts), so reusing 'g1'/Acme Grocery here would pick up
     // whatever pinned state the "pinning" describe block above left behind.
-    renderMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-1', category: 'grocery', name: 'Nosh Deli' })], [grocery])
+    renderMobileMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-1', category: 'grocery', name: 'Nosh Deli' })], [grocery])
 
-    // MobileNearbySheet stays mounted (CSS-hidden, not unmounted) even on
-    // desktop (see the frame-token test above) — its content area is the
-    // only ancestor with this class, so it's enough to scope into the
-    // sheet's own copy of the row rather than the sidebar's.
-    const sheetContent = document.querySelector('.overscroll-contain') as HTMLElement
+    // The phone's sheet (a computer has none, Dec 29): its own copy of the
+    // row, not the sidebar's.
+    const sheetContent = screen.getByTestId('sheet-scroll')
     const rowContent = rowContentFor(sheetContent, 'Nosh Deli')
 
     fireEvent.pointerDown(rowContent, { clientX: 300 })
@@ -1079,9 +1077,9 @@ describe('ResourceMapView — nested touch gestures', () => {
   // horizontal row action at all. See onPointerMove's own comment.
   it('a vertical-dominant drag over a row does not reveal its pin/share actions, even once its horizontal component crosses the row\'s own 8px threshold', () => {
     const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
-    renderMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-2', category: 'grocery', name: 'Corner Bakery' })], [grocery])
+    renderMobileMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-2', category: 'grocery', name: 'Corner Bakery' })], [grocery])
 
-    const sheetContent = document.querySelector('.overscroll-contain') as HTMLElement
+    const sheetContent = screen.getByTestId('sheet-scroll')
     const rowContent = rowContentFor(sheetContent, 'Corner Bakery')
 
     fireEvent.pointerDown(rowContent, { clientX: 300, clientY: 300 })
@@ -1101,47 +1099,9 @@ describe('ResourceMapView — nested touch gestures', () => {
     fireEvent.pointerUp(rowContent, { clientX: 290, clientY: 350 })
   })
 
-  // The other side of the same axis-lock: once a row's own gesture commits
-  // to horizontal, it now calls stopPropagation so MobileNearbySheet's own
-  // vertical-drag listener (an ancestor) never sees those events either —
-  // otherwise a horizontal-dominant swipe with even a small Y component
-  // would still nudge the sheet's height at the same time it opens the row.
-  it('a horizontal swipe on a row does not also drag the sheet, even though the events would otherwise bubble to it', () => {
-    const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
-    renderMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-3', category: 'grocery', name: 'Test Grocery' })], [grocery])
-
-    const sheetContent = document.querySelector('.overscroll-contain') as HTMLElement
-    const sheetEl = sheetContent.parentElement as HTMLElement
-    const handle = sheetContent.previousElementSibling as HTMLElement
-
-    // Raise the sheet to 'half' — at 'peek'/'half' every touch on the
-    // content area is treated as a sheet-drag from the very first move (see
-    // onContentPointerDown), the state where a row's own horizontal swipe
-    // would leak into the sheet most easily if left unguarded.
-    fireEvent.pointerDown(handle, { clientY: 100 })
-    fireEvent.pointerUp(handle, { clientY: 100 })
-    // The actual height number can't tell these two cases apart in jsdom —
-    // ResizeObserver never fires here, so containerHeight stays 0 and every
-    // snap point computes to the same PEEK_PX floor. But dragHeight is a
-    // separate bit of state from the settled snap height, and a live drag
-    // sets it (dropping the CSS transition to 'none') even when its numeric
-    // value happens to match — a detectable side effect either way.
-    const idleTransition = sheetEl.style.transition
-    expect(idleTransition).toContain('280ms')
-
-    const rowContent = rowContentFor(sheetContent, 'Test Grocery')
-
-    fireEvent.pointerDown(rowContent, { clientX: 300, clientY: 300 })
-    // 90px horizontal, 20px vertical — clearly horizontal, but a real Y
-    // component too. Short of the 132px strip, so the row sits at a live,
-    // unclamped position that proves it's following the finger.
-    fireEvent.pointerMove(rowContent, { clientX: 210, clientY: 320 })
-
-    expect(rowContent.style.transform).toBe('translateX(-90px)') // the row did respond
-    expect(sheetEl.style.transition).toBe(idleTransition) // ...but the sheet did not
-
-    fireEvent.pointerUp(rowContent, { clientX: 210, clientY: 320 })
-  })
+  // That a row's sideways swipe doesn't also pull the sheet is checked in a
+  // real browser (e2e/map-back.spec.ts): the sheet is moved by the library
+  // from the browser's own touch events, which jsdom doesn't have.
 })
 
 describe('ResourceMapView — mobile full-screen category picker', () => {
