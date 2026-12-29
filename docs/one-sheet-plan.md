@@ -577,3 +577,23 @@ none`) and free all the way up (`auto`, `auto`), as designed. A finger
 can't be driven there, so the owner's "doesn't work, or delays" is
 still open.
 
+**Dec 29, late: the list stuck for a second at the top, on an iPhone.**
+The owner: all the way up, the list "doesn't right away ... It does
+after like a second"; "the issue only came up from these changes ... I
+assume it has something to do with removing that layer". Not reproduced:
+in Chromium the list is free 4ms after the sheet's rest changes, 21ms
+with the processor slowed six times, and a swipe 50ms after arriving
+scrolls. Claude's reading, unproven: the list's box had `overflow-hidden`,
+which stood between the rows and the scroller's `touch-action: none`
+(a touch setting is read only up to the nearest thing that clips), and
+Safari is slow to act on that setting being lifted. The wrapper is back
+with `overflow-hidden` and no look. **Waiting on the owner's iPhone:**
+whether the list scrolls at once again. If not, the next step is the
+previews of each commit that night, tried in turn, or the iPhone
+simulator once it is set up.
+
+**The computer's Map sidebar matches the phone's sheet** (the owner:
+"does it have a sheet within the sheet like we removed from mobile?";
+it did). It is a raised panel like the sheet (`data-raised`), and its
+list has no box either: `NearbyList` has one way to draw now.
+

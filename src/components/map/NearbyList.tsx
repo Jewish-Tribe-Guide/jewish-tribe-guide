@@ -42,11 +42,6 @@ export type ScoredPoint = InputPoint & { miles: number | null; fromCentre?: bool
 export type NearbyEruv = { id: string; name: string; tone: EruvTone; label: string; checked: string | null }
 
 type Props = {
-  /** The rows straight on what holds them, with no box of their own: the
-   *  phone Map's sheet, which is the container already (the owner, Dec 29,
-   *  on the box a step lighter than its sheet in dark mode: "it feels
-   *  weird"; Apple Maps and Google Maps draw their lists this way). */
-  bare?: boolean
   points: InputPoint[]
   userLocation: LatLng | null
   /** Called when the user taps a listing row — opens that listing's detail card
@@ -78,8 +73,25 @@ function distanceLabel(miles: number): string {
   return `${(Math.round(miles * 10) / 10).toFixed(1)} mi`
 }
 
-export default function NearbyList({ points, userLocation, onViewListing, onSelectPlace, eruvim, onSelectEruv, onHover, empty, bare = false }: Props) {
-  const box = bare ? 'divide-y divide-slate-100' : 'divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden'
+export default function NearbyList({ points, userLocation, onViewListing, onSelectPlace, eruvim, onSelectEruv, onHover, empty }: Props) {
+  // The rows sit straight on what holds them, with no box of their own:
+  // the phone Map's sheet and the computer's sidebar are each the
+  // container already (the owner, Dec 29, on a box a step lighter than
+  // its sheet in dark mode: "it feels weird"; Apple Maps and Google Maps
+  // draw their lists this way). Both holders carry `data-raised`, so
+  // `bg-surface` is their ground (globals.css).
+  //
+  // `overflow-hidden` stays, with nothing left to clip: it is what keeps
+  // the rows scrolling the moment the phone's sheet is all the way up. The
+  // sheet holds its list still until then with `touch-action: none` on the
+  // scroller, and a row's own touch setting is read only as far up as the
+  // nearest thing that clips. Without this, each row sat directly under
+  // that `none`, and on an iPhone the list stayed stuck for about a second
+  // after the sheet arrived (the owner, Dec 29, the night the box came
+  // off: "it doesn't right away"; "I assume it has something to do with
+  // removing that layer"). Not seen in Chromium at any speed, so no test
+  // here can show it: it is checked on a real iPhone.
+  const box = 'divide-y divide-slate-100 overflow-hidden'
   const { toggle } = usePinned()
   // A row opened with a click unmounts the list before the pointer leaves
   // it, so its mouseleave never comes: let go of the pin as the list goes,
@@ -187,7 +199,6 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
               canViewListing={canViewListing}
               onSelect={() => (onSelectPlace ? onSelectPlace(p) : onViewListing!(p.filterId, p.id))}
               onTogglePin={() => toggle({ id: p.id, categoryId: p.filterId })}
-              bare={bare}
             />
             </div>
           )
@@ -212,8 +223,6 @@ type RowProps = {
   canViewListing: boolean
   onSelect: () => void
   onTogglePin: () => void
-  /** No box around the list: the row takes its holder's ground. */
-  bare: boolean
 }
 
 /** The row's facts, as a category page's row has them, less its distance:
@@ -232,7 +241,7 @@ function checkedOf(p: ScoredPoint, category: CategoryConfig | null, clock: numbe
   return rowChecked(p.raw, clock, timezone, category)?.text ?? null
 }
 
-function NearbyRow({ point: p, category, place, now, checked, showCategory, canViewListing, onSelect, onTogglePin, bare }: RowProps) {
+function NearbyRow({ point: p, category, place, now, checked, showCategory, canViewListing, onSelect, onTogglePin }: RowProps) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, p.filterId, p.raw ? listingSlug(p.raw) : p.id)
   const { share, copied } = useShareLink(listingPath, p.name)
@@ -253,8 +262,8 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
     <SwipeRow
       rowId={p.id}
       actions={swipeActions}
-      className={bare ? 'bg-surface' : 'bg-white'}
-      contentClassName={`relative flex items-stretch gap-2 ${bare ? 'bg-surface' : 'bg-white'} px-4 py-3.5 touch-pan-y ${canViewListing ? ROW_HOVER : ''}`}
+      className="bg-surface"
+      contentClassName={`relative flex items-stretch gap-2 bg-surface px-4 py-3.5 touch-pan-y ${canViewListing ? ROW_HOVER : ''}`}
     >
       {/* Name and where, then the facts line: tappable when a directory
           exists. Icon lives inside the button too so the whole left cluster

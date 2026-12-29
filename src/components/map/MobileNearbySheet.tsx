@@ -383,7 +383,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                 inert={place ? true : undefined}
                 className={`min-h-0 flex-1 px-3 pb-3 ${SCROLLS_WHEN_UP}`}
               >
-                <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} bare />
+                <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} />
               </Drawer.Content>
               {place && selected && (
                 <div key={selected.id} data-testid="place-scroll" className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP}`}>
