@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import MobileSheet from './MobileSheet'
+import Sheet, { warmSheet } from '@/components/SheetWhenOpened'
 import { useSheetInAddress } from './useSheetInAddress'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { fromWheel, GO_TO_PRESETS, goToText, onWheel, presetMinutes, toWheel, type GoToPreset, type WheelTime } from '@/lib/goToTime'
@@ -62,6 +62,8 @@ export default function GoToTime({
       <button
         type="button"
         onClick={() => void setOpen(!open)}
+        // A phone's Go to is a sheet, which loads when first asked for.
+        onPointerDown={phone ? warmSheet : undefined}
         aria-expanded={open}
         aria-haspopup="dialog"
         className="flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap pl-3 text-[0.9375rem] font-bold text-slate-900"
@@ -73,9 +75,9 @@ export default function GoToTime({
         </svg>
       </button>
       {phone ? (
-        <MobileSheet isOpen={open} onClose={() => void setOpen(false)} title="Go to" draggable hug>
+        <Sheet isOpen={open} onClose={() => void setOpen(false)} title="Go to" size="content">
           {body}
-        </MobileSheet>
+        </Sheet>
       ) : (
         open && (
           <div role="dialog" aria-label="Go to" className="absolute right-0 top-full z-30 mt-1 w-[22rem] rounded-2xl bg-white p-4 shadow-[0_8px_30px_rgba(0,0,0,0.16)] ring-1 ring-slate-200">

@@ -199,6 +199,32 @@ here. The choice is the owner's once it has been in their hand.
   yes to the library in so many words; asked the same night whether it
   is "good to go for everything".
 
+## Built so far
+
+**Dec 28, `claude/one-sheet`** (the owner: "Start now"):
+
+- `src/components/Sheet.tsx`: the site's sheet on the library, with the
+  old one's header (title, Back, an action, a lead line), look and
+  caller's contract (`isOpen`, `onClose`, `onPushedDown`). Two sizes so
+  far: as tall as what it holds, and half pulling to full. Not yet: a
+  height to open to, rests, a sheet that never closes, one over another.
+- `src/components/SheetWhenOpened.tsx`: what callers import. The sheet
+  loads when one first opens, started on the press that will open it.
+  Loaded with the page, a category page's first JavaScript was 396 KB
+  against its 380 KB ceiling; loaded when opened, 363 KB.
+- **Go to** (the minyanim list's "From now") is the first screen on it.
+  Photographed on a phone before and after: the same, to a pixel.
+- **The check** (step 2): `e2e/go-to-sheet.spec.ts` counts React's
+  commits while a finger drags the sheet. The old sheet: 10 for 10
+  movements. The new: at most 2 allowed, and it follows the finger.
+- "Go to opens once" counted the library's box and the sheet in it as
+  two; it counts sheets now.
+
+Next: the other simple sheets (step 4), each needing `half` or
+`content`: Filters on a category page and on the Map, the home title's,
+then those needing more (`fit`, `tall`, a field: Set location, Tell us,
+a minyan's day, You's two).
+
 ## What this will cost and risk
 
 - **Tests.** 64 unit tests are written against the two sheets'
