@@ -273,6 +273,40 @@ nice, but I have a question"):
   scrolls at full, and a pull down from its top lowers it to half.
   Photographed on a phone and a computer.
 
+**Dec 29, `claude/sheets-keyboard`: the three with a keyboard.** Seven
+of sixteen.
+
+- **Set location** (`size="full"`, new: the whole screen, pulled down to
+  close), **Tell us** (`size="content"`) and **Add** (`size="half"`).
+- **The keyboard is the library's** (`Drawer.VirtualKeyboardProvider`,
+  round every sheet): it keeps the box in view and gives what scrolls
+  room to bring its last rows above the keys. The old sheet's own spacer
+  (`useKeyboardCover`, two days old) is not used by these.
+  `e2e/location-keyboard.spec.ts` now asks what a visitor gets, not for
+  the spacer, and fails with the provider taken out.
+- **Add's Back and title are the sheet's header**, as every sheet's. It
+  drew a centred row of its own under a bare handle. A change to its
+  look.
+- **Half is half the screen whatever the sheet holds.** A photograph of
+  Add caught it: the sheet had no height of its own, so one holding
+  little rested well under half. Filters hadn't shown it; theirs is
+  long.
+- **A tap in a box at half takes the sheet to full** (the old sheet did,
+  on focus). A tap, not the focus: Add's box takes the focus as it
+  opens. This is the one rule of ours in the sheet, eight lines; if the
+  library's keyboard handling keeps a box usable at half on a real
+  phone, it goes (the owner to try).
+- `e2e/sheet-sizes.spec.ts`, red against the fault.
+  `focus-and-announcements` looked for `aria-modal`; the library keeps
+  the focus in by making the page inert, and the test still proves Tab
+  stays in and Escape gives the focus back.
+- Not carried: Tell us had a handle and never sat under half
+  (`draggable fit`); as tall as what it holds now, like Go to.
+- Tell us can open over a place's sheet, which is still the old one. The
+  whole browser suite passed with the two kinds one over the other (566
+  of 568; the two were this batch's `aria-modal` test and a zmanim test
+  on a computer that passed when run again).
+
 What the old sheet has that isn't carried, and why (the owner asked
 which are needs and which are patches):
 
@@ -281,14 +315,14 @@ which are needs and which are patches):
 | `draggable` (half, pulls to full; content scrolls only at full) | `size="half"`, the same |
 | Show pinned by a sticky line and `--sheet-pb` | `foot` |
 | `hug` | `size="content"` |
-| `fit` (as tall as the content, never under half) | Not yet. Expected to fold into `content` once the library's keyboard handling is in; decided on the first screen that has it |
-| `tall` | Not yet: a third size, full |
+| `fit` (as tall as the content, never under half) | `content` (Tell us). The \"never under half\" was for the keyboard, which is the library's now |
+| `tall` | `size="full"` |
 | `openTo` | Not yet: a real need (a place's buttons showing) |
 | Not draggable, with an X (four admin sheets) | Expected to go: no reason seen for a second kind |
 | The hand-written drag, flick, scroll hand-off, page lock, focus | Gone: the library's |
 
-Next: Set location, Tell us, a minyan's day, You's two, Add (a field
-and the keyboard, `fit`, `tall`); then a place; then the Map's list.
+Next: a minyan's day, You's two, editing a box and a listing, the
+three admin sheets; then a place; then the Map's list.
 
 
 ## What this will cost and risk

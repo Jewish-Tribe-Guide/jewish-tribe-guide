@@ -11,7 +11,11 @@ import { categoryAddButton, categoryWithListings, defaultCommunity, homeSearchBo
 
 const NOTHING = 'zqxw qvvjk'
 
-const inDialog = (page: Page) => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"][aria-modal="true"]'))
+// The box, on a computer (a dialog that says it's modal) or a phone (the
+// site's sheet, whose library keeps the focus in by making the page under
+// it inert instead of saying aria-modal; Dec 29).
+const BOX = '[role="dialog"][aria-modal="true"], [role="dialog"][data-sheet]'
+const inDialog = (page: Page) => page.evaluate((box) => !!document.activeElement?.closest(box), BOX)
 // What has the focus, for a failure's message.
 const focused = (page: Page) => page.evaluate(() => document.activeElement?.outerHTML.slice(0, 160) ?? 'nothing')
 
@@ -24,7 +28,7 @@ test('the Add box takes the focus, keeps it on Tab, and gives it back on Escape'
   const add = categoryAddButton(page)
   await add.focus()
   await page.keyboard.press('Enter')
-  const dialog = page.locator('[role="dialog"][aria-modal="true"]')
+  const dialog = page.locator(BOX)
   await expect(dialog).toBeVisible()
   await expect.poll(() => inDialog(page), { message: 'the focus went into the box' }).toBe(true)
 

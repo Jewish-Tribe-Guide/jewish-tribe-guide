@@ -4,10 +4,9 @@ import { useState } from 'react'
 import { isCategorySyncEligible, type CategoryConfig } from '@/lib/categories'
 import type { DirectoryResource } from '@/types'
 import AddressInput from '@/components/intake/AddressInput'
-import BackIconButton from '@/components/BackIconButton'
 import ActionDialog from './ActionDialog'
 import type { EditorStep } from './ListingEditor'
-import MobileSheet from './MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { useListingDraft } from './useListingDraft'
 import dynamic from 'next/dynamic'
 
@@ -79,16 +78,11 @@ export default function ListingAdd({ category, listings, isMobile, isOpen, onClo
 
   if (isMobile) {
     return (
-      <MobileSheet isOpen={isOpen} onClose={onClose} title={title} draggable titleHidden>
-        {/* Back and the title in one row, as Suggest an edit has it
-            (MapPlaceDetail); the empty third column keeps the title
-            centred. */}
-        <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          {onBack ? <span><BackIconButton onClick={onBack} /></span> : <span />}
-          <h2 className="truncate text-center text-base font-semibold text-slate-900">{title}</h2>
-        </div>
+      // Back and the title are the sheet's own header, as on every sheet
+      // (Dec 29: it drew a centred row of its own under a bare handle).
+      <Sheet isOpen={isOpen} onClose={onClose} title={title} onBack={onBack} size="half">
         {flow}
-      </MobileSheet>
+      </Sheet>
     )
   }
   return (

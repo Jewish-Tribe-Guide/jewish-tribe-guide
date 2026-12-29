@@ -24,7 +24,7 @@ import { TELL_US_EXAMPLES } from '@/lib/tellUs'
 import { postName, recordUpdates } from '@/lib/yourUpdates'
 import { sentFromLines } from '@/lib/sentRows'
 import ActionDialog from '@/components/resources/ActionDialog'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import UpdateTimesBox from '@/components/resources/UpdateTimesBox'
 import { DetailFieldInput } from '@/components/resources/DetailFieldInput'
 import { FieldsBox } from '@/components/resources/FieldsBox'
@@ -222,9 +222,9 @@ export default function TellUsSheet({
   )
   if (isMobile === null) return null
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} lead={lead} onBack={onBack} draggable fit>
+    <Sheet isOpen={isOpen} onClose={onClose} title={title} lead={lead} onBack={onBack} size="content">
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <ActionDialog isOpen={isOpen} onClose={onClose} title={title} lead={lead} onBack={onBack}>
       {body}

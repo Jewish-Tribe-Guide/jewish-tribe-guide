@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
 import BackIconButton from '@/components/BackIconButton'
 
@@ -36,8 +36,11 @@ import BackIconButton from '@/components/BackIconButton'
  *    the sheet, as an iPhone's half sheet does (the owner, Dec 29: the
  *    old sheet did, and this one scrolled in place at half). The library
  *    never lets a swipe up take over from something that scrolls, so at
- *    half nothing in it does; `data-expanded` is its mark for full. */
-export type SheetSize = 'content' | 'half'
+ *    half nothing in it does;  `data-expanded` is its mark for full.
+ *  - `full`: opens at the whole screen, for a sheet that's searched in
+ *    and opens on things to pick (Set location, Add to You). One
+ *    height; pulled down to close. */
+export type SheetSize = 'content' | 'half' | 'full'
 
 type Props = {
   isOpen: boolean
@@ -90,6 +93,16 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
     setRest(to)
   }
 
+  // A tap in a box to type in, at half, takes the sheet to full, where it
+  // stays: a phone's keyboard covers the half it was in (the old sheet
+  // did the same). A tap, not the focus: a box that takes the focus as
+  // its sheet opens (Add's "Find the place") raises no keyboard on a
+  // phone, and the sheet would open at full.
+  const onTapToType = (e: PointerEvent) => {
+    const el = e.target as HTMLElement
+    if (rests && (el.matches('textarea, select, [contenteditable="true"]') || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit', 'range', 'file'].includes(el.type)))) setRest(FULL)
+  }
+
   return (
     <Drawer.Root
       open={shown}
@@ -101,6 +114,11 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
         onClose()
       }}
     >
+      {/* A box typed in brings a phone's keyboard up over the page. The
+          library keeps the box in view and gives what scrolls room to
+          bring its last rows above the keys; a sheet with nothing to type
+          in is unaffected. */}
+      <Drawer.VirtualKeyboardProvider>
       <Drawer.Portal>
         <Drawer.Backdrop
           // The page behind is dimmed, lightening as the sheet is pushed
@@ -118,7 +136,7 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
             // and how far the finger has taken it from there. The white
             // under its foot (`after`) is what shows if it's pulled up past
             // its height, instead of the page.
-            className={`group/sheet relative flex w-full min-h-0 max-h-[calc(100%-3rem)] flex-col rounded-t-2xl outline-none touch-none shadow-xl ${surface ? 'bg-surface' : 'bg-white'} ${
+            className={`group/sheet relative flex w-full min-h-0 max-h-[calc(100%-3rem)] ${size === 'content' ? '' : 'h-[calc(100%-3rem)]'} flex-col rounded-t-2xl outline-none touch-none shadow-xl ${surface ? 'bg-surface' : 'bg-white'} ${
               rests
                 ? '[padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))]'
                 : '[transform:translateY(var(--drawer-swipe-movement-y))]'
@@ -137,6 +155,13 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
                 <span className="h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
               </div>
             )}
+            {size === 'full' && (
+              // One height: the handle says it pulls down, and does nothing
+              // on a tap.
+              <div className="flex shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing" aria-hidden="true">
+                <span className="h-1 w-9 rounded-full bg-slate-300" />
+              </div>
+            )}
             <div className="flex shrink-0 cursor-grab touch-none select-none items-center justify-between border-b border-slate-200 px-5 py-4 active:cursor-grabbing">
               <div className="flex min-w-0 items-center gap-3">
                 {onBack && <BackIconButton onClick={onBack} />}
@@ -152,9 +177,10 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
               {action}
             </div>
             <Drawer.Content
+              onPointerDown={onTapToType}
               // A sheet as tall as what it holds is dragged by its header
               // alone: what's in it (Go to's wheel) turns under a finger.
-              {...(rests ? {} : { 'data-base-ui-swipe-ignore': '' })}
+              {...(size === 'content' ? { 'data-base-ui-swipe-ignore': '' } : {})}
               className={`min-h-0 flex-1 overscroll-contain px-5 pt-4 ${foot ? '[--sheet-pb:1rem]' : '[--sheet-pb:calc(1rem+env(safe-area-inset-bottom))]'} pb-(--sheet-pb) ${
                 rests ? 'touch-none overflow-y-hidden group-data-expanded/sheet:touch-auto group-data-expanded/sheet:overflow-y-auto' : 'touch-auto overflow-y-auto'
               }`}
@@ -169,6 +195,7 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
+      </Drawer.VirtualKeyboardProvider>
     </Drawer.Root>
   )
 }
