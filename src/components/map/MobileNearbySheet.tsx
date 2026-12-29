@@ -159,6 +159,12 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   // instead of fighting it.
   const momentumFrameRef = useRef<number | null>(null)
   const [selected, setSelected] = useState<Point | null>(null)
+  // A place's sheet pushed down asks for the map, so the list under it
+  // comes back lowered, as its handle alone, not at the height it had
+  // (the user, Dec 28: pushed down from half, "it comes back up with the
+  // list"). Back, Escape and a tap outside still bring the list back as it
+  // was: that's where the visitor was.
+  const pushedDown = useRef(false)
   // Read via a ref, like ResourceMap's own callback props, so this effect
   // only re-fires when the selection itself changes, not on every parent
   // render that happens to pass a new inline function identity.
@@ -213,7 +219,13 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   // place's detail, not the list.
   useEffect(() => {
     function onPopState(e: PopStateEvent) {
-      if (!(e.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen) setSelected(null)
+      // Good for the one step back its push-down makes, whatever that
+      // lands on; never left for a later Back.
+      const pushed = pushedDown.current
+      pushedDown.current = false
+      if ((e.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen) return
+      setSelected(null)
+      if (pushed) setSnap('peek')
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -241,8 +253,11 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   // clears it, so a real swipe-back and tapping "Back to list" go through
   // the exact same path and can't drift apart from each other.
   function clearSelection() {
-    if ((window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen) history.back()
-    else setSelected(null)
+    if ((window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen) return history.back()
+    // No entry of its own to step back over (a reload with a place open).
+    setSelected(null)
+    if (pushedDown.current) setSnap('peek')
+    pushedDown.current = false
   }
 
   function deselectPoint() {
@@ -618,7 +633,8 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
         its own sheet, this one goes down out of sight behind it, and out
         of reach, rather than showing as a second sheet under it. It keeps
         its height and scroll, so closing the listing brings it back as
-        it was. */}
+        it was, unless the listing was pushed down: then it comes back
+        lowered (Dec 28). */}
     <div
       data-testid="map-sheet"
       className="absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] desktop:hidden"
@@ -673,7 +689,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
         Escape, it closes back to the map with the bar. Closing goes
         through clearSelection, so Back and the sheet's own close are one
         path. No map tile: the map is right behind it. */}
-    <MobileSheet isOpen={!!listing} onClose={clearSelection} title={lastListing?.item.name ?? ''} draggable titleHidden surface openTo={LISTING_BUTTONS}>
+    <MobileSheet isOpen={!!listing} onClose={clearSelection} onPushedDown={() => { pushedDown.current = true }} title={lastListing?.item.name ?? ''} draggable titleHidden surface openTo={LISTING_BUTTONS}>
       {lastListing && (
         <div data-testid="map-listing">
           <MapPlaceDetail key={lastListing.item.id} item={lastListing.item} category={lastListing.category} color={lastListing.color} found={foundOn?.(lastListing.item.id) ?? null} />
