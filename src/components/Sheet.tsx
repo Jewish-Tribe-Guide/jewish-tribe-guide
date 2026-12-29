@@ -60,6 +60,10 @@ type Props = {
   lead?: ReactNode
   /** The page's soft grey instead of white. */
   surface?: boolean
+  /** No header line, for what opens with a heading of its own (a
+   *  minyan's day under its shul's name). `title` still names the sheet
+   *  to a screen reader, and a handle is what drags it. */
+  titleHidden?: boolean
   /** Pinned under what scrolls, at any height: the sheet's one main
    *  button (Filters' "Show 11 listings"). Outside the scrolling part, so
    *  nothing scrolls under it and it needs no scrolling to reach. */
@@ -71,7 +75,7 @@ const HALF = 0.5
 const FULL = 1
 const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [HALF, FULL]
 
-export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, foot }: Props) {
+export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, titleHidden = false, foot }: Props) {
   // Shown follows `isOpen`, and leads it on the way out.
   const [shown, setShown] = useState(isOpen)
   const [wasOpen, setWasOpen] = useState(isOpen)
@@ -155,27 +159,31 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
                 <span className="h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
               </div>
             )}
-            {size === 'full' && (
+            {(size === 'full' || (titleHidden && !rests)) && (
               // One height: the handle says it pulls down, and does nothing
               // on a tap.
               <div className="flex shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing" aria-hidden="true">
                 <span className="h-1 w-9 rounded-full bg-slate-300" />
               </div>
             )}
-            <div className="flex shrink-0 cursor-grab touch-none select-none items-center justify-between border-b border-slate-200 px-5 py-4 active:cursor-grabbing">
-              <div className="flex min-w-0 items-center gap-3">
-                {onBack && <BackIconButton onClick={onBack} />}
-                {lead ? (
-                  <div className="min-w-0">
-                    <Drawer.Title className="text-[1.5rem] leading-tight font-extrabold text-slate-900">{title}</Drawer.Title>
-                    <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-600">{lead}</p>
-                  </div>
-                ) : (
-                  <Drawer.Title className="truncate text-[1.125rem] leading-tight font-bold text-slate-900">{title}</Drawer.Title>
-                )}
+            {titleHidden ? (
+              <Drawer.Title className="sr-only">{title}</Drawer.Title>
+            ) : (
+              <div className="flex shrink-0 cursor-grab touch-none select-none items-center justify-between border-b border-slate-200 px-5 py-4 active:cursor-grabbing">
+                <div className="flex min-w-0 items-center gap-3">
+                  {onBack && <BackIconButton onClick={onBack} />}
+                  {lead ? (
+                    <div className="min-w-0">
+                      <Drawer.Title className="text-[1.5rem] leading-tight font-extrabold text-slate-900">{title}</Drawer.Title>
+                      <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-600">{lead}</p>
+                    </div>
+                  ) : (
+                    <Drawer.Title className="truncate text-[1.125rem] leading-tight font-bold text-slate-900">{title}</Drawer.Title>
+                  )}
+                </div>
+                {action}
               </div>
-              {action}
-            </div>
+            )}
             <Drawer.Content
               onPointerDown={onTapToType}
               // A sheet as tall as what it holds is dragged by its header

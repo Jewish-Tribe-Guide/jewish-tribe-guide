@@ -27,7 +27,7 @@ import { useCategories } from '@/lib/useCategories'
 import { milesText, type LatLng } from '@/lib/geo'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import PhotoHeader from '@/components/PhotoHeader'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import ActionDialog from '@/components/resources/ActionDialog'
 import { useSetTabHeader } from '@/lib/headerVisibility'
 import { routes } from '@/lib/routes'
@@ -392,9 +392,9 @@ function AddToYou({ isOpen, onClose, query, onQueryChange, onSubmit, body }: { i
     </div>
   )
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title="Add to You" action={done} draggable fit tall>
+    <Sheet isOpen={isOpen} onClose={onClose} title="Add to You" action={done} size="full">
       {inside}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <ActionDialog isOpen={isOpen} onClose={onClose} title="Add to You" action={done}>
       {inside}
@@ -785,9 +785,9 @@ function UpdateSheet({
     </div>
   )
   return isMobile ? (
-    <MobileSheet isOpen={!!update} onClose={onClose} title={title} lead={lead} fit draggable>
+    <Sheet isOpen={!!update} onClose={onClose} title={title} lead={lead} size="content">
       {inside}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <ActionDialog isOpen={!!update} onClose={onClose} title={title} lead={lead}>
       {inside}

@@ -14,7 +14,7 @@ import Honeypot from '@/components/Honeypot'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { CheckIcon } from '@/components/icons'
 import ActionDialog from './ActionDialog'
-import MobileSheet from './MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { DetailFieldInput } from './DetailFieldInput'
 import { EruvSayInput } from './EruvStatus'
 import { useListingDraft } from './useListingDraft'
@@ -94,9 +94,9 @@ export default function BoxEditSheet({
       <BoxEditor key={edit.title} item={item} category={category} edit={edit} onClose={onClose} onEditElse={onEditElse} onStep={onStep} />
     ))
   return isMobile ? (
-    <MobileSheet isOpen={!!edit} onClose={onClose} title={title} onBack={onBack}>
+    <Sheet isOpen={!!edit} onClose={onClose} title={title} onBack={onBack} size="content">
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <ActionDialog isOpen={!!edit} onClose={onClose} title={title} onBack={onBack}>
       {body}

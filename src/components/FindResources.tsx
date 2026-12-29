@@ -7,7 +7,7 @@ import ListingAdd from '@/components/resources/ListingAdd'
 import dynamic from 'next/dynamic'
 import type { EditorStep } from '@/components/resources/ListingEditor'
 import ActionDialog from '@/components/resources/ActionDialog'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import ZmanimCard from '@/components/ZmanimCard'
 import { pickedTime } from '@/components/ZmanimBody'
 import UpButton from '@/components/UpButton'
@@ -409,12 +409,12 @@ export default function FindResources({
             {/* draggable on both: a consistent grab-anywhere, slide-to-dismiss
                 feel across Add and Edit, so they read as one shell rather
                 than one having a nicer sheet than the other. */}
-            <MobileSheet
+            <Sheet
               isOpen={action?.mode === 'edit'}
               onClose={goToCategoryList}
               title={editTitle}
               onBack={editBack}
-              draggable
+              size="half"
             >
               {action?.mode === 'edit' && (
                 <ListingEditor
@@ -427,7 +427,7 @@ export default function FindResources({
                   onStep={setEditorStep}
                 />
               )}
-            </MobileSheet>
+            </Sheet>
           </>
         ) : (
           <>

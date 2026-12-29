@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { headingButton } from '@/components/resources/SortMenu'
 
 // ── Places' filters on a phone (board l06, Nov 28) ──────────────────────────
@@ -49,7 +49,7 @@ export function PlacesFiltersSheet({
   const [picked, setPicked] = useState(start)
   const n = count(picked)
   return (
-    <MobileSheet isOpen onClose={onClose} title="Filters">
+    <Sheet isOpen onClose={onClose} title="Filters" size="content">
       <div className="flex flex-col gap-3">
         {menus(picked).map((m) => {
           const narrowed = m.value !== m.options[0]?.value
@@ -75,6 +75,6 @@ export function PlacesFiltersSheet({
           Show {n} {n === 1 ? 'place' : 'places'}
         </button>
       </div>
-    </MobileSheet>
+    </Sheet>
   )
 }

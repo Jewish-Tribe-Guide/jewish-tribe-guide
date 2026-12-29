@@ -5,7 +5,7 @@ import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { useIsMobile } from '@/lib/useIsMobile'
 import type { GooglePlace } from '@/lib/googleJob'
 import ActionDialog from '@/components/resources/ActionDialog'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { BUTTON, LINK } from './JobBoxes'
 
 export type Post = (body: Record<string, unknown>) => Promise<{ place?: GooglePlace; found?: Found[] }>
@@ -79,9 +79,9 @@ export function FindSheet({ place: p, post, onPicked, onClose }: { place: Google
     </div>
   )
   return isMobile ? (
-    <MobileSheet isOpen onClose={onClose} title="Find it on Google">
+    <Sheet isOpen onClose={onClose} title="Find it on Google" size="content">
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <ActionDialog isOpen onClose={onClose} title="Find it on Google">
       {body}
