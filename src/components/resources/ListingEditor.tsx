@@ -1111,7 +1111,9 @@ export default function ListingEditor({
   ) : null
 
   return (
-    <div ref={rootRef} className="space-y-4">
+    // Room under the last thing in the form where Send is pinned in a
+    // host's foot, so "Ask to remove it" never sits flush against it.
+    <div ref={rootRef} className={`space-y-4 ${sendSlot ? 'pb-6' : ''}`}>
       {challenged && <Honeypot value={sender.honeypot} onChange={sender.setHoneypot} />}
       {titleSlot && (!creating || stepTitle || removalOpen) && createPortal(title, titleSlot)}
       {asideSlot && rowScreen && !child && !removalOpen && rowAside && row && createPortal(rowAside(row), asideSlot)}

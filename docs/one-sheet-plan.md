@@ -543,8 +543,19 @@ Claude said twice that Apple's list and place card are one grey; that
 is from memory and still unchecked (the iPhone simulator on this Mac
 is not set up). The owner's screenshot stays out of the repo.
 
-**Found the same night, not fixed:** the Map's box can be scrolled by
-the browser when something in the part of the sheet below the screen is
-brought into view (a test's click did it: the sheet jumped up 215px and
-left a blank band). A tap can't; a keyboard's Tab on a narrow window
-could. `overflow: clip` on the sheet's viewport is the standard guard.
+**Later the same night, small ones the owner OK'd ("if you think so
+then let's do it"):** the Map sheet's viewport is clipped, so bringing
+a row of the lowered sheet into view can't scroll the map's box (it had
+left the sheet 215px up over a blank band: `e2e/map-sheet-still.spec.ts`,
+red without it); and the form has room under its last button where Send
+is pinned, so "Ask to remove it" doesn't sit flush against it. The
+list's box in the computer's Map sidebar was not changed: the sidebar
+starts folded and Claude didn't open it to look.
+
+**The owner, the same night, not settled:** "scrolling on the map list
+sheet doesn't work. or delays". Measured on a test phone: part way up,
+a short swipe (60px) on the list does nothing, a longer one (200px)
+lifts the sheet all the way, and only then does the list scroll; a
+swipe down at the top of the list lowers it. That is the rule the old
+sheet had and Apple Maps has, but it may be what feels broken, or an
+iPhone may differ. Asked which.

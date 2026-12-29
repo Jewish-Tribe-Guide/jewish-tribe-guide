@@ -319,7 +319,11 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
     >
       <Drawer.Portal container={box}>
         {/* Only the sheet itself takes a touch: the map shows above it. */}
-        <Drawer.Viewport className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center desktop:hidden">
+        {/* Clipped, not hidden: the part of the sheet below the screen is
+            no room to scroll into. The browser brought a row there into
+            view by scrolling the map's box (a keyboard's Tab, a test's
+            click), which left the sheet 215px up over a blank band. */}
+        <Drawer.Viewport className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center overflow-clip desktop:hidden">
           <Drawer.Popup
             data-testid="map-sheet"
             data-level={level}
