@@ -812,21 +812,20 @@ export default function ListingEditor({
               </button>
               {adminSave.beside}
             </div>
-          ) : canRequestRemoval && !adminSave ? (
-            <div className="space-y-2.5">
-              <button type="button" onClick={send} disabled={nothingToSend || sender.submitting || verifying} className={SUBMIT_PILL}>
-                {sendLabel}
-              </button>
-              <button type="button" onClick={() => setRemovalOpen(true)} className={ASK_REMOVE_PILL} data-testid="ask-to-remove">
-                Ask to remove it
-              </button>
-            </div>
           ) : (
             <button type="button" onClick={send} disabled={nothingToSend || sender.submitting || verifying} className={SUBMIT_PILL}>
               {sendLabel}
             </button>
           ),
         )}
+      {/* The last thing in the form, never in a host's foot with Send: a
+          rare thing to ask, and beside Send in a phone sheet's foot the two
+          took a third of the screen (Dec 29). */}
+      {!hosted && canRequestRemoval && !adminSave && (
+        <button type="button" onClick={() => setRemovalOpen(true)} className={ASK_REMOVE_PILL} data-testid="ask-to-remove">
+          Ask to remove it
+        </button>
+      )}
     </div>
   )
 

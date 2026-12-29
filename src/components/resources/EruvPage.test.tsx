@@ -107,7 +107,7 @@ afterEach(() => {
 function show({ isMobile = false, page = PAGE } = {}) {
   return renderWithProviders(
     <ForcedViewport isMobile={isMobile}>
-      <GenericDirectory category={page} items={LISTINGS} onUp={vi.fn()} onAdd={vi.fn()} onEdit={vi.fn()} onParamsChange={vi.fn()} />
+      <GenericDirectory category={page} items={LISTINGS} onUp={vi.fn()} onEdit={vi.fn()} onParamsChange={vi.fn()} />
     </ForcedViewport>,
     { content: { categories: [page] } },
   )

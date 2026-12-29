@@ -49,7 +49,9 @@ test('Edit under a listing’s box is the one sheet, over the listing’s page, 
   await expect(box).toBeVisible()
   await expect(page.getByRole('dialog')).toHaveCount(1)
 
-  await box.getByRole('button', { name: 'Close', exact: true }).click()
+  // The sheet has no ✕ of its own now (Dec 29, the site's one sheet): it
+  // is pulled down, tapped outside of, or closed from the keyboard.
+  await page.keyboard.press('Escape')
   await expect(listing).toBeVisible()
   await expect(box).toBeHidden()
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled)

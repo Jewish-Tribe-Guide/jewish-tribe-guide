@@ -168,7 +168,7 @@ export default function YouScreen() {
   const goTo = (line: SearchLine) => {
     setAdding(false)
     if (line.href) router.push(line.href)
-    else if (line.kind === 'add') openSiteAdd()
+    else if (line.kind === 'add') openSiteAdd(undefined, line.addTo)
   }
   const hasSaves = !!places && (places.length > 0 || searches.length > 0)
 

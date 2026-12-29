@@ -25,17 +25,20 @@ import FindResources from './FindResources'
 vi.mock('@/components/ZmanimCard', () => ({ default: () => <p>ZmanimCard</p> }))
 vi.mock('@/components/resources/ResourceLoader', () => ({
   default: ({
-    onAdd,
+    addAsked,
+    onAddTaken,
     onEdit,
     reopenItemId,
   }: {
-    onAdd: () => void
+    addAsked?: boolean
+    onAddTaken?: () => void
     onEdit: (item: DirectoryResource) => void
     reopenItemId?: string | null
   }) => (
     <div>
       <p>ResourceLoader{reopenItemId ? ` (reopenItemId=${reopenItemId})` : ''}</p>
-      <button onClick={onAdd}>Add listing</button>
+      {/* Stands in for the page's own Tell us box, which takes the ask. */}
+      {addAsked && <button onClick={onAddTaken}>Add asked: take it</button>}
       <button onClick={() => onEdit({ id: 'l1', category: 'grocery', name: 'Acme Grocery', anchorId: 'community', distance: 1, address: '1 Main St' })}>
         Edit l1
       </button>
@@ -60,12 +63,6 @@ vi.mock('@/components/resources/ListingEditor', () => ({
       {/* Stands in for opening one of the editor's rows. */}
       <button onClick={() => onStep?.({ title: 'Kosher', back: () => onStep(null) })}>stub open row</button>
     </div>
-  ),
-}))
-// Add's first step is the Google search; the real one loads the Maps SDK.
-vi.mock('@/components/intake/AddressInput', () => ({
-  default: ({ id, value, onChange }: { id?: string; value: string; onChange: (v: string) => void }) => (
-    <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
   ),
 }))
 vi.mock('@/components/TurnstileWidget', () => ({ default: () => <div data-testid="turnstile" /> }))
@@ -114,27 +111,6 @@ describe('FindResources — a real listing category', () => {
     expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
   })
 
-  it('opening Add shows the form immediately (local state) and reports ?form=create via onParamsChange with replace: true', async () => {
-    // Unlike the old formParam-derived `action`, actionSubject is real local
-    // state now — a bare onParamsChange spy is enough for the form to show
-    // up in this same render, with no round trip through a real router
-    // needed (see actionSubject's own doc). `replace: true` is what keeps
-    // that round trip from being a full router.push navigation in the first
-    // place — see FindResourcesConnected's own test for the URL/no-push side
-    // of this.
-    const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    renderWithProviders(<FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} onParamsChange={onParamsChange} />, {
-      content: { categories: [grocery] },
-    })
-
-    await user.click(screen.getByText('Add listing'))
-
-    expect(onParamsChange).toHaveBeenCalledWith({ form: 'create' }, { replace: true })
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
-  })
-
   // The bug this session actually fixed: clicking Edit on a collapsed row
   // used to only work through a real router.push, which re-renders the
   // whole route (including the listing grid) behind the dialog the instant
@@ -142,6 +118,31 @@ describe('FindResources — a real listing category', () => {
   // the listing itself, which never does. Edit now opens the same way that
   // does — local state, no router round trip needed for the dialog itself
   // to appear.
+  // Dec 29: `?form=create` (search's "Add a food listing", the admin's
+  // Reports, old bookmarks) opened an add form of this page's own, where
+  // every other Add on the site opens the Tell us box. It asks the page's
+  // box for Add now, opens nothing of its own, and the ask leaves the
+  // address once the box has taken it.
+  it('?form=create asks the page’s Tell us box for Add, opens no form of its own, and leaves the address once taken', async () => {
+    const user = userEvent.setup()
+    const onParamsChange = vi.fn()
+    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
+    renderWithProviders(<FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} searchForm="create" onParamsChange={onParamsChange} />, {
+      content: { categories: [grocery] },
+    })
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('turnstile')).not.toBeInTheDocument()
+    await user.click(screen.getByText('Add asked: take it'))
+    expect(onParamsChange).toHaveBeenCalledWith({ form: null }, { replace: true, router: true })
+  })
+
+  it('without ?form=create the page’s box is asked for nothing', () => {
+    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
+    renderWithProviders(<FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} />, { content: { categories: [grocery] } })
+    expect(screen.queryByText('Add asked: take it')).not.toBeInTheDocument()
+  })
+
   it('opening Edit shows the form immediately and reports ?form=edit&item=l1 via onParamsChange with replace: true', async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
@@ -174,64 +175,6 @@ describe('FindResources — a real listing category', () => {
     rerenderWithProviders(<FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm={null} searchItem={null} />)
 
     expect(screen.queryByText('ListingEditor: edit')).not.toBeInTheDocument()
-  })
-
-  // Unlike edit/report, 'create' has no listing to resolve — UpdateListingsCard's
-  // Add picker (ContributePicker, gone since tracker 115) linked straight to
-  // `?form=create` with no `?item=`, expecting the create form to just be
-  // there on arrival, the same way a deep-linked edit/report already is.
-  // Desktop: a dialog over the still-mounted directory, same as Edit/Report
-  // (see ActionDialog's own doc) — desktop's Add used to swap in a full
-  // standalone screen instead; see 'on desktop, resolves a deep-linked
-  // create to a dialog...' below for the current behavior.
-  it('resolves a deep-linked create (searchForm="create", no searchItem) straight to the Add form', () => {
-    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    renderWithProviders(
-      <FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} searchForm="create" />,
-      { content: { categories: [grocery] } },
-    )
-
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
-  })
-
-  // The user, Nov 25: Suggest a listing on the computer home opened Food's
-  // Add the first time and not the second. Next keeps the category page
-  // alive between visits, so it mounts once; closing Add changed the
-  // address behind the router's back, which still read ?form=create, so
-  // coming back to ?form=create was no change and nothing opened. Closing
-  // now tells the router, and a link back to ?form=create opens it again.
-  it('a page kept alive opens Add again when a link brings it back to ?form=create', async () => {
-    const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    const page = (form: string | null) => <FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} searchForm={form} onParamsChange={onParamsChange} />
-    const { rerenderWithProviders } = renderWithProviders(page('create'), { content: { categories: [grocery] } })
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    expect(onParamsChange).toHaveBeenCalledWith({ form: null }, { replace: true, router: true })
-    expect(screen.queryByLabelText('Find the place')).not.toBeInTheDocument()
-
-    // The router now reads the address without ?form, then the link lands.
-    rerenderWithProviders(page(null))
-    rerenderWithProviders(page('create'))
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
-  })
-
-  // Mobile: a bottom sheet over the still-mounted directory, matching
-  // Edit/Report instead of navigating away from the list entirely.
-  it('on mobile, resolves a deep-linked create to a sheet over the still-mounted directory', () => {
-    const grocery = makeCategory({ id: 'grocery', kind: 'listing', label: 'Grocery Store' })
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} searchForm="create" />
-      </ForcedViewport>,
-      { content: { categories: [grocery] } },
-    )
-
-    expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Add a Grocery Store' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
   })
 
   // Mobile: a bottom sheet layered over the still-mounted directory (see
@@ -307,23 +250,6 @@ describe('FindResources — a real listing category', () => {
     expect(screen.getByRole('dialog', { name: 'Ask to remove Acme Grocery' })).toBeInTheDocument()
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Report a problem' })).not.toBeInTheDocument()
-  })
-
-  // Desktop: a dialog layered over the still-mounted directory instead —
-  // see ActionDialog's own doc for why. The directory stays; only a dialog
-  // appears on top of it, and the form inside renders `embedded` (skips its
-  // own mobile-header hijack, since the dialog already has a title and
-  // close control).
-  it('on desktop, resolves a deep-linked create to a dialog over the still-mounted directory', () => {
-    const grocery = makeCategory({ id: 'grocery', kind: 'listing', label: 'Grocery Store' })
-    renderWithProviders(
-      <FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} searchForm="create" />,
-      { content: { categories: [grocery] } },
-    )
-
-    expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
-    expect(screen.getByRole('dialog', { name: 'Add a Grocery Store' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
   })
 
   it('on desktop, resolves a deep-linked edit to a dialog over the still-mounted directory', () => {
@@ -405,34 +331,6 @@ describe('FindResources — a real listing category', () => {
     expect(screen.queryByText(/reopenItemId=/)).not.toBeInTheDocument()
   })
 
-  // 'create' never sets `item` itself (see the comment above), so its own
-  // cancel must leave whatever was already there alone — unlike edit/
-  // report's cancel just above, clearing `item` here would be undoing
-  // something 'create' never did. Covers the real case: viewing one
-  // listing's details, clicking "Add" for a different one, cancelling —
-  // the original listing should stay expanded, not lose its `item`.
-  it('the create form\'s close reports only ?form=null, leaving an unrelated ?item= alone', async () => {
-    const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    renderWithProviders(
-      <FindResources
-        view="grocery"
-        listings={[listing({ id: 'l1' })]}
-        anchor={anchor}
-        onUp={vi.fn()}
-        onParamsChange={onParamsChange}
-        searchForm="create"
-        searchItem="l1"
-      />,
-      { content: { categories: [grocery] } },
-    )
-
-    // Add has no Cancel of its own: its dialog's Close.
-    await user.click(within(screen.getByRole('dialog', { name: /^Add a / })).getByRole('button', { name: 'Close' }))
-
-    expect(onParamsChange).toHaveBeenCalledWith({ form: null }, { replace: true, router: true })
-  })
 })
 
 // The shared Turnstile widget loads Cloudflare's script and runs a challenge
@@ -449,17 +347,6 @@ describe('FindResources — the shared Turnstile widget', () => {
     expect(screen.queryByTestId('turnstile')).not.toBeInTheDocument()
   })
 
-  it('mounts when Add opens', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} />, {
-      content: { categories: [grocery] },
-    })
-
-    await user.click(screen.getByText('Add listing'))
-
-    expect(screen.getByTestId('turnstile')).toBeInTheDocument()
-  })
-
   it('mounts when Edit opens', async () => {
     const user = userEvent.setup()
     renderWithProviders(<FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} />, {
@@ -473,7 +360,7 @@ describe('FindResources — the shared Turnstile widget', () => {
 
   it('is there from the first render of a deep-linked form', () => {
     renderWithProviders(
-      <FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} searchForm="create" />,
+      <FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />,
       { content: { categories: [grocery] } },
     )
     expect(screen.getByTestId('turnstile')).toBeInTheDocument()
@@ -481,15 +368,14 @@ describe('FindResources — the shared Turnstile widget', () => {
 
   it('stays mounted after the form closes, so reopening it does not start another challenge', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<FindResources view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} />, {
+    renderWithProviders(<FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} />, {
       content: { categories: [grocery] },
     })
 
-    await user.click(screen.getByText('Add listing'))
-    // Add has no Cancel of its own: its dialog's Close.
-    await user.click(within(screen.getByRole('dialog', { name: /^Add a / })).getByRole('button', { name: 'Close' }))
+    await user.click(screen.getByText('Edit l1'))
+    await user.click(screen.getByText('stub cancel'))
 
-    expect(screen.queryByLabelText('Find the place')).not.toBeInTheDocument()
+    expect(screen.queryByText('ListingEditor: edit')).not.toBeInTheDocument()
     expect(screen.getByTestId('turnstile')).toBeInTheDocument()
   })
 

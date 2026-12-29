@@ -56,7 +56,7 @@ for (const where of ['category page', 'Map'] as const) {
 // on the Map it ended the list, so it needed scrolling to reach (the
 // owner, Dec 29: "I would have thought that would be one filter").
 for (const where of ['category page', 'Map'] as const) {
-  test(`Show is in Filters’ foot on the ${where}, in view without scrolling`, { tag: '@mobile' }, async ({ page, request }) => {
+  test(`Show is in Filters’ foot on the ${where}, in view without scrolling, and Filters is as tall as what it holds`, { tag: '@mobile' }, async ({ page, request }) => {
     const community = await defaultCommunity(page)
     const { category } = await categoryWithHoursField(request, community)
     await page.clock.setFixedTime(new Date('2026-10-13T03:00:00-04:00'))
@@ -76,63 +76,14 @@ for (const where of ['category page', 'Map'] as const) {
       return { bottom: el.getBoundingClientRect().bottom, footBottom: foot?.getBoundingClientRect().bottom ?? -1, inScroller: !!el.closest('[data-base-ui-drawer-content], .overflow-y-auto') }
     })
     expect(at.inScroller, 'Show is outside what scrolls').toBe(false)
-    expect(at.bottom, 'Show is on the screen at half').toBeLessThanOrEqual(viewport.height)
+    expect(at.bottom, 'Show is on the screen').toBeLessThanOrEqual(viewport.height)
+    // One height, as tall as what it holds (Dec 29): no handle to pull it
+    // up by, and nothing cut off that a pull would show.
+    await expect(sheet.getByRole('button', { name: 'Drag to resize' })).toHaveCount(0)
+    await expect(sheet).toHaveAttribute('data-sheet', 'content')
     expect(Math.abs(at.footBottom - viewport.height), 'the foot sits on the bottom of the screen').toBeLessThanOrEqual(1)
   })
 }
-
-// A half sheet is pulled up before it scrolls, as an iPhone's is (the
-// owner, Dec 29: the old sheet did, and the new one scrolled in place at
-// half). At half nothing in it scrolls, so a finger on its content lifts
-// the sheet; at full the content scrolls, and a pull down from its top
-// lowers the sheet again.
-test('a swipe up on Filters’ content at half lifts the sheet; it scrolls only once full', { tag: '@mobile' }, async ({ page }) => {
-  const community = await defaultCommunity(page)
-  await page.clock.setFixedTime(new Date('2026-10-13T03:00:00-04:00'))
-  await page.goto(`/${community}/map`)
-  await ready(page)
-  await page.getByTestId('map-filters-button').filter({ visible: true }).first().click()
-  const sheet = page.getByRole('dialog', { name: 'Filters' })
-  await expect(sheet).toBeVisible()
-  const settled = () => expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'it has come to rest').toBe(0)
-  await settled()
-  const body = page.getByTestId('map-filters')
-  const scroller = () => body.evaluate((el) => {
-    const s = el.parentElement as HTMLElement
-    return { overflow: getComputedStyle(s).overflowY, top: s.scrollTop }
-  })
-  const viewport = page.viewportSize()!
-  const halfTop = (await sheet.boundingBox())!.y
-  expect(Math.abs(halfTop - viewport.height / 2), 'it opens at half').toBeLessThanOrEqual(2)
-  expect((await scroller()).overflow, 'nothing scrolls at half').toBe('hidden')
-
-  const cdp = await page.context().newCDPSession(page)
-  const drag = async (fromY: number, by: number) => {
-    const x = Math.round(viewport.width / 2)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: fromY }] })
-    for (let i = 1; i <= 12; i++) {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: Math.round(fromY + (by * i) / 12) }] })
-      await page.waitForTimeout(16)
-    }
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  }
-
-  // A finger on the content, up 260px.
-  await drag(Math.round(halfTop + 160), -260)
-  await settled()
-  const fullTop = (await sheet.boundingBox())!.y
-  expect(fullTop, 'the sheet went up to full').toBeLessThan(80)
-  expect((await scroller()).top, 'and its content did not scroll on the way').toBe(0)
-  expect((await scroller()).overflow, 'at full it scrolls').toBe('auto')
-  await expect(sheet.getByRole('button', { name: /^Show \d+ / })).toBeVisible()
-
-  // Down from the content's top: the sheet lowers to half, still open.
-  await drag(Math.round(fullTop + 200), 260)
-  await settled()
-  await expect(sheet).toBeVisible()
-  expect(Math.abs((await sheet.boundingBox())!.y - viewport.height / 2), 'back at half').toBeLessThanOrEqual(2)
-})
-
 
 // On a computer, a listing opened at its own address (/philly/synagogue/
 // mekor-…) has no ?item. Back from a sheet over it (its Edit, a day of its

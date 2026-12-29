@@ -307,6 +307,45 @@ of sixteen.
   of 568; the two were this batch's `aria-modal` test and a zmanim test
   on a computer that passed when run again).
 
+**Dec 29, later, the same branch: fifteen of sixteen, and what the owner
+found trying them.** Only a place's sheet (on a category page and the
+Map) and the Map's list are on the old sheets.
+
+- **Eight more screens:** a minyan's day, You's two, editing a box,
+  editing a listing from a link, the admin's three. The sheet can hide
+  its header (`titleHidden`) for what opens under a heading of its own.
+- **No ✕ on any sheet.** The old plain sheet had one and could not be
+  pulled down (the box editor; the owner: "can't scroll down like we can
+  on the other sheets"). Every sheet pulls down, closes on a tap outside,
+  Escape and Back. Two tests that clicked the ✕ close it with Escape.
+  **Open:** a form with unsent changes closes as easily; an iPhone asks
+  "Discard changes?", and the library's close can be held for that
+  (`details.cancel()`). Not built.
+- **Send is in the foot on both editors** (`footRef`: the foot as a
+  place the editor puts its own button, since it knows what changed).
+  "Ask to remove it" stays the last thing in the form: with Send in the
+  foot the two took a third of the screen.
+- **Filters is as tall as what it holds** (the owner: "should filters do
+  the open half and whole or should it be like the other ones?"). At
+  half it cut its chips off and the first thing to do was pull it up,
+  with nothing behind it to watch. `half` is left for editing a listing,
+  and for a place and the Map's list when they move. The pulled-up-
+  before-it-scrolls test moved to Edit listing.
+- **Every Add opens the Tell us box.** "How do I add a restaurant" in
+  search, the admin's Reports and old bookmarks went by `?form=create`
+  to an older add form (`ListingAdd`, "Add a Food"); "how do I add a
+  listing" opened the box. Watched in a browser, both ways. Search opens
+  the box in place now (`openSiteAdd(query, category)`); `?form=create`
+  opens the page's own box and leaves the address. `ListingAdd`, its
+  tests and `ActionDialog`'s listing-shaped mode are deleted.
+- **Not this batch, found by the owner:** a phone's listing is a page,
+  and Edit listing swaps in on it under the page's "‹ Grocery" header
+  with a second "‹ Edit listing" row of its own: two Backs. Send ends
+  that page too, under the tab bar. Claude first photographed the wrong
+  screen (the half sheet a link opens). Proposed, not built: one header
+  ("‹ Edit listing", Back to the listing) and Send pinned, with the tab
+  bar out of the way while editing.
+
 What the old sheet has that isn't carried, and why (the owner asked
 which are needs and which are patches):
 
@@ -318,11 +357,10 @@ which are needs and which are patches):
 | `fit` (as tall as the content, never under half) | `content` (Tell us). The "never under half" was for the keyboard, which is the library's now |
 | `tall` | `size="full"` |
 | `openTo` | Not yet: a real need (a place's buttons showing) |
-| Not draggable, with an X (four admin sheets) | Expected to go: no reason seen for a second kind |
+| Not draggable, with an X (four admin sheets, the box editor) | Gone: `content`, pulled down like the rest |
 | The hand-written drag, flick, scroll hand-off, page lock, focus | Gone: the library's |
 
-Next: a minyan's day, You's two, editing a box and a listing, the
-three admin sheets; then a place; then the Map's list.
+Next: a place's sheet; then the Map's list; then the two old sheets go.
 
 
 ## What this will cost and risk

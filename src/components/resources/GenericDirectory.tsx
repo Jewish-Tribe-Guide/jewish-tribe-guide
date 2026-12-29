@@ -130,10 +130,11 @@ type Props = {
   /** The Minyanim view's From time, from `?at=`. */
   initialDaveningTime?: string
   onUp: () => void
-  /** Unused since Oct 5: every Add on the page opens the "+ Add" box. Still
-   *  handed in by FindResources, whose `?form=create` links open the older
-   *  add (ListingAdd); both go when those links move to the box. */
-  onAdd?: () => void
+  /** The address asked for Add (`?form=create`: a link from search, the
+   *  admin's Reports, an old bookmark). The page's box opens on "Add to
+   *  <page>", and `onAddTaken` takes the ask out of the address. */
+  addAsked?: boolean
+  onAddTaken?: () => void
   onEdit: (item: DirectoryResource) => void
   /** Pushes the search text / "Open now" toggle into the URL (`?q=`,
    *  `?openNow=`) as they change, so a search + filter combination is a
@@ -149,7 +150,7 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, onEdit, onParamsChange }: Props) {
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, addAsked = false, onAddTaken, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -700,6 +701,16 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const shownItem = openDialogItemId ? (items.find((i) => i.id === openDialogItemId) ?? null) : null
   const tellUs = () => (shownItem ? tellAbout(shownItem) : tellWrite())
   useAddHere(canAdd, tellUs)
+  // A link asked for Add (`?form=create`): the box opens on "Add to
+  // <page>", once, and the ask leaves the address so Back from the box
+  // doesn't open it again.
+  const takeAddAsked = useEffectEvent(() => {
+    onAddTaken?.()
+    if (canAdd) tellAdd('')
+  })
+  useEffect(() => {
+    if (addAsked) takeAddAsked()
+  }, [addAsked])
   // Before the page has measured the screen (isMobile starts false), a
   // listing's own link draws both its pages and CSS picks: a phone's
   // first paint was the computer's column under the list's photo and

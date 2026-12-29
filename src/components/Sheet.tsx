@@ -68,6 +68,10 @@ type Props = {
    *  button (Filters' "Show 11 listings"). Outside the scrolling part, so
    *  nothing scrolls under it and it needs no scrolling to reach. */
   foot?: ReactNode
+  /** The foot as a place for what the sheet holds to put its own main
+   *  button (an editor's Send, which it draws itself: it knows what
+   *  changed). Hidden while nothing is in it. */
+  footRef?: (el: HTMLElement | null) => void
 }
 
 const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]'
@@ -75,7 +79,7 @@ const HALF = 0.5
 const FULL = 1
 const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [HALF, FULL]
 
-export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, titleHidden = false, foot }: Props) {
+export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, titleHidden = false, foot, footRef }: Props) {
   // Shown follows `isOpen`, and leads it on the way out.
   const [shown, setShown] = useState(isOpen)
   const [wasOpen, setWasOpen] = useState(isOpen)
@@ -185,11 +189,12 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
               </div>
             )}
             <Drawer.Content
+              data-sheet-body
               onPointerDown={onTapToType}
               // A sheet as tall as what it holds is dragged by its header
               // alone: what's in it (Go to's wheel) turns under a finger.
               {...(size === 'content' ? { 'data-base-ui-swipe-ignore': '' } : {})}
-              className={`min-h-0 flex-1 overscroll-contain px-5 pt-4 ${foot ? '[--sheet-pb:1rem]' : '[--sheet-pb:calc(1rem+env(safe-area-inset-bottom))]'} pb-(--sheet-pb) ${
+              className={`min-h-0 flex-1 overscroll-contain px-5 pt-4 ${foot || footRef ? '[--sheet-pb:1rem]' : '[--sheet-pb:calc(1rem+env(safe-area-inset-bottom))]'} pb-(--sheet-pb) ${
                 rests ? 'touch-none overflow-y-hidden group-data-expanded/sheet:touch-auto group-data-expanded/sheet:overflow-y-auto' : 'touch-auto overflow-y-auto'
               }`}
             >
@@ -200,6 +205,7 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
                 {foot}
               </div>
             )}
+            {footRef && <div ref={footRef} data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] empty:hidden" />}
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
