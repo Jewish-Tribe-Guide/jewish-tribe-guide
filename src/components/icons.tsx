@@ -212,7 +212,6 @@ export function ArrowLeftIcon({ className }: IconProps) {
   )
 }
 
-// ✕ — the desktop map page's Close map, in its top-right corner.
 /** Two arrows chasing round: read it again now (a source's Read now). */
 export function RefreshIcon({ className }: IconProps) {
   return (

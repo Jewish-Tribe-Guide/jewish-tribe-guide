@@ -167,7 +167,13 @@ export function normalizeSearch(search: string): string {
 // The view's outermost box: fixed over the whole screen in fullscreen, a
 // boxed card on a computer otherwise. Mobile: a flex column that grows to
 // fill <main>; desktop: a flex row (sidebar over the map).
-export function mapShellClass(fullscreen: boolean): string {
+//
+// `besideMenu`: the Map page on a computer stops at the site's side column
+// (SideColumn, w-64) and leaves it showing, so the Map is a page like any
+// other and the menu is its way out (Dec 28, board C; people couldn't find
+// the corner ✕ that used to be the only one). A boxed map expanded to
+// fullscreen (the admin's category preview) still covers everything.
+export function mapShellClass(fullscreen: boolean, besideMenu = false): string {
   return `flex flex-1 min-h-0 flex-col desktop:flex-row desktop:overflow-hidden ${
     fullscreen
       ? // Unprefixed (not desktop:-only) now — mobile gets this too. It
@@ -192,7 +198,7 @@ export function mapShellClass(fullscreen: boolean): string {
         // (see MapScreen.tsx) means the map's own painted area simply
         // never reaches those pixels, so there's nothing for the tab
         // bar's own z-index to have to win against.
-        'fixed inset-x-0 top-0 bottom-[var(--tab-bar-top)] z-50 rounded-none ring-0 desktop:inset-0'
+        `fixed inset-x-0 top-0 bottom-[var(--tab-bar-top)] z-50 rounded-none ring-0 ${besideMenu ? 'desktop:bottom-0 desktop:left-64' : 'desktop:inset-0'}`
       // desktop:isolate: boxed mode (the admin's category-preview map,
       // the only caller that still renders non-fullscreen) has no
       // z-index of its own on this wrapper, so without a stacking context

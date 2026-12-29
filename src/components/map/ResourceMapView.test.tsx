@@ -1349,17 +1349,17 @@ describe('ResourceMapView — the map’s own location control', () => {
 
   // Oct 15, the user: the chips ran to within 12px of the ✕, with Set
   // location on a line of its own under it. Now one row: the chips take
-  // what's left and end 16px before Set location, which sits just left of
-  // the corner's button.
-  it('sits on the chips’ row, just left of the corner’s button, the chips ending a gap before it', () => {
+  // what's left and end 16px before Set location, which ends the row
+  // since the ✕ went (Dec 28, board C).
+  it('sits on the chips’ row, in the corner, the chips ending a gap before it', () => {
     renderFullscreen(mapControls())
     const control = screen.getByTestId('map-location-control')
     expect(control).toContainElement(screen.getByRole('button', { name: /^Set location/ }))
     const corner = screen.getByTestId('map-top-corner')
     expect(corner).toContainElement(control)
     expect(corner.className).toMatch(/\bshrink-0\b/)
-    // Set location first, then the corner's button.
-    expect(corner.lastElementChild).toBeInstanceOf(HTMLButtonElement)
+    // Set location alone: the map page has no close beside it.
+    expect(corner.lastElementChild).toBe(control)
     expect(corner.firstElementChild).toBe(control)
     // The same row as the chips, which shrink rather than run under it.
     const row = screen.getByTestId('map-top-row')
@@ -1415,37 +1415,50 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
     const onExit = vi.fn()
     renderStandalone(onExit)
 
-    expect(screen.getByRole('button', { name: 'Close map' })).toBeInTheDocument()
+    const shell = () => document.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]')
+    expect(shell()).not.toBeNull()
 
     fireEvent.keyDown(document, { key: 'Escape' })
 
     expect(onExit).toHaveBeenCalledTimes(1)
     // Still the fullscreen layout, synchronously — nothing ever flipped it to
     // the boxed one, so there's no frame for that flash to happen in.
-    expect(screen.getByRole('button', { name: 'Close map' })).toBeInTheDocument()
+    expect(shell()).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'View fullscreen' })).not.toBeInTheDocument()
   })
 
-  // Oct 15 (board "A"): the way out is a bare ✕ in the map's top-right
-  // corner. The ‹ Back that used to sit beside the search read as "close
-  // this panel", it sat on the sidebar, and it was one of three ‹ on screen.
-  it('✕ Close map in the corner (its other exit path) behaves the same way, and nothing sits beside the search', async () => {
-    const user = userEvent.setup()
-    const onExit = vi.fn()
-    renderStandalone(onExit)
+  // Dec 28 (board C): the map page stops at the site's side column and has
+  // no close of its own. The bare ✕ in its top-right corner (Oct 15) was
+  // the only way out and people couldn't find it; the ‹ Back beside the
+  // search before it read as "close this panel".
+  it('has no close of its own: it leaves the site’s side column showing, which is the way out', () => {
+    const { container } = renderStandalone(vi.fn())
+    expect(screen.queryByRole('button', { name: 'Close map' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Exit fullscreen' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
-    const close = screen.getByRole('button', { name: 'Close map' })
-    // Words for a screen reader only; on screen it's the ✕ alone.
-    expect(close).toHaveTextContent(/^$/)
-    // The corner of the map's top row, after Set location.
-    expect(screen.getByTestId('map-top-corner').lastElementChild).toBe(close)
+    const shell = container.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]') as HTMLElement
+    // Fixed from the side column's right edge (w-64), not over it.
+    expect(shell.className).toMatch(/\bdesktop:left-64\b/)
+    expect(shell.className).not.toMatch(/\bdesktop:inset-0\b/)
+    // Nothing in the corner of the top row where the ✕ was.
+    expect(screen.getByTestId('map-top-corner').querySelector('button')).toBeNull()
     expect(screen.getByTestId('map-top-row').className).toMatch(/\bright-3\b.*\btop-3\b/)
+  })
 
-    await user.click(close)
-
-    expect(onExit).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Close map' })).toBeInTheDocument()
+  // A boxed map expanded to fullscreen (the admin's category preview) has
+  // no side column to leave showing: it covers everything, as before.
+  it('still covers the whole window when a boxed map is expanded', async () => {
+    const user = userEvent.setup()
+    const { container } = renderMap(
+      <HeaderCollapseProvider>
+        <ResourceMapView />
+      </HeaderCollapseProvider>,
+      [listingWithGeo({ category: 'grocery' })],
+    )
+    await user.click(screen.getByRole('button', { name: 'View fullscreen' }))
+    const shell = container.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]') as HTMLElement
+    expect(shell.className).toMatch(/\bdesktop:inset-0\b/)
+    expect(shell.className).not.toMatch(/\bdesktop:left-64\b/)
   })
 
   // Escape steps back one level at a time: a place open in the sidebar goes
@@ -1711,28 +1724,6 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
       expect(editing()).toBe('a1~listing')
       expect(new URLSearchParams(window.location.search).get('open')).not.toBeNull()
     })
-  })
-
-  // Oct 15: ✕ mid-edit only closed the editor. The editor's own history
-  // entry was the one router.back() popped, so the visitor stayed on the
-  // map. ✕ now unwinds the editor's entries first and then leaves.
-  it('✕ mid-edit leaves the map, not just the edit', async () => {
-    const user = userEvent.setup()
-    let addressAtExit = 'not called'
-    const onExit = vi.fn(() => {
-      addressAtExit = window.location.search
-    })
-    renderStandalone(onExit)
-    await user.click(screen.getByRole('button', { name: /^Select / }))
-    await user.click(await screen.findByRole('button', { name: 'Edit listing' }))
-    await waitFor(() => expect(window.location.search).toContain('editing='))
-
-    await user.click(screen.getByRole('button', { name: 'Close map' }))
-
-    await waitFor(() => expect(onExit).toHaveBeenCalledTimes(1))
-    // Leaving from the map's own entry, so the caller's router.back() goes
-    // where the map was opened from rather than into the edit's listing.
-    expect(addressAtExit).not.toContain('editing=')
   })
 
   // Escape mid-edit is one step back inside the editor, like its ‹, not a

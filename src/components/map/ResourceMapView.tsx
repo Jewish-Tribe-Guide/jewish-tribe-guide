@@ -986,7 +986,7 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
     // map filling the rest, both full height, instead of the old stacked/
     // boxed layout. ──────────────────────────────────────────────────────
     <div
-      className={mapShellClass(fullscreen)}
+      className={mapShellClass(fullscreen, !!standalone)}
     >
       {loading ? (
         <div className="flex min-h-0 w-full flex-1 items-center justify-center bg-slate-100 text-sm text-slate-500">
