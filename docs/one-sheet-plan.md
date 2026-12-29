@@ -188,6 +188,17 @@ Both need a preview of this branch on a phone.
 **Claude's read:** the library passes everything that could be tried
 here. The choice is the owner's once it has been in their hand.
 
+## Decided by the owner (Dec 28)
+
+- **Two sheets stay** ("keep two sheets"): the Map's list, and a place
+  opened over it in the same sheet a category page uses (Dec 13). To a
+  visitor it is one: only one shows at a time. The trial didn't hide the
+  list under a place, and a strip of it showed above the place; the real
+  build must.
+- On the trial page on their phone: "yeah this feels great". Not yet a
+  yes to the library in so many words; asked the same night whether it
+  is "good to go for everything".
+
 ## What this will cost and risk
 
 - **Tests.** 64 unit tests are written against the two sheets'
