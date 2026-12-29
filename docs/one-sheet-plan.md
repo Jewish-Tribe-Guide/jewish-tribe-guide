@@ -486,3 +486,24 @@ owner noticed it was the only screen whose header lost Set location and
 Tell us: "just to keep them on every page and not take them off";
 "Put them back". Both show there again. The title, the one Back, the
 pinned Send and the tab bar stepping aside are unchanged.
+
+**Dec 29, night: the Map's sheet is one colour with a place in it.** The
+owner: "the drag bar is the other color". In dark mode a listing sits on
+the page's black and the sheet is one step lighter, so the handle's
+strip was a grey band over the listing (light mode has both white, so
+no photograph had shown it). The sheet takes the listing's ground while
+one is open (`e2e/map-sheet-colour.spec.ts`, red on the old code). The
+list is still the sheet's grey and a place the page's black: the same
+as a category's list and a place's page. Not changed.
+
+**Found the same night, not fixed:** the Map's box can be scrolled by
+the browser when something in the part of the sheet below the screen is
+brought into view (a test's click did it: the sheet jumped up 215px and
+left a blank band). A tap can't; a keyboard's Tab on a narrow window
+could. `overflow: clip` on the sheet's viewport is the standard guard.
+
+**Asked the same night, not decided:** Edit and Edit listing inside the
+Map's sheet. Today a box's Edit opens a second sheet over the Map's,
+and Edit listing swaps the place for the editor inside the Map's sheet
+with its own ‹ beside the ✕, and Send at the end of the scroll.
+

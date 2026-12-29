@@ -284,7 +284,10 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
             data-level={level}
             aria-label={place && selected ? selected.name : 'Nearby places'}
             style={{ '--top-margin': `${TOP_INSET_PX}px` } as CSSProperties}
-            className="group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0"
+            // One colour with a listing in it, the handle's strip included: a
+            // listing sits on the page's ground, which dark mode sets apart
+            // from a sheet's.
+            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl ${listing ? 'bg-surface' : 'bg-white'} shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0`}
           >
             <Drawer.Title className="sr-only">{place && selected ? selected.name : 'Nearby places'}</Drawer.Title>
             <div
