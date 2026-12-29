@@ -1,5 +1,6 @@
 'use client'
 
+import { ROW_HOVER } from '@/components/resources/rowHover'
 import { NewLabel } from '@/components/NewLabel'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { haversineMiles, milesText } from '@/lib/geo'
@@ -244,7 +245,7 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
       rowId={p.id}
       actions={swipeActions}
       className="bg-white"
-      contentClassName="relative flex items-stretch gap-2 bg-white px-4 py-3.5 touch-pan-y"
+      contentClassName={`relative flex items-stretch gap-2 bg-white px-4 py-3.5 touch-pan-y ${canViewListing ? ROW_HOVER : ''}`}
     >
       {/* Name and where, then the facts line: tappable when a directory
           exists. Icon lives inside the button too so the whole left cluster
@@ -252,7 +253,7 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
       <button
         onClick={canViewListing ? onSelect : undefined}
         disabled={!canViewListing}
-        className={`flex min-w-0 flex-1 items-center gap-3 text-left ${canViewListing ? 'cursor-pointer group' : 'cursor-default'}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 text-left ${canViewListing ? 'cursor-pointer' : 'cursor-default'}`}
       >
         {/* Same SavedBadge the category page's card puts on its own
             avatar (see GenericListingCard). The category's icon, not the
@@ -278,7 +279,7 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
               page's row has them (the user, Dec 24: the Map's rows "look
               slightly different from others. Like distance"). */}
           <span className="flex items-baseline gap-2">
-            <span className={`block min-w-0 flex-1 truncate text-[1.0625rem] font-semibold desktop:text-[1.125rem] ${canViewListing ? 'text-slate-900 group-hover:text-blue-600 transition-colors' : 'text-slate-900'}`} data-testid="nearby-name">
+            <span className="block min-w-0 flex-1 truncate text-[1.0625rem] font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="nearby-name">
               {p.name}
               <NewLabel item={p.raw} className="ml-1.5" />
             </span>
