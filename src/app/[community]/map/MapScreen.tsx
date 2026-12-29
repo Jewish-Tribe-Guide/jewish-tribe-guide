@@ -81,6 +81,11 @@ export default function MapScreen() {
 
   return (
     <main className="flex flex-1 flex-col w-full max-w-4xl mx-auto px-4 pt-0 pb-[var(--tab-bar-top)] sm:pt-8 sm:pb-8 animate-[fadeIn_180ms_ease-out]">
+      {/* The page's name for a screen reader, as a category page has: the
+          Map shows no title of its own. Found Dec 28, once the site's side
+          column showed beside it and the accessibility check counted the
+          page as one without a heading. */}
+      <h1 className="sr-only">Map</h1>
       <ResourceMapView
         userLocation={coords}
         initialSelectedCategories={view.categories ?? undefined}
