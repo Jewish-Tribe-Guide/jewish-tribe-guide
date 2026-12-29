@@ -32,6 +32,9 @@ type ContentDragState = DragState & { active: boolean }
 const PEEK_PX = 64
 const TOP_INSET_PX = 76
 const SNAP_ORDER: Snap[] = ['peek', 'half', 'full']
+/** The sheet's slide, and how long it takes. */
+const RETURN_MS = 280
+const SLIDE = `transform ${RETURN_MS}ms cubic-bezier(0.32, 0.72, 0, 1)`
 // Google Maps' sheet advances an extra snap point on a fast flick even if you
 // release well short of it — px/ms measured over the last pointer move.
 const FLING_VELOCITY = 0.5
@@ -165,6 +168,16 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   // list"). Back, Escape and a tap outside still bring the list back as it
   // was: that's where the visitor was.
   const pushedDown = useRef(false)
+  // Coming back lowered, the sheet takes its new height at once, while it
+  // is still out of sight, and only slides up. With both moving together
+  // its top rose 41px past where it ends and fell back (the user, Dec 28:
+  // "it goes up and down very quickly"): the slide up raced the shrink.
+  const [returningLowered, setReturningLowered] = useState(false)
+  useEffect(() => {
+    if (!returningLowered) return
+    const done = setTimeout(() => setReturningLowered(false), RETURN_MS)
+    return () => clearTimeout(done)
+  }, [returningLowered])
   // Read via a ref, like ResourceMap's own callback props, so this effect
   // only re-fires when the selection itself changes, not on every parent
   // render that happens to pass a new inline function identity.
@@ -225,7 +238,10 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
       pushedDown.current = false
       if ((e.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen) return
       setSelected(null)
-      if (pushed) setSnap('peek')
+      if (pushed) {
+        setReturningLowered(true)
+        setSnap('peek')
+      }
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -256,7 +272,10 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
     if ((window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen) return history.back()
     // No entry of its own to step back over (a reload with a place open).
     setSelected(null)
-    if (pushedDown.current) setSnap('peek')
+    if (pushedDown.current) {
+      setReturningLowered(true)
+      setSnap('peek')
+    }
     pushedDown.current = false
   }
 
@@ -643,7 +662,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
       style={{
         height: currentHeight,
         transform: listing ? 'translateY(100%)' : undefined,
-        transition: dragHeight === null ? 'height 280ms cubic-bezier(0.32, 0.72, 0, 1), transform 280ms cubic-bezier(0.32, 0.72, 0, 1)' : 'none',
+        transition: dragHeight !== null ? 'none' : returningLowered ? SLIDE : `height ${SLIDE.slice('transform '.length)}, ${SLIDE}`,
       }}
     >
       <div
