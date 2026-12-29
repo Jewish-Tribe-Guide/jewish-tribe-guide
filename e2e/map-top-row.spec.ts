@@ -45,10 +45,12 @@ test('desktop map: Google Maps’ sizes, and the chips and Set location on one l
   }
   // Set location in the corner (the ✕ that sat there went Dec 28); the
   // chips end a gap before it.
-  // Measured from the page's own right edge: where a scrollbar takes room
-  // (Linux, Windows), the window is wider than the page by its width.
-  const wide = await page.evaluate(() => document.documentElement.clientWidth)
-  expect(wide - (loc.x + loc.width), 'Set location sits in the corner').toBeLessThanOrEqual(16)
+  // Measured from the Map's own right edge, not the window's: where a
+  // scrollbar's room is kept (Linux, Windows), the Map stops 15px short of
+  // the window, and CI read 27 from the window's edge where a Mac reads 12.
+  const map = await box(page.getByTestId('map-top-row').locator('xpath=ancestor::div[contains(concat(" ", normalize-space(@class), " "), " fixed ")][1]'))
+  const fromEdge = map.x + map.width - (loc.x + loc.width)
+  expect(fromEdge, `Set location sits in the Map’s corner (the Map ends at ${map.x + map.width}, Set location at ${loc.x + loc.width}, the window is ${page.viewportSize()!.width} wide)`).toBeLessThanOrEqual(16)
   expect(loc.x - (row.x + row.width), 'the chips end a clear gap before Set location').toBeGreaterThanOrEqual(16)
 })
 
