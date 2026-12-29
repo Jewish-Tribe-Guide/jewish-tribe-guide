@@ -1,8 +1,10 @@
 'use client'
 
-import { useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
 import BackIconButton from '@/components/BackIconButton'
+import { SheetUnsentProvider } from '@/components/sheetUnsent'
+import { SUBMIT_PILL } from '@/components/resources/submitPill'
 
 // ─────────────────────────────────────────────────────────────────────────
 // The site's sheet, on Base UI's Drawer (docs/one-sheet-plan.md, Dec 28).
@@ -92,10 +94,23 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
   // Where a `half` sheet rests. Back to half each time it opens, as an
   // iPhone's sheet returns to its first rest instead of where it was left.
   const [rest, setRest] = useState<Drawer.Root.SnapPoint | null>(HALF)
+  // "Discard changes?": what it holds has changes that weren't sent
+  // (sheetUnsent.tsx), and a tap outside, a pull down or Escape asked to
+  // close it. A stray thumb on the dimmed page lost a typed edit with no
+  // word (the owner, Dec 29: "what's this"; then "should we also do that
+  // discard change"), where an iPhone's Contacts asks Discard Changes or
+  // Keep Editing. A close the screen itself makes (Send's Done, a step
+  // Back in the address) comes through `isOpen` and is never asked about.
+  const unsent = useRef(false)
+  const sayUnsent = useCallback((has: boolean) => {
+    unsent.current = has
+  }, [])
+  const [asking, setAsking] = useState(false)
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen)
     setShown(isOpen)
     if (isOpen) setRest(HALF)
+    setAsking(false)
   }
   const rests = size === 'half'
   // The handle from a keyboard, and a tap on it: Enter or Space as a tap
@@ -120,9 +135,30 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
   return (
     <Drawer.Root
       open={shown}
-      {...(rests ? { snapPoints: HALF_AND_FULL, snapPoint: rest, onSnapPointChange: setRest } : {})}
+      {...(rests
+        ? {
+            snapPoints: HALF_AND_FULL,
+            snapPoint: rest,
+            onSnapPointChange: (to: Drawer.Root.SnapPoint | null, details: { cancel: () => void }) => {
+              // Pulled down past its lowest rest, the library names no
+              // rest on its way to closing: refused here, where it looks
+              // first, when there is something to lose.
+              if (to === null && unsent.current) {
+                details.cancel()
+                setAsking(true)
+                return
+              }
+              setRest(to)
+            },
+          }
+        : {})}
       onOpenChange={(open, details) => {
         if (open) return
+        if (unsent.current) {
+          details.cancel()
+          setAsking(true)
+          return
+        }
         setShown(false)
         if (details.reason === 'swipe') onPushedDown?.()
         onClose()
@@ -210,7 +246,7 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
                 rests ? 'touch-none overflow-y-hidden group-data-expanded/sheet:touch-auto group-data-expanded/sheet:overflow-y-auto' : 'touch-auto overflow-y-auto'
               }`}
             >
-              {children}
+              <SheetUnsentProvider value={sayUnsent}>{children}</SheetUnsentProvider>
             </Drawer.Content>
             {foot && (
               <div data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
@@ -218,6 +254,32 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
               </div>
             )}
             {footRef && <div ref={footRef} data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] empty:hidden" />}
+            {asking && (
+              // Over the sheet, which stays as it was under it: the two
+              // answers an iPhone gives, the safe one first and filled.
+              <div role="alertdialog" aria-modal="true" aria-labelledby="sheet-discard" data-testid="sheet-discard" data-base-ui-swipe-ignore="" className="absolute inset-0 z-10 flex items-end rounded-t-2xl bg-black/40">
+                <div className="w-full rounded-t-2xl bg-white px-5 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                  <p id="sheet-discard" className="text-center text-[1.125rem] font-bold text-slate-900">
+                    Discard changes?
+                  </p>
+                  <button type="button" autoFocus onClick={() => setAsking(false)} className={`${SUBMIT_PILL} mt-4`}>
+                    Keep editing
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      unsent.current = false
+                      setAsking(false)
+                      setShown(false)
+                      onClose()
+                    }}
+                    className="mt-2 min-h-12 w-full cursor-pointer rounded-full px-5 text-[1rem] font-bold text-red-700"
+                  >
+                    Discard
+                  </button>
+                </div>
+              </div>
+            )}
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

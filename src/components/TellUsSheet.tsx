@@ -1,5 +1,6 @@
 'use client'
 
+import { useUnsentInSheet } from '@/components/sheetUnsent'
 import { useEffect, useEffectEvent, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { addableCategories, isCategorySyncEligible, type CategoryConfig, type CategoryField } from '@/lib/categories'
@@ -486,10 +487,16 @@ export function TellUsBody({
   }
   const fetchOrPreview = useFetchOrPreview()
   const turnstileActive = useTurnstileActive()
-  const [text, setText] = useState(add && query ? query : '')
+  const startText = add && query ? query : ''
+  const [text, setText] = useState(startText)
   const [photos, setPhotos] = useState<{ file: File; preview: string }[]>([])
   const [reading, setReading] = useState<Reading | null>(null)
   const [busy, setBusy] = useState<'read' | 'send' | null>(null)
+  // In a phone's sheet: it asks before a stray tap closes it over words
+  // typed, or a photo added, and not sent yet. Not once they've been read
+  // back (those cards have their own Send), and not for the words the
+  // box opened with.
+  useUnsentInSheet((text.trim() !== startText.trim() || photos.length > 0) && !reading && busy === null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [picked, setPicked] = useState<Record<number, string | null>>({})

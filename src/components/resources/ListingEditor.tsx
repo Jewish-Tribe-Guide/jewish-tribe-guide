@@ -1,5 +1,6 @@
 'use client'
 
+import { useUnsentInSheet } from '@/components/sheetUnsent'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
@@ -563,6 +564,8 @@ export default function ListingEditor({
   useEffect(() => {
     onHasChanges?.(hasChanges)
   }, [hasChanges, onHasChanges])
+  // In a phone's sheet: it asks before a stray tap closes it over these.
+  useUnsentInSheet(hasChanges && !sender.submitting)
   // Adding: what a listing can't go without, the same rules the server
   // applies (resourceStore's validateSubmission), so Send is never on for
   // something that would be refused.

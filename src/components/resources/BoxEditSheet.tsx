@@ -1,5 +1,6 @@
 'use client'
 
+import { useUnsentInSheet } from '@/components/sheetUnsent'
 import { useCallback, useMemo, useRef, useState, type ComponentProps } from 'react'
 import { createPortal } from 'react-dom'
 import type { DirectoryResource } from '@/types'
@@ -185,6 +186,8 @@ export function BoxEditor({
     edit.fields,
   )
   const nothing = changes.length === 0
+  // In a phone's sheet: it asks before a stray tap closes it over these.
+  useUnsentInSheet(!nothing && !sender.done && !sender.submitting)
 
   if (sender.done) {
     return (

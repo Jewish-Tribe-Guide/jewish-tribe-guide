@@ -597,3 +597,19 @@ simulator once it is set up.
 it did). It is a raised panel like the sheet (`data-raised`), and its
 list has no box either: `NearbyList` has one way to draw now.
 
+**Dec 29, late: the list's stuck second is gone on the owner's iPhone**
+("scroll works now btw"), so the wrapper's `overflow-hidden` was the
+cause, as read.
+
+**"Discard changes?", built the same night** (the owner: "should we
+also do that discard change"; "Go in that order"). A sheet holding
+changes that weren't sent asks before a tap outside it, a pull down or
+Escape closes it: "Keep editing" (filled, first) or "Discard", as an
+iPhone's Contacts asks. What it holds says so through
+`useUnsentInSheet` (`sheetUnsent.tsx`), with no prop threaded between:
+the listing editor, a box's editor, and Tell us while words or a photo
+wait unsent. A sheet with nothing changed closes as before. Not asked
+about: a close the screen makes itself (Send's Done), and Back, which
+has already changed the address by the time the sheet hears of it.
+Tests: 2 unit and 2 browser tests red on the old sheet.
+

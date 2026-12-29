@@ -3,6 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import Sheet from './Sheet'
+import { useUnsentInSheet } from './sheetUnsent'
+
+// What a sheet holds, with or without changes that weren't sent.
+function Editor({ changed }: { changed: boolean }) {
+  useUnsentInSheet(changed)
+  return <p>the form</p>
+}
 
 // The site's sheet on Base UI's Drawer (docs/one-sheet-plan.md). What a
 // visitor is given and what the caller hears. How it moves under a finger
@@ -117,5 +124,73 @@ describe('Sheet', () => {
     expect(dim.className).toMatch(/\bopacity-100\b/)
     expect(dim.className).not.toMatch(/drawer-swipe-progress/)
     expect(screen.getByText('filters').closest('[data-base-ui-swipe-ignore]')).toBeNull()
+  })
+
+  // "Discard changes?" (the owner, Dec 29). A stray tap on the dimmed
+  // page, a pull down or Escape closed a sheet over a typed edit with no
+  // word.
+  it('asks before Escape closes it over unsent changes; Keep editing leaves it as it was', async () => {
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <Sheet isOpen onClose={onClose} title="Hours">
+        <Editor changed />
+      </Sheet>,
+    )
+    await user.keyboard('{Escape}')
+    expect(onClose).not.toHaveBeenCalled()
+    const ask = screen.getByRole('alertdialog', { name: 'Discard changes?' })
+    expect(screen.getByText('the form')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Keep editing' }))
+    expect(ask).not.toBeInTheDocument()
+    expect(onClose).not.toHaveBeenCalled()
+    expect(screen.getByText('the form')).toBeInTheDocument()
+  })
+
+  it('Discard closes it, and tells the caller once', async () => {
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <Sheet isOpen onClose={onClose} title="Hours">
+        <Editor changed />
+      </Sheet>,
+    )
+    await user.keyboard('{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('asks nothing when nothing was changed, or once the changes are gone', async () => {
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <Sheet isOpen onClose={onClose} title="Hours">
+        <Editor changed />
+      </Sheet>,
+    )
+    rerender(
+      <Sheet isOpen onClose={onClose} title="Hours">
+        <Editor changed={false} />
+      </Sheet>,
+    )
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('a close the screen itself makes is never asked about', () => {
+    const onClose = vi.fn()
+    const { rerender } = render(
+      <Sheet isOpen onClose={onClose} title="Hours">
+        <Editor changed />
+      </Sheet>,
+    )
+    rerender(
+      <Sheet isOpen={false} onClose={onClose} title="Hours">
+        <Editor changed />
+      </Sheet>,
+    )
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })
