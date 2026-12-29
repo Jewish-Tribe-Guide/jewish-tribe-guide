@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { NEWSLETTER_WATCH_CREATOR } from './newsletter'
 import { ERUV_WEBSITE_CREATOR } from './eruvWebsite'
@@ -22,15 +23,14 @@ vi.mock('./watchStore', () => ({ updateWatch: vi.fn() }))
 const given = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./placeListRun', () => ({ runPlaceListWatch: given.run }))
 
-const { runWatch, runAndRecord, newsletters, RECEIVING_OFF } = await import('./watchRunner')
+const { runWatch, runAndRecord, newsletters, RECEIVING_OFF, TOOK_TOO_LONG } = await import('./watchRunner')
 const now = Date.parse('2026-11-20T12:00:00Z')
 const sender = { communityId: 'philly', kind: 'website' as const, url: 'mailto:info@mekor.org', createdBy: NEWSLETTER_WATCH_CREATOR, createdAt: '2026-10-01T00:00:00Z' }
 
-const mail = { switchedOff: vi.spyOn(newsletters, 'switchedOff'), readMissed: vi.spyOn(newsletters, 'readMissed') }
+const mail = { switchedOff: vi.spyOn(newsletters, 'switchedOff') }
 beforeEach(() => {
   vi.resetAllMocks()
   mail.switchedOff.mockResolvedValue(false)
-  mail.readMissed.mockResolvedValue(null)
 })
 
 describe('runWatch: a newsletter', () => {
@@ -45,25 +45,20 @@ describe('runWatch: a newsletter', () => {
   it('fails while Resend isn’t handing the guide its email, whatever came last', async () => {
     mail.switchedOff.mockResolvedValue(true)
     expect(await runWatch({ ...sender, pageChangedAt: '2026-11-19T00:00:00Z', lastFiled: 2 }, undefined, now)).toEqual({ ok: false, error: RECEIVING_OFF })
-    expect(mail.readMissed).not.toHaveBeenCalled()
   })
 
-  it('reads an email the guide was never handed, and says what it filed', async () => {
-    mail.readMissed.mockResolvedValue({ status: 'read', filed: 3 })
-    const watch = { ...sender, pageChangedAt: '2026-10-15T00:00:00Z', pageHash: 'h', lastFiled: 1 }
-    expect(await runWatch(watch, undefined, now)).toEqual({ ok: true, filed: 3 })
-    expect(mail.readMissed).toHaveBeenCalledWith(watch)
+  // Dec 29: the check read each sender's latest email itself for a day.
+  // A newsletter's read takes minutes; five of them held the night's run
+  // to its limit, twice, and nothing else behind them was read.
+  it('never reads an email itself: the night’s check asks nothing but whether mail is being handed over', async () => {
+    expect(Object.keys(newsletters)).toEqual(['switchedOff'])
+    const source = readFileSync(new URL('./watchRunner.ts', import.meta.url), 'utf8')
+    expect(source).not.toMatch(/receiveNewsletter|readSenderEmail|latestEmailFrom/)
   })
 
-  it('goes by the last one when the latest is one it has, or it couldn’t be told', async () => {
+  it('goes by the last one when it couldn’t be told whether mail is handed over', async () => {
     mail.switchedOff.mockResolvedValue(null)
-    mail.readMissed.mockResolvedValue({ status: 'already' })
     expect(await runWatch({ ...sender, pageChangedAt: '2026-11-13T00:00:00Z', lastFiled: 2 }, undefined, now)).toEqual({ ok: true, filed: 2 })
-  })
-
-  it('records a missed email it couldn’t read as a failure', async () => {
-    mail.readMissed.mockRejectedValue(new Error('The AI is down'))
-    expect(await runWatch({ ...sender, pageChangedAt: '2026-11-13T00:00:00Z' }, undefined, now)).toEqual({ ok: false, error: 'The AI is down' })
   })
 
   it('fails once it has gone a month without one, so the admin is told', async () => {
@@ -115,6 +110,21 @@ describe('runWatch: Mekor Habracha’s list', () => {
     expect(outcome).toMatchObject({ ok: true, check: { listRead } })
     expect(watch.lastCheck).toMatchObject({ what: 'list', at: '2026-10-22T00:00:00Z' })
     expect(watch.lastCheck).not.toHaveProperty('listRead')
+  })
+
+  // Dec 29: one read that never came back held the night's run until it
+  // was cut off, five times in December, and nothing named which.
+  it('stops waiting for a read that hasn’t come back by the run’s limit, and records the watch as not working', async () => {
+    mekor.run.mockReturnValue(new Promise(() => {}))
+    const { outcome, watch } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 20 })
+    expect(outcome).toEqual({ ok: false, error: TOOK_TOO_LONG })
+    expect(watch.lastError).toBe(TOOK_TOO_LONG)
+  })
+
+  it('takes a read that comes back before the limit as it is', async () => {
+    mekor.run.mockResolvedValue({ ok: true, entries: 1, matching: 1, findings: 0, filed: 0, closedOnGoogle: [] })
+    const { outcome } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 60_000 })
+    expect(outcome.ok).toBe(true)
   })
 
   it('says why when it couldn’t be read', async () => {
