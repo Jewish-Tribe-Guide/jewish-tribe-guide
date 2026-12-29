@@ -35,8 +35,8 @@ describe('SheetWhenOpened', () => {
   it('isn’t in the page’s first download: the sheet is imported only through here, lazily', async () => {
     const { readFileSync } = await import('node:fs')
     const { globSync } = await import('node:fs')
-    const direct = globSync('src/**/*.{ts,tsx}').filter((f) => !/\.test\./.test(f) && f !== 'src/components/SheetWhenOpened.tsx' && /from ['"]@\/components\/Sheet['"]|from ['"]\.\/Sheet['"]/.test(readFileSync(f, 'utf8')))
+    const direct = globSync('src/**/*.{ts,tsx}').filter((f) => !/\.test\./.test(f) && f !== 'src/components/SheetWhenOpened.tsx' && /^import (?!type )[^\n]*from ['"](@\/components|\.)\/Sheet['"]/m.test(readFileSync(f, 'utf8')))
     expect(direct, 'import SheetWhenOpened, not Sheet, so the library loads when a sheet opens').toEqual([])
-    expect(readFileSync('src/components/SheetWhenOpened.tsx', 'utf8')).toMatch(/dynamic\(\(\) => import\('\.\/Sheet'\)/)
+    expect(readFileSync('src/components/SheetWhenOpened.tsx', 'utf8')).toMatch(/preloadable<[^>]+>+\(\(\) => import\('\.\/Sheet'\)\)/)
   })
 })

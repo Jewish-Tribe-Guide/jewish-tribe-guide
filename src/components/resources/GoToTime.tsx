@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import Sheet, { warmSheet } from '@/components/SheetWhenOpened'
+import Sheet from '@/components/SheetWhenOpened'
 import { useSheetInAddress } from './useSheetInAddress'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { fromWheel, GO_TO_PRESETS, goToText, onWheel, presetMinutes, toWheel, type GoToPreset, type WheelTime } from '@/lib/goToTime'
@@ -62,8 +62,6 @@ export default function GoToTime({
       <button
         type="button"
         onClick={() => void setOpen(!open)}
-        // A phone's Go to is a sheet, which loads when first asked for.
-        onPointerDown={phone ? warmSheet : undefined}
         aria-expanded={open}
         aria-haspopup="dialog"
         className="flex min-h-11 cursor-pointer items-center gap-1 whitespace-nowrap pl-3 text-[0.9375rem] font-bold text-slate-900"

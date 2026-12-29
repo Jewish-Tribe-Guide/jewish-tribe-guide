@@ -124,6 +124,17 @@ vi.mock('./ResourceMap', () => ({
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  // A sheet left open in the address (?sheet=filters) opened it again in
+  // the next test's map. The old sheet drew over the page and the next
+  // test found its buttons all the same; the new one takes the page
+  // behind an open sheet away from a screen reader, as a dialog should,
+  // and "Expand nearby list" was no longer there to find (Dec 29).
+  const params = new URLSearchParams(window.location.search)
+  if (params.has('sheet')) {
+    params.delete('sheet')
+    const search = params.toString()
+    window.history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
+  }
 })
 
 // usePinned()/useDroppedPins() throw outside their providers, and

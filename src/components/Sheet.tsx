@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
 import BackIconButton from '@/components/BackIconButton'
 
@@ -55,22 +55,36 @@ type Props = {
 }
 
 const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]'
-const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [0.5, 1]
+const HALF = 0.5
+const FULL = 1
+const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [HALF, FULL]
 
 export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false }: Props) {
   // Shown follows `isOpen`, and leads it on the way out.
   const [shown, setShown] = useState(isOpen)
   const [wasOpen, setWasOpen] = useState(isOpen)
+  // Where a `half` sheet rests. Back to half each time it opens, as an
+  // iPhone's sheet returns to its first rest instead of where it was left.
+  const [rest, setRest] = useState<Drawer.Root.SnapPoint | null>(HALF)
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen)
     setShown(isOpen)
+    if (isOpen) setRest(HALF)
   }
   const rests = size === 'half'
+  // The handle from a keyboard, and a tap on it: Enter or Space as a tap
+  // (half, then full, then half), the arrows up and down.
+  const onHandleKey = (e: KeyboardEvent) => {
+    const to = e.key === 'ArrowUp' ? FULL : e.key === 'ArrowDown' ? HALF : e.key === 'Enter' || e.key === ' ' ? (rest === HALF ? FULL : HALF) : null
+    if (to === null) return
+    e.preventDefault()
+    setRest(to)
+  }
 
   return (
     <Drawer.Root
       open={shown}
-      {...(rests ? { snapPoints: HALF_AND_FULL, defaultSnapPoint: HALF_AND_FULL[0] } : {})}
+      {...(rests ? { snapPoints: HALF_AND_FULL, snapPoint: rest, onSnapPointChange: setRest } : {})}
       onOpenChange={(open, details) => {
         if (open) return
         setShown(false)
@@ -80,7 +94,12 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
     >
       <Drawer.Portal>
         <Drawer.Backdrop
-          className={`fixed inset-0 z-50 bg-slate-900/40 opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-[280ms] ${EASE} data-swiping:duration-0 data-starting-style:opacity-0 data-ending-style:opacity-0`}
+          // The page behind is dimmed, lightening as the sheet is pushed
+          // down to close. With rests the library counts that from full
+          // down to the lowest rest, where it has the page clear (a sheet
+          // you browse beside); ours dim the page at half too, so theirs
+          // stays even until it closes.
+          className={`fixed inset-0 z-50 bg-slate-900/40 ${rests ? 'opacity-100' : 'opacity-[calc(1-var(--drawer-swipe-progress))] data-swiping:duration-0'} transition-opacity duration-[280ms] ${EASE} data-starting-style:opacity-0 data-ending-style:opacity-0`}
         />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
           <Drawer.Popup
@@ -97,8 +116,16 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
             } transition-transform duration-[280ms] ${EASE} data-swiping:duration-0 data-starting-style:[transform:translateY(100%)] data-ending-style:[transform:translateY(100%)] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-12 after:bg-[inherit] after:content-['']`}
           >
             {rests && (
-              <div className="flex shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing" aria-hidden="true">
-                <span className="h-1 w-9 rounded-full bg-slate-300" />
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Drag to resize"
+                aria-expanded={rest === FULL}
+                onKeyDown={onHandleKey}
+                onClick={() => setRest(rest === HALF ? FULL : HALF)}
+                className="flex shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing"
+              >
+                <span className="h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
               </div>
             )}
             <div className="flex shrink-0 cursor-grab touch-none select-none items-center justify-between border-b border-slate-200 px-5 py-4 active:cursor-grabbing">

@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { track } from '@vercel/analytics'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
 import { StaysRightPoints } from '@/components/pages/HowItStaysRight'
 import { ChevronRightIcon } from '@/components/icons'
@@ -134,7 +134,7 @@ function usePrefetchWhenIdle(communitySlug: string) {
 function KeepItCurrentSheet({ open, onClose, communitySlug, listings, categories }: { open: boolean; onClose: () => void; communitySlug: string; listings: readonly DirectoryResource[] | null; categories: readonly CategoryConfig[] | null }) {
   const last = useMemo(() => lastChecks(listings ?? [], categories ?? []), [listings, categories])
   return (
-    <MobileSheet isOpen={open} onClose={onClose} title={SHEET_TITLE} draggable>
+    <Sheet isOpen={open} onClose={onClose} title={SHEET_TITLE} size="half">
       <div data-testid="keep-it-current-sheet">
         <div className="flex items-center gap-3.5">
           <span className="flex flex-none" aria-hidden="true">
@@ -163,7 +163,7 @@ function KeepItCurrentSheet({ open, onClose, communitySlug, listings, categories
           <ChevronRightIcon className="h-4 w-4 text-slate-400" />
         </Link>
       </div>
-    </MobileSheet>
+    </Sheet>
   )
 }
 

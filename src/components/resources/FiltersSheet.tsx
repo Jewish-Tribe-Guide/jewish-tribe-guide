@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock'
 import { useIsMobile } from '@/lib/useIsMobile'
-import MobileSheet from './MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { CHOSEN } from './SortMenu'
 import BackIconButton from '@/components/BackIconButton'
 // The same order as the list's own groups, so a denomination sits in the
@@ -98,9 +98,9 @@ export default function FiltersSheet(props: Props) {
   const clear = !all && anyOn ? <ClearAll onClick={props.onClearAll} /> : null
   // Drags down to close, like the phone's other sheets (Oct 6).
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} draggable>
+    <Sheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} size="half">
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <FiltersDialog isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear}>
       {body}

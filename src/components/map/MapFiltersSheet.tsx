@@ -3,7 +3,7 @@
 import { useIsMobile } from '@/lib/useIsMobile'
 import { orderForPicking } from '@/lib/listGroups'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { FILTER_LABEL, ClearAll, FilterChip, FiltersDialog, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
 
 // ── The Map page's Filters (agreed Sep 30) ───────────────────────────────────
@@ -54,9 +54,9 @@ export default function MapFiltersSheet(props: Props) {
   // On the title's line, as on a category page's sheet (a tester, Dec 6).
   const clear = props.anyOn ? <ClearAll onClick={props.onClearAll} /> : null
   return isMobile ? (
-    <MobileSheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} draggable>
+    <Sheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} size="half">
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <FiltersDialog isOpen={props.isOpen} onClose={props.onClose} action={clear} wide>
       {body}

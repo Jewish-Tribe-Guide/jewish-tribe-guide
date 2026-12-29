@@ -99,6 +99,12 @@ describe('Sheet', () => {
       </Sheet>,
     )
     expect(screen.getByRole('dialog')).toHaveAttribute('data-sheet', 'half')
+    // Dimmed behind at half too: the library clears the page at a
+    // sheet's lowest rest, and the first Filters on it had no dimming
+    // (caught by a photograph beside the old one, Dec 29).
+    const dim = document.querySelector('[class*="bg-slate-900/40"]') as HTMLElement
+    expect(dim.className).toMatch(/\bopacity-100\b/)
+    expect(dim.className).not.toMatch(/drawer-swipe-progress/)
     expect(screen.getByText('filters').closest('[data-base-ui-swipe-ignore]')).toBeNull()
   })
 })

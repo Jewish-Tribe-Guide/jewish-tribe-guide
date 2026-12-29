@@ -220,10 +220,42 @@ here. The choice is the owner's once it has been in their hand.
 - "Go to opens once" counted the library's box and the sheet in it as
   two; it counts sheets now.
 
-Next: the other simple sheets (step 4), each needing `half` or
-`content`: Filters on a category page and on the Map, the home title's,
-then those needing more (`fit`, `tall`, a field: Set location, Tell us,
-a minyan's day, You's two).
+**Dec 29, the same branch** (the owner: "should we keep going on the
+rest? Would be great to not have so many different sheets"):
+
+- **Filters on a category page, Filters on the Map, and the home
+  title's sheet** are on it (`size="half"`). Four of sixteen.
+- The `half` sheet's handle is a button: a tap, Enter or Space moves it
+  between half and full, the arrows up and down, as the old one's did.
+- **Photographed beside the old on a phone-sized screen**, each within a
+  pixel, but the page behind a `half` sheet wasn't dimmed: the library
+  clears the page at a sheet's lowest rest. Ours dim it at half too. No
+  test caught it; the photograph did.
+- Loading: through the site's own `preloadable` (draws at once when the
+  code is here; `next/dynamic` pauses), started on the first press on a
+  page with a sheet. A category page's first JavaScript is 364 KB
+  (ceiling 380), the Map's 379 KB (ceiling 420).
+- Two tests needed changing, neither for a fault in the sheet: a unit
+  test that leaned on a sheet left open in the address by the test
+  before it, and a browser test that looked for the sheet in the same
+  instant as the tap.
+
+What the old sheet has that isn't carried, and why (the owner asked
+which are needs and which are patches):
+
+| Old | Carried as |
+| --- | --- |
+| `draggable` (half, pulls to full) | `size="half"` |
+| `hug` | `size="content"` |
+| `fit` (as tall as the content, never under half) | Not yet. Expected to fold into `content` once the library's keyboard handling is in; decided on the first screen that has it |
+| `tall` | Not yet: a third size, full |
+| `openTo` | Not yet: a real need (a place's buttons showing) |
+| Not draggable, with an X (four admin sheets) | Expected to go: no reason seen for a second kind |
+| The hand-written drag, flick, scroll hand-off, page lock, focus | Gone: the library's |
+
+Next: Set location, Tell us, a minyan's day, You's two, Add (a field
+and the keyboard, `fit`, `tall`); then a place; then the Map's list.
+
 
 ## What this will cost and risk
 
