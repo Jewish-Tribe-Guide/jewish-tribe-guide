@@ -315,7 +315,7 @@ which are needs and which are patches):
 | `draggable` (half, pulls to full; content scrolls only at full) | `size="half"`, the same |
 | Show pinned by a sticky line and `--sheet-pb` | `foot` |
 | `hug` | `size="content"` |
-| `fit` (as tall as the content, never under half) | `content` (Tell us). The \"never under half\" was for the keyboard, which is the library's now |
+| `fit` (as tall as the content, never under half) | `content` (Tell us). The "never under half" was for the keyboard, which is the library's now |
 | `tall` | `size="full"` |
 | `openTo` | Not yet: a real need (a place's buttons showing) |
 | Not draggable, with an X (four admin sheets) | Expected to go: no reason seen for a second kind |
