@@ -31,7 +31,12 @@ import BackIconButton from '@/components/BackIconButton'
  *  - `content`: exactly as tall as what it holds, up to full. One height,
  *    pulled down to close and never up, the way an iPhone sizes a sheet to
  *    what it holds. Its body scrolls itself; the header is what drags.
- *  - `half`: opens at half the screen and pulls up to full. */
+ *  - `half`: opens at half the screen and pulls up to full. What it
+ *    holds scrolls only once it is full: before that a swipe on it lifts
+ *    the sheet, as an iPhone's half sheet does (the owner, Dec 29: the
+ *    old sheet did, and this one scrolled in place at half). The library
+ *    never lets a swipe up take over from something that scrolls, so at
+ *    half nothing in it does; `data-expanded` is its mark for full. */
 export type SheetSize = 'content' | 'half'
 
 type Props = {
@@ -52,6 +57,10 @@ type Props = {
   lead?: ReactNode
   /** The page's soft grey instead of white. */
   surface?: boolean
+  /** Pinned under what scrolls, at any height: the sheet's one main
+   *  button (Filters' "Show 11 listings"). Outside the scrolling part, so
+   *  nothing scrolls under it and it needs no scrolling to reach. */
+  foot?: ReactNode
 }
 
 const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]'
@@ -59,7 +68,7 @@ const HALF = 0.5
 const FULL = 1
 const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [HALF, FULL]
 
-export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false }: Props) {
+export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, foot }: Props) {
   // Shown follows `isOpen`, and leads it on the way out.
   const [shown, setShown] = useState(isOpen)
   const [wasOpen, setWasOpen] = useState(isOpen)
@@ -109,7 +118,7 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
             // and how far the finger has taken it from there. The white
             // under its foot (`after`) is what shows if it's pulled up past
             // its height, instead of the page.
-            className={`relative flex w-full min-h-0 max-h-[calc(100%-3rem)] flex-col rounded-t-2xl outline-none touch-none shadow-xl ${surface ? 'bg-surface' : 'bg-white'} ${
+            className={`group/sheet relative flex w-full min-h-0 max-h-[calc(100%-3rem)] flex-col rounded-t-2xl outline-none touch-none shadow-xl ${surface ? 'bg-surface' : 'bg-white'} ${
               rests
                 ? '[padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))]'
                 : '[transform:translateY(var(--drawer-swipe-movement-y))]'
@@ -146,10 +155,17 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
               // A sheet as tall as what it holds is dragged by its header
               // alone: what's in it (Go to's wheel) turns under a finger.
               {...(rests ? {} : { 'data-base-ui-swipe-ignore': '' })}
-              className="min-h-0 flex-1 touch-auto overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:calc(1rem+env(safe-area-inset-bottom))] pb-(--sheet-pb)"
+              className={`min-h-0 flex-1 overscroll-contain px-5 pt-4 ${foot ? '[--sheet-pb:1rem]' : '[--sheet-pb:calc(1rem+env(safe-area-inset-bottom))]'} pb-(--sheet-pb) ${
+                rests ? 'touch-none overflow-y-hidden group-data-expanded/sheet:touch-auto group-data-expanded/sheet:overflow-y-auto' : 'touch-auto overflow-y-auto'
+              }`}
             >
               {children}
             </Drawer.Content>
+            {foot && (
+              <div data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                {foot}
+              </div>
+            )}
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>

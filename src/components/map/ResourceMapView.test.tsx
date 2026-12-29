@@ -2119,7 +2119,12 @@ describe('ResourceMapView — the Filters sheet', () => {
     expect(screen.queryByRole('button', { name: 'Select Sweet Box' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Select Har Jehuda' })).toBeInTheDocument()
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
-    expect(within(sheet).getByRole('button', { name: 'Show 3 places' })).toBeInTheDocument()
+    // In the dialog's foot, outside what scrolls, as a category page's is
+    // (Dec 29: it ended the list and needed scrolling to reach).
+    const show = screen.getByRole('button', { name: 'Show 3 places' })
+    expect(sheet).not.toContainElement(show)
+    expect(show.closest('[data-sheet-foot]')).not.toBeNull()
+    expect(show.closest('.overflow-y-auto')).toBeNull()
   })
 
   // Oct 15: no line of chips repeating what was just tapped, as a category

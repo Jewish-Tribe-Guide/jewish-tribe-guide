@@ -240,12 +240,37 @@ rest? Would be great to not have so many different sheets"):
   before it, and a browser test that looked for the sheet in the same
   instant as the tap.
 
+**Dec 29, after the owner tried the four on a phone** ("the scroll feels
+nice, but I have a question"):
+
+- **A half sheet is pulled up before it scrolls.** The old sheet did;
+  this one scrolled in place at half, which Claude hadn't named as a
+  difference. It is the library's default, on purpose: a swipe up never
+  takes over from something that scrolls. So at half nothing in the
+  sheet scrolls (`overflow` hidden until the library's `data-expanded`),
+  and its own drag lifts the sheet. No gesture code of ours. An iPhone's
+  half sheet, Apple Maps and Google Maps do the same.
+- **The sheet has a foot** (`foot`): its one main button, pinned under
+  what scrolls. Filters' "Show 11 listings" was a sticky line inside the
+  scrolling part on a category page, and on the Map it ended the list
+  and needed scrolling to reach (the owner: "I would have thought that
+  would be one filter"). Both use the foot now, on a phone's sheet and a
+  computer's dialog. The two Filters still have their own bodies (the
+  Map's has a section a category); they share the shell, the chips, the
+  switches, Clear all and Show.
+- Three browser tests (`e2e/filters-back.spec.ts`), all red against the
+  sheet before: Show in the foot and on screen at half, on both; a swipe
+  up on the content at half lifts the sheet without scrolling it, it
+  scrolls at full, and a pull down from its top lowers it to half.
+  Photographed on a phone and a computer.
+
 What the old sheet has that isn't carried, and why (the owner asked
 which are needs and which are patches):
 
 | Old | Carried as |
 | --- | --- |
-| `draggable` (half, pulls to full) | `size="half"` |
+| `draggable` (half, pulls to full; content scrolls only at full) | `size="half"`, the same |
+| Show pinned by a sticky line and `--sheet-pb` | `foot` |
 | `hug` | `size="content"` |
 | `fit` (as tall as the content, never under half) | Not yet. Expected to fold into `content` once the library's keyboard handling is in; decided on the first screen that has it |
 | `tall` | Not yet: a third size, full |
