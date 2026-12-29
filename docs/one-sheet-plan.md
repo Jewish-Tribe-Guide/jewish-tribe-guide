@@ -119,6 +119,52 @@ before is merged.
 7. **Delete the two old sheets** and their tests that no longer mean
    anything. `knip` and the unit suite say when nothing uses them.
 
+## Step 1, first results (Dec 28)
+
+On `claude/sheet-trial`, never to be merged as it is: Base UI's Drawer
+(`@base-ui/react` 1.10) at `/<community>/sheet-trial`, with the site's
+real rows (`NearbyList`, 137 on the seed) and a real listing
+(`MapPlaceDetail`) inside.
+
+**It does both hard cases.** Tried in a phone-sized Chrome:
+
+- The Map's list: a sheet that never closes (`modal={false}`, the close
+  cancelled), the page behind it live, three rests, the lowest kept when
+  pushed past it.
+- A place over it: opens to a height, pulls to full, closes on a push
+  down or Escape.
+- It says why it closed (`swipe`, `escape-key`, `outside-press`,
+  `close-watcher`), so "pushed down lowers the list" needs no signal of
+  our own.
+
+One trap, ours and not the library's: the list wouldn't follow a finger
+from its lowest rest until its box ended above the phone's tab bar,
+which was lying over the handle.
+
+**Measured**, the same way as today's (a production build, the seed, the
+handle dragged up and down four times):
+
+| Dragging the list | Full speed | 4× slower | 6× slower |
+| --- | --- | --- | --- |
+| Today | 60 frames a second | 32, 22% over 50ms | 19, 30% over 50ms |
+| The library | 60 | 60, none late | 59, none over 50ms |
+
+Script while dragging: about 500ms of every second today, 5 to 12ms
+with the library.
+
+A place pushed down, the library: no late frame at full speed; one of
+100ms slowed 4 times; one of 233ms slowed 6 times. Not a like-for-like
+with today's 249ms slowed 4 times: the trial page steps back through no
+history and draws no Map. What it does show is the close itself is a
+`transform`, which a busy page doesn't freeze as it freezes a shrinking
+height.
+
+**Not tried yet**, and each can still say no: the phone's keyboard
+(`Drawer.VirtualKeyboardProvider`); a sheet as an entry in the browser's
+history; an editor over a place (the library's nested drawers); `fit`
+and `hug` heights; what it adds to a phone's download
+(`e2e/budgets.spec.ts`); a real phone in the owner's hand.
+
 ## What this will cost and risk
 
 - **Tests.** 64 unit tests are written against the two sheets'

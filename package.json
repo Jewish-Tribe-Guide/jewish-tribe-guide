@@ -38,6 +38,7 @@
     "test:everything": "node scripts/test-everything.mjs"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@napi-rs/canvas": "^1.2.1",
     "@sentry/nextjs": "11.20.0",
     "@sparticuz/chromium": "153.0.0",
