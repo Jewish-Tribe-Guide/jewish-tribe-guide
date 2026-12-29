@@ -559,3 +559,21 @@ lifts the sheet all the way, and only then does the list scroll; a
 swipe down at the top of the list lowers it. That is the rule the old
 sheet had and Apple Maps has, but it may be what feels broken, or an
 iPhone may differ. Asked which.
+
+**Correction, Dec 29, late.** This plan and the tracker said a place
+tapped in the phone's search screen opens the old sheet. Wrong: the
+owner asked "Is this true?", and in a browser (home, search "trader",
+Enter, tap a result) it opens the place's own page. Claude had gone
+from the code (the search screen draws `GenericListingCard`, which has
+a sheet of its own) without tapping it. What is known to open the old
+sheet is one thing: a Food place far down the list opened by a
+`?item=` link on a phone. The computer's Map sidebar was opened and
+photographed too, in both modes: its list reads as the panel itself,
+and its box is left as it is.
+
+The Map list's scroll in an iPhone-type browser (Playwright's WebKit,
+iPhone 14): held still part way up (`overflow-y: hidden`, `touch-action:
+none`) and free all the way up (`auto`, `auto`), as designed. A finger
+can't be driven there, so the owner's "doesn't work, or delays" is
+still open.
+
