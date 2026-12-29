@@ -414,12 +414,27 @@ planned.
   sideways swipe leaves the sheet alone and a swipe up lifts it before
   it scrolls; and dragging it renders nothing (React commits counted).
 
-**Still on the old sheet, one use:** a place on a category page opened
-by a link with `?item=` on a phone (`GenericListingCard`). A tap on a
-row opens the place's page; the link opened a sheet when photographed
-with Food. That wants to be the page too, and then `MobileSheet.tsx`
-and its tests go (step 7). `MobileNearbySheet`'s old code is gone, so
-`grep -rn "returningLowered" src` already finds nothing.
+**Still on the old sheet: a place opened from a listing card on a
+phone** (`GenericListingCard`'s own sheet), which is reached two ways.
+Looked at in a browser, Dec 29, not changed:
+
+1. **A place tapped in the phone's search screen** (`SearchScreen`'s
+   results are listing cards). This is a real screen still to move, or,
+   by the site's own rule (from a list a place opens as a page), to turn
+   into the place's page.
+2. **A fault: a place far down a long list, opened by `?item=` on a
+   phone, comes up as the sheet where every other place is a page.**
+   Seen with Food (Fitz on 4th, Mike's Chicken: sheet) against Grocery
+   and Synagogues (page), and against a Food place tapped, or one near
+   the top reloaded (page). Claude's reading, not proven: the page opens
+   the named card when it loads (`useListingCards`), which does nothing
+   if that card isn't drawn yet; the card then starts open by itself and
+   never tells the page, so the page never makes it the page. A card
+   that starts open would have to say so.
+
+When both are settled, `MobileSheet.tsx` and its tests go (step 7).
+`MobileNearbySheet`'s old code is gone already, so
+`grep -rn "returningLowered" src` finds nothing.
 
 What the old sheet has that isn't carried, and why (the owner asked
 which are needs and which are patches):
