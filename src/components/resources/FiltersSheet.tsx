@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBodyScrollLock } from '@/lib/useBodyScrollLock'
 import { useIsMobile } from '@/lib/useIsMobile'
-import MobileSheet from './MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { CHOSEN } from './SortMenu'
 import BackIconButton from '@/components/BackIconButton'
 // The same order as the list's own groups, so a denomination sits in the
@@ -90,6 +90,10 @@ export default function FiltersSheet(props: Props) {
   const title = all ? all.label : 'Filters'
   const back = all ? () => setAllOf(null) : undefined
   const body = <FiltersBody {...props} all={all} onAll={setAllOf} />
+  // The sheet's own foot, on a phone and a computer alike, and the same
+  // one the Map's Filters has (the owner, Dec 29: the Map's needed
+  // scrolling to reach, this one didn't).
+  const foot = <ShowButton onClose={onClose} label={`Show ${props.count} ${props.count === 1 ? (props.units ?? UNITS)[0] : (props.units ?? UNITS)[1]}`} />
   const { openNow, booleans, selects, items = [] } = props
   const anyOn = openNow || booleans.some((b) => b.on) || selects.some((s) => s.chosen.length > 0) || items.some((i) => i.chosen.length > 0)
   // On the title's line, across from it, once something is on (a tester,
@@ -98,11 +102,11 @@ export default function FiltersSheet(props: Props) {
   const clear = !all && anyOn ? <ClearAll onClick={props.onClearAll} /> : null
   // Drags down to close, like the phone's other sheets (Oct 6).
   return isMobile ? (
-    <MobileSheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} draggable>
+    <Sheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} size="half" foot={foot}>
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
-    <FiltersDialog isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear}>
+    <FiltersDialog isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} foot={foot}>
       {body}
     </FiltersDialog>
   )
@@ -127,13 +131,10 @@ function FiltersBody({
   onSelect,
   items = [],
   onItem,
-  onClose,
-  count,
-  units,
   all,
   onAll,
 }: Props & { all: FilterItems | undefined; onAll: (key: string) => void }) {
-  if (all) return <AllItems key={all.key} items={all} onItem={(tag) => onItem?.(all.key, tag)} onClose={onClose} count={count} units={units} />
+  if (all) return <AllItems key={all.key} items={all} onItem={(tag) => onItem?.(all.key, tag)} />
   return (
     // Open now first, then the category's choices in its fields' order, then
     // its other switches and what it has (the user, Dec 6: "open now as
@@ -181,35 +182,31 @@ function FiltersBody({
           </fieldset>
         )
       })}
-      <ShowButton count={count} onClose={onClose} units={units} />
     </div>
   )
 }
 
-/** Show, with its count, pinned to the sheet's foot so it's there however
- *  far down the choices go (the user, Dec 12: "The show button is something
- *  you need to scroll for"). The one blue button in the sheet. */
-function ShowButton({ count, onClose, units = ['listing', 'listings'] }: { count: number; onClose: () => void; units?: [string, string] }) {
+const UNITS: [string, string] = ['listing', 'listings']
+
+/** Show, with its count: the one blue button in Filters, in the sheet's
+ *  foot so it's there however far down the choices go (the user, Dec 12:
+ *  "The show button is something you need to scroll for"). */
+export function ShowButton({ label, onClose }: { label: string; onClose: () => void }) {
   return (
-    // It reaches over the sheet's bottom padding (--sheet-pb), which on an
-    // iPhone includes the home bar's space: it used to reach 20px, and the
-    // chips scrolled into view under the button (the user, Dec 13).
-    <div data-testid="show-foot" className="sticky bottom-[calc(var(--sheet-pb,1.25rem)*-1)] z-10 -mx-5 mb-[calc(var(--sheet-pb,1.25rem)*-1)] border-t border-slate-200 bg-white px-5 pt-3 pb-(--sheet-pb,1.25rem)">
-      <button
-        type="button"
-        onClick={onClose}
-        className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
-      >
-        Show {count} {count === 1 ? units[0] : units[1]}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onClose}
+      className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
+    >
+      {label}
+    </button>
   )
 }
 
 /** Every item in one list, A to Z, with how many places have each; the box
  *  finds one. Ticking one here is the same as ticking it in the sheet. Its
  *  name and Back are the sheet's own header, so it opens on the box. */
-function AllItems({ items, onItem, onClose, count, units }: { items: FilterItems; onItem: (tag: string) => void; onClose: () => void; count: number; units?: [string, string] }) {
+function AllItems({ items, onItem }: { items: FilterItems; onItem: (tag: string) => void }) {
   const [find, setFind] = useState('')
   const wanted = find.trim().toLowerCase()
   // Opened from partway down the sheet: starts at its own top.
@@ -249,7 +246,6 @@ function AllItems({ items, onItem, onClose, count, units }: { items: FilterItems
         })}
         {rows.length === 0 && <li className="py-3 text-[0.875rem] text-slate-500">No item called “{find.trim()}”.</li>}
       </ul>
-      <ShowButton count={count} onClose={onClose} units={units} />
     </div>
   )
 }
@@ -335,6 +331,7 @@ export function FiltersDialog({
   title = 'Filters',
   onBack,
   action,
+  foot,
 }: {
   isOpen: boolean
   onClose: () => void
@@ -344,6 +341,8 @@ export function FiltersDialog({
   onBack?: () => void
   /** Clear all, across from the title, before the ✕. */
   action?: React.ReactNode
+  /** Pinned under what scrolls, as the phone sheet's foot is. */
+  foot?: React.ReactNode
 }) {
   useBodyScrollLock(isOpen)
   const dialogRef = useDialogFocus(isOpen)
@@ -381,7 +380,12 @@ export function FiltersDialog({
             </svg>
           </button>
         </div>
-        <div className="overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:1.25rem] pb-(--sheet-pb)">{children}</div>
+        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-4 pb-5">{children}</div>
+        {foot && (
+          <div data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-5">
+            {foot}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -1,0 +1,320 @@
+# One sheet, moved the standard way: a plan
+
+Written Dec 28, 2026, at the owner's request ("Write the plan"). A plan
+only: nothing in it is built, and nothing is decided past step 1 until
+step 1's numbers are in.
+
+## Why
+
+The owner, Dec 28: the phone "is a bit laggy or just not so smooth", the
+bottom sheet most of all, and "there's a hitch in it going down". Then:
+"is that what apps or normal sites have or is this a patch on a patch".
+
+Measured the same night, on a production build with the seed's data in a
+phone-sized Chrome (scripts kept in `.pwtmp/`, not committed):
+
+| | Full speed | Processor 4× slower | 6× slower |
+| --- | --- | --- | --- |
+| Dragging the Map's list sheet, today | 60 frames a second | 32, 22% of frames over 50ms | 19, 30% over 50ms |
+| The same travel, height written straight to the sheet | 60 | 59, none late | 49, 3% over 50ms |
+| The same travel, slid by `transform` | 60 | 59, none late | 59, none late |
+
+Pushing a place's sheet down: no request is made. One task of 77ms at
+full speed, 249ms slowed 4 times, lands as the sheet closes (a step back
+in history, the address rewritten, the Map drawn again), and the sheet
+closes by shrinking its height, which that task freezes.
+
+Two causes, both in how the sheets are built:
+
+1. **Every finger movement sets React state**, so the sheet and all it
+   holds render again: about half of every second while dragging.
+2. **The sheets move by height.** A height animation needs the browser's
+   main thread on every frame, so anything else running there stalls it.
+   A `transform` doesn't.
+
+And there are two sheets, not one: `MobileSheet.tsx` (798 lines, 17 uses)
+and `MobileNearbySheet.tsx` (703 lines, the Map's list). Each has its own
+dragging, flicking and snapping, fixed one bug at a time.
+
+## What good looks like
+
+- **One sheet** for every screen, the Map's list included.
+- **Moved by `transform`, without rendering.** The finger moves the sheet
+  directly; React hears only where it landed.
+- **Closing doesn't wait on the page**, and the page's work on closing
+  doesn't stall it.
+- **Measured:** dragging and closing hold 55 frames a second or more with
+  the processor slowed 4 times, and no frame over 50ms. Today: 32 and
+  22%.
+
+## What the one sheet has to do
+
+From what the 17 uses ask of `MobileSheet` today, and the Map's list:
+
+| Need | Who uses it |
+| --- | --- |
+| Opens over the page with a dimmed backdrop; closes by a push down, a tap outside, Escape, or Back | All but the Map's list |
+| Stays open with the page live behind it, and has three rests (handle only, half, full) | The Map's list only |
+| Opens to a given height, then pulls to full (`openTo`) | A place: category page and Map |
+| As tall as its contents (`fit`, `hug`), or always tall (`tall`) | You, Set location, Tell us, a minyan's day, Go to a time |
+| A header with a title, Back, or one action; or no header | Filters, Tell us, the box editor; a place has none |
+| A list inside that scrolls, handing the drag to the sheet at its top | The Map's list, a place, Filters |
+| Makes room for the phone's keyboard | Set location, Tell us, the editors |
+| One over another, the lower out of sight | A place over the Map's list; an editor over a place |
+| Each open sheet is an entry in the browser's history | All (see `AGENTS.md`, "A screen of its own") |
+| Says when it was pushed down | The Map (Dec 28) |
+| Not draggable at all | Three admin sheets, the box editor |
+
+The Map's list is the odd one: it isn't a dialog. Whatever is chosen has
+to do a sheet that never closes with the page usable behind it, or the
+Map keeps a sheet of its own and the plan has failed at "one sheet".
+
+## A library, or our own
+
+Not decided. Step 1 decides it, by trying.
+
+- **A library.** Base UI's Drawer (`@base-ui/react`, 1.6 when looked up
+  Dec 28) has rests ("snap points"), swipe to close, and moves the sheet
+  through CSS variables. shadcn's own drawer moved to it. Vaul is the
+  other well-known one; whether it is still kept up wasn't settled by
+  the search, so it isn't the first to try. For: the hard parts (a list
+  scrolling inside, flicks, focus, screen readers) are already solved
+  and tested by many sites. Against: a new dependency; unknown whether
+  it does the Map's never-closing sheet, `openTo`, and our history rule.
+  Neither was verified here beyond its documentation.
+- **Our own, rebuilt on the same technique.** For: every need above is
+  ours to meet, and no dependency. Against: it is a third hand-built
+  sheet, and the bugs the two today collected are the ones a library has
+  already had.
+
+Claude's leaning: the library, if step 1 shows it does the two hard
+cases. A sheet is a solved problem, and the site's own two are where the
+patching is.
+
+## Steps
+
+Each step ends measured and shippable. No step starts until the one
+before is merged.
+
+1. **Try it on the two hardest cases** (a trial branch, nothing
+   shipped). The Map's list (never closes, three rests, a list inside)
+   and a place's sheet (`openTo`, a long page inside, one over another).
+   Built once with Base UI's Drawer and, if that fails a need, once as
+   our own on `transform`. Measured with tonight's scripts. Ends with a
+   choice, written down with its numbers, and the owner's yes.
+2. **The measurement becomes a check.** A browser test that drags a
+   sheet with the processor slowed and fails on rendering during the
+   drag (counted, not timed: `docs/speed-targets.md` keeps time out of
+   CI). So the fix can't quietly come undone.
+3. **The new sheet, beside the old.** One component with the needs
+   above, its own tests, used nowhere yet.
+4. **Move the simple sheets**: Filters (both), Set location, Tell us, a
+   minyan's day, Go to a time, You's two, the home title's, the admin's
+   three. A few a pull request, each photographed before and after on a
+   phone, each with its browser tests passing.
+5. **Move a place's sheet**, on a category page and on the Map. The
+   most used, and where the closing hitch is.
+6. **Move the Map's list.** The hardest; last, so everything learned
+   goes into it.
+7. **Delete the two old sheets** and their tests that no longer mean
+   anything. `knip` and the unit suite say when nothing uses them.
+   **Goes with them, and must not be carried over** (the owner, Dec 29:
+   "I just want to make sure it actually gets removed"): the stopgap in
+   `MobileNearbySheet.tsx` from PR 557, its `pushedDown` and
+   `returningLowered` and the `RETURN_MS` slide. It makes the old list
+   stay lowered after a place is pushed down, and stops the bounce that
+   caused. On the library that is two sheets each resting where it was
+   left, with nothing to write. The step is done when
+   `grep -rn "returningLowered\|MobileNearbySheet\|MobileSheet" src`
+   finds nothing.
+
+## Step 1, first results (Dec 28)
+
+On `claude/sheet-trial`, never to be merged as it is: Base UI's Drawer
+(`@base-ui/react` 1.10) at `/<community>/sheet-trial`, with the site's
+real rows (`NearbyList`, 137 on the seed) and a real listing
+(`MapPlaceDetail`) inside.
+
+**It does both hard cases.** Tried in a phone-sized Chrome:
+
+- The Map's list: a sheet that never closes (`modal={false}`, the close
+  cancelled), the page behind it live, three rests, the lowest kept when
+  pushed past it.
+- A place over it: opens to a height, pulls to full, closes on a push
+  down or Escape.
+- It says why it closed (`swipe`, `escape-key`, `outside-press`,
+  `close-watcher`), so "pushed down lowers the list" needs no signal of
+  our own.
+
+One trap, ours and not the library's: the list wouldn't follow a finger
+from its lowest rest until its box ended above the phone's tab bar,
+which was lying over the handle.
+
+**Measured**, the same way as today's (a production build, the seed, the
+handle dragged up and down four times):
+
+| Dragging the list | Full speed | 4× slower | 6× slower |
+| --- | --- | --- | --- |
+| Today | 60 frames a second | 32, 22% over 50ms | 19, 30% over 50ms |
+| The library | 60 | 60, none late | 59, none over 50ms |
+
+Script while dragging: about 500ms of every second today, 5 to 12ms
+with the library.
+
+A place pushed down, the library: no late frame at full speed; one of
+100ms slowed 4 times; one of 233ms slowed 6 times. Not a like-for-like
+with today's 249ms slowed 4 times: the trial page steps back through no
+history and draws no Map. What it does show is the close itself is a
+`transform`, which a busy page doesn't freeze as it freezes a shrinking
+height.
+
+**Tried next, the same night**, on a production build (the check's
+script is in `.pwtmp/`, not committed):
+
+- **A place as an entry in the address.** Opened from state at once,
+  the address following through Next's router (`?place=<id>`). Back
+  closes it and the list is as it was; Forward opens it again; a reload
+  with a place in the address opens it; pushed down, the address is
+  clean and the list lowered. One wrinkle, ours to settle in the real
+  build: a place opened by a reload and then pushed down rewrites its
+  entry, which leaves two entries for the same page.
+- **An editor over a place.** A sheet inside a sheet: as tall as what it
+  holds (246px of 839), the place under it marked as behind. Escape and
+  a push down close the editor alone; the next Escape closes the place.
+- **A field in it.** Takes focus and typing.
+- **Size.** The chunk holding the library is 34.9 KB gzipped (101.6 KB
+  raw). An upper bound: other code may share the chunk. The home
+  screen's first JavaScript was 329 KB against a 400 KB ceiling when
+  last measured, so loaded up front on every page it would take half
+  the room left; loaded when a sheet first opens, none of it. The two
+  sheets it replaces are about 1,500 lines of ours.
+
+**Still not tried:** the phone's own keyboard pushing a sheet up
+(`Drawer.VirtualKeyboardProvider` is wired in the trial; a headless
+browser has no keyboard to show), and a real phone in the owner's hand.
+Both need a preview of this branch on a phone.
+
+**Claude's read:** the library passes everything that could be tried
+here. The choice is the owner's once it has been in their hand.
+
+## Decided by the owner (Dec 28)
+
+- **Two sheets stay** ("keep two sheets"): the Map's list, and a place
+  opened over it in the same sheet a category page uses (Dec 13). To a
+  visitor it is one: only one shows at a time. The trial didn't hide the
+  list under a place, and a strip of it showed above the place; the real
+  build must.
+- On the trial page on their phone: "yeah this feels great". Not yet a
+  yes to the library in so many words; asked the same night whether it
+  is "good to go for everything".
+
+## Built so far
+
+**Dec 28, `claude/one-sheet`** (the owner: "Start now"):
+
+- `src/components/Sheet.tsx`: the site's sheet on the library, with the
+  old one's header (title, Back, an action, a lead line), look and
+  caller's contract (`isOpen`, `onClose`, `onPushedDown`). Two sizes so
+  far: as tall as what it holds, and half pulling to full. Not yet: a
+  height to open to, rests, a sheet that never closes, one over another.
+- `src/components/SheetWhenOpened.tsx`: what callers import. The sheet
+  loads when one first opens, started on the press that will open it.
+  Loaded with the page, a category page's first JavaScript was 396 KB
+  against its 380 KB ceiling; loaded when opened, 363 KB.
+- **Go to** (the minyanim list's "From now") is the first screen on it.
+  Photographed on a phone before and after: the same, to a pixel.
+- **The check** (step 2): `e2e/go-to-sheet.spec.ts` counts React's
+  commits while a finger drags the sheet. The old sheet: 10 for 10
+  movements. The new: at most 2 allowed, and it follows the finger.
+- "Go to opens once" counted the library's box and the sheet in it as
+  two; it counts sheets now.
+
+**Dec 29, the same branch** (the owner: "should we keep going on the
+rest? Would be great to not have so many different sheets"):
+
+- **Filters on a category page, Filters on the Map, and the home
+  title's sheet** are on it (`size="half"`). Four of sixteen.
+- The `half` sheet's handle is a button: a tap, Enter or Space moves it
+  between half and full, the arrows up and down, as the old one's did.
+- **Photographed beside the old on a phone-sized screen**, each within a
+  pixel, but the page behind a `half` sheet wasn't dimmed: the library
+  clears the page at a sheet's lowest rest. Ours dim it at half too. No
+  test caught it; the photograph did.
+- Loading: through the site's own `preloadable` (draws at once when the
+  code is here; `next/dynamic` pauses), started on the first press on a
+  page with a sheet. A category page's first JavaScript is 364 KB
+  (ceiling 380), the Map's 379 KB (ceiling 420).
+- Two tests needed changing, neither for a fault in the sheet: a unit
+  test that leaned on a sheet left open in the address by the test
+  before it, and a browser test that looked for the sheet in the same
+  instant as the tap.
+
+**Dec 29, after the owner tried the four on a phone** ("the scroll feels
+nice, but I have a question"):
+
+- **A half sheet is pulled up before it scrolls.** The old sheet did;
+  this one scrolled in place at half, which Claude hadn't named as a
+  difference. It is the library's default, on purpose: a swipe up never
+  takes over from something that scrolls. So at half nothing in the
+  sheet scrolls (`overflow` hidden until the library's `data-expanded`),
+  and its own drag lifts the sheet. No gesture code of ours. An iPhone's
+  half sheet, Apple Maps and Google Maps do the same.
+- **The sheet has a foot** (`foot`): its one main button, pinned under
+  what scrolls. Filters' "Show 11 listings" was a sticky line inside the
+  scrolling part on a category page, and on the Map it ended the list
+  and needed scrolling to reach (the owner: "I would have thought that
+  would be one filter"). Both use the foot now, on a phone's sheet and a
+  computer's dialog. The two Filters still have their own bodies (the
+  Map's has a section a category); they share the shell, the chips, the
+  switches, Clear all and Show.
+- Three browser tests (`e2e/filters-back.spec.ts`), all red against the
+  sheet before: Show in the foot and on screen at half, on both; a swipe
+  up on the content at half lifts the sheet without scrolling it, it
+  scrolls at full, and a pull down from its top lowers it to half.
+  Photographed on a phone and a computer.
+
+What the old sheet has that isn't carried, and why (the owner asked
+which are needs and which are patches):
+
+| Old | Carried as |
+| --- | --- |
+| `draggable` (half, pulls to full; content scrolls only at full) | `size="half"`, the same |
+| Show pinned by a sticky line and `--sheet-pb` | `foot` |
+| `hug` | `size="content"` |
+| `fit` (as tall as the content, never under half) | Not yet. Expected to fold into `content` once the library's keyboard handling is in; decided on the first screen that has it |
+| `tall` | Not yet: a third size, full |
+| `openTo` | Not yet: a real need (a place's buttons showing) |
+| Not draggable, with an X (four admin sheets) | Expected to go: no reason seen for a second kind |
+| The hand-written drag, flick, scroll hand-off, page lock, focus | Gone: the library's |
+
+Next: Set location, Tell us, a minyan's day, You's two, Add (a field
+and the keyboard, `fit`, `tall`); then a place; then the Map's list.
+
+
+## What this will cost and risk
+
+- **Tests.** 64 unit tests are written against the two sheets'
+  insides, and 10 browser test files reach into a sheet. Tests of what a
+  visitor sees carry over; tests of how the old sheet did it get
+  rewritten or dropped, each named in its pull request.
+- **Small differences in feel.** Rests, how far a push closes, how a
+  flick carries. Each screen is tried on a real phone by the owner on
+  its preview before it merges.
+- **History.** Sheets as history entries is the rule that has broken
+  most often here. Step 1 proves it in a real browser before anything
+  else is built on it.
+- **Size.** A library adds to what a phone downloads.
+  `e2e/budgets.spec.ts` says by how much; over the ceiling is a reason
+  to build our own.
+- **Time.** Several sittings, not one. Steps 1 and 2 are one. Steps 4
+  to 6 are a pull request or more each.
+
+## What it doesn't cover
+
+- Taps that answer slowly elsewhere on the site (the one live reading
+  put INP at 150ms against a target of 100). A separate look, from the
+  live numbers.
+- The computer. Its panels and dialogs aren't sheets and weren't
+  measured.
+- Scrolling the list inside the Map's sheet, and a place's sheet being
+  dragged: not measured yet. Step 1 measures both.

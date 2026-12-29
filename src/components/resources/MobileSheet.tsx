@@ -11,6 +11,12 @@ import { useDialogFocus } from '@/lib/useDialogFocus'
 type Props = {
   isOpen: boolean
   onClose: () => void
+  /** Called just before `onClose` when the sheet was pushed down to
+   *  close it, and by no other close (the button, Escape, a tap outside,
+   *  Back). Pushing a sheet down asks for what's behind it, so a caller
+   *  can make room: the Map lowers its list under a place closed this way
+   *  (Dec 28). */
+  onPushedDown?: () => void
   title: string
   children: ReactNode
   /** Opts into a drag handle that resizes the sheet between a 'half' and
@@ -205,7 +211,7 @@ const MOMENTUM_MIN_VELOCITY = 0.02
  *  instead of resizing/dismissing the sheet the way the map's list already
  *  does — see onContentPointerDown's own doc for why the fix is the same
  *  hand-driven-scroll takeover MobileNearbySheet uses, not a smaller one. */
-export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, hug = false, openTo, tall = false, action, lead }: Props) {
+export default function MobileSheet({ isOpen, onClose, onPushedDown, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, hug = false, openTo, tall = false, action, lead }: Props) {
   const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'closed')
   useBodyScrollLock(phase !== 'closed')
 
@@ -489,7 +495,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     }
     const resolved = resolveSnap(drag, dragHeight ?? heights[snap])
     setDragHeight(null)
-    if (resolved === 'dismiss') close()
+    if (resolved === 'dismiss') {
+      onPushedDown?.()
+      close()
+    }
     else setSnap(resolved)
   }
 
@@ -611,7 +620,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     if (!drag.moved) return
     const resolved = resolveSnap(drag, dragHeight ?? heights[snap])
     setDragHeight(null)
-    if (resolved === 'dismiss') close()
+    if (resolved === 'dismiss') {
+      onPushedDown?.()
+      close()
+    }
     else setSnap(resolved)
   }
 

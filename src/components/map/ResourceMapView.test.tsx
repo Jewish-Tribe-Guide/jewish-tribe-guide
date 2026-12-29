@@ -124,6 +124,17 @@ vi.mock('./ResourceMap', () => ({
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  // A sheet left open in the address (?sheet=filters) opened it again in
+  // the next test's map. The old sheet drew over the page and the next
+  // test found its buttons all the same; the new one takes the page
+  // behind an open sheet away from a screen reader, as a dialog should,
+  // and "Expand nearby list" was no longer there to find (Dec 29).
+  const params = new URLSearchParams(window.location.search)
+  if (params.has('sheet')) {
+    params.delete('sheet')
+    const search = params.toString()
+    window.history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
+  }
 })
 
 // usePinned()/useDroppedPins() throw outside their providers, and
@@ -2108,7 +2119,12 @@ describe('ResourceMapView — the Filters sheet', () => {
     expect(screen.queryByRole('button', { name: 'Select Sweet Box' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Select Har Jehuda' })).toBeInTheDocument()
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
-    expect(within(sheet).getByRole('button', { name: 'Show 3 places' })).toBeInTheDocument()
+    // In the dialog's foot, outside what scrolls, as a category page's is
+    // (Dec 29: it ended the list and needed scrolling to reach).
+    const show = screen.getByRole('button', { name: 'Show 3 places' })
+    expect(sheet).not.toContainElement(show)
+    expect(show.closest('[data-sheet-foot]')).not.toBeNull()
+    expect(show.closest('.overflow-y-auto')).toBeNull()
   })
 
   // Oct 15: no line of chips repeating what was just tapped, as a category

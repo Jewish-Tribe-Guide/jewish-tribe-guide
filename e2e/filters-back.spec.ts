@@ -50,28 +50,87 @@ for (const where of ['category page', 'Map'] as const) {
   })
 }
 
-// Show N listings is pinned to the sheet's foot, and its white reaches the
-// bottom of the sheet. On an iPhone the sheet keeps the home bar's space
-// clear below its last line, and the foot only reached 20px into it, so
-// the chips scrolled into view under the button (the user, Dec 13). Chromium
-// has no home bar, so the test gives the sheet that space (--sheet-pb, as
-// env(safe-area-inset-bottom) does on an iPhone) and scrolls partway.
-test('the Show foot covers the sheet to its bottom edge', { tag: '@mobile' }, async ({ page, request }) => {
-  const community = await defaultCommunity(page)
-  const { category } = await categoryWithHoursField(request, community)
-  await page.goto(`/${community}/${category.id}`)
-  await ready(page)
-  await page.getByRole('button', { name: /^Filters/ }).filter({ visible: true }).first().click()
-  const foot = page.getByTestId('show-foot')
-  await expect(foot).toBeVisible()
-  const [footBottom, sheetBottom] = await foot.evaluate((el) => {
-    const scroller = el.closest('.overflow-y-auto') as HTMLElement
-    scroller.style.setProperty('--sheet-pb', 'calc(1rem + 34px)')
-    scroller.style.paddingBottom = 'calc(1rem + 34px)'
-    scroller.scrollTop = 120
-    return [el.getBoundingClientRect().bottom, scroller.getBoundingClientRect().bottom]
+// Show N is in the sheet's foot, under what scrolls, on a category page and
+// on the Map alike. It was a sticky line inside the scrolling part on a
+// category page (and on an iPhone the chips showed under it, Dec 13), and
+// on the Map it ended the list, so it needed scrolling to reach (the
+// owner, Dec 29: "I would have thought that would be one filter").
+for (const where of ['category page', 'Map'] as const) {
+  test(`Show is in Filters’ foot on the ${where}, in view without scrolling`, { tag: '@mobile' }, async ({ page, request }) => {
+    const community = await defaultCommunity(page)
+    const { category } = await categoryWithHoursField(request, community)
+    await page.clock.setFixedTime(new Date('2026-10-13T03:00:00-04:00'))
+    await page.goto(where === 'Map' ? `/${community}/map` : `/${community}/${category.id}`)
+    await ready(page)
+    const button = where === 'Map' ? page.getByTestId('map-filters-button') : page.getByRole('button', { name: /^Filters/ })
+    await button.filter({ visible: true }).first().click()
+    const sheet = page.getByRole('dialog', { name: 'Filters' })
+    await expect(sheet).toBeVisible()
+    await expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'it has come up').toBe(0)
+
+    const show = sheet.getByRole('button', { name: /^Show \d+ / })
+    await expect(show).toBeVisible()
+    const viewport = page.viewportSize()!
+    const at = await show.evaluate((el) => {
+      const foot = el.closest('[data-sheet-foot]')
+      return { bottom: el.getBoundingClientRect().bottom, footBottom: foot?.getBoundingClientRect().bottom ?? -1, inScroller: !!el.closest('[data-base-ui-drawer-content], .overflow-y-auto') }
+    })
+    expect(at.inScroller, 'Show is outside what scrolls').toBe(false)
+    expect(at.bottom, 'Show is on the screen at half').toBeLessThanOrEqual(viewport.height)
+    expect(Math.abs(at.footBottom - viewport.height), 'the foot sits on the bottom of the screen').toBeLessThanOrEqual(1)
   })
-  expect(footBottom).toBeGreaterThanOrEqual(sheetBottom - 1)
+}
+
+// A half sheet is pulled up before it scrolls, as an iPhone's is (the
+// owner, Dec 29: the old sheet did, and the new one scrolled in place at
+// half). At half nothing in it scrolls, so a finger on its content lifts
+// the sheet; at full the content scrolls, and a pull down from its top
+// lowers the sheet again.
+test('a swipe up on Filters’ content at half lifts the sheet; it scrolls only once full', { tag: '@mobile' }, async ({ page }) => {
+  const community = await defaultCommunity(page)
+  await page.clock.setFixedTime(new Date('2026-10-13T03:00:00-04:00'))
+  await page.goto(`/${community}/map`)
+  await ready(page)
+  await page.getByTestId('map-filters-button').filter({ visible: true }).first().click()
+  const sheet = page.getByRole('dialog', { name: 'Filters' })
+  await expect(sheet).toBeVisible()
+  const settled = () => expect.poll(() => sheet.evaluate((el) => el.getAnimations({ subtree: true }).length), 'it has come to rest').toBe(0)
+  await settled()
+  const body = page.getByTestId('map-filters')
+  const scroller = () => body.evaluate((el) => {
+    const s = el.parentElement as HTMLElement
+    return { overflow: getComputedStyle(s).overflowY, top: s.scrollTop }
+  })
+  const viewport = page.viewportSize()!
+  const halfTop = (await sheet.boundingBox())!.y
+  expect(Math.abs(halfTop - viewport.height / 2), 'it opens at half').toBeLessThanOrEqual(2)
+  expect((await scroller()).overflow, 'nothing scrolls at half').toBe('hidden')
+
+  const cdp = await page.context().newCDPSession(page)
+  const drag = async (fromY: number, by: number) => {
+    const x = Math.round(viewport.width / 2)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: fromY }] })
+    for (let i = 1; i <= 12; i++) {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: Math.round(fromY + (by * i) / 12) }] })
+      await page.waitForTimeout(16)
+    }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  }
+
+  // A finger on the content, up 260px.
+  await drag(Math.round(halfTop + 160), -260)
+  await settled()
+  const fullTop = (await sheet.boundingBox())!.y
+  expect(fullTop, 'the sheet went up to full').toBeLessThan(80)
+  expect((await scroller()).top, 'and its content did not scroll on the way').toBe(0)
+  expect((await scroller()).overflow, 'at full it scrolls').toBe('auto')
+  await expect(sheet.getByRole('button', { name: /^Show \d+ / })).toBeVisible()
+
+  // Down from the content's top: the sheet lowers to half, still open.
+  await drag(Math.round(fullTop + 200), 260)
+  await settled()
+  await expect(sheet).toBeVisible()
+  expect(Math.abs((await sheet.boundingBox())!.y - viewport.height / 2), 'back at half').toBeLessThanOrEqual(2)
 })
 
 

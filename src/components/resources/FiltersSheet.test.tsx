@@ -170,8 +170,12 @@ describe('the colour rule in Filters', () => {
     expect(meat.className).toMatch(/\bbg-ink\b/)
     expect(meat.className).not.toMatch(/primary/)
     expect(screen.getByRole('switch', { name: 'Open now' }).className).not.toMatch(/primary/)
-    const foot = screen.getByTestId('show-foot')
-    expect(foot.className).toMatch(/\bsticky\b/)
-    expect(within(foot).getByRole('button', { name: 'Show 3 listings' }).className).toMatch(/\bbg-primary\b/)
+    // In the sheet's foot, outside what scrolls (Dec 29: it was a sticky
+    // line inside it, and the Map's Filters had none).
+    const show = screen.getByRole('button', { name: 'Show 3 listings' })
+    expect(show.className).toMatch(/\bbg-primary\b/)
+    const foot = show.closest('[data-sheet-foot]')!
+    expect(foot).not.toBeNull()
+    expect(foot.closest('.overflow-y-auto')).toBeNull()
   })
 })

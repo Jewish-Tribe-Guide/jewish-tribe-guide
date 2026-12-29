@@ -30,11 +30,14 @@ vi.mock('./NearbyList', () => ({
 // The listing's own sheet, as far as this file cares: open or not, and its
 // close, which is what a drag down, the backdrop or Escape all call.
 vi.mock('@/components/resources/MobileSheet', () => ({
-  default: ({ isOpen, onClose, title, children }: { isOpen: boolean; onClose: () => void; title: string; children: React.ReactNode }) =>
+  default: ({ isOpen, onClose, onPushedDown, title, children }: { isOpen: boolean; onClose: () => void; onPushedDown?: () => void; title: string; children: React.ReactNode }) =>
     isOpen ? (
       <div role="dialog" aria-label={title}>
         {children}
         <button onClick={onClose}>Close sheet</button>
+        {/* Pushed down: the real sheet says so, then closes
+            (MobileSheet.test.tsx has that order). */}
+        <button onClick={() => { onPushedDown?.(); onClose() }}>Push sheet down</button>
       </div>
     ) : null,
 }))
@@ -482,6 +485,43 @@ describe('MobileNearbySheet', () => {
     expect(sheet.style.transform, 'back when the listing closes').not.toContain('translateY(100%)')
     expect(sheet).not.toHaveAttribute('inert')
     expect(sheet.style.height, 'at the height it was').toBe(raised)
+  })
+
+  // The user, Dec 28: a place open from a half-height list, pushed down,
+  // "comes back up with the list". Pushing it down asks for the map, so
+  // the list comes back lowered. (The test above is every other close.)
+  it('brings the list back lowered when the listing was pushed down', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window.history, 'back').mockImplementation(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    const lowered = sheet.style.height
+    await user.click(screen.getByRole('button', { name: /Expand nearby list$/ }))
+    expect(sheet.style.height, 'raised first').not.toBe(lowered)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+
+    await user.click(screen.getByRole('button', { name: 'Push sheet down' }))
+
+    expect(sheet.style.transform, 'back when the listing closes').not.toContain('translateY(100%)')
+    expect(sheet.style.height, 'lowered, as its handle alone').toBe(lowered)
+    expect(screen.getByRole('button', { name: /Expand nearby list$/ })).toBeInTheDocument()
+  })
+
+  // A push-down that didn't close anything (it stepped back over something
+  // else) mustn't lower the list at some later Back.
+  it('doesn’t lower the list at a later Back', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window.history, 'back').mockImplementation(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: { mapSheetOpen: true } })) })
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    await user.click(screen.getByRole('button', { name: /Expand nearby list$/ }))
+    const raised = sheet.style.height
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: 'Push sheet down' }))
+
+    // The visitor's own Back, later.
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
+    expect(sheet.style.height, 'as it was').toBe(raised)
   })
 
   // Anything that isn't a listing (an eruv) still opens in this sheet, in

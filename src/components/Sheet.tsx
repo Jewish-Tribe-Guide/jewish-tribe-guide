@@ -1,0 +1,174 @@
+'use client'
+
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { Drawer } from '@base-ui/react/drawer'
+import BackIconButton from '@/components/BackIconButton'
+
+// ─────────────────────────────────────────────────────────────────────────
+// The site's sheet, on Base UI's Drawer (docs/one-sheet-plan.md, Dec 28).
+//
+// It replaces the two hand-built ones (resources/MobileSheet.tsx and
+// map/MobileNearbySheet.tsx), a screen at a time. Those moved by changing
+// their height from React state on every finger movement: measured, the
+// Map's list held 32 frames a second with the processor slowed 4 times,
+// and half of every second went to rendering. This one is moved by the
+// library through a CSS variable on a `transform`; React hears only where
+// it landed. The same drag held 60.
+//
+// What's here so far is what the screens moved so far need. The rest of
+// the plan's list (a height to open to, rests, a sheet that never closes,
+// one over another) comes with the screens that need it, each tried in a
+// real browser.
+//
+// Open and closed stay the caller's, as with the old sheet: most keep it
+// in the address (useSheetInAddress), so Back closes it. The sheet itself
+// goes at once when the visitor closes it, without waiting for the caller
+// to come back round with `isOpen` false: that wait showed as a sheet
+// sitting open after it was let go (see MobileSheet's `close`).
+// ─────────────────────────────────────────────────────────────────────────
+
+/** How tall it is.
+ *  - `content`: exactly as tall as what it holds, up to full. One height,
+ *    pulled down to close and never up, the way an iPhone sizes a sheet to
+ *    what it holds. Its body scrolls itself; the header is what drags.
+ *  - `half`: opens at half the screen and pulls up to full. What it
+ *    holds scrolls only once it is full: before that a swipe on it lifts
+ *    the sheet, as an iPhone's half sheet does (the owner, Dec 29: the
+ *    old sheet did, and this one scrolled in place at half). The library
+ *    never lets a swipe up take over from something that scrolls, so at
+ *    half nothing in it does; `data-expanded` is its mark for full. */
+export type SheetSize = 'content' | 'half'
+
+type Props = {
+  isOpen: boolean
+  onClose: () => void
+  /** Called just before `onClose` when it was pushed down to close it,
+   *  and for no other close. Pushing a sheet down asks for what's behind
+   *  it. */
+  onPushedDown?: () => void
+  title: string
+  children: ReactNode
+  size?: SheetSize
+  /** Back, a chevron before the title, for a step inside the sheet. */
+  onBack?: () => void
+  /** A button at the end of the header line, across from the title. */
+  action?: ReactNode
+  /** A line under the title, which is then drawn large. */
+  lead?: ReactNode
+  /** The page's soft grey instead of white. */
+  surface?: boolean
+  /** Pinned under what scrolls, at any height: the sheet's one main
+   *  button (Filters' "Show 11 listings"). Outside the scrolling part, so
+   *  nothing scrolls under it and it needs no scrolling to reach. */
+  foot?: ReactNode
+}
+
+const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]'
+const HALF = 0.5
+const FULL = 1
+const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [HALF, FULL]
+
+export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, foot }: Props) {
+  // Shown follows `isOpen`, and leads it on the way out.
+  const [shown, setShown] = useState(isOpen)
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  // Where a `half` sheet rests. Back to half each time it opens, as an
+  // iPhone's sheet returns to its first rest instead of where it was left.
+  const [rest, setRest] = useState<Drawer.Root.SnapPoint | null>(HALF)
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen)
+    setShown(isOpen)
+    if (isOpen) setRest(HALF)
+  }
+  const rests = size === 'half'
+  // The handle from a keyboard, and a tap on it: Enter or Space as a tap
+  // (half, then full, then half), the arrows up and down.
+  const onHandleKey = (e: KeyboardEvent) => {
+    const to = e.key === 'ArrowUp' ? FULL : e.key === 'ArrowDown' ? HALF : e.key === 'Enter' || e.key === ' ' ? (rest === HALF ? FULL : HALF) : null
+    if (to === null) return
+    e.preventDefault()
+    setRest(to)
+  }
+
+  return (
+    <Drawer.Root
+      open={shown}
+      {...(rests ? { snapPoints: HALF_AND_FULL, snapPoint: rest, onSnapPointChange: setRest } : {})}
+      onOpenChange={(open, details) => {
+        if (open) return
+        setShown(false)
+        if (details.reason === 'swipe') onPushedDown?.()
+        onClose()
+      }}
+    >
+      <Drawer.Portal>
+        <Drawer.Backdrop
+          // The page behind is dimmed, lightening as the sheet is pushed
+          // down to close. With rests the library counts that from full
+          // down to the lowest rest, where it has the page clear (a sheet
+          // you browse beside); ours dim the page at half too, so theirs
+          // stays even until it closes.
+          className={`fixed inset-0 z-50 bg-slate-900/40 ${rests ? 'opacity-100' : 'opacity-[calc(1-var(--drawer-swipe-progress))] data-swiping:duration-0'} transition-opacity duration-[280ms] ${EASE} data-starting-style:opacity-0 data-ending-style:opacity-0`}
+        />
+        <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
+          <Drawer.Popup
+            aria-label={title}
+            data-sheet={size}
+            // Moved by the library's two variables alone: where it rests,
+            // and how far the finger has taken it from there. The white
+            // under its foot (`after`) is what shows if it's pulled up past
+            // its height, instead of the page.
+            className={`group/sheet relative flex w-full min-h-0 max-h-[calc(100%-3rem)] flex-col rounded-t-2xl outline-none touch-none shadow-xl ${surface ? 'bg-surface' : 'bg-white'} ${
+              rests
+                ? '[padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))]'
+                : '[transform:translateY(var(--drawer-swipe-movement-y))]'
+            } transition-transform duration-[280ms] ${EASE} data-swiping:duration-0 data-starting-style:[transform:translateY(100%)] data-ending-style:[transform:translateY(100%)] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-12 after:bg-[inherit] after:content-['']`}
+          >
+            {rests && (
+              <div
+                role="button"
+                tabIndex={0}
+                aria-label="Drag to resize"
+                aria-expanded={rest === FULL}
+                onKeyDown={onHandleKey}
+                onClick={() => setRest(rest === HALF ? FULL : HALF)}
+                className="flex shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing"
+              >
+                <span className="h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
+              </div>
+            )}
+            <div className="flex shrink-0 cursor-grab touch-none select-none items-center justify-between border-b border-slate-200 px-5 py-4 active:cursor-grabbing">
+              <div className="flex min-w-0 items-center gap-3">
+                {onBack && <BackIconButton onClick={onBack} />}
+                {lead ? (
+                  <div className="min-w-0">
+                    <Drawer.Title className="text-[1.5rem] leading-tight font-extrabold text-slate-900">{title}</Drawer.Title>
+                    <p className="mt-0.5 text-[0.9375rem] leading-snug text-slate-600">{lead}</p>
+                  </div>
+                ) : (
+                  <Drawer.Title className="truncate text-[1.125rem] leading-tight font-bold text-slate-900">{title}</Drawer.Title>
+                )}
+              </div>
+              {action}
+            </div>
+            <Drawer.Content
+              // A sheet as tall as what it holds is dragged by its header
+              // alone: what's in it (Go to's wheel) turns under a finger.
+              {...(rests ? {} : { 'data-base-ui-swipe-ignore': '' })}
+              className={`min-h-0 flex-1 overscroll-contain px-5 pt-4 ${foot ? '[--sheet-pb:1rem]' : '[--sheet-pb:calc(1rem+env(safe-area-inset-bottom))]'} pb-(--sheet-pb) ${
+                rests ? 'touch-none overflow-y-hidden group-data-expanded/sheet:touch-auto group-data-expanded/sheet:overflow-y-auto' : 'touch-auto overflow-y-auto'
+              }`}
+            >
+              {children}
+            </Drawer.Content>
+            {foot && (
+              <div data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                {foot}
+              </div>
+            )}
+          </Drawer.Popup>
+        </Drawer.Viewport>
+      </Drawer.Portal>
+    </Drawer.Root>
+  )
+}

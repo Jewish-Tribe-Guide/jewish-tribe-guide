@@ -666,6 +666,30 @@ describe('MobileSheet', () => {
     // currentHeight's own doc), so a dismiss should continue shrinking
     // from wherever the drag already had it, straight to 0 — never back up
     // to 384 (half) first.
+    // Dec 28: pushing a sheet down asks for what's behind it, which a
+    // caller can't tell from any other close unless it's told.
+    it('says so when it was pushed down, before closing, and for no other close', async () => {
+      const calls: string[] = []
+      const user = userEvent.setup()
+      const sheet = (
+        <MobileSheet isOpen onClose={() => calls.push('close')} onPushedDown={() => calls.push('pushed down')} title="Edit listing" draggable>
+          <p>form contents</p>
+        </MobileSheet>
+      )
+      const { unmount } = render(sheet)
+      const handle = screen.getByRole('button', { name: 'Drag to resize' })
+      fireEvent.pointerDown(handle, { clientY: 500 })
+      fireEvent.pointerMove(handle, { clientY: 700 })
+      fireEvent.pointerUp(handle, { clientY: 700 })
+      expect(calls).toEqual(['pushed down', 'close'])
+      unmount()
+
+      calls.length = 0
+      render(sheet)
+      await user.keyboard('{Escape}')
+      expect(calls).toEqual(['close'])
+    })
+
     it('dismissing mid-drag shrinks straight from wherever the drag left it, not back up to half height first', () => {
       const onClose = vi.fn()
       render(
