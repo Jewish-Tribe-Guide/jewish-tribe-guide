@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { knownParams } from '@/lib/knownCommunity'
 import { ListingsProvider } from '@/lib/listingsContext'
 import { listApprovedResources } from '@/lib/resourceStore'
@@ -15,7 +16,9 @@ export default async function SheetTrialPage(props: { params: Promise<{ communit
   return (
     <ListingsProvider listings={listings}>
       <span data-collapses-header hidden />
-      <SheetTrial />
+      <Suspense fallback={<main className="flex flex-1 flex-col" />}>
+        <SheetTrial />
+      </Suspense>
     </ListingsProvider>
   )
 }

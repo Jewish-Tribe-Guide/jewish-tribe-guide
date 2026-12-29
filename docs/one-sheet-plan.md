@@ -159,11 +159,34 @@ history and draws no Map. What it does show is the close itself is a
 `transform`, which a busy page doesn't freeze as it freezes a shrinking
 height.
 
-**Not tried yet**, and each can still say no: the phone's keyboard
-(`Drawer.VirtualKeyboardProvider`); a sheet as an entry in the browser's
-history; an editor over a place (the library's nested drawers); `fit`
-and `hug` heights; what it adds to a phone's download
-(`e2e/budgets.spec.ts`); a real phone in the owner's hand.
+**Tried next, the same night**, on a production build (the check's
+script is in `.pwtmp/`, not committed):
+
+- **A place as an entry in the address.** Opened from state at once,
+  the address following through Next's router (`?place=<id>`). Back
+  closes it and the list is as it was; Forward opens it again; a reload
+  with a place in the address opens it; pushed down, the address is
+  clean and the list lowered. One wrinkle, ours to settle in the real
+  build: a place opened by a reload and then pushed down rewrites its
+  entry, which leaves two entries for the same page.
+- **An editor over a place.** A sheet inside a sheet: as tall as what it
+  holds (246px of 839), the place under it marked as behind. Escape and
+  a push down close the editor alone; the next Escape closes the place.
+- **A field in it.** Takes focus and typing.
+- **Size.** The chunk holding the library is 34.9 KB gzipped (101.6 KB
+  raw). An upper bound: other code may share the chunk. The home
+  screen's first JavaScript was 329 KB against a 400 KB ceiling when
+  last measured, so loaded up front on every page it would take half
+  the room left; loaded when a sheet first opens, none of it. The two
+  sheets it replaces are about 1,500 lines of ours.
+
+**Still not tried:** the phone's own keyboard pushing a sheet up
+(`Drawer.VirtualKeyboardProvider` is wired in the trial; a headless
+browser has no keyboard to show), and a real phone in the owner's hand.
+Both need a preview of this branch on a phone.
+
+**Claude's read:** the library passes everything that could be tried
+here. The choice is the owner's once it has been in their hand.
 
 ## What this will cost and risk
 
