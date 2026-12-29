@@ -210,6 +210,21 @@ test('phone: a place pushed down leaves the list lowered; Back brings it back as
 
   // Pushed down by its handle, well past halfway.
   await openPlace()
+  // Where the list's top edge is on every frame from here: coming back,
+  // it rose 41px past where it ends and fell again, the slide up racing
+  // the shrink to its handle (the user, Dec 28: "it goes up and down very
+  // quickly").
+  await page.evaluate(() => {
+    const w = window as unknown as { listTops: number[]; watching: boolean }
+    w.listTops = []
+    w.watching = true
+    const el = document.querySelector('[data-testid="map-sheet"]')!
+    const tick = () => {
+      w.listTops.push(Math.round(el.getBoundingClientRect().top))
+      if (w.watching) requestAnimationFrame(tick)
+    }
+    requestAnimationFrame(tick)
+  })
   const handle = (await page.getByRole('button', { name: 'Drag to resize', exact: true }).boundingBox())!
   const x = handle.x + handle.width / 2
   await page.mouse.move(x, handle.y + handle.height / 2)
@@ -220,6 +235,13 @@ test('phone: a place pushed down leaves the list lowered; Back brings it back as
   await expect(page.getByTestId('map-listing')).toHaveCount(0)
   await settled()
   expect(await tall(), 'pushed down: the list is its handle alone').toBe(lowered)
+  const tops = await page.evaluate(() => {
+    const w = window as unknown as { listTops: number[]; watching: boolean }
+    w.watching = false
+    return w.listTops
+  })
+  expect(tops.length, 'the list was watched as it came back').toBeGreaterThan(10)
+  expect(tops.at(-1)! - Math.min(...tops), 'the list comes straight up to its place, never past it and back').toBeLessThanOrEqual(2)
   await expect(page.getByRole('button', { name: /Expand nearby list$/ })).toBeVisible()
 
   // Back, from a list at half: as it was.
