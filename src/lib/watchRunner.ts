@@ -16,7 +16,6 @@ import { stopsAfterNothing } from './hoursJob'
 import { afterRun, listCheck, MENU_WATCH_CREATOR, withoutListRead, type Watch, type WatchOutcome } from './watches'
 import { isNewsletterWatch, quietError } from './newsletter'
 import { receivingSwitchedOff } from './receivedEmail'
-import { readMissedEmail } from './senderEmailRead'
 import { isEruvWebsiteWatch } from './eruvWebsite'
 import { runEruvWebsiteWatch } from './eruvWebsiteRun'
 import { isEventsSourceWatch } from './eventsSource'
@@ -48,8 +47,12 @@ const switchedOffThisRun = () => {
   return offAsked.off
 }
 
-/** What a newsletter's nightly check asks of the mail service. */
-export const newsletters = { switchedOff: switchedOffThisRun, readMissed: readMissedEmail }
+/** What a newsletter's nightly check asks of the mail service: one
+ *  question, and never a read. Dec 28 to 29 the check also read each
+ *  sender's latest email when the guide hadn't; a newsletter's read takes
+ *  minutes, the five of them held the run to its limit two runs in two,
+ *  and no read finished. A missed email wants a job of its own. */
+export const newsletters = { switchedOff: switchedOffThisRun }
 
 export async function runWatch(
   watch: Pick<Watch, 'communityId' | 'kind' | 'url'> & Partial<Pick<Watch, 'label' | 'resourceId' | 'createdBy' | 'pageHash' | 'pageChangedAt' | 'createdAt' | 'lastFiled' | 'lastCheck'>>,
@@ -61,11 +64,8 @@ export async function runWatch(
     // A shul's newsletter comes to the guide (newsletter.ts): nothing to
     // fetch, only whether it has gone quiet. What the last one filed stays.
     if (isNewsletterWatch({ createdBy: watch.createdBy ?? null, url: watch.url })) {
-      // Unless Resend has stopped handing it over, or one was missed: the
-      // latest it received is read now (Dec 28).
+      // Unless Resend has stopped handing it over (Dec 28).
       if (await newsletters.switchedOff()) return { ok: false, error: RECEIVING_OFF }
-      const missed = await newsletters.readMissed(watch)
-      if (missed?.status === 'read') return { ok: true, filed: missed.filed }
       const error = quietError(watch.pageChangedAt ?? null, watch.createdAt ?? new Date(now).toISOString(), now)
       return error ? { ok: false, error } : { ok: true, filed: watch.lastFiled ?? 0 }
     }

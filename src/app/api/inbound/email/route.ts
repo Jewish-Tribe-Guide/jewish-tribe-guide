@@ -39,8 +39,9 @@ import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
 // which nothing here noticed for two weeks. So an email that isn't done
 // with inside ANSWER_WITHIN_MS is answered 200 "reading" and finished
 // afterwards (`after`), inside the route's own limit. Resend doesn't send
-// that one again, so if its read then fails, the nightly run reads it
-// (`readMissedEmail`, senderEmailRead.ts).
+// that one again, so if its read then fails, nothing reads it: the
+// sender's next email is the next read (the nightly run read it for a
+// day, Dec 28, and was held to its limit by those reads; tracker 122).
 
 export const maxDuration = 300
 
