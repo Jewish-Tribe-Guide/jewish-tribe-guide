@@ -142,6 +142,9 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
     return showScreenHeader && screenHeader ? (
             <button
               onClick={screenHeader.onBack}
+              // On a screen stepped into for one task it is that screen's
+              // Back, and says so; the screen's own heading names it.
+              aria-label={screenHeader.task ? 'Back' : undefined}
               className="flex min-w-0 shrink items-center gap-3 cursor-pointer group text-left"
             >
               {/* Same footprint and gap as the logo mark below footprint and gap-2.5 as the logo mark below, so
@@ -345,10 +348,14 @@ export default function SiteHeader({ onGoHome, location, previewSettings, hideNa
         {/* Tell us on the outside, location inside it (the user, Dec 11:
             "let's swap tell us and location"), as WhatsApp keeps its
             filled + at the edge. */}
-        <div className="ml-auto flex items-center gap-3 desktop:gap-2">
-          <LocationControl controls={location} />
-          {contributions.add && <HeaderAddButton />}
-        </div>
+        {/* Not on a screen stepped into for one task (ScreenHeaderState's
+            `task`): its header is the title and Back alone. */}
+        {!screenHeader?.task && (
+          <div className="ml-auto flex items-center gap-3 desktop:gap-2">
+            <LocationControl controls={location} />
+            {contributions.add && <HeaderAddButton />}
+          </div>
+        )}
       </div>
       {/* White diagonal shape behind the logo/nav, overlaid+unscrolled only,
           desktop only — the mockup's white panel on the left ending in a

@@ -1,5 +1,6 @@
 'use client'
 
+import type { HostedEditor } from './ListingEditor'
 import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, selectValues, type CategoryConfig } from '@/lib/categories'
@@ -675,6 +676,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   // Arriving with `?item=` (a reload, Forward after one, the home search's
   // answer): on a phone that listing is a page as well, not a sheet.
   useEffect(() => {
@@ -817,11 +819,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // the list); in the Minyanim view, which it names, Synagogues (Oct 6: it
   // was a second "‹ Synagogues" under the header).
   const minyanimTitle = 'Minyanim by time'
+  // Edit listing on a phone's listing page: the header is the editor's
+  // title and Back, alone (the owner, Dec 29).
+  const editingPage = phonePage ? pageEditor : null
   useSetScreenHeader(
     true,
-    category.pluralLabel,
-    phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
-    { named: phonePage },
+    editingPage ? editingPage.title : category.pluralLabel,
+    editingPage ? editingPage.back : phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
+    { named: phonePage && !editingPage, task: !!editingPage },
   )
   // A computer's opened listing. It had the top of the page (Oct 6, B), and
   // from Nov 15 no photo either; now (board W10 A, the user, Nov 15: "without
@@ -1051,14 +1056,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           {linkedUnmeasured ? (
             <>
               <div className="desktop:hidden">
-                <ListingColumn phone {...columnProps!} />
+                <ListingColumn phone {...columnProps!} onEditor={setPageEditor} />
               </div>
               <div className="hidden desktop:block">
                 <ListingColumn phone={false} {...columnProps!} />
               </div>
             </>
           ) : (
-            <ListingColumn phone={phonePage} {...columnProps!} />
+            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} />
           )}
           </NextMinyans>
         </div>

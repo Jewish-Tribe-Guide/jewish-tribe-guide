@@ -17,6 +17,7 @@ import { OnwardSection, type Onward } from './ListingView'
 // With the map hidden, or in a category with no map at all (WhatsApp
 // groups), the listing is one column under the search box, in the same
 // order as everywhere, and the places nearby sit where the map would be.
+import type { HostedEditor } from './ListingEditor'
 
 type Props = {
   item: DirectoryResource
@@ -38,14 +39,21 @@ type Props = {
   onShowMap?: () => void
   /** A phone that arrived from a link: the listing is the page, and the
    *  site header's back arrow goes to the list, so no bar of its own. */
-  phone?: boolean
+  phone?: boolean  /** A phone's page: hears the editor's title and Back while Edit listing
+   *  has the page, so the site header can be them (one header, one Back;
+   *  the owner, Dec 29: "‹ Grocery" stood over a second "‹ Edit listing"). */
+  onEditor?: (editor: HostedEditor | null) => void
 }
 
-export default function ListingColumn({ item, category, color, place, found, upvote, onward, backLabel, onBack, position, onStep, alone, onShowMap, phone = false }: Props) {
+export default function ListingColumn({ item, category, color, place, found, upvote, onward, backLabel, onBack, position, onStep, alone, onShowMap, phone = false, onEditor }: Props) {
   // Editing (Oct 11): the bar and the places beside it are about the
   // listing, and each one left the edit without a word, what was changed
   // lost. The editor's own ‹ is the way back.
   const [editing, setEditing] = useState(false)
+  // A phone's page, editing: Send is pinned to the bottom of the screen,
+  // where the tab bar was (it steps aside: the header's `task`). It ended
+  // the page, under the bar (the owner, Dec 29).
+  const [sendSlot, setSendSlot] = useState<HTMLElement | null>(null)
   const hasPrev = position.index > 0
   const hasNext = position.index < position.total - 1
 
@@ -97,8 +105,29 @@ export default function ListingColumn({ item, category, color, place, found, upv
 
   if (phone) {
     return (
-      <section aria-label={item.name} data-testid="listing-page" className="pt-1">
-        <MapPlaceDetail item={item} category={category} color={color} place={place} found={found} upvote={upvote} onward={onward} titleAs="h1" mapTile />
+      <section aria-label={item.name} data-testid="listing-page" className={editing ? 'pt-1 pb-24' : 'pt-1'}>
+        <MapPlaceDetail
+          item={item}
+          category={category}
+          color={color}
+          place={place}
+          found={found}
+          upvote={upvote}
+          onward={onward}
+          titleAs="h1"
+          mapTile
+          onEditingChange={setEditing}
+          onEditor={onEditor}
+          editorTitleByHost={!!onEditor}
+          editorSendSlot={onEditor ? sendSlot : null}
+        />
+        {editing && onEditor && (
+          <div
+            ref={setSendSlot}
+            data-testid="page-foot"
+            className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] empty:hidden"
+          />
+        )}
       </section>
     )
   }

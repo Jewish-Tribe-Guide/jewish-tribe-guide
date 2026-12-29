@@ -11,7 +11,7 @@ import { PinnedProvider } from '@/lib/pinnedContext'
 import { UndoToastProvider } from '@/components/UndoToast'
 import { SavedSearchesProvider } from '@/lib/savedSearchesContext'
 import { DroppedPinsProvider } from '@/lib/droppedPinsContext'
-import { HeaderCollapseProvider, ScreenHeaderProvider } from '@/lib/headerVisibility'
+import { HeaderCollapseProvider, ScreenHeaderProvider, useScreenHeader } from '@/lib/headerVisibility'
 import { useSiteNavigation } from '@/lib/useSiteNavigation'
 import { useCategories } from '@/lib/useCategories'
 import { useSiteSettings } from '@/lib/useSiteSettings'
@@ -39,6 +39,9 @@ function PathAwareTabBar({ tabs, iconForTarget }: {
   const pathname = usePathname()
   const { navigate, goHome, openFlow } = useSiteNavigation()
   const { mode, cardId } = screenFromPath(pathname)
+  // A screen stepped into for one task (a phone's Edit listing) has its
+  // own button where the bar is; the bar steps aside until it's left.
+  const task = !!useScreenHeader()?.task
 
   const selectTab = (tab: MobileTabConfig) => {
     if (tab.target === 'categories') goHome()
@@ -53,6 +56,7 @@ function PathAwareTabBar({ tabs, iconForTarget }: {
     else openFlow(tab.target)
   }
 
+  if (task) return null
   return (
     <MobileTabBar
       mode={mode}

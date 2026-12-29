@@ -62,6 +62,13 @@ type Props = {
    *  hears how to step back, and whether anything typed would be lost —
    *  null when the listing is showing. */
   onEditor?: (editor: HostedEditor | null) => void
+  /** With `onEditor`: the host draws the editor's title too (a phone's
+   *  listing page, whose site header becomes "‹ Edit listing"), so the
+   *  editor has no row of its own for it. */
+  editorTitleByHost?: boolean
+  /** Where the editor's Send goes when the host pins it outside what
+   *  scrolls (a phone's listing page). */
+  editorSendSlot?: HTMLElement | null
 }
 
 /**
@@ -78,7 +85,7 @@ type Props = {
  * can be corrected and recommended, the same whether you found it here or in
  * the category directory.
  */
-export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, mapTile }: Props) {
+export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, editorTitleByHost = false, editorSendSlot = null, mapTile }: Props) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, category.id, listingSlug(item))
   // Where it is ("Rittenhouse"), on the grey line under its name. A
@@ -125,10 +132,12 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // Out of a row or Request removal, a step inside the edit; from the
   // edit itself, the listing.
   const backLabel = editorStep || removalOpen ? 'Back' : 'Back to listing'
+  // As the editor's own title says it (and Edit listing's sheet).
+  const editorTitle = editorStep?.title ?? (removalOpen ? `Ask to remove ${item.name}` : 'Edit listing')
   useEffect(() => {
     if (!onEditor) return
-    onEditor(formOpen ? { back: hostedBack, label: backLabel, changed } : null)
-  }, [onEditor, formOpen, hostedBack, backLabel, changed])
+    onEditor(formOpen ? { back: hostedBack, label: backLabel, changed, title: editorTitle } : null)
+  }, [onEditor, formOpen, hostedBack, backLabel, changed, editorTitle])
   useEffect(() => () => onEditor?.(null), [onEditor])
   // Opening or closing the form swaps everything inside the parent's scroll
   // region, and that region stays mounted, so it would keep its offset: the
@@ -165,15 +174,21 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
             centred. Left out where the host draws the back (onEditor):
             the desktop sidebar's ← in its search box, one arrow on screen
             and always in the same place (Oct 15). */}
-        <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <span>{!onEditor && <BackIconButton onClick={back} />}</span>
-          <div ref={setTitleSlot} className="min-w-0 text-center text-base" />
-        </div>
+        {/* The host's header shows the title; this is the screen's heading
+            for a screen reader, which the header's Back button isn't. */}
+        {editorTitleByHost && <h1 className="sr-only">{editorTitle}</h1>}
+        {!editorTitleByHost && (
+          <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <span>{!onEditor && <BackIconButton onClick={back} />}</span>
+            <div ref={setTitleSlot} className="min-w-0 text-center text-base" />
+          </div>
+        )}
         <ListingEditor
           item={item}
           category={category}
           onClose={closeForm}
           titleSlot={titleSlot}
+          sendSlot={editorSendSlot}
           removalOpen={removalOpen}
           onRemovalOpenChange={changeRemovalOpen}
           onStep={setEditorStep}

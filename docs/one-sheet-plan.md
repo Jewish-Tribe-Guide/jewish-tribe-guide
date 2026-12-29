@@ -346,6 +346,39 @@ Map) and the Map's list are on the old sheets.
   ("‹ Edit listing", Back to the listing) and Send pinned, with the tab
   bar out of the way while editing.
 
+**Dec 29, evening: Edit listing's page, and one rule for the handle.**
+
+- **A phone's Edit listing is one task** (the owner: "‹ Grocery" stood
+  over a second "‹ Edit listing", and Send ended the page under the tab
+  bar). The site header takes the editor's title and Back
+  (`ScreenHeaderState.task`, `MapPlaceDetail`'s `onEditor` with a
+  title), its location and Tell us buttons go, the tab bar steps aside
+  and Send is pinned to the bottom of the screen
+  (`e2e/edit-listing-page.spec.ts`, red without it). The header's Back
+  is named "Back" there, and the screen keeps a heading for a screen
+  reader.
+- **Every sheet has the handle and pulls down by what it holds** (the
+  owner: "some sheets have that bar at the top and some don't. some have
+  it that you scroll to top more it pulls down and some don't"). Not on
+  purpose: the sizes had come from two old options. Go to alone keeps
+  its body's touch, for the wheel (`bodyKeepsTouch`).
+- **The owner isn't sure about Filters and the box editor being tall**
+  ("I'm not sure I love the new full length edit ... and filter"), and
+  thought the missing handle and pull-down might be why. To look at
+  again with the rule above in; back to `half` is one word each.
+- **What's left is the Map: its list and a place over it.** A place on a
+  category page is a page on a phone, not a sheet (Claude had said it
+  was the sheet used most: wrong). Whether `GenericListingCard`'s sheet
+  is still reached at all is to check; a link opened one once.
+- **Proposed, the owner to decide: the Map as one sheet**, as Google
+  Maps has it, reversing "two sheets stay" below. The owner found a
+  place opened from the list has no visible way back (true: no Back or
+  ✕ on it; only a push down or the phone's own back). One sheet that
+  never closes, three heights; a place takes the list's spot with an ✕
+  that puts the list back where it was. Easier on the library, whose
+  hard case is one sheet over another, and the stopgap has nothing left
+  to do.
+
 What the old sheet has that isn't carried, and why (the owner asked
 which are needs and which are patches):
 

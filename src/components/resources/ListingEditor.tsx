@@ -84,7 +84,9 @@ function splitBoxStep(step: string | undefined): [string | undefined, string | u
 /** An editor whose host draws its way back (the desktop map's sidebar, in
  *  its search box): one step back, what that step is called, and whether
  *  anything's been changed and not yet sent. */
-export type HostedEditor = { back: () => void; label: string; changed: boolean }
+/** `title`: what the screen is called now ("Edit listing", an open row's
+ *  name, "Ask to remove <name>"), for a host that draws the header. */
+export type HostedEditor = { back: () => void; label: string; changed: boolean; title: string }
 
 type Props = {
   /** The listing being edited. Omitted, the editor adds a new one, starting

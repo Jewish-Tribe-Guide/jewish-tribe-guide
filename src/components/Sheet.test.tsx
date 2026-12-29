@@ -83,16 +83,27 @@ describe('Sheet', () => {
     expect(onBack).toHaveBeenCalledTimes(1)
   })
 
-  it('is as tall as what it holds unless asked for half, and only then has a handle and rests', () => {
+  it('is as tall as what it holds unless asked for half, which rests; every size pulls down by what it holds', () => {
     const { unmount } = render(
       <Sheet isOpen onClose={vi.fn()} title="Go to">
         <p>times</p>
       </Sheet>,
     )
     expect(screen.getByRole('dialog')).toHaveAttribute('data-sheet', 'content')
-    // Dragged by its header alone: what's in it turns under a finger.
-    expect(screen.getByText('times').closest('[data-base-ui-swipe-ignore]')).not.toBeNull()
+    // Every sheet pulls down by what it holds too (the owner, Dec 29:
+    // "some have it that you scroll to top more it pulls down and some
+    // don't"). Until then one as tall as what it holds pulled by its
+    // header alone.
+    expect(screen.getByText('times').closest('[data-base-ui-swipe-ignore]')).toBeNull()
     unmount()
+    // Unless what it holds wants the finger itself: Go to's wheel.
+    const wheel = render(
+      <Sheet isOpen onClose={vi.fn()} title="Go to" bodyKeepsTouch>
+        <p>wheel</p>
+      </Sheet>,
+    )
+    expect(screen.getByText('wheel').closest('[data-base-ui-swipe-ignore]')).not.toBeNull()
+    wheel.unmount()
     render(
       <Sheet isOpen onClose={vi.fn()} title="Filters" size="half">
         <p>filters</p>

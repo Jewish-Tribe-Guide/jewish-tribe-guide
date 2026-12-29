@@ -30,7 +30,8 @@ import BackIconButton from '@/components/BackIconButton'
 /** How tall it is.
  *  - `content`: exactly as tall as what it holds, up to full. One height,
  *    pulled down to close and never up, the way an iPhone sizes a sheet to
- *    what it holds. Its body scrolls itself; the header is what drags.
+ *    what it holds. A pull down on what it holds, at its top, pulls the
+ *    sheet, as on every size.
  *  - `half`: opens at half the screen and pulls up to full. What it
  *    holds scrolls only once it is full: before that a swipe on it lifts
  *    the sheet, as an iPhone's half sheet does (the owner, Dec 29: the
@@ -64,6 +65,11 @@ type Props = {
    *  minyan's day under its shul's name). `title` still names the sheet
    *  to a screen reader, and a handle is what drags it. */
   titleHidden?: boolean
+  /** What it holds takes a finger's up and down for itself (Go to's
+   *  wheel of times), so only the handle and header pull the sheet down.
+   *  Everywhere else a pull down on what it holds, at its top, pulls the
+   *  sheet. */
+  bodyKeepsTouch?: boolean
   /** Pinned under what scrolls, at any height: the sheet's one main
    *  button (Filters' "Show 11 listings"). Outside the scrolling part, so
    *  nothing scrolls under it and it needs no scrolling to reach. */
@@ -79,7 +85,7 @@ const HALF = 0.5
 const FULL = 1
 const HALF_AND_FULL: Drawer.Root.SnapPoint[] = [HALF, FULL]
 
-export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, titleHidden = false, foot, footRef }: Props) {
+export default function Sheet({ isOpen, onClose, onPushedDown, title, children, size = 'content', onBack, action, lead, surface = false, titleHidden = false, bodyKeepsTouch = false, foot, footRef }: Props) {
   // Shown follows `isOpen`, and leads it on the way out.
   const [shown, setShown] = useState(isOpen)
   const [wasOpen, setWasOpen] = useState(isOpen)
@@ -163,9 +169,12 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
                 <span className="h-1 w-9 rounded-full bg-slate-300" aria-hidden="true" />
               </div>
             )}
-            {(size === 'full' || (titleHidden && !rests)) && (
-              // One height: the handle says it pulls down, and does nothing
-              // on a tap.
+            {!rests && (
+              // Every sheet has the handle and pulls down (the owner, Dec 29:
+              // "some sheets have that bar at the top and some don't"; the
+              // ones as tall as what they hold had none, and pulled only by
+              // their header). One height here: it says the sheet pulls
+              // down, and does nothing on a tap.
               <div className="flex shrink-0 cursor-grab touch-none justify-center py-2 active:cursor-grabbing" aria-hidden="true">
                 <span className="h-1 w-9 rounded-full bg-slate-300" />
               </div>
@@ -191,9 +200,9 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
             <Drawer.Content
               data-sheet-body
               onPointerDown={onTapToType}
-              // A sheet as tall as what it holds is dragged by its header
-              // alone: what's in it (Go to's wheel) turns under a finger.
-              {...(size === 'content' ? { 'data-base-ui-swipe-ignore': '' } : {})}
+              // `bodyKeepsTouch`: what's in it (Go to's wheel) turns under a
+              // finger, and the sheet is pulled by its handle and header.
+              {...(bodyKeepsTouch ? { 'data-base-ui-swipe-ignore': '' } : {})}
               className={`min-h-0 flex-1 overscroll-contain px-5 pt-4 ${foot || footRef ? '[--sheet-pb:1rem]' : '[--sheet-pb:calc(1rem+env(safe-area-inset-bottom))]'} pb-(--sheet-pb) ${
                 rests ? 'touch-none overflow-y-hidden group-data-expanded/sheet:touch-auto group-data-expanded/sheet:overflow-y-auto' : 'touch-auto overflow-y-auto'
               }`}
