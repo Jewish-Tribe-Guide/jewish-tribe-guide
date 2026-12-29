@@ -22,7 +22,7 @@ vi.mock('./watchStore', () => ({ updateWatch: vi.fn() }))
 const given = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./placeListRun', () => ({ runPlaceListWatch: given.run }))
 
-const { runWatch, runAndRecord, newsletters, RECEIVING_OFF } = await import('./watchRunner')
+const { runWatch, runAndRecord, newsletters, RECEIVING_OFF, TOOK_TOO_LONG } = await import('./watchRunner')
 const now = Date.parse('2026-11-20T12:00:00Z')
 const sender = { communityId: 'philly', kind: 'website' as const, url: 'mailto:info@mekor.org', createdBy: NEWSLETTER_WATCH_CREATOR, createdAt: '2026-10-01T00:00:00Z' }
 
@@ -115,6 +115,21 @@ describe('runWatch: Mekor Habracha’s list', () => {
     expect(outcome).toMatchObject({ ok: true, check: { listRead } })
     expect(watch.lastCheck).toMatchObject({ what: 'list', at: '2026-10-22T00:00:00Z' })
     expect(watch.lastCheck).not.toHaveProperty('listRead')
+  })
+
+  // Dec 29: one read that never came back held the night's run until it
+  // was cut off, five times in December, and nothing named which.
+  it('stops waiting for a read that hasn’t come back by the run’s limit, and records the watch as not working', async () => {
+    mekor.run.mockReturnValue(new Promise(() => {}))
+    const { outcome, watch } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 20 })
+    expect(outcome).toEqual({ ok: false, error: TOOK_TOO_LONG })
+    expect(watch.lastError).toBe(TOOK_TOO_LONG)
+  })
+
+  it('takes a read that comes back before the limit as it is', async () => {
+    mekor.run.mockResolvedValue({ ok: true, entries: 1, matching: 1, findings: 0, filed: 0, closedOnGoogle: [] })
+    const { outcome } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 60_000 })
+    expect(outcome.ok).toBe(true)
   })
 
   it('says why when it couldn’t be read', async () => {

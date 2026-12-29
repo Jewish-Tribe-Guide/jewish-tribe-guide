@@ -128,8 +128,31 @@ export async function runWatch(
  *  working watch or mended a broken one: the only times to email. `full`
  *  is the admin's "Check now": a page or menu is read by the AI whether or
  *  not it changed, and what it read is kept on the watch. */
-export async function runAndRecord(watch: Watch, now = new Date().toISOString(), budget?: MenuReadBudget, { full = false }: { full?: boolean } = {}) {
-  const outcome = await runWatch(watch, budget, undefined, { full })
+/** Said of a watch the night's run stopped waiting for. */
+export const TOOK_TOO_LONG = 'Took too long to read: the night’s run went on without it'
+
+/** `reading`, or TOOK_TOO_LONG once the clock passes `giveUpAt`. A read
+ *  can't be stopped from outside, so it is left behind: whatever it does
+ *  after is not recorded. */
+function orGiveUp(reading: Promise<WatchOutcome>, giveUpAt: number | undefined): Promise<WatchOutcome> {
+  if (giveUpAt === undefined) return reading
+  let timer: ReturnType<typeof setTimeout>
+  const gaveUp = new Promise<WatchOutcome>((resolve) => {
+    timer = setTimeout(() => resolve({ ok: false, error: TOOK_TOO_LONG }), Math.max(0, giveUpAt - Date.now()))
+  })
+  return Promise.race([reading, gaveUp]).finally(() => clearTimeout(timer))
+}
+
+/**
+ * `giveUpAt` (the nightly run's): when to stop waiting for this watch's
+ * read. Until Dec 29 one read that never came back held the whole run
+ * until Vercel cut it off, with no finish on its record, the watches
+ * behind it unread and nothing naming which it was (Dec 3, 4, 10, 17 and
+ * 29). Now that watch is recorded as not working, by name, and the run
+ * finishes.
+ */
+export async function runAndRecord(watch: Watch, now = new Date().toISOString(), budget?: MenuReadBudget, { full = false, giveUpAt }: { full?: boolean; giveUpAt?: number } = {}) {
+  const outcome = await orGiveUp(runWatch(watch, budget, undefined, { full }), giveUpAt)
   const { update: ran, alert } = afterRun(watch, outcome, now)
   const update = stopsAfterNothing(watch, ran)
   if (Object.keys(update).length) await updateWatch(watch.communityId, watch.id, update)
