@@ -480,3 +480,9 @@ Next: a place's sheet; then the Map's list; then the two old sheets go.
   measured.
 - Scrolling the list inside the Map's sheet, and a place's sheet being
   dragged: not measured yet. Step 1 measures both.
+
+**Dec 29, night: the Edit listing header keeps its two buttons.** The
+owner noticed it was the only screen whose header lost Set location and
+Tell us: "just to keep them on every page and not take them off";
+"Put them back". Both show there again. The title, the one Back, the
+pinned Send and the tab bar stepping aside are unchanged.

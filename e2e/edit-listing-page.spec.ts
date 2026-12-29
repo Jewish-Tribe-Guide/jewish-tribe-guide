@@ -8,6 +8,8 @@ import { categoryWithListings, defaultCommunity, ready } from './helpers'
 // Home / Map / You bar. The page is one task while editing: the header is
 // "Edit listing" and one Back, to the listing; Send is pinned to the
 // bottom of the screen, and the bar steps aside until the editor is left.
+// The header keeps Set location and Tell us, as on every page (the owner,
+// Dec 29: "just to keep them on every page and not take them off").
 test('Edit listing on a listing’s page: one header with one Back, and Send pinned where the bar was', { tag: '@mobile' }, async ({ page, request }) => {
   const community = await defaultCommunity(page)
   const { category } = await categoryWithListings(request, community)
@@ -33,8 +35,10 @@ test('Edit listing on a listing’s page: one header with one Back, and Send pin
   await expect(listing.getByRole('button', { name: /^Back/ }).filter({ visible: true })).toHaveCount(0)
   // Its heading is still there for a screen reader, and out of sight.
   expect((await listing.getByRole('heading', { name: 'Edit listing' }).boundingBox())!.width, 'no second title on the page').toBeLessThanOrEqual(1)
-  // The header is the title and Back alone, and the bar has stepped aside.
-  await expect(page.getByTestId('header-add').filter({ visible: true })).toHaveCount(0)
+  // The header keeps its two buttons, as on every page; the bar has
+  // stepped aside for Send.
+  await expect(page.getByTestId('header-add').filter({ visible: true })).toHaveCount(1)
+  await expect(header.getByRole('button', { name: /location/i }).filter({ visible: true })).toHaveCount(1)
   await expect(bar).toHaveCount(0)
 
   // Send is pinned to the bottom of the screen, with nothing over it.

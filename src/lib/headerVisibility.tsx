@@ -148,10 +148,11 @@ export function useCollapseHeader(collapse: boolean): void {
  *  site's, with no Back: a chevron is what says a page is a step down.
  *
  *  `task`: a screen stepped into to do one thing (a phone's Edit listing,
- *  Dec 29). The header is its title and its Back alone, and the tab bar
- *  steps aside, as an iPhone's does on a screen pushed for editing: the
- *  location and Tell us buttons are about the page left behind, and the
- *  screen's own button (Send) sits where the bar was. */
+ *  Dec 29). The header's title and Back are that screen's, and the tab
+ *  bar steps aside, as an iPhone's does on a screen pushed for editing:
+ *  the screen's own button (Send) sits where the bar was. The header
+ *  keeps Set location and Tell us, as on every page (the owner's call,
+ *  Dec 29). */
 export type ScreenHeaderState = { title: string; onBack?: () => void; named?: boolean; task?: boolean } | null
 
 const ScreenHeaderContext = createContext<{
