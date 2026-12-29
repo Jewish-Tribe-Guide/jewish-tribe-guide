@@ -31,11 +31,13 @@ vi.mock('./NearbyList', () => ({
 const screenIs = vi.hoisted(() => ({ phone: true }))
 vi.mock('@/lib/useIsMobile', () => ({ useIsMobile: () => screenIs.phone }))
 vi.mock('./MapPlaceDetail', () => ({
-  default: ({ item, onBack, found }: { item: Point; onBack: () => void; found?: { items: { tag: string }[] } | null }) => (
+  default: ({ item, onBack, found, onEditor }: { item: Point; onBack: () => void; found?: { items: { tag: string }[] } | null; onEditor?: (e: { back: () => void; label: string; changed: boolean; title: string } | null) => void }) => (
     <div>
       <p>detail for {item.name}</p>
       {found && <p>marked {found.items.map((m) => m.tag).join(', ')}</p>}
       <button onClick={onBack}>Back to list</button>
+      {/* Its Edit listing: the editor it then hosts in whatever holds it. */}
+      <button onClick={() => onEditor?.({ back: () => onEditor(null), label: 'Back', changed: false, title: 'Edit listing' })}>open the editor</button>
     </div>
   ),
 }))
@@ -127,6 +129,8 @@ describe('MobileNearbySheet', () => {
   it('Back from a place shows the list again, in reach, at the height the sheet was', async () => {
     const user = userEvent.setup()
     render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    // The list is up, as it is for anyone who can tap a row in it.
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
     await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
     expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
     act(() => {
@@ -136,6 +140,80 @@ describe('MobileNearbySheet', () => {
     expect(screen.queryByText('detail for Goldi Market')).toBeNull()
     expect(screen.getByTestId('sheet-scroll')).not.toHaveAttribute('inert')
     expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
+  })
+
+  // The owner, Dec 29, beside Apple Maps: "if you click on a place from the
+  // map and then hitting an x ... it doesn't go to list". Ours left the
+  // list standing part way up, which nobody had asked for.
+  it('putting away a place opened by its pin over a lowered sheet returns to the map: the sheet lowered again', () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    expect(sheet).toHaveAttribute('data-level', '0')
+    act(() => handle.current!.selectPoint(point, false))
+    expect(sheet).toHaveAttribute('data-level', '1')
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    expect(screen.queryByText('detail for Goldi Market')).toBeNull()
+    expect(sheet).toHaveAttribute('data-level', '0')
+  })
+
+  it('a search that narrows to several results still raises the list, whatever the place was opened over', () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    act(() => handle.current!.selectPoint(point, false))
+    act(() => {
+      handle.current!.raise()
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
+  })
+
+  // Edit listing turns the place into its editor where it stands (the
+  // owner, Dec 29). Until then the editor sat in the part-height sheet
+  // with its own ‹ beside the place's ✕, which put the place away and the
+  // typing with it, and its Send at the end of the scroll.
+  it('Edit listing: the sheet goes all the way up with one Back and the title, the ✕ away, and a foot for Send', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(sheet).toHaveAttribute('data-level', '1')
+
+    await user.click(screen.getByRole('button', { name: 'open the editor' }))
+    expect(sheet).toHaveAttribute('data-level', '2')
+    const head = screen.getByTestId('map-editor-head')
+    expect(head).toHaveTextContent('Edit listing')
+    expect(screen.getByTestId('map-editor-foot')).toBeInTheDocument()
+    // One way out: the ‹. The place's ✕ is out of reach until then.
+    expect(screen.getByTestId('place-close').parentElement).toHaveClass('hidden')
+
+    // Back a step: the place again, the sheet where it was, its ✕ back.
+    await user.click(head.querySelector('button')!)
+    expect(screen.queryByTestId('map-editor-head')).toBeNull()
+    expect(screen.queryByTestId('map-editor-foot')).toBeNull()
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+    expect(sheet).toHaveAttribute('data-level', '1')
+    expect(screen.getByTestId('place-close').parentElement).not.toHaveClass('hidden')
+  })
+
+  it('Escape in the editor is a step back, not the place put away', async () => {
+    const user = userEvent.setup()
+    const backSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: 'open the editor' }))
+    backSpy.mockClear()
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(screen.queryByTestId('map-editor-head')).toBeNull()
+    expect(backSpy).not.toHaveBeenCalled()
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
   })
 
   it('a place opened from a lowered sheet raises it part way; from higher, it stays', async () => {

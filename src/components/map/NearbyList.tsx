@@ -42,6 +42,11 @@ export type ScoredPoint = InputPoint & { miles: number | null; fromCentre?: bool
 export type NearbyEruv = { id: string; name: string; tone: EruvTone; label: string; checked: string | null }
 
 type Props = {
+  /** The rows straight on what holds them, with no box of their own: the
+   *  phone Map's sheet, which is the container already (the owner, Dec 29,
+   *  on the box a step lighter than its sheet in dark mode: "it feels
+   *  weird"; Apple Maps and Google Maps draw their lists this way). */
+  bare?: boolean
   points: InputPoint[]
   userLocation: LatLng | null
   /** Called when the user taps a listing row — opens that listing's detail card
@@ -73,7 +78,8 @@ function distanceLabel(miles: number): string {
   return `${(Math.round(miles * 10) / 10).toFixed(1)} mi`
 }
 
-export default function NearbyList({ points, userLocation, onViewListing, onSelectPlace, eruvim, onSelectEruv, onHover, empty }: Props) {
+export default function NearbyList({ points, userLocation, onViewListing, onSelectPlace, eruvim, onSelectEruv, onHover, empty, bare = false }: Props) {
+  const box = bare ? 'divide-y divide-slate-100' : 'divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden'
   const { toggle } = usePinned()
   // A row opened with a click unmounts the list before the pointer leaves
   // it, so its mouseleave never comes: let go of the pin as the list goes,
@@ -136,7 +142,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
   // a category is on too, rather than giving way to its places (the user,
   // Oct 15: they "disappear" once something else is selected).
   const eruvRows = eruvim && eruvim.length > 0 && (
-    <div className="divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden" data-testid="nearby-eruvim">
+    <div className={box} data-testid="nearby-eruvim">
       {eruvim.map((e) => (
         <button key={e.id} type="button" onClick={() => onSelectEruv?.(e.id)} className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-50">
           <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[e.tone]}`} />
@@ -165,7 +171,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
     // SwipeRowGroup: only one row's actions stay revealed at a time.
     <SwipeRowGroup>
       {eruvRows && <div className="mb-3">{eruvRows}</div>}
-      <div className="divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden">
+      <div className={box} data-testid="nearby-places">
         {sorted.map((p) => {
           const canViewListing = !!(onSelectPlace || onViewListing)
 
@@ -181,6 +187,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
               canViewListing={canViewListing}
               onSelect={() => (onSelectPlace ? onSelectPlace(p) : onViewListing!(p.filterId, p.id))}
               onTogglePin={() => toggle({ id: p.id, categoryId: p.filterId })}
+              bare={bare}
             />
             </div>
           )
@@ -205,6 +212,8 @@ type RowProps = {
   canViewListing: boolean
   onSelect: () => void
   onTogglePin: () => void
+  /** No box around the list: the row takes its holder's ground. */
+  bare: boolean
 }
 
 /** The row's facts, as a category page's row has them, less its distance:
@@ -223,7 +232,7 @@ function checkedOf(p: ScoredPoint, category: CategoryConfig | null, clock: numbe
   return rowChecked(p.raw, clock, timezone, category)?.text ?? null
 }
 
-function NearbyRow({ point: p, category, place, now, checked, showCategory, canViewListing, onSelect, onTogglePin }: RowProps) {
+function NearbyRow({ point: p, category, place, now, checked, showCategory, canViewListing, onSelect, onTogglePin, bare }: RowProps) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, p.filterId, p.raw ? listingSlug(p.raw) : p.id)
   const { share, copied } = useShareLink(listingPath, p.name)
@@ -244,8 +253,8 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
     <SwipeRow
       rowId={p.id}
       actions={swipeActions}
-      className="bg-white"
-      contentClassName={`relative flex items-stretch gap-2 bg-white px-4 py-3.5 touch-pan-y ${canViewListing ? ROW_HOVER : ''}`}
+      className={bare ? 'bg-surface' : 'bg-white'}
+      contentClassName={`relative flex items-stretch gap-2 ${bare ? 'bg-surface' : 'bg-white'} px-4 py-3.5 touch-pan-y ${canViewListing ? ROW_HOVER : ''}`}
     >
       {/* Name and where, then the facts line: tappable when a directory
           exists. Icon lives inside the button too so the whole left cluster

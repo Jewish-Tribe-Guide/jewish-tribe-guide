@@ -487,23 +487,64 @@ Tell us: "just to keep them on every page and not take them off";
 "Put them back". Both show there again. The title, the one Back, the
 pinned Send and the tab bar stepping aside are unchanged.
 
-**Dec 29, night: the Map's sheet is one colour with a place in it.** The
-owner: "the drag bar is the other color". In dark mode a listing sits on
-the page's black and the sheet is one step lighter, so the handle's
-strip was a grey band over the listing (light mode has both white, so
-no photograph had shown it). The sheet takes the listing's ground while
-one is open (`e2e/map-sheet-colour.spec.ts`, red on the old code). The
-list is still the sheet's grey and a place the page's black: the same
-as a category's list and a place's page. Not changed.
+**Dec 29, night: the Map's sheet beside Apple Maps.** The owner opened
+Apple Maps beside ours ("It's pretty clean overall. I was unfamiliar
+with its game") and sent its edit sheet. Four things came of it, all
+built the same night:
+
+- **One grey for a sheet, whatever it holds.** The owner: "the drag bar
+  is the other color"; "the listing color being different than list". In
+  dark mode a listing sits on the page's black on its own page and a
+  sheet is one step lighter, so the one sheet had a grey strip over a
+  black listing (light mode has both white, so no photograph had shown
+  it). Now what is in a sheet sits on the sheet's grey and its boxes are
+  a step lighter again, as Apple's edit sheet is over its card
+  (`data-raised`, `globals.css`): the Map's sheet and the shared sheet
+  both. The dimming behind a sheet is black in both modes; it had been
+  the ink colour, which dark mode turns light.
+- **✕ puts things back as they were.** The owner: "if you click on a
+  place from the map and then hitting an x on apple maps ... it doesn't
+  go to list". A place opened by its pin over a lowered sheet left the
+  list standing part way up. The sheet remembers where it rested when
+  the place opened, and returns there: the map after a pin, the list
+  after a row.
+- **Edit listing turns the place into its editor, where it stands.** As
+  on a place's page: the owner, "the behind the scenes of the listing".
+  It was in the part-height sheet with its own ‹ beside the place's ✕
+  (which put the place and the typing away), Send at the end of the
+  scroll. Now the sheet goes all the way up, the ‹ is the one way out
+  (the ✕ is away until then, Escape is a step back), Send is pinned to
+  the sheet's foot, and backing out leaves the place and the sheet as
+  they were. Same editor, hosted as the page hosts it.
+- **A box's Edit stays a small sheet over the Map's**, as it is on a
+  place's page and as Apple's "Report an Issue" is over its card. Ours
+  keeps its worded Send at the foot and no ✕ (Apple has ✕ and a ✓ in
+  the header): "No changes yet" then "Send" says more than a tick.
+
+- **The Map's list has no box on a phone.** With boxes a step lighter,
+  the list's one big box left the sheet showing as a darker strip over
+  it (the owner: "it feels weird"; "yes"). The rows sit straight on the
+  sheet, as Apple Maps and Google Maps draw theirs (`bare` on
+  `NearbyList`). The computer's sidebar keeps its box: not looked at.
+  The rule, as told to the owner: a page is black; a sheet is dark
+  grey; a box is one step lighter than what it sits on; a sheet never
+  changes colour.
+- **"Ask to remove it" is not pinned with Send** (asked twice; Claude
+  held: Send is what the screen is for, removal is rare and sits at the
+  end of the form, as Delete Contact does). Room at the end of the form
+  so it doesn't slide flush against Send was offered, not built.
+
+The first whole run had two failures: the Map list's "Checked" line at
+3.96:1 on the lighter box (real; small grey words are lifted inside a
+sheet now), and a computer's home "Show more" count, which passed when
+run again.
+
+Claude said twice that Apple's list and place card are one grey; that
+is from memory and still unchecked (the iPhone simulator on this Mac
+is not set up). The owner's screenshot stays out of the repo.
 
 **Found the same night, not fixed:** the Map's box can be scrolled by
 the browser when something in the part of the sheet below the screen is
 brought into view (a test's click did it: the sheet jumped up 215px and
 left a blank band). A tap can't; a keyboard's Tab on a narrow window
 could. `overflow: clip` on the sheet's viewport is the standard guard.
-
-**Asked the same night, not decided:** Edit and Edit listing inside the
-Map's sheet. Today a box's Edit opens a second sheet over the Map's,
-and Edit listing swaps the place for the editor inside the Map's sheet
-with its own ‹ beside the ✕, and Send at the end of the scroll.
-

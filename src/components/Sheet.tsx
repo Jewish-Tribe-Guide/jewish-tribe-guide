@@ -140,12 +140,15 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
           // down to the lowest rest, where it has the page clear (a sheet
           // you browse beside); ours dim the page at half too, so theirs
           // stays even until it closes.
-          className={`fixed inset-0 z-50 bg-slate-900/40 ${rests ? 'opacity-100' : 'opacity-[calc(1-var(--drawer-swipe-progress))] data-swiping:duration-0'} transition-opacity duration-[280ms] ${EASE} data-starting-style:opacity-0 data-ending-style:opacity-0`}
+          className={`fixed inset-0 z-50 bg-black/40 ${rests ? 'opacity-100' : 'opacity-[calc(1-var(--drawer-swipe-progress))] data-swiping:duration-0'} transition-opacity duration-[280ms] ${EASE} data-starting-style:opacity-0 data-ending-style:opacity-0`}
         />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-center">
           <Drawer.Popup
             aria-label={title}
             data-sheet={size}
+            // Dark mode: what is in a sheet sits on the sheet's grey, its
+            // boxes a step lighter (globals.css).
+            data-raised
             // Moved by the library's two variables alone: where it rests,
             // and how far the finger has taken it from there. The white
             // under its foot (`after`) is what shows if it's pulled up past

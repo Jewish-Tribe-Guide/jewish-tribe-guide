@@ -274,6 +274,33 @@ html {
   }
 }
 
+/* A sheet, in dark mode: raised over the page, so one step lighter than
+   it, and what sits in a sheet is a step lighter again (the owner, Dec 29,
+   beside Apple Maps: its edit sheet is lighter than the card behind it and
+   its boxes lighter still). The sheet's own ground is set outright, since
+   the variables below are its children's: a listing drawn in a sheet
+   (bg-surface, the page's black on its own page) takes the sheet's grey,
+   and a card (bg-white) the next step, so a sheet is one colour whatever
+   it holds. Light mode has all of these white. */
+@media (prefers-color-scheme: dark) {
+  :root:has([data-public-site]) [data-raised] {
+    background-color: #1c1c1e;
+  }
+  :root:has([data-public-site]) [data-raised] > * {
+    --color-surface: #1c1c1e;
+    --color-white: #2c2c2e;
+    --color-slate-50: #323234;
+    --color-slate-100: #3a3a3c;
+    --color-slate-200: #444446;
+    --color-slate-300: #545456;
+    /* Small grey words keep 4.5:1 on the lighter box (axe failed the Map
+       list's "Checked" line at 3.96 the night this went in). */
+    --color-slate-400: #9a9a9f;
+    --color-slate-500: #a4a4aa;
+    --color-checked: #8b9aae;
+  }
+}
+
 /* Dark mode, the public site only (board dark-mode, the user, Dec 12:
    "Yes, public site only"). It follows the phone's or computer's own
    setting; there is no switch on the site. The admin stays light: it

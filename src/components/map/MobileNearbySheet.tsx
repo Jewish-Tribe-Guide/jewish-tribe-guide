@@ -4,6 +4,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSP
 import { Drawer } from '@base-ui/react/drawer'
 import NearbyList, { type NearbyEruv } from './NearbyList'
 import MapPlaceDetail from './MapPlaceDetail'
+import BackIconButton from '@/components/BackIconButton'
+import type { HostedEditor } from '@/components/resources/ListingEditor'
 import type { MapPoint } from './ResourceMap'
 import type { CategoryConfig } from '@/lib/categories'
 import type { SearchFound } from '@/lib/askSearch'
@@ -109,6 +111,40 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
 ) {
   const [level, setLevel] = useState<Level>(0)
   const [selected, setSelected] = useState<Point | null>(null)
+  // Edit listing turns the place into its editor, where it stands (the
+  // owner, Dec 29: "the behind the scenes of the listing"), as a phone's
+  // listing page does: the sheet draws its title, its one Back and its
+  // Send.
+  const [editor, setEditor] = useState<HostedEditor | null>(null)
+  const [sendSlot, setSendSlot] = useState<HTMLElement | null>(null)
+  const levelRef = useRef<Level>(0)
+  useEffect(() => {
+    levelRef.current = level
+  }, [level])
+  // Where the sheet rested when a place opened, and when its editor did:
+  // leaving either puts it back there. The ✕ from a pin tapped over a
+  // lowered sheet returns to the map, not to a list nobody asked for, as
+  // in Apple Maps (the owner, Dec 29).
+  const restBeforePlace = useRef<Level | null>(null)
+  const restBeforeEditor = useRef<Level | null>(null)
+  const hasPlace = selected !== null
+  useEffect(() => {
+    if (hasPlace || restBeforePlace.current === null) return
+    setLevel(restBeforePlace.current)
+    restBeforePlace.current = null
+  }, [hasPlace])
+  const editing = editor !== null
+  useEffect(() => {
+    if (editing) {
+      if (restBeforeEditor.current !== null) return
+      restBeforeEditor.current = levelRef.current
+      setLevel(2)
+    } else if (restBeforeEditor.current !== null) {
+      // The place put away with it: that return (above) is the one kept.
+      if (hasPlace) setLevel(restBeforeEditor.current)
+      restBeforeEditor.current = null
+    }
+  }, [editing, hasPlace])
   // Read via a ref, like ResourceMap's own callback props, so this effect
   // only re-fires when the selection itself changes, not on every parent
   // render that happens to pass a new inline function identity.
@@ -167,6 +203,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
     // (Nov 18).
     const here = (window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen || new URLSearchParams(window.location.search).get('place') === point.id
     if (selected === null && !here) history.pushState({ ...(window.history.state ?? {}), mapSheetOpen: true }, '')
+    if (selected === null) restBeforePlace.current = levelRef.current
     setSelected(point)
     // Only raise a lowered sheet: at part way or up, picking a place
     // doesn't move it, as in the map apps.
@@ -184,6 +221,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   }
 
   function collapse() {
+    if (restBeforePlace.current !== null) restBeforePlace.current = 0
     clearSelection()
     setLevel(0)
   }
@@ -191,6 +229,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   function raise() {
     // A new search that resolves to several results shows that list, not
     // an old place's card from before it.
+    if (restBeforePlace.current !== null) restBeforePlace.current = Math.max(1, restBeforePlace.current) as Level
     clearSelection()
     setLevel((prev) => (prev === 0 ? 1 : prev))
   }
@@ -230,11 +269,13 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
       if (e.key !== 'Escape') return
       // A dialog over the place (its editor's, Tell us) has its own Escape.
       if ((e.target as Element | null)?.closest?.('[role="dialog"]:not([data-testid="map-sheet"])')) return
+      // In its editor, a step back, as the ‹ is.
+      if (editor) return editor.back()
       clearSelection()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [selected])
+  }, [selected, editor])
 
   // A phone's alone: a computer has the sidebar. Not drawn at all there
   // (hidden, the library's focus guards were still in the page, which an
@@ -284,10 +325,12 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
             data-level={level}
             aria-label={place && selected ? selected.name : 'Nearby places'}
             style={{ '--top-margin': `${TOP_INSET_PX}px` } as CSSProperties}
-            // One colour with a listing in it, the handle's strip included: a
-            // listing sits on the page's ground, which dark mode sets apart
-            // from a sheet's.
-            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl ${listing ? 'bg-surface' : 'bg-white'} shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0`}
+            // One colour, list or place (the owner, Dec 29: "the listing
+            // color being different than list"): in dark mode what is in a
+            // sheet sits on the sheet's grey, its boxes a step lighter
+            // (`data-raised`, globals.css).
+            data-raised
+            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0`}
           >
             <Drawer.Title className="sr-only">{place && selected ? selected.name : 'Nearby places'}</Drawer.Title>
             <div
@@ -319,6 +362,14 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                 </span>
               )}
             </div>
+            {editor && level !== 0 && (
+              <div data-testid="map-editor-head" className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pb-2">
+                <span>
+                  <BackIconButton onClick={editor.back} />
+                </span>
+                <span className="min-w-0 truncate text-center text-base font-semibold text-slate-900">{editor.title}</span>
+              </div>
+            )}
             <div className="relative flex min-h-0 flex-1 flex-col">
               {/* The list stays where it is under a place, scrolled where
                   it was, so the ✕ returns to the same spot. */}
@@ -328,13 +379,14 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                 inert={place ? true : undefined}
                 className={`min-h-0 flex-1 px-3 pb-3 ${SCROLLS_WHEN_UP}`}
               >
-                <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} />
+                <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} bare />
               </Drawer.Content>
               {place && selected && (
-                <div key={selected.id} data-testid="place-scroll" className={`absolute inset-0 px-3 pb-3 ${listing ? 'bg-surface' : 'bg-white'} ${SCROLLS_WHEN_UP}`}>
+                <div key={selected.id} data-testid="place-scroll" className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP}`}>
                   {/* One ✕, however the place was opened: from the list or
-                      by its pin (the owner, Dec 29). */}
-                  <div className="sticky top-0 z-10 flex h-0 justify-end">
+                      by its pin (the owner, Dec 29). Away while its editor
+                      is open: the ‹ above is the one way out of that. */}
+                  <div className={`sticky top-0 z-10 flex h-0 justify-end ${editing ? 'hidden' : ''}`}>
                     <button
                       type="button"
                       onClick={clearSelection}
@@ -349,7 +401,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                   </div>
                   {listing ? (
                     <div data-testid="map-listing">
-                      <MapPlaceDetail item={listing.item} category={listing.category} color={listing.color} found={foundOn?.(listing.item.id) ?? null} />
+                      <MapPlaceDetail item={listing.item} category={listing.category} color={listing.color} found={foundOn?.(listing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} />
                     </div>
                   ) : (
                     other
@@ -357,6 +409,8 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                 </div>
               )}
             </div>
+            {/* The editor's Send, pinned to the sheet's foot. */}
+            {editing && level !== 0 && <div ref={setSendSlot} data-testid="map-editor-foot" data-sheet-foot className="shrink-0 border-t border-slate-200 px-3 py-3 empty:hidden" />}
           </Drawer.Popup>
         </Drawer.Viewport>
       </Drawer.Portal>
