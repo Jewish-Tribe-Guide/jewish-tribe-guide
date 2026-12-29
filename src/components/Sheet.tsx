@@ -256,8 +256,10 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
             {footRef && <div ref={footRef} data-sheet-foot className="shrink-0 border-t border-slate-200 px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] empty:hidden" />}
             {asking && (
               // Over the sheet, which stays as it was under it: the two
-              // answers an iPhone gives, the safe one first and filled.
-              <div role="alertdialog" aria-modal="true" aria-labelledby="sheet-discard" data-testid="sheet-discard" data-base-ui-swipe-ignore="" className="absolute inset-0 z-10 flex items-end rounded-t-2xl bg-black/40">
+              // answers an iPhone gives, the safe one first and filled. Not
+              // `aria-modal` of its own: it is inside the sheet, which is
+              // the modal and keeps the focus in.
+              <div role="alertdialog" aria-labelledby="sheet-discard" data-testid="sheet-discard" data-base-ui-swipe-ignore="" className="absolute inset-0 z-10 flex items-end rounded-t-2xl bg-black/40">
                 <div className="w-full rounded-t-2xl bg-white px-5 pt-5 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                   <p id="sheet-discard" className="text-center text-[1.125rem] font-bold text-slate-900">
                     Discard changes?
