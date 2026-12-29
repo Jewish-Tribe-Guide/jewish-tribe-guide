@@ -45,7 +45,9 @@ test('desktop map: Google Maps’ sizes, and the chips and Set location on one l
   }
   // Set location in the corner (the ✕ that sat there went Dec 28); the
   // chips end a gap before it.
-  const wide = page.viewportSize()!.width
+  // Measured from the page's own right edge: where a scrollbar takes room
+  // (Linux, Windows), the window is wider than the page by its width.
+  const wide = await page.evaluate(() => document.documentElement.clientWidth)
   expect(wide - (loc.x + loc.width), 'Set location sits in the corner').toBeLessThanOrEqual(16)
   expect(loc.x - (row.x + row.width), 'the chips end a clear gap before Set location').toBeGreaterThanOrEqual(16)
 })
