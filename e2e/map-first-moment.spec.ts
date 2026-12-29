@@ -21,7 +21,10 @@ test('the Map covers its screen from its first moment, with nothing animating ar
       if (main && layer) {
         const cs = getComputedStyle(main)
         const r = layer.getBoundingClientRect()
-        w.seen.push({ anim: cs.animationName, transform: cs.transform, opacity: cs.opacity, top: Math.round(r.top), right: Math.round(window.innerWidth - r.right) })
+        // To the page's right edge, not the window's: where scrollbars take
+        // room (Linux, so CI; not a Mac) the window is 15px wider than the
+        // page, and a layer that fills the page stops at the scrollbar.
+        w.seen.push({ anim: cs.animationName, transform: cs.transform, opacity: cs.opacity, top: Math.round(r.top), right: Math.round(document.documentElement.clientWidth - r.right) })
       }
       if (w.seen.length < 40) requestAnimationFrame(look)
     }
