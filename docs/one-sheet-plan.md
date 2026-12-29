@@ -118,6 +118,15 @@ before is merged.
    goes into it.
 7. **Delete the two old sheets** and their tests that no longer mean
    anything. `knip` and the unit suite say when nothing uses them.
+   **Goes with them, and must not be carried over** (the owner, Dec 29:
+   "I just want to make sure it actually gets removed"): the stopgap in
+   `MobileNearbySheet.tsx` from PR 557, its `pushedDown` and
+   `returningLowered` and the `RETURN_MS` slide. It makes the old list
+   stay lowered after a place is pushed down, and stops the bounce that
+   caused. On the library that is two sheets each resting where it was
+   left, with nothing to write. The step is done when
+   `grep -rn "returningLowered\|MobileNearbySheet\|MobileSheet" src`
+   finds nothing.
 
 ## Step 1, first results (Dec 28)
 
