@@ -10,7 +10,90 @@ No code has been written for this. It says what is there, what apps do,
 what it would take, and in what order. Read from the code and the
 framework's docs; what was not checked on a real iPhone says so.
 
-## The short version
+## A correction, Dec 29, after the owner tried it
+
+**The short version below is wrong on its main point, and is kept so the
+mistake can be seen.** The slide is not "switched off on iPhones and
+running everywhere else". It runs on no phone.
+
+The owner tried the trial preview (the iPhone switch-off taken out) and
+saw no slide: "Just see it appear". Then it was watched on a test phone
+(Chromium, a Pixel's size), where no switch-off ever applied:
+
+- **Home to a category:** the browser starts a transition, and nothing
+  slides. The slide is asked for by a navigation that names itself
+  "nav-forward", and nothing on the site names itself that any more. The
+  home's category cards that did were replaced when the phone home was
+  rebuilt in October.
+- **Back to the home:** nothing. The header's Back uses the browser's own
+  Back whenever there is a page to go back to, which is the usual case,
+  and that carries no name either. The slide's Back is only reached from
+  a category someone landed on directly.
+
+So the slide's code is still there, and nothing triggers it. Claude took
+"running on Android" from the comments in the code without watching it
+run. No test watched it either.
+
+**What the trial did show, and no more:** the arrangement that froze
+iPhones in September (the page's content inside `<ViewTransition>` with
+both its enter and exit set) was in place on the owner's iPhone for
+about forty moves in Safari and from the home screen icon, and nothing
+froze or went blank. The September note says having those set at all
+was what froze it. That is some evidence the freeze is gone, not proof:
+no slide ran during it.
+
+**What this changes below:** there is no step that is only "switch it
+back on". Step 2 becomes giving each move its name again (home to a
+category, a list to a place, and Back from each), in the way Next's
+guide describes, and step 1's real check is the owner's iPhone on the
+preview of that, with the slide actually running.
+
+## Wired up again, Dec 29 (the owner: "Wire it up")
+
+On the branch `claude/slide-again`, for the owner's iPhone:
+
+- **Into a category from the home:** the home's tiles and its Right now
+  rows name the move, on a phone only (`useForwardSlide`), so the
+  category slides in from the right.
+- **Back to the home:** the header's Back is the browser's own, which
+  can't carry a name, so the home is told a slide is coming just before
+  it. The home slides back in from the left.
+- **The iPhone switch-off is out.** Every phone gets the same.
+- **A test watches it** (`e2e/slide.spec.ts`): the slide's own animation,
+  going in and coming back, on a phone; none on a computer.
+
+Filmed slowed down on a test phone: the screen being left disappears at
+once, and the one arriving slides in over a blank page. An iPhone's own
+moves both screens together. That is step 3 below, not done.
+
+Tried and taken out: naming the browser's Back for React from a
+`popstate` listener. It changed nothing that could be measured.
+
+**Later the same night** (the owner: "i'd love to do this too if we
+could do it tonight"):
+
+- **A place opened from its list** slides in from the right on a phone,
+  and the list slides back in from the left on Back. Not a place opened
+  by its own link or a reload: there was no list to come from.
+- **Edit listing** slides in from the right, on a place's page and in
+  the Map's sheet, and the place slides back in when it's left.
+- **In the Map's sheet** a place fades in over the list and out over it
+  (the owner: "it might pop up instead of transition").
+- **The first sheet of a visit** rises like the rest; it had popped in.
+
+None of the first two changes the page, so they are plain classes
+(`.slide-in-forward`, `.slide-in-back`), with the same fade and slide as
+the home and a category. They are not left on once they end: a
+transform left on an element makes it the box anything `fixed` inside
+it is measured from, and Edit listing's pinned Send is inside a place's
+page (`e2e/place-slide.spec.ts` checks Send is at the foot of the
+screen after the slide).
+
+Still not wired: search results, the search screen, and the tabs, which
+shouldn't slide. In all of these the screen being left vanishes at once
+and the new one slides in; both moving together is step 3.
+
+## The short version (as first written, Dec 29)
 
 **It was built in September, and it is switched off on iPhones.** That
 is why nothing eases on the owner's phone.

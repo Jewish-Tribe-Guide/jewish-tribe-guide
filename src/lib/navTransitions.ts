@@ -1,5 +1,7 @@
 'use client'
 
+import { useIsMobile } from '@/lib/useIsMobile'
+
 // ── Shared enter/exit config for the <ViewTransition> wrapping a screen's
 // own top-level content (Landing's <main>, SlugScreen's <main>) — the
 // directional slide for "one level deeper" / "back" navigation between the
@@ -29,43 +31,28 @@ const NAV_TRANSITION_MAP = {
   default: 'none',
 } as const
 
-// iOS (Safari AND Chrome — Apple requires every iOS browser to run WebKit's
-// engine, regardless of branding; reported live as stuck/frozen nav on both)
-// hits a real, open, unfixed upstream bug — facebook/react#35336 — matching
-// this exact shape: a <ViewTransition> with BOTH `enter` and `exit` set,
-// wrapping a <Suspense> with a real fallback, which is exactly what
-// SlugScreen's own <main> does. Not something this app's CSS or React
-// version can work around from here; the ViewTransition API itself is still
-// a React canary-only feature (see package.json's react/react-dom pin)
-// specifically because it isn't stable yet. Omitting BOTH `enter` and `exit`
-// entirely on iOS (not just mapping their values to 'none') is what actually
-// avoids the trigger, per the linked issue — it's the PROPS being present at
-// all that matters, not which animation the map resolves to. This disables
-// the slide entirely on iOS, in both directions, falling back to the plain
-// mount-triggered fadeIn every screen already has — no directional slide
-// there, but a working nav.
-// Exported (not just used internally below) because it also has to gate
-// Landing's OWN hand-rolled back-slide — SlugScreen's onUp passes
-// transitionTypes to goHome() to drive two independent things: React's
-// <ViewTransition> here (which reading isIOSWebKit inside this hook alone
-// already protects), and — entirely separately — markHomeReveal(), which
-// flips Landing's own .reveal-slide-back class (see that file's own
-// `backReveal` doc). That second path is plain CSS, not the
-// <ViewTransition>'s enter/exit props, so it was never touched by gating
-// only this hook: reported live as still sliding on iOS after that fix,
-// while forward correctly fell back to a plain fade — an inconsistency, not
-// the crash risk itself, but real enough that SlugScreen's own onUp needs
-// this same check before it ever calls goHome({ transitionTypes }).
-export function isIOSWebKit(): boolean {
-  if (typeof navigator === 'undefined') return false
-  const ua = navigator.userAgent
-  // iPadOS 13+ reports as "Macintosh" in the UA string, indistinguishable
-  // from a real Mac by string alone — maxTouchPoints is what actually tells
-  // them apart (a real Mac has none).
-  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+// Every phone, an iPhone included. From Sep 10 to Dec 29 an iPhone was
+// given neither `enter` nor `exit` here: with both set around a <Suspense>
+// that has a fallback (SlugScreen's shape) it froze, in Safari and in
+// Chrome, which is Safari underneath (facebook/react#35336). That report
+// was closed as fixed on Dec 17, 2025, and the owner's iPhone ran with
+// both set for about forty moves on Dec 29 with nothing frozen. If it
+// comes back, the cure was leaving both props off for those devices, not
+// mapping them to 'none'.
+export function useNavTransitionProps() {
+  return { enter: NAV_TRANSITION_MAP, exit: NAV_TRANSITION_MAP, default: 'none' as const }
 }
 
-export function useNavTransitionProps() {
-  if (isIOSWebKit()) return { default: 'none' as const }
-  return { enter: NAV_TRANSITION_MAP, exit: NAV_TRANSITION_MAP, default: 'none' as const }
+const FORWARD = ['nav-forward']
+
+/** What a link one level down gives as its `transitionTypes`, so the page
+ *  it opens slides in from the right: a category from the home. On a phone
+ *  only; a computer's pages don't slide. Read where the link is drawn,
+ *  which has long been on the screen by the time it is tapped, and not
+ *  where the page arrives (see the note at the top). Nothing asked for the
+ *  slide from October, when the home's cards that did were replaced, to
+ *  Dec 29, so it ran on no phone and no test noticed:
+ *  `e2e/slide.spec.ts` watches it now. */
+export function useForwardSlide(): string[] | undefined {
+  return useIsMobile() ? FORWARD : undefined
 }

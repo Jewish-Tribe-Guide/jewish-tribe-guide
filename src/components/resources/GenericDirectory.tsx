@@ -1,5 +1,6 @@
 'use client'
 
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import type { HostedEditor } from './ListingEditor'
 import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
@@ -676,6 +677,23 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  // A place opened from the list slides in on a phone, and the list
+  // slides back in when it's left (Dec 29). Not a place the page opened
+  // on (its own link, a reload): there was no list to come from. So the
+  // list counts as seen only while the address names no place: a page
+  // opening on `?item=` has no place drawn for its first moment, and
+  // taking that for the list slid the place in on a reload (and moved the
+  // page under a test that had measured where it was; the full run,
+  // Dec 29).
+  const [listSeen, setListSeen] = useState(false)
+  if (isMobile && !columnItem && !reopenItemId && !linkedItemId && !listSeen) setListSeen(true)
+  // The list's slide back in, once, as a place is left.
+  const listReturn = useSlideOnce()
+  const [wasPhonePage, setWasPhonePage] = useState(false)
+  if (phonePage !== wasPhonePage) {
+    setWasPhonePage(phonePage)
+    if (!phonePage && listSeen) listReturn.slide()
+  }
   const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   // Arriving with `?item=` (a reload, Forward after one, the home search's
   // answer): on a phone that listing is a page as well, not a sheet.
@@ -1063,12 +1081,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
               </div>
             </>
           ) : (
-            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} />
+            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} slideIn={phonePage && listSeen} />
           )}
           </NextMinyans>
         </div>
       )}
-      <div hidden={!!columnItem}>
+      {/* Shown again after a place, it slides back in on a phone, once
+          (useSlideOnce). */}
+      <div hidden={!!columnItem} data-testid="list-under-place" className={isMobile && listReturn.sliding ? 'slide-in-back' : undefined} onAnimationEnd={listReturn.onAnimationEnd}>
       {/* A page of areas, on a phone or a narrow window: its map above the
           list, a little shorter than the Eruv page's was (board P3). */}
       {areas && !wide && (

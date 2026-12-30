@@ -164,6 +164,24 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   const listing = selected && selected.raw && selectedCategory ? { item: selected.raw, category: selectedCategory, color: selected.color } : null
   const other = selected && !selected.raw ? (renderOther?.(selected, clearSelection) ?? null) : null
   const place = !!(listing || other)
+  // The place the sheet draws, a moment longer than it is selected: put
+  // away, it fades out over the list while everything else (the address,
+  // the list's reach, the sheet's rests) has already moved on. Tapped, it
+  // fades in over the list. Until Dec 29 the two swapped in one frame (the
+  // owner: "it might pop up instead of transition").
+  const [shown, setShown] = useState<Point | null>(null)
+  if (selected && place && shown?.id !== selected.id) setShown(selected)
+  const leaving = !place && shown !== null
+  useEffect(() => {
+    if (!leaving) return
+    // If the fade's end is never heard (a tab in the background).
+    const late = setTimeout(() => setShown(null), 400)
+    return () => clearTimeout(late)
+  }, [leaving])
+  const drawn = place && selected ? selected : shown
+  const drawnCategory = drawn ? categories.find((c) => c.id === drawn.filterId) : undefined
+  const drawnListing = place ? listing : drawn && drawn.raw && drawnCategory ? { item: drawn.raw, category: drawnCategory, color: drawn.color } : null
+  const drawnOther = place ? other : drawn && !drawn.raw ? (renderOther?.(drawn, clearSelection) ?? null) : null
   const rests = restsFor(place)
 
   // Report the settled height upward. Capped at part way even when the
@@ -281,6 +299,25 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   // (hidden, the library's focus guards were still in the page, which an
   // accessibility check rightly flagged).
   const phone = useIsMobile()
+  // Put at its rest without being seen to travel there. Its first frame
+  // is at the top of its box, before the library has said how far down
+  // its rest is, and with its glide on it was seen sliding down to its
+  // handle each time the Map opened (the owner, Dec 29: "when I go to map
+  // I see the bottom sheet going down"; the Map's own fade had covered
+  // it until that came off the same day). Unseen and without the glide
+  // for its first two frames.
+  const [placed, setPlaced] = useState(false)
+  useEffect(() => {
+    if (!phone) return
+    let second = 0
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setPlaced(true))
+    })
+    return () => {
+      cancelAnimationFrame(first)
+      cancelAnimationFrame(second)
+    }
+  }, [phone])
 
   // Drawn inside the map's own box, where it has always been: over the
   // map, under the search row and the tab bar, sized by the box. At the top
@@ -334,7 +371,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
             // sheet sits on the sheet's grey, its boxes a step lighter
             // (`data-raised`, globals.css).
             data-raised
-            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0`}
+            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] ${placed ? 'transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0' : 'invisible'}`}
           >
             <Drawer.Title className="sr-only">{place && selected ? selected.name : 'Nearby places'}</Drawer.Title>
             <div
@@ -385,12 +422,22 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
               >
                 <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} />
               </Drawer.Content>
-              {place && selected && (
-                <div key={selected.id} data-testid="place-scroll" className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP}`}>
+              {drawn && (drawnListing || drawnOther) && (
+                <div
+                  key={drawn.id}
+                  data-testid="place-scroll"
+                  data-leaving={leaving ? '' : undefined}
+                  aria-hidden={leaving ? true : undefined}
+                  inert={leaving ? true : undefined}
+                  onAnimationEnd={(e) => {
+                    if (leaving && e.target === e.currentTarget) setShown(null)
+                  }}
+                  className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP} ${leaving ? 'pointer-events-none animate-[fadeOut_140ms_ease-in_both]' : 'animate-[fade_160ms_ease-out]'}`}
+                >
                   {/* One ✕, however the place was opened: from the list or
                       by its pin (the owner, Dec 29). Away while its editor
                       is open: the ‹ above is the one way out of that. */}
-                  <div className={`sticky top-0 z-10 flex h-0 justify-end ${editing ? 'hidden' : ''}`}>
+                  <div className={`sticky top-0 z-10 flex h-0 justify-end ${editing || leaving ? 'hidden' : ''}`}>
                     <button
                       type="button"
                       onClick={clearSelection}
@@ -403,12 +450,12 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                       </svg>
                     </button>
                   </div>
-                  {listing ? (
+                  {drawnListing ? (
                     <div data-testid="map-listing">
-                      <MapPlaceDetail item={listing.item} category={listing.category} color={listing.color} found={foundOn?.(listing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} />
+                      <MapPlaceDetail item={drawnListing.item} category={drawnListing.category} color={drawnListing.color} found={foundOn?.(drawnListing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} slides />
                     </div>
                   ) : (
-                    other
+                    drawnOther
                   )}
                 </div>
               )}

@@ -1,5 +1,6 @@
 'use client'
 
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
@@ -66,6 +67,10 @@ type Props = {
    *  listing page, whose site header becomes "‹ Edit listing"), so the
    *  editor has no row of its own for it. */
   editorTitleByHost?: boolean
+  /** On a phone: Edit listing slides in from the right, and the place
+   *  slides back in from the left when it's left, as an app's screens do
+   *  (Dec 29). */
+  slides?: boolean
   /** Where the editor's Send goes when the host pins it outside what
    *  scrolls (a phone's listing page). */
   editorSendSlot?: HTMLElement | null
@@ -85,7 +90,7 @@ type Props = {
  * can be corrected and recommended, the same whether you found it here or in
  * the category directory.
  */
-export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, editorTitleByHost = false, editorSendSlot = null, mapTile }: Props) {
+export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, editorTitleByHost = false, editorSendSlot = null, mapTile, slides = false }: Props) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, category.id, listingSlug(item))
   // Where it is ("Rittenhouse"), on the grey line under its name. A
@@ -111,6 +116,14 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // (useEditorInAddress).
   const formHistory = useEditorInAddress(true, item.id)
   const { formOpen, removalOpen, stepBack, closeForm, changeRemovalOpen } = formHistory
+  // The place's slide back in, once, as its editor is left, where
+  // `slides` is asked for.
+  const placeReturn = useSlideOnce()
+  const [wasEditing, setWasEditing] = useState(false)
+  if (!!formOpen !== wasEditing) {
+    setWasEditing(!!formOpen)
+    if (!formOpen) placeReturn.slide()
+  }
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   // Whether the editor holds anything typed and not yet sent.
   const [changed, setChanged] = useState(false)
@@ -164,7 +177,9 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
 
   if (formOpen) {
     return (
-      <div ref={rootRef}>
+      // Keyed apart from the place's own view below, so each is drawn
+      // afresh and its slide runs.
+      <div ref={rootRef} key="editor" data-testid="place-editor" className={slides ? 'slide-in-forward' : undefined}>
         {/* A chevron alone (BackIconButton) rather than naming a
             destination: unlike "Back to list", which really does go to a
             different screen, this returns to the same place you were
@@ -199,7 +214,7 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   }
 
   return (
-    <div ref={rootRef} className="space-y-4 pb-2">
+    <div ref={rootRef} key="place" data-testid="place-view" className={`space-y-4 pb-2 ${slides && placeReturn.sliding ? 'slide-in-back' : ''}`} onAnimationEnd={placeReturn.onAnimationEnd}>
       {/* The chevron alone (Oct 15), in the top-left spot the editor's ‹
           takes, rather than "‹ Back to list" in words; screen readers
           still hear where it goes. */}

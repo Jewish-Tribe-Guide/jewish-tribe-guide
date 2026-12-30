@@ -8,7 +8,8 @@ import FindResources from '@/components/FindResources'
 import FindResourcesConnected from '@/components/FindResourcesConnected'
 import { useLocation } from '@/lib/locationContext'
 import { useSiteNavigation } from '@/lib/useSiteNavigation'
-import { isIOSWebKit, useNavTransitionProps } from '@/lib/navTransitions'
+import { useNavTransitionProps } from '@/lib/navTransitions'
+import { markHomeReveal } from '@/lib/homeRevealSignal'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import dynamic from 'next/dynamic'
@@ -91,22 +92,19 @@ export default function SlugScreen({
     listings,
     anchor,
     initialItemId,
-    // 'nav-back': this is specifically "return to the home grid," the exact
-    // reverse of a category card's own 'nav-forward' (see sections.tsx) —
-    // not the tab bar's Home button or the header logo, which stay
-    // untagged (see goHome's own doc for why). Mobile-only, same reasoning
-    // as Card's own tag — see navTransitions.ts. Also excludes iOS: unlike
-    // forward (whose only animation hook is the <ViewTransition> above,
-    // already iOS-safe), this transitionTypes value ALSO drives Landing's
-    // own hand-rolled .reveal-slide-back class via markHomeReveal() — a
-    // second, separate mechanism that isn't gated by useNavTransitionProps
-    // at all. Passing 'nav-back' here on iOS doesn't risk the crash (that
-    // needs the <ViewTransition>'s own enter+exit props, already stripped),
-    // but it did produce a visible inconsistency: forward correctly fading
-    // like everything else, back still sliding. See isIOSWebKit's own doc.
-    // Back when the screen behind is ours (search, Browse, home), up to
-    // home when it isn't (backOnSite.ts, Dec 14).
-    onUp: backOr(() => goHome({ transitionTypes: isMobile && !isIOSWebKit() ? ['nav-back'] : undefined })),
+    // Back to the home slides it back in on a phone, the reverse of a
+    // tile's way in (navTransitions.ts). The header's ‹ is the browser's
+    // own Back whenever the screen behind is ours (backOnSite.ts, Dec 14),
+    // and that carries no name for a transition, so the home is told a
+    // slide is coming just before it (markHomeReveal; Landing's
+    // `.reveal-slide-back`). Until Dec 29 only the fallback below said so,
+    // which is the rare case, so Back never slid.
+    onUp: backOr(
+      () => goHome({ transitionTypes: isMobile ? ['nav-back'] : undefined }),
+      () => {
+        if (isMobile) markHomeReveal()
+      },
+    ),
   }
 
   return (

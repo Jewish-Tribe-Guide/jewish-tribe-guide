@@ -700,29 +700,39 @@ body {
 ::view-transition-new(root) {
   animation: none;
 }
+/* The slide's timing, in one place (Dec 29). It was 400ms on ease-in-out
+   with a 210ms fade, chosen by eye in September: it crept at the start
+   and wasn't readable until it was nearly done, and measured, a place
+   took 0.47s to be fully there where it had taken 0.07s (the owner: "I
+   don't remember it being this slow"; "rushed"). Now as an iPhone's own
+   push is copied by the toolkits that publish their numbers (React
+   Navigation's spring, Ionic's curve): most of the way in the first
+   tenth of a second, easing to a stop, the arriving screen solid from
+   its first frame. The curve is the sheets' own. The screen being left
+   still fades as it goes, so the two are never seen crossing. */
+:root {
+  --slide-time: 350ms;
+  --slide-ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
 ::view-transition-old(.nav-forward) {
   --slide-offset: -100%;
   animation:
-    210ms ease-in both fade reverse,
-    400ms ease-in-out both slide reverse;
+    150ms ease-in both fade reverse,
+    var(--slide-time) var(--slide-ease) both slide reverse;
 }
 ::view-transition-new(.nav-forward) {
   --slide-offset: 100%;
-  animation:
-    210ms ease-out both fade,
-    400ms ease-in-out both slide;
+  animation: var(--slide-time) var(--slide-ease) both slide;
 }
 ::view-transition-old(.nav-back) {
   --slide-offset: 100%;
   animation:
-    210ms ease-in both fade reverse,
-    400ms ease-in-out both slide reverse;
+    150ms ease-in both fade reverse,
+    var(--slide-time) var(--slide-ease) both slide reverse;
 }
 ::view-transition-new(.nav-back) {
   --slide-offset: -100%;
-  animation:
-    210ms ease-out both fade,
-    400ms ease-in-out both slide;
+  animation: var(--slide-time) var(--slide-ease) both slide;
 }
 /* Landing's own stand-in for ::view-transition-new(.nav-back) above — see
    Landing.tsx's own `backReveal` state for why a real element needs this at
@@ -745,9 +755,23 @@ body {
    view-transition pseudo-element, and can't share a single selector. */
 .reveal-slide-back {
   --slide-offset: -100%;
-  animation:
-    210ms ease-out both fade,
-    400ms ease-in-out both slide;
+  animation: var(--slide-time) var(--slide-ease) both slide;
+}
+/* A screen stepped into on a phone without a change of page, and the one
+   stepped back to: a place opened from its list, Edit listing opened on
+   a place (Dec 29). The same fade and slide as the home and a category
+   have between them, as plain classes, since nothing navigates for the
+   browser's own transition to run on.
+   No fill, unlike the two above: left on after it ends, `translate: 0`
+   still makes the element the box that anything `fixed` inside it is
+   measured from, and Edit listing's pinned Send is inside a place's page. */
+.slide-in-forward {
+  --slide-offset: 100%;
+  animation: var(--slide-time) var(--slide-ease) slide;
+}
+.slide-in-back {
+  --slide-offset: -100%;
+  animation: var(--slide-time) var(--slide-ease) slide;
 }
 @keyframes slide {
   from { translate: var(--slide-offset); }
@@ -756,6 +780,12 @@ body {
 @keyframes fade {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+/* A thing fading away over what replaces it (a place over the Map's list).
+   Its own name: the same name with another direction doesn't start again. */
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
 }
 
 /* SiteHeader carries `viewTransitionName: 'site-header'` so it's captured as

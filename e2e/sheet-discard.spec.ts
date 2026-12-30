@@ -58,6 +58,8 @@ test('a pull down on a sheet with words typed asks, and the sheet stays where it
   await box.fill('Closed for good')
   await page.keyboard.press('Tab')
   const top = () => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().top))
+  // Once it has finished rising: the first sheet of a visit rises too now.
+  await expect.poll(() => sheet.evaluate((el) => el.getAnimations().length), 'come to rest').toBe(0)
   const before = await top()
 
   await pullDown(page)
