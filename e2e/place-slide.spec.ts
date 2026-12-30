@@ -79,11 +79,15 @@ test('a place opened by its own link doesn’t slide in: there was no list to co
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const first = (body.resources as { id: string }[])[0]
-  await page.goto(`/${community}/${category.id}/${first.id}`)
-  await ready(page)
-  await expect(page.getByTestId('listing-page')).toBeVisible()
-  await page.waitForTimeout(700)
-  expect(await slid(page)).toEqual([])
+  // Its own address, and the list's address with the place named on it
+  // (what a reload of a place opened from the list is).
+  for (const address of [`/${community}/${category.id}/${first.id}`, `/${community}/${category.id}?item=${first.id}`]) {
+    await page.goto(address)
+    await ready(page)
+    await expect(page.getByTestId('listing-page')).toBeVisible()
+    await page.waitForTimeout(700)
+    expect(await slid(page), address).toEqual([])
+  }
 })
 
 test('a computer’s place and editor don’t slide', { tag: '@desktop' }, async ({ page, request }) => {

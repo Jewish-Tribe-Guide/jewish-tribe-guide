@@ -678,9 +678,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const phonePage = isMobile && !!columnItem
   // A place opened from the list slides in on a phone, and the list
   // slides back in when it's left (Dec 29). Not a place the page opened
-  // on (its own link, a reload): there was no list to come from.
+  // on (its own link, a reload): there was no list to come from. So the
+  // list counts as seen only while the address names no place: a page
+  // opening on `?item=` has no place drawn for its first moment, and
+  // taking that for the list slid the place in on a reload (and moved the
+  // page under a test that had measured where it was; the full run,
+  // Dec 29).
   const [listSeen, setListSeen] = useState(false)
-  if (isMobile && !columnItem && !listSeen) setListSeen(true)
+  if (isMobile && !columnItem && !reopenItemId && !linkedItemId && !listSeen) setListSeen(true)
   const [placeOpened, setPlaceOpened] = useState(false)
   if (phonePage && listSeen && !placeOpened) setPlaceOpened(true)
   const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)

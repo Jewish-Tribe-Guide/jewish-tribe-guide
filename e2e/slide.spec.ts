@@ -52,6 +52,15 @@ for (const from of ['a tile', 'a Right now row'] as const) {
 
     const links = from === 'a tile' ? page.locator('a:has([data-testid="tile-name"])') : page.getByTestId('right-now-row')
     await expect(links.first()).toBeVisible()
+    // Once the page has come alive: a tile loads its page on a touch and
+    // says so (IntentLink), which it can't before then. A tap sooner is a
+    // plain link's, which nothing can slide; under a full run's load the
+    // tap sometimes came that soon.
+    const tile = page.locator('a:has([data-testid="tile-name"])').filter({ visible: true }).first()
+    await expect(async () => {
+      await tile.hover()
+      await expect(tile).toHaveAttribute('data-intent', '', { timeout: 500 })
+    }).toPass()
     const at = await links.evaluateAll((els, wanted) => els.findIndex((a) => (a as HTMLElement).offsetParent !== null && wanted.includes(new URL((a as HTMLAnchorElement).href).pathname)), [...lists])
     expect(at, `${from} that opens a category's list`).toBeGreaterThanOrEqual(0)
     await links.nth(at).click()
