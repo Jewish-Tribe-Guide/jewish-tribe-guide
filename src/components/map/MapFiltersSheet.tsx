@@ -57,7 +57,7 @@ export default function MapFiltersSheet(props: Props) {
   // list, and needed scrolling to reach (the owner, Dec 29).
   const foot = <ShowButton onClose={props.onClose} label={props.doneLabel ?? `Show ${props.count} place${props.count === 1 ? '' : 's'}`} />
   return isMobile ? (
-    <Sheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} size="half" foot={foot}>
+    <Sheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} size="content" foot={foot}>
       {body}
     </Sheet>
   ) : (

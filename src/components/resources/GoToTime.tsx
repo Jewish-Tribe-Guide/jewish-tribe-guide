@@ -73,7 +73,7 @@ export default function GoToTime({
         </svg>
       </button>
       {phone ? (
-        <Sheet isOpen={open} onClose={() => void setOpen(false)} title="Go to" size="content">
+        <Sheet isOpen={open} onClose={() => void setOpen(false)} title="Go to" size="content" bodyKeepsTouch>
           {body}
         </Sheet>
       ) : (

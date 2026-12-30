@@ -58,12 +58,14 @@ test('phone: lowered after scrolling, the sheet is only its line', { tag: '@mobi
   await handle.click()
   await handle.click()
   await expect(page.getByRole('button', { name: 'Expand nearby list' })).toBeVisible()
-  await expect.poll(async () => Math.round((await sheet.boundingBox())!.height), 'it has settled lowered').toBe(64)
+  // What shows of it: from its top to the foot of the map's box, which it
+  // is moved down through (the library moves the sheet; its own height
+  // doesn't change, as the hand-built one's did until Dec 29).
+  const boxFoot = () => sheet.evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().bottom)
+  await expect.poll(async () => Math.round((await boxFoot()) - (await sheet.boundingBox())!.y), 'it has settled lowered').toBe(64)
 
-  // The sheet clips what's below its handle, so: the list starts where
-  // the sheet ends. (Its own box keeps its bottom padding, clipped.)
-  const [s, l] = [(await sheet.boundingBox())!, (await list.boundingBox())!]
-  expect(l.y, 'none of the list shows under the line').toBeGreaterThanOrEqual(s.y + s.height - 0.5)
+  // The list starts where the map's box ends, so none of it shows.
+  expect((await list.boundingBox())!.y, 'none of the list shows under the line').toBeGreaterThanOrEqual((await boxFoot()) - 0.5)
 })
 
 test('computer: Back from a place puts the sidebar’s list where it was', { tag: '@desktop' }, async ({ page }) => {

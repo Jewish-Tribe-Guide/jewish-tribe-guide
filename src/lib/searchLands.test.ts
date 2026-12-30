@@ -190,9 +190,11 @@ describe('searchLines — where Enter goes', () => {
     })
   })
 
-  it('the guide itself: "how do I add" opens + Add, or the Add form of the kind named; anything else is About', () => {
+  it('the guide itself: "how do I add" opens + Add, on the kind named if one was; anything else is About', () => {
     expect(lines('how do I add a listing')).toEqual([expect.objectContaining({ kind: 'add', href: null })])
-    expect(lines('how do I add a restaurant')[0]).toMatchObject({ kind: 'add', href: '/philly/restaurant?form=create' })
+    // In place, on that kind: it was a link to the kind's page and an older
+    // form there, so the same question went two ways by its wording (Dec 29).
+    expect(lines('how do I add a restaurant')[0]).toMatchObject({ kind: 'add', href: null, addTo: 'restaurant' })
     expect(lines('what is this site')[0]).toMatchObject({ kind: 'about', href: '/philly/about' })
   })
 

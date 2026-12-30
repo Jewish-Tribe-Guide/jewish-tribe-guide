@@ -49,6 +49,9 @@ export type SearchLine = {
   /** Where it goes. Null for "+ Add", which opens the box in place, and for
    *  a home card that isn't a page (Patient & Family Support's form). */
   href: string | null
+  /** "+ Add" of one kind of place ("how do I add a restaurant"): the
+   *  category the box opens on, in place. */
+  addTo?: string
   categoryId?: string
   listing?: DirectoryResource
   /** A home card's id ("support"), for a line that opens it. */
@@ -362,7 +365,7 @@ export function searchLines(raw: string, ctx: LinesContext): SearchLine[] {
     const kind = result.categoryIds?.length === 1 ? categories.find((c) => c.id === result.categoryIds![0]) : undefined
     return [
       kind
-        ? { key: 'add', kind: 'add', title: `Add a ${kind.label.toLowerCase()} listing`, sub: 'Anyone can add one. An admin checks it first.', href: `${routes.slug(slug, kind.id)}?form=create` }
+        ? { key: 'add', kind: 'add', title: `Add a ${kind.label.toLowerCase()} listing`, sub: 'Anyone can add one. An admin checks it first.', href: null, addTo: kind.id }
         : { key: 'add', kind: 'add', title: 'Add to the guide', sub: 'Add a place, or correct one', href: null },
     ]
   }

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import AddressInput, { PinGlyph } from '@/components/intake/AddressInput'
 import LocationPinButton from '@/components/LocationPinButton'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import ActionDialog from '@/components/resources/ActionDialog'
 import { useOptionalCommunityRegion } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
@@ -239,9 +239,9 @@ export default function LocationControl({ controls }: Props) {
         <span className="hidden truncate desktop:block">{shown}</span>
       </LocationPinButton>
       {mobile ? (
-        <MobileSheet isOpen={open} onClose={() => setOpen(false)} title="Set location" action={done} draggable fit tall>
+        <Sheet isOpen={open} onClose={() => setOpen(false)} title="Set location" action={done} size="full">
           {list}
-        </MobileSheet>
+        </Sheet>
       ) : (
         // At the page's top level, not inside whatever holds the button:
         // the home's side column restyles every button within it (its

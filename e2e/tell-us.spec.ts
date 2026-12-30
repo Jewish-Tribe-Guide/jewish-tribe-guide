@@ -124,8 +124,12 @@ test.describe('the box on a phone', { tag: '@mobile' }, () => {
     await page.getByRole('dialog', { name: 'Tell us' }).getByLabel('Your message').fill('Acme on 5th has challah')
     await page.waitForTimeout(400)
     // Timed in the page: Playwright's own round trips are slower than the slide.
+    // With words typed it asks first (Dec 29, "Discard changes?"); Discard
+    // is what closes it.
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('alertdialog', { name: 'Discard changes?' })).toBeVisible()
     const shownAfter60ms = await page.evaluate(async () => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+      ;[...document.querySelectorAll<HTMLButtonElement>('[data-testid="sheet-discard"] button')].find((b) => b.textContent === 'Discard')!.click()
       await new Promise((r) => setTimeout(r, 60))
       return !!document.querySelector('[role=dialog][aria-label="Tell us"]')
     })

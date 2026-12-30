@@ -200,7 +200,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
       track('category_opened', { category: line.categoryId, source: 'search' })
     }
     if (line.href) return router.push(line.href)
-    if (line.kind === 'add') return openSiteAdd()
+    if (line.kind === 'add') return openSiteAdd(undefined, line.addTo)
     allCards?.find((c) => c.id === line.cardId)?.go()
   }
   const readInBackground = () => {

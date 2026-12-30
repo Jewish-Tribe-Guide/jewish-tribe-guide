@@ -5,6 +5,7 @@ import { useSheetInAddress } from '@/components/resources/useSheetInAddress'
 import dynamic from 'next/dynamic'
 import { OPEN_ADD, type OpenAddDetail } from '@/lib/addHere'
 import { useOptionalCommunitySlug, useContributions } from '@/lib/communityContext'
+import { useCategoriesIfAny } from '@/lib/contentContext'
 
 // The Tell us box behind the header's Tell us (HeaderAddButton), on a
 // phone and a computer alike, on every screen with the header: it opens
@@ -26,6 +27,10 @@ export default function SiteAddButton() {
   // "What's it called?": a search that found nothing.
   const [add, setAdd] = useState(false)
   const [query, setQuery] = useState<string | undefined>(undefined)
+  // The kind of place it opens on, "Add to Food", when the Add named one
+  // ("how do I add a restaurant" in search).
+  const [kindId, setKindId] = useState<string | undefined>(undefined)
+  const kind = useCategoriesIfAny()?.find((c) => c.id === kindId)
   // Kept on the page once opened, so it slides and fades away when closed,
   // as a listing does, instead of vanishing in one frame (the user, Oct 27).
   const [mounted, setMounted] = useState(false)
@@ -39,6 +44,7 @@ export default function SiteAddButton() {
       const detail = (e as CustomEvent<OpenAddDetail>).detail
       setAdd(!!detail?.add)
       setQuery(detail?.query)
+      setKindId(detail?.category)
       setOpen(true)
     }
     document.addEventListener(OPEN_ADD, onOpen)
@@ -48,7 +54,7 @@ export default function SiteAddButton() {
   if (!community || !contributions.add) return null
   return (
     <>
-      {mounted && <TellUsSheet isOpen={open} onClose={() => setOpen(false)} add={add} query={query} />}
+      {mounted && <TellUsSheet isOpen={open} onClose={() => setOpen(false)} add={add} query={query} category={add ? kind : undefined} />}
     </>
   )
 }

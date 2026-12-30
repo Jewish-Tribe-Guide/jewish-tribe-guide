@@ -737,13 +737,25 @@ describe('Landing — Shabbos times', () => {
 })
 
 describe('Landing — questions about the guide itself', () => {
-  it('"how do I add a restaurant" is its Add form, and lists no restaurants', async () => {
+  // Dec 29: this line was a link to the Food page and an older form there,
+  // where "how do I add a listing" opened the box. Both open the box now,
+  // in place; this one on its kind.
+  it('"how do I add a restaurant" opens + Add on Food, in place, and lists no restaurants', async () => {
     const food = makeCategory({ id: 'restaurant', label: 'Food', pluralLabel: 'Food' })
     const user = userEvent.setup()
-    renderLanding(undefined, { content: { categories: [food] } }, [makeListing({ id: 'r1', category: 'restaurant', name: 'Some Cafe' })])
-    await user.type(heroBox(), 'how do I add a restaurant')
-    expect(lineTexts()).toEqual(['Add a food listingAnyone can add one. An admin checks it first.'])
-    expect(screen.getAllByRole('link', { name: /Add a food listing/ })[0]).toHaveAttribute('href', '/test-community/restaurant?form=create')
+    const opened = vi.fn()
+    document.addEventListener('jpc:open-add', opened)
+    try {
+      renderLanding(undefined, { content: { categories: [food] } }, [makeListing({ id: 'r1', category: 'restaurant', name: 'Some Cafe' })])
+      await user.type(heroBox(), 'how do I add a restaurant')
+      expect(lineTexts()).toEqual(['Add a food listingAnyone can add one. An admin checks it first.'])
+      expect(screen.queryByRole('link', { name: /Add a food listing/ })).toBeNull()
+      await user.keyboard('{Enter}')
+      expect(opened).toHaveBeenCalledTimes(1)
+      expect((opened.mock.calls[0][0] as CustomEvent).detail).toEqual({ add: true, category: 'restaurant' })
+    } finally {
+      document.removeEventListener('jpc:open-add', opened)
+    }
   })
 
   it('"how do I add a listing" opens + Add', async () => {

@@ -1,5 +1,6 @@
 'use client'
 
+import type { HostedEditor } from './ListingEditor'
 import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, selectValues, type CategoryConfig } from '@/lib/categories'
@@ -130,10 +131,11 @@ type Props = {
   /** The Minyanim view's From time, from `?at=`. */
   initialDaveningTime?: string
   onUp: () => void
-  /** Unused since Oct 5: every Add on the page opens the "+ Add" box. Still
-   *  handed in by FindResources, whose `?form=create` links open the older
-   *  add (ListingAdd); both go when those links move to the box. */
-  onAdd?: () => void
+  /** The address asked for Add (`?form=create`: a link from search, the
+   *  admin's Reports, an old bookmark). The page's box opens on "Add to
+   *  <page>", and `onAddTaken` takes the ask out of the address. */
+  addAsked?: boolean
+  onAddTaken?: () => void
   onEdit: (item: DirectoryResource) => void
   /** Pushes the search text / "Open now" toggle into the URL (`?q=`,
    *  `?openNow=`) as they change, so a search + filter combination is a
@@ -149,7 +151,7 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, onEdit, onParamsChange }: Props) {
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, addAsked = false, onAddTaken, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -674,6 +676,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   // Arriving with `?item=` (a reload, Forward after one, the home search's
   // answer): on a phone that listing is a page as well, not a sheet.
   useEffect(() => {
@@ -700,6 +703,16 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const shownItem = openDialogItemId ? (items.find((i) => i.id === openDialogItemId) ?? null) : null
   const tellUs = () => (shownItem ? tellAbout(shownItem) : tellWrite())
   useAddHere(canAdd, tellUs)
+  // A link asked for Add (`?form=create`): the box opens on "Add to
+  // <page>", once, and the ask leaves the address so Back from the box
+  // doesn't open it again.
+  const takeAddAsked = useEffectEvent(() => {
+    onAddTaken?.()
+    if (canAdd) tellAdd('')
+  })
+  useEffect(() => {
+    if (addAsked) takeAddAsked()
+  }, [addAsked])
   // Before the page has measured the screen (isMobile starts false), a
   // listing's own link draws both its pages and CSS picks: a phone's
   // first paint was the computer's column under the list's photo and
@@ -806,11 +819,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // the list); in the Minyanim view, which it names, Synagogues (Oct 6: it
   // was a second "‹ Synagogues" under the header).
   const minyanimTitle = 'Minyanim by time'
+  // Edit listing on a phone's listing page: the header is the editor's
+  // title and Back, alone (the owner, Dec 29).
+  const editingPage = phonePage ? pageEditor : null
   useSetScreenHeader(
     true,
-    category.pluralLabel,
-    phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
-    { named: phonePage },
+    editingPage ? editingPage.title : category.pluralLabel,
+    editingPage ? editingPage.back : phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
+    { named: phonePage && !editingPage, task: !!editingPage },
   )
   // A computer's opened listing. It had the top of the page (Oct 6, B), and
   // from Nov 15 no photo either; now (board W10 A, the user, Nov 15: "without
@@ -1040,14 +1056,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           {linkedUnmeasured ? (
             <>
               <div className="desktop:hidden">
-                <ListingColumn phone {...columnProps!} />
+                <ListingColumn phone {...columnProps!} onEditor={setPageEditor} />
               </div>
               <div className="hidden desktop:block">
                 <ListingColumn phone={false} {...columnProps!} />
               </div>
             </>
           ) : (
-            <ListingColumn phone={phonePage} {...columnProps!} />
+            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} />
           )}
           </NextMinyans>
         </div>

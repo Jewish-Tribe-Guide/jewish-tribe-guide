@@ -3,11 +3,10 @@
 import { useCommunityPlace } from '@/lib/communityContext'
 import { useRef, useState } from 'react'
 import ResourceLoader from '@/components/resources/ResourceLoader'
-import ListingAdd from '@/components/resources/ListingAdd'
 import dynamic from 'next/dynamic'
 import type { EditorStep } from '@/components/resources/ListingEditor'
 import ActionDialog from '@/components/resources/ActionDialog'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import ZmanimCard from '@/components/ZmanimCard'
 import { pickedTime } from '@/components/ZmanimBody'
 import UpButton from '@/components/UpButton'
@@ -23,10 +22,9 @@ import type { ParamsOpts } from '@/components/resources/GenericDirectory'
 // category page's first download (Nov 22), for a screen few visitors open.
 const ListingEditor = dynamic(() => import('@/components/resources/ListingEditor'), { loading: () => null })
 
-// A pending add/edit action on a listing within the current category.
-type ListingAction =
-  | { mode: 'create' }
-  | { mode: 'edit'; listing: DirectoryResource }
+// A pending edit of a listing within the current category. Adding one is
+// the page's Tell us box (GenericDirectory), `?form=create` included.
+type ListingAction = { mode: 'edit'; listing: DirectoryResource }
 
 export type FindResourcesProps = {
   /** Which resource view is open — a category id, or one of the curated pages
@@ -185,17 +183,14 @@ export default function FindResources({
   // the edit form still says; it opens the edit form, where "This place is
   // closed or shouldn't be listed" now lives.
   //
-  // 'create' deep-links straight in with no listing to resolve first —
-  // unlike edit, which needs `reopenItemId` to look one up. This is
-  // what lets the home screen's Add picker (UpdateListingsCard)
-  // land directly on the create form via `?form=create`, the same way a
-  // search result's Edit button already deep-links into those.
+  // `?form=create` is a link's way of asking for Add (search's answer to
+  // "how do I add a restaurant", the admin's Reports, old bookmarks). It
+  // opened an add form of this page's own until Dec 29; it opens the
+  // page's Tell us box on "Add to <page>" now, as the page's own Add does,
+  // and leaves the address once it has.
+  const addAsked = formParam === 'create'
   const actionFromUrl: ListingAction | null =
-    formParam === 'create'
-      ? { mode: 'create' }
-      : (formParam === 'edit' || formParam === 'report') && deepLinkListing
-        ? { mode: 'edit', listing: deepLinkListing }
-        : null
+    (formParam === 'edit' || formParam === 'report') && deepLinkListing ? { mode: 'edit', listing: deepLinkListing } : null
 
   // The listing being edited, AND whether the form is open at
   // all — both live in this one piece of local state now, seeded from the
@@ -252,6 +247,9 @@ export default function FindResources({
   // A row of the editor open (or a minyan, a person in one): its title,
   // and Back closes it (Oct 11).
   const [editorStep, setEditorStep] = useState<EditorStep | null>(null)
+  // On a phone the editor's Send is in the sheet's foot, under what
+  // scrolls (the owner, Dec 29: it showed only on scrolling to it).
+  const [sendSlot, setSendSlot] = useState<HTMLElement | null>(null)
   const editTitle = editorStep?.title ?? (removalOpen && action?.mode === 'edit' ? `Ask to remove ${action.listing.name}` : 'Edit listing')
   const editBack = editorStep ? editorStep.back : removalOpen ? () => setRemovalOpen(false) : undefined
 
@@ -259,7 +257,7 @@ export default function FindResources({
   // component immediately with the new value, before anything is painted, so
   // a deep-linked form (?form=create) mounts the widget in its very first
   // committed render.
-  if (!turnstileWanted && (action?.mode === 'create' || action?.mode === 'edit')) {
+  if (!turnstileWanted && action?.mode === 'edit') {
     setTurnstileWanted(true)
   }
 
@@ -302,7 +300,7 @@ export default function FindResources({
         // collapsed row's Edit — cancelled — silently expanded into the full
         // detail dialog anyway, both dialogs open the whole time behind the
         // one actually visible.
-        ...(act.mode === 'edit' ? { item: act.listing.id } : {}),
+        item: act.listing.id,
       },
       { replace: true },
     )
@@ -321,7 +319,7 @@ export default function FindResources({
     setParams(
       {
         form: null,
-        ...(action?.mode === 'edit' ? { item: null } : {}),
+        ...(action ? { item: null } : {}),
       },
       // The router told, so a link back to ?form= is a change (above).
       { replace: true, router: true },
@@ -386,7 +384,8 @@ export default function FindResources({
           initialDaveningTime={initialDaveningTime}
           onUp={onUp}
           upLabel="Home"
-          onAdd={() => openAction({ mode: 'create' })}
+          addAsked={addAsked}
+          onAddTaken={() => setParams({ form: null }, { replace: true, router: true })}
           onEdit={(listing) => openAction({ mode: 'edit', listing })}
           onParamsChange={setParams}
         />
@@ -394,27 +393,18 @@ export default function FindResources({
             open) already narrows correctly against `isMobile` here —
             re-checked per-branch below only because TypeScript can't carry
             that narrowing through sibling JSX on its own. */}
-        {/* Add: find the place on Google, then finish it in the listing's
-            own shape — the same editor Suggest an edit uses. See ListingAdd. */}
-        <ListingAdd
-          category={category}
-          listings={listings ?? []}
-          isMobile={isMobile}
-          isOpen={action?.mode === 'create'}
-          onClose={goToCategoryList}
-          sharedTurnstile={sharedTurnstile}
-        />
         {isMobile ? (
           <>
             {/* draggable on both: a consistent grab-anywhere, slide-to-dismiss
                 feel across Add and Edit, so they read as one shell rather
                 than one having a nicer sheet than the other. */}
-            <MobileSheet
+            <Sheet
               isOpen={action?.mode === 'edit'}
               onClose={goToCategoryList}
               title={editTitle}
               onBack={editBack}
-              draggable
+              size="half"
+              footRef={setSendSlot}
             >
               {action?.mode === 'edit' && (
                 <ListingEditor
@@ -425,9 +415,10 @@ export default function FindResources({
                   removalOpen={removalOpen}
                   onRemovalOpenChange={setRemovalOpen}
                   onStep={setEditorStep}
+                  sendSlot={sendSlot}
                 />
               )}
-            </MobileSheet>
+            </Sheet>
           </>
         ) : (
           <>

@@ -44,7 +44,8 @@ type Props = {
    *  index there), "All resources" on desktop (a separate index page). See
    *  FindResources' upToAllResources, which this mirrors. */
   upLabel?: string
-  onAdd: () => void
+  addAsked?: boolean
+  onAddTaken?: () => void
   onEdit: (item: DirectoryResource) => void
   /** Pushes search/openNow changes into the URL — see GenericDirectory's own doc. */
   onParamsChange?: (changes: Record<string, string | null>, opts?: ParamsOpts) => void
@@ -52,7 +53,7 @@ type Props = {
 
 // Every category renders via the generic, hint-driven card renderer (badges,
 // filters, kosher-item tags + search, and upvotes — all from category config).
-export default function ResourceLoader({ category, items, anchor, reopenItemId, linkedItemId, reopenMatch, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, upLabel = 'All resources', onAdd, onEdit, onParamsChange }: Props) {
+export default function ResourceLoader({ category, items, anchor, reopenItemId, linkedItemId, reopenMatch, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, upLabel = 'All resources', addAsked, onAddTaken, onEdit, onParamsChange }: Props) {
   const title = category.pluralLabel
 
   // Extract a stable dep from the anchor object (anchor itself is re-created
@@ -116,6 +117,6 @@ export default function ResourceLoader({ category, items, anchor, reopenItemId, 
   const addressPrompt = !anchor.label && category.hasAddress !== false
 
   return (
-    <GenericDirectory category={category} items={withDistance} anchorLabel={anchorLabel} addressPrompt={addressPrompt} reopenItemId={reopenItemId} linkedItemId={linkedItemId} reopenMatch={reopenMatch} initialSearch={initialSearch} initialOpenNow={initialOpenNow} initialFilters={initialFilters} openMinyanimView={openMinyanimView} initialDaveningDay={initialDaveningDay} initialDaveningTime={initialDaveningTime} onUp={onUp} onAdd={onAdd} onEdit={onEdit} onParamsChange={onParamsChange} />
+    <GenericDirectory category={category} items={withDistance} anchorLabel={anchorLabel} addressPrompt={addressPrompt} reopenItemId={reopenItemId} linkedItemId={linkedItemId} reopenMatch={reopenMatch} initialSearch={initialSearch} initialOpenNow={initialOpenNow} initialFilters={initialFilters} openMinyanimView={openMinyanimView} initialDaveningDay={initialDaveningDay} initialDaveningTime={initialDaveningTime} onUp={onUp} addAsked={addAsked} onAddTaken={onAddTaken} onEdit={onEdit} onParamsChange={onParamsChange} />
   )
 }

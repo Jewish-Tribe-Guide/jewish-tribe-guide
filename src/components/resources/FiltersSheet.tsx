@@ -100,9 +100,12 @@ export default function FiltersSheet(props: Props) {
   // Dec 6). On a line of its own under the title it left an empty gap
   // there whenever nothing was on.
   const clear = !all && anyOn ? <ClearAll onClick={props.onClearAll} /> : null
+  // As tall as what it holds, up to the whole screen (the owner, Dec 29):
+  // at half it cut the chips off and the first thing to do was pull it
+  // up, with nothing behind it to watch; Show says what the choices leave.
   // Drags down to close, like the phone's other sheets (Oct 6).
   return isMobile ? (
-    <Sheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} size="half" foot={foot}>
+    <Sheet isOpen={isOpen} onClose={onClose} title={title} onBack={back} action={clear} size="content" foot={foot}>
       {body}
     </Sheet>
   ) : (

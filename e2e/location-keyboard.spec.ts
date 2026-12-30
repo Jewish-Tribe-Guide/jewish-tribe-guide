@@ -12,6 +12,11 @@ import { defaultCommunity, ready } from './helpers'
 // keyboard changes, the visual viewport's height, and checks the real
 // layout: with it up, the list can be scrolled until its last row is above
 // the keys. The last word is the owner's phone.
+//
+// Dec 29: the sheet is the library's now, and the room is the library's
+// to make (its keyboard handling, for the box being typed in), where the
+// old sheet added a spacer of its own. So this asks what a visitor gets,
+// not how: the box in use, the keys up, the last row reachable.
 const KEYBOARD_PX = 340
 
 test('Set location: with the keyboard up, the list scrolls its last row above the keys', { tag: '@mobile' }, async ({ page }) => {
@@ -64,11 +69,17 @@ test('Set location: with the keyboard up, the list scrolls its last row above th
   const before = await lastRowBottomAtEnd()
   expect(before.bottom, 'the last row is where the keyboard will be').toBeGreaterThan(before.screen - KEYBOARD_PX)
 
+  // The keys come up for the box being typed in.
+  await page.getByRole('dialog', { name: 'Set location' }).getByRole('combobox').or(page.getByRole('dialog', { name: 'Set location' }).getByRole('searchbox')).or(page.getByRole('dialog', { name: 'Set location' }).getByRole('textbox')).first().focus()
+  const room = () => list.evaluate((el) => {
+    const scroller = el.closest('.overflow-y-auto') as HTMLElement
+    return scroller.scrollHeight - scroller.clientHeight
+  })
+  const roomBefore = await room()
   await page.evaluate((px) => (window as unknown as { raiseKeyboard: (px: number) => void }).raiseKeyboard(px), KEYBOARD_PX)
-  await expect(page.getByTestId('sheet-keyboard-room')).toHaveCount(1)
   await expect.poll(async () => (await lastRowBottomAtEnd()).bottom).toBeLessThanOrEqual(before.screen - KEYBOARD_PX)
 
   // The keyboard gone, so is the room made for it.
   await page.evaluate(() => (window as unknown as { raiseKeyboard: (px: number) => void }).raiseKeyboard(0))
-  await expect(page.getByTestId('sheet-keyboard-room')).toHaveCount(0)
+  await expect.poll(room).toBeLessThanOrEqual(roomBefore + 1)
 })

@@ -1,6 +1,8 @@
 'use client'
 
+import { useUnsentInSheet } from '@/components/sheetUnsent'
 import { useCallback, useMemo, useRef, useState, type ComponentProps } from 'react'
+import { createPortal } from 'react-dom'
 import type { DirectoryResource } from '@/types'
 import { fieldIsVisible, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { isMinyanim, type Minyan } from '@/lib/davening'
@@ -14,7 +16,7 @@ import Honeypot from '@/components/Honeypot'
 import TurnstileWidget from '@/components/TurnstileWidget'
 import { CheckIcon } from '@/components/icons'
 import ActionDialog from './ActionDialog'
-import MobileSheet from './MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import { DetailFieldInput } from './DetailFieldInput'
 import { EruvSayInput } from './EruvStatus'
 import { useListingDraft } from './useListingDraft'
@@ -86,17 +88,21 @@ export default function BoxEditSheet({
   const onEditorStep = useCallback((step: EditorStep | null) => onStep(step?.title ? { title: step.title, back: step.back } : null), [onStep])
   const title = stepTitle ?? edit?.title ?? ''
   const onBack = stepTitle ? () => stepBack.current() : undefined
+  // On a phone Send is in the sheet's foot, under what scrolls (the owner,
+  // Dec 29: it ended the form and showed only on scrolling to it).
+  const [sendSlot, setSendSlot] = useState<HTMLElement | null>(null)
+  const slot = isMobile ? sendSlot : null
   const body =
     edit &&
     (edit.rows ? (
-      <ListingEditor key={edit.title} item={item} category={category} onlyRows={edit.rows} onClose={onClose} onStep={onEditorStep} preset={edit.preset} adminSave={edit.save} />
+      <ListingEditor key={edit.title} item={item} category={category} onlyRows={edit.rows} onClose={onClose} onStep={onEditorStep} preset={edit.preset} adminSave={edit.save} sendSlot={slot} />
     ) : (
-      <BoxEditor key={edit.title} item={item} category={category} edit={edit} onClose={onClose} onEditElse={onEditElse} onStep={onStep} />
+      <BoxEditor key={edit.title} item={item} category={category} edit={edit} onClose={onClose} onEditElse={onEditElse} onStep={onStep} sendSlot={slot} />
     ))
   return isMobile ? (
-    <MobileSheet isOpen={!!edit} onClose={onClose} title={title} onBack={onBack}>
+    <Sheet isOpen={!!edit} onClose={onClose} title={title} onBack={onBack} size="content" footRef={setSendSlot}>
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
     <ActionDialog isOpen={!!edit} onClose={onClose} title={title} onBack={onBack}>
       {body}
@@ -111,12 +117,15 @@ export function BoxEditor({
   onClose,
   onEditElse,
   onStep = () => {},
+  sendSlot = null,
 }: {
   item: DirectoryResource
   category: CategoryConfig
   edit: BoxEdit
   onClose: () => void
   onEditElse?: () => void
+  /** Where Send goes when the host keeps it outside what scrolls. */
+  sendSlot?: HTMLElement | null
   /** A shul's one minyan opened, for the sheet's title and Back. */
   onStep?: (step: { title: string; back: () => void } | null) => void
 }) {
@@ -177,6 +186,8 @@ export function BoxEditor({
     edit.fields,
   )
   const nothing = changes.length === 0
+  // In a phone's sheet: it asks before a stray tap closes it over these.
+  useUnsentInSheet(!nothing && !sender.done && !sender.submitting)
 
   if (sender.done) {
     return (
@@ -211,11 +222,14 @@ export function BoxEditor({
       ))}
     </ul>
   )
-  const sendButton = (label: string) => (
-    <button type="button" onClick={send} disabled={nothing || sender.submitting || verifying} className={SUBMIT_PILL}>
-      {sender.submitting ? (save ? 'Saving…' : 'Sending…') : nothing ? 'No changes yet' : verifying ? 'Verifying…' : (save?.label ?? label)}
-    </button>
-  )
+  const sendButton = (label: string) => {
+    const button = (
+      <button type="button" onClick={send} disabled={nothing || sender.submitting || verifying} className={SUBMIT_PILL}>
+        {sender.submitting ? (save ? 'Saving…' : 'Sending…') : nothing ? 'No changes yet' : verifying ? 'Verifying…' : (save?.label ?? label)}
+      </button>
+    )
+    return sendSlot ? createPortal(button, sendSlot) : button
+  }
 
   return (
     <div className="space-y-4" data-testid="box-edit">

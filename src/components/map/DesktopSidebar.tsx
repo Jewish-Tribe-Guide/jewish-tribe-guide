@@ -29,6 +29,9 @@ export function DesktopSidebar({
 }) {
   return (
     <aside
+      // Raised over the map, as the phone's sheet is: in dark mode what is
+      // in it sits on its grey, boxes a step lighter (globals.css).
+      data-raised
       className={`hidden flex-col overflow-hidden bg-white desktop:absolute desktop:inset-y-0 desktop:left-0 desktop:z-30 desktop:flex desktop:min-h-0 desktop:shadow-xl ${
         sidebarVisible ? 'desktop:border-r desktop:border-slate-200' : ''
       }`}

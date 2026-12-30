@@ -1,5 +1,6 @@
 'use client'
 
+import { useUnsentInSheet } from '@/components/sheetUnsent'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import Link from 'next/link'
@@ -84,7 +85,9 @@ function splitBoxStep(step: string | undefined): [string | undefined, string | u
 /** An editor whose host draws its way back (the desktop map's sidebar, in
  *  its search box): one step back, what that step is called, and whether
  *  anything's been changed and not yet sent. */
-export type HostedEditor = { back: () => void; label: string; changed: boolean }
+/** `title`: what the screen is called now ("Edit listing", an open row's
+ *  name, "Ask to remove <name>"), for a host that draws the header. */
+export type HostedEditor = { back: () => void; label: string; changed: boolean; title: string }
 
 type Props = {
   /** The listing being edited. Omitted, the editor adds a new one, starting
@@ -561,6 +564,8 @@ export default function ListingEditor({
   useEffect(() => {
     onHasChanges?.(hasChanges)
   }, [hasChanges, onHasChanges])
+  // In a phone's sheet: it asks before a stray tap closes it over these.
+  useUnsentInSheet(hasChanges && !sender.submitting)
   // Adding: what a listing can't go without, the same rules the server
   // applies (resourceStore's validateSubmission), so Send is never on for
   // something that would be refused.
@@ -812,21 +817,20 @@ export default function ListingEditor({
               </button>
               {adminSave.beside}
             </div>
-          ) : canRequestRemoval && !adminSave ? (
-            <div className="space-y-2.5">
-              <button type="button" onClick={send} disabled={nothingToSend || sender.submitting || verifying} className={SUBMIT_PILL}>
-                {sendLabel}
-              </button>
-              <button type="button" onClick={() => setRemovalOpen(true)} className={ASK_REMOVE_PILL} data-testid="ask-to-remove">
-                Ask to remove it
-              </button>
-            </div>
           ) : (
             <button type="button" onClick={send} disabled={nothingToSend || sender.submitting || verifying} className={SUBMIT_PILL}>
               {sendLabel}
             </button>
           ),
         )}
+      {/* The last thing in the form, never in a host's foot with Send: a
+          rare thing to ask, and beside Send in a phone sheet's foot the two
+          took a third of the screen (Dec 29). */}
+      {!hosted && canRequestRemoval && !adminSave && (
+        <button type="button" onClick={() => setRemovalOpen(true)} className={ASK_REMOVE_PILL} data-testid="ask-to-remove">
+          Ask to remove it
+        </button>
+      )}
     </div>
   )
 
@@ -1110,7 +1114,9 @@ export default function ListingEditor({
   ) : null
 
   return (
-    <div ref={rootRef} className="space-y-4">
+    // Room under the last thing in the form where Send is pinned in a
+    // host's foot, so "Ask to remove it" never sits flush against it.
+    <div ref={rootRef} className={`space-y-4 ${sendSlot ? 'pb-6' : ''}`}>
       {challenged && <Honeypot value={sender.honeypot} onChange={sender.setHoneypot} />}
       {titleSlot && (!creating || stepTitle || removalOpen) && createPortal(title, titleSlot)}
       {asideSlot && rowScreen && !child && !removalOpen && rowAside && row && createPortal(rowAside(row), asideSlot)}

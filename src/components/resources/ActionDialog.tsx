@@ -14,15 +14,6 @@ type Props = {
   /** Shows Back, a chevron before the title, for a step inside the dialog
    *  (the "+ Add" box's own steps). */
   onBack?: () => void
-  /** The listing-shaped layout Add takes: a listing's width, the title
-   *  centred between Back and Close, and the send button floating under
-   *  the dialog rather than inside it. */
-  listingShaped?: {
-    /** Shows Back, which steps back within the dialog (Add's search). */
-    onBack?: () => void
-    /** Receives the element under the dialog the send button goes into. */
-    setSendSlot: (el: HTMLElement | null) => void
-  }
   /** A line under the title, which is then drawn large (MobileSheet's
    *  `lead`). */
   lead?: ReactNode
@@ -39,7 +30,7 @@ type Props = {
  *
  *  Backdrop click and Escape both close it, and body scroll locks while
  *  open. */
-export default function ActionDialog({ isOpen, onClose, title, children, onBack: stepBack, listingShaped, lead, action }: Props) {
+export default function ActionDialog({ isOpen, onClose, title, children, onBack: stepBack, lead, action }: Props) {
   useBodyScrollLock(isOpen)
   const backdrop = useBackdropClose(onClose)
   const dialogRef = useDialogFocus(isOpen)
@@ -67,37 +58,6 @@ export default function ActionDialog({ isOpen, onClose, title, children, onBack:
       </svg>
     </button>
   )
-
-  // Destructured, not read through the object: the React Compiler's lint
-  // takes any object passed to `ref` for a ref, and every other read of it
-  // for a read during render.
-  const { onBack, setSendSlot } = listingShaped ?? {}
-
-  if (listingShaped) {
-    return (
-      <div
-        className="overlay-in fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40"
-        {...backdrop}
-        role="presentation"
-      >
-        {/* The same box as the listing dialog: max-w-md, and a max height
-            that leaves room for the send button hanging below it. */}
-        <div ref={dialogRef} className="relative w-full max-w-md" role="dialog" aria-modal="true" aria-label={title}>
-          <div className="dialog-in flex max-h-[calc(85vh-4.5rem)] w-full flex-col rounded-xl border border-slate-200 bg-white shadow-xl">
-            <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-6 py-5">
-              <div className="min-w-0 flex-1">
-                {onBack && <BackIconButton onClick={onBack} />}
-              </div>
-              <h2 className="min-w-0 truncate text-center text-lg font-semibold text-slate-900">{title}</h2>
-              <div className="flex min-w-0 flex-1 justify-end">{closeButton}</div>
-            </div>
-            <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
-          </div>
-          <div ref={setSendSlot} className="pointer-events-none absolute inset-x-0 top-full mt-3 flex [&>*]:pointer-events-auto" />
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div
