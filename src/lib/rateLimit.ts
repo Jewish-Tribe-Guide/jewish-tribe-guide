@@ -30,6 +30,15 @@ const redis = hasUpstash ? Redis.fromEnv() : null
 // at all. The per-visitor limits keep counting in memory; the shared
 // ceilings refuse. Either way it is reported, once per instance.
 const live = () => process.env.VERCEL_ENV === 'production'
+
+// The browser tests' own server counts nothing (RATE_LIMIT=off, set where
+// that server is started: playwright.config.ts). Every test's browser comes
+// from the one machine with no address of its own, so some six hundred
+// tests shared a single visitor's allowance, and now and then one was
+// refused: the zmanim page then read "Zmanim are unavailable right now" (a
+// 429 in the test's own recording, twice in seven whole runs, Dec 30).
+// Never on the live site, whatever is set there.
+const off = () => process.env.RATE_LIMIT === 'off' && !live()
 let reportedMissing = false
 function reportMissingUpstash() {
   if (reportedMissing) return
@@ -96,6 +105,7 @@ export async function rateLimit(
   name: string,
   opts: { limit: number; windowSec: number },
 ): Promise<Decision> {
+  if (off()) return { ok: true }
   const key = `${name}:${clientIp(request)}`
   const { limit, windowSec } = opts
 
@@ -117,6 +127,7 @@ export async function rateLimit(
  *  number's forwards (Meta's servers make every request, so the address
  *  says nothing). Same limiter, the caller's key. */
 export async function limitFor(name: string, key: string, opts: { limit: number; windowSec: number }): Promise<Decision> {
+  if (off()) return { ok: true }
   const k = `${name}:${key}`
   if (redis) {
     try {
