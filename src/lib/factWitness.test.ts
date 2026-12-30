@@ -69,6 +69,13 @@ describe('factWitness', () => {
     expect(factWitness(place({ kind: 'Dairy', confirmedAt: '2026-08-01T12:00:00Z' }), eats, 'kind')).toEqual({ who: 'unknown', at: '2026-08-01T12:00:00Z' })
   })
 
+  it('a date an admin’s approval gave is the admin’s', () => {
+    const at = '2026-12-28T15:00:00Z'
+    expect(factWitness(place({ kind: 'Dairy', confirmedAt: at, confirmedBy: { by: 'admin', at } }), eats, 'kind')).toEqual({ who: 'person', by: 'admin', at })
+    // One left from an earlier approval, under a later date nobody is known to have given: not theirs.
+    expect(factWitness(place({ kind: 'Dairy', confirmedAt: at, confirmedBy: { by: 'admin', at: '2026-10-01T00:00:00Z' } }), eats, 'kind')).toEqual({ who: 'unknown', at })
+  })
+
   it('a date an outside source once gave the whole listing speaks for no fact', () => {
     const at = '2026-09-01T07:00:00Z'
     expect(factWitness(place({ kind: 'Dairy', confirmedAt: at, confirmedFrom: { from: 'Made-up Vaad', at } }), eats, 'kind')).toBeNull()
@@ -83,5 +90,30 @@ describe('factsOf', () => {
   it('every fact a place holds, and none it doesn’t', () => {
     const grill = place({ kind: 'Dairy', website: '', supervision: [] })
     expect(factsOf(grill, eats).map((f) => f.key)).toEqual(['address', 'phone', 'kind'])
+  })
+})
+
+// Design step 3, part 2: a check that dates a box says which of its
+// fields it read, and its date speaks for those alone.
+describe('factWitness, when a check says what it read', () => {
+  const at = '2026-12-28T07:01:00Z'
+  const email = { ...eats, detailFields: [...eats.detailFields, { key: 'email', type: 'text', label: 'Email' }] } as unknown as CategoryConfig
+
+  it('the contact box’s date is the phone’s the page gave, and not the address’s', () => {
+    const grill = place({ email: 'grill@example.org', sectionConfirmed: { contact: at }, sectionFrom: { contact: { from: 'their website', at, facts: ['phone', 'email'] } } })
+    expect(factWitness(grill, email, 'phone')).toEqual({ who: 'check', name: 'their website', at })
+    expect(factWitness(grill, email, 'email')).toEqual({ who: 'check', name: 'their website', at })
+    expect(factWitness(grill, email, 'address')).toBeNull()
+  })
+
+  it('a fact it didn’t read keeps the date a person gave the listing', () => {
+    const edited = '2026-10-03T12:00:00Z'
+    const grill = place({ confirmedAt: edited, confirmedBy: { by: 'edit', at: edited }, sectionConfirmed: { contact: at }, sectionFrom: { contact: { from: 'their website', at, facts: ['phone'] } } })
+    expect(factWitness(grill, email, 'address')).toEqual({ who: 'person', by: 'edit', at: edited })
+  })
+
+  it('a date from before checks said what they read still speaks for its whole box', () => {
+    const grill = place({ sectionConfirmed: { contact: at }, sectionFrom: { contact: { from: 'their website', at } } })
+    expect(factWitness(grill, email, 'address')).toEqual({ who: 'check', name: 'their website', at })
   })
 })

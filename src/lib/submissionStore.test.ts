@@ -2089,7 +2089,10 @@ describe('approveSubmission: activity log and grocery item dates', () => {
       await approveSubmission('sub-1')
       const details = lastCallArg(resource.insert).details
       expect((details.sectionConfirmed as Record<string, string>).contact).toBe(details.confirmedAt)
-      expect((details.sectionFrom as Record<string, unknown>).contact).toEqual({ from: 'BZBI', at: details.confirmedAt })
+      // With the fields the calendar gave (design step 3).
+      expect((details.sectionFrom as Record<string, unknown>).contact).toEqual({ from: 'BZBI', at: details.confirmedAt, facts: expect.arrayContaining(['when']) })
+      // Its own date is the admin's who approved it, and says so.
+      expect(details.confirmedBy).toEqual({ by: 'admin', at: details.confirmedAt })
     })
 
     it('a moved time dates it too; one the admin fixed first doesn’t', async () => {
@@ -2105,6 +2108,25 @@ describe('approveSubmission: activity log and grocery item dates', () => {
       mockGetCategoryById.mockResolvedValue(events)
       await approveSubmission('sub-1')
       expect(lastCallArg(resource.update).details.sectionFrom).toBeUndefined()
+    })
+
+    // Design step 3: who gave the listing its date is always recorded.
+    it('a person’s change is theirs; a source’s edit is the source’s; neither is put down to the admin', async () => {
+      const existing = { id: 'res-1', category: 'events', name: 'Test Shul', anchor_id: 'community', address: '123 Main St', phone: '215-555-0100', details: { when: when('19:00'), d: 'Latkes', confirmedBy: { by: 'admin', at: '2026-10-01T00:00:00Z' } } }
+      const change = (extra: Record<string, unknown>) =>
+        baseSubmission({ operation: 'update', target_id: 'res-1', payload: listingPayload({ category: 'events', details: { when: when('20:00'), d: 'Latkes' }, ...extra } as never) as unknown as Record<string, unknown> })
+      let resource = mockFlow(change({}), existing)
+      mockGetCategoryById.mockResolvedValue(events)
+      await approveSubmission('sub-1')
+      let details = lastCallArg(resource.update).details
+      expect(details.confirmedBy).toEqual({ by: 'edit', at: details.confirmedAt })
+
+      resource = mockFlow(change({ source }), existing)
+      mockGetCategoryById.mockResolvedValue(events)
+      await approveSubmission('sub-1')
+      details = lastCallArg(resource.update).details
+      expect(details.confirmedFrom).toEqual({ from: 'BZBI', at: details.confirmedAt })
+      expect(details.confirmedBy).toBeUndefined()
     })
 
     it('a change only to its About dates no box', async () => {

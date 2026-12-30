@@ -377,7 +377,8 @@ describe('submissionStore (integration)', () => {
     pendingSubmissionIds.push(named.id)
     await approveSubmission(named.id)
     const { data: dated } = await getAdminClient().from('resource').select('details').eq('id', created!.id).single()
-    expect(dated!.details.sectionFrom?.contact).toEqual({ from: name, at: dated!.details.sectionConfirmed?.contact })
+    // By the page, for the phone it gave (design step 3).
+    expect(dated!.details.sectionFrom?.contact).toEqual({ from: name, at: dated!.details.sectionConfirmed?.contact, facts: ['phone'] })
     expect(dated!.details.sectionConfirmed?.contact).toBe(dated!.details.confirmedAt)
 
     // Edit: the admin's number, not the page's.

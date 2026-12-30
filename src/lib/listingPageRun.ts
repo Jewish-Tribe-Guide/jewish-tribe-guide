@@ -602,7 +602,10 @@ export async function runListingPageWatch(
     // the same page listed dishes the listing didn't have.
     const contactAgrees = !!contactReading && Object.keys(contactReading.changes).length === 0
     const boxes = agrees ? pageReadBoxes(category, listing as unknown as Record<string, unknown>, reads, contactAgrees) : contactAgrees ? [CONTACT_SECTION] : []
-    if (o.ok && boxes.length) await confirmFromSource(watch.communityId, [listing.id], THEIR_WEBSITE, boxes, new Date(opts.now ?? Date.now()).toISOString())
+    // And which fields: the contact box holds an address no page is read
+    // for (design step 3).
+    const read = [...(agrees ? (reads.kind === 'times' ? [reads.key] : [...reads.keys, ...reads.notes]) : []), ...(contactAgrees ? contactReading!.same : [])]
+    if (o.ok && boxes.length) await confirmFromSource(watch.communityId, [listing.id], THEIR_WEBSITE, boxes, new Date(opts.now ?? Date.now()).toISOString(), read)
     return o
   }
   // Else the first read sets the baseline; an unchanged page is left alone.

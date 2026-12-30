@@ -75,6 +75,14 @@ describe('datedBySource', () => {
       sectionFrom: { liaisons: AT('Refuah', NOW), kosher_food: AT('Refuah', NOW) },
     })
   })
+  // Design step 3: which of the box's fields it read is kept with the date.
+  it('keeps the fields it read with each box’s date', () => {
+    expect(datedBySource({}, 'their website', ['contact'], NOW, ['phone', 'phone', 'email'])).toEqual({
+      sectionConfirmed: { contact: NOW },
+      sectionFrom: { contact: { ...AT('their website', NOW), facts: ['phone', 'email'] } },
+    })
+  })
+
   it('leaves a box it dated in the last half day, and one dated later than now', () => {
     const mine = { sectionConfirmed: { kosher: '2026-10-19T03:00:00Z' }, sectionFrom: { kosher: AT('Keystone-K', '2026-10-19T03:00:00Z') } }
     expect(datedBySource(mine, 'Keystone-K', ['kosher'], NOW)).toBeNull()
