@@ -21,12 +21,15 @@ export const OPEN_ADD = 'jpc:open-add'
 
 /** What OPEN_ADD carries: `add` opens the site's box on "Add a place"
  *  rather than on Tell us, already searching for `query`. */
-export type OpenAddDetail = { add?: boolean; query?: string } | undefined
+export type OpenAddDetail = { add?: boolean; query?: string; category?: string } | undefined
 
 /** Opens the site's own Add, "Add a place", with `query` already in
- *  "What's it called?" (the home search's nothing-found card, Nov 28). */
-export function openSiteAdd(query?: string): void {
-  document.dispatchEvent(new CustomEvent<OpenAddDetail>(OPEN_ADD, { detail: { add: true, ...(query ? { query } : {}) } }))
+ *  "What's it called?" (the home search's nothing-found card, Nov 28).
+ *  With `category` it opens on that kind, "Add to Food", wherever the
+ *  visitor is: "how do I add a restaurant" went to the Food page and an
+ *  older form of its own until Dec 29. */
+export function openSiteAdd(query?: string, category?: string): void {
+  document.dispatchEvent(new CustomEvent<OpenAddDetail>(OPEN_ADD, { detail: { add: true, ...(query ? { query } : {}), ...(category ? { category } : {}) } }))
 }
 
 /** Opens Tell us: the screen's own box, if it has one, else the site's. */

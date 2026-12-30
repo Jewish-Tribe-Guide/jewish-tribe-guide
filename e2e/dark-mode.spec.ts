@@ -123,6 +123,9 @@ test.describe('dark mode', () => {
     await page.goto(`/${community}/${category.id}`)
     await ready(page)
     await page.getByRole('button', { name: /^Filters/ }).filter({ visible: true }).first().click()
+    // The sheet's code comes with the first press (SheetWhenOpened), so
+    // it's there a moment after the tap, not in the same instant.
+    await expect(page.getByRole('dialog', { name: 'Filters' })).toBeVisible()
     const chip = page.getByRole('dialog', { name: 'Filters' }).locator('button[aria-pressed]').first()
     needs((await chip.count()) ? chip : null, 'the category has a pick-list to filter on')
     await chip.click()

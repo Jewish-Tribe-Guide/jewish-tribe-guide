@@ -1,5 +1,6 @@
 'use client'
 
+import { useForwardSlide } from '@/lib/navTransitions'
 import Link from 'next/link'
 import type { DirectoryResource, ZmanimData } from '@/types'
 import { statusPages, type CategoryConfig } from '@/lib/categories'
@@ -258,6 +259,8 @@ type Face = { name: string; photo: string }
  *  (board home-colour-dec13b, C, Dec 13), the name and the answer. */
 function NowRow({ category, href, name, answer, answerColour, face, more = 0 }: { category: CategoryConfig; href: string; name: string; answer: string; answerColour: string; face?: Face; more?: number }) {
   const color = getCategoryColor(useCategoriesIfAny() as Parameters<typeof getCategoryColor>[0], category.id)
+  // One level down: the page slides in on a phone (navTransitions.ts).
+  const slide = useForwardSlide()
   return (
     // A category page's line under each row (DirectoryList): 1px in its
     // grey, from where the words start, between the rows only (the user,
@@ -271,7 +274,7 @@ function NowRow({ category, href, name, answer, answerColour, face, more = 0 }: 
     // No lines between the rows: the counts under them carry a line above
     // and below instead (board site-alive-dec14, E4 and F).
     <li className="group/row relative min-w-0">
-      <Link href={href} prefetch={false} data-testid="right-now-row" className="flex min-h-[52px] items-center gap-3 rounded-xl hover:bg-slate-50 desktop:min-h-16 desktop:px-2">
+      <Link href={href} prefetch={false} transitionTypes={slide} data-testid="right-now-row" className="flex min-h-[52px] items-center gap-3 rounded-xl hover:bg-slate-50 desktop:min-h-16 desktop:px-2">
         {/* Board right-now-photos-dec14 C (the user, Dec 14): an open
             place's own picture, and how many more are open as a circle
             behind it, as a social app stacks faces. Every row's words start

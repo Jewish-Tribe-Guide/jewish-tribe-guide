@@ -27,23 +27,17 @@ vi.mock('./NearbyList', () => ({
     </div>
   ),
 }))
-// The listing's own sheet, as far as this file cares: open or not, and its
-// close, which is what a drag down, the backdrop or Escape all call.
-vi.mock('@/components/resources/MobileSheet', () => ({
-  default: ({ isOpen, onClose, title, children }: { isOpen: boolean; onClose: () => void; title: string; children: React.ReactNode }) =>
-    isOpen ? (
-      <div role="dialog" aria-label={title}>
-        {children}
-        <button onClick={onClose}>Close sheet</button>
-      </div>
-    ) : null,
-}))
+// A phone: the sheet is a phone's alone (a computer has the sidebar).
+const screenIs = vi.hoisted(() => ({ phone: true }))
+vi.mock('@/lib/useIsMobile', () => ({ useIsMobile: () => screenIs.phone }))
 vi.mock('./MapPlaceDetail', () => ({
-  default: ({ item, onBack, found }: { item: Point; onBack: () => void; found?: { items: { tag: string }[] } | null }) => (
+  default: ({ item, onBack, found, onEditor }: { item: Point; onBack: () => void; found?: { items: { tag: string }[] } | null; onEditor?: (e: { back: () => void; label: string; changed: boolean; title: string } | null) => void }) => (
     <div>
       <p>detail for {item.name}</p>
       {found && <p>marked {found.items.map((m) => m.tag).join(', ')}</p>}
       <button onClick={onBack}>Back to list</button>
+      {/* Its Edit listing: the editor it then hosts in whatever holds it. */}
+      <button onClick={() => onEditor?.({ back: () => onEditor(null), label: 'Back', changed: false, title: 'Edit listing' })}>open the editor</button>
     </div>
   ),
 }))
@@ -72,7 +66,254 @@ afterEach(() => {
   window.history.replaceState(null, '')
 })
 
+// A place put away fades out over the list before it goes. jsdom runs no
+// animation, so its end is said here, under both names: jsdom has no
+// AnimationEvent, and React then listens for the old prefixed one.
+const faded = () => {
+  const layer = screen.getByTestId('place-scroll')
+  fireEvent.animationEnd(layer)
+  if (layer.isConnected) fireEvent(layer, new Event('webkitAnimationEnd', { bubbles: true }))
+}
+
 describe('MobileNearbySheet', () => {
+  // The owner, Dec 29, on a place tapped in the list: "it might pop up
+  // instead of transition". The place and the list swapped in one frame.
+  it('a place fades in over the list, and put away, fades out over it before it goes', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    const layer = screen.getByTestId('place-scroll')
+    expect(layer.className).toContain('animate-[fade_')
+    expect(layer).not.toHaveAttribute('data-leaving')
+
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    // Still drawn, fading, and out of the way: the list is in reach at
+    // once, the ✕ is gone, and nothing in the place can be tapped or read.
+    expect(screen.getByTestId('place-scroll')).toBe(layer)
+    expect(layer).toHaveAttribute('data-leaving')
+    expect(layer.className).toContain('animate-[fadeOut_')
+    expect(layer).toHaveAttribute('inert')
+    expect(screen.getByTestId('sheet-scroll')).not.toHaveAttribute('inert')
+    expect(screen.getByTestId('place-close').parentElement).toHaveClass('hidden')
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+
+    faded()
+    expect(screen.queryByTestId('place-scroll')).toBeNull()
+  })
+
+  it('a place tapped while another is fading away shows at once, not the one that left', async () => {
+    const user = userEvent.setup()
+    const second: Point = { ...point, id: 'p2', name: 'Second Place', raw: makeListing({ id: 'p2', name: 'Second Place' }) }
+    render(<MobileNearbySheet points={[point, second]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    await user.click(screen.getByRole('button', { name: /select Second Place/ }))
+    expect(screen.getByText('detail for Second Place')).toBeInTheDocument()
+    expect(screen.queryByText('detail for Goldi Market')).toBeNull()
+    expect(screen.getByTestId('place-scroll')).not.toHaveAttribute('data-leaving')
+  })
+
+  it('is not drawn at all on a computer, which has the sidebar', () => {
+    screenIs.phone = false
+    try {
+      render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+      expect(screen.queryByTestId('map-sheet')).toBeNull()
+      expect(document.querySelector('[data-base-ui-focus-guard]')).toBeNull()
+    } finally {
+      screenIs.phone = true
+    }
+  })
+
+  // ── One sheet (the owner, Dec 29: "let's make the map one sheet") ────
+  // A place opened in a second sheet over this one from Dec 13, which went
+  // out of sight under it. A place opened from the list had no way back
+  // that could be seen, and pushing it down needed a stopgap to leave the
+  // list lowered. Now the place takes the list's spot in the one sheet.
+
+  it('a place takes the list’s spot in the same sheet, and the list stays under it where it was', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    const list = screen.getByTestId('sheet-scroll')
+    expect(list).not.toHaveAttribute('inert')
+
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+
+    // One sheet: the place is in it, and there is no other dialog.
+    expect(sheet).toContainElement(screen.getByText('detail for Goldi Market'))
+    expect(screen.getAllByRole('dialog', { hidden: true })).toHaveLength(1)
+    // The list is the same element, out of reach while the place shows:
+    // nothing is thrown away, so nothing has to be put back.
+    expect(screen.getByTestId('sheet-scroll')).toBe(list)
+    expect(list).toHaveAttribute('inert')
+    expect(screen.getByTestId('place-scroll')).not.toBe(list)
+  })
+
+  it('has one ✕ on a place, which steps back over the place’s entry; none on the list', async () => {
+    const user = userEvent.setup()
+    const backSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(backSpy).toHaveBeenCalled()
+    // Mocked no-op above, so no popstate fired: the place staying put
+    // confirms the ✕ went through the browser, as a swipe-back does, and
+    // didn't also clear its own state.
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+  })
+
+  it('the ✕ is the same however the place was opened: from the list, or by its pin', async () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    act(() => handle.current!.selectPoint(point, false))
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
+  it('Back from a place shows the list again, in reach, at the height the sheet was', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    // The list is up, as it is for anyone who can tap a row in it.
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    faded()
+    expect(screen.queryByText('detail for Goldi Market')).toBeNull()
+    expect(screen.getByTestId('sheet-scroll')).not.toHaveAttribute('inert')
+    expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
+  })
+
+  // The owner, Dec 29, beside Apple Maps: "if you click on a place from the
+  // map and then hitting an x ... it doesn't go to list". Ours left the
+  // list standing part way up, which nobody had asked for.
+  it('putting away a place opened by its pin over a lowered sheet returns to the map: the sheet lowered again', () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    expect(sheet).toHaveAttribute('data-level', '0')
+    act(() => handle.current!.selectPoint(point, false))
+    expect(sheet).toHaveAttribute('data-level', '1')
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    faded()
+    expect(screen.queryByText('detail for Goldi Market')).toBeNull()
+    expect(sheet).toHaveAttribute('data-level', '0')
+  })
+
+  it('a search that narrows to several results still raises the list, whatever the place was opened over', () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    act(() => handle.current!.selectPoint(point, false))
+    act(() => {
+      handle.current!.raise()
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
+  })
+
+  // Edit listing turns the place into its editor where it stands (the
+  // owner, Dec 29). Until then the editor sat in the part-height sheet
+  // with its own ‹ beside the place's ✕, which put the place away and the
+  // typing with it, and its Send at the end of the scroll.
+  it('Edit listing: the sheet goes all the way up with one Back and the title, the ✕ away, and a foot for Send', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(sheet).toHaveAttribute('data-level', '1')
+
+    await user.click(screen.getByRole('button', { name: 'open the editor' }))
+    expect(sheet).toHaveAttribute('data-level', '2')
+    const head = screen.getByTestId('map-editor-head')
+    expect(head).toHaveTextContent('Edit listing')
+    expect(screen.getByTestId('map-editor-foot')).toBeInTheDocument()
+    // One way out: the ‹. The place's ✕ is out of reach until then.
+    expect(screen.getByTestId('place-close').parentElement).toHaveClass('hidden')
+
+    // Back a step: the place again, the sheet where it was, its ✕ back.
+    await user.click(head.querySelector('button')!)
+    expect(screen.queryByTestId('map-editor-head')).toBeNull()
+    expect(screen.queryByTestId('map-editor-foot')).toBeNull()
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+    expect(sheet).toHaveAttribute('data-level', '1')
+    expect(screen.getByTestId('place-close').parentElement).not.toHaveClass('hidden')
+  })
+
+  it('Escape in the editor is a step back, not the place put away', async () => {
+    const user = userEvent.setup()
+    const backSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    await user.click(screen.getByRole('button', { name: 'open the editor' }))
+    backSpy.mockClear()
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    })
+    expect(screen.queryByTestId('map-editor-head')).toBeNull()
+    expect(backSpy).not.toHaveBeenCalled()
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+  })
+
+  it('a place opened from a lowered sheet raises it part way; from higher, it stays', async () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    const user = userEvent.setup()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    const sheet = screen.getByTestId('map-sheet')
+    expect(sheet).toHaveAttribute('data-level', '0')
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(sheet).toHaveAttribute('data-level', '1')
+  })
+
+  it('never closes: lowering it leaves it there, with any place still in it', async () => {
+    const handle = createRef<MobileNearbySheetHandle>()
+    const user = userEvent.setup()
+    render(<MobileNearbySheet ref={handle} points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    act(() => handle.current!.lower())
+    const sheet = screen.getByTestId('map-sheet')
+    expect(sheet).toBeInTheDocument()
+    expect(sheet).toHaveAttribute('data-level', '0')
+    // Lowered with a place in it, its line names the place.
+    expect(screen.getByTestId('sheet-peek-line')).toHaveTextContent(/^Goldi Market$/)
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+  })
+
+  it('shows what isn’t a listing (an eruv) in the same spot, with the same ✕', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
+    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
+    expect(screen.getByTestId('place-scroll')).toContainElement(screen.getByText('other for North Eruv'))
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
+  it('reports its settled height: its handle lowered, taller for a place than for the list', async () => {
+    const onHeightChange = vi.fn()
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} onHeightChange={onHeightChange} />)
+    expect(onHeightChange).toHaveBeenLastCalledWith(64)
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
+    expect(onHeightChange).toHaveBeenLastCalledWith(270)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    expect(onHeightChange).toHaveBeenLastCalledWith(372)
+  })
+
   it('pushes a history entry the first time a place is selected, so a swipe-back returns to the list', async () => {
     const user = userEvent.setup()
     const pushSpy = vi.spyOn(window.history, 'pushState')
@@ -138,28 +379,9 @@ describe('MobileNearbySheet', () => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
     })
 
+    faded()
     expect(screen.queryByText('detail for Goldi Market')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /select Goldi Market/ })).toBeInTheDocument()
-  })
-
-  it('does not commit a snap-point change when a drag is cancelled (e.g. an edge-swipe taken over for back-navigation) instead of released', () => {
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const content = container.querySelector('.overscroll-contain')!
-
-    // A real release with this much vertical movement WOULD change the snap
-    // point (see the sibling "release" test below) — this is the same drag,
-    // interrupted by a cancel instead of a pointerup. Before the fix,
-    // onPointerCancel was wired to the exact same handler as onPointerUp, so
-    // the interrupted drag still got resolved into a snap change here —
-    // which is what made a swiped-away edit sheet land at a different
-    // height than a plain "Back to list" tap leaves it at.
-    fireEvent.pointerDown(content, { clientY: 400 })
-    fireEvent.pointerMove(content, { clientY: 100 })
-    fireEvent.pointerCancel(content)
-
-    expect(screen.getByRole('button', { name: /Expand nearby list$/ })).toBeInTheDocument()
   })
 
   // Item 61 (Nov 22): the handle was a button a keyboard couldn't reach,
@@ -176,257 +398,6 @@ describe('MobileNearbySheet', () => {
     expect(screen.getByRole('button', { name: /Expand nearby list$/ }).getAttribute('aria-expanded')).toBe('false')
   })
 
-  it('for comparison: the same drag, released instead of cancelled, does commit a snap-point change', () => {
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const content = container.querySelector('.overscroll-contain')!
-
-    fireEvent.pointerDown(content, { clientY: 400 })
-    fireEvent.pointerMove(content, { clientY: 100 })
-    fireEvent.pointerUp(content)
-
-    expect(screen.getByRole('button', { name: 'Drag to resize nearby list' })).toBeInTheDocument()
-  })
-
-  // Google Maps' bottom sheet: once the sheet is fully expanded, the list
-  // scrolls normally — but drag past the top of the list (nowhere left to
-  // scroll) and the SAME continuous gesture hands off into dragging the
-  // sheet back down, instead of the drag just doing nothing once scrollTop
-  // bottoms out at 0. See onContentPointerDown/onContentPointerMove's own
-  // comments for the mechanism.
-  it('at "full", dragging down past the top of the list hands off into collapsing the sheet', () => {
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const handle = () => screen.getByRole('button', { name: /nearby list/i })
-    // peek -> half -> full: two taps (no vertical movement = a tap, which
-    // cycles the sheet forward one snap point per press).
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-
-    const sheet = container.firstElementChild as HTMLElement
-    expect(sheet.style.height).toBe('524px') // heights.full = containerHeight(600) - TOP_INSET_PX(76)
-
-    const content = container.querySelector('.overscroll-contain')!
-    // jsdom's scrollTop is always 0 — the same state as a real list already
-    // scrolled to its top, which is exactly the case this handoff exists for.
-    fireEvent.pointerDown(content, { clientY: 200 })
-    fireEvent.pointerMove(content, { clientY: 210 }) // arms the handoff (>3px down while at the top)
-    fireEvent.pointerMove(content, { clientY: 500 }) // now active — drags the sheet itself
-    fireEvent.pointerUp(content, { clientY: 500 })
-
-    expect(sheet.style.height).not.toBe('524px')
-  })
-
-  // Real bug: the handoff above used to check the finger's position against
-  // where THIS TOUCH started, not its most recent direction — fine for a
-  // single straight downward drag, wrong for the much more common real
-  // gesture of scrolling down, then back up past the top, all without
-  // lifting the finger. The finger has to physically re-cross its own
-  // starting point before a startY-relative check can ever go negative, so
-  // the sheet kept acting like it was still trying to scroll past the top
-  // even once scrollTop had already hit 0 and the finger was clearly moving
-  // down again.
-  it('at "full", scrolling down then back up past the top in one continuous gesture still hands off — not just a straight drag from the start', () => {
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const handle = () => screen.getByRole('button', { name: /nearby list/i })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-
-    const sheet = container.firstElementChild as HTMLElement
-    const content = container.querySelector('.overscroll-contain')!
-
-    fireEvent.pointerDown(content, { clientY: 300 })
-    // Scrolls the list further down (finger moves up, scrollTop grows).
-    content.scrollTop = 200
-    fireEvent.pointerMove(content, { clientY: 250 })
-    // Same touch reverses and scrolls back up to the top — scrollTop
-    // returns to 0 — then keeps moving the same direction. The finger
-    // (260, then 280) never re-crosses where the touch started (300), so a
-    // check against the touch's own start point would never fire here —
-    // and resolveSnap's own "round back to full unless you've dragged far
-    // enough" behavior on release would make even a late activation look
-    // identical to no activation by the time the gesture ends, so this
-    // reads the height mid-drag (before release) instead of the settled
-    // snap, which is the only place the delay this bug caused is visible.
-    content.scrollTop = 0
-    fireEvent.pointerMove(content, { clientY: 260 }) // at the top, moving down — should arm the handoff right here
-    fireEvent.pointerMove(content, { clientY: 280 }) // a further small move down — should already be dragging the sheet
-
-    expect(sheet.style.height).not.toBe('524px')
-
-    fireEvent.pointerUp(content, { clientY: 280 })
-  })
-
-  // The list's own scrolling is now driven by hand (contentRef.scrollTop)
-  // instead of the browser's native touch-action: pan-y panning — see
-  // onContentPointerMove's own comment for why (native panning's elastic
-  // bounce at the top raced against, and could visually beat, the boundary
-  // handoff above, however correct its own logic was).
-  it('at "full", scrolling within the list (not at the boundary) drives scrollTop by hand', () => {
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const handle = () => screen.getByRole('button', { name: /nearby list/i })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-
-    const content = container.querySelector('.overscroll-contain')! as HTMLElement
-    content.scrollTop = 100 // already partway down the list, nowhere near the top boundary
-
-    fireEvent.pointerDown(content, { clientY: 500 })
-    fireEvent.pointerMove(content, { clientY: 400 }) // finger moves up 100px — scrolls further down the list
-
-    expect(content.scrollTop).toBe(200)
-  })
-
-  // Driving scrollTop by hand loses the free momentum native panning
-  // provided — without coasting it ourselves, a fast flick through the list
-  // would stop dead the instant the finger lifts instead of continuing to
-  // glide, a real regression relative to how this felt before.
-  it('coasts the list after a fast release instead of stopping dead the instant the finger lifts', () => {
-    const rafCallbacks: FrameRequestCallback[] = []
-    const rafSpy = vi.fn((cb: FrameRequestCallback) => {
-      rafCallbacks.push(cb)
-      return rafCallbacks.length
-    })
-    vi.stubGlobal('requestAnimationFrame', rafSpy)
-    vi.stubGlobal('cancelAnimationFrame', vi.fn())
-
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const handle = () => screen.getByRole('button', { name: /nearby list/i })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-
-    const content = container.querySelector('.overscroll-contain')! as HTMLElement
-    content.scrollTop = 100
-    // jsdom has no real layout, so scrollHeight/clientHeight default to 0 —
-    // set explicitly so the list has room to coast into rather than being
-    // clamped at its own (zero-sized) bounds immediately.
-    Object.defineProperty(content, 'scrollHeight', { value: 5000, configurable: true })
-    Object.defineProperty(content, 'clientHeight', { value: 500, configurable: true })
-
-    // Controlled performance.now() rather than relying on real wall-clock
-    // gaps between synchronous fireEvent calls — jsdom's own clock is coarse
-    // enough that two calls this close together can read identical
-    // millisecond values, which would make the computed velocity (and so
-    // whether momentum starts at all) flaky. 100px in 100ms is a fast,
-    // unambiguous flick relative to MOMENTUM_MIN_VELOCITY. (fireEvent's own
-    // `timeStamp` init property is a no-op here — jsdom's Event.timeStamp
-    // has no setter — which is exactly why the component reads
-    // performance.now() directly instead; see startDrag's own comment.)
-    const nowSpy = vi.spyOn(performance, 'now')
-    nowSpy.mockReturnValueOnce(0) // startDrag, on pointerdown
-    fireEvent.pointerDown(content, { clientY: 500 })
-    nowSpy.mockReturnValueOnce(100) // trackDrag, on the move below
-    fireEvent.pointerMove(content, { clientY: 400 })
-    // A 3rd queued value: startMomentum reads performance.now() once more of
-    // its own, inside this same pointerup, to seed its step loop's clock.
-    nowSpy.mockReturnValueOnce(100)
-    fireEvent.pointerUp(content, { clientY: 400 })
-    nowSpy.mockRestore()
-
-    expect(rafSpy).toHaveBeenCalled()
-    const scrollTopAfterRelease = content.scrollTop
-
-    // Manually pump one animation frame with a plain, deterministic
-    // timestamp — a real browser would call this on its own (jsdom never
-    // fires requestAnimationFrame callbacks by itself), and 16ms after the
-    // startMomentum call above's own clock read (100) is one realistic frame.
-    const frame = rafCallbacks[rafCallbacks.length - 1]!
-    frame(116)
-
-    expect(content.scrollTop).toBeGreaterThan(scrollTopAfterRelease)
-
-    vi.unstubAllGlobals()
-  })
-
-  // Real bug: velocity used to come from just the two most recent samples.
-  // A real flick's very last pointermove before release is often a tiny
-  // "settling" motion (or just close together in time) that doesn't reflect
-  // how fast the finger was actually moving — so a genuinely fast flick
-  // could compute as a near-zero final-sample velocity and never trigger the
-  // momentum coast, which is exactly what "can't scroll fast" feels like:
-  // the drag itself tracks the finger fine, it's the release that goes dead.
-  it('a fast flick still coasts even when the very last recorded movement was tiny', () => {
-    const rafCallbacks: FrameRequestCallback[] = []
-    const rafSpy = vi.fn((cb: FrameRequestCallback) => {
-      rafCallbacks.push(cb)
-      return rafCallbacks.length
-    })
-    vi.stubGlobal('requestAnimationFrame', rafSpy)
-    vi.stubGlobal('cancelAnimationFrame', vi.fn())
-
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    const handle = () => screen.getByRole('button', { name: /nearby list/i })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-    fireEvent.pointerDown(handle(), { clientY: 100 })
-    fireEvent.pointerUp(handle(), { clientY: 100 })
-
-    const content = container.querySelector('.overscroll-contain')! as HTMLElement
-    content.scrollTop = 200
-    Object.defineProperty(content, 'scrollHeight', { value: 5000, configurable: true })
-    Object.defineProperty(content, 'clientHeight', { value: 500, configurable: true })
-
-    const nowSpy = vi.spyOn(performance, 'now')
-    // Overall: 150.1px in 80ms ≈ 1.9 px/ms — a fast flick by any measure.
-    // But that LAST move alone is 0.1px in 10ms = 0.01 px/ms, below
-    // MOMENTUM_MIN_VELOCITY (0.02) on its own — a single-sample velocity
-    // would read this release as too slow to coast at all.
-    nowSpy.mockReturnValueOnce(0)
-    fireEvent.pointerDown(content, { clientY: 600 })
-    nowSpy.mockReturnValueOnce(40)
-    fireEvent.pointerMove(content, { clientY: 500 })
-    nowSpy.mockReturnValueOnce(70)
-    fireEvent.pointerMove(content, { clientY: 450 })
-    nowSpy.mockReturnValueOnce(80)
-    fireEvent.pointerMove(content, { clientY: 449.9 })
-    nowSpy.mockReturnValueOnce(80) // startMomentum's own internal clock read
-    fireEvent.pointerUp(content, { clientY: 449.9 })
-    nowSpy.mockRestore()
-
-    expect(rafSpy).toHaveBeenCalled()
-    const scrollTopAfterRelease = content.scrollTop
-    const frame = rafCallbacks[rafCallbacks.length - 1]!
-    frame(96) // 16ms after startMomentum's own clock read (80)
-
-    expect(content.scrollTop).toBeGreaterThan(scrollTopAfterRelease)
-
-    vi.unstubAllGlobals()
-  })
-
-  it('closes via history.back(), not a direct state reset, when the listing\'s sheet is closed', async () => {
-    const user = userEvent.setup()
-    const backSpy = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-
-    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
-
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
-    await user.click(screen.getByRole('button', { name: 'Close sheet' }))
-
-    expect(backSpy).toHaveBeenCalled()
-    // Mocked no-op above, so no popstate actually fired — the detail
-    // staying put confirms deselectPoint delegated to the browser instead
-    // of also clearing its own state directly.
-    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
-  })
-
   // ── Where the place detail renders ─────────────────────────────────
 
   // Inside the same hand-driven scroll region the list uses, so a long
@@ -439,127 +410,6 @@ describe('MobileNearbySheet', () => {
     render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} foundOn={foundOn} containerHeight={600} />)
     await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
     expect(screen.getByText('marked Wine')).toBeInTheDocument()
-  })
-
-  // A listing opens as a category page opens one (the user, Dec 13: "Yes,
-  // full sheet"): a sheet of its own over everything, the tab bar
-  // included, not half of this one, where only its top showed. The list
-  // stays under it, and this sheet isn't raised for it.
-  it('opens a listing in a sheet of its own, leaving the list in the map\'s', async () => {
-    const user = userEvent.setup()
-    const { container } = render(
-      <MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />,
-    )
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
-
-    const dialog = screen.getByRole('dialog', { name: 'Goldi Market' })
-    expect(dialog).toContainElement(screen.getByText('detail for Goldi Market'))
-    const region = container.querySelector('.overscroll-contain')!
-    expect(region).not.toContainElement(screen.getByText('detail for Goldi Market'))
-    expect(region).toContainElement(screen.getByRole('button', { name: /select Goldi Market/, hidden: true }))
-    expect(screen.getByRole('button', { name: /Expand nearby list$/, hidden: true }), 'the map sheet stays lowered').toBeInTheDocument()
-  })
-
-  // One sheet at a time (the user, Dec 14, on the listing coming up over
-  // the raised list): while a listing is open, the list's sheet goes down
-  // out of sight behind it, and out of reach, and comes back as it was,
-  // at the same height, when the listing closes.
-  it('takes the list sheet out of sight while a listing is open, and brings it back', async () => {
-    const user = userEvent.setup()
-    vi.spyOn(window.history, 'back').mockImplementation(() => { window.dispatchEvent(new PopStateEvent('popstate', { state: null })) })
-    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
-    const sheet = screen.getByTestId('map-sheet')
-    await user.click(screen.getByRole('button', { name: /Expand nearby list$/ }))
-    const raised = sheet.style.height
-    expect(sheet.style.transform, 'shown with no listing').not.toContain('translateY(100%)')
-
-    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
-    expect(sheet.style.transform, 'out of sight under the listing').toContain('translateY(100%)')
-    expect(sheet).toHaveAttribute('aria-hidden', 'true')
-    expect(sheet).toHaveAttribute('inert')
-
-    await user.click(screen.getByRole('button', { name: 'Close sheet' }))
-    expect(sheet.style.transform, 'back when the listing closes').not.toContain('translateY(100%)')
-    expect(sheet).not.toHaveAttribute('inert')
-    expect(sheet.style.height, 'at the height it was').toBe(raised)
-  })
-
-  // Anything that isn't a listing (an eruv) still opens in this sheet, in
-  // the same hand-driven scroll region the list uses.
-  it('renders a place that is not a listing inside the scroll region the list uses', async () => {
-    const user = userEvent.setup()
-    const { container } = render(
-      <MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />,
-    )
-    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
-
-    const region = container.querySelector('.overscroll-contain')!
-    expect(region).toContainElement(screen.getByText('other for North Eruv'))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  // Its own element, not the list's: a shared one kept the list's scroll
-  // offset, so a place picked from deep in the list opened partway down.
-  it('gives the place detail a fresh scroll region, not the list\'s', async () => {
-    const user = userEvent.setup()
-    const { container } = render(
-      <MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />,
-    )
-    const listRegion = container.querySelector('.overscroll-contain')
-    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
-    expect(container.querySelector('.overscroll-contain')).not.toBe(listRegion)
-  })
-
-  // Oct 16: Back from a place picked deep in the list landed at the top of
-  // it ("that feels like a bad experience").
-  it('puts the list back where it was scrolled when you come back from a place', async () => {
-    const user = userEvent.setup()
-    const { container } = render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
-    const list = container.querySelector('.overscroll-contain')!
-    list.scrollTop = 340
-    fireEvent.scroll(list)
-    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
-    expect(container.querySelector('.overscroll-contain')!.scrollTop, 'the place opens at its own top').toBe(0)
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
-    })
-    expect(screen.getByRole('button', { name: /select North Eruv/ })).toBeInTheDocument()
-    expect(container.querySelector('.overscroll-contain')!.scrollTop).toBe(340)
-  })
-
-  // A new search or category is a different list: it starts at its top.
-  it('starts a different list at its top', async () => {
-    const user = userEvent.setup()
-    const other: Point = { ...eruvPoint, id: 'e2', name: 'South Eruv' }
-    const { container, rerender } = render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
-    const list = container.querySelector('.overscroll-contain')!
-    list.scrollTop = 340
-    fireEvent.scroll(list)
-    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
-    rerender(<MobileNearbySheet points={[other]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
-    act(() => {
-      window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
-    })
-    expect(container.querySelector('.overscroll-contain')!.scrollTop).toBe(0)
-  })
-
-  // Oct 16: lowered after scrolling, a row showed cut off under the line.
-  // Lowered, the handle is the whole sheet (its height; jsdom lays nothing
-  // out, so the row not showing is e2e's), and with a place open its line
-  // names the place, since none of it shows.
-  it('lowered, is only its line, and names an open place in it', async () => {
-    const user = userEvent.setup()
-    render(<MobileNearbySheet points={[eruvPoint]} userLocation={null} categories={[category]} containerHeight={600} renderOther={renderOther} />)
-    expect(screen.getByRole('button', { name: /Expand nearby list$/ })).toHaveStyle({ minHeight: '64px' })
-    await user.click(screen.getByRole('button', { name: /select North Eruv/ }))
-    const handle = screen.getByRole('button', { name: 'Drag to resize nearby list' })
-    expect(handle.style.minHeight, 'raised, the list shows under it').toBe('')
-    for (let i = 0; i < 2; i++) {
-      // A tap on the handle: half, full, then lowered.
-      fireEvent.pointerDown(screen.getByRole('button', { name: /nearby list/ }), { clientY: 300 })
-      fireEvent.pointerUp(screen.getByRole('button', { name: /nearby list/ }))
-    }
-    expect(screen.getByTestId('sheet-peek-line')).toHaveTextContent(/^North Eruv$/)
   })
 
   // The Eruv chip from everything (Oct 15): the lines alone, no places. The

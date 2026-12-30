@@ -7,7 +7,7 @@ import { noteText } from '@/lib/weekTable'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { ChevronRightIcon, CloseIcon } from '@/components/icons'
 import { SignUpButton } from './SignUp'
-import MobileSheet from './MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import ActionDialog from './ActionDialog'
 import { JoinLink } from './JoinLink'
 import FreshnessFooter from './FreshnessFooter'
@@ -178,9 +178,9 @@ export default function MinyanDaySheet({
   return isMobile ? (
     // With the shul, its name heads the sheet as a link, so the sheet's own
     // title row goes (titleHidden) and the ✕ is the body's.
-    <MobileSheet isOpen={!!day} onClose={onClose} title={title} fit draggable titleHidden={!!shul}>
+    <Sheet isOpen={!!day} onClose={onClose} title={title} size="content" titleHidden={!!shul}>
       {inside}
-    </MobileSheet>
+    </Sheet>
   ) : (
     (() => {
       const dialog = (

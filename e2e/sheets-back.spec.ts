@@ -85,8 +85,9 @@ test('a box’s Edit on a listing: Back closes it and stays on the listing', { t
   await listing.getByTestId('davening-next-days').getByRole('button', { name: 'Edit', exact: true }).click()
   const box = page.getByRole('dialog', { name: /^(Usual times|This week’s schedule)$/ })
   await backClosesIt(page, box, 'edit-box')
-  // The sheet's own Close steps back over its entry, to the listing's page.
-  await box.getByRole('button', { name: 'Close', exact: true }).click()
+  // The sheet's own close (no ✕ since Dec 29: pulled down, tapped outside
+  // of, or Escape) steps back over its entry, to the listing's page.
+  await page.keyboard.press('Escape')
   await expect(box).toHaveCount(0)
   await expect(listing).toBeVisible()
   await expect.poll(() => sheetParam(page)).toBeNull()

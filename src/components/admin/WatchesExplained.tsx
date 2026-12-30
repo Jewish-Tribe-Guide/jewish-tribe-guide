@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import MobileSheet from '@/components/resources/MobileSheet'
+import Sheet from '@/components/SheetWhenOpened'
 import ActionDialog from '@/components/resources/ActionDialog'
 import { CheckIcon, ChevronRightIcon, PeopleIcon } from '@/components/icons'
 import { useIsMobile } from '@/lib/useIsMobile'
@@ -46,9 +46,9 @@ export default function WatchesExplained() {
         <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-400" />
       </button>
       {phone ? (
-        <MobileSheet isOpen={open} onClose={() => setOpen(false)} title={title}>
+        <Sheet isOpen={open} onClose={() => setOpen(false)} title={title} size="content">
           {body}
-        </MobileSheet>
+        </Sheet>
       ) : (
         <ActionDialog isOpen={open} onClose={() => setOpen(false)} title={title}>
           {body}
