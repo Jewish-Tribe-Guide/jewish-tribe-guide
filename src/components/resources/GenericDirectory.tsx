@@ -676,6 +676,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
   const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
   const phonePage = isMobile && !!columnItem
+  // A place opened from the list slides in on a phone, and the list
+  // slides back in when it's left (Dec 29). Not a place the page opened
+  // on (its own link, a reload): there was no list to come from.
+  const [listSeen, setListSeen] = useState(false)
+  if (isMobile && !columnItem && !listSeen) setListSeen(true)
+  const [placeOpened, setPlaceOpened] = useState(false)
+  if (phonePage && listSeen && !placeOpened) setPlaceOpened(true)
   const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   // Arriving with `?item=` (a reload, Forward after one, the home search's
   // answer): on a phone that listing is a page as well, not a sheet.
@@ -1063,12 +1070,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
               </div>
             </>
           ) : (
-            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} />
+            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} slideIn={phonePage && listSeen} />
           )}
           </NextMinyans>
         </div>
       )}
-      <div hidden={!!columnItem}>
+      {/* Shown again after a place, it slides back in on a phone: a thing
+          hidden and shown again starts its animation over. */}
+      <div hidden={!!columnItem} data-testid="list-under-place" className={isMobile && placeOpened ? 'slide-in-back' : undefined}>
       {/* A page of areas, on a phone or a narrow window: its map above the
           list, a little shorter than the Eruv page's was (board P3). */}
       {areas && !wide && (

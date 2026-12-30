@@ -433,7 +433,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                   </div>
                   {drawnListing ? (
                     <div data-testid="map-listing">
-                      <MapPlaceDetail item={drawnListing.item} category={drawnListing.category} color={drawnListing.color} found={foundOn?.(drawnListing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} />
+                      <MapPlaceDetail item={drawnListing.item} category={drawnListing.category} color={drawnListing.color} found={foundOn?.(drawnListing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} slides />
                     </div>
                   ) : (
                     drawnOther

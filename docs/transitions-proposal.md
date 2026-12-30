@@ -69,9 +69,29 @@ moves both screens together. That is step 3 below, not done.
 Tried and taken out: naming the browser's Back for React from a
 `popstate` listener. It changed nothing that could be measured.
 
-Not wired: a place opened from a list (it opens in place, with no
-navigation to slide), search results, and the tabs, which shouldn't
-slide.
+**Later the same night** (the owner: "i'd love to do this too if we
+could do it tonight"):
+
+- **A place opened from its list** slides in from the right on a phone,
+  and the list slides back in from the left on Back. Not a place opened
+  by its own link or a reload: there was no list to come from.
+- **Edit listing** slides in from the right, on a place's page and in
+  the Map's sheet, and the place slides back in when it's left.
+- **In the Map's sheet** a place fades in over the list and out over it
+  (the owner: "it might pop up instead of transition").
+- **The first sheet of a visit** rises like the rest; it had popped in.
+
+None of the first two changes the page, so they are plain classes
+(`.slide-in-forward`, `.slide-in-back`), with the same fade and slide as
+the home and a category. They are not left on once they end: a
+transform left on an element makes it the box anything `fixed` inside
+it is measured from, and Edit listing's pinned Send is inside a place's
+page (`e2e/place-slide.spec.ts` checks Send is at the foot of the
+screen after the slide).
+
+Still not wired: search results, the search screen, and the tabs, which
+shouldn't slide. In all of these the screen being left vanishes at once
+and the new one slides in; both moving together is step 3.
 
 ## The short version (as first written, Dec 29)
 
