@@ -182,9 +182,9 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
 /** A listing the list names that doesn't say its certifier, with what
  *  approving its card leaves: the listing with the certifier added, and
  *  its Meat, Dairy or Parve where the list gives one and the listing has
- *  none. What Keystone-K's own reader called an update (keystoneWatch.ts);
+ *  none or says another. What Keystone-K's own reader called an update (keystoneWatch.ts);
  *  here for any certifier's list (Dec 25), so that reader can go. */
-export type ListAdd<L extends ListListing = ListListing> = { listing: L; details: Record<string, unknown>; cert: string; type: string | null; key: string; /** Only its Meat, Dairy or Parve: it says the certifier already. */ only?: 'type' }
+export type ListAdd<L extends ListListing = ListListing> = { listing: L; details: Record<string, unknown>; cert: string; type: string | null; key: string; /** Only its Meat, Dairy or Parve: it says the certifier already. */ only?: 'type'; /** What the guide says now, where the list says another. */ was?: string[] }
 
 /** The guide's places a list names that don't say its certifier yet. By
  *  name, with the street number as a guard (knownByName): two branches of
@@ -206,9 +206,16 @@ export function listAdds<L extends ListListing>(who: string, places: readonly Li
       const missing = rowCerts(listed, who, f.hechsher.options ?? [], ownLists, named).filter((x) => !hasNow.includes(x))
       if (missing.length === 0) {
         // It says the certifier already: only the list's Meat, Dairy or
-        // Parve, where the guide has none.
-        const kind = f.foodType && selectValues(l.details[f.foodType.key]).length === 0 && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
-        if (f.foodType && kind) out.push({ listing: l, details: { ...l.details, [f.foodType.key]: kind.value }, cert, type: kind.value, key: `type:${l.id}:${kind.value}`, only: 'type' })
+        // Parve, where the guide has none, or says another (Dec 30: a
+        // place that went from dairy to meat was raised by Keystone-K's
+        // own reader and by nothing after it). Not where the guide's
+        // several include the list's one: that is no disagreement.
+        const now = f.foodType ? selectValues(l.details[f.foodType.key]) : []
+        const kind = f.foodType && listed.food_type ? (f.foodType.options ?? []).find((o) => [o.value, o.label].some((x) => x.trim().toLowerCase() === listed.food_type!.toLowerCase())) : undefined
+        if (f.foodType && kind && !now.includes(kind.value)) {
+          const value = now.length && Array.isArray(l.details[f.foodType.key]) ? [kind.value] : kind.value
+          out.push({ listing: l, details: { ...l.details, [f.foodType.key]: value }, cert, type: kind.value, key: `type:${l.id}:${kind.value}`, only: 'type', ...(now.length ? { was: now } : {}) })
+        }
         continue
       }
       // Where the page shows its hechsher only for one answer of another
@@ -230,6 +237,7 @@ export function listAdds<L extends ListListing>(who: string, places: readonly Li
 
 /** The card's note for a certifier to add. */
 export function listAddNote(a: ListAdd, who: string, url: string): string {
+  if (a.only === 'type' && a.was?.length) return [`${who}’s list says this place is ${a.type}, and the guide says ${a.was.join(', ')}: ${url}`, `Approving changes it to ${a.type}. Rejecting leaves it as it is, and it isn’t asked again.`].join('\n')
   if (a.only === 'type') return [`${who}’s list says this place is ${a.type}, and the guide doesn’t say: ${url}`, `Approving sets ${a.type}. Rejecting leaves it as it is, and it isn’t asked again.`].join('\n')
   return [
     `${who}’s list of the places it certifies names this place, and the guide doesn’t say ${a.cert}: ${url}`,

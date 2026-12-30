@@ -14,7 +14,10 @@ export const FOOD_TYPES = ['Meat', 'Dairy', 'Parve'] as const
 export type FoodType = (typeof FOOD_TYPES)[number]
 
 const SAYS: readonly (readonly [FoodType, RegExp])[] = [
-  ['Meat', /\bmeat\b|\bfleish\w*|\bbasari\b/i],
+  // Glatt is said of meat alone (Dec 30: Keystone-K writes "Glatt Kosher"
+  // where others write "Meat"; "Deli – Glatt Kosher / Bakery – Pareve" was
+  // read as Parve until it counted).
+  ['Meat', /\bmeat\b|\bfleish\w*|\bbasari\b|\bglatt\b/i],
   ['Dairy', /\bdairy\b|\bmilch\w*|\bchalavi\b/i],
   ['Parve', /\bpar(?:e)?ve\b|\bparev\b/i],
 ]

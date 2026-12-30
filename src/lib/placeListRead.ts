@@ -61,7 +61,7 @@ List every place in this part, exactly as the page gives it. For each:
 - notes: anything the page says about its kosher status (Meat, Dairy, Pareve, Pas Yisroel, Cholov Yisroel, "bar drinks not supervised", closed for renovation…), in few words, or ""
 - agency: the agency the page says supervises it, only if this page names an agency per place, else ""
 - store_type: one of ${STORE_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page's words for the place plainly say it; a grocery, a supermarket, a factory or a product is none of these, so ""
-- food_type: one of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page says the place is meat (fleishig), dairy (milchig, chalav, cholov) or pareve; else ""
+- food_type: one of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page says the place is meat (fleishig, glatt), dairy (milchig, chalav, cholov) or pareve; else ""
 - all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
 - not_kosher: what the page says isn't under the supervision, in few words, or ""
 - still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null

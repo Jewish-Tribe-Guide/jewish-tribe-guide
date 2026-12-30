@@ -7,6 +7,16 @@ const labelled = ['Golden Wok', '12 Elm St', 'Type: Restaurant', 'Meat or Dairy:
 const names = ['Golden Wok', 'Sweet Spoon', 'Both Sides Catering', 'Corner Market']
 
 describe('Meat, Dairy or Parve from a kosher list', () => {
+  // Dec 30, Keystone-K's list: "Glatt Kosher" is how it says Meat, and
+  // "Deli – Glatt Kosher / Bakery – Pareve" was read as Parve alone.
+  it('takes Glatt for Meat, so a place the list calls glatt and pareve says neither', () => {
+    const page = 'Made-up Grill\nKosher Certification: Glatt Kosher & Pas Yisroel\n4 Oak Ave\nMade-up Deli\nKosher Certification: Deli – Glatt Kosher / Bakery – Pareve, Pas Yisroel\n9 Elm St'
+    const listed = ['Made-up Grill', 'Made-up Deli']
+    expect(listFoodType({ name: 'Made-up Grill', kind: 'Restaurant', notes: 'Glatt Kosher & Pas Yisroel', food_type: 'Meat' }, page, listed).value).toBe('Meat')
+    expect(listFoodType({ name: 'Made-up Deli', kind: 'Deli and bakery', notes: 'Deli – Glatt Kosher / Bakery – Pareve, Pas Yisroel', food_type: 'Parve' }, page, listed)).toMatchObject({ value: '', why: expect.stringContaining('more than one') })
+    expect(foodTypeIn('Glatt Kosher')).toBe('Meat')
+  })
+
   it('keeps the answer the page’s own word for the place says', () => {
     expect(listFoodType({ name: 'Golden Wok', kind: 'Meat', food_type: 'Meat' }, beside, names)).toMatchObject({ value: 'Meat', from: 'Meat' })
     expect(listFoodType({ name: 'Sweet Spoon', kind: 'Dairy, Bakery', food_type: 'Dairy' }, beside, names).value).toBe('Dairy')

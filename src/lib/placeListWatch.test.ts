@@ -172,6 +172,29 @@ describe('a place the list names that doesn’t say its certifier', () => {
     expect(listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving adds Made-up Vaad, and Meat.')
   })
 
+  // Dec 30: Keystone-K's own reader raised a place the list called Dairy
+  // and the guide called Meat. The one reader raised it only where the
+  // guide said nothing, so a place that changed over was never said.
+  it('says the list’s Meat or Dairy where the guide says another, and not where the guide’s several include it', () => {
+    const rows = [
+      place('1', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: 'Dairy' } }),
+      place('2', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: ['Dairy'] } }),
+      place('3', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: ['Meat', 'Dairy'] } }),
+      place('4', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: 'Meat' } }),
+    ]
+    const adds = listAdds('Made-up Vaad', list, rows, [shuls, typed])
+    // As the listing keeps it: a word stays a word, a list a list.
+    expect(adds.map((a) => [a.listing.id, a.details.t, a.was, a.only, a.key])).toEqual([
+      ['1', 'Meat', ['Dairy'], 'type', 'type:1:Meat'],
+      ['2', ['Meat'], ['Dairy'], 'type', 'type:2:Meat'],
+    ])
+    const note = listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')
+    expect(note).toContain('Made-up Vaad’s list says this place is Meat, and the guide says Dairy: https://vaad.example/list')
+    expect(note).toContain('Approving changes it to Meat. Rejecting leaves it as it is, and it isn’t asked again.')
+    // Turned down once, it isn't asked again (the run leaves these out).
+    expect(refusedChange(rows[0], adds[0].details, [{ operation: 'update', targetId: '1', payload: { details: { supervision: ['Made-up Vaad'], t: 'Meat' } } }])).toBe(true)
+  })
+
   it('a field that holds one choice as a word, not a list, takes the certifier as a word', () => {
     const [a] = listAdds('Made-up Vaad', list, [place('1', 'Made-up Grill', '', { address: '4 Oak Ave' })], [eats])
     expect(a.details.supervision).toBe('Made-up Vaad')

@@ -21,6 +21,6 @@ describe('withReaderVersion', () => {
   // changed on it is where wrong cards come from. Change this line in the
   // same commit, and say in it which fix the re-read is for.
   it('the versions as they stand', () => {
-    expect(READER_VERSIONS).toEqual({ list: 1, times: 1, hours: 1 })
+    expect(READER_VERSIONS).toEqual({ list: 2, times: 1, hours: 1 })
   })
 })

@@ -209,8 +209,12 @@ food and mikvahs from the templates:
   a draft, and a place in the guide that says its certifier and is no
   longer on it gets a card to take the certifier off or keep it. No
   agency or page is named in that code: whose list it is comes from the
-  watch, and where its places go from the hechsher field. What it
-  doesn't do: change Meat or Dairy on a place the guide has, or notice a
+  watch, and where its places go from the hechsher field. Where a list
+  says Meat, Dairy or Parve of a place and the guide says another, it
+  files a card to change it (Dec 30; where the guide says nothing, a card
+  to set it, as before). It says nothing where the list's words name more
+  than one ("Deli – Glatt Kosher / Bakery – Pareve"), and Glatt counts as
+  Meat. What it doesn't do: notice a
   place that's on the list under a quite different name (the card says
   to check). Keystone-K's, KCL's and Mekor's lists are read by it too
   (Dec 30: the nightly readers written for their pages are deleted). What
