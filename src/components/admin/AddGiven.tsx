@@ -19,7 +19,7 @@ import { ADMIN_CARD, ADMIN_SEARCH, adminInputClass } from './AdminUI'
 // reading, ready to check in To do, or why not. Sending never waits on
 // the reading.
 
-type Why = 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-ask' | 'listed' | 'waiting' | 'which-page' | 'failed' | 'late' | 'calendar' | 'list-added' | 'have-list' | 'no-events'
+type Why = 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-ask' | 'listed' | 'waiting' | 'which-page' | 'failed' | 'late' | 'calendar' | 'have-list' | 'no-events'
 /** `list`: a list of places being read, each place a draft of its own;
  *  `key`, the list's address as its drafts carry it, and `found`, how many
  *  have arrived. */
@@ -40,7 +40,6 @@ export const WHY: Record<Why, string> = {
   failed: 'Couldn’t send it. Try again',
   late: 'Still reading. It will be in To do when it’s done',
   calendar: 'Added. Its events will be in To do',
-  'list-added': 'Added. New places on it will be in To do',
   'have-list': 'Already added',
   'no-events': 'This guide has no page for events',
 }
@@ -286,7 +285,7 @@ function SentRow({ s, now, community, pages, onPick }: { s: Sent; now: number; c
   // A list is still being worked through for a few minutes after it's given.
   const listBusy = s.state === 'list' && now - s.at < LATE_MS
   const busy = s.state === 'finding' || s.state === 'reading' || s.state === 'late' || listBusy
-  const ready = s.state === 'ready' || (s.state === 'list' && !!s.found) || s.state === 'calendar' || s.state === 'list-added'
+  const ready = s.state === 'ready' || (s.state === 'list' && !!s.found) || s.state === 'calendar'
   const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'} in To do`
   const line =
     s.state === 'finding' ? 'Finding it' : s.state === 'reading' ? 'Reading' : s.state === 'ready' ? (s.look ? `Ready to check · ${s.look} to look at` : 'Ready to check') : s.state === 'list' ? (s.found ? (listBusy ? `Reading the list · ${places(s.found)}` : places(s.found)) : listBusy ? 'Reading the list' : 'No new places on it') : sentLine(s)

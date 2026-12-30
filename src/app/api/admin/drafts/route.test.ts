@@ -202,11 +202,13 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     expect(m.updateCategory.mock.invocationCallOrder[0]).toBeLessThan(m.runAndRecord.mock.invocationCallOrder[0])
   })
 
-  it('a list the nightly job knows is added for it to read, and nothing is drafted here', async () => {
+  // Dec 30: Keystone-K's, Mekor Habracha's and KCL's lists once went to
+  // readers written for each. Every list goes to the one reader now.
+  it('a list that once had a reader of its own is kept for the one list reader, like any other', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Keystone-K', home: { url: 'https://keystone-k.org/establishments/', body: '' } })
-    expect(await (await send({ given: 'keystone-k.org/establishments' })).json()).toMatchObject({ ok: true, state: 'list-added', name: 'Keystone-K' })
+    expect(await (await send({ given: 'keystone-k.org/establishments' })).json()).toMatchObject({ ok: true, state: 'list', name: 'Keystone-K' })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
-    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ kind: 'keystone_list', resourceId: null, createdBy: 'admin@x.co' }))
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ kind: 'website', resourceId: null, label: 'Keystone-K', createdBy: 'place list' }))
     expect(m.runAndRecord).toHaveBeenCalled()
   })
 

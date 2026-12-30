@@ -359,11 +359,6 @@ export function pendingCreates(rows: { id: unknown; payload: unknown }[], catego
     }))
 }
 
-/** Google's place ids of the queue's new places. */
-export function queuedPlaceIds(pending: readonly PendingCreate[]): Set<string> {
-  return new Set(pending.map((p) => p.details.placeId).filter((id): id is string => typeof id === 'string' && id !== ''))
-}
-
 /** Whether a place a list names is one already waiting in the queue as a
  *  new place, by name or by address or phone. Shared with Keystone-K's
  *  run (keystoneRun.ts), so neither files one the other already has. */
@@ -410,14 +405,6 @@ export function compareMekor(entries: MekorEntry[], listings: GuideListing[], pe
     findings.push({ kind: 'only-here', listing, details: { ...listing.details, kosherCert: ours.filter((c) => c !== IKC) } })
   }
   return findings
-}
-
-/** The live listings Mekor's list has just as the guide does: matched, with
- *  nothing to suggest. Their dates move forward (sourceConfirm.ts). */
-export function mekorAgrees(entries: MekorEntry[], listings: GuideListing[], findings: MekorFinding[]): string[] {
-  const differ = new Set(findings.flatMap((f) => ('listing' in f ? [f.listing.id] : [])))
-  const { matched } = matchEntries(entries, listings)
-  return [...new Set([...matched.values()].filter((l) => l.status === 'approved' && !differ.has(l.id)).map((l) => l.id))]
 }
 
 // ── What the admin reads ─────────────────────────────────────────────────────

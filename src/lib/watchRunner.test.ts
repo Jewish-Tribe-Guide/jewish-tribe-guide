@@ -7,11 +7,8 @@ import type { Watch } from './watches'
 // A newsletter sender's watch in the daily run: nothing fetched, only
 // whether its newsletter has gone quiet (newsletter.ts).
 const m = vi.hoisted(() => ({ readWebsite: vi.fn() }))
-vi.mock('./keystoneRun', () => ({ runKeystoneWatch: vi.fn() }))
 const refuah = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./refuahRun', () => ({ runRefuahWatch: refuah.run }))
-const mekor = vi.hoisted(() => ({ run: vi.fn() }))
-vi.mock('./mekorRun', () => ({ runMekorWatch: mekor.run }))
 const menu = vi.hoisted(() => ({ run: vi.fn(), onPage: vi.fn() }))
 vi.mock('./menuWatchRun', () => ({ runMenuWatch: menu.run, menuOnPage: menu.onPage }))
 const page = vi.hoisted(() => ({ run: vi.fn() }))
@@ -23,7 +20,7 @@ vi.mock('./watchStore', () => ({ updateWatch: vi.fn() }))
 const given = vi.hoisted(() => ({ run: vi.fn() }))
 vi.mock('./placeListRun', () => ({ runPlaceListWatch: given.run }))
 
-const { runWatch, runAndRecord, newsletters, RECEIVING_OFF, TOOK_TOO_LONG } = await import('./watchRunner')
+const { runWatch, runAndRecord, newsletters, RECEIVING_OFF, TOOK_TOO_LONG, LIST_NOT_MOVED } = await import('./watchRunner')
 const now = Date.parse('2026-11-20T12:00:00Z')
 const sender = { communityId: 'philly', kind: 'website' as const, url: 'mailto:info@mekor.org', createdBy: NEWSLETTER_WATCH_CREATOR, createdAt: '2026-10-01T00:00:00Z' }
 
@@ -67,69 +64,50 @@ describe('runWatch: a newsletter', () => {
   })
 })
 
-// Mekor Habracha's kosher list is a website watch (no migration gave it a
-// kind of its own): its address is what makes it read place by place.
-describe('runWatch: Mekor Habracha’s list', () => {
+// A list of places. Until Dec 30 three had a reader written for each
+// (Keystone-K's by its kind, Mekor Habracha's and KCL's by their address);
+// every list is read by the one list reader now.
+describe('runWatch: a list of places', () => {
   const mekorList = { communityId: 'philly', kind: 'website' as const, url: 'https://www.mekorhabracha.org/center-city' }
+  const moved = { ...mekorList, createdBy: 'place list', label: 'IKC' }
 
-  // Dec 25: a list is moved to the general reader by how its row is
-  // marked. Its address doesn't change, so that has to be asked first.
-  it('once moved to the general list reader, is read by it and not by the reader written for it', async () => {
+  it('is read by the one list reader, whoever’s list it is', async () => {
     given.run.mockResolvedValue({ ok: true, filed: 0 })
-    expect(await runWatch({ ...mekorList, createdBy: 'place list', label: 'IKC' })).toEqual({ ok: true, filed: 0 })
+    expect(await runWatch(moved)).toEqual({ ok: true, filed: 0 })
     expect(given.run).toHaveBeenCalledWith(expect.objectContaining({ communityId: 'philly', url: mekorList.url, label: 'IKC' }), undefined, expect.anything())
-    expect(mekor.run).not.toHaveBeenCalled()
   })
 
-  it('is read place by place, not watched for a change', async () => {
-    mekor.run.mockResolvedValue({ ok: true, entries: 78, matching: 60, findings: 18, filed: 18, closedOnGoogle: [] })
-    expect(await runWatch(mekorList)).toEqual({
-      ok: true,
-      filed: 18,
-      check: { what: 'list', from: null, result: 'differs', read: [], differences: [], queue: 'filed', list: { listed: 78, matching: 60, differences: 18, filed: 18 } },
-    })
-    expect(mekor.run).toHaveBeenCalledWith('philly', mekorList.url, expect.objectContaining({ closedBefore: undefined }))
+  // A row never moved off a reader the guide no longer has: said, and not
+  // read as a plain page, which would call it working and file nothing.
+  it.each([
+    ['Keystone-K’s, by its kind', { communityId: 'philly', kind: 'keystone_list' as const, url: 'https://keystone-k.org/establishments/' }],
+    ['Mekor Habracha’s, by its address', mekorList],
+    ['KCL’s, by its address', { communityId: 'philly', kind: 'website' as const, url: 'https://www.kclkashrus.org/' }],
+  ])('a row still marked for a reader of its own is not working, and nothing is fetched: %s', async (_, row) => {
+    expect(await runWatch(row)).toEqual({ ok: false, error: LIST_NOT_MOVED })
+    expect(given.run).not.toHaveBeenCalled()
     expect(m.readWebsite).not.toHaveBeenCalled()
-  })
-
-  // Google's "permanently closed" is a paid call: the answer is kept on the
-  // watch and handed to the next run, which doesn't ask again for 30 days.
-  it('keeps what Google said was closed on the watch and hands it to the next run', async () => {
-    const closedSeen = [{ name: 'Z Candy Bar', at: '2026-10-10T00:00:00Z' }]
-    mekor.run.mockResolvedValue({ ok: true, entries: 78, matching: 60, findings: 1, filed: 0, closedOnGoogle: ['Z Candy Bar'], closedSeen })
-    const before = { ...mekorList, id: 'w1', createdAt: 'c', active: true, lastCheck: { what: 'list', at: '2026-10-21T00:00:00Z', closedOnGoogle: closedSeen } } as Watch
-    const { watch } = await runAndRecord(before, '2026-10-22T00:00:00Z')
-    expect(mekor.run).toHaveBeenCalledWith('philly', mekorList.url, expect.objectContaining({ closedBefore: closedSeen }))
-    expect(watch.lastCheck).toMatchObject({ closedOnGoogle: closedSeen })
-  })
-
-  it('keeps what it read on the watch, for the Kosher page, but hands back the watch without it', async () => {
-    const listRead = { updated: 'Oct 20, 2026', entries: [{ name: 'Sweet Lizzy' }] }
-    mekor.run.mockResolvedValue({ ok: true, entries: 1, matching: 1, findings: 0, filed: 0, closedOnGoogle: [], listRead })
-    const { outcome, watch } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z')
-    expect(outcome).toMatchObject({ ok: true, check: { listRead } })
-    expect(watch.lastCheck).toMatchObject({ what: 'list', at: '2026-10-22T00:00:00Z' })
-    expect(watch.lastCheck).not.toHaveProperty('listRead')
+    expect(page.run).not.toHaveBeenCalled()
   })
 
   // Dec 29: one read that never came back held the night's run until it
   // was cut off, five times in December, and nothing named which.
   it('stops waiting for a read that hasn’t come back by the run’s limit, and records the watch as not working', async () => {
-    mekor.run.mockReturnValue(new Promise(() => {}))
-    const { outcome, watch } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 20 })
+    given.run.mockReturnValue(new Promise(() => {}))
+    const { outcome, watch } = await runAndRecord({ ...moved, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 20 })
     expect(outcome).toEqual({ ok: false, error: TOOK_TOO_LONG })
     expect(watch.lastError).toBe(TOOK_TOO_LONG)
   })
 
   it('takes a read that comes back before the limit as it is', async () => {
-    mekor.run.mockResolvedValue({ ok: true, entries: 1, matching: 1, findings: 0, filed: 0, closedOnGoogle: [] })
-    const { outcome } = await runAndRecord({ ...mekorList, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 60_000 })
+    given.run.mockResolvedValue({ ok: true, filed: 0 })
+    const { outcome } = await runAndRecord({ ...moved, id: 'w1', createdAt: 'c', active: true } as Watch, '2026-10-22T00:00:00Z', undefined, { giveUpAt: Date.now() + 60_000 })
     expect(outcome.ok).toBe(true)
   })
 
   it('says why when it couldn’t be read', async () => {
-    mekor.run.mockResolvedValue({ ok: false, error: 'Mekor Habracha’s list answered 503' })
-    expect(await runWatch(mekorList)).toEqual({ ok: false, error: 'Mekor Habracha’s list answered 503' })
+    given.run.mockResolvedValue({ ok: false, error: 'The list answered 503' })
+    expect(await runWatch(moved)).toEqual({ ok: false, error: 'The list answered 503' })
   })
 })
 

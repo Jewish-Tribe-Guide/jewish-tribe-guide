@@ -12,7 +12,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { SenderEmail } from './newsletter'
-import { KEYSTONE_LIST_URL } from './keystoneWatch'
 import type { PartGiven } from './timesParts'
 import type { SourceRead } from './shulTimes'
 import type { Readings } from './readingMemo'
@@ -226,14 +225,6 @@ export function normalizeWatchUrl(raw: string): string | null {
   } catch {
     return null
   }
-}
-
-/** Which reader a page gets, from its address. Keystone-K's list is read
- *  entry by entry; any other page is watched for changes. */
-export function kindForUrl(url: string): WatchKind {
-  const a = url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '')
-  const b = KEYSTONE_LIST_URL.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/+$/, '')
-  return a === b ? 'keystone_list' : 'website'
 }
 
 /** The columns a run writes, and whether to email about it. */

@@ -769,9 +769,6 @@ async function sendCommunityStatusChangeDigest(communitySlug: string, changes: S
   })
 }
 
-/** One suggestion a watch found, as its dry run lists it. */
-export type WatchDigestItem = { name: string; what: string }
-
 /**
  * The nightly email (nightlyEmail.ts, Nov 12): one a night per community,
  * in place of the email every watch and job used to send of its own.

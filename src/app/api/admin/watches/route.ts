@@ -5,7 +5,7 @@ import { listApprovedResources } from '@/lib/resourceStore'
 import { listCategories } from '@/lib/categoryStore'
 import { addWatch, getWatch, getWatchByUrl, listWatches, removeWatch, updateWatch } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
-import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
+import { normalizeWatchUrl } from '@/lib/watches'
 import { UUID } from '@/lib/itemMarkRoutes'
 import { refuahHospitalId } from '@/lib/refuahWatch'
 import { LISTING_PAGE_WATCH_CREATOR, listingPageLabel, pageReadsFor } from '@/lib/listingPageWatch'
@@ -15,7 +15,6 @@ import { isWatchPurpose, purposeInfo, sourceProblem } from '@/lib/watchPurposes'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { jobPageFor } from '@/lib/watchFindings'
 import { jobsOff } from '@/lib/jobOff'
-import { isKosherListWatch } from '@/lib/kosherListWatch'
 import { agencyNamed } from '@/lib/kosherAgencies'
 import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
 
@@ -176,14 +175,14 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
         label ??= listingPageLabel(listing.name, reads)
         createdBy = LISTING_PAGE_WATCH_CREATOR
       }
-      // A list of places with no reader of its own: read by the AI, as one
-      // given in Add's box is (placeListWatch.ts). Named for whose it is.
-      if (purpose === 'kosher' && !isKosherListWatch({ kind: kindForUrl(url), url })) {
+      // A list of places: read by the one list reader, as one given in
+      // Add's box is (placeListWatch.ts). Named for whose it is.
+      if (purpose === 'kosher') {
         label ??= agencyNamed(url)?.agency ?? null
         createdBy = PLACE_LIST_CREATOR
       }
       if (isGuidePage(url)) return Response.json({ ok: false, errors: [GUIDE_PAGE_ERROR] }, { status: 400 })
-      const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId, label, createdBy })
+      const added = await addWatch(community.slug, { kind: 'website', url, resourceId, label, createdBy })
       if (!added) return Response.json({ ok: false, errors: ['The guide already watches that page.'] }, { status: 409 })
       const { watch } = await runAndRecord(added, undefined, undefined, { full: true })
       return Response.json({ ok: true, watch })
