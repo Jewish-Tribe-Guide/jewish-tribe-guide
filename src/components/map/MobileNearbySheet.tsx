@@ -175,7 +175,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   useEffect(() => {
     if (!leaving) return
     // If the fade's end is never heard (a tab in the background).
-    const late = setTimeout(() => setShown(null), 400)
+    const late = setTimeout(() => setShown(null), 600)
     return () => clearTimeout(late)
   }, [leaving])
   const drawn = place && selected ? selected : shown
@@ -335,6 +335,16 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
       disablePointerDismissal
       snapPoints={rests}
       snapPoint={rests[level]}
+      // A flick moves it one stop and never past the middle one. Left to
+      // itself the library lands a let-go sheet on the stop nearest where
+      // the finger left it plus 300px for each px/ms of its speed, so a
+      // quick flick down from all the way up went to its lowest stop, past
+      // part way (measured Dec 30). This is the library's own switch for
+      // it: where it lands goes by how far it was dragged. The rule is
+      // Material's for a bottom sheet (a slow let-go to the nearest stop,
+      // a flick one stop), taken for what Google Maps does: Google's own
+      // sheet was not watched.
+      snapToSequentialPoints
       onSnapPointChange={(to, details) => {
         // Pulled down past its lowest rest, the library asks to close it
         // by naming no rest. It never closes: that is refused here, which
@@ -411,7 +421,8 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                 <span className="min-w-0 truncate text-center text-base font-semibold text-slate-900">{editor.title}</span>
               </div>
             )}
-            <div className="relative flex min-h-0 flex-1 flex-col">
+            {/* Clipped: a place rises into it from its foot (below). */}
+            <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
               {/* The list stays where it is under a place, scrolled where
                   it was, so the ✕ returns to the same spot. */}
               <Drawer.Content
@@ -432,7 +443,16 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                   onAnimationEnd={(e) => {
                     if (leaving && e.target === e.currentTarget) setShown(null)
                   }}
-                  className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP} ${leaving ? 'pointer-events-none animate-[fadeOut_140ms_ease-in_both]' : 'animate-[fade_160ms_ease-out]'}`}
+                  // It rises from the foot of the sheet over the list, from
+                  // a row or a pin alike, and goes back down on ✕ (the
+                  // owner, Dec 30, of Google Maps: "it slides up when you
+                  // click a place within the bottom sheet"): one motion,
+                  // on the site's slide timing. It cross-faded until then.
+                  // Plain keyframes on this layer: the library moves the
+                  // sheet, not what is in it, and a view transition is
+                  // drawn over the whole page, unclipped by the sheet, so
+                  // the place would rise from under the tab bar.
+                  className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP} ${leaving ? 'pointer-events-none animate-[sheetDown_var(--slide-time)_var(--slide-ease)_both]' : 'animate-[sheetUp_var(--slide-time)_var(--slide-ease)]'}`}
                 >
                   {/* One ✕, however the place was opened: from the list or
                       by its pin (the owner, Dec 29). Away while its editor

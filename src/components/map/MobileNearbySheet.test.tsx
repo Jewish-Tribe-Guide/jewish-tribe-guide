@@ -78,24 +78,24 @@ const faded = () => {
 describe('MobileNearbySheet', () => {
   // The owner, Dec 29, on a place tapped in the list: "it might pop up
   // instead of transition". The place and the list swapped in one frame.
-  it('a place fades in over the list, and put away, fades out over it before it goes', async () => {
+  it('a place rises over the list, and put away, goes back down over it before it goes', async () => {
     const user = userEvent.setup()
     render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
     await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
     await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
     const layer = screen.getByTestId('place-scroll')
-    expect(layer.className).toContain('animate-[fade_')
+    expect(layer.className).toContain('animate-[sheetUp_')
     expect(layer).not.toHaveAttribute('data-leaving')
 
     act(() => {
       window.history.replaceState(null, '')
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     })
-    // Still drawn, fading, and out of the way: the list is in reach at
+    // Still drawn, going down, and out of the way: the list is in reach at
     // once, the ✕ is gone, and nothing in the place can be tapped or read.
     expect(screen.getByTestId('place-scroll')).toBe(layer)
     expect(layer).toHaveAttribute('data-leaving')
-    expect(layer.className).toContain('animate-[fadeOut_')
+    expect(layer.className).toContain('animate-[sheetDown_')
     expect(layer).toHaveAttribute('inert')
     expect(screen.getByTestId('sheet-scroll')).not.toHaveAttribute('inert')
     expect(screen.getByTestId('place-close').parentElement).toHaveClass('hidden')
