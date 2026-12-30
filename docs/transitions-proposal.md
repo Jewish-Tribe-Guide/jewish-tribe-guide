@@ -10,7 +10,45 @@ No code has been written for this. It says what is there, what apps do,
 what it would take, and in what order. Read from the code and the
 framework's docs; what was not checked on a real iPhone says so.
 
-## The short version
+## A correction, Dec 29, after the owner tried it
+
+**The short version below is wrong on its main point, and is kept so the
+mistake can be seen.** The slide is not "switched off on iPhones and
+running everywhere else". It runs on no phone.
+
+The owner tried the trial preview (the iPhone switch-off taken out) and
+saw no slide: "Just see it appear". Then it was watched on a test phone
+(Chromium, a Pixel's size), where no switch-off ever applied:
+
+- **Home to a category:** the browser starts a transition, and nothing
+  slides. The slide is asked for by a navigation that names itself
+  "nav-forward", and nothing on the site names itself that any more. The
+  home's category cards that did were replaced when the phone home was
+  rebuilt in October.
+- **Back to the home:** nothing. The header's Back uses the browser's own
+  Back whenever there is a page to go back to, which is the usual case,
+  and that carries no name either. The slide's Back is only reached from
+  a category someone landed on directly.
+
+So the slide's code is still there, and nothing triggers it. Claude took
+"running on Android" from the comments in the code without watching it
+run. No test watched it either.
+
+**What the trial did show, and no more:** the arrangement that froze
+iPhones in September (the page's content inside `<ViewTransition>` with
+both its enter and exit set) was in place on the owner's iPhone for
+about forty moves in Safari and from the home screen icon, and nothing
+froze or went blank. The September note says having those set at all
+was what froze it. That is some evidence the freeze is gone, not proof:
+no slide ran during it.
+
+**What this changes below:** there is no step that is only "switch it
+back on". Step 2 becomes giving each move its name again (home to a
+category, a list to a place, and Back from each), in the way Next's
+guide describes, and step 1's real check is the owner's iPhone on the
+preview of that, with the slide actually running.
+
+## The short version (as first written, Dec 29)
 
 **It was built in September, and it is switched off on iPhones.** That
 is why nothing eases on the owner's phone.
