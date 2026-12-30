@@ -54,6 +54,7 @@ import {
   type SelectablePoint,
 } from './mapViewShared'
 import { MapWithHover } from './mapViewParts'
+import { placeKey, placeNamed } from '@/lib/mapPlace'
 import { useMapPoints } from './useMapPoints'
 import { useDesktopSelection } from './useDesktopSelection'
 import { useCampaignOption, useDroppedMapPins, useFilterSections } from './useMapViewParts'
@@ -407,9 +408,10 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // The latest selection, read without re-running when it changes.
   const restoreInitialPlace = useEffectEvent(() => {
     if (!standalone || !initialPlaceId) return
-    const retryOnPhone = restoredInitialPlace.current === 'desktop' && isMobile && desktopSelected?.id === initialPlaceId
+    // By its readable name or, from an older link, its long id (mapPlace.ts).
+    const point = placeNamed(allPoints, initialPlaceId)
+    const retryOnPhone = restoredInitialPlace.current === 'desktop' && isMobile && !!point && desktopSelected?.id === point.id
     if (restoredInitialPlace.current && !retryOnPhone) return
-    const point = allPoints.find((p) => p.id === initialPlaceId)
     if (!point) return
     restoredInitialPlace.current = isMobile ? 'phone' : 'desktop'
     if (retryOnPhone) setDesktopSelected(null)
@@ -632,7 +634,8 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
       openIn: written.open && written.open !== '1' ? written.open.split(',') : null,
       bool: written.is ? written.is.split(',') : null,
       select: written.sel ? Object.fromEntries(written.sel.split(',').map((pair) => [pair.slice(0, pair.indexOf(':')), pair.slice(pair.indexOf(':') + 1).split('|')])) : null,
-      place: selectedPointId ?? null,
+      // Said as the place's own address says it (mapPlace.ts).
+      place: selectedPointId ? placeKey(allPoints.find((p) => p.id === selectedPointId) ?? { id: selectedPointId, name: '' }) : null,
       pinned: pinnedSelected && !allSelected,
       // The lines alone say so: no `cat` would mean every category.
       eruvim: eruvimOn && selected?.size === 0 && !pinnedSelected ? 'only' : eruvimOn,

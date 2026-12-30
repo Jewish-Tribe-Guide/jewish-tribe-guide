@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSP
 import { Drawer } from '@base-ui/react/drawer'
 import NearbyList, { type NearbyEruv } from './NearbyList'
 import MapPlaceDetail from './MapPlaceDetail'
+import { namesPlace } from '@/lib/mapPlace'
 import BackIconButton from '@/components/BackIconButton'
 import type { HostedEditor } from '@/components/resources/ListingEditor'
 import type { MapPoint } from './ResourceMap'
@@ -219,7 +220,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
     // Not when this entry has it already, or the address names the place
     // (a reload with one open): a second entry made Back need two presses
     // (Nov 18).
-    const here = (window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen || new URLSearchParams(window.location.search).get('place') === point.id
+    const here = (window.history.state as { mapSheetOpen?: boolean } | null)?.mapSheetOpen || namesPlace(new URLSearchParams(window.location.search).get('place'), point)
     if (selected === null && !here) history.pushState({ ...(window.history.state ?? {}), mapSheetOpen: true }, '')
     if (selected === null) restBeforePlace.current = levelRef.current
     setSelected(point)
