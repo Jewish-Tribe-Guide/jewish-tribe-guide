@@ -26,7 +26,7 @@ test('Edit under a listing’s box is the one sheet, over the listing’s page, 
   }
   needs(found, 'No shul with usual Shabbos times')
 
-  await page.goto(`/${community}/${found!.category}?item=${found!.id}`)
+  await page.goto(`/${community}/${found!.category}/${found!.id}`)
   await ready(page)
   // A phone's listing is a page (job 18), so the place it was scrolled to
   // is the window's.

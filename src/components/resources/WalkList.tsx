@@ -1,5 +1,6 @@
 'use client'
 
+import { placeKey } from '@/lib/mapPlace'
 import Link from 'next/link'
 import { Fragment, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
@@ -131,7 +132,7 @@ type Props = {
   from: LatLng
   /** The listing it starts from, for "See them on the map": the Map with
    *  it selected and the kind's places around it. */
-  fromItem?: Pick<DirectoryResource, 'id' | 'category'>
+  fromItem?: Pick<DirectoryResource, 'id' | 'category' | 'name'>
 }
 
 /** One box, "Within a walk", a line a kind (Oct 6): how many (Oct 15: no
@@ -256,7 +257,7 @@ function WalkList({
   /** Its walks along the streets that hold, by place. */
   routed?: Routed
   from: LatLng
-  fromItem?: Pick<DirectoryResource, 'id' | 'category'>
+  fromItem?: Pick<DirectoryResource, 'id' | 'category' | 'name'>
   open: boolean
   onToggle: () => void
 }) {
@@ -429,7 +430,7 @@ function ListBody({
   places: DirectoryResource[]
   routed?: Routed
   from: LatLng
-  fromItem?: Pick<DirectoryResource, 'id' | 'category'>
+  fromItem?: Pick<DirectoryResource, 'id' | 'category' | 'name'>
 }) {
   const onMap = useContext(WalkOnMapContext)
   const community = useCommunitySlug()
@@ -478,7 +479,7 @@ function ListBody({
           category: the Map shows them around this one (Oct 6). */}
       {fromItem && !onMap && (
         <Link
-          href={`${routes.map(community)}${mapQueryString({ categories: [fromItem.category, target.id], place: fromItem.id })}`}
+          href={`${routes.map(community)}${mapQueryString({ categories: [fromItem.category, target.id], place: placeKey(fromItem) })}`}
           className="mt-2 inline-block text-[0.875rem] font-bold text-primary hover:underline"
         >
           See them on the map

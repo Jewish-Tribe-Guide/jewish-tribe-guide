@@ -24,6 +24,10 @@ test('Edit listing in the Map’s sheet: all the way up, one Back, Send pinned, 
   // Its button is at the end of the place: scrolled to in the place's own
   // scroller, and tapped as a finger does.
   const edit = listing.getByRole('button', { name: 'Edit listing' }).filter({ visible: true }).first()
+  // Once the place has risen into the sheet and is at rest: its button is
+  // found by where it is, and it is still moving for a third of a second
+  // (a tap sent to where it had been missed it, 3 runs in 4, Dec 30).
+  await expect.poll(() => page.getByTestId('place-scroll').evaluate((el) => el.getAnimations().length), 'the place has come to rest').toBe(0)
   await page.getByTestId('place-scroll').evaluate((el) => el.scrollTo(0, el.scrollHeight))
   const eb = (await edit.boundingBox())!
   await page.touchscreen.tap(eb.x + eb.width / 2, eb.y + eb.height / 2)

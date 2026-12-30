@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
+import { listingSlug } from '@/lib/listingSlug'
 import Link from 'next/link'
 import { ChevronRightIcon } from '@/components/icons'
 import { useOptionalLocation } from '@/lib/locationContext'
@@ -48,7 +49,7 @@ export default function YourEruv({ communitySlug, href, now }: { communitySlug: 
   if (!loaded || !nearest) return null
   const view = eruvView(nearest, new Date(now), loaded.timezone, loaded.candles)
   return (
-    <Link href={`${href}?item=${encodeURIComponent(nearest.id)}`} prefetch={false} data-wide data-testid="today-eruv" className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5">
+    <Link href={`${href}/${listingSlug(nearest)}`} prefetch={false} data-wide data-testid="today-eruv" className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3.5">
       <span className="min-w-0 flex-1">
         <span className="block text-[0.71875rem] font-extrabold tracking-[0.06em] text-muted">NEAREST ERUV</span>
         <span className="mt-0.5 block text-[1.0625rem] font-extrabold text-slate-900">{nearest.name}</span>

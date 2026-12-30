@@ -109,6 +109,24 @@ describe('useEditorInAddress', () => {
     expect(result.current.formOpen).toBeNull()
   })
 
+  // The address calls the listing by its readable name since Dec 30, not
+  // its long id. A link from before then still opens the editor, and the
+  // next move writes it the new way.
+  it('opens from a link that names the listing by its older id, and writes the readable name from then on', async () => {
+    window.history.replaceState(null, '', '/philly/map?place=old-id-1&editing=old-id-1%7Elisting')
+    const { result } = renderHook(() => useEditorInAddress(true, 'goldi-a1b2c3', 'old-id-1'))
+    expect(result.current).toMatchObject({ formOpen: 'edit', removalOpen: false })
+
+    act(() => result.current.changeRemovalOpen(true))
+    await waitFor(() => expect(here()).toContain('editing=goldi-a1b2c3%7Elisting%2Fremoval'))
+  })
+
+  it('opens nothing for another listing’s editor', () => {
+    window.history.replaceState(null, '', '/philly/map?place=x&editing=someone-else%7Elisting')
+    const { result } = renderHook(() => useEditorInAddress(true, 'goldi-a1b2c3', 'old-id-1'))
+    expect(result.current.formOpen).toBeNull()
+  })
+
   // Under the listing's id: a phone's category page keeps the sheet of every
   // listing it has opened, and the Map draws the next place in a view of its
   // own, which read another listing's editor in the address as theirs.

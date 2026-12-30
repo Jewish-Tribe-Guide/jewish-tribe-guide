@@ -56,3 +56,44 @@ const FORWARD = ['nav-forward']
 export function useForwardSlide(): string[] | undefined {
   return useIsMobile() ? FORWARD : undefined
 }
+
+const NO_SLIDE = { enter: 'none', exit: 'none', default: 'none' } as const
+// A screen one level down comes in from the right when a move named
+// forward puts it in. Taken out, it is gone at once, and the screen under
+// it is what moves (backReveal.ts).
+const PLACE_SLIDE = {
+  enter: { 'nav-forward': 'nav-forward', default: 'none' },
+  exit: 'none',
+  default: 'none',
+} as const
+// The screen it is drawn in place of (a place, when its editor opens)
+// leaves to the left as it comes.
+const UNDER_SLIDE = {
+  enter: 'none',
+  exit: { 'nav-forward': 'nav-forward', default: 'none' },
+  default: 'none',
+} as const
+
+/** For the <ViewTransition> round a screen one level down from the one it
+ *  is drawn over, on a phone: a place over its list. It slides in from the
+ *  right when a move puts it in. The browser's own Back and Forward don't
+ *  run a transition at all (React draws them at once, so the page is right
+ *  before the browser restores its scroll), so a place left by Back has no
+ *  slide of this kind: see backReveal.ts. Read from the
+ *  screen it is drawn over, which is long on the screen by then (see the
+ *  note at the top on why not from the arriving screen). Nothing slides on
+ *  a computer. */
+export function usePlaceSlide(phone: boolean) {
+  return phone ? PLACE_SLIDE : NO_SLIDE
+}
+
+/** For the <ViewTransition> round the screen a deeper one replaces on a
+ *  phone (a place, replaced by its editor): it leaves to the left as the
+ *  other comes in from the right. */
+export function useUnderSlide(phone: boolean) {
+  return phone ? UNDER_SLIDE : NO_SLIDE
+}
+
+/** The name a move one level down goes by, for a change the page makes
+ *  itself inside a transition (`addTransitionType`). */
+export const FORWARD_SLIDE = FORWARD[0]

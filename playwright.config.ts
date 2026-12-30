@@ -128,7 +128,10 @@ export default defineConfig({
     // Never the question reader: a test run mustn't spend on OpenAI or write
     // readings (see src/app/api/ask/read/route.ts). The page answers with
     // today's search alone, as it does whenever the reader is off.
-    env: { ...(process.env as Record<string, string>), QUESTION_READER: 'off' },
+    // RATE_LIMIT off: every test's browser is one visitor to the server
+    // (one machine, no address of its own), and they ran out of a single
+    // visitor's allowance between them (src/lib/rateLimit.ts).
+    env: { ...(process.env as Record<string, string>), QUESTION_READER: 'off', RATE_LIMIT: 'off' },
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

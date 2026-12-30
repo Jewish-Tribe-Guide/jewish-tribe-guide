@@ -13,7 +13,7 @@ import { ListingsProvider } from '@/lib/listingsContext'
 import type { DirectoryResource } from '@/types'
 import { resetMockIntersectionObserver, setAllIntersecting, triggerAllIntersections } from '@/test/intersectionObserverMock'
 import { mockRouter } from '@/test/nextNavigationMock'
-import { markHomeReveal } from '@/lib/homeRevealSignal'
+import { markBackReveal } from '@/lib/backReveal'
 import { ForcedViewport } from '@/lib/useIsMobile'
 import Landing from './Landing'
 import { useLogSearchMiss } from '@/lib/useLogSearchMiss'
@@ -504,7 +504,7 @@ describe('Landing', () => {
   // React's own lifecycle (a render, an effect re-running) ever fires again
   // on this reveal. An IntersectionObserver is what actually catches it
   // (real layout visibility, independent of React), gated on
-  // markHomeReveal()/consumeHomeReveal() so an ordinary scroll-driven
+  // markBackReveal()/consumeBackReveal() so an ordinary scroll-driven
   // intersection change doesn't also trigger it.
   describe('the mobile back-arrow reveal (reveal-slide-back)', () => {
     afterEach(() => mockViewport(false))
@@ -516,7 +516,7 @@ describe('Landing', () => {
       const main = document.querySelector('main')!
       expect(main.className).toContain('animate-[fadeIn_180ms_ease-out]')
 
-      markHomeReveal()
+      markBackReveal()
       // An intersection callback reporting NOT intersecting must be a
       // no-op regardless of a pending reveal — only isIntersecting: true
       // ever applies the slide (see Landing's own doc on why there's no
@@ -551,7 +551,7 @@ describe('Landing', () => {
       renderLanding(undefined, { content: { categories: [grocery] } })
       const main = document.querySelector('main')!
 
-      // No markHomeReveal() this time — an ordinary scroll-driven
+      // No markBackReveal() this time — an ordinary scroll-driven
       // intersection change becoming true must never apply the slide on
       // its own.
       act(() => triggerAllIntersections())
@@ -573,7 +573,7 @@ describe('Landing', () => {
       renderLanding(undefined, { content: { categories: [grocery] } })
       const main = document.querySelector('main')!
 
-      markHomeReveal()
+      markBackReveal()
       act(() => triggerAllIntersections())
       expect(main.className).toContain('reveal-slide-back')
     })
@@ -584,7 +584,7 @@ describe('Landing', () => {
       renderLanding(undefined, { content: { categories: [grocery] } })
       const main = document.querySelector('main')!
 
-      markHomeReveal()
+      markBackReveal()
       act(() => triggerAllIntersections())
       expect(main.className).not.toContain('reveal-slide-back')
     })

@@ -48,7 +48,7 @@ describe('YourEruv', () => {
     const card = await screen.findByTestId('today-eruv')
     expect(card).toHaveTextContent('NEAREST ERUVCenter City EruvUp for this ShabbosFrom the eruv’s website')
     expect(card).not.toHaveTextContent('2:55')
-    expect(card).toHaveAttribute('href', '/philly/eruv?item=center-city')
+    expect(card).toHaveAttribute('href', '/philly/eruv/center-city-eruv-center')
     // Never whether they're in it (Oct 12).
     expect(card).not.toHaveTextContent(/inside|your eruv/i)
   })

@@ -15,7 +15,7 @@ test('Edit listing on a listing’s page: one header with one Back, and Send pin
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
-  await page.getByRole('button', { name: /^Show details for / }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: /^Show details for / }).filter({ visible: true }).first().click()
   const listing = page.getByTestId('listing-page')
   await expect(listing).toBeVisible()
   const header = page.locator('header').filter({ visible: true }).first()

@@ -28,10 +28,10 @@ test('phone: with a row swiped open, a tap on another row only closes it', { tag
   await second.tap({ position: { x: 30, y: 20 } })
   await expect(save, 'the first row is put away').toBeHidden()
   await page.waitForTimeout(500)
-  expect(page.url(), 'and no listing opened').not.toContain('item=')
+  expect(new URL(page.url()).pathname, 'and no listing opened').toBe(`/${community}/${category.id}`)
 
   await second.tap({ position: { x: 30, y: 20 } })
-  await expect(page, 'the next tap is a tap').toHaveURL(/item=/)
+  await expect(page, 'the next tap is a tap').toHaveURL(new RegExp(`/${community}/${category.id}/[^/?]+$`))
 })
 
 // The same on a computer (the user, Oct 16), where the swipe is a

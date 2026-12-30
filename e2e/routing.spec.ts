@@ -162,6 +162,19 @@ test.describe('URLs', () => {
     await ready(page)
 
     await expect(page.getByTestId('listing-view').getByRole('heading', { name: place.name }).first()).toBeVisible({ timeout: 10_000 })
+    // That link names the place by its long id, as every Map link did
+    // until Dec 30. It still opens, and the address then says the place
+    // the way the place's own address does (the owner: "instead of the
+    // name of the place like we have in category landing page").
+    await expect.poll(() => new URL(page.url()).searchParams.get('place')).toMatch(/^[a-z0-9-]+-[0-9a-f]{6}$/)
+    const readable = new URL(page.url()).searchParams.get('place')!
+    expect(readable).not.toBe(place.id)
+
+    // And a link by that readable name opens the same place.
+    await page.goto(`/${community}/map?cat=${category.id}&place=${readable}`)
+    await ready(page)
+    await expect(page.getByTestId('listing-view').getByRole('heading', { name: place.name }).first()).toBeVisible({ timeout: 10_000 })
+    expect(new URL(page.url()).searchParams.get('place')).toBe(readable)
   })
 
   test('the map carries its filters in the URL', async ({ page, request }) => {

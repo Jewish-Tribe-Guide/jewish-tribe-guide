@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { listingSlug } from '@/lib/listingSlug'
 import { eruvView, type EruvTone } from '@/lib/eruv'
 import { eruvSummary } from '@/lib/phoneHome'
 import { ChevronRightIcon } from '@/components/icons'
@@ -73,7 +74,7 @@ export default function FridayEruv({ communitySlug, href, now, look = 'dark' }: 
     // Who says so; when is the eruv's own page's (Dec 16).
     const checked = view.from
     return (
-      <Link href={`${href}?item=${encodeURIComponent(one.id)}`} prefetch={false} data-testid="today-eruv" className={rowClass}>
+      <Link href={`${href}/${listingSlug(one)}`} prefetch={false} data-testid="today-eruv" className={rowClass}>
         <span className="min-w-0 flex-1">
           <span className={`flex flex-wrap items-baseline gap-x-1.5 text-[0.90625rem] font-bold ${L.name}`}>
             {dot(view.tone)}

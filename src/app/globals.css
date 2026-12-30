@@ -642,6 +642,11 @@ body {
   from { transform: translateY(100%); }
   to   { transform: translateY(0); }
 }
+/* And back down: a place put away in the Map's sheet. */
+@keyframes sheetDown {
+  from { transform: translateY(0); }
+  to   { transform: translateY(100%); }
+}
 
 /* Directional slide for mobile's home <-> category navigation (see
    navTransitions.ts / SlugScreen.tsx / Landing.tsx / sections.tsx) — the
@@ -724,6 +729,18 @@ body {
   --slide-offset: 100%;
   animation: var(--slide-time) var(--slide-ease) both slide;
 }
+/* A page that arrives by sliding doesn't also play its own fade-in. Each
+   page fades in as it's drawn (`fadeIn`: see-through to solid, lifting
+   6px), which is right for a tab or a link, and during a slide played in
+   the transition's picture of the page: a category came in faint and
+   moving up a little as it crossed (the owner, Dec 30: "they don't go
+   straight across, like it goes up and then down a tiny bit"; measured,
+   opacity 0 to 1 and 6px in its first 180ms). The browser's own selector
+   for "a transition of this name is running"; the fade is over at once,
+   and long over by the time the slide ends and this stops applying. */
+:root:active-view-transition-type(nav-forward) main {
+  animation-duration: 0s;
+}
 ::view-transition-old(.nav-back) {
   --slide-offset: 100%;
   animation:
@@ -734,7 +751,14 @@ body {
   --slide-offset: -100%;
   animation: var(--slide-time) var(--slide-ease) both slide;
 }
-/* Landing's own stand-in for ::view-transition-new(.nav-back) above — see
+/* The screen Back shows, sliding in from the left: the home after a
+   category, a list after a place, a place after its editor (backReveal.ts
+   says when; useBackReveal takes it off once it has played, since a
+   `translate` left on an element makes it the box that anything `fixed`
+   inside it is measured from). A class and not a view transition, because
+   the browser's Back is drawn outside any transition. What follows is how
+   that was found, on the home:
+   Landing's own stand-in for ::view-transition-new(.nav-back) above — see
    Landing.tsx's own `backReveal` state for why a real element needs this at
    all: Next keeps a previously-rendered Landing instance alive across a
    category-back-to-home nav rather than tearing it down and remounting it,
@@ -757,22 +781,6 @@ body {
   --slide-offset: -100%;
   animation: var(--slide-time) var(--slide-ease) both slide;
 }
-/* A screen stepped into on a phone without a change of page, and the one
-   stepped back to: a place opened from its list, Edit listing opened on
-   a place (Dec 29). The same fade and slide as the home and a category
-   have between them, as plain classes, since nothing navigates for the
-   browser's own transition to run on.
-   No fill, unlike the two above: left on after it ends, `translate: 0`
-   still makes the element the box that anything `fixed` inside it is
-   measured from, and Edit listing's pinned Send is inside a place's page. */
-.slide-in-forward {
-  --slide-offset: 100%;
-  animation: var(--slide-time) var(--slide-ease) slide;
-}
-.slide-in-back {
-  --slide-offset: -100%;
-  animation: var(--slide-time) var(--slide-ease) slide;
-}
 @keyframes slide {
   from { translate: var(--slide-offset); }
   to   { translate: 0; }
@@ -781,13 +789,6 @@ body {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
-/* A thing fading away over what replaces it (a place over the Map's list).
-   Its own name: the same name with another direction doesn't start again. */
-@keyframes fadeOut {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-
 /* SiteHeader carries `viewTransitionName: 'site-header'` so it's captured as
    its own layer instead of being swept into the root snapshot the slide
    above runs on — without this the header visibly double-flashes (old and

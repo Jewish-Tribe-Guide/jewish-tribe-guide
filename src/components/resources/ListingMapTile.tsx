@@ -1,5 +1,6 @@
 'use client'
 
+import { placeKey } from '@/lib/mapPlace'
 import Link from 'next/link'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { DirectoryResource } from '@/types'
@@ -35,7 +36,7 @@ export default function ListingMapTile({ item, category, community }: { item: Di
   const scheme = useMapColorScheme()
   const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
   if (!item.geo || !key || failed) return null
-  const href = `${routes.map(community)}${mapQueryString({ categories: [category.id], place: item.id, from: category.id })}`
+  const href = `${routes.map(community)}${mapQueryString({ categories: [category.id], place: placeKey(item), from: category.id })}`
   const label = `On ${possessive(category.pluralLabel || category.label)} map`
   return (
     <Link

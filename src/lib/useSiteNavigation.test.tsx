@@ -99,14 +99,16 @@ describe('useSiteNavigation — goHome', () => {
 function FindHarness() {
   const { navigate } = useSiteNavigation()
   return (
-    <button onClick={() => navigate('patient', 'find', { findView: 'grocery', findItemId: 'l1', findMatch: 'cheese' })}>
+    <button onClick={() => navigate('patient', 'find', { findView: 'grocery', findItem: { id: 'l1abc234', name: 'Acme Grocery' } })}>
       Find
     </button>
   )
 }
 
-describe('useSiteNavigation — opening a listing from a search', () => {
-  it('carries the search as ?match=, next to ?item=', async () => {
+// A place has one address, its own (Dec 30). It was `?item=<id>` on its
+// category's.
+describe('useSiteNavigation — opening a place', () => {
+  it('goes to the place’s own address', async () => {
     const user = userEvent.setup()
     const community = makeCommunity({ slug: 'test-community' })
     render(
@@ -115,6 +117,6 @@ describe('useSiteNavigation — opening a listing from a search', () => {
       </CommunityProvider>,
     )
     await user.click(screen.getByRole('button', { name: 'Find' }))
-    expect(mockRouter.push).toHaveBeenCalledWith('/test-community/grocery?item=l1&match=cheese')
+    expect(mockRouter.push).toHaveBeenCalledWith('/test-community/grocery/acme-grocery-l1abc2')
   })
 })

@@ -79,6 +79,8 @@ test('computer: the place’s editor in the sidebar is an address of its own', {
 
   await edit.click()
   await expect(editor).toBeVisible()
+  // Both say the place by its name, not its long id (Dec 30).
+  expect(place).toMatch(/^[a-z0-9-]+$/)
   await expect.poll(() => editingIn(page.url())).toBe(`${place}~listing`)
 
   await page.goBack()
@@ -112,6 +114,8 @@ test('phone: the place’s editor in the sheet is an address of its own, through
 
   await edit.click()
   await expect(editor).toBeVisible()
+  // Both say the place by its name, not its long id (Dec 30).
+  expect(place).toMatch(/^[a-z0-9-]+$/)
   await expect.poll(() => editingIn(page.url())).toBe(`${place}~listing`)
 
   await page.reload()

@@ -174,7 +174,7 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
     await page.goto(`/${community}/${c.id}`)
     await ready(page)
     for (const name of names.slice(0, 2)) {
-      await page.locator('main').getByRole('button', { name: `Show details for ${name}` }).first().click()
+      await page.locator('main').getByRole('link', { name: `Show details for ${name}` }).first().click()
       const tile = page.getByTestId('listing-map-tile').filter({ visible: true }).first()
       await tile.scrollIntoViewIfNeeded()
       await tile.click()
@@ -185,9 +185,10 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
       await page.getByTestId('place-close').click()
       await expect(page.getByTestId('map-listing')).toHaveCount(0)
       await page.getByTestId('map-back').click()
-      await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))
-      // Back on the place's page it was opened from (job 18), then up to
-      // the list.
+      // Back on the place's page it was opened from (job 18), at the
+      // place's own address (Dec 30; it was `?item=` on the category's),
+      // then up to the list.
+      await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}/[^/?]+(\\?.*)?$`))
       await expect(page.getByTestId('listing-page').getByRole('heading', { name, exact: true })).toBeVisible()
       await page.locator('header').getByRole('button', { name: c.pluralLabel }).click()
     }

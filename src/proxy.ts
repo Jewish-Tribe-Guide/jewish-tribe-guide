@@ -8,7 +8,8 @@ import {
 import { listCommunityVisibility } from '@/lib/communityStore'
 import { createVisibilityLoader } from '@/lib/visibilityLoader'
 import { previewCookieName, previewCookieOptions } from '@/lib/previewCookie'
-import { friendlyListingPath, parseBareListingLink } from '@/lib/bareListingLink'
+import { editLinkTarget } from '@/lib/editLink'
+import { friendlyListingPath, oldPlaceLinkTarget, parseBareListingLink, parseOldPlaceLink } from '@/lib/bareListingLink'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Redirects "/" to a community.
@@ -187,10 +188,31 @@ async function redirectBareListingLink(request: NextRequest) {
   return NextResponse.redirect(url, 308)
 }
 
+// A place's older address, its id on its category's (`?item=`), goes to
+// the place's own (bareListingLink.ts). After the gate, like the bare id.
+// A failed lookup lets the page answer: it sends the visitor on itself
+// (FindResourcesConnected).
+async function redirectOldPlaceLink(request: NextRequest) {
+  const link = parseOldPlaceLink(request.nextUrl.pathname, request.nextUrl.searchParams)
+  if (!link) return null
+  const to = await oldPlaceLinkTarget(link, request.nextUrl.searchParams).catch(() => null)
+  if (!to) return null
+  return NextResponse.redirect(new URL(to, request.url), 308)
+}
+
+// A link that asks to edit a place goes to the place's own editor
+// (editLink.ts). After the two above, so an older address has become the
+// place's own by the time it gets here; a bare id is left to them.
+function redirectEditLink(request: NextRequest) {
+  if (parseBareListingLink(request.nextUrl.pathname)) return null
+  const to = editLinkTarget(request.nextUrl.pathname, request.nextUrl.searchParams)
+  return to ? NextResponse.redirect(new URL(to, request.url), 308) : null
+}
+
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === '/') return redirectRoot(request)
   if (request.nextUrl.pathname.startsWith('/api/')) return (await gateCommunityApi(request)) ?? NextResponse.next()
-  return (await gateCommunityPath(request)) ?? (await redirectBareListingLink(request)) ?? NextResponse.next()
+  return (await gateCommunityPath(request)) ?? (await redirectBareListingLink(request)) ?? (await redirectOldPlaceLink(request)) ?? redirectEditLink(request) ?? NextResponse.next()
 }
 
 export const config = {

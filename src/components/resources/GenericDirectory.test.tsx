@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Activity, forwardRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
+import { Activity, useContext, useState, type ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { useNow } from '@/lib/useNow'
@@ -35,15 +35,12 @@ vi.mock('@/lib/askReader', () => ({ askReader: vi.fn(async () => readerMock.answ
 vi.mock('./GenericListingCard', async () => {
   const { useNextMinyan } = await import('./nextMinyans')
   return {
-  // A real forwardRef + useImperativeHandle open()/close(), same shape as
-  // the real GenericListingCardHandle — needed so the reopenItemId→open()
-  // wiring (GenericDirectory's own cardRefs.current.get(id)?.open()) is
-  // actually exercisable here, not silently swallowed by a ref-less mock.
-  GenericListingCard: forwardRef(function GenericListingCard(
+  // A row that says it was tapped, as the real one does: it opens nothing
+  // itself (the page goes to the place's address).
+  GenericListingCard: function GenericListingCard(
     {
       item,
-      defaultExpanded,
-      onExpandedChange,
+      onOpen,
       found,
       place,
       omitKey,
@@ -52,8 +49,7 @@ vi.mock('./GenericListingCard', async () => {
       look,
     }: {
       item: DirectoryResource
-      defaultExpanded?: boolean
-      onExpandedChange?: (expanded: boolean) => void
+      onOpen?: () => void
       found?: { items: { tag: string }[]; fields: { label: string }[] } | null
       place?: string | null
       omitKey?: string | null
@@ -61,43 +57,22 @@ vi.mock('./GenericListingCard', async () => {
       likes?: number
       look?: string
     },
-    ref: Ref<{
-      open: () => void
-      close: () => void
-    }>,
   ) {
-    const [expanded, setExpanded] = useState(!!defaultExpanded)
-    useImperativeHandle(ref, () => ({
-      open: () => {
-        setExpanded(true)
-        onExpandedChange?.(true)
-      },
-      close: () => {
-        setExpanded(false)
-        onExpandedChange?.(false)
-      },
-    }))
     return (
       <div>
         <span>{item.name}</span>
         <NextMinyanNote id={item.id} name={item.name} />
         {item.milesFromAddress != null && <span>{item.name} is {item.milesFromAddress} mi</span>}
-        {expanded && <span>Expanded {item.name}</span>}
         {place !== undefined && <span>{item.name} is in {place ?? 'nowhere'}</span>}
         {omitKey && <span>{item.name} leaves out {omitKey}</span>}
         {flagUnconfirmed && <span>{item.name} may say unconfirmed</span>}
         {likes !== undefined && <span>{item.name} shows {likes} likes</span>}
         <span>{item.name} looks like {look}</span>
         {found && <span>found on {item.name}: {[...found.items.map((m) => m.tag), ...found.fields.map((f) => f.label)].join(', ')}</span>}
-        {onExpandedChange && (
-          <>
-            <button onClick={() => onExpandedChange(true)}>Expand {item.name}</button>
-            <button onClick={() => onExpandedChange(false)}>Collapse {item.name}</button>
-          </>
-        )}
+        {onOpen && <button onClick={onOpen}>Expand {item.name}</button>}
       </div>
     )
-  }),
+  },
   }
   function NextMinyanNote({ id, name }: { id: string; name: string }) {
     const next = useNextMinyan(id)
@@ -233,6 +208,31 @@ const handlers = {
   onUp: vi.fn(),
   onEdit: vi.fn(),
 }
+
+// The page as its address drives it: a stand-in for the screen that reads
+// the open place from the route (SlugScreen) and goes to a place's address
+// when asked. `moves` is what it was asked for, in order.
+const moves: string[] = []
+function Routed({ open = null, ...props }: Omit<ComponentProps<typeof GenericDirectory>, 'openItemId' | 'onOpenItem' | 'onCloseItem'> & { open?: string | null }) {
+  const [id, setId] = useState<string | null>(open)
+  return (
+    <GenericDirectory
+      {...props}
+      openItemId={id}
+      onOpenItem={(item, how) => {
+        moves.push(`${how} ${item.id}`)
+        setId(item.id)
+      }}
+      onCloseItem={() => {
+        moves.push('close')
+        setId(null)
+      }}
+    />
+  )
+}
+beforeEach(() => {
+  moves.length = 0
+})
 
 describe('GenericDirectory', () => {
   it('renders the category title, listing count, and one card per item', () => {
@@ -482,10 +482,10 @@ describe('GenericDirectory', () => {
     const item = makeListing({ name: 'Trader Joe’s' })
     renderWithProviders(
       <ForcedViewport isMobile>
-        <GenericDirectory category={makeCategory()} items={[item]} {...handlers} reopenItemId={item.id} />
+        <GenericDirectory category={makeCategory()} items={[item]} {...handlers} openItemId={item.id} />
       </ForcedViewport>,
     )
-    expect(await screen.findByText('Expanded Trader Joe’s')).toBeInTheDocument()
+    expect(await screen.findByText(/^Column: Trader Joe’s/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Tell us' })).toBeNull()
   })
 
@@ -497,7 +497,7 @@ describe('GenericDirectory', () => {
     const item = makeListing({ name: 'Trader Joe’s' })
     renderWithProviders(
       <ForcedViewport isMobile={false}>
-        <GenericDirectory category={makeCategory()} items={[item]} {...handlers} reopenItemId={item.id} />
+        <GenericDirectory category={makeCategory()} items={[item]} {...handlers} openItemId={item.id} />
       </ForcedViewport>,
     )
     fireEvent.click(await screen.findByRole('button', { name: 'Edit listing to Trader Joe’s' }))
@@ -514,10 +514,10 @@ describe('GenericDirectory', () => {
   it('opens the box from Edit listing in a category that takes edits but no additions, and not in one that takes neither', () => {
     const item = makeListing({ name: 'Trader Joe’s' })
     const caps = (c: object) => makeCategory({ capabilities: { ...resolveCapabilities(undefined), ...c } })
-    renderWithProviders(<GenericDirectory category={caps({ add: false })} items={[item]} {...handlers} reopenItemId={item.id} />)
+    renderWithProviders(<GenericDirectory category={caps({ add: false })} items={[item]} {...handlers} openItemId={item.id} />)
     expect(screen.getByRole('button', { name: 'Edit listing to Trader Joe’s' })).toBeInTheDocument()
     cleanup()
-    renderWithProviders(<GenericDirectory category={caps({ add: false, edit: false })} items={[item]} {...handlers} reopenItemId={item.id} />)
+    renderWithProviders(<GenericDirectory category={caps({ add: false, edit: false })} items={[item]} {...handlers} openItemId={item.id} />)
     expect(screen.queryByRole('button', { name: 'Edit listing to Trader Joe’s' })).not.toBeInTheDocument()
   })
 
@@ -647,7 +647,7 @@ describe('GenericDirectory', () => {
     // A category screen isn't torn down and remounted when a visitor
     // navigates away and back to it — it's kept alive under React's own
     // <Activity> instead (see GenericDirectory's own comment above the
-    // hasActivatedBeforeRef effect this exercises, and homeRevealSignal.ts
+    // hasActivatedBeforeRef effect this exercises, and backReveal.ts
     // for the same mechanism documented on Home/Landing). So the two tests
     // above — which only cover what happens at this component's own true
     // first mount — can't tell apart "the fix works" from "the fix only ever
@@ -772,36 +772,36 @@ describe('GenericDirectory', () => {
   // Reported live on desktop: open a listing, press Back to home, pick
   // another from the home search, and both dialogs were up, the new one on
   // top of the old. Leaving hides this screen under <Activity> instead of
-  // unmounting it, so the first card was still open underneath.
+  // unmounting it, and each row then kept whether it was open itself. Which
+  // place is open is the address's now, so there is one, or none.
   describe('a listing left open when the screen was hidden', () => {
     const category = makeCategory()
     const items = [makeListing({ id: 'a', name: 'Kosher Mart' }), makeListing({ id: 'b', name: 'Regular Mart' })]
-    const screenWith = (mode: 'visible' | 'hidden', reopenItemId: string | null) => (
+    const screenWith = (mode: 'visible' | 'hidden', openItemId: string | null) => (
       <Activity mode={mode}>
-        <GenericDirectory category={category} items={items} {...handlers} reopenItemId={reopenItemId} />
+        <GenericDirectory category={category} items={items} {...handlers} openItemId={openItemId} />
       </Activity>
     )
+    const columns = () => screen.queryAllByTestId('listing-column').map((c) => c.getAttribute('aria-label'))
 
-    // "Expanded <name>" is the card mock's open state (see the mock at the top).
     it('closes when a different listing is opened on the way back', () => {
       const { rerenderWithProviders } = renderWithProviders(screenWith('visible', 'a'))
-      expect(screen.getByText('Expanded Kosher Mart')).toBeInTheDocument()
+      expect(columns()).toEqual(['Kosher Mart'])
 
       rerenderWithProviders(screenWith('hidden', null))
       rerenderWithProviders(screenWith('visible', 'b'))
 
-      expect(screen.getByText('Expanded Regular Mart')).toBeInTheDocument()
-      expect(screen.queryByText('Expanded Kosher Mart')).not.toBeInTheDocument()
+      expect(columns()).toEqual(['Regular Mart'])
     })
 
     it('closes when the screen comes back with no listing asked for', () => {
       const { rerenderWithProviders } = renderWithProviders(screenWith('visible', 'a'))
-      expect(screen.getByText('Expanded Kosher Mart')).toBeInTheDocument()
+      expect(columns()).toEqual(['Kosher Mart'])
 
       rerenderWithProviders(screenWith('hidden', null))
       rerenderWithProviders(screenWith('visible', null))
 
-      expect(screen.queryByText(/^Expanded /)).not.toBeInTheDocument()
+      expect(columns()).toEqual([])
     })
   })
 
@@ -1195,7 +1195,7 @@ describe('GenericDirectory — scrolling a reopened listing into view', () => {
     try {
       const category = makeCategory()
       const items = [makeListing({ id: 'a', name: 'Kosher Mart' }), makeListing({ id: 'b', name: 'Trader Joe' })]
-      renderWithProviders(<GenericDirectory category={category} items={items} {...handlers} reopenItemId="b" />)
+      renderWithProviders(<GenericDirectory category={category} items={items} {...handlers} openItemId="b" />)
 
       // Not yet — the old code called scrollTo synchronously in this same
       // mount effect, before anything had a chance to reorder.
@@ -1210,66 +1210,50 @@ describe('GenericDirectory — scrolling a reopened listing into view', () => {
     }
   })
 
-  // The scroll above already covers the true-first-mount case. This is the
-  // bug a real user reported live: clicking a different listing from the
-  // home hero's search dropdown updated the URL (?item=<id>) but nothing
-  // visibly opened until a full reload. Root cause — `defaultExpanded` (the
-  // prop each card reads its OWN initial `expanded` state from) only ever
-  // applies on that card's own first mount; it has no effect once this
-  // directory is already mounted, which Next's Cache Components makes the
-  // common case (a recent route's component tree is kept alive via
-  // <Activity> rather than unmounted — see the "clears an already-typed
-  // search" test above for the same mechanism). A plain rerender with a new
-  // reopenItemId, no <Activity> needed, already reproduces it: this effect's
-  // dependency array is what actually matters, not the wrapper.
-  it('opens the reopened listing on a later reopenItemId change too, not just at first mount', () => {
+  // The address naming another place, on a page already there (Next keeps
+  // a recent page alive between visits): that place is the one open, with
+  // no reload. Each row once read whether it was open only as it mounted.
+  it('opens the place the address names when that changes, not just at first mount', () => {
     const category = makeCategory()
     const items = [makeListing({ id: 'a', name: 'Kosher Mart' }), makeListing({ id: 'b', name: 'Trader Joe' })]
     const { rerenderWithProviders } = renderWithProviders(
-      <GenericDirectory category={category} items={items} {...handlers} />,
+      <GenericDirectory category={category} items={items} {...handlers} openItemId={null} />,
     )
-    expect(screen.queryByText('Expanded Trader Joe')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
 
-    rerenderWithProviders(<GenericDirectory category={category} items={items} {...handlers} reopenItemId="b" />)
+    rerenderWithProviders(<GenericDirectory category={category} items={items} {...handlers} openItemId="b" />)
 
-    expect(screen.getByText('Expanded Trader Joe')).toBeInTheDocument()
+    expect(screen.getByTestId('listing-column')).toHaveAccessibleName('Trader Joe')
   })
 })
 
-// Same one-way-in problem the Minyanim view's own `davening`/`day` sync
-// solves above — GenericListingCard's onExpandedChange (fired on open,
-// close, and toggle) is wired here to keep ?item=<id> in the URL matching
-// whichever card is actually open, so a reload or a shared link lands back
-// on the same expanded listing.
-describe('GenericDirectory — syncing ?item with the expanded listing', () => {
-  it('sets ?item=<id> when a card is expanded', async () => {
+// A place has one address, its own, and a tapped row goes there (the
+// owner, Dec 29: "why do we have different urls I'm confused"). Until
+// Dec 30 the row wrote `?item=<id>` onto the category's address instead.
+describe('GenericDirectory — a tapped row opens its place by its address', () => {
+  it('asks for the place’s address, as an entry Back undoes, and writes nothing onto the category’s', async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
     const category = makeCategory()
     const items = [makeListing({ id: 'a', name: 'Kosher Mart' })]
-    renderWithProviders(
-      <GenericDirectory category={category} items={items} {...handlers} onParamsChange={onParamsChange} />,
-    )
+    renderWithProviders(<Routed category={category} items={items} {...handlers} onParamsChange={onParamsChange} />)
 
     await user.click(screen.getByRole('button', { name: 'Expand Kosher Mart' }))
 
-    // A step on a computer, where it has the page (Oct 6); see the desktop
-    // describe below.
-    expect(onParamsChange).toHaveBeenCalledWith({ item: 'a' }, { step: 'listing' })
+    expect(moves).toEqual(['push a'])
+    expect(screen.getByTestId('listing-column')).toHaveAccessibleName('Kosher Mart')
+    for (const [changes] of onParamsChange.mock.calls) expect(changes).not.toHaveProperty('item')
   })
 
-  it('clears ?item when the card is collapsed', async () => {
+  // The admin's preview of a page has no address of its own.
+  it('with no address to go to (the admin’s preview), it opens the place itself', async () => {
     const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    const category = makeCategory()
     const items = [makeListing({ id: 'a', name: 'Kosher Mart' })]
-    renderWithProviders(
-      <GenericDirectory category={category} items={items} {...handlers} onParamsChange={onParamsChange} />,
-    )
-
-    await user.click(screen.getByRole('button', { name: 'Collapse Kosher Mart' }))
-
-    expect(onParamsChange).toHaveBeenCalledWith({ item: null, match: null }, { replace: true })
+    renderWithProviders(<GenericDirectory category={makeCategory()} items={items} {...handlers} />)
+    await user.click(screen.getByRole('button', { name: 'Expand Kosher Mart' }))
+    expect(screen.getByTestId('listing-column')).toHaveAccessibleName('Kosher Mart')
+    await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
+    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
   })
 })
 
@@ -1610,10 +1594,10 @@ describe('GenericDirectory — groups', () => {
       const user = userEvent.setup()
       renderWithProviders(
         <ForcedViewport isMobile>
-          <GenericDirectory category={shuls} items={shulItems} {...handlers} reopenItemId="c" />
+          <Routed category={shuls} items={shulItems} {...handlers} open="c" />
         </ForcedViewport>,
       )
-      // On a phone it is a page (job 18); its group is open behind it.
+      // On a phone it is a page (job 18); left for the list, its group is open.
       await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
       expect(line(/^Reform · 1/)).toHaveAttribute('aria-expanded', 'true')
       expect(line(/^Orthodox · 2/)).toHaveAttribute('aria-expanded', 'false')
@@ -1622,15 +1606,15 @@ describe('GenericDirectory — groups', () => {
     it('steps next/previous through what’s on screen, skipping closed groups', async () => {
       const user = userEvent.setup()
       const many = [...shulItems, makeListing({ id: 'd', name: 'Kol Tzedek', denomination: 'Reform', milesFromCenter: 0.1 })]
-      renderWithProviders(<GenericDirectory category={shuls} items={many} {...handlers} reopenItemId="d" />)
+      renderWithProviders(<Routed category={shuls} items={many} {...handlers} open="d" />)
       // With no location the list is by miles from the centre: Kol Tzedek,
       // Mekor, Rodeph, Vilna. Only Reform is open, so next from Kol Tzedek
       // is Rodeph, skipping Mekor in the closed Orthodox group.
       expect(screen.getByText(/^Column: Kol Tzedek, 1 of 2/)).toBeInTheDocument()
       await user.click(screen.getByRole('button', { name: 'Next listing' }))
-      // Which one only: the page's address names it next, which keeps its
-      // group open (the mock's onParamsChange goes nowhere).
       expect(screen.getByText(/^Column: Rodeph,/)).toBeInTheDocument()
+      // It takes the open place's entry: Back doesn't walk through each.
+      expect(moves).toEqual(['replace c'])
     })
   })
 })
@@ -1904,32 +1888,24 @@ describe('GenericDirectory — what a search matched', () => {
   it('marks what the home search matched in the listing it opened, without filtering the list', () => {
     renderWithProviders(
       <ForcedViewport isMobile>
-        <GenericDirectory category={grocery} items={[cheesy, plain]} {...handlers} reopenItemId="tj" reopenMatch="cheese" />
+        <GenericDirectory category={grocery} items={[cheesy, plain]} {...handlers} openItemId="tj" reopenMatch="cheese" />
       </ForcedViewport>,
     )
     expect(screen.getByText("found on Trader Joe's: Cheddar Cheese")).toBeInTheDocument()
     expect(screen.getByText('ACME')).toBeInTheDocument()
   })
 
-  it('stops marking it once that listing is closed, and clears ?match', async () => {
+  it('stops marking it once that listing is closed', async () => {
     const user = userEvent.setup()
-    const onParamsChange = vi.fn()
     renderWithProviders(
       <ForcedViewport isMobile>
-        <GenericDirectory
-          category={grocery}
-          items={[cheesy, plain]}
-          {...handlers}
-          reopenItemId="tj"
-          reopenMatch="cheese"
-          onParamsChange={onParamsChange}
-        />
+        <Routed category={grocery} items={[cheesy, plain]} {...handlers} open="tj" reopenMatch="cheese" />
       </ForcedViewport>,
     )
+    expect(screen.getByText(/column found: Cheddar Cheese/)).toBeInTheDocument()
     // On a phone the listing is a page (job 18); its ‹ closes it.
     await user.click(screen.getByRole('button', { name: /^All \d+ places?$/ }))
     expect(screen.queryByText(/found on Trader Joe's/)).not.toBeInTheDocument()
-    expect(onParamsChange).toHaveBeenCalledWith({ item: null, match: null }, { replace: true })
   })
 })
 
@@ -2445,8 +2421,7 @@ describe('GenericDirectory — a listing opened on desktop', () => {
 
   it('steps through the list from the column, and Back brings the list back as it was', async () => {
     const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} onParamsChange={onParamsChange} />)
+    renderWithProviders(<Routed category={food} items={rows} {...handlers} />)
     await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
     await user.click(screen.getByRole('button', { name: 'Next listing' }))
     expect(screen.getByText('Column: Gamma Deli, 3 of 3, map beside')).toBeInTheDocument()
@@ -2455,7 +2430,7 @@ describe('GenericDirectory — a listing opened on desktop', () => {
     expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
     expect(screen.getByText('Alpha Grill')).toBeVisible()
     expect(screen.getByText('map on: nothing')).toBeInTheDocument()
-    expect(onParamsChange).toHaveBeenLastCalledWith({ item: null, match: null }, { replace: true })
+    expect(moves).toEqual(['push b', 'replace c', 'close'])
   })
 
   // Oct 6, B gave the listing the top of the page; board W10 A (Nov 15)
@@ -2464,31 +2439,17 @@ describe('GenericDirectory — a listing opened on desktop', () => {
   // the title is on the photo right above it.
   it('keeps the list’s search over it; clicking into the search goes back to the list', async () => {
     const user = userEvent.setup()
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    try {
-      renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} />)
-      await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-      expect(screen.getByRole('searchbox')).toBeVisible()
-      expect(screen.getByRole('button', { name: 'All 3 places' })).toBeInTheDocument()
+    renderWithProviders(<Routed category={food} items={rows} {...handlers} />)
+    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
+    expect(screen.getByRole('searchbox')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'All 3 places' })).toBeInTheDocument()
 
-      // A search would narrow a list no one can see: the search's click
-      // closes the listing first (here, the step it was opened as).
-      window.history.replaceState({ step: 'listing' }, '')
-      await user.click(screen.getByRole('searchbox'))
-      expect(back).toHaveBeenCalledTimes(1)
-      window.history.replaceState(null, '')
-      act(() => {
-        window.dispatchEvent(new PopStateEvent('popstate'))
-      })
-      // Opened from an address (no step to take), it closes in place.
-      await user.click(screen.getByRole('button', { name: 'Expand Alpha Grill' }))
-      await user.click(screen.getByRole('searchbox'))
-      expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
-      expect(screen.getByText('Alpha Grill')).toBeVisible()
-    } finally {
-      back.mockRestore()
-      window.history.replaceState(null, '')
-    }
+    // A search would narrow a list no one can see: the search's click
+    // closes the listing first.
+    await user.click(screen.getByRole('searchbox'))
+    expect(moves).toEqual(['push b', 'close'])
+    expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
+    expect(screen.getByText('Alpha Grill')).toBeVisible()
   })
 
   // Board P5 (Dec 16): Tell us sits beside the search now, and is about
@@ -2503,36 +2464,20 @@ describe('GenericDirectory — a listing opened on desktop', () => {
     expect(screen.getByTestId('listing-column')).toBeInTheDocument()
   })
 
-  // Oct 6: it has the page, so it's a step the browser's Back undoes. It
-  // replaced the address, so Back left the category. Stepping ‹ › replaces,
-  // so Back doesn't walk back through every listing read.
-  it('opening one is a step Back undoes; stepping to the next isn’t; its own back takes the step', async () => {
+  // Oct 6: it has the page, so it's an entry the browser's Back undoes.
+  // Stepping ‹ › takes that same entry, so Back doesn't walk back through
+  // every listing read. (Whether its own way back is the browser's Back or
+  // a move to the list is the screen's that holds the address: SlugScreen,
+  // entryBehindIs.)
+  it('opening one is an entry Back undoes; stepping to the next isn’t; its own back asks for the list', async () => {
     const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    try {
-      renderWithProviders(<GenericDirectory category={food} items={rows} {...handlers} onParamsChange={onParamsChange} />)
-      await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-      expect(onParamsChange).toHaveBeenLastCalledWith({ item: 'b' }, { step: 'listing' })
-      await user.click(screen.getByRole('button', { name: 'Next listing' }))
-      expect(onParamsChange).toHaveBeenLastCalledWith({ item: 'c' }, { replace: true })
-
-      // The browser's Back: the address no longer names a listing.
-      act(() => {
-        window.dispatchEvent(new PopStateEvent('popstate'))
-      })
-      expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
-      expect(screen.getByText('Alpha Grill')).toBeVisible()
-
-      // Its own back, when the step is there to take, takes it.
-      await user.click(screen.getByRole('button', { name: 'Expand Alpha Grill' }))
-      window.history.replaceState({ step: 'listing' }, '')
-      await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
-      expect(back).toHaveBeenCalledTimes(1)
-    } finally {
-      back.mockRestore()
-      window.history.replaceState(null, '')
-    }
+    renderWithProviders(<Routed category={food} items={rows} {...handlers} />)
+    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
+    await user.click(screen.getByRole('button', { name: 'Next listing' }))
+    await user.click(screen.getByRole('button', { name: 'pin Alpha Grill' }))
+    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
+    expect(moves).toEqual(['push b', 'replace c', 'replace a', 'close'])
+    expect(screen.getByText('Alpha Grill')).toBeVisible()
   })
 
   it('a pin on the map opens its listing in the column', async () => {
@@ -2565,7 +2510,7 @@ describe('GenericDirectory — a listing opened on desktop', () => {
   it('opens there straight from a link, with what the home search matched', () => {
     const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery', detailFields: [{ key: 'm', label: 'Kosher items', type: 'tags' }] })
     const tj = makeListing({ id: 'tj', name: "Trader Joe's", category: 'grocery', m: ['Cheddar Cheese'] })
-    renderWithProviders(<GenericDirectory category={grocery} items={[tj]} {...handlers} reopenItemId="tj" reopenMatch="cheese" />)
+    renderWithProviders(<GenericDirectory category={grocery} items={[tj]} {...handlers} openItemId="tj" reopenMatch="cheese" />)
     expect(screen.getByText("Column: Trader Joe's, 1 of 1, map beside")).toBeInTheDocument()
     expect(screen.getByText('column found: Cheddar Cheese')).toBeInTheDocument()
   })
@@ -2585,55 +2530,59 @@ describe('GenericDirectory — a listing opened on desktop', () => {
   })
 })
 
-// A phone's listing page closed with ‹ (job 18). Opened from the list it
-// is a step, and ‹ takes that step back, so Forward can open it again.
-// Opened from an address that names its editor (a link copied mid-edit),
-// there is no step: it closes in place, and the editor goes from the
-// address with it, or the next listing opened under that name came up as
-// its editor (Nov 19, when it was a sheet).
+// A phone's place closed with its header's ‹ (job 18): back to where the
+// visitor was when there is a page of ours behind it, the list when there
+// isn't (a shared link), as backOnSite.ts decides.
 describe('GenericDirectory — a phone’s listing page closed with ‹', () => {
   const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
   const rows = [
     makeListing({ id: 'a', name: 'Alpha Grill', category: 'restaurant' }),
     makeListing({ id: 'b', name: 'Beta Cafe', category: 'restaurant' }),
   ] as DirectoryResource[]
+  function HeaderBack() {
+    const header = useScreenHeader()
+    return header?.onBack ? <button onClick={header.onBack}>header back</button> : null
+  }
+  const phone = () =>
+    renderWithProviders(
+      <ForcedViewport isMobile>
+        <ScreenHeaderProvider>
+          <HeaderBack />
+          <Routed category={food} items={rows} {...handlers} open="b" />
+        </ScreenHeaderProvider>
+      </ForcedViewport>,
+    )
   afterEach(() => {
     vi.restoreAllMocks()
-    window.history.replaceState(null, '', '/')
+    vi.unstubAllGlobals()
   })
 
-  it('opened from the list, it takes the listing’s one step back', async () => {
+  it('with a page of ours behind it, it is the browser’s Back', async () => {
     const user = userEvent.setup()
+    vi.stubGlobal('navigation', { canGoBack: true })
     const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericDirectory category={food} items={rows} {...handlers} />
-      </ForcedViewport>,
-    )
-    await user.click(screen.getByRole('button', { name: 'Expand Beta Cafe' }))
-    window.history.replaceState({ step: 'listing' }, '', '/test-community/restaurant?item=b')
-    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
+    phone()
+    await user.click(screen.getByRole('button', { name: 'header back' }))
     expect(back).toHaveBeenCalledTimes(1)
+    expect(moves).toEqual([])
   })
 
-  it('opened from an address naming its editor, closing it takes the editor out of the address', async () => {
+  it('come to from outside the site, it goes up to the list', async () => {
     const user = userEvent.setup()
-    const onParamsChange = vi.fn()
-    window.history.replaceState(null, '', '/test-community/restaurant?item=b&editing=b%7Elisting')
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" onParamsChange={onParamsChange} />
-      </ForcedViewport>,
-    )
-    await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
-    expect(onParamsChange).toHaveBeenLastCalledWith({ item: null, match: null, editing: null }, { replace: true })
+    vi.stubGlobal('navigation', { canGoBack: false })
+    const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+    phone()
+    await user.click(screen.getByRole('button', { name: 'header back' }))
+    expect(back).not.toHaveBeenCalled()
+    expect(moves).toEqual(['close'])
+    expect(screen.getByText('Alpha Grill')).toBeVisible()
   })
 })
 
 // A listing someone arrives at from its own link (/philly/food/judah-…) is,
 // on a phone, a page of its own, not a sheet over a list they never saw
-// (agreed Sep 30). Since Dec 16 a listing opened from the list, or named
-// by ?item=, is the same page (job 18).
+// (agreed Sep 30). Since Dec 16 a listing opened from the list is the same
+// page (job 18), and since Dec 30 at the same address.
 describe('GenericDirectory — a listing’s own link, on a phone', () => {
   const food = makeCategory({ id: 'restaurant', pluralLabel: 'Food' })
   const rows = [
@@ -2643,30 +2592,23 @@ describe('GenericDirectory — a listing’s own link, on a phone', () => {
   const phone = (ui: React.ReactElement) => renderWithProviders(<ForcedViewport isMobile>{ui}</ForcedViewport>)
 
   it('is the page, with the list out of the way', () => {
-    phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" linkedItemId="b" />)
+    phone(<GenericDirectory category={food} items={rows} {...handlers} openItemId="b" />)
     expect(screen.getByText(/Column: Beta Cafe, 2 of 2, the page/)).toBeInTheDocument()
     expect(screen.getByText('Alpha Grill')).not.toBeVisible()
     expect(screen.getByRole('searchbox', { hidden: true })).not.toBeVisible()
   })
 
-  it('a ?item= reopening is the page too', () => {
-    phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" />)
-    expect(screen.getByText(/Column: Beta Cafe, 2 of 2, the page/)).toBeInTheDocument()
-    expect(screen.getByText('Alpha Grill')).not.toBeVisible()
-  })
-
-  it('closing it goes to the list, at the category’s own address, and a listing opened there is the page again', async () => {
+  it('closing it goes to the list, and a listing opened there is the page again', async () => {
     const user = userEvent.setup()
-    window.history.replaceState(null, '', '/test-community/restaurant/beta-cafe-b')
-    phone(<GenericDirectory category={food} items={rows} {...handlers} reopenItemId="b" linkedItemId="b" />)
+    phone(<Routed category={food} items={rows} {...handlers} open="b" />)
     await user.click(screen.getByRole('button', { name: /^All \d+ places$/ }))
 
     expect(screen.queryByTestId('listing-column')).not.toBeInTheDocument()
     expect(screen.getByText('Alpha Grill')).toBeVisible()
-    expect(window.location.pathname).toBe('/test-community/restaurant')
 
     await user.click(screen.getByRole('button', { name: 'Expand Alpha Grill' }))
     expect(screen.getByText(/Column: Alpha Grill, 1 of 2, the page/)).toBeInTheDocument()
+    expect(moves).toEqual(['close', 'push a'])
   })
 })
 

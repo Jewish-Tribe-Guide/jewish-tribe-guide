@@ -93,6 +93,40 @@ Still not wired: search results, the search screen, and the tabs, which
 shouldn't slide. In all of these the screen being left vanishes at once
 and the new one slides in; both moving together is step 3.
 
+## Going in on the browser's own, Dec 30
+
+With a place opened by a real change of address (the tracker's "A place
+has two addresses"), the hand-put classes went
+(`claude/one-address-slides-map-sheet`):
+
+- **Going in** is the browser's own page transition, through React's
+  `<ViewTransition>`, for all three: a category from the home, a place
+  from its list (the row's link names the move), and Edit listing over a
+  place (the page's own change, named with React's `addTransitionType`).
+  The place leaves to the left as its editor comes in.
+  `.slide-in-forward` and `.slide-in-back` are deleted, and
+  `useSlideOnce.ts` with them.
+- **Going back can't be.** The browser's Back carries no name for a
+  transition, and React draws it at once, outside any transition (so the
+  page is right before the browser puts its scroll back): watched in a
+  browser, a place left by Back played nothing. Next's guide says the
+  same of Back. So the screen being gone back to slides in by one class,
+  `.reveal-slide-back`, which the home already had, and only when one of
+  the site's own ‹ asked for it just before going back
+  (`src/lib/backReveal.ts`, which was `homeRevealSignal.ts`; kept, and
+  now the list's and the place's too). `useBackReveal` takes the class
+  off once it has played.
+- **Changed with it:** the browser's own Back button, and an iPhone's
+  edge swipe, slide nothing now between a place and its list (they did,
+  by the old class, after the swipe had already shown the move). The
+  home was already so.
+- Timing is still set in one place (`--slide-time`, `--slide-ease`).
+
+**Not checked on a real iPhone**: any of it. In particular whether an
+edge swipe back now looks right with nothing sliding after it, and
+whether the editor's slide (the first time the browser's transition runs
+on something inside a place) holds on Safari.
+
 ## The short version (as first written, Dec 29)
 
 **It was built in September, and it is switched off on iPhones.** That

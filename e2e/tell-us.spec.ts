@@ -175,7 +175,7 @@ async function openFirstListing(page: Page, request: APIRequestContext) {
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const listing = body.resources[0] as { id: string; name: string }
-  await page.goto(`/${community}/${category.id}?item=${listing.id}`)
+  await page.goto(`/${community}/${category.id}/${listing.id}`)
   await ready(page)
   return listing
 }

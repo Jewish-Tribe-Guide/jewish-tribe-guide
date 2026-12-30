@@ -33,7 +33,7 @@ import { useHomeSections } from '@/lib/useHomeSections'
 import { useAllListings } from '@/lib/useAllListings'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { useNavTransitionProps } from '@/lib/navTransitions'
-import { consumeHomeReveal } from '@/lib/homeRevealSignal'
+import { consumeBackReveal } from '@/lib/backReveal'
 import { useCommunityPlace, useCommunitySlug, useContributions } from '@/lib/communityContext'
 import { openSiteAdd } from '@/lib/addHere'
 import { countEvent } from '@/lib/countEvent'
@@ -268,7 +268,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   const openListing = (item: { id: string; name: string; category: string }) => {
     track('listing_opened', { listing: item.name, category: item.category, source: 'today' })
     countEvent(communitySlug, 'listing_view', item.id)
-    onNavigate('patient', 'find', { findView: item.category, findItemId: item.id })
+    onNavigate('patient', 'find', { findView: item.category, findItem: item })
   }
   // On a phone, search takes the screen (boards S4–S7), in the address
   // (?sheet=search), so Back closes it. Closed, the box is empty again.
@@ -342,7 +342,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // visible again" to attach to at all. IntersectionObserver reports real
   // layout/paint visibility straight from the browser, independent of
   // whether React ever re-renders — reliable exactly where the effect-based
-  // attempts weren't. Gated on consumeHomeReveal() so an ordinary
+  // attempts weren't. Gated on consumeBackReveal() so an ordinary
   // scroll-driven intersection change (this element merely leaving and
   // re-entering the viewport) doesn't also trigger it — only a real
   // back-navigation ever sets that flag.
@@ -358,7 +358,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   // observer's first-ever invocation WAS the real "became visible again"
   // event, with no earlier "became hidden" callback to have been the
   // "harmless baseline" the skip was written for. Skipping it ate the
-  // only signal that ever arrived. consumeHomeReveal() is already the
+  // only signal that ever arrived. consumeBackReveal() is already the
   // correct, sufficient gate on its own — a stray true baseline callback
   // only produces a false positive here if a real back-navigation also
   // happened to be pending at that exact instant, which is what the flag
@@ -369,7 +369,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
     const el = mainRef.current
     if (!el || !isMobile) return
     const io = new IntersectionObserver(([entry]) => {
-      if (entry!.isIntersecting && consumeHomeReveal()) setBackReveal(true)
+      if (entry!.isIntersecting && consumeBackReveal()) setBackReveal(true)
     })
     io.observe(el)
     return () => io.disconnect()

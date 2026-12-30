@@ -4,12 +4,10 @@ import type { CategoryConfig } from '@/lib/categories'
 import { SwipeRowGroup } from '@/components/SwipeRow'
 import { pointerHover } from '@/lib/pointerHover'
 import { NextMinyans } from './nextMinyans'
-import { ListingOnwardContext, type ListingOnwardSource } from './listingOnward'
 import { GenericListingCard } from './GenericListingCard'
 import { firstScreenSections, useFirstScreenFirst } from './useFirstScreenFirst'
 import type { createHighlight } from './CategoryMap'
 import type { useRowScroller } from './useRowScroller'
-import type { useListingCards } from './useListingCards'
 
 /** The flat list's frame: edge to edge on a phone, a box on a computer.
  *  On a phone its rows sit on the page itself, as WhatsApp's chat list
@@ -26,7 +24,6 @@ type CardProps = ComponentProps<typeof GenericListingCard>
 export default function DirectoryList({
   hasMinyanim,
   items,
-  onwardSource,
   sections,
   closed,
   flat,
@@ -34,9 +31,6 @@ export default function DirectoryList({
   mapBeside,
   highlight,
   flashId,
-  setCardRef,
-  isMobile,
-  pagedItemId,
   category,
   rowPlaces,
   omitKey,
@@ -46,14 +40,12 @@ export default function DirectoryList({
   byPopular,
   liveCount,
   rowLook,
-  reopenItemId,
   foundOn,
-  onRowExpanded,
-  onVote,
+  placeHref,
+  onOpen,
 }: {
   hasMinyanim: boolean
   items: DirectoryResource[]
-  onwardSource: ListingOnwardSource
   sections: { key: string; above?: ReactNode; items: DirectoryResource[]; rowsId?: string; hidden?: boolean }[]
   closed: boolean | undefined
   flat: boolean
@@ -61,9 +53,6 @@ export default function DirectoryList({
   mapBeside: boolean
   highlight: ReturnType<typeof createHighlight>
   flashId: string | null
-  setCardRef: ReturnType<typeof useListingCards>['setCardRef']
-  isMobile: boolean
-  pagedItemId: string | null
   category: CategoryConfig
   rowPlaces: Map<string, string | null>
   omitKey: string | null
@@ -73,10 +62,12 @@ export default function DirectoryList({
   byPopular: boolean
   liveCount: (item: DirectoryResource) => number
   rowLook: CardProps['look']
-  reopenItemId: string | null | undefined
   foundOn: (item: DirectoryResource) => CardProps['found']
-  onRowExpanded: (item: DirectoryResource, expanded: boolean) => void
-  onVote: (item: DirectoryResource, count: number) => void
+  /** Each place's own address, which its row is a link to. Left out where
+   *  there is none to go to (the admin's preview): `onOpen` opens it. */
+  placeHref?: (item: DirectoryResource) => string
+  /** A row tapped. */
+  onOpen: (item: DirectoryResource) => void
 }) {
   // About a screen of rows first, the rest just after (useFirstScreenFirst).
   const drawn = useFirstScreenFirst()
@@ -97,7 +88,6 @@ export default function DirectoryList({
         // time, the same rule the map's nearby list follows.
         // NextMinyans: each shul row's next minyan (shul categories only).
         <NextMinyans enabled={hasMinyanim} items={items}>
-        <ListingOnwardContext.Provider value={onwardSource}>
         <SwipeRowGroup>
         <div className={closed ? 'space-y-2' : undefined}>
         {shown.map(({ section, waits, items: rows }) => !waits && (
@@ -138,8 +128,6 @@ export default function DirectoryList({
               }
             >
             <GenericListingCard
-              ref={setCardRef(item.id)}
-              inColumn={!isMobile || item.id === pagedItemId}
               item={item}
               category={category}
               showCategoryLabel={false}
@@ -149,24 +137,9 @@ export default function DirectoryList({
               flagUnconfirmed={flagUnconfirmed}
               likes={upvotes && byPopular ? liveCount(item) : undefined}
               look={rowLook}
-              upvotes={upvotes}
-              count={liveCount(item)}
-              defaultExpanded={item.id === reopenItemId}
-              // Keeps ?item=<id> in the URL in sync with whichever card is
-              // actually open — a reload (or a shared link) lands back on
-              // the same expanded listing, same as `davening`/`day` do for
-              // the Minyanim view above. `replace`, not `push`: an
-              // expand/collapse is a one-off, not something that should
-              // pile up browser-back history entries the way opening an
-              // Add/Edit/Report form (which does use push, see
-              // FindResources' openAction) reasonably does.
-              // Except on a computer, opening one from the list (Oct 6): it
-              // has the page now, so it's a step Back undoes. Stepping to
-              // the next one replaces it, so Back doesn't walk back through
-              // every listing read.
               found={foundOn(item)}
-              onExpandedChange={(expanded) => onRowExpanded(item, expanded)}
-              onVote={(c) => onVote(item, c)}
+              href={placeHref?.(item)}
+              onOpen={() => onOpen(item)}
             />
             </div>
             </Fragment>
@@ -178,7 +151,6 @@ export default function DirectoryList({
         ))}
         </div>
         </SwipeRowGroup>
-        </ListingOnwardContext.Provider>
         </NextMinyans>
   )
 }

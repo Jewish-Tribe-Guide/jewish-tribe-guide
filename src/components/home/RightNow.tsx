@@ -1,6 +1,7 @@
 'use client'
 
 import { useForwardSlide } from '@/lib/navTransitions'
+import { listingSlug } from '@/lib/listingSlug'
 import Link from 'next/link'
 import type { DirectoryResource, ZmanimData } from '@/types'
 import { statusPages, type CategoryConfig } from '@/lib/categories'
@@ -325,7 +326,7 @@ function EruvRow({ category, communitySlug, now }: { category: CategoryConfig; c
     const view = eruvView(one, at, loaded.timezone, loaded.candles)
     big = view.label
     tone = view.tone === 'green' ? 'good' : view.tone === 'red' ? 'bad' : undefined
-    to = `${href}?item=${encodeURIComponent(one.id)}`
+    to = `${href}/${listingSlug(one)}`
   } else if (loaded) {
     const summary = eruvSummary(loaded.eruvim, at, loaded.timezone, loaded.candles)
     const texts = summary?.parts.map((p) => p.text) ?? []

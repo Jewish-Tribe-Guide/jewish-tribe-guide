@@ -2,6 +2,7 @@
 // The place open in the computer's sidebar, and its editor (split out of
 // ResourceMapView Nov 21, no behaviour change). Called where its block sat,
 // so the view's effects run in the same order.
+import { namesPlace } from '@/lib/mapPlace'
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { HostedEditor } from '@/components/resources/ListingEditor'
 import type { SelectablePoint } from './mapViewShared'
@@ -50,7 +51,7 @@ export function useDesktopSelection({
       window.history.back()
       return
     }
-    if (p && !desktopSelected && !stepped && standalone && new URLSearchParams(window.location.search).get('place') !== p.id) {
+    if (p && !desktopSelected && !stepped && standalone && !namesPlace(new URLSearchParams(window.location.search).get('place'), p)) {
       window.history.pushState({ ...(window.history.state ?? {}), mapPlaceOpen: true }, '')
     }
     setDesktopSelectedRaw(p)

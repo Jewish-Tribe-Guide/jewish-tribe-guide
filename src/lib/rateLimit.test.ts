@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { clientIp, enforceRateLimit, rateLimit } from './rateLimit'
 
 // Runs entirely against the in-memory fallback: UPSTASH_REDIS_REST_URL/TOKEN
@@ -108,5 +109,35 @@ describe('enforceRateLimit', () => {
     const body = await blocked!.json()
     expect(body.ok).toBe(false)
     expect(body.errors[0]).toMatch(/too many requests/i)
+  })
+})
+
+// The browser tests' server counts nothing: all its tests are one visitor
+// to it, and shared one allowance. Only there; the live site always counts.
+describe('RATE_LIMIT=off, for the browser tests’ own server', () => {
+  afterEach(() => vi.unstubAllEnvs())
+  const spend = async (name: string) => {
+    const seen: boolean[] = []
+    for (let i = 0; i < 4; i++) seen.push((await rateLimit(req({ 'x-forwarded-for': '7.7.7.7' }), name, { limit: 2, windowSec: 60 })).ok)
+    return seen
+  }
+
+  it('refuses nothing', async () => {
+    vi.stubEnv('RATE_LIMIT', 'off')
+    expect(await spend('off-test')).toEqual([true, true, true, true])
+  })
+
+  it('is ignored on the live site, whatever is set there', async () => {
+    vi.stubEnv('RATE_LIMIT', 'off')
+    vi.stubEnv('VERCEL_ENV', 'production')
+    expect(await spend('off-live')).toEqual([true, true, false, false])
+  })
+
+  it('and without it, the limit holds', async () => {
+    expect(await spend('off-unset')).toEqual([true, true, false, false])
+  })
+
+  it('is set where the browser tests’ server is started', () => {
+    expect(readFileSync('playwright.config.ts', 'utf8')).toMatch(/RATE_LIMIT: 'off'/)
   })
 })
