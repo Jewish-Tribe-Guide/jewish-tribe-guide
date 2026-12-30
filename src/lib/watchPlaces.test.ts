@@ -140,8 +140,7 @@ describe('watchKinds', () => {
     const input = jobs({
       google: [google('giant', 'grocery'), google('chalavita', 'restaurant')],
       kosher: {
-        places: [{ id: 'chalavita', name: 'chalavita', category: 'restaurant', certs: [], levels: [], on: [{ list: 'keystone', name: 'Chalavita', url: '', says: '' }], differences: [], href: '' }],
-        newPlaces: [],
+        places: [{ id: 'chalavita', name: 'chalavita', category: 'restaurant', certs: [], levels: [], on: [{ list: 'w-k', who: 'Keystone-K', name: 'Chalavita', url: '', says: '' }], href: '' }],
         others: [{ id: 'f9', name: 'GIANT', targetId: 'giant', operation: 'update', from: 'Keystone-K’s list' }],
       },
     })
@@ -174,8 +173,10 @@ describe('watchKinds', () => {
       ],
       kosher: {
         places: [],
-        newPlaces: [{ name: 'Aardvark Bakery', address: '', on: [{ list: 'mekor', name: 'Aardvark Bakery', url: '', says: '' }], archived: null, archivedId: null, filed: 'queued', findings: [{ id: 'n1', at: '2026-10-24T09:00:00Z' }] }],
-        others: [{ id: 'f1', name: 'Z Off', targetId: 'z-off', operation: 'delete', from: 'Keystone-K’s list', at: '2026-10-24T09:00:00Z' }],
+        others: [
+          { id: 'f1', name: 'Z Off', targetId: 'z-off', operation: 'delete', from: 'Keystone-K’s list', at: '2026-10-24T09:00:00Z' },
+          { id: 'n1', name: 'Aardvark Bakery', targetId: null, operation: 'create', from: 'Mekor Habracha’s list', at: '2026-10-24T09:00:00Z' },
+        ],
       },
     })
     const waiting = kind(input, 'restaurant').places.filter((p) => p.state === 'waiting')
@@ -189,16 +190,16 @@ describe('watchKinds', () => {
     expect(waiting.slice(1).some((p) => p.red)).toBe(false)
   })
 
-  it('lists a place only a kosher list has, under Food, with when', () => {
-    const on = [{ list: 'mekor' as const, name: 'Magical Sweet Shop', url: '', says: '' }]
+  // A list's card for a new place: until Dec 30 a place only a list had
+  // was also worked out here from the list itself, filed or not.
+  it('lists a place a kosher list’s card would add, under Food, with when', () => {
     const input = jobs({
       kosher: {
         places: [],
-        newPlaces: [
-          { name: 'Magical Sweet Shop', address: '', on, archived: null, archivedId: null, filed: 'queued', findings: [{ id: 'n1', at: '2026-10-24T09:00:00Z' }] },
-          { name: 'Decided Already', address: '', on, archived: null, archivedId: null, filed: 'decided' },
+        others: [
+          { id: 'n2', name: 'GIANT Huntingdon Valley', targetId: null, operation: 'create', from: 'Keystone-K’s list', at: '2026-10-18T09:00:00Z' },
+          { id: 'n1', name: 'Magical Sweet Shop', targetId: null, operation: 'create', from: 'Mekor Habracha’s list', at: '2026-10-24T09:00:00Z' },
         ],
-        others: [{ id: 'n2', name: 'GIANT Huntingdon Valley', targetId: null, operation: 'create', from: 'Keystone-K’s list', at: '2026-10-18T09:00:00Z' }],
       },
     })
     const food = kind(input, 'restaurant')
@@ -329,7 +330,7 @@ describe('placeTroubles', () => {
 
 describe('kindSourcesText', () => {
   it('says the sources of a kind as drawn', () => {
-    expect(kindSourcesText(['google', 'keystone', 'mekor', 'menu', 'website'])).toBe('Google · Keystone-K · Mekor Habracha · menus · websites')
+    expect(kindSourcesText(['google', 'list:Keystone-K', 'list:IKC', 'menu', 'website'])).toBe('Google · Keystone-K · IKC · menus · websites')
     expect(kindSourcesText(['refuah', 'google'])).toBe('Refuah · Google')
     expect(kindSourcesText(['website', 'email'])).toBe('Their websites · emails')
   })

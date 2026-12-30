@@ -63,7 +63,7 @@ describe('what checks each thing on a place', () => {
   // The user, Nov 3: To do is what to act on, Places how things stand. Each
   // way out of a broken check lands here as Not checked, saying why.
   describe('a check stopped from To do is Not checked, with why', () => {
-    const kosher = [{ id: 'a', on: [{ list: 'kcl' }] }]
+    const kosher = [{ id: 'a', on: [{ list: 'kcl', who: 'KCL' }] }]
     it('No menu online, though it has no menu link', () => {
       const c = placeCoverage({ id: 'a' }, food, { ...NONE, kosher, dishes: [{ id: 'a', menuUrl: null, reading: { status: 'no_menu' } }] })
       expect(notCheckedLine(c)).toBe('Not checked: menu (no menu online)')
@@ -105,14 +105,14 @@ describe('what checks each thing on a place', () => {
 
   it('a food place’s hechsher is its main thing, checked by the certifier’s list', () => {
     expect(placeCoverage({ id: 'a' }, food, NONE)).toMatchObject({ notWatched: ['hechsher'], mainMissing: true })
-    const c = placeCoverage({ id: 'a' }, food, { ...NONE, kosher: [{ id: 'a', on: [{ list: 'kcl' }] }] })
+    const c = placeCoverage({ id: 'a' }, food, { ...NONE, kosher: [{ id: 'a', on: [{ list: 'kcl', who: 'KCL' }] }] })
     expect(c.sources).toEqual(['certifier'])
   })
 })
 
 describe('the kosher lists that check it', () => {
   it('by name, once each, and none while the job is off', () => {
-    const on = [{ id: 'a', on: [{ list: 'kcl' }, { list: 'keystone' }, { list: 'kcl' }] }]
+    const on = [{ id: 'a', on: [{ list: 'kcl', who: 'KCL' }, { list: 'keystone', who: 'Keystone-K' }, { list: 'kcl', who: 'KCL' }] }]
     expect(placeCoverage({ id: 'a' }, food, { ...NONE, kosher: on }).lists).toEqual(['KCL’s list', 'Keystone-K’s list'])
     expect(placeCoverage({ id: 'a' }, food, { ...NONE, kosher: on, off: ['kosher'] }).lists).toEqual([])
   })

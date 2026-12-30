@@ -6,9 +6,6 @@ const m = vi.hoisted(() => ({
   getAdminUserForCommunity: vi.fn(),
   listWatches: vi.fn(),
   getListReads: vi.fn(),
-  readKeystoneList: vi.fn(),
-  readMekorList: vi.fn(),
-  readKclList: vi.fn(),
   rows: {} as Record<string, unknown[]>,
   filters: [] as [string, string, unknown][],
   jobFindings: vi.fn(),
@@ -21,8 +18,6 @@ const m = vi.hoisted(() => ({
   approveSubmission: vi.fn(),
   rejectSubmission: vi.fn(),
   revalidatePublicContent: vi.fn(),
-  restoreResource: vi.fn(),
-  runWalkRoutesAfterChange: vi.fn(),
 }))
 vi.mock('@/lib/watchFindingStore', () => ({ jobFindings: m.jobFindings }))
 vi.mock('@/lib/categoryStore', () => ({ listCategories: m.listCategories }))
@@ -30,11 +25,8 @@ vi.mock('@/lib/categoryStore', () => ({ listCategories: m.listCategories }))
 // community's, whatever the categories (the route keeps the kosher ones).
 vi.mock('@/lib/resourceStore', () => ({
   listApprovedResources: m.listApprovedResources,
-  restoreResource: m.restoreResource,
   listResourcesForAdmin: (community: string) => (m.listResourcesForAdmin(community), Promise.resolve(m.rows.resource ?? [])),
 }))
-vi.mock('@/lib/walkRouteJob', () => ({ runWalkRoutesAfterChange: m.runWalkRoutesAfterChange }))
-vi.mock('next/server', () => ({ after: (fn: () => unknown) => fn() }))
 vi.mock('@/lib/submissionStore', () => ({
   submitListingUpdate: m.submitListingUpdate,
   submitListingDelete: m.submitListingDelete,
@@ -46,9 +38,6 @@ vi.mock('@/lib/revalidateContent', () => ({ revalidatePublicContent: m.revalidat
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
 vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: () => 'philly', resolveCommunity: async () => ({ slug: 'philly' }) }))
 vi.mock('@/lib/watchStore', () => ({ listWatches: m.listWatches, getListReads: m.getListReads }))
-vi.mock('@/lib/keystoneRun', () => ({ readKeystoneList: m.readKeystoneList }))
-vi.mock('@/lib/kclRun', () => ({ readKclList: m.readKclList }))
-vi.mock('@/lib/mekorRun', () => ({ readMekorList: m.readMekorList, CATEGORIES: ['restaurant', 'grocery'] }))
 vi.mock('@/lib/supabase/admin', () => ({
   getAdminClient: () => ({
     from: (table: string) => {
@@ -64,7 +53,7 @@ vi.mock('@/lib/supabase/admin', () => ({
         maybeSingle: async () => ({ data: m.single[table] ?? null, error: null }),
         order: () => q,
         range: () => q,
-        then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: m.rows[table === 'submission' ? name : table] ?? [], error: null }).then(ok),
+        then: (ok: (v: unknown) => unknown) => Promise.resolve({ data: m.rows[table === 'submission' ? name || 'submission' : table] ?? [], error: null }).then(ok),
       }
       return q
     },
@@ -72,13 +61,15 @@ vi.mock('@/lib/supabase/admin', () => ({
 }))
 
 const { GET, POST } = await import('./route')
-const { KEYSTONE_WATCH_NAME } = await import('@/lib/keystoneWatch')
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 const req = () => new Request('http://x/api/admin/watches/kosher')
 const w = (over: Partial<Watch>) => ({ id: 'w1', communityId: 'philly', kind: 'website', active: true, createdBy: null, lastCheck: null, ...over }) as Watch
-const KEYSTONE = w({ id: 'k', kind: 'keystone_list', url: 'https://keystone-k.org/establishments/' })
-const MEKOR = w({ id: 'm', url: 'https://www.mekorhabracha.org/center-city' })
-const KCL = w({ id: 'c', url: 'https://www.kclkashrus.org/' })
+// Each list a row on the one list reader, named for its certifier.
+const KEYSTONE = w({ id: 'k', url: 'https://keystone-k.org/establishments/', createdBy: 'place list', label: 'Keystone-K', lastCheck: { list: { listed: 2 } } as never })
+const IKC = w({ id: 'm', url: 'https://www.mekorhabracha.org/center-city', createdBy: 'place list', label: 'IKC' })
+const KCL = w({ id: 'c', url: 'https://www.kclkashrus.org/', createdBy: 'place list', label: 'KCL' })
 
 const judah = {
   id: '0b6c4c1e-2f55-4a8e-9d57-3b7f0d6f4a21',
@@ -91,28 +82,15 @@ const judah = {
   distance: null,
   details: { kosherCert: ['IKC'], t: ['Meat'] },
 }
-const judahEntry = {
-  slug: 'judah-grille',
-  url: 'https://keystone-k.org/kosher/judah-grille/',
-  name: 'Judah Grille',
-  kinds: ['restaurants'],
-  updated: null,
-  address: '',
-  phone: '',
-  website: null,
-  certification: 'Meat',
-  levels: ['Meat'],
-}
-
+// A place as a list's last read keeps it on its watch.
+const judahRow = { name: 'Judah Grille', link: 'https://www.mekorhabracha.org/center-city/judah-grille', food_types: ['Meat'] }
 beforeEach(() => {
   vi.clearAllMocks()
   m.filters = []
   m.rows = { resource: [judah] }
   m.getAdminUserForCommunity.mockResolvedValue({ email: 'me@x.co' })
-  m.listWatches.mockResolvedValue({ watches: [KEYSTONE, MEKOR], available: true })
-  m.getListReads.mockResolvedValue(new Map())
-  m.readKeystoneList.mockResolvedValue({ entries: [judahEntry] })
-  m.readMekorList.mockResolvedValue({ error: 'Mekor Habracha’s list answered 503' })
+  m.listWatches.mockResolvedValue({ watches: [KEYSTONE, IKC], available: true })
+  m.getListReads.mockResolvedValue(new Map([['m', { updated: null, entries: [judahRow] }]]))
   m.jobFindings.mockResolvedValue({ findings: [], decided: new Map() })
   // The Food page the lists are checked against (by kind, item 68).
   // The kosher watch covers pages with a Hechsher field, so the grocery's
@@ -129,7 +107,7 @@ const RESTAURANT = makeCategory({
   detailFields: [
     { key: 's', label: 'Short Description', type: 'text', renderAs: 'row' },
     { key: 't', label: 'Food Type', type: 'select', renderAs: 'badge', options: ['Meat', 'Dairy', 'Parve'].map((v) => ({ label: v, value: v })) },
-    { key: 'kosherCert', label: 'Kosher Certification', type: 'select', renderAs: 'badge', caveat: { flagField: 'kosherPartial', noteField: 'kosherNote' }, options: [] },
+    { key: 'kosherCert', label: 'Kosher Certification', type: 'select', renderAs: 'badge', multiSelect: true, caveat: { flagField: 'kosherPartial', noteField: 'kosherNote' }, options: ['IKC', 'Keystone-K', 'KCL', 'OU'].map((v) => ({ label: v, value: v })) },
     { key: 'kosherPartial', label: 'Everything here is kosher', type: 'boolean', renderAs: 'hidden' },
     { key: 'kosherNote', label: 'What isn’t kosher?', type: 'textarea', renderAs: 'hidden' },
     { key: 'foodType', label: 'Store Type', type: 'select', renderAs: 'badge', options: ['Restaurant', 'Bakery'].map((v) => ({ label: v, value: v })) },
@@ -141,148 +119,118 @@ describe('GET /api/admin/watches/kosher', () => {
   it('refuses anyone who isn’t this community’s admin', async () => {
     m.getAdminUserForCommunity.mockResolvedValue(null)
     expect((await GET(req())).status).toBe(401)
-    expect(m.readKeystoneList).not.toHaveBeenCalled()
+    expect(m.listWatches).not.toHaveBeenCalled()
   })
 
-  it('says each list, read now, and a list that didn’t load', async () => {
+  // Dec 30: the lists are the community's own rows on the one list reader,
+  // whoever's they are. Until then three were looked for, Keystone-K's by
+  // a kind its moved row no longer had (so it was never found), and
+  // Mekor Habracha's and KCL's were read afresh on every visit.
+  it('says each list the community has, by its certifier, with how many places its last read kept', async () => {
+    m.listWatches.mockResolvedValue({ watches: [KEYSTONE, IKC, KCL, w({ id: 'site', url: 'https://bzbi.org/worship/' })], available: true })
     const body = await (await GET(req())).json()
     expect(body.lists).toEqual([
-      expect.objectContaining({ list: 'keystone', entries: 1, error: null, watch: expect.objectContaining({ id: 'k' }) }),
-      expect.objectContaining({ list: 'mekor', entries: null, error: 'Mekor Habracha’s list answered 503' }),
-      expect.objectContaining({ list: 'kcl', entries: null, error: null, watch: null }),
+      // Not read with its places kept yet: the count its last read gave.
+      expect.objectContaining({ list: 'k', name: 'Keystone-K’s list', url: 'https://keystone-k.org/establishments/', entries: 2, error: null, watch: expect.objectContaining({ id: 'k' }) }),
+      expect.objectContaining({ list: 'm', name: 'IKC’s list', entries: 1, error: null }),
+      expect.objectContaining({ list: 'c', name: 'KCL’s list', entries: null, error: null }),
     ])
-    expect(body.counts).toMatchObject({ toCheck: 1, didntLoad: 1 })
   })
 
-  // Nov 4: KCL's list, its last read kept like the others'. It only says a
-  // place that says KCL is on it.
-  it('a place that says KCL, on KCL’s list as its last read had it', async () => {
-    m.rows = { resource: [judah, { ...judah, id: 'gb', name: 'Gelbstein’s Bakery', details: { kosherCert: ['OU', 'KCL'] } }] }
-    m.listWatches.mockResolvedValue({ watches: [KEYSTONE, MEKOR, KCL], available: true })
-    m.getListReads.mockResolvedValue(new Map([['c', { updated: 'December 2025', entries: [{ name: 'Gelbstein’s Bakery' }, { name: 'Judah Grille' }] }]]))
+  it('asks nothing outside: a place is on a list as the list’s last read kept it', async () => {
+    const fetched = vi.spyOn(globalThis, 'fetch')
+    m.rows = { resource: [judah, { ...judah, id: 'gb', name: 'Gelbstein’s Bakery', details: { kosherCert: ['OU', 'KCL'] } }, { ...judah, id: 'x', name: 'Corner Cafe', details: { kosherCert: ['Keystone-K'] } }] }
+    m.listWatches.mockResolvedValue({ watches: [KEYSTONE, IKC, KCL], available: true })
+    m.getListReads.mockResolvedValue(new Map([['m', { updated: null, entries: [judahRow] }], ['c', { updated: null, entries: [{ name: 'Gelbstein’s Bakery' }, { name: 'Judah Grille' }] }]]))
     const body = await (await GET(req())).json()
-    expect(m.readKclList).not.toHaveBeenCalled()
-    expect(body.lists[2]).toMatchObject({ list: 'kcl', entries: 2, updated: 'December 2025', error: null })
+    expect(fetched).not.toHaveBeenCalled()
     expect(body.places.map((p: { name: string; on: { list: string }[] }) => [p.name, p.on.map((o) => o.list)])).toEqual([
-      ['Gelbstein’s Bakery', ['kcl']],
-      ['Judah Grille', ['keystone']],
+      // Says Keystone-K, whose list has no places kept yet.
+      ['Corner Cafe', []],
+      ['Gelbstein’s Bakery', ['c']],
+      // On KCL's list by name too, and doesn't say KCL: not confirmed by it.
+      ['Judah Grille', ['m']],
     ])
+    expect(body.places[2].on[0]).toMatchObject({ who: 'IKC', url: judahRow.link, says: 'Meat' })
+    expect(body.counts).toMatchObject({ checked: 2, toCheck: 0, notListed: 1, didntLoad: 0 })
+    fetched.mockRestore()
   })
 
-  // Oct 22: the tab opening read both lists' websites every time. A list's
-  // last read (the morning's, or Check now) is kept on its watch instead.
-  it('a list its last read kept isn’t read again; its latest run failing is said beside it', async () => {
-    m.getListReads.mockResolvedValue(
-      new Map([
-        ['k', { updated: null, entries: [judahEntry] }],
-        ['m', { updated: 'Oct 20, 2026', entries: [] }],
-      ]),
-    )
-    m.listWatches.mockResolvedValue({ watches: [KEYSTONE, { ...MEKOR, failingSince: '2026-10-22T10:00:00Z', lastError: 'Mekor Habracha’s list answered 503' }], available: true })
+  it('a list whose latest run failed says why, beside the places its last good read kept', async () => {
+    m.listWatches.mockResolvedValue({ watches: [KEYSTONE, { ...IKC, failingSince: '2026-10-22T10:00:00Z', lastError: 'The list answered 503' }], available: true })
     const body = await (await GET(req())).json()
-    expect(m.readKeystoneList).not.toHaveBeenCalled()
-    expect(m.readMekorList).not.toHaveBeenCalled()
-    expect(body.lists).toEqual([
-      expect.objectContaining({ list: 'keystone', entries: 1, error: null }),
-      expect.objectContaining({ list: 'mekor', entries: 0, updated: 'Oct 20, 2026', error: 'Mekor Habracha’s list answered 503' }),
-      expect.objectContaining({ list: 'kcl', entries: null }),
-    ])
-    expect(body.counts).toMatchObject({ toCheck: 1, didntLoad: 1 })
+    expect(body.lists[1]).toMatchObject({ list: 'm', entries: 1, error: 'The list answered 503' })
+    expect(body.places[0].on.map((o: { list: string }) => o.list)).toEqual(['m'])
+    expect(body.counts).toMatchObject({ didntLoad: 1 })
   })
 
-  it('each food place, with its differences and a link to its listing', async () => {
+  it('each food place, with a link to its listing, and no difference of this page’s own making', async () => {
     const body = await (await GET(req())).json()
-    expect(body.places).toEqual([
-      expect.objectContaining({
-        name: 'Judah Grille',
-        href: '/philly/restaurant/judah-grille-0b6c4c',
-        differences: [expect.objectContaining({ list: 'keystone', filed: 'next' }), expect.objectContaining({ list: 'keystone' })],
-      }),
-    ])
+    expect(body.places).toEqual([expect.objectContaining({ name: 'Judah Grille', href: '/philly/restaurant/judah-grille-0b6c4c', certs: ['IKC'], levels: ['Meat'] })])
+    expect(body).not.toHaveProperty('newPlaces')
   })
 
-  it('a difference its read filed and an admin decided says so', async () => {
-    m.rows[KEYSTONE_WATCH_NAME] = [
-      {
-        operation: 'update',
-        target_id: judah.id,
-        payload: { details: { ...judah.details, kosherCert: ['IKC', 'Keystone-K'], k: judahEntry.url } },
-        note: null,
-        status: 'rejected',
-      },
-    ]
-    const body = await (await GET(req())).json()
-    expect(body.places[0].differences.map((d: { filed: string }) => d.filed)).toEqual(['decided', 'decided'])
-    expect(body.counts.toCheck).toBe(0)
-  })
-
-  // Step 6: what its reads filed waits beside the place, to compare.
-  it('each finding beside its place, a new place’s by name, and one matching neither on its own', async () => {
+  // Step 6: what the lists' reads filed waits beside the place, to compare.
+  it('each list’s card beside its place; a new place’s, and one whose place is gone, on their own', async () => {
     const f = (id: string, over: object) => ({ id, operation: 'update', targetId: null, name: '', lines: [], ...over })
     const mine = f('f1', { targetId: judah.id })
     const fresh = f('f2', { operation: 'create', name: 'Holy Bagel' })
-    const stray = f('f3', { operation: 'create', name: 'Long Gone Deli' })
+    const stray = f('f3', { targetId: 'not-in-food' })
     m.jobFindings.mockResolvedValue({ findings: [mine, fresh, stray], decided: new Map() })
-    m.readKeystoneList.mockResolvedValue({ entries: [judahEntry, { ...judahEntry, slug: 'holy-bagel', url: 'https://keystone-k.org/kosher/holy-bagel/', name: 'Holy Bagel' }] })
     const body = await (await GET(req())).json()
     expect(body.places[0]).toMatchObject({ findings: [mine], waiting: 1 })
-    expect(body.newPlaces).toEqual([expect.objectContaining({ name: 'Holy Bagel', findings: [fresh] })])
-    expect(body.others).toEqual([stray])
+    expect(body.others).toEqual([fresh, stray])
     // Judah, Holy Bagel and the stray one.
     expect(body.counts.toCheck).toBe(3)
     expect(m.jobFindings).toHaveBeenCalledWith('philly', 'kosher', expect.anything(), expect.anything())
     expect(await m.jobFindings.mock.calls[0][2]).toEqual([expect.objectContaining({ id: 'restaurant' }), expect.objectContaining({ id: 'grocery' })])
   })
 
-  it('a paused list isn’t read, and a list with no watch is offered', async () => {
-    m.listWatches.mockResolvedValue({ watches: [{ ...KEYSTONE, active: false }], available: true })
-    const body = await (await GET(req())).json()
-    expect(m.readKeystoneList).not.toHaveBeenCalled()
-    expect(m.readMekorList).not.toHaveBeenCalled()
-    expect(body.lists.map((l: { watch: unknown; url: string }) => [!!l.watch, l.url])).toEqual([
-      [true, 'https://keystone-k.org/establishments/'],
-      [false, 'https://www.mekorhabracha.org/center-city'],
-      [false, 'https://www.kclkashrus.org/'],
-    ])
-    expect(body.places[0].differences).toEqual([])
+  it('a paused list names nothing, and a community with no list has none offered', async () => {
+    m.listWatches.mockResolvedValue({ watches: [{ ...IKC, active: false }], available: true })
+    const paused = await (await GET(req())).json()
+    expect(paused.lists.map((l: { list: string }) => l.list)).toEqual(['m'])
+    expect(paused.places[0].on).toEqual([])
+    m.listWatches.mockResolvedValue({ watches: [], available: true })
+    expect((await (await GET(req())).json()).lists).toEqual([])
   })
 
   it('reads only this community’s listings and suggestions', async () => {
+    m.jobFindings.mockResolvedValue({ findings: [{ id: 'f1', operation: 'update', targetId: judah.id, name: '', lines: [] }], decided: new Map() })
     await GET(req())
-    expect(m.filters.filter(([, col]) => col === 'community_id').map(([, , v]) => v)).toEqual(['philly', 'philly', 'philly'])
+    expect(m.filters.filter(([, col]) => col === 'community_id').map(([, , v]) => v)).toEqual(['philly'])
     expect(m.listResourcesForAdmin.mock.calls).toEqual([['philly']])
   })
 })
 
 describe('GET /api/admin/watches/kosher — each place’s Kosher box', () => {
-  it('the food categories, each place’s box as it is, and what each finding would make it', async () => {
+  it('the food categories, each place’s box as it is, and what each card would make it', async () => {
     m.listCategories.mockResolvedValue([RESTAURANT, makeCategory({ id: 'shul' })])
     m.rows.resource = [{ ...judah, details: { ...judah.details, s: 'Steaks' } }]
-    m.rows[KEYSTONE_WATCH_NAME] = [
-      { id: 'f1', operation: 'update', target_id: judah.id, payload: { details: { kosherCert: ['IKC', 'Keystone-K'], t: ['Meat'] } }, note: null, status: 'pending' },
-      { id: 'f2', operation: 'create', target_id: null, payload: { name: 'Holy Bagel', address: '1 Bagel Way', category: 'restaurant', details: { kosherCert: ['Keystone-K'] } }, note: null, status: 'pending' },
+    m.rows.submission = [
+      { id: 'f1', payload: { details: { kosherCert: ['IKC', 'Keystone-K'], t: ['Meat'] } } },
+      { id: 'f2', payload: { name: 'Holy Bagel', address: '1 Bagel Way', category: 'restaurant', details: { kosherCert: ['Keystone-K'] } } },
     ]
     const update = { id: 'f1', operation: 'update', targetId: judah.id, name: '', lines: [] }
     const create = { id: 'f2', operation: 'create', targetId: null, name: 'Holy Bagel', lines: [] }
     m.jobFindings.mockResolvedValue({ findings: [update, create], decided: new Map() })
-    m.readKeystoneList.mockResolvedValue({ entries: [judahEntry, { ...judahEntry, slug: 'holy-bagel', url: 'https://keystone-k.org/kosher/holy-bagel/', name: 'Holy Bagel' }] })
     const body = await (await GET(req())).json()
     expect(body.categories.map((c: { id: string }) => c.id)).toEqual(['restaurant'])
     // The box's own fields, not the listing's description.
     expect(body.places[0].box).toEqual({ kosherCert: ['IKC'], t: ['Meat'] })
     expect(body.places[0].findings[0].values).toEqual({ kosherCert: ['IKC', 'Keystone-K'], t: ['Meat'] })
-    expect(body.newPlaces[0].findings[0]).toMatchObject({ values: { kosherCert: ['Keystone-K'] }, address: '1 Bagel Way', category: 'restaurant' })
+    expect(body.others[0]).toMatchObject({ values: { kosherCert: ['Keystone-K'] }, address: '1 Bagel Way', category: 'restaurant' })
   })
 
   it('?item= is one food place’s listing and category, for Edit', async () => {
-    m.listCategories.mockResolvedValue([RESTAURANT])
+    m.listCategories.mockResolvedValue([RESTAURANT, makeCategory({ id: 'shul' })])
     m.listApprovedResources.mockResolvedValue([{ id: judah.id, category: 'restaurant', name: 'Judah Grille' }, { id: '1b6c4c1e-2f55-4a8e-9d57-3b7f0d6f4a21', category: 'shul' }])
     const one = (id: string) => GET(new Request(`http://x/api/admin/watches/kosher?item=${id}`))
     const body = await (await one(judah.id)).json()
     expect(body).toMatchObject({ ok: true, item: { name: 'Judah Grille' }, category: { id: 'restaurant' } })
     expect((await one('1b6c4c1e-2f55-4a8e-9d57-3b7f0d6f4a21')).status).toBe(404)
     expect((await one('nope')).status).toBe(400)
-    expect(m.readKeystoneList).not.toHaveBeenCalled()
+    expect(m.listWatches).not.toHaveBeenCalled()
   })
 })
 
@@ -342,7 +290,7 @@ describe('POST /api/admin/watches/kosher', () => {
   })
 
   it('archive: an edit leaving no hechsher files a removal as the list’s, and closes', async () => {
-    const { MEKOR_WATCH_NAME } = await import('@/lib/mekorWatch')
+    const MEKOR_WATCH_NAME = 'Mekor Habracha list (automated)'
     m.single.submission = finding({ operation: 'update', note: 'IKC dropped it.', submitted_by: { name: MEKOR_WATCH_NAME } })
     expect((await post({ action: 'archive', id: FINDING })).status).toBe(200)
     expect(m.submitListingDelete).toHaveBeenCalledWith('philly', judah.id, 'IKC dropped it.', { name: MEKOR_WATCH_NAME })
@@ -382,76 +330,4 @@ describe('POST /api/admin/watches/kosher', () => {
 
   // Oct 25 (the user): "A new place the guide archived has no way to bring
   // it back."
-  describe('restore: Bring it back', () => {
-    const OLD = 'c0ffee00-0000-4000-8000-000000000002'
-    const restored = { ...judah, id: OLD, name: 'Rita’s Water Ice', details: { kosherCert: ['IKC'], s: 'Its own' } }
-    const fresh = async () => finding({ operation: 'create', target_id: null, payload: { details: { kosherCert: ['Keystone-K'], s: 'The list’s' } }, submitted_by: { name: (await import('@/lib/mekorWatch')).MEKOR_WATCH_NAME } })
-    beforeEach(async () => {
-      m.single = { resource: { id: OLD, category: 'restaurant' }, submission: await fresh() }
-      m.restoreResource.mockResolvedValue(restored)
-    })
-
-    it('restores the archived listing, makes its Kosher box the list’s, and closes the new place', async () => {
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(200)
-      expect(m.restoreResource).toHaveBeenCalledWith(OLD, 'philly')
-      const [, id, payload] = savedAs()
-      expect(id).toBe(OLD)
-      // Its hechsher the list's; the rest of it as it was.
-      expect(payload).toMatchObject({ name: 'Rita’s Water Ice', details: { kosherCert: ['Keystone-K'], s: 'Its own' } })
-      expect(m.approveSubmission).toHaveBeenCalledWith('filed', 'philly', 'me@x.co')
-      expect(m.rejectSubmission).toHaveBeenCalledWith(FINDING, 'philly', 'me@x.co')
-      expect(m.revalidatePublicContent).toHaveBeenCalled()
-      expect(m.runWalkRoutesAfterChange).toHaveBeenCalledWith('philly')
-    })
-
-    // Nov 21, the save survey: once it's back, a failure after is said, and
-    // the new place stays waiting to be decided.
-    it('a Kosher box that won’t save leaves it back, and the new place waiting', async () => {
-      m.submitListingUpdate.mockRejectedValueOnce(new Error('timeout'))
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(200)
-      expect(m.rejectSubmission).not.toHaveBeenCalled()
-      expect(m.runWalkRoutesAfterChange).toHaveBeenCalledWith('philly')
-    })
-
-    it('a new place that won’t close leaves it back', async () => {
-      m.rejectSubmission.mockRejectedValueOnce(new Error('timeout'))
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(200)
-      expect(m.approveSubmission).toHaveBeenCalledWith('filed', 'philly', 'me@x.co')
-    })
-
-    it('with nothing filed yet, only restores it', async () => {
-      expect((await post({ action: 'restore', resourceId: OLD })).status).toBe(200)
-      expect(m.restoreResource).toHaveBeenCalledWith(OLD, 'philly')
-      expect(m.submitListingUpdate).not.toHaveBeenCalled()
-      expect(m.rejectSubmission).not.toHaveBeenCalled()
-    })
-
-    it('refuses a place not archived, one outside food, and a new place not waiting', async () => {
-      m.single.resource = null
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(404)
-      m.single.resource = { id: OLD, category: 'synagogue' }
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(404)
-      m.single = { resource: { id: OLD, category: 'restaurant' }, submission: { ...(await fresh()), status: 'rejected' } }
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(409)
-      m.single.submission = finding()
-      expect((await post({ action: 'restore', resourceId: OLD, id: FINDING })).status).toBe(409)
-      expect((await post({ action: 'restore', resourceId: 'nope' })).status).toBe(400)
-      expect(m.restoreResource).not.toHaveBeenCalled()
-    })
-  })
-
-  it('page: its page on Keystone-K’s list, as its certificate link', async () => {
-    expect((await post({ action: 'page', resourceId: judah.id, url: 'https://example.com/judah' })).status).toBe(400)
-    expect((await post({ action: 'page', resourceId: judah.id, url: 'keystone-k.org/kosher/judah-grille' })).status).toBe(200)
-    expect(savedAs()[2].details).toEqual({ ...row.details, k: 'https://keystone-k.org/kosher/judah-grille/' })
-    expect(savedAs()[4]).toEqual({ name: KEYSTONE_WATCH_NAME })
-    expect(m.approveSubmission).toHaveBeenCalledWith('filed', 'philly', 'me@x.co')
-    expect(m.rejectSubmission).not.toHaveBeenCalled()
-  })
-
-  it('page for a place not in this guide’s food is refused', async () => {
-    m.single.resource = { ...row, category: 'shul' }
-    expect((await post({ action: 'page', resourceId: judah.id, url: 'keystone-k.org/kosher/judah-grille' })).status).toBe(404)
-    expect(m.submitListingUpdate).not.toHaveBeenCalled()
-  })
 })

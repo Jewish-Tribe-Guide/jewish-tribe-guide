@@ -259,7 +259,7 @@ export function listAdds<L extends ListListing>(who: string, places: readonly Li
       const gate = f.hechsher.showIf
       if (gate && l.details[gate.field] !== undefined && l.details[gate.field] !== '' && l.details[gate.field] !== gate.equals) continue
       const has = selectValues(l.details[f.hechsher.key])
-      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: Array.isArray(l.details[f.hechsher.key]) || has.length || missing.length > 1 ? [...has, ...missing] : missing[0] }
+      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: f.hechsher.multiSelect || Array.isArray(l.details[f.hechsher.key]) || has.length || missing.length > 1 ? [...has, ...missing] : missing[0] }
       const blank = !f.foodType || selectValues(l.details[f.foodType.key]).length === 0
       const kinds = blank ? typeChoices(f.foodType, listed.food_types) : []
       if (f.foodType && kinds.length) details[f.foodType.key] = typeValue(f.foodType, kinds)

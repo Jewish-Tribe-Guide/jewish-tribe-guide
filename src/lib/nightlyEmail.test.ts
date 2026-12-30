@@ -4,7 +4,6 @@ import type { SpecialSchedule } from './schedules'
 import type { StatusChange } from './email'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { NEWSLETTER_WATCH_NAME } from './newsletter'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
 import {
   buildNightlyEmail,
   findingWhat,
@@ -18,6 +17,8 @@ import {
   type Night,
   type WaitingRow,
 } from './nightlyEmail'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 // The nightly email as drawn (canvas S7uB4KuZQtdF6bJywzUZBd, N7 busy,
 // N8 quiet, N9 the same on a computer).

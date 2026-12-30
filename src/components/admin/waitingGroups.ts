@@ -4,7 +4,7 @@ import { dishProposal } from '@/lib/dishProposal'
 import { findingFor } from '@/lib/eruvJob'
 import { kosherBoxKeys, kosherInTheBox, kosherProposal, kosherRows, renamedTo } from '@/lib/kosherBox'
 import type { CategoryConfig } from '@/lib/categories'
-import { KOSHER_LIST_NAMES, type KosherList } from '@/lib/kosherJob'
+import type { KosherList } from '@/lib/kosherJob'
 import { groupedRows, weekChanges } from '@/lib/timesProposal'
 import { TIMES_PART_LABELS } from '@/lib/timesParts'
 import type { Finding } from '@/lib/watchFindings'
@@ -65,12 +65,8 @@ export type Decide =
   | { kind: 'off'; id: string; renamed?: string }
   /** A change that leaves it no hechsher: the Kosher page's archive. */
   | { kind: 'archive'; id: string }
-  /** `archivedId`: the guide's archived listing it may be, for Bring it
-   *  back. */
-  | { kind: 'new'; id: string; archivedId?: string }
-  /** Nothing to decide yet: a list's new place, filed after its next read;
-   *  Bring it back all the same, when the guide has it archived. */
-  | { kind: 'later'; archivedId?: string }
+  /** A list's card for a place the guide lacks. */
+  | { kind: 'new'; id: string }
   /** What Look again found: an eruv's status page, a place on Google. */
   | { kind: 'found'; look: 'eruv' | 'google' }
 /** `boxes`: a shul's times and a menu's dishes, drawn as the listing's
@@ -93,9 +89,8 @@ export type Waiting = { groups: WaitGroup[]; checked: CheckedLine[] }
 
 /** What's filed as a suggestion is on To do already, a row of its own. */
 const QUEUED: readonly Decide['kind'][] = ['findings', 'off', 'archive', 'new']
-/** The groups decided on the place itself, not filed as suggestions: a
- *  list's new place only once the guide has it archived. */
-export const ownGroups = (groups: readonly WaitGroup[]) => groups.filter((g) => !QUEUED.includes(g.decide.kind) && (g.decide.kind !== 'later' || !!g.decide.archivedId))
+/** The groups decided on the place itself, not filed as suggestions. */
+export const ownGroups = (groups: readonly WaitGroup[]) => groups.filter((g) => !QUEUED.includes(g.decide.kind))
 
 const NONE = '—'
 const value = (v: string) => (v === NONE || !v.trim() ? 'None' : v)
@@ -167,10 +162,12 @@ function findingGroups(job: WaitJob, findings: readonly Finding[], pageOf: (f: F
   })
 }
 
-/** "Keystone-K’s list", linked to the list. */
+/** "Keystone-K’s list", linked to the list: by a finding's own words for
+ *  where it came from, or by the list's watch. */
 function listPage(jobs: Jobs, f: Finding | KosherList): FootLink {
-  const list = typeof f === 'string' ? f : f.from.startsWith('Mekor') ? 'mekor' : 'keystone'
-  return { text: KOSHER_LIST_NAMES[list], url: jobs.kosher?.lists.find((l) => l.list === list)?.url ?? null }
+  const lists = jobs.kosher?.lists ?? []
+  const list = typeof f === 'string' ? lists.find((l) => l.list === f) : lists.find((l) => l.name === f.from)
+  return { text: list?.name ?? (typeof f === 'string' ? 'A kosher list' : f.from), url: list?.url ?? null }
 }
 
 /** "ritasice.com", as a fact shows a website. */
@@ -233,13 +230,11 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
   const website = google?.fields.find((f) => f.field === 'website')?.value
   const siteFact = (): WaitFact[] => (website && website !== NONE ? [{ label: 'Its website', value: hostOf(website), url: website }] : [])
 
-  // A place only a kosher list has: what it would add.
+  // A list's card for a place the guide lacks: what it would add.
   const kosher = jobs.kosher
-  const fresh = id.startsWith('new:') ? kosher?.newPlaces.find((n) => `new:${n.name}` === id) : undefined
   const loose = kosher?.others?.find((f) => f.id === id)
-  const newFinding = fresh?.findings?.[0] ?? (loose?.operation === 'create' ? loose : undefined)
-  if (newFinding) {
-    const f = newFinding
+  if (loose?.operation === 'create') {
+    const f = loose
     added.push({
       key: 'new',
       job: 'kosher',
@@ -247,22 +242,9 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
       when: day(f.at),
       at: f.at,
       lines: newLines(f, kosher?.categories?.find((c) => c.id === (f.category ?? 'restaurant'))),
-      facts: fresh?.archived ? [{ label: 'In the guide', value: `Archived, as “${fresh.archived}”` }] : [],
+      facts: [],
       note: null,
-      decide: { kind: 'new', id: f.id, ...(fresh?.archivedId ? { archivedId: fresh.archivedId } : {}) },
-    })
-  } else if (fresh) {
-    // Not filed yet: the Kosher page's "Suggested after tomorrow
-    // morning's read", nothing to decide until it is.
-    added.push({
-      key: 'new',
-      job: 'kosher',
-      page: fresh.on[0] ? listPage(jobs, fresh.on[0].list) : null,
-      when: null,
-      lines: fresh.address ? [{ label: 'Address', value: fresh.address, old: null }] : [],
-      facts: fresh.archived ? [{ label: 'In the guide', value: `Archived, as “${fresh.archived}”` }] : [],
-      note: fresh.filed === 'next' ? 'Suggested after tomorrow morning’s read, if Google says it’s open.' : null,
-      decide: { kind: 'later', ...(fresh.archivedId ? { archivedId: fresh.archivedId } : {}) },
+      decide: { kind: 'new', id: f.id },
     })
   }
 
@@ -419,7 +401,7 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
 
   const groups = [...off, ...closed, ...added, ...changes]
   const labels = new Set(groups.flatMap((g) => g.lines.map((l) => l.label)))
-  const boxes = newFinding ? [] : openedPlace(id, jobs, now).boxes
+  const boxes = loose?.operation === 'create' ? [] : openedPlace(id, jobs, now).boxes
   const checked = checkedLines(boxes.filter((b) => !covered.has(b.key) && !(b.key.startsWith('week-') && covered.has('week')))).filter((l) => !labels.has(l.label))
   return { groups, checked }
 }

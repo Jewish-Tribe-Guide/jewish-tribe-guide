@@ -404,7 +404,6 @@ export default function AddPlace({ category, listings, token, onClose, onBack = 
     if (given.email) saves.push(['Its email', actions.addSource({ job: 'times', email: true, label: '' }, given.email)])
     if (given.menu) saves.push(['Its menu', actions.addSource({ job: 'dishes', email: false, label: '' }, given.menu, { waitForMenu: true })])
     if (given.refuah) saves.push(['Refuah', actions.change({ kind: 'refuah' }, given.refuah)])
-    if (given.keystone) saves.push(['Keystone-K', actions.change({ kind: 'keystone' }, given.keystone)])
     const settled = await Promise.allSettled(saves.map(([, p]) => p))
     const notSaved = saves.filter((_, i) => settled[i].status === 'rejected').map(([name]) => name)
     // Picked on Google: its Google read now. A field typed over isn't

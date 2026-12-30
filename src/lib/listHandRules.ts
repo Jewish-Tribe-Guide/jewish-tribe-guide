@@ -1,4 +1,4 @@
-import { baseName } from './keystoneWatch'
+import { baseName } from './placeIdentity'
 import type { ListedPlace } from './placeListRead'
 
 // ── The list watch's rules written by hand, all of them, in one place ──────

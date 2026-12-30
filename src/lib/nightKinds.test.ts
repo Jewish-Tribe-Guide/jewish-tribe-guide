@@ -49,7 +49,7 @@ function kind(views: NightKindView[], name: string): NightKindView {
 describe('each watch’s kind of source', () => {
   it('as the tab has them', () => {
     expect(nightKindOf(watch({ kind: 'keystone_list', url: 'https://www.keystone-k.org/establishments' }))).toBe('kosher')
-    expect(nightKindOf(watch({ url: 'https://www.mekorhabracha.org/center-city/' }))).toBe('kosher')
+    expect(nightKindOf(watch({ createdBy: 'place list', url: 'https://www.mekorhabracha.org/center-city/' }))).toBe('kosher')
     expect(nightKindOf(watch({ url: 'https://refuah.com/hospitals/jx77h9d00qztqgbbe8e0rfj1r589mgf5' }))).toBe('hospitals')
     expect(nightKindOf(watch({ createdBy: 'eruv website', url: 'https://eruv.example/' }))).toBe('eruvs')
     expect(nightKindOf(watch({ createdBy: 'listing pages', resourceId: 's1', label: 'Beth Am · davening times on their website' }))).toBe('times')

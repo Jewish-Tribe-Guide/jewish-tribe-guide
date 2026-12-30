@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { isCommunityEdit, markTimes, submissionSource, timesIn } from './submissionSource'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
-import { MEKOR_WATCH_NAME } from './mekorWatch'
 import { GOOGLE_SUBMITTER_NAME } from './activity'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
+const MEKOR_WATCH_NAME = 'Mekor Habracha list (automated)'
 
 const sub = (note: string | null, name?: string, payload: Record<string, unknown> = {}) => ({
   note,

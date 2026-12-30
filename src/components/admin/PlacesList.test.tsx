@@ -332,7 +332,7 @@ describe('Places', () => {
         if (u.includes('/api/admin/listings')) return { ok: true, places: eats, categories: pages }
         if (u.includes('/api/admin/categories')) return { ok: true, categories: pages }
         if (u.includes('watches/events')) return { ok: true, sources: calendars ?? [] }
-        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [{ id: eats[0].listing.id, on: [{ list: 'keystone' }] }, { id: eats[1].listing.id, on: [{ list: 'keystone' }] }] }
+        if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [{ id: eats[0].listing.id, on: [{ list: 'keystone', who: 'Keystone-K' }] }, { id: eats[1].listing.id, on: [{ list: 'keystone', who: 'Keystone-K' }] }] }
         if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
         if (u.includes('watches/runs')) return { ok: true, available: true, kinds: kinds(bad), off: [] }
         return { ok: true, available: true, kinds: kinds(bad), off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }

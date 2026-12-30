@@ -5,9 +5,10 @@ import { fieldSources, JOB_NAME, pageReads } from './fieldSources'
 const f = (x: Partial<CategoryField> & Pick<CategoryField, 'label' | 'type'>): CategoryField => ({ key: x.label.toLowerCase(), ...x })
 
 describe('fieldSources: what keeps a field current, by its kind (board J1)', () => {
-  it('gives a hechsher field the three kosher lists, whatever the page calls it', () => {
+  // Until Dec 30 it gave Philadelphia's three lists, for every community.
+  it('gives a hechsher field its certifier’s list, whatever the page calls it', () => {
     const ids = fieldSources(f({ key: 'kosherCert', label: 'Kosher Certification', type: 'select' }), { google: true }).map((s) => s.id)
-    expect(ids).toEqual(['kosher:keystone', 'kosher:mekor', 'kosher:kcl'])
+    expect(ids).toEqual(['kosher'])
     expect(fieldSources(f({ key: 'x', label: 'Hechsher', type: 'select', holds: 'hechsher' }), { google: false }).map((s) => s.id)).toEqual(ids)
   })
   it('gives hours Google only on a page found on Google', () => {

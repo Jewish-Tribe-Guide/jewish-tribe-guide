@@ -1,45 +1,35 @@
 import { hechsherFieldOf, selectValues, type CategoryConfig } from './categories'
-import {
-  KEYSTONE_CERT,
-  baseName,
-  compareKeystone,
-  entryFor,
-  findingKey as keystoneKey,
-  keystoneSlug,
-  type KeystoneEntry,
-  type WatchFinding,
-} from './keystoneWatch'
-import { KCL_HOME_URL, kclMatches, kclMissing, kclMissingKey, type KclEntry } from './kclWatch'
-import { compareMekor, findingKey as mekorKey, matchEntries, type GuideListing, type MekorEntry, type MekorFinding } from './mekorWatch'
 import type { JobCounts } from './watchJobs'
+import { draftFieldsOf } from './placeDraft'
+import { listStanding, sameListPlace, type KeptListPlace, type ListListing } from './placeListWatch'
 
-// ─────────────────────────────────────────────────────────────────────────────
-// The Watches tab's Kosher certification page (step 5, Oct 21): every food
-// place in the guide, with what Keystone-K's and Mekor Habracha's lists say
-// about it, next to what the listing says. "Keystone-K's list is 'Kosher
-// certification', with each food place on it or not" (the plan, Oct 21).
+// ───────────────────────────────────────────────────────────────────────────
+// The Kosher certification page (step 5, Oct 21): every food place in the
+// guide, with the certifiers' lists that name it, next to what the listing
+// says. "Keystone-K's list is 'Kosher certification', with each food place
+// on it or not" (the plan, Oct 21).
 //
-// It compares the same way the two lists' daily reads do (keystoneWatch.ts,
-// mekorWatch.ts), so the page shows exactly what those reads file. What
-// they file waits here, to compare (watchFindings.ts, step 6); what each
-// difference became is worked out from what they filed before (FiledState).
+// Until Dec 30 this compared the guide with three lists by the parsers
+// written for their pages (Keystone-K's, Mekor Habracha's, KCL's), read
+// again on every visit once those lists moved to the one list reader. Now
+// it asks the one reader's own comparison (placeListWatch.ts's
+// listStanding) of the places each list's last read kept on its watch
+// (WatchCheck.listRead), for any community's lists. What a list would
+// change is the card its night's read filed (watchFindings.ts), and
+// nothing here guesses at tomorrow's.
 //
-// Pure: the route reads the lists and the database.
-// ─────────────────────────────────────────────────────────────────────────────
+// Pure: the route reads the watches and the database.
+// ───────────────────────────────────────────────────────────────────────────
 
-export type KosherList = 'keystone' | 'mekor' | 'kcl'
+/** A list, by its watch's id. */
+export type KosherList = string
 
-export const KOSHER_LIST_NAMES: Record<KosherList, string> = { keystone: 'Keystone-K’s list', mekor: 'Mekor Habracha’s list', kcl: 'KCL’s list' }
+/** A list's name as it's said: "Keystone-K’s list". */
+export const kosherListName = (who: string) => `${who}’s list`
 
-/** What became of a difference: a finding waiting to compare; one filed
- *  before and decided (not filed again until the list or the listing
- *  changes); or neither yet, so the next morning's read files it. */
-export type FiledState = 'queued' | 'decided' | 'next'
-
-/** A list that has the place: its name for it, its page, and what it says
- *  about its certification, in its own words. */
-export type OnList = { list: KosherList; name: string; url: string; says: string }
-export type Difference = { list: KosherList; line: string; filed: FiledState }
+/** A list that has the place: its name for it, its page there (or the
+ *  list's own), and what it says of it, in few words. */
+export type OnList = { list: KosherList; /** Whose list: its certifier, as the watch names it. */ who: string; name: string; url: string; says: string }
 
 export type KosherPlace = {
   id: string
@@ -49,184 +39,75 @@ export type KosherPlace = {
   certs: string[]
   levels: string[]
   on: OnList[]
-  differences: Difference[]
 }
 
-/** A place on a list that the guide doesn't have (or has only archived:
- *  that listing's name, and its id for Bring it back). */
-export type NewOnList = { name: string; address: string; on: OnList[]; archived: string | null; archivedId: string | null; filed: FiledState }
-
 /** Where a place is on the page.
- *   to_check    a list differs from it, and that waits here or will
- *   decided     a list differs, but that was decided before
+ *   to_check    a list's card for it waits
  *   checked     on a list, and the list agrees
- *   not_listed  on neither list: its hechsher is one they don't cover, or
+ *   not_listed  on no list: its hechsher is one no list here covers, or
  *               it names none */
-export type KosherSection = 'to_check' | 'decided' | 'checked' | 'not_listed'
+export type KosherSection = 'to_check' | 'checked' | 'not_listed'
 
-/** `waiting`: how many of the lists' findings for it wait on the page
- *  (watchFindings.ts), whatever the lists say now. */
-export function kosherSection(p: Pick<KosherPlace, 'on' | 'differences'> & { waiting?: number }): KosherSection {
-  if (p.waiting || p.differences.some((d) => d.filed !== 'decided')) return 'to_check'
-  if (p.differences.length) return 'decided'
+/** `waiting`: how many of the lists' cards for it wait (watchFindings.ts). */
+export function kosherSection(p: Pick<KosherPlace, 'on'> & { waiting?: number }): KosherSection {
+  if (p.waiting) return 'to_check'
   return p.on.length ? 'checked' : 'not_listed'
 }
 
-/** Suggestions each list's read filed before, by what they propose
- *  (each module's submissionKey), split by whether they still wait. */
-export type Filed = { pending: ReadonlySet<string>; settled: ReadonlySet<string> }
-const NOTHING_FILED: Filed = { pending: new Set(), settled: new Set() }
-
-function filedState(key: string, filed: Filed): FiledState {
-  if (filed.pending.has(key)) return 'queued'
-  return filed.settled.has(key) ? 'decided' : 'next'
-}
-
-const join = (xs: readonly string[], none: string) => (xs.length ? xs.join(', ') : none)
-
-function keystoneOn(e: KeystoneEntry): OnList {
-  return { list: 'keystone', name: e.name, url: e.url, says: e.certification || e.levels.join(', ') }
-}
-function mekorOn(e: MekorEntry): OnList {
-  return { list: 'mekor', name: e.name, url: e.url, says: e.supervision }
-}
-
-/** A Keystone-K difference, in a line: what the list says, then what the
- *  listing says. */
-function keystoneLines(f: Exclude<WatchFinding, { kind: 'new' }>): string[] {
-  if (f.kind === 'gone') {
-    return [f.remove ? 'Not on Keystone-K’s list any more, and Keystone-K is its only hechsher' : 'Not on Keystone-K’s list any more; the listing names Keystone-K']
-  }
-  const l = f.listing.details
-  const out: string[] = []
-  if (!selectValues(l.kosherCert).includes(KEYSTONE_CERT)) out.push('On Keystone-K’s list; the listing doesn’t name Keystone-K')
-  if (f.details.k !== l.k) out.push(keystoneSlug(l) ? 'Its page on Keystone-K’s list has moved' : 'The listing has no link to its page on Keystone-K’s list')
-  const ours = selectValues(l.t)
-  const theirs: string[] = f.entry.levels
-  if (theirs.length && (theirs.length !== ours.length || theirs.some((x) => !ours.includes(x)))) {
-    out.push(`Keystone-K says ${theirs.join(', ')}; the listing says ${join(ours, 'neither meat, dairy nor parve')}`)
-  }
-  return out.length ? out : f.changes
-}
-
-function mekorLine(f: Exclude<MekorFinding, { kind: 'new' }>): string {
-  if (f.kind === 'only-here') return 'The listing says IKC; Mekor Habracha’s list doesn’t have it'
-  return `Mekor Habracha says ${join(f.entry.certs, 'no hechsher')}; the listing says ${join(selectValues(f.listing.details.kosherCert), 'no hechsher')}`
-}
-
 /** The places the page checks: those on a page with a Hechsher field, by
- *  the field, not the page's kind or address (tracker 111; item 68).
- *  Groceries say Kosher Store, not a hechsher, so they stay out (the user,
- *  Oct 22: "We only need to check Food, not grocery stores"); they are
- *  still matched with the lists, so one on a list isn't a new place. */
+ *  the field, not the page's kind or address (tracker 111; item 68). */
 export function isKosherJobCategory(category: Pick<CategoryConfig, 'detailFields'>): boolean {
   return !!hechsherFieldOf(category)
 }
 
-/** Where the kosher lists' runners file a new place (keystoneRun.ts,
- *  mekorRun.ts): Philly's Food page, the only one they run for. */
+/** Where a card for a new place went when it named no page: Philly's Food
+ *  page, the only one the readers once written by hand filed to. */
 export const KOSHER_NEW_PLACE_CATEGORY = 'restaurant'
 
+/** A list as its watch has it: whose it is, and the places its last read
+ *  kept (none before its first read with them, Dec 30). */
+export type KeptList = { id: KosherList; who: string; url: string; entries: readonly KeptListPlace[] | null }
+
 export type KosherInput = {
-  /** The food places, live and archived (Mekor's read says an archived
-   *  place it still lists as such). */
-  listings: GuideListing[]
-  /** Each list's entries; null when it wasn't read (no watch, paused, or
-   *  it didn't load). */
-  keystone: KeystoneEntry[] | null
-  mekor: MekorEntry[] | null
-  /** KCL's names (kclWatch.ts): it confirms, and its one difference is a
-   *  place that says KCL and isn't on it. */
-  kcl?: KclEntry[] | null
-  filed?: Partial<Record<KosherList, Filed>>
-  /** The community's pages with a Hechsher field (isKosherJobCategory). */
-  food: readonly string[]
+  /** The places on pages with a Hechsher field, live ones. */
+  listings: readonly ListListing[]
+  categories: readonly CategoryConfig[]
+  lists: readonly KeptList[]
 }
 
-export function kosherPlaces({ listings, keystone, mekor, kcl = null, filed = {}, food }: KosherInput): { places: KosherPlace[]; newPlaces: NewOnList[] } {
-  const live = listings.filter((l) => l.status === 'approved')
+/** Each food place with the lists that name it under their own certifier:
+ *  the same places the list's nightly read dates as confirmed. */
+export function kosherPlaces({ listings, categories, lists }: KosherInput): KosherPlace[] {
+  const food = categories.filter(isKosherJobCategory)
+  const live = listings.filter((l) => l.status === 'approved' && food.some((c) => c.id === l.category))
   const on = new Map<string, OnList[]>(live.map((l) => [l.id, []]))
-  const differences = new Map<string, Difference[]>(live.map((l) => [l.id, []]))
-  const fresh: { on: OnList; address: string; archived: string | null; archivedId: string | null; filed: FiledState }[] = []
-
-  if (keystone) {
-    const k = filed.keystone ?? NOTHING_FILED
+  for (const list of lists) {
+    if (!list.entries) continue
+    const agree = new Set(listStanding(list.who, list.entries, live, food).agree)
     for (const l of live) {
-      const e = entryFor(l, keystone)
-      if (e) on.get(l.id)!.push(keystoneOn(e))
-    }
-    for (const f of compareKeystone(keystone, live)) {
-      const state = filedState(keystoneKey(f), k)
-      if (f.kind === 'new') fresh.push({ on: keystoneOn(f.entry), address: f.entry.address, archived: null, archivedId: null, filed: state })
-      else for (const line of keystoneLines(f)) differences.get(f.listing.id)!.push({ list: 'keystone', line, filed: state })
+      if (!agree.has(l.id)) continue
+      const row = list.entries.find((p) => sameListPlace(p, l))
+      on.get(l.id)!.push({ list: list.id, who: list.who, name: row?.name ?? l.name, url: row?.link ?? list.url, says: row?.food_types?.join(', ') || list.who })
     }
   }
-
-  if (mekor) {
-    const m = filed.mekor ?? NOTHING_FILED
-    for (const [slug, l] of matchEntries(mekor, listings).matched) {
-      const e = mekor.find((x) => x.slug === slug)!
-      on.get(l.id)?.push(mekorOn(e))
-    }
-    // Nothing left out as already in the queue: the page shows a new
-    // place either way, and says where its suggestion is.
-    for (const f of compareMekor(mekor, listings, [])) {
-      const state = filedState(mekorKey(f), m)
-      if (f.kind === 'new') fresh.push({ on: mekorOn(f.entry), address: f.entry.address, archived: f.archived?.name ?? null, archivedId: f.archived?.id ?? null, filed: state })
-      else differences.get(f.listing.id)?.push({ list: 'mekor', line: mekorLine(f), filed: state })
-    }
-  }
-
-  if (kcl) {
-    for (const [id, name] of kclMatches(kcl, live)) on.get(id)?.push({ list: 'kcl', name, url: KCL_HOME_URL, says: 'KCL' })
-    const k = filed.kcl ?? NOTHING_FILED
-    for (const f of kclMissing(kcl, live)) {
-      differences.get(f.listing.id)?.push({ list: 'kcl', line: 'The listing says KCL; KCL’s list doesn’t have it by this name', filed: filedState(kclMissingKey(f), k) })
-    }
-  }
-
-  // A place new on both lists is one place.
-  const newPlaces: NewOnList[] = []
-  for (const f of fresh) {
-    const same = newPlaces.find((n) => baseName(n.name) === baseName(f.on.name))
-    if (!same) {
-      newPlaces.push({ name: f.on.name, address: f.address, on: [f.on], archived: f.archived, archivedId: f.archivedId, filed: f.filed })
-      continue
-    }
-    same.on.push(f.on)
-    same.archived ??= f.archived
-    same.archivedId ??= f.archivedId
-    const states = [same.filed, f.filed]
-    same.filed = states.includes('queued') ? 'queued' : states.includes('next') ? 'next' : 'decided'
-  }
-
-  return {
-    places: live
-      .filter((l) => food.includes(l.category))
-      .map((l) => ({
+  return live
+    .map((l) => {
+      const f = draftFieldsOf(food.find((c) => c.id === l.category)!)
+      return {
         id: l.id,
         name: l.name,
         category: l.category,
-        certs: selectValues(l.details.kosherCert),
-        levels: selectValues(l.details.t),
+        certs: f.hechsher ? selectValues(l.details[f.hechsher.key]) : [],
+        levels: f.foodType ? selectValues(l.details[f.foodType.key]) : [],
         on: on.get(l.id)!,
-        differences: differences.get(l.id)!,
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name)),
-    newPlaces: newPlaces.sort((a, b) => a.name.localeCompare(b.name)),
-  }
+      }
+    })
+    .sort((a, b) => a.name.localeCompare(b.name))
 }
 
 /** The page's counts, for its row on the Watches tab. To check counts the
- *  places a list differs from and the places only a list has, unless
- *  decided before; didn't load counts the lists. */
-export function kosherCounts(places: readonly (KosherPlace & { waiting?: number })[], newPlaces: readonly NewOnList[], listsUnread: number): JobCounts & { notListed: number } {
+ *  places with a list's card waiting; didn't load counts the lists. */
+export function kosherCounts(places: readonly (KosherPlace & { waiting?: number })[], listsUnread: number): JobCounts & { notListed: number } {
   const of = (s: KosherSection) => places.filter((p) => kosherSection(p) === s).length
-  return {
-    checked: of('checked'),
-    toCheck: of('to_check') + newPlaces.filter((n) => n.filed !== 'decided').length,
-    cantRead: 0,
-    didntLoad: listsUnread,
-    notListed: of('not_listed'),
-  }
+  return { checked: of('checked'), toCheck: of('to_check'), cantRead: 0, didntLoad: listsUnread, notListed: of('not_listed') }
 }

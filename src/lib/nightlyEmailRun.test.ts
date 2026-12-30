@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Watch } from './watches'
 import type { JobRun } from './jobRuns'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 // The nightly email's run: the night gathered from the queue, the watches
 // and the jobs, then one email a community (nightlyEmail.ts builds it).

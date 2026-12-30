@@ -5,14 +5,14 @@ import type { CategoryConfig } from './categories'
 import { contactFields, readContacts as readPageContacts } from './contactRead'
 import { websiteKeyOf } from './googleJob'
 import { searchHoursPages } from './hoursJobRun'
-import { compareKeystone, entryFor, type KeystoneEntry } from './keystoneWatch'
-import { KOSHER_LIST_NAMES } from './kosherJob'
+import { kosherListName, type KeptList } from './kosherJob'
+import { isCertificateLink } from './fieldParts'
+import { listAdds, sameListPlace, saysCertifier, type ListListing } from './placeListWatch'
 import { pageFingerprint, readListingPage, readPageFor } from './listingPageRun'
 import { pageRenderer } from './renderPage'
 import type { Render } from './menuReader'
 import { pageReadsFor } from './listingPageWatch'
 import type { CommunityPlace } from './shulWeekReading'
-import { compareMekor, matchEntries, type GuideListing, type MekorEntry } from './mekorWatch'
 import { MENU_LINK_KEY } from './menuLink'
 import { dishKinds, readPlaceMenuPages } from './menuPlaceRead'
 import { isBikurCholimField, sectionedBikurCholimOf, selectValues } from './categories'
@@ -209,33 +209,37 @@ export async function readRefuahNow(category: CategoryConfig, draft: ReadNowDraf
   return answer(draft, draft.phone, { ...draft.details, ...found })
 }
 
-/** Whether a place is on the kosher lists, from their last read: nothing
- *  outside is asked, so this is at once. `null`: neither list has been read. */
+/** Whether a place is on the community's certifier lists, from the places
+ *  each list's last read kept on its watch: nothing outside is asked, so
+ *  this is at once. Any list's, by the comparison its nightly read makes
+ *  (placeListWatch.ts); until Dec 30 Keystone-K's and Mekor Habracha's
+ *  alone, by the parsers written for their pages. `null`: no list has
+ *  been read. */
 export function kosherLookup(
   category: CategoryConfig,
   draft: Pick<ReadNowDraft, 'name' | 'address' | 'phone' | 'details'>,
-  { keystone, mekor }: { keystone: readonly KeystoneEntry[] | null; mekor: readonly MekorEntry[] | null },
+  lists: readonly KeptList[],
 ): { lists: { name: string; url: string; values: Record<string, unknown> }[]; none: string } | null {
-  if (!keystone && !mekor) return null
-  const place = { id: 'new', category: category.id, status: 'approved', name: draft.name, address: draft.address, phone: draft.phone, details: draft.details } as unknown as GuideListing
-  const lists: { name: string; url: string; values: Record<string, unknown> }[] = []
+  const read = lists.filter((l) => l.entries)
+  if (!read.length) return null
+  const place: ListListing = { id: 'new', category: category.id, status: 'approved', name: draft.name, address: draft.address, phone: draft.phone, details: draft.details }
   const delta = (details: Record<string, unknown> | undefined) =>
     Object.fromEntries(Object.entries(details ?? {}).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(draft.details[k])))
-  if (keystone) {
-    const entry = entryFor(place, keystone as KeystoneEntry[])
-    if (entry) {
-      const found = compareKeystone(keystone as KeystoneEntry[], [place]).find((f) => f.kind === 'update')
-      lists.push({ name: KOSHER_LIST_NAMES.keystone, url: entry.url, values: delta(found && 'details' in found ? found.details : undefined) })
-    }
+  const own = read.map((l) => l.who)
+  const on: { name: string; url: string; values: Record<string, unknown> }[] = []
+  for (const list of read) {
+    const row = list.entries!.find((p) => sameListPlace(p, place))
+    if (!row) continue
+    // What the list would have it say: its certifier, and its Meat, Dairy
+    // or Parve, where this place doesn't say them yet. A row the list
+    // gives under another certifier, with a list of its own here, is that
+    // list's to say.
+    const add = listAdds(list.who, list.entries!, [place], [category], own.filter((w) => w !== list.who))[0]
+    if (!add && !saysCertifier(draft.details, category, list.who)) continue
+    // And its own page on the list, where the list has one for it, as the
+    // place's certificate link.
+    const link = row.link ? category.detailFields.find(isCertificateLink) : undefined
+    on.push({ name: kosherListName(list.who), url: row.link ?? list.url, values: delta({ ...add?.details, ...(link ? { [link.key]: row.link } : {}) }) })
   }
-  if (mekor) {
-    const slug = [...matchEntries(mekor as MekorEntry[], [place]).matched.keys()][0]
-    const entry = slug ? mekor.find((e) => e.slug === slug) : null
-    if (entry) {
-      const found = compareMekor(mekor as MekorEntry[], [place], []).find((f) => f.kind === 'hechsher')
-      lists.push({ name: KOSHER_LIST_NAMES.mekor, url: entry.url, values: delta(found && 'details' in found ? found.details : { kosherCert: entry.certs }) })
-    }
-  }
-  const names = [keystone && 'Keystone-K', mekor && 'Mekor Habracha'].filter(Boolean).join(' or ')
-  return { lists, none: `Not found on ${names}’s list` }
+  return { lists: on, none: `Not found on ${own.join(' or ')}’s list` }
 }
