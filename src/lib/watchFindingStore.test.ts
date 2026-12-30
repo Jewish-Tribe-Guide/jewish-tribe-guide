@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { FINDING_SOURCES } from './watchFindings'
 
-// Nov 23: a job with several watches (kosher: Keystone-K, Mekor, KCL) read
+// Nov 23: a job with several watches (kosher: a watch for each list) read
 // each watch's findings on its own, twice, which Sentry flagged as an N+1
 // on the Watches page. Now one read of the waiting and one of the decided,
 // however many watches the job has, the findings still in watch order.
@@ -17,12 +17,14 @@ vi.mock('./supabase/admin', () => ({
         if (op === 'eq' && col === 'status') return r.status === v
         if (op === 'neq' && col === 'status') return r.status !== v
         if (op === 'in' && col === 'submitted_by->>name') return (v as string[]).includes((r.submitted_by as { name: string }).name)
-        if (op === 'eq' && col === 'submitted_by->>name') return (r.submitted_by as { name: string }).name === v
+        if (op === 'or') return String(col).includes(`"${(r.submitted_by as { name: string }).name}"`) || / list \(automated\)$/.test((r.submitted_by as { name: string }).name)
         return true
       })) : [])
       const q: Record<string, unknown> = {}
       for (const op of ['select', 'order', 'range']) q[op] = () => q
       for (const op of ['eq', 'neq', 'in']) q[op] = (col: string, v: unknown) => (call.filters.push([op, col, v]), q)
+      // The names filter: every watch with findings, and every list's.
+      q.or = (filter: string) => (call.filters.push(['or', filter]), q)
       q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: rows(), error: null }).then(ok)
       return q
     },
@@ -31,7 +33,8 @@ vi.mock('./supabase/admin', () => ({
 
 const { jobFindings } = await import('./watchFindingStore')
 
-const names = FINDING_SOURCES.kosher
+// Three lists' watches, signed as every list's is (placeListWatch.ts).
+const names = ['IKC list (automated)', 'Keystone-K list (automated)', 'Made-up Vaad list (automated)']
 const row = (id: string, name: string, status = 'pending') => ({
   id, status, target_id: null, reviewed_at: null, operation: 'create', submitted_by: { name },
   payload: { name: id, category: 'restaurant' }, created_at: `2026-11-0${id.slice(1)}T00:00:00Z`,
@@ -50,7 +53,8 @@ describe('jobFindings', () => {
     expect(db.calls.filter((c) => c.table === 'submission')).toHaveLength(2)
   })
 
-  it('still lists them a watch at a time, in the job’s order', async () => {
+  // Dec 30: any list's card is the kosher job's, not three names'.
+  it('still lists them a watch at a time, a list after another by name', async () => {
     const { findings } = await jobFindings('philly', 'kosher', [])
     expect(findings.map((f) => f.id)).toEqual(['s2', 's1', 's3'])
   })

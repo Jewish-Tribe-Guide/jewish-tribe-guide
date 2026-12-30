@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { orderForRun, runSideBySide, sideBySideKeys, watchPriority, WATCHES_AT_ONCE } from './watchRunOrder'
 import { MENU_WATCH_CREATOR, type Watch } from './watches'
-import { KEYSTONE_LIST_URL } from './keystoneWatch'
-import { MEKOR_LIST_URL } from './mekorWatch'
-import { KCL_HOME_URL } from './kclWatch'
 import { ERUV_WEBSITE_CREATOR } from './eruvWebsite'
 import { PLACE_LIST_CREATOR } from './placeListWatch'
 import { LISTING_PAGE_FOUND_CREATOR, LISTING_PAGE_WATCH_CREATOR } from './listingPageWatch'
@@ -14,9 +11,9 @@ const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString()
 type W = Pick<Watch, 'id' | 'active' | 'kind' | 'url' | 'createdBy' | 'lastRunAt'>
 const w = (id: string, over: Partial<W> = {}): W => ({ id, active: true, kind: 'website', url: `https://${id}.example/`, createdBy: null, lastRunAt: hoursAgo(24), ...over })
 
-const KOSHER = w('kosher', { kind: 'keystone_list', url: KEYSTONE_LIST_URL })
-const MEKOR = w('mekor', { url: MEKOR_LIST_URL })
-const KCL = w('kcl', { url: KCL_HOME_URL })
+const KOSHER = w('kosher', { url: 'https://keystone-k.org/establishments/', createdBy: 'place list' })
+const MEKOR = w('mekor', { url: 'https://www.mekorhabracha.org/center-city', createdBy: 'place list' })
+const KCL = w('kcl', { url: 'https://www.kclkashrus.org/', createdBy: 'place list' })
 const HOSPITAL = w('hospital', { url: 'https://refuah.com/hospitals/jx77h9d00qztqgbbe8e0rfj1r589mgf5' })
 const ERUV = w('eruv', { createdBy: ERUV_WEBSITE_CREATOR })
 const SHUL = w('shul', { createdBy: LISTING_PAGE_WATCH_CREATOR })

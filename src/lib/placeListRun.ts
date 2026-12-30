@@ -27,7 +27,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -35,9 +35,7 @@ import { confirmFromSource } from '@/lib/sourceConfirm'
 import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { listWatches } from '@/lib/watchStore'
-import { KEYSTONE_CERT } from '@/lib/keystoneWatch'
-import { KCL_NAME, isKclList } from '@/lib/kclWatch'
-import { listCheck, listDifference, type Watch, type WatchOutcome } from '@/lib/watches'
+import { listCheck, listDifference, type ListRead as KeptRead, type Watch, type WatchOutcome } from '@/lib/watches'
 import { WATCH_FETCH_HEADERS } from '@/lib/websiteWatch'
 import type { ResourceRow, ResourceSubmission } from '@/types'
 
@@ -118,12 +116,11 @@ async function fileText(url: string): Promise<string | { error: string }> {
 }
 
 /** The certifiers with a list of their own among a guide's sources, other
- *  than this one: each list an admin gave is named for its certifier, and
- *  the two still read by code written for them are Keystone-K's and KCL's. */
+ *  than this one: each list is named for its certifier. */
 export function ownListsOf(watches: readonly Pick<Watch, 'kind' | 'url' | 'label' | 'active' | 'createdBy'>[], url: string): string[] {
   return watches
     .filter((w) => w.active && w.url !== url)
-    .flatMap((w) => (isPlaceListWatch({ createdBy: w.createdBy ?? null }) && w.label ? [w.label] : w.kind === 'keystone_list' ? [KEYSTONE_CERT] : isKclList(w.url) ? [KCL_NAME] : []))
+    .flatMap((w) => (isPlaceListWatch({ createdBy: w.createdBy ?? null }) && w.label ? [w.label] : []))
 }
 
 async function readGuide(community: string, url: string): Promise<ListGuide> {
@@ -392,7 +389,12 @@ export async function runPlaceListWatch(
   const kept = new Set(read.places.map((p) => p.name.trim().toLowerCase()))
   const notToGo = (read.namedNotToGo ?? []).filter((name) => !kept.has(name.trim().toLowerCase()) && !knownByName({ name }, names))
   const counted = listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences })
-  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}) }, from: 'page' as const, ...(note ? { note } : {}) }
+  // The places it read, kept on the watch (WatchCheck.listRead) for what
+  // asks whether a place is on this list between readings: a place's
+  // Kosher box in Places, and Add (Dec 30; until then only the three
+  // readers written by hand kept theirs).
+  const listRead: KeptRead = { updated: null, entries: read.places.map(keptPlace) }
+  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}) }, from: 'page' as const, ...(note ? { note } : {}), listRead }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.
