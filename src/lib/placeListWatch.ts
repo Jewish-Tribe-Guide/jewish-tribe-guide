@@ -35,6 +35,17 @@ export const isPlaceListWatch = (w: Pick<Watch, 'createdBy'>) => w.createdBy ===
  *  "… (automated)" (activity.ts). */
 export const listWatchName = (who: string) => `${who} list (automated)`
 
+/** Whose list filed a card, from how its watch signs ("Made-up Vaad list
+ *  (automated)"), or null for any other card. How a list's card is known:
+ *  until Dec 30 by three names, Keystone-K's, Mekor Habracha's and KCL's,
+ *  so a card from any other list was taken for no list's. */
+export function listOfWatchName(name: string | null | undefined): string | null {
+  const m = /^(.+) list \(automated\)$/.exec(name ?? '')
+  return m ? m[1] : null
+}
+/** The same, as the database is asked for them. */
+export const LIST_WATCH_NAMES_LIKE = '% list (automated)'
+
 import { compact, knownPlaceAmong, sameName, samePlace, wholeName, linkKey, type PlaceKeys } from './placeIdentity'
 
 // The names lists have used for the one identity (placeIdentity.ts).
@@ -179,6 +190,16 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
   return { says, agree, gone }
 }
 
+/** A place of a list's last read, as its watch keeps it: what tells
+ *  which place it is, and what the list says of it. */
+export type KeptListPlace = Pick<ListedPlace, 'name' | 'address' | 'phone' | 'city' | 'link' | 'agency' | 'food_types'>
+export function keptPlace(p: ListedPlace): KeptListPlace {
+  const out: KeptListPlace = { name: p.name }
+  for (const k of ['address', 'phone', 'city', 'link', 'agency'] as const) if (p[k]?.trim()) out[k] = p[k]
+  if (p.food_types?.length) out.food_types = p.food_types
+  return out
+}
+
 /** A list's Meat, Dairy or Parve for a place as the page's field holds
  *  them: its choices' own values, or none when the field has no choice
  *  for one of them, or holds one choice and the list names several. */
@@ -238,7 +259,7 @@ export function listAdds<L extends ListListing>(who: string, places: readonly Li
       const gate = f.hechsher.showIf
       if (gate && l.details[gate.field] !== undefined && l.details[gate.field] !== '' && l.details[gate.field] !== gate.equals) continue
       const has = selectValues(l.details[f.hechsher.key])
-      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: Array.isArray(l.details[f.hechsher.key]) || has.length || missing.length > 1 ? [...has, ...missing] : missing[0] }
+      const details: Record<string, unknown> = { ...l.details, [f.hechsher.key]: f.hechsher.multiSelect || Array.isArray(l.details[f.hechsher.key]) || has.length || missing.length > 1 ? [...has, ...missing] : missing[0] }
       const blank = !f.foodType || selectValues(l.details[f.foodType.key]).length === 0
       const kinds = blank ? typeChoices(f.foodType, listed.food_types) : []
       if (f.foodType && kinds.length) details[f.foodType.key] = typeValue(f.foodType, kinds)

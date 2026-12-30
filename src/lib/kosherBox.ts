@@ -1,10 +1,9 @@
 import { selectValues, type CategoryConfig, type CategoryField } from './categories'
 import { editorRows } from './editorRows'
 import { isCertificateLink } from './listingView'
-import { KEYSTONE_CERT } from './keystoneWatch'
 import type { Finding } from './watchFindings'
 
-type BoxFinding = Pick<Finding, 'operation' | 'values' | 'lines'>
+type BoxFinding = Pick<Finding, 'operation' | 'values' | 'lines'> & Partial<Pick<Finding, 'named'>>
 
 // ── A food place's Kosher box, as Kosher certification shows it (Oct 22) ────
 // Drawn on artifact 2PPYvecC87w2KLNeHgYfTN (agreed Oct 21): a place opened
@@ -108,14 +107,18 @@ export function renamedTo(notes: readonly string[]): { name: string; url: string
 }
 
 /** What a list's finding would make the Kosher box: an edit's values; a
- *  removal's, Keystone-K and its page taken off. */
+ *  removal's (only the readers once written by hand filed one), the
+ *  list's certifier taken off, and the certificate link with the last. */
 function nextBox(category: CategoryConfig, now: Record<string, unknown>, f: BoxFinding): Record<string, unknown> {
   const keys = kosherBoxKeys(category)
   if (f.operation !== 'delete') return Object.fromEntries(keys.map((k) => [k, f.values?.[k] ?? null]))
   const out = { ...now }
-  for (const field of kosherBoxFields(category)) {
-    if (field.caveat) out[field.key] = selectValues(now[field.key]).filter((c) => c !== KEYSTONE_CERT)
-    else if (isCertificateLink(field) && /keystone-k\.org/.test(String(now[field.key] ?? ''))) out[field.key] = null
+  const fields = kosherBoxFields(category)
+  const cert = fields.find((x) => x.caveat)
+  const left = cert ? selectValues(now[cert.key]).filter((c) => c !== f.named) : []
+  for (const field of fields) {
+    if (field.caveat) out[field.key] = left
+    else if (isCertificateLink(field) && left.length === 0) out[field.key] = null
   }
   return out
 }

@@ -114,8 +114,9 @@ describe('what keeps a field up to date', () => {
   it('says the link check is for a website Google doesn’t give', () => {
     expect(by({ key: 'site', label: 'Website', type: 'url' })).toBe('Google updates it about once a week, for places found on Google. For places not on Google, a check every Sunday makes sure the link still works.')
   })
-  it('names the kosher lists as lists', () => {
-    expect(by({ key: 'k', label: 'Kosher Certification', type: 'select' })).toBe('Keystone-K’s, Mekor Habracha’s and KCL’s lists are read every night.')
+  // Until Dec 30 it named Philadelphia's three lists, for every community.
+  it('says a hechsher is kept by its certifier’s list, naming no one’s', () => {
+    expect(by({ key: 'k', label: 'Kosher Certification', type: 'select' })).toBe('Its certifier’s list is read every night, once the list is added in Places.')
   })
   it('says nothing for a field nothing keeps', () => {
     expect(by({ key: 'size', label: 'Size', type: 'select' })).toBeUndefined()

@@ -5,7 +5,7 @@ import { fieldSources, pageReads } from './fieldSources'
 import { websiteKeyOf, type GooglePlace } from './googleJob'
 import { hoursJobCategories } from './hoursJob'
 import type { NightKindId } from './jobRuns'
-import { isKosherJobCategory, KOSHER_LIST_NAMES, type KosherList } from './kosherJob'
+import { isKosherJobCategory, kosherListName } from './kosherJob'
 import { pageReadsFor } from './listingPageWatch'
 import type { LinkStanding } from './linkCheck'
 import type { Watch } from './watches'
@@ -62,8 +62,8 @@ export type CoverageIn = {
   sites: readonly PagesIn[] | null
   dishes: readonly { id: string; menuUrl: string | null; menuWatch?: { active: boolean } | null; pages?: readonly Pick<Watch, 'active'>[]; menuAt?: string | null; reading?: { status: string; readAt?: string; note?: string | null } | null }[] | null
   hospitals: readonly { id: string; watch: Pick<Watch, 'active'> | null; notOnRefuah: boolean }[] | null
-  /** `list`: which list has it (KosherList), named by KOSHER_LIST_NAMES. */
-  kosher: readonly { id: string; on: readonly { list?: string }[] }[] | null
+  /** `who`: whose list has it, its certifier. */
+  kosher: readonly { id: string; on: readonly { list?: string; who?: string }[] }[] | null
   links: readonly (Pick<LinkStanding, 'resourceId' | 'field'> & { key?: string })[] | null
   /** The links a watch opens instead of the weekly check (a hospital's
    *  Refuah page, an eruv's status page as its website): linksWatchesOpen. */
@@ -214,7 +214,7 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
     notCheckedWhy: ordered.map((f) => f.why ?? null),
     mainMissing: missing.some((f) => f.main),
     sources: [...new Set(fields.flatMap((f) => f.by))],
-    lists: [...new Set(onLists.flatMap((o) => (o.list && o.list in KOSHER_LIST_NAMES ? [KOSHER_LIST_NAMES[o.list as KosherList]] : [])))],
+    lists: [...new Set(onLists.flatMap((o) => (o.who ? [kosherListName(o.who)] : [])))],
     nameBy: on('google') && google?.fields.find((f) => f.field === 'name')?.by.kind === 'google' ? ['google'] : [],
   }
 }

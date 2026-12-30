@@ -1,5 +1,5 @@
 import type { CategoryConfig } from '@/lib/categories'
-import type { KosherList, KosherPlace, NewOnList } from '@/lib/kosherJob'
+import type { KosherList, KosherPlace } from '@/lib/kosherJob'
 import type { JobCounts } from '@/lib/watchJobs'
 import type { Watch } from '@/lib/watches'
 import type { Finding } from '@/lib/watchFindings'
@@ -61,19 +61,17 @@ export type Hospital = {
 }
 
 // ── Kosher certification (/api/admin/watches/kosher) ───────────────────────
-export type KosherListState = { list: KosherList; url: string; watch: Watch | null; error: string | null; entries: number | null; updated: string | null }
+export type KosherListState = { list: KosherList; /** "Keystone-K’s list". */ name: string; url: string; watch: Watch | null; error: string | null; entries: number | null; updated: string | null }
 /** A finding with what it would make the listing (`values`), and a new
  *  place's address and category. */
 type KosherFinding = Finding & { address?: string; category?: string }
 type Place = KosherPlace & { href: string; box?: Record<string, unknown>; findings?: KosherFinding[]; decided?: Decided | null }
-type NewPlace = NewOnList & { findings?: KosherFinding[] }
 export type KosherLoaded = {
   available: boolean
   categories?: CategoryConfig[]
   lists: KosherListState[]
   counts: JobCounts & { notListed: number }
   places: Place[]
-  newPlaces: NewPlace[]
   /** What a list filed that matches no place now (the list changed since). */
   others?: KosherFinding[]
 }

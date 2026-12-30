@@ -21,10 +21,9 @@ import { runPlaceListWatch } from './placeListRun'
 // Runs a watch and records how it went (watches.ts has the rules). Shared by
 // the daily cron and the admin tab's "Check now". Server-only.
 
-/** Said on a row of one of the three lists that once had a reader written
- *  for it (Keystone-K's, Mekor Habracha's, KCL's) and was never moved to
- *  the one list reader (scripts/move-list-to-one-reader.mjs). Those
- *  readers are gone (Dec 30), and such a row is not read as a plain page. */
+/** Said on a row still marked for Keystone-K's own reader (its kind,
+ *  from migration 070): that reader is gone (Dec 30), and the row is not
+ *  read as a plain page. */
 export const LIST_NOT_MOVED = 'This list is still marked for a reader the guide no longer has. Remove it and add it again'
 
 /** Said on every newsletter while Resend's webhook is off: none of them

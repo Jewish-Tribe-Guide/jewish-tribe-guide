@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { knownPlaceAmong, samePlace } from './placeIdentity'
+import { knownPlaceAmong, samePlace, baseName } from './placeIdentity'
 
 // Made-up places. Each case is a way the guide once got "which place is
 // this?" wrong, or a way it must not start to.
@@ -57,5 +57,13 @@ describe('which place is this?', () => {
   it('nothing in common is not the same place, and neither is a name alone that only starts alike', () => {
     expect(samePlace({ name: 'Made-up Grill', address: '4 Oak Ave', phone: '555-201-1000' }, { name: 'Elm Street Bagels', address: '9 Elm St', phone: '555-201-2000' })).toBe(false)
     expect(knownPlaceAmong({ name: 'Elm' }, [{ name: 'Elm Street Bagels' }])).toBe(false)
+  })
+})
+
+describe('baseName', () => {
+  it('drops the branch, punctuation and filler words', () => {
+    expect(baseName('The Kosher Grill – Xfinity Center')).toBe('grill')
+    expect(baseName('Mia’s Meals – Falafel Bar')).toBe('mias meals')
+    expect(baseName('Deluxe Kosher Catering Philadelphia')).toBe(baseName('Deluxe Catering Philadelphia'))
   })
 })

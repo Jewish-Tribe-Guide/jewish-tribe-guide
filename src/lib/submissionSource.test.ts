@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { isCommunityEdit, markTimes, submissionSource, timesIn } from './submissionSource'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
-import { MEKOR_WATCH_NAME } from './mekorWatch'
 import { GOOGLE_SUBMITTER_NAME } from './activity'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
+const MEKOR_WATCH_NAME = 'Mekor Habracha list (automated)'
 
 const sub = (note: string | null, name?: string, payload: Record<string, unknown> = {}) => ({
   note,
@@ -35,6 +36,12 @@ describe('submissionSource', () => {
     const s = submissionSource(sub('Their schedule, sent from the shul’s card.\n\nRead from their photo or PDF: https://x/a.png'))
     expect(s).toMatchObject({ readBy: 'ai', from: 'their photo', photoUrl: 'https://x/a.png' })
     expect(s.original).toBeUndefined()
+  })
+
+  // Dec 30: any list's card, not three names'.
+  it('names whose list a card is from, for any list', () => {
+    expect(submissionSource(sub('IKC’s list says: "Mama’s"', 'IKC list (automated)'))).toMatchObject({ readBy: 'automatic', from: 'IKC’s list', named: 'IKC' })
+    expect(submissionSource(sub('x', 'Made-up Vaad list (automated)'))).toMatchObject({ from: 'Made-up Vaad’s list', named: 'Made-up Vaad' })
   })
 
   it('shows a watch’s quote of the list as the original, read by the site, not AI', () => {

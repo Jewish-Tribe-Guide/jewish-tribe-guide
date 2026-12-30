@@ -219,11 +219,13 @@ food and mikvahs from the templates:
   Meat. No card where the guide already says every one the list does. What it doesn't do: notice a
   place that's on the list under a quite different name (the card says
   to check). Keystone-K's, KCL's and Mekor's lists are read by it too
-  (Dec 30: the nightly readers written for their pages are deleted). What
-  is left of that code is the three parsers, which the admin's Kosher
-  certification page and Add's "is it on a list" still read
-  (`/api/admin/watches/kosher`, `kosherJob.ts`, `readNow.ts`); those two
-  screens have not moved to the one reader's record. Not yet tried on a real list night
+  (Dec 30: the nightly readers written for their pages are deleted). The
+  admin's Kosher certification page and Add's "is it on a list" read the
+  same record (Dec 30): the places each list's last read kept on its
+  watch, compared the way the night's read compares them
+  (`/api/admin/watches/kosher`, `kosherJob.ts`, `readNow.ts`), for any
+  community's lists. No code names a list or a certifier now; a list's
+  card is known by how its watch signs it. Not yet tried on a real list night
   after night: the reader's score on lists is from the Dec 21-23 trials,
   on a single reading each.
 - **Unknown:** how well the shul reader does on sites it has never seen.
@@ -242,8 +244,8 @@ communities on Nov 22 (item 68).
 
 **2. The sources: some general, some written for Philly.**
 Google, a place's own website, emails, Refuah and broken links work for
-any city. Every kosher list is read by the one list reader (Dec 30); what is still
-code for three Philly agencies is the admin's Kosher certification page. The
+any city. Every kosher list is read by the one list reader, and the admin's Kosher
+certification page reads its record (Dec 30): no code is for an agency. The
 eruv reader is general in shape, but every eruv it has read is Philly's.
 
 **3. How well a page is read: tuned on Philly.**

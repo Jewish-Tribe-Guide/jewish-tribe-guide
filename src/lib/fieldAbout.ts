@@ -161,8 +161,10 @@ const GOOGLE = 'Google updates it about once a week, for places found on Google.
 const LINK_CHECK = 'A check every Sunday makes sure the link still works.'
 const SITE = 'The place’s website is read every night, once its page is added in Places.'
 const WATCHED: Record<string, string[]> = {
-  'select:kosher certification': ['Keystone-K’s, Mekor Habracha’s and KCL’s lists are read every night.'],
-  'url:kosher certification url': ['Keystone-K’s and Mekor Habracha’s lists are read every night. For any other certificate, a check every Sunday makes sure the link still works.'],
+  // Whichever lists the community has given: until Dec 30 this named
+  // Philadelphia's three for every community.
+  'select:kosher certification': ['Its certifier’s list is read every night, once the list is added in Places.'],
+  'url:kosher certification url': ['A check every Sunday makes sure the link still works.'],
   'tags:main dishes': ['Its menu is read every night, once its menu link is added in Places.'],
   'tel:phone': [GOOGLE],
   // A website typed in, nothing else reads: the link check opens it.

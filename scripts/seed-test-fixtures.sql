@@ -59,3 +59,15 @@ from (values
   ('Test community carnival', 5, false, 'Rittenhouse Square, Philadelphia, PA 19103, USA')
 ) as v(name, days, hosted, address)
 cross join (select id, name from resource where community_id = 'philly' and name = 'Lower Merion Synagogue' and status = 'approved') h;
+
+-- The three certifier lists as live has them since Dec 28 to 29: rows on
+-- the one list reader, named for their certifiers. The backup the seed was
+-- made from predates the move, and the readers written for those rows are
+-- deleted (Dec 30): a row left as it was is one the guide can't read.
+update watch set kind = 'website', created_by = 'place list', label = v.certifier, page_hash = null
+from (values
+  ('https://keystone-k.org/establishments/', 'Keystone-K'),
+  ('https://www.mekorhabracha.org/center-city', 'IKC'),
+  ('https://www.kclkashrus.org/', 'KCL')
+) as v(url, certifier)
+where watch.community_id = 'philly' and watch.url = v.url;

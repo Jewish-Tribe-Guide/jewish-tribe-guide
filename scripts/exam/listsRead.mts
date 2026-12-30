@@ -3,20 +3,20 @@
 // page's own words) run over saved lists, and marked against the places
 // each list is known to name.
 //
-//   npx tsx scripts/exam/listsRead.mts save      save the lists as cases, with their answer keys
+//   npx tsx scripts/exam/listsRead.mts save      save Washington's list as a case again, with its answer key
 //   npx tsx scripts/exam/listsRead.mts [part]    read every case (or those whose id has `part`)
 //
 // A case (exam/lists/pages/<id>.json) is the list's words as they were
 // saved, and the names it is known to have, from something other than the
-// reader being marked: for a list with a reader written for it, that
-// reader's own parse of the page (code, no AI); for Washington's
-// directory, the entries its page lays out one by one. So a run measures
+// reader being marked: for Keystone-K's, Mekor Habracha's and KCL's, the
+// parse of the page by the code once written for each (no AI; saved Dec
+// 27, the code deleted Dec 30, so those three cases are kept and not made
+// again); for Washington's directory, the entries its page lays out. So a run measures
 // the AI's reading against the page, and says how many names it got, how
 // many it lacks, and how many it gives that the key doesn't have.
 //
-// The first two parts ask what a page is (lists.mts) and what a night's
-// reading comes to beside a list's own reader (listsNight*.mts). This one
-// is the one to run before changing what the reader is asked.
+// The first part asks what a page is (lists.mts). This one is the one to
+// run before changing what the reader is asked.
 //
 // The saved pages are other people's, so exam/lists/pages/ is git-ignored:
 // the cases are on the machine that saved them. Asks the AI; no Google,
@@ -43,12 +43,8 @@ if (!apiKey) {
 const same = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&amp;/g, '&').replace(/[^a-z0-9]+/g, '')
 
 if (process.argv[2] === 'save') {
-  const { extractText, getDocumentProxy } = await import('unpdf')
   const { fetchPublic, htmlToText } = await import('../../src/lib/menuReader')
   const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
-  const { KEYSTONE_LIST_URL, parseKeystoneList } = await import('../../src/lib/keystoneWatch')
-  const { MEKOR_LIST_URL, parseMekorList } = await import('../../src/lib/mekorWatch')
-  const { KCL_HOME_URL, kclListLink, parseKclList } = await import('../../src/lib/kclWatch')
   const html = async (url: string) => {
     const page = await fetchPublic(url, { headers: WATCH_FETCH_HEADERS })
     if (!page || page.type !== 'html') throw new Error(`${url} didn’t open`)
@@ -60,15 +56,11 @@ if (process.argv[2] === 'save') {
     writeFileSync(path.join(dir, `${c.id}.json`), `${JSON.stringify({ ...c, savedAt }, null, 1)}\n`)
     console.log(`${c.id}: ${c.names.length} names in its key (${c.key}), ${c.text.length} characters`)
   }
-  const ks = await html(KEYSTONE_LIST_URL)
-  put({ id: 'keystone-k', who: 'Keystone-K', url: KEYSTONE_LIST_URL, text: htmlToText(ks), names: parseKeystoneList(ks).map((e) => e.name), key: 'its own reader’s parse' })
-  const mk = await html(MEKOR_LIST_URL)
-  put({ id: 'mekor', who: 'IKC', url: MEKOR_LIST_URL, text: htmlToText(mk), names: parseMekorList(mk).entries.map((e) => e.name), key: 'its own reader’s parse' })
-  const pdfUrl = kclListLink(await html(KCL_HOME_URL), KCL_HOME_URL)
-  if (pdfUrl) {
-    const { text } = await extractText(await getDocumentProxy(new Uint8Array(await (await realFetch(pdfUrl, { headers: WATCH_FETCH_HEADERS })).arrayBuffer())), { mergePages: true })
-    put({ id: 'kcl', who: 'KCL', url: KCL_HOME_URL, text: String(text), names: parseKclList(String(text)).entries.map((e) => e.name), key: 'its own reader’s parse' })
-  }
+  // Keystone-K's, Mekor Habracha's and KCL's cases were saved on Dec 27 with
+  // keys from the parsers then written for their pages. Those parsers are
+  // deleted (Dec 30), so these three are kept as saved and not saved again:
+  // a new case for one needs its names written out by a person.
+  for (const id of ['keystone-k', 'mekor', 'kcl']) console.log(existsSync(path.join(dir, `${id}.json`)) ? `${id}: kept as saved` : `${id}: no saved case here, and none can be made by code now`)
   // Washington's directory lays each entry out as its name, then a line that
   // starts with its kind and says the name again.
   const dcUrl = 'https://vaadgw.org/directory'

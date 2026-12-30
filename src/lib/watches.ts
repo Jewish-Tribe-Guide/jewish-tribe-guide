@@ -96,9 +96,10 @@ export type WatchCheck = {
    *  (contactRead.ts), by field key: the ones that match the listing, and
    *  the ones it would change. For the job page's Phone or Contact box. */
   contact?: { same: string[]; changes: string[] }
-  /** A kosher list's read, whole (Keystone-K's, Mekor Habracha's), so the
-   *  Kosher certification page compares the listings with what the last
-   *  read saw instead of reading the list again on every visit (Oct 22).
+  /** A list's last read: the places it named (placeListWatch.ts's
+   *  KeptListPlace), so a place's Kosher box and Add can say whether a
+   *  place is on it without reading the list again (Oct 22 for the three
+   *  lists then read by hand; Dec 30 for every list).
    *  Kept off the watch as the store hands it out: getListReads. */
   listRead?: ListRead
   /** A listing's page: the listing's own times or hours as they were when

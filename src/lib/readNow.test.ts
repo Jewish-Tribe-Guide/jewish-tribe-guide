@@ -1,30 +1,52 @@
 import { describe, expect, it } from 'vitest'
-import { makeCategory } from '@/test/providerFixtures'
+import type { CategoryConfig } from './categories'
 import { kosherLookup } from './readNow'
-import type { KeystoneEntry } from './keystoneWatch'
-import type { MekorEntry } from './mekorWatch'
+import type { KeptList } from './kosherJob'
 
-const food = makeCategory({ id: 'restaurant', detailFields: [{ key: 'kosherCert', label: 'Hechsher', type: 'multiselect' as never }] })
-const draft = { name: 'Sabra Grill', address: '1 Main St', phone: '', details: {} }
-const keystone = [{ name: 'Sabra Grill', slug: 'sabra-grill', url: 'https://keystone-k.org/sabra-grill', address: '1 Main St', levels: ['Meat'], certification: 'Keystone-K' }] as unknown as KeystoneEntry[]
+// Add's "is it on a list": any community's lists, from the places each
+// list's last read kept on its watch. Until Dec 30 it knew two lists,
+// Keystone-K's and Mekor Habracha's, by the parsers written for their
+// pages, and after those lists moved to the one reader it had nothing to
+// look in. Made-up lists here.
+const food = {
+  id: 'eats', label: 'Eats', pluralLabel: 'Eats', active: true,
+  detailFields: [
+    { key: 'supervision', type: 'select', label: 'Supervision', holds: 'hechsher', multiSelect: true, options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }, { value: 'Other Vaad', label: 'Other Vaad' }] },
+    { key: 't', type: 'select', label: 'Food Type', multiSelect: true, options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }, { value: 'Parve', label: 'Parve' }] },
+    { key: 'k', type: 'url', label: 'Kosher Certification URL' },
+  ],
+} as unknown as CategoryConfig
+const draft = { name: 'Made-up Grill', address: '1 Elm St', phone: '', details: {} }
+const vaad: KeptList = { id: 'w1', who: 'Made-up Vaad', url: 'https://vaad.example/list', entries: [{ name: 'Made-up Grill', address: '1 Elm St', link: 'https://vaad.example/list/made-up-grill', food_types: ['Meat', 'Parve'] }] }
+const other: KeptList = { id: 'w2', who: 'Other Vaad', url: 'https://other.example/places', entries: [{ name: 'Elm Street Bagels', address: '9 Elm St' }] }
 
 describe('kosherLookup (KosherFound13, KosherNone13)', () => {
-  it('neither list read: nothing to say', () => {
-    expect(kosherLookup(food, draft, { keystone: null, mekor: null })).toBeNull()
+  it('no list read yet: nothing to say', () => {
+    expect(kosherLookup(food, draft, [])).toBeNull()
+    expect(kosherLookup(food, draft, [{ ...vaad, entries: null }])).toBeNull()
   })
 
-  it('on a list: names it, with what Use it fills in', () => {
-    const got = kosherLookup(food, draft, { keystone, mekor: null })!
+  it('on a list: names it, with what Use it fills in: its certifier, each type it names, its page there', () => {
+    const got = kosherLookup(food, draft, [vaad, other])!
     expect(got.lists).toHaveLength(1)
-    expect(got.lists[0].name).toBe('Keystone-K’s list')
-    expect(got.lists[0].values.kosherCert).toEqual(['Keystone-K'])
-    expect(got.lists[0].values.k).toBe('https://keystone-k.org/sabra-grill')
+    expect(got.lists[0]).toMatchObject({ name: 'Made-up Vaad’s list', url: 'https://vaad.example/list/made-up-grill' })
+    expect(got.lists[0].values).toEqual({ supervision: ['Made-up Vaad'], t: ['Meat', 'Parve'], k: 'https://vaad.example/list/made-up-grill' })
   })
 
-  it('on neither: says which it looked at', () => {
-    const got = kosherLookup(food, { ...draft, name: 'Somewhere Else' }, { keystone, mekor: [] as MekorEntry[] })!
+  it('a place that says it all already is still on the list, with nothing left to fill in', () => {
+    const full = { ...draft, details: { supervision: ['Made-up Vaad'], t: ['Meat', 'Parve'], k: 'https://vaad.example/list/made-up-grill' } }
+    expect(kosherLookup(food, full, [vaad])!.lists).toEqual([{ name: 'Made-up Vaad’s list', url: 'https://vaad.example/list/made-up-grill', values: {} }])
+  })
+
+  it('another branch at another street number is not this place', () => {
+    expect(kosherLookup(food, { ...draft, address: '77 Far Rd' }, [vaad])!.lists).toEqual([])
+  })
+
+  it('on none: says which it looked at', () => {
+    const got = kosherLookup(food, { ...draft, name: 'Somewhere Else' }, [vaad, other])!
     expect(got.lists).toEqual([])
-    expect(got.none).toBe('Not found on Keystone-K or Mekor Habracha’s list')
-    expect(kosherLookup(food, { ...draft, name: 'Somewhere Else' }, { keystone, mekor: null })!.none).toBe('Not found on Keystone-K’s list')
+    expect(got.none).toBe('Not found on Made-up Vaad or Other Vaad’s list')
+    expect(kosherLookup(food, { ...draft, name: 'Somewhere Else' }, [vaad])!.none).toBe('Not found on Made-up Vaad’s list')
+    expect(kosherLookup(food, { ...draft, name: 'Somewhere Else' }, [vaad, other, { ...other, id: 'w3', who: 'Third-K' }])!.none).toBe('Not found on Made-up Vaad, Other Vaad or Third-K’s list')
   })
 })

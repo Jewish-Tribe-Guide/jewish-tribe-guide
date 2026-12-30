@@ -1,4 +1,3 @@
-import { baseName } from './keystoneWatch'
 import { ownWords } from './listHandRules'
 import { doorsOff, oneDigitOff, sameSpot, streetNumber } from './placeMatch'
 
@@ -26,11 +25,27 @@ import { doorsOff, oneDigitOff, sameSpot, streetNumber } from './placeMatch'
 //      own.
 //   6. The same website, names that could be one place's, and no two
 //      different street numbers.
-// Pure. The readers written for one list each (keystoneWatch.ts,
-// mekorWatch.ts, kclWatch.ts) and Refuah's match still ask their own way
-// until they are moved; nothing new should.
+// Pure. Refuah's match still asks its own way until it is moved; nothing
+// new should.
 
-/** A name with its branch, spaces and filler gone (kclWatch's compact). */
+const NAME_NOISE = new Set(['the', 'and', 'kosher', 'inc', 'llc', 'co', 'company'])
+
+/** A name with branch suffixes ("– Cherry Hill"), punctuation and filler
+ *  words gone. */
+export function baseName(name: string): string {
+  return name
+    .split(/\s+[–—-]\s+/)[0]
+    .replace(/\(.*?\)/g, ' ')
+    .toLowerCase()
+    .replace(/[‘’']/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .split(' ')
+    .filter((w) => w && !NAME_NOISE.has(w))
+    .join(' ')
+}
+
+/** A name with its branch, spaces and filler gone. */
 export const compact = (name: string) => baseName(name.split(/\s+\|\s+/)[0]).replace(/ /g, '')
 
 /** Shorter than this and a name starting another tells nothing. */

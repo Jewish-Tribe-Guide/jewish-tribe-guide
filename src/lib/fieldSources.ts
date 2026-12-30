@@ -10,13 +10,9 @@ import type { NightKindId } from './jobRuns'
 // read costs one To do item); the Watches tab's switch turns a whole watch
 // off for the community.
 
-export type KosherListId = 'keystone' | 'mekor' | 'kcl'
-export const KOSHER_LIST_IDS: readonly KosherListId[] = ['keystone', 'mekor', 'kcl']
-const LIST_NAME: Record<KosherListId, string> = { keystone: 'Keystone-K’s list', mekor: 'Mekor Habracha’s list', kcl: 'KCL’s list' }
-
 /** `site`: the place's own page (its schedule, its hours, its phone and
  *  email). `emails`: what it emails in. `map`: an eruv's map. */
-export type SourceId = 'google' | 'site' | 'emails' | 'menus' | 'hospitals' | 'eruvs' | 'map' | 'links' | `kosher:${KosherListId}`
+export type SourceId = 'google' | 'site' | 'emails' | 'menus' | 'hospitals' | 'eruvs' | 'map' | 'links' | 'kosher'
 
 export type FieldSource = {
   id: SourceId
@@ -60,11 +56,11 @@ const SITE = (job: NightKindId): FieldSource => ({ id: 'site', name: 'Its websit
 /** Every source that can keep `f` current on a page, on or off. Empty: nothing reads it. */
 export function fieldSources(f: Field, { google, reads = null }: Page): FieldSource[] {
   if (isHechsherField({ key: f.key, type: f.type, holds: f.holds })) {
-    return KOSHER_LIST_IDS.map((l) => ({ id: `kosher:${l}` as const, name: LIST_NAME[l], when: 'Each night', job: 'kosher' as const, line: LIST_NAME[l] }))
+    // One source, whichever lists the community has given: until Dec 30
+    // three were named here, Philadelphia's, for every community.
+    return [{ id: 'kosher', name: 'Its certifier’s list', when: 'Each night, for a place a list names', job: 'kosher', line: 'From its certifier’s list' }]
   }
-  // A certificate the lists give comes with the hechsher, on its switches;
-  // any other is opened on Sundays.
-  if (named(f, 'kosher certification url', 'url')) return [{ ...LINKS, when: 'Every Sunday, for a certificate no kosher list gives' }]
+  if (named(f, 'kosher certification url', 'url')) return [LINKS]
   if (named(f, 'main dishes', 'tags')) return [{ id: 'menus', name: 'Its menu', when: 'Each night, once its menu link is added in Places', job: 'menus', line: 'From its menu, each night' }]
   if (named(f, 'website', 'url')) return google ? [GOOGLE, { ...LINKS, when: 'Every Sunday, for places not on Google' }] : [LINKS]
   switch (f.type) {

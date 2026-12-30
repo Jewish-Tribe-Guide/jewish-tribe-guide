@@ -107,6 +107,15 @@ describe('a list given in Add’s box, read again at night', () => {
     expect(out).toMatchObject({ ok: true, filed: 0, pageHash: HASH })
   })
 
+  // Dec 30: a place's Kosher box and Add ask whether a place is on a list
+  // between readings. Only the three readers written by hand kept what
+  // they read; a list on this reader kept counts alone.
+  it('keeps the places it read on its watch: what tells which place each is, and what the list says of it', async () => {
+    const read = { places: [{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '', link: 'https://vaad.example/list/grill', food_types: ['Meat'], notes: 'Glatt', kind: 'Restaurant', all_kosher: null }, { name: 'Elm Street Bagels' }] }
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach(read, { rows: [row('1', 'Made-up Grill', ['Made-up Vaad'])] }) })
+    expect(out.ok && out.check?.listRead).toEqual({ updated: null, entries: [{ name: 'Made-up Grill', address: '4 Oak Ave', city: 'Elmtown', link: 'https://vaad.example/list/grill', food_types: ['Meat'] }, { name: 'Elm Street Bagels', city: 'Elmtown' }] })
+  })
+
   // Dec 25: what Keystone-K's own reader called an update.
   it('a place the list names that doesn’t say its certifier gets one card to add it, and isn’t asked twice', async () => {
     const rows = [row('1', 'Made-up Grill', [])]

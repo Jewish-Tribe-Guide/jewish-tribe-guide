@@ -233,28 +233,26 @@ describe('waitingGroups', () => {
   // Oct 26: a list that has it by a near name offers It's … now, as the
   // Kosher page did.
   it('off a list that has it by a near name: says the name it has', () => {
-    const off = finding({ id: 'k1', operation: 'delete', from: 'Keystone-K’s list', name: 'Stephen’s Cafe', notes: ['Not on Keystone-K’s list. The list does have "Stephen’s Cafe & Grill" (https://keystonek.example/stephens)'] })
+    const off = finding({ id: 'k1', operation: 'delete', from: 'Keystone-K’s list', named: 'Keystone-K', name: 'Stephen’s Cafe', notes: ['Not on Keystone-K’s list. The list does have "Stephen’s Cafe & Grill" (https://keystonek.example/stephens)'] })
     const kosher = {
       available: true,
       categories: [restaurant(['Keystone-K'])],
-      lists: [{ list: 'keystone' as const, url: 'https://keystonek.example/list', watch: null, error: null, entries: 1, updated: null }],
+      lists: [{ list: 'keystone', name: 'Keystone-K’s list', url: 'https://keystonek.example/list', watch: null, error: null, entries: 1, updated: null }],
       counts: { ...counts, notListed: 0 },
-      places: [{ id: 'p', name: 'Stephen’s Cafe', category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [], differences: [], href: '/x', box: { kosherCert: ['Keystone-K'] }, findings: [off] }],
-      newPlaces: [],
+      places: [{ id: 'p', name: 'Stephen’s Cafe', category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [], href: '/x', box: { kosherCert: ['Keystone-K'] }, findings: [off] }],
     }
     expect(waitingGroups('p', jobs({ kosher: kosher as never }), NOW).groups[0].decide).toEqual({ kind: 'off', id: 'k1', renamed: 'Stephen’s Cafe & Grill' })
   })
 
   it('puts off a list first, then Google’s closure, then the changes', () => {
-    const off = finding({ id: 'k1', operation: 'delete', from: 'Keystone-K’s list', name: 'Stephen’s Cafe' })
+    const off = finding({ id: 'k1', operation: 'delete', from: 'Keystone-K’s list', named: 'Keystone-K', name: 'Stephen’s Cafe' })
     const hours = finding({ id: 'h1', page: 'https://stephens.example/hours', lines: [{ key: 'hours', label: 'Hours', before: 'Sun–Thu 11 AM–9 PM', after: 'Sun–Thu 11 AM–10 PM', choosable: true }] })
     const kosher = {
       available: true,
       categories: [restaurant(['Keystone-K'])],
-      lists: [{ list: 'keystone' as const, url: 'https://keystonek.example/list', watch: null, error: null, entries: 1, updated: null }],
+      lists: [{ list: 'keystone', name: 'Keystone-K’s list', url: 'https://keystonek.example/list', watch: null, error: null, entries: 1, updated: null }],
       counts: { ...counts, notListed: 0 },
-      places: [{ id: 'p', name: 'Stephen’s Cafe', category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [], differences: [], href: '/x', box: { kosherCert: ['Keystone-K'] }, findings: [off] }],
-      newPlaces: [],
+      places: [{ id: 'p', name: 'Stephen’s Cafe', category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [], href: '/x', box: { kosherCert: ['Keystone-K'] }, findings: [off] }],
     }
     const g = google({
       name: 'Stephen’s Cafe',
@@ -284,21 +282,24 @@ describe('waitingGroups', () => {
   })
 
   it('a hechsher change that leaves others takes only the box’s keys', () => {
-    const off = finding({ id: 'k1', operation: 'delete', from: 'Keystone-K’s list' })
+    const off = finding({ id: 'k1', operation: 'delete', from: 'Keystone-K’s list', named: 'Keystone-K' })
     const kosher = {
       available: true,
       categories: [restaurant(['IKC', 'Keystone-K'])],
       lists: [],
       counts: { ...counts, notListed: 0 },
-      places: [{ id: 'p', name: 'Cafe', category: 'restaurant', certs: [], levels: [], on: [], differences: [], href: '/x', box: { kosherCert: ['IKC', 'Keystone-K'] }, findings: [off] }],
-      newPlaces: [],
+      places: [{ id: 'p', name: 'Cafe', category: 'restaurant', certs: [], levels: [], on: [], href: '/x', box: { kosherCert: ['IKC', 'Keystone-K'] }, findings: [off] }],
     }
     const [g] = waitingGroups('p', jobs({ kosher: kosher as never }), NOW).groups
     expect(g.lines).toEqual([{ label: 'Hechsher', value: 'IKC', old: 'IKC, Keystone-K' }])
     expect(g.decide).toEqual({ kind: 'findings', ids: ['k1'], only: { k1: ['kosherCert'] } })
   })
 
-  it('a place only a list has: what it would add, and the archived one it may be', () => {
+  // A list's card for a place the guide lacks. Until Dec 30 the old
+  // comparison also made such a place itself, filed or not ("Suggested
+  // after tomorrow morning's read"), and matched it to an archived
+  // listing for Bring it back; the one list reader makes neither.
+  it('a list’s card for a new place: what it would add', () => {
     const lines = [
       { key: 'name', label: 'Name', before: '—', after: 'Rita’s', choosable: false },
       { key: 'website', label: 'Website', before: '—', after: 'https://www.ritas.example/', choosable: false },
@@ -308,12 +309,12 @@ describe('waitingGroups', () => {
     const kosher = {
       available: true,
       categories: [restaurant(['Keystone-K'])],
-      lists: [{ list: 'mekor' as const, url: 'https://mekor.example/list', watch: null, error: null, entries: 1, updated: null }],
+      lists: [{ list: 'mekor', name: 'Mekor Habracha’s list', url: 'https://mekor.example/list', watch: null, error: null, entries: 1, updated: null }],
       counts: { ...counts, notListed: 0 },
       places: [],
-      newPlaces: [{ name: 'Rita’s', address: '1 Main St', on: [], archived: 'Rita’s Water Ice', archivedId: 'r-old', filed: 'queued', findings: [f] }],
+      others: [f],
     }
-    const w = waitingGroups('new:Rita’s', jobs({ kosher: kosher as never }), NOW)
+    const w = waitingGroups('n1', jobs({ kosher: kosher as never }), NOW)
     expect(w.groups).toHaveLength(1)
     expect(w.groups[0]).toMatchObject({
       key: 'new',
@@ -324,28 +325,10 @@ describe('waitingGroups', () => {
         { label: 'Website', value: 'ritas.example', old: null },
         { label: 'Hechsher', value: 'Keystone-K', old: null },
       ],
-      facts: [{ label: 'In the guide', value: 'Archived, as “Rita’s Water Ice”' }],
-      // That listing, for Bring it back.
-      decide: { kind: 'new', id: 'n1', archivedId: 'r-old' },
+      facts: [],
+      decide: { kind: 'new', id: 'n1' },
     })
     expect(w.checked).toEqual([])
-  })
-
-  it('a list’s new place not filed yet: what the list has, and when it will be', () => {
-    const kosher = {
-      available: true,
-      lists: [{ list: 'mekor' as const, url: 'https://mekor.example/list', watch: null, error: null, entries: 1, updated: null }],
-      counts: { ...counts, notListed: 0 },
-      places: [],
-      newPlaces: [{ name: 'Z Candy Bar', address: '2 Main St', on: [{ list: 'mekor' as const, name: 'Z Candy Bar', url: '', says: '' }], archived: null, archivedId: null, filed: 'next' }],
-    }
-    const [g] = waitingGroups('new:Z Candy Bar', jobs({ kosher: kosher as never }), NOW).groups
-    expect(g).toMatchObject({
-      page: { text: 'Mekor Habracha’s list', url: 'https://mekor.example/list' },
-      lines: [{ label: 'Address', value: '2 Main St', old: null }],
-      note: 'Suggested after tomorrow morning’s read, if Google says it’s open.',
-      decide: { kind: 'later' },
-    })
   })
 
   // Tracker 110 (Nov 30): a suggestion on its listing's Contact box, as any
