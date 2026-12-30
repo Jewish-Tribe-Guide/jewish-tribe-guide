@@ -1,5 +1,6 @@
 'use client'
 
+import { useForwardSlide } from '@/lib/navTransitions'
 import IntentLink, { LinkPending } from '@/components/IntentLink'
 import type { DirectoryResource } from '@/types'
 import { CategoryGlyph } from '@/lib/categoryIcons'
@@ -124,10 +125,11 @@ export default function CategoryTiles({ communitySlug, listings }: { communitySl
 export function CategoryTile({ card }: { card: CardDef }) {
   // A card that isn't a category (a form, a page) gets the slate fallback.
   const color = getCategoryColor(useCategoriesIfAny() as Parameters<typeof getCategoryColor>[0], card.id ?? '')
+  const slide = useForwardSlide()
   return (
     // Loads on touch and shows the tap at once (IntentLink): a category
     // page can take a moment to draw.
-    <IntentLink href={card.href} className="relative flex flex-col items-center gap-1.5 rounded-xl py-1 text-center">
+    <IntentLink href={card.href} transitionTypes={slide} className="relative flex flex-col items-center gap-1.5 rounded-xl py-1 text-center">
       <span
         aria-hidden="true"
         data-testid="tile-icon"

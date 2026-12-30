@@ -48,6 +48,31 @@ category, a list to a place, and Back from each), in the way Next's
 guide describes, and step 1's real check is the owner's iPhone on the
 preview of that, with the slide actually running.
 
+## Wired up again, Dec 29 (the owner: "Wire it up")
+
+On the branch `claude/slide-again`, for the owner's iPhone:
+
+- **Into a category from the home:** the home's tiles and its Right now
+  rows name the move, on a phone only (`useForwardSlide`), so the
+  category slides in from the right.
+- **Back to the home:** the header's Back is the browser's own, which
+  can't carry a name, so the home is told a slide is coming just before
+  it. The home slides back in from the left.
+- **The iPhone switch-off is out.** Every phone gets the same.
+- **A test watches it** (`e2e/slide.spec.ts`): the slide's own animation,
+  going in and coming back, on a phone; none on a computer.
+
+Filmed slowed down on a test phone: the screen being left disappears at
+once, and the one arriving slides in over a blank page. An iPhone's own
+moves both screens together. That is step 3 below, not done.
+
+Tried and taken out: naming the browser's Back for React from a
+`popstate` listener. It changed nothing that could be measured.
+
+Not wired: a place opened from a list (it opens in place, with no
+navigation to slide), search results, and the tabs, which shouldn't
+slide.
+
 ## The short version (as first written, Dec 29)
 
 **It was built in September, and it is switched off on iPhones.** That
