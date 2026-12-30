@@ -74,6 +74,11 @@ describe('an approved change from an outside source', () => {
     expect(sectionConfirmedAt(makeListing(after), 'kosher')).toBe(OCT(1))
   })
 
+  it('keeps the fields the source gave with the box’s date (design step 3)', () => {
+    const after = withSourceBoxDated(before, { named: 'The Kosher Grill' }, OCT(5), ['contact'], ['phone'])
+    expect(sectionSource(makeListing(after), 'contact')).toEqual({ from: 'The Kosher Grill', at: OCT(5), facts: ['phone'] })
+  })
+
   it('a shul’s part dates that part’s box', () => {
     const after = withSourceBoxDated({}, { named: 'Kol Tzedek', part: { part: 'week' } }, OCT(5))
     expect(sectionConfirmedAt(makeListing(after), 'week')).toBe(OCT(5))
