@@ -30,6 +30,13 @@ async function drag(page: Page, by: number, { steps, gapMs }: { steps: number; g
   await cdp.detach()
 }
 
+// 300px in about a tenth of a second: six times the library's flick speed
+// (0.5 px/ms), and each move a frame apart so none is dropped. It was
+// 220px in 40ms; with the machine busy the browser took some of those for
+// nothing at all, and the sheet stayed where it was (4 of 16 runs under
+// five workers, Dec 30).
+const FLICK = { steps: 8, gapMs: 12 }
+
 async function openAt(page: Page, want: '1' | '2') {
   const community = await defaultCommunity(page)
   await page.goto(`/${community}/map`)
@@ -49,20 +56,19 @@ async function openAt(page: Page, want: '1' | '2') {
 
 test('a quick flick down from all the way up stops part way, not at the bottom', { tag: '@mobile' }, async ({ page }) => {
   await openAt(page, '2')
-  // 220px in about 40ms: well past the library's flick speed.
-  await drag(page, 220, { steps: 4, gapMs: 10 })
+  await drag(page, 300, FLICK)
   await rested(page)
-  expect(await level(page), 'one stop down').toBe('1')
+  await expect.poll(() => level(page), 'one stop down').toBe('1')
 })
 
 test('a quick flick up from the bottom stops part way, not all the way up', { tag: '@mobile' }, async ({ page }) => {
   await openAt(page, '1')
-  await drag(page, 220, { steps: 4, gapMs: 10 })
+  await drag(page, 300, FLICK)
   await rested(page)
   await expect.poll(() => level(page), 'down one stop, to the bottom').toBe('0')
-  await drag(page, -220, { steps: 4, gapMs: 10 })
+  await drag(page, -300, FLICK)
   await rested(page)
-  expect(await level(page), 'one stop up').toBe('1')
+  await expect.poll(() => level(page), 'one stop up').toBe('1')
 })
 
 test('a slow drag lands on the nearest stop', { tag: '@mobile' }, async ({ page }) => {

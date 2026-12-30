@@ -729,6 +729,18 @@ body {
   --slide-offset: 100%;
   animation: var(--slide-time) var(--slide-ease) both slide;
 }
+/* A page that arrives by sliding doesn't also play its own fade-in. Each
+   page fades in as it's drawn (`fadeIn`: see-through to solid, lifting
+   6px), which is right for a tab or a link, and during a slide played in
+   the transition's picture of the page: a category came in faint and
+   moving up a little as it crossed (the owner, Dec 30: "they don't go
+   straight across, like it goes up and then down a tiny bit"; measured,
+   opacity 0 to 1 and 6px in its first 180ms). The browser's own selector
+   for "a transition of this name is running"; the fade is over at once,
+   and long over by the time the slide ends and this stops applying. */
+:root:active-view-transition-type(nav-forward) main {
+  animation-duration: 0s;
+}
 ::view-transition-old(.nav-back) {
   --slide-offset: 100%;
   animation:

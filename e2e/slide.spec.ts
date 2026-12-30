@@ -11,12 +11,22 @@ import { onDay } from './fixedDays'
 
 async function watch(page: Page) {
   await page.addInitScript(() => {
-    const w = window as unknown as { slides: string[] }
+    const w = window as unknown as { slides: string[]; arriving: { opacity: number; lifted: number }[] }
     w.slides = []
+    w.arriving = []
     const look = () => {
       for (const a of document.getAnimations()) {
         if ((a as CSSAnimation).animationName !== 'slide') continue
         const effect = a.effect as KeyframeEffect | null
+        // The page itself, while the transition's picture of it slides in:
+        // the picture is of the page as it is each frame.
+        if (effect?.pseudoElement?.startsWith('::view-transition-new')) {
+          const main = [...document.querySelectorAll('main')].find((m) => (m as HTMLElement).offsetParent !== null)
+          if (main) {
+            const cs = getComputedStyle(main)
+            w.arriving.push({ opacity: Number(cs.opacity), lifted: cs.transform === 'none' ? 0 : new DOMMatrixReadOnly(cs.transform).m42 })
+          }
+        }
         const where = effect?.pseudoElement?.startsWith('::view-transition-new') ? 'the new page' : (effect?.target as Element | null)?.matches?.('main.reveal-slide-back') ? 'the home, back' : null
         if (where && !w.slides.includes(where)) w.slides.push(where)
       }
@@ -66,6 +76,16 @@ for (const from of ['a tile', 'a Right now row'] as const) {
     await links.nth(at).click()
     await expect.poll(() => new URL(page.url()).pathname).not.toBe(home)
     await expect.poll(() => slid(page), 'going in').toContain('the new page')
+    // One motion, straight across: the page is solid and still in its
+    // picture from the first frame. Its own fade-in (see-through to solid,
+    // lifting 6px) used to play at the same moment, so a category came in
+    // faint and moving up a little as it slid (the owner, Dec 30: "they
+    // don't go straight across, like it goes up and then down a tiny bit").
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'slide').length)).toBe(0)
+    const arriving = await page.evaluate(() => (window as unknown as { arriving: { opacity: number; lifted: number }[] }).arriving)
+    expect(arriving.length, 'frames of the slide were seen').toBeGreaterThan(3)
+    expect(Math.min(...arriving.map((f) => f.opacity)), 'solid all the way').toBe(1)
+    expect(Math.max(...arriving.map((f) => Math.abs(f.lifted))), 'and not moving up or down').toBe(0)
 
     await page.locator('header').filter({ visible: true }).getByRole('button').first().click()
     await expect.poll(() => new URL(page.url()).pathname).toBe(home)
