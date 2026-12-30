@@ -16,9 +16,10 @@ import { boxesGiven } from '@/lib/listingView'
 // same rules the screens go by, so it can be counted and, later, recorded
 // against each fact as it is written.
 //
-// It reads what is stored and changes nothing. A date still belongs to a
-// box: two facts in one box give the same answer here, whichever of them
-// was checked. That is what the step's second part is for.
+// It reads what is stored and changes nothing. A date belongs to a box,
+// and since the step's second part a check that dates a box says which of
+// its fields it read (ConfirmedFrom.facts): its date then speaks for those
+// alone. A date from before says nothing of which, and speaks for the box.
 //
 // For the site owner and for counting. Not shown to a visitor, who sees
 // "Checked <date>" under a box, nor to a community's admin (the owner,
@@ -30,8 +31,9 @@ export type Witness =
   /** Something that reads the place gave or confirmed it: Google, a
    *  certifier's list, the place's own website, Refuah. */
   | { who: 'check'; name: string; at: string }
-  /** A person did: a visitor's "Yes", or an edit an admin approved. */
-  | { who: 'person'; by: 'visitor' | 'edit'; at: string }
+  /** A person did: a visitor's "Yes", an edit an admin approved, or an
+   *  admin's approval of what a source brought. */
+  | { who: 'person'; by: 'visitor' | 'edit' | 'admin'; at: string }
   /** It has a date and nobody is known to have given it: an admin's stamp
    *  on a whole listing, or a date from before the site kept who. */
   | { who: 'unknown'; at: string }
@@ -67,6 +69,9 @@ export function factWitness(item: DirectoryResource, category: Page, key: string
   const dated = factBoxes(item, category, key).flatMap((box): Witness[] => {
     const { confirmedAt: at, source, by } = boxDate(item, box)
     if (!at) return []
+    // A check that says which fields it read speaks for those alone: the
+    // contact box's date, for the phone a page gave and not the address.
+    if (source?.facts && !source.facts.includes(key)) return []
     if (source) return [{ who: 'check', name: source.from, at }]
     // A box's own date that no check gave is a visitor's tap; the
     // listing's is whoever it says, and an admin's stamp says nobody.

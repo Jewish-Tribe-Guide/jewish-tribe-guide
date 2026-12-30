@@ -108,6 +108,8 @@ export function withSourceBoxDated(
   source: { named?: string; part?: { part: string }; section?: { section: string } },
   now: string,
   boxes: readonly string[] = [],
+  /** The fields the source gave (ConfirmedFrom.facts). */
+  facts?: readonly string[],
 ): Record<string, unknown> {
   const keys = [...new Set([source.section?.section ?? source.part?.part, ...boxes].filter((k): k is string => !!k))]
   if (!source.named || keys.length === 0) return details
@@ -115,7 +117,7 @@ export function withSourceBoxDated(
   const from = { ...((details.sectionFrom as Record<string, ConfirmedFrom> | undefined) ?? {}) }
   for (const key of keys) {
     dates[key] = now
-    from[key] = { from: source.named, at: now }
+    from[key] = { from: source.named, at: now, ...(facts ? { facts: [...new Set(facts)] } : {}) }
   }
   return { ...details, sectionConfirmed: dates, sectionFrom: from }
 }

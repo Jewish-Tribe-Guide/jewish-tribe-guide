@@ -1102,6 +1102,10 @@ function withConfirmedNow(details: Record<string, unknown>, now: string, named?:
   delete next.confirmedBy
   if (named && !create) next.confirmedFrom = { from: named, at: now }
   else if (community) next.confirmedBy = { by: 'edit', at: now }
+  // Neither: an admin approved what a source or a watch brought, and the
+  // date is theirs. Recorded so it isn't nobody's (design step 3); no
+  // screen says who.
+  else next.confirmedBy = { by: 'admin', at: now }
   return next
 }
 
@@ -1188,20 +1192,21 @@ type AppliedListing = { id: string | null; newItems: { fieldKey: string; item: s
  *  (boxesGiven, Dec 6): those holding what it gave, everything on a new
  *  listing, what differs on an edit. A person's change, or a category
  *  that can't be read, dates none: the approval goes on. */
-async function boxesTheSourceGave(submission: SubmissionRow, payload: ResourceSubmission, existing: ResourceRow | null): Promise<string[]> {
-  if (!submissionSource(submission).named) return []
+async function boxesTheSourceGave(submission: SubmissionRow, payload: ResourceSubmission, existing: ResourceRow | null): Promise<{ boxes: string[]; facts?: string[] }> {
+  if (!submissionSource(submission).named) return { boxes: [] }
   try {
     const category = await categoryOf(submission.community_id, payload.category)
-    if (!category?.detailFields) return []
+    if (!category?.detailFields) return { boxes: [] }
     const details = payload.details ?? {}
     const given = existing
       ? editedFields(normalizeRow(existing), payload, category.detailFields)
       : [...Object.keys(details).filter((k) => details[k] != null && details[k] !== ''), ...(payload.address ? ['address'] : []), ...(payload.phone ? ['phone'] : [])]
     const item = { id: existing?.id ?? '', category: payload.category, name: payload.name, anchorId: payload.anchorId, address: payload.address ?? '', distance: 0, phone: payload.phone ?? undefined, ...details } as DirectoryResource
-    return boxesGiven(item, category, given)
+    // And the fields themselves, kept with each box's date (design step 3).
+    return { boxes: boxesGiven(item, category, given), facts: given }
   } catch (err) {
     reportServerError('[submissionStore] couldn’t work out the boxes a source gave:', err)
-    return []
+    return { boxes: [] }
   }
 }
 
@@ -1225,7 +1230,8 @@ async function prepareListing(submission: SubmissionRow, ownEdit = false): Promi
     // Its boxes by the source too, as an edit's below (Dec 6: an approved
     // event said "Not confirmed yet"). Not when the admin fixed it first.
     const fixed = !!(payload as { reviewEdit?: { fields?: string[] } }).reviewEdit?.fields?.length
-    payload.details = fixed ? dated.details : withSourceBoxDated(dated.details, submissionSource(submission), now, await boxesTheSourceGave(submission, payload, null))
+    const gave = fixed ? null : await boxesTheSourceGave(submission, payload, null)
+    payload.details = gave ? withSourceBoxDated(dated.details, submissionSource(submission), now, gave.boxes, gave.facts) : dated.details
     const columns = await listingColumnsWithGeo(payload)
     return async () => {
       const { data: created, error } = await supabase
@@ -1291,7 +1297,8 @@ async function prepareListing(submission: SubmissionRow, ownEdit = false): Promi
     // Not when the admin fixed it first: what goes on is theirs, not the
     // source's.
     const fixed = !!(payload as { reviewEdit?: { fields?: string[] } }).reviewEdit?.fields?.length
-    payload.details = fixed ? dated.details : withSourceBoxDated(dated.details, submissionSource(submission), now, await boxesTheSourceGave(submission, payload, existingData as ResourceRow))
+    const gave = fixed ? null : await boxesTheSourceGave(submission, payload, existingData as ResourceRow)
+    payload.details = gave ? withSourceBoxDated(dated.details, submissionSource(submission), now, gave.boxes, gave.facts) : dated.details
     const { details: nextDetails, ...columns } = await listingColumnsWithGeo(payload)
     return async () => {
       // Only the details that differ from the listing as read just now

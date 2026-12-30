@@ -161,7 +161,7 @@ export async function runRefuahWatch(community: string, url: string, resourceId:
     // (sourceConfirm.ts), and no other.
     const read = Object.entries(refuah).flatMap(([key, entries]) => (entries.length ? [key] : []))
     const boxes = (d: Record<string, unknown>) => (category ? boxKeysHolding({ ...d, id: row.id, name: row.name, category: row.category } as DirectoryResource, category, read) : [])
-    if (refuahHasEntries(record)) await confirmFromSource(community, [row.id], REFUAH_NAME, boxes)
+    if (refuahHasEntries(record)) await confirmFromSource(community, [row.id], REFUAH_NAME, boxes, undefined, read)
     return { ok: true, filed: 0, pageHash, check: check(null) }
   }
 
