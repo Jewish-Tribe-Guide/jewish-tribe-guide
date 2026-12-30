@@ -13,6 +13,65 @@ behind the open list followed it, so this file is the open list and what's
 decided. Look there for why something
 was built the way it was; this file is what's open.
 
+## Which design step we are on (checked Dec 30, 2026)
+
+**Step 4, finding. Its gate is met.** The steps are `docs/design.md`'s
+six, in its order. Each line is what was checked on Dec 30, from live
+(read only), from GitHub and from the code, not from memory.
+
+| Step | Where it stands | What was checked |
+| --- | --- | --- |
+| 1. Places, once | **Done for the Add box and lists.** One left over. | `src/lib/placeIdentity.ts` is what the Add box, a list's draft and a list's nightly read ask. Its own note says Refuah's hospital match still asks its own way; not looked at further. |
+| 2. Day 1 on shuls, food and mikvahs | **Proven, by the design's own test.** Two things left open, below. | Live: all three of Philly's certifier lists are on the one list reader (Keystone-K since Dec 26, Mekor's and KCL's since Dec 29, about 15:15 UTC). The Dec 30 night finished in 62 seconds, 64 of 64 watches, none of the three with an error, nothing filed by any. Second cities: Memphis and Washington, Dec 26 and 27, on dev. |
+| 3. Every fact carries who said so, and when | **Parts 1 and 2 done and merged. Part 3 not built.** | Part 2 is PR 564, merged Dec 30. Part 3 (saying what isn't known) is a screen for the site owner. Live's count of facts has not been run again since the merge. |
+| 4. Finding | **Started Dec 30.** Measured on one city; nothing built into the site. | See "Design step 4, the shul finder's first measure" below. |
+| 5. Trust earned | Not started. | Nothing built. How long a witness must be right is not set. |
+| 6. The other readers (events, menus, eruv) | Not started as a step. | Events has an exam (Dec 25). Menus are switched off for Philly on live. |
+
+**The three lists on live, night by night** (the `watch` and `job_run`
+tables, read only):
+
+- **Keystone-K's.** Its one full read on the one reader was Dec 28,
+  17:32 UTC: 45 rows read, 36 of the guide's places confirmed, one card
+  filed (House of Kosher, to add Keystone-K; since approved), six rows
+  left out as not places to go, one not found on Google (Kosher Crops).
+  Since then its page has not changed, so it has not been read again and
+  has filed nothing: Dec 29 07:00 (a run that did not finish, though this
+  list's part did), three runs by hand on Dec 29, and Dec 30 07:00, the
+  first night that finished. That is the clean second night.
+- **Mekor's (kept as "IKC").** Moved Dec 29. Read that day at 15:15 UTC:
+  76 rows, 25 of the guide's places confirmed, nothing filed. Dec 30's
+  night: page unchanged, no error, nothing filed.
+- **KCL's.** Moved Dec 29. Read at 15:15 UTC: 206 names, 4 of the guide's
+  places confirmed, one row left out (a school's kitchen), nothing filed.
+  Dec 30's night: unchanged, no error, nothing filed.
+- **Philly's desk through it:** seven cards since Dec 28, six from shul
+  pages and one from Keystone-K's list. Two were wrong and turned down
+  (Mekor Habracha's summer times, on Dec 28's morning run); none filed
+  after that run was turned down.
+
+**What step 2 leaves open, said plainly.** The design's test for
+"Day 1 is proven" is the one it gives with step 3: "a clean second
+night for Keystone-K's list, and Mekor's and KCL's lists moved". That
+is met. Its fuller line for step 2 also asks that a second city get
+"the times and hours their sites post" and that a list come through
+"with nothing wrong". Two things there are short, and neither blocks
+step 4:
+
+1. **A mikvah's hours were read in neither second city.** Memphis's
+   are inside an app that only opens from the site's own first page;
+   Washington's are on a sheet of hours night by night. Both are in the
+   tracker as things to build, not built.
+2. **Washington's list came through clean only after seven faults found
+   on it were fixed**, so no city has yet had a list come through clean
+   the first time it was seen. A produce distributor is still drafted
+   as a place to eat on some readings.
+
+**Next:** the shul finder (step 4's first part): the measure below, then
+the owner's word on what it found. The screen where a new city's first
+drafts arrive is drawn (the W boards) and is not to be built before the
+owner says so.
+
 ## Start here (written Dec 25, at the end of a very long session)
 
 Read `docs/design.md` first: it is the agreed design, and every change is
