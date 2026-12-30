@@ -92,7 +92,7 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_type ? { foodType: p.food_type } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...said(p) },
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec

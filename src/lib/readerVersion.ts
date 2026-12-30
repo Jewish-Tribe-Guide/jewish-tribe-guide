@@ -31,7 +31,8 @@ import { createHash } from 'node:crypto'
 
 export const READER_VERSIONS = {
   /** A list of places (placeListRun.ts). 2, Dec 30: a list's Meat or Dairy
-   *  is said where the guide says another, and Glatt is read as Meat. */
+   *  is said where the guide says another, each one a row names, and Glatt
+   *  is read as Meat. */
   list: 2,
   /** A shul's page, for its times (listingPageRun.ts, shulPageRead.ts). */
   times: 1,

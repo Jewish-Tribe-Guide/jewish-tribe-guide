@@ -212,9 +212,11 @@ food and mikvahs from the templates:
   watch, and where its places go from the hechsher field. Where a list
   says Meat, Dairy or Parve of a place and the guide says another, it
   files a card to change it (Dec 30; where the guide says nothing, a card
-  to set it, as before). It says nothing where the list's words name more
-  than one ("Deli – Glatt Kosher / Bakery – Pareve"), and Glatt counts as
-  Meat. What it doesn't do: notice a
+  to set it, as before). A place can be several ("Deli – Glatt Kosher /
+  Bakery – Pareve" is Meat and Parve): it is given each the list names,
+  where the page's field holds several, and only when the AI and the
+  page's own words for the place name the same ones. Glatt counts as
+  Meat. No card where the guide already says every one the list does. What it doesn't do: notice a
   place that's on the list under a quite different name (the card says
   to check). Keystone-K's, KCL's and Mekor's lists are read by it too
   (Dec 30: the nightly readers written for their pages are deleted). What

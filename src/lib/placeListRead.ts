@@ -1,5 +1,5 @@
 import { listPlacesAbout, looksLikeList } from './listHandRules'
-import { listFoodType } from './kosherListFood'
+import { listFoodTypes } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 
@@ -29,7 +29,8 @@ export type ListedPlace = {
   notes?: string
   agency?: string
   store_type?: string
-  food_type?: string
+  /** Each of Meat, Dairy and Parve the list says it is (kosherListFood.ts). */
+  food_types?: string[]
   all_kosher?: boolean | null
   not_kosher?: string
   still_certified?: boolean | null
@@ -61,7 +62,7 @@ List every place in this part, exactly as the page gives it. For each:
 - notes: anything the page says about its kosher status (Meat, Dairy, Pareve, Pas Yisroel, Cholov Yisroel, "bar drinks not supervised", closed for renovation…), in few words, or ""
 - agency: the agency the page says supervises it, only if this page names an agency per place, else ""
 - store_type: one of ${STORE_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page's words for the place plainly say it; a grocery, a supermarket, a factory or a product is none of these, so ""
-- food_type: one of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page says the place is meat (fleishig, glatt), dairy (milchig, chalav, cholov) or pareve; else ""
+- food_types: each of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')} the page says the place is: meat (fleishig, glatt), dairy (milchig) or pareve. A place can be more than one: a place with two parts has both ("Deli – Glatt Kosher / Bakery – Pareve" is Meat and Parve), and a grocery the page calls meat, dairy and pareve is all three. Only what the place is: not what one thing it sells is ("baked goods are parve") or what can be asked for ("Cholov Yisroel on request"); [] if the page doesn't say
 - all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
 - not_kosher: what the page says isn't under the supervision, in few words, or ""
 - still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
@@ -100,7 +101,7 @@ async function readPiece(who: string, url: string, text: string, n: number, of: 
   // Meat, Dairy or Parve only as the page's own words for the place say
   // it: the AI's answer alone is never kept.
   const names = read.map((p) => p.name)
-  return { places: read.map((p) => ({ ...p, food_type: listFoodType(p, text, names).value })), stated_count: raw.stated_count ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
+  return { places: read.map((p) => ({ ...p, food_types: listFoodTypes(p, text, names).value })), stated_count: raw.stated_count ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
 }
 
 /** Letters and digits only, for finding a name in the page's words. */
