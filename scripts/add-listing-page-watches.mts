@@ -45,7 +45,7 @@ const { normalizeRow } = await import('../src/lib/resourceStore')
 const { getAdminClient } = await import('../src/lib/supabase/admin')
 const { addWatch, getWatchByUrl } = await import('../src/lib/watchStore')
 const { runAndRecord } = await import('../src/lib/watchRunner')
-const { kindForUrl, normalizeWatchUrl } = await import('../src/lib/watches')
+const { normalizeWatchUrl } = await import('../src/lib/watches')
 const { LISTING_PAGE_WATCH_CREATOR, listingPageLabel, pageReadsFor } = await import('../src/lib/listingPageWatch')
 import type { ResourceRow } from '../src/types'
 import { readLiveWithReadKey } from './liveReadKey.mjs'
@@ -88,7 +88,7 @@ for (const [name, page] of PAGES) {
     console.log(`· ${name}: already watched ("${existing.label ?? existing.url}", by ${existing.createdBy ?? 'unknown'})`)
     continue
   }
-  const watch = { kind: kindForUrl(watchUrl), url: watchUrl, resourceId: listing.id, label: listingPageLabel(listing.name, reads), createdBy: LISTING_PAGE_WATCH_CREATOR }
+  const watch = { kind: 'website' as const, url: watchUrl, resourceId: listing.id, label: listingPageLabel(listing.name, reads), createdBy: LISTING_PAGE_WATCH_CREATOR }
   if (!apply) {
     console.log(`+ ${watch.label}\n    ${watch.url} → listing ${listing.id} (${watch.kind}, created_by "${watch.createdBy}")`)
     continue

@@ -370,7 +370,7 @@ export async function runPlaceListWatch(
   const filed = count.drafted + goneFiled + addsFiled
   const differences = [
     ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
-    ...adds.map((x) => listDifference(x.listing.name, `On the list, and doesn’t say ${x.cert}`, before.has(x.key) ? 'before' : 'now')),
+    ...adds.map((x) => listDifference(x.listing.name, x.only === 'type' ? (x.was?.length ? `The list says ${x.type}, the guide says ${x.was.join(', ')}` : `The list says ${x.type}, and the guide doesn’t say`) : `On the list, and doesn’t say ${x.cert}`, before.has(x.key) ? 'before' : 'now')),
     ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
     ...(amended ? [`${amended} waiting in To do ${amended === 1 ? 'is' : 'are'} on the list: its certifier put on ${amended === 1 ? 'it' : 'them'}`] : []),
   ]

@@ -142,7 +142,7 @@ Also give stated_count if the page says how many places it lists ("Showing 76 of
 
 Answer as JSON: {"places":[...],"stated_count":null,"updated":null,"heading_at_end":""}`
 
-const { listFoodType } = await import('../../src/lib/kosherListFood')
+const { listFoodTypes } = await import('../../src/lib/kosherListFood')
 
 async function readPiece(agency: string, url: string, text: string, n: number, of: number, intro = ''): Promise<Reading> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -165,7 +165,7 @@ async function readPiece(agency: string, url: string, text: string, n: number, o
   // Meat, Dairy or Parve only as the page's own words for the place say
   // it (kosherListFood.ts): the AI's answer alone is never kept.
   const names = read.map((p) => p.name)
-  const places = read.map((p) => ({ ...p, food_type: listFoodType(p, text, names).value }))
+  const places = read.map((p) => ({ ...p, food_type: listFoodTypes({ ...p, food_types: p.food_type ? [p.food_type] : [] }, text, names).value.join(', ') }))
   return { places, stated_count: raw.stated_count ?? null, updated: raw.updated ?? null, heading_at_end: typeof raw.heading_at_end === 'string' ? raw.heading_at_end : null }
 }
 

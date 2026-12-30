@@ -48,7 +48,7 @@ Nine jobs, the rows on the Watches tab (`src/lib/watchList.ts:38`).
 | **Basic information** (its own website) | Places whose category has phone, email or plain hours, **except** pages with minyanim, named hours or bikur cholim fields, which have jobs of their own (`hoursJob.ts`) | The place's website | Hours, phone, email, **only what Google doesn't have** | Automatic: added when a website has something Google lacks, removed when Google has it all (`hoursJob.ts:260`) |
 | **Minyan times** | Any category with a **minyanim**-type field (`listingPageWatch.ts:68`) | The shul's schedule page, or its emails | Usual weekday times, usual Shabbos, this week's schedule | Automatic page search from the website, or an admin gives the page; emails from a sender the admin names |
 | **Menus** | Categories whose item list is worded as **dishes** (a tags field shown as a count, noun "dish") (`menuLink.ts:24`) | The menu link, or the page a reading found the menu on | New dishes, and listed dishes no longer on a menu read whole (text or PDF, not photos), waiting on Main dishes; nothing is taken off without an admin | Automatic once the place has a menu link |
-| **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`); with two (Food, and a page of shops that has one, Dec 24), a shop goes on the page of shops and anything else on the other (`hechsherPage`) | Keystone-K's, KCL's and Mekor's lists, each by code written for it; and, since Dec 24, any other list of places an admin gives in the Add box (`placeListWatch.ts`, `placeListRun.ts`): its page is fingerprinted each night and read by the AI (`readPlaceList`) only when its words change, a night's read for each piece of a long list | The hechsher field, and new places on a list (the three known lists: to the `restaurant` page for now; a given list: to the first shown page with a hechsher field). A given list sends To do a draft for each place on it the guide lacks (at most 10 a night, their own sites unread; the rest the next night) and one card for each place that says its certifier and is no longer on it, to take the certifier off or keep it. A reading that wasn't whole, or that gave a name the page's words don't have, never says a place left; nor one where over half its places look gone at once (the page changed). One not whole is read once more the next night, then waits for the page to change | Code for each of the three (below); any other list by giving its address in the Add box, which names it for its certifier and adds the certifier to the hechsher field's choices. It shows in Places under Lists, with Remove  **Since Dec 25–26, on dev, all three of Philly's lists run on that one reader** (`docs/design.md`; `placeIdentity.ts` says which place a row is; `listHandRules.ts` holds its rules written by hand): a list may name a certifier for each place (Mekor's), be a file behind a link, or be bare names that only confirm (KCL's). Live's three still run on the readers written for them until their rows are moved. |
+| **Kosher certification** | Pages with a **hechsher** field (`hechsherFieldOf`); with two (Food, and a page of shops that has one, Dec 24), a shop goes on the page of shops and anything else on the other (`hechsherPage`) | Any list of places an admin gives in the Add box (`placeListWatch.ts`, `placeListRun.ts`), Keystone-K's, KCL's and Mekor's included: until Dec 30 those three each had a nightly reader written for it, and all three now run on the one list reader (on live since Dec 28 to 29). A list's page is fingerprinted each night and read by the AI (`readPlaceList`) only when its words change, a night's read for each piece of a long list | The hechsher field, and new places on a list (the three known lists: to the `restaurant` page for now; a given list: to the first shown page with a hechsher field). A given list sends To do a draft for each place on it the guide lacks (at most 10 a night, their own sites unread; the rest the next night) and one card for each place that says its certifier and is no longer on it, to take the certifier off or keep it. A reading that wasn't whole, or that gave a name the page's words don't have, never says a place left; nor one where over half its places look gone at once (the page changed). One not whole is read once more the next night, then waits for the page to change | Code for each of the three (below); any other list by giving its address in the Add box, which names it for its certifier and adds the certifier to the hechsher field's choices. It shows in Places under Lists, with Remove  **Since Dec 25–26, on dev, all three of Philly's lists run on that one reader** (`docs/design.md`; `placeIdentity.ts` says which place a row is; `listHandRules.ts` holds its rules written by hand): a list may name a certifier for each place (Mekor's), be a file behind a link, or be bare names that only confirm (KCL's). Live's three still run on the readers written for them until their rows are moved. |
 | **Mikvah hours** | Categories with **hours** fields other than the plain "Hours" (women's, men's, keilim) | The mikvah's page | Those hours, and each section's notes ("by appointment"); a section's notes come from the page that gives its hours, and from another page only when none of the place's pages does (Dec 21) | Automatic page search, or an admin gives the page |
 | **Bikkur Cholim details** | Pages with **bikur cholim** contacts fields (`hasBikurCholim`) | The hospital's page on Refuah | The contacts boxes, and (since Dec 23, on this branch) hospitals Refuah has near the community that the guide lacks, each sent to the admin as a new hospital with Refuah's help for it and Google's place (`refuahSuggestRun.ts`; a few a night, never one suggested before) | Automatic: matched to the nearest Refuah page each day, when the names are one hospital's as well (`refuahMatchRun.ts`, `sameHospitalName`); a hospital next door under another name waits |
 | **Eruv status and map** | Listings on a page with a **Status**-type field (`statusPages`), whatever the page is called | The listing's status page or emails; its map file each night | Up or down, and its Map line; turned off on Watches, or per page on the Status or Map field, none of them is read | An admin gives the page or sender |
@@ -209,12 +209,21 @@ food and mikvahs from the templates:
   a draft, and a place in the guide that says its certifier and is no
   longer on it gets a card to take the certifier off or keep it. No
   agency or page is named in that code: whose list it is comes from the
-  watch, and where its places go from the hechsher field. What it
-  doesn't do: change Meat or Dairy on a place the guide has, or notice a
+  watch, and where its places go from the hechsher field. Where a list
+  says Meat, Dairy or Parve of a place and the guide says another, it
+  files a card to change it (Dec 30; where the guide says nothing, a card
+  to set it, as before). A place can be several ("Deli – Glatt Kosher /
+  Bakery – Pareve" is Meat and Parve): it is given each the list names,
+  where the page's field holds several, and only when the AI and the
+  page's own words for the place name the same ones. Glatt counts as
+  Meat. No card where the guide already says every one the list does. What it doesn't do: notice a
   place that's on the list under a quite different name (the card says
-  to check). Keystone-K, KCL and Mekor keep the readers written for
-  their pages, which still file new places into Philly's Food page by
-  its address (`kosherJob.ts:128`). Not yet tried on a real list night
+  to check). Keystone-K's, KCL's and Mekor's lists are read by it too
+  (Dec 30: the nightly readers written for their pages are deleted). What
+  is left of that code is the three parsers, which the admin's Kosher
+  certification page and Add's "is it on a list" still read
+  (`/api/admin/watches/kosher`, `kosherJob.ts`, `readNow.ts`); those two
+  screens have not moved to the one reader's record. Not yet tried on a real list night
   after night: the reader's score on lists is from the Dec 21-23 trials,
   on a single reading each.
 - **Unknown:** how well the shul reader does on sites it has never seen.
@@ -233,7 +242,8 @@ communities on Nov 22 (item 68).
 
 **2. The sources: some general, some written for Philly.**
 Google, a place's own website, emails, Refuah and broken links work for
-any city. The three kosher lists are code for three Philly agencies. The
+any city. Every kosher list is read by the one list reader (Dec 30); what is still
+code for three Philly agencies is the admin's Kosher certification page. The
 eruv reader is general in shape, but every eruv it has read is Philly's.
 
 **3. How well a page is read: tuned on Philly.**

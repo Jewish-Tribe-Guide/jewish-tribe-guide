@@ -5,13 +5,13 @@ import type { Watch } from '@/lib/watches'
 // The cron's own decisions: every active watch runs, one broken watch never
 // stops the rest, each run is saved, and the admins hear about a watch only
 // when it breaks or recovers. What a run does is tested where it lives
-// (keystoneRun, websiteWatch); the rules in watches.test.ts.
+// (placeListRun, websiteWatch); the rules in watches.test.ts.
 
 const mockList = vi.hoisted(() => vi.fn())
 const mockUpdate = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/watchStore', () => ({ listAllWatches: mockList, updateWatch: mockUpdate }))
-const mockKeystone = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/keystoneRun', () => ({ runKeystoneWatch: mockKeystone }))
+const mockListRead = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/placeListRun', () => ({ runPlaceListWatch: mockListRead }))
 const mockWebsite = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/websiteWatch', async (real) => ({ ...(await real<typeof import('@/lib/websiteWatch')>()), readWebsite: mockWebsite }))
 // A watch that breaks is told of in the nightly email (Nov 12), from its
@@ -81,13 +81,13 @@ beforeEach(() => {
   vi.stubEnv('NODE_ENV', 'test')
   delete process.env.CRON_SECRET
   mockUpdate.mockResolvedValue(undefined)
-  mockKeystone.mockResolvedValue({ ok: true, entries: 54, findings: 0, filed: 0, closedOnGoogle: [] })
+  mockListRead.mockResolvedValue({ ok: true, filed: 0 })
   mockWebsite.mockResolvedValue({ ok: true, filed: 0, pageHash: 'h' })
 })
 
 afterEach(() => {
   vi.unstubAllEnvs()
-  for (const m of [mockList, mockUpdate, mockKeystone, mockWebsite]) m.mockReset()
+  for (const m of [mockList, mockUpdate, mockListRead, mockWebsite]) m.mockReset()
   recordedOutcomes.length = 0
   vi.restoreAllMocks()
 })
@@ -216,13 +216,13 @@ describe('/api/cron/watches', () => {
     mockList.mockResolvedValue({
       available: true,
       watches: [
-        watch({ id: 'k', kind: 'keystone_list', url: 'https://keystone-k.org/establishments/' }),
+        watch({ id: 'k', url: 'https://vaad.example/establishments/', createdBy: 'place list', label: 'Made-up Vaad' }),
         watch({ id: 'site', url: 'https://bzbi.org/worship/' }),
         watch({ id: 'paused', active: false }),
       ],
     })
     const body = await (await GET(request())).json()
-    expect(mockKeystone).toHaveBeenCalledWith('philly', 'https://keystone-k.org/establishments/', expect.objectContaining({ now: expect.any(Number) }))
+    expect(mockListRead).toHaveBeenCalledWith(expect.objectContaining({ communityId: 'philly', url: 'https://vaad.example/establishments/', label: 'Made-up Vaad' }), expect.anything(), expect.anything())
     expect(mockWebsite).toHaveBeenCalledWith('https://bzbi.org/worship/')
     expect(body.results.map((r: { id: string }) => r.id)).toEqual(['k', 'site'])
     expect(mockUpdate.mock.calls.map(([, id]) => id)).toEqual(['k', 'site'])
@@ -231,9 +231,9 @@ describe('/api/cron/watches', () => {
   it('keeps going past a watch that throws, and records when it broke, for the nightly email', async () => {
     mockList.mockResolvedValue({
       available: true,
-      watches: [watch({ id: 'bad', kind: 'keystone_list', label: 'Keystone-K’s list' }), watch({ id: 'good' })],
+      watches: [watch({ id: 'bad', url: 'https://vaad.example/establishments/', createdBy: 'place list', label: 'Made-up Vaad' }), watch({ id: 'good' })],
     })
-    mockKeystone.mockRejectedValue(new Error('boom'))
+    mockListRead.mockRejectedValue(new Error('boom'))
     await GET(request())
     expect(mockWebsite).toHaveBeenCalled()
     const saved = mockUpdate.mock.calls.find(([, id]) => id === 'bad')![2]
@@ -272,11 +272,12 @@ describe('/api/cron/watches', () => {
     expect(saved).toMatchObject({ failingSince: null })
   })
 
-  it('runs Philadelphia’s Keystone-K list as before when migration 070 hasn’t been run', async () => {
+  // Until Dec 30 Philadelphia's Keystone-K list ran from code alone here.
+  it('runs nothing, and records nothing, when migration 070 hasn’t been run', async () => {
     mockList.mockResolvedValue({ available: false, watches: [] })
     const body = await (await GET(request())).json()
-    expect(body.recorded).toBe(false)
-    expect(mockKeystone).toHaveBeenCalledWith('philly', 'https://keystone-k.org/establishments/', expect.objectContaining({ now: expect.any(Number) }))
+    expect(body).toMatchObject({ recorded: false, results: [], run: { active: 0, ran: 0 } })
+    expect(mockListRead).not.toHaveBeenCalled()
     expect(mockUpdate).not.toHaveBeenCalled()
   })
 
@@ -309,11 +310,11 @@ describe('/api/cron/watches', () => {
         watches: [
           watch({ id: 'menu', url: 'https://judah.example/menu', resourceId: 'r1', createdBy: 'menu links', lastRunAt: '2026-10-23T07:48:00.000Z' }),
           watch({ id: 'site', url: 'https://bzbi.org/worship/', lastRunAt: '2026-10-23T07:48:00.000Z' }),
-          watch({ id: 'k', kind: 'keystone_list', url: 'https://keystone-k.org/establishments/', lastRunAt: '2026-10-23T07:48:00.000Z' }),
+          watch({ id: 'k', url: 'https://vaad.example/establishments/', createdBy: 'place list', label: 'Made-up Vaad', lastRunAt: '2026-10-23T07:48:00.000Z' }),
         ],
       })
       vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-24T07:47:00.000Z'))
-      mockKeystone.mockImplementation(async () => (ran.push('k'), { ok: true, entries: 54, findings: 0, filed: 0, closedOnGoogle: [] }))
+      mockListRead.mockImplementation(async () => (ran.push('k'), { ok: true, filed: 0 }))
       mockWebsite.mockImplementation(async () => (ran.push('site'), { ok: true, filed: 0, pageHash: 'h' }))
       mockMenu.mockImplementation(async () => (ran.push('menu'), { ok: true, filed: 0, pageHash: 'h' }))
       await GET(request())
@@ -401,11 +402,11 @@ describe('/api/cron/watches', () => {
       mockList.mockResolvedValue({
         available: true,
         watches: [
-          watch({ id: 'k', kind: 'keystone_list', url: 'https://keystone-k.org/establishments/' }),
+          watch({ id: 'k', url: 'https://vaad.example/establishments/', createdBy: 'place list', label: 'Made-up Vaad' }),
           watch({ id: 'menu', url: 'https://judah.example/menu', resourceId: 'r1', createdBy: 'menu links', communityId: 'ues' }),
         ],
       })
-      mockKeystone.mockResolvedValue({ ok: true, entries: 54, findings: 0, filed: 0, closedOnGoogle: [] })
+      mockListRead.mockResolvedValue({ ok: true, filed: 0 })
       mockMenu.mockResolvedValue({ ok: false, error: 'The page answered 404' })
       await GET(request())
       expect(recordedOutcomes[0]).toMatchObject({ kinds: { philly: { kosher: { of: 1, read: 1 } }, ues: { menus: { of: 1, read: 0 } } } })

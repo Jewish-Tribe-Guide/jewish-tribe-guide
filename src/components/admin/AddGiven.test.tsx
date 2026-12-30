@@ -122,13 +122,11 @@ describe('the guide’s form', () => {
     expect(posts()[1].body).toEqual({ given: 'Made-up Judaica', page: 'synagogue' })
   })
 
-  it('a calendar and a list it knows are added; a list it reads says how many places have arrived', async () => {
-    answers = [{ state: 'calendar', given: 'https://shul.example/calendar' }, { state: 'list-added', name: 'Keystone-K', given: 'https://keystone.example/list' }, { state: 'list', name: 'Made-up Vaad', given: 'https://vaad.example/list' }]
+  it('a calendar is added; a list it reads says how many places have arrived', async () => {
+    answers = [{ state: 'calendar', given: 'https://shul.example/calendar' }, { state: 'list', name: 'Made-up Vaad', given: 'https://vaad.example/list' }]
     show()
     await type('shul.example/calendar')
     await waitFor(() => expect(rows()).toEqual(['shul.example/calendarAdded. Its events will be in To do']))
-    await type('keystone.example/list')
-    await waitFor(() => expect(rows()[0]).toBe('Keystone-KAdded. New places on it will be in To do'))
     await type('vaad.example/list')
     await waitFor(() => expect(rows()[0]).toBe('Made-up VaadReading the list'))
     expect(screen.getAllByTestId('sent-row')[0].dataset.state).toBe('list')
