@@ -296,11 +296,35 @@ function usually(m: ScheduleMinyan, on: string, current: readonly Minyan[]): str
   return t === timeText(m) ? null : t
 }
 
+/** A schedule as what it says, whatever ids it and its minyanim carry and
+ *  whenever it was posted: a page read again makes its weeks anew, with
+ *  new ids, though nothing on it changed. */
+function substance(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(substance).map((x) => JSON.stringify(x)).sort()
+  if (v && typeof v === 'object') {
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>)
+        .filter(([k, x]) => k !== 'id' && k !== 'postedAt' && x !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, x]) => [k, substance(x)]),
+    )
+  }
+  return v
+}
+
 /** The schedules the website would add or change: a posted week, or a
  *  dated one-off, each on its own days. Ones the listing has as they are
- *  aren't proposed; `gone`, the names of those it would take off. */
+ *  aren't proposed; `gone`, the names of those it would take off.
+ *
+ *  Dec 30, Lower Merion's calendar turning to January: its weeks were
+ *  made anew with new ids. One that said the same as before was "Posted"
+ *  again, and each the new ones replaced was "Taken off", by its name
+ *  ("Times for Dec 27 – Jan 2"), though approving took nothing off. The
+ *  note read as if this week's times were being removed. So: a schedule
+ *  is proposed when what it says is new, and gone only when nothing
+ *  proposed stands on any of its days for the same part. */
 export function scheduleProposal(current: readonly SpecialSchedule[], proposed: readonly SpecialSchedule[], usual: readonly Minyan[]): { weeks: WeekProposal[]; gone: string[] } {
-  const plain = (s: SpecialSchedule) => JSON.stringify(s)
+  const plain = (s: SpecialSchedule) => JSON.stringify(substance(s))
   const had = new Set(current.map(plain))
   const weeks = proposed
     .filter((s) => !had.has(plain(s)))
@@ -321,7 +345,13 @@ export function scheduleProposal(current: readonly SpecialSchedule[], proposed: 
       return { title: s.kind === 'week' ? `This week’s schedule, ${dates}` : `${s.name}, ${dates}`, range: rangeText(s.from, s.to), isWeek: s.kind === 'week', none: !!s.whole && !s.minyanim.length, days: sameDays(days) }
     })
   const kept = new Set(proposed.map((s) => s.id))
-  return { weeks, gone: current.filter((s) => !kept.has(s.id)).map((s) => s.name) }
+  // Replaced, not taken off: something proposed of its kind (a posted
+  // week for a posted week; a holiday's schedule dropped under a week
+  // that stays is taken off) covers one of its days, for the same part
+  // of the week where both say which part they are.
+  const samePart = (a: SpecialSchedule, b: SpecialSchedule) => a.kind === b.kind && (!a.parts?.length || !b.parts?.length || a.parts.some((p) => b.parts!.includes(p)))
+  const replaced = (s: SpecialSchedule) => proposed.some((p) => p.from <= s.to && s.from <= p.to && samePart(s, p))
+  return { weeks, gone: current.filter((s) => !kept.has(s.id) && !replaced(s)).map((s) => s.name) }
 }
 
 export type WeekChangeRow = {

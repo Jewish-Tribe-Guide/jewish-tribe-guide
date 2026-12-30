@@ -111,6 +111,32 @@ describe('scheduleProposal', () => {
     expect(scheduleProposal([], [{ ...week, whole: true }], []).weeks[0].none).toBe(false)
   })
 
+  // Dec 30, Lower Merion's calendar turning to January: the page was read
+  // again and its weeks made anew, with new ids. The card's note said
+  // "Posted" for a week that said what it had, and "Taken off: Times for
+  // Dec 27 – Jan 2" and "… Jan 3 – Jan 9" for the two the new ones
+  // replaced, though approving took nothing off. Made-up times here.
+  describe('a page read again, its weeks made anew', () => {
+    const shabbos1: SpecialSchedule = { id: 'old-s1', name: 'Times for Dec 27 – Jan 2', from: '2027-01-01', to: '2027-01-02', mode: 'replace', kind: 'week', whole: true, parts: ['shabbos'], postedAt: '2026-12-25T07:01:00Z', minyanim: [{ id: 'a', tefillah: 'shacharis', on: ['2027-01-02'], time: '9:00am' }] }
+    const sunday: SpecialSchedule = { id: 'old-w2', name: 'Times for Jan 3 – Jan 9', from: '2027-01-03', to: '2027-01-03', mode: 'replace', kind: 'week', whole: true, parts: ['weekdays'], postedAt: '2026-12-25T07:01:00Z', minyanim: [{ id: 'b', tefillah: 'shacharis', on: ['2027-01-03'], time: '8:00am' }] }
+    const again = { ...shabbos1, id: 'new-s1', postedAt: '2026-12-30T07:00:00Z', minyanim: [{ ...shabbos1.minyanim[0], id: 'a2' }] }
+    const longer = { ...sunday, id: 'new-w2', to: '2027-01-08', postedAt: '2026-12-30T07:00:00Z', minyanim: [{ ...sunday.minyanim[0], id: 'b2' }] }
+    const shabbos2: SpecialSchedule = { id: 'new-s2', name: 'Times for Jan 3 – Jan 9', from: '2027-01-08', to: '2027-01-09', mode: 'replace', kind: 'week', whole: true, parts: ['shabbos'], postedAt: '2026-12-30T07:00:00Z', minyanim: [{ id: 'c', tefillah: 'shacharis', on: ['2027-01-09'], time: '9:00am' }] }
+
+    it('a week that says what it said isn’t posted again, and one a new week stands in for isn’t taken off', () => {
+      const { weeks, gone } = scheduleProposal([shabbos1, sunday], [again, longer, shabbos2], [])
+      expect(gone).toEqual([])
+      // The week whose days changed, and the new Shabbos: not the one read the same.
+      expect(weeks.map((w) => w.title)).toEqual(['This week’s schedule, Jan 3 – Jan 8', 'This week’s schedule, Jan 8 – Jan 9'])
+    })
+
+    it('a week with nothing proposed on its days is taken off; so is a weekday part when only a Shabbos part stands on its last day', () => {
+      expect(scheduleProposal([shabbos1, sunday], [again], []).gone).toEqual(['Times for Jan 3 – Jan 9'])
+      const weekdays: SpecialSchedule = { ...sunday, id: 'old-w1', name: 'Times for Dec 27 – Jan 2', from: '2026-12-27', to: '2027-01-01' }
+      expect(scheduleProposal([weekdays], [again], []).gone).toEqual(['Times for Dec 27 – Jan 2'])
+    })
+  })
+
   it('leaves out a schedule the listing has already, and names one it takes off', () => {
     const old = { ...week, id: 'old', name: 'Sukkos', kind: undefined }
     expect(scheduleProposal([week, old], [week], [])).toEqual({ weeks: [], gone: ['Sukkos'] })
