@@ -23,7 +23,8 @@ import MinyanimView from './MinyanimView'
 import { useAddHere } from '@/lib/addHere'
 import { useIsMobile, useMeasuredIsMobile } from '@/lib/useIsMobile'
 import { usePlaceSlide } from '@/lib/navTransitions'
-import { useSlideOnce } from '@/lib/useSlideOnce'
+import { markBackReveal } from '@/lib/backReveal'
+import { useBackReveal } from '@/lib/useBackReveal'
 import { useScrollShowHide, useSetScreenHeader } from '@/lib/headerVisibility'
 import { foundFor, namedElsewhere, searchAsk } from '@/lib/askSearch'
 import ElsewhereList from './ElsewhereList'
@@ -654,16 +655,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const phonePage = isMobile && !!columnItem
   const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   const placeSlide = usePlaceSlide(phonePage)
-  // The list slides back in from the left when a phone's place is left,
-  // once (useSlideOnce). Its own class, not the transition the place came
-  // in by: the browser's Back is drawn at once, outside any transition, so
-  // there is nothing for a view transition to run on.
-  const listReturn = useSlideOnce()
-  const [wasPhonePage, setWasPhonePage] = useState(false)
-  if (phonePage !== wasPhonePage) {
-    setWasPhonePage(phonePage)
-    if (!phonePage && isMobile) listReturn.slide()
-  }
+  // The list slides back in from the left when a phone's place is left by
+  // one of the site's own ‹ (backReveal.ts), once.
+  const listReturn = useBackReveal(!phonePage)
   // Where a phone's list was scrolled to when a place was opened from it,
   // put back when the place is left; and whether the place just opened
   // starts at its top (not one come back to by Back or Forward, which the
@@ -745,7 +739,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     openPlace(item, 'replace')
   }
   // Back to the list.
-  const closeColumn = () => closePlace()
+  const closeColumn = () => {
+    if (isMobile) markBackReveal()
+    closePlace()
+  }
   // Back and Forward: the address says whether the Minyanim view is open.
   // Next re-renders on popstate before this runs, so it reads the address,
   // not its props. (Which place is open is the route's, and needs nothing
@@ -762,7 +759,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // does (the list, or the search with its typing still in it, Dec 14).
   // Opened from outside the site (a shared link), there's nothing of ours
   // behind it, and ‹ goes up to the list.
-  const backFromListing = backOr(closePlace)
+  const backFromListing = backOr(closeColumn, markBackReveal)
   // The header's back arrow: home, or from a listing's own page, back (or
   // the list); in the Minyanim view, which it names, Synagogues (Oct 6: it
   // was a second "‹ Synagogues" under the header).
@@ -992,7 +989,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         </div>
         </ViewTransition>
       )}
-      <div hidden={!!columnItem} data-testid="list-under-place" className={listReturn.sliding ? 'slide-in-back' : undefined} onAnimationEnd={listReturn.onAnimationEnd}>
+      <div hidden={!!columnItem} data-testid="list-under-place" className={listReturn.className} onAnimationEnd={listReturn.onAnimationEnd}>
       {/* A page of areas, on a phone or a narrow window: its map above the
           list, a little shorter than the Eruv page's was (board P3). */}
       {areas && !wide && (

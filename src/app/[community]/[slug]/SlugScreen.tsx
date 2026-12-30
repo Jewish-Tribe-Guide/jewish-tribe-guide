@@ -9,7 +9,7 @@ import FindResourcesConnected from '@/components/FindResourcesConnected'
 import { useLocation } from '@/lib/locationContext'
 import { useSiteNavigation } from '@/lib/useSiteNavigation'
 import { useForwardSlide, useNavTransitionProps } from '@/lib/navTransitions'
-import { markHomeReveal } from '@/lib/homeRevealSignal'
+import { markBackReveal } from '@/lib/backReveal'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import dynamic from 'next/dynamic'
@@ -149,13 +149,13 @@ export default function SlugScreen({
     // tile's way in (navTransitions.ts). The header's ‹ is the browser's
     // own Back whenever the screen behind is ours (backOnSite.ts, Dec 14),
     // and that carries no name for a transition, so the home is told a
-    // slide is coming just before it (markHomeReveal; Landing's
+    // slide is coming just before it (markBackReveal; Landing's
     // `.reveal-slide-back`). Until Dec 29 only the fallback below said so,
     // which is the rare case, so Back never slid.
     onUp: backOr(
       () => goHome({ transitionTypes: isMobile ? ['nav-back'] : undefined }),
       () => {
-        if (isMobile) markHomeReveal()
+        if (isMobile) markBackReveal()
       },
     ),
   }

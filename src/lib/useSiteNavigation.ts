@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import type { AppMode, MapFilters, NavigateFn } from '@/types'
 import { useCommunitySlug } from './communityContext'
 import { mapQueryString, routes } from './routes'
-import { markHomeReveal } from './homeRevealSignal'
+import { markBackReveal } from './backReveal'
 import { listingSlug } from './listingSlug'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -110,11 +110,11 @@ export function useSiteNavigation(): SiteNavigation {
       document.dispatchEvent(new CustomEvent('jpc:go-home'))
       // The mobile back arrow's own directional reveal (see Landing's own
       // `backReveal` doc) can't ride the event above — see
-      // homeRevealSignal.ts's own doc for why an event dispatched here
+      // backReveal.ts's own doc for why an event dispatched here
       // isn't reliably caught. transitionTypes is only ever set for that
       // exact case (the category directory's own back arrow — mobile
       // only, see SlugScreen's onUp), so its presence IS the signal.
-      if (opts?.transitionTypes) markHomeReveal()
+      if (opts?.transitionTypes) markBackReveal()
     },
     [router, community],
   )

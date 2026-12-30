@@ -136,14 +136,14 @@ export function useDirectorySearch({ category, initialSearch, initialOpenNow, in
   })
   // A category screen is NOT torn down and remounted when a visitor
   // navigates away and back to it — it's kept alive under React's own
-  // <Activity> instead (see ResourceMap.tsx's and homeRevealSignal.ts's own
+  // <Activity> instead (see ResourceMap.tsx's and backReveal.ts's own
   // comments on the same mechanism for Home). Activity's actual contract,
   // confirmed live here (an instrumented effect logged a fresh "activated"
   // entry on every return visit, plain click or back/forward alike, while
   // the DOM node and this component's own state both survived unchanged):
   // effects tear down while hidden and RE-RUN when Activity reactivates the
   // subtree — the same "on a true first mount, and again whenever Activity
-  // reactivates it" behavior homeRevealSignal.ts documents for Landing.
+  // reactivates it" behavior backReveal.ts documents for Landing.
   //
   // That re-run is exactly the hook this needs, and unlike trying to catch
   // the navigation event itself (confirmed live, and the wrong shape of fix

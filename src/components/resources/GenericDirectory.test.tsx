@@ -647,7 +647,7 @@ describe('GenericDirectory', () => {
     // A category screen isn't torn down and remounted when a visitor
     // navigates away and back to it — it's kept alive under React's own
     // <Activity> instead (see GenericDirectory's own comment above the
-    // hasActivatedBeforeRef effect this exercises, and homeRevealSignal.ts
+    // hasActivatedBeforeRef effect this exercises, and backReveal.ts
     // for the same mechanism documented on Home/Landing). So the two tests
     // above — which only cover what happens at this component's own true
     // first mount — can't tell apart "the fix works" from "the fix only ever

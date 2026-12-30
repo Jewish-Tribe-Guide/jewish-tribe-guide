@@ -734,7 +734,14 @@ body {
   --slide-offset: -100%;
   animation: var(--slide-time) var(--slide-ease) both slide;
 }
-/* Landing's own stand-in for ::view-transition-new(.nav-back) above — see
+/* The screen Back shows, sliding in from the left: the home after a
+   category, a list after a place, a place after its editor (backReveal.ts
+   says when; useBackReveal takes it off once it has played, since a
+   `translate` left on an element makes it the box that anything `fixed`
+   inside it is measured from). A class and not a view transition, because
+   the browser's Back is drawn outside any transition. What follows is how
+   that was found, on the home:
+   Landing's own stand-in for ::view-transition-new(.nav-back) above — see
    Landing.tsx's own `backReveal` state for why a real element needs this at
    all: Next keeps a previously-rendered Landing instance alive across a
    category-back-to-home nav rather than tearing it down and remounting it,
@@ -756,22 +763,6 @@ body {
 .reveal-slide-back {
   --slide-offset: -100%;
   animation: var(--slide-time) var(--slide-ease) both slide;
-}
-/* A screen stepped into on a phone without a change of page, and the one
-   stepped back to: a place opened from its list, Edit listing opened on
-   a place (Dec 29). The same fade and slide as the home and a category
-   have between them, as plain classes, since nothing navigates for the
-   browser's own transition to run on.
-   No fill, unlike the two above: left on after it ends, `translate: 0`
-   still makes the element the box that anything `fixed` inside it is
-   measured from, and Edit listing's pinned Send is inside a place's page. */
-.slide-in-forward {
-  --slide-offset: 100%;
-  animation: var(--slide-time) var(--slide-ease) slide;
-}
-.slide-in-back {
-  --slide-offset: -100%;
-  animation: var(--slide-time) var(--slide-ease) slide;
 }
 @keyframes slide {
   from { translate: var(--slide-offset); }

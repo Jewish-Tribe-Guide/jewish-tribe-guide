@@ -2,16 +2,18 @@ import { expect, test, type Page } from '@playwright/test'
 import { categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // On a phone a place slides in from the right when it's opened from its
-// list, and slides away to the right on Back, uncovering the list; Edit
-// listing slides in the same way, and the place slides back when it's left
-// (the owner, Dec 29: these "just appear"; "i'd love to do this too").
+// list, and Edit listing slides in the same way over its place; going back
+// by the screen's own ‹, the screen underneath slides back in from the
+// left (the owner, Dec 29: these "just appear"; "i'd love to do this too").
 //
-// A place is opened by a change of address since Dec 30, so its slide is
-// the browser's own page transition (React's <ViewTransition>), as a
-// category's from the home is: the animation runs on the transition's
-// picture of the screen, not on the screen. Read in the page, frame by
-// frame: which picture is sliding (the one arriving or the one leaving),
-// and from or to which side.
+// Going in, the slide is the browser's own page transition (React's
+// <ViewTransition>), as a category's from the home is, since Dec 30: the
+// animation runs on the transition's picture of the screen, not on the
+// screen. Going back can't be (the browser's Back is drawn at once,
+// outside any transition), so the screen underneath takes a class for as
+// long as its slide plays, as the home does (backReveal.ts). Read in the
+// page, frame by frame: which picture or screen is sliding, and from or to
+// which side.
 
 async function watch(page: Page) {
   await page.addInitScript(() => {
@@ -81,7 +83,7 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   const edit = listing.getByRole('button', { name: 'Edit listing' }).filter({ visible: true }).first()
   await edit.scrollIntoViewIfNeeded()
   await edit.click()
-  await expect.poll(() => slid(page), 'into Edit listing').toContain('place-editor from the right')
+  await expect.poll(() => slid(page), 'into Edit listing').toContain('the arriving screen from the right')
   await still(page)
   // Once it has ended nothing is left on that would hold the pinned Send
   // to the page instead of the screen (a transform does that to anything
@@ -94,11 +96,10 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   await page.locator('header').filter({ visible: true }).getByRole('button').first().click()
   await expect.poll(() => slid(page), 'back to the place').toContain('place-view from the left')
   await still(page)
-  await expect(page.getByTestId('place-view')).not.toHaveClass(/slide-in-/)
+  await expect(page.getByTestId('place-view')).not.toHaveClass(/reveal-slide-back/)
 
-  // The header's ‹ is the browser's own Back here (the list is the entry
-  // behind), and the browser's Back is drawn at once, outside any
-  // transition: the list slides back in from the left by its own class,
+  // The header's ‹ goes back by the browser's own Back here (the list is
+  // the entry behind): the list slides back in from the left by its class,
   // which comes off once it has played. Left on, it plays again whenever
   // the list is shown again after being hidden, as a page kept alive
   // behind another is each time it's come back to (the owner, Dec 29, on
@@ -109,7 +110,16 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   await expect.poll(() => slid(page), 'back to the list').toContain('list-under-place from the left')
   await still(page)
   const list = page.getByTestId('list-under-place')
-  await expect(list).not.toHaveClass(/slide-in-/)
+  await expect(list).not.toHaveClass(/reveal-slide-back/)
+  // The browser's own Back (its button, an iPhone's edge swipe, which has
+  // already shown the move) slides nothing: only the site's own ‹ asks.
+  await page.goForward()
+  await expect(listing).toBeVisible()
+  await slid(page)
+  await page.goBack()
+  await expect(listing).toHaveCount(0)
+  await page.waitForTimeout(500)
+  expect(await slid(page), 'the browser’s own Back').toEqual([])
   // Hidden and shown again, as it is behind another page: nothing slides.
   await slid(page)
   await list.evaluate((el) => {

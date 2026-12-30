@@ -40,8 +40,11 @@ import { samePath, sharedLength, stepsIn, withSteps } from '@/lib/stepAddress'
 export type EditorInAddress = {
   formOpen: 'edit' | null
   removalOpen: boolean
-  /** Opens the editor: one entry. */
-  openForm: (mode: 'edit') => void
+  /** Opens the editor: one entry. `showing`, given, is handed the change
+   *  of what's drawn to make (for a host that makes it inside a
+   *  transition, so it can slide); the address is moved outside it, so
+   *  what's drawn never waits on the move. */
+  openForm: (mode: 'edit', showing?: (change: () => void) => void) => void
   /** The edit bar's Request removal: straight to that screen, one entry,
    *  so Back returns to the listing. */
   openRemoval: () => void
@@ -99,11 +102,12 @@ export function useEditorInAddress(enabled = true, owner?: string): EditorInAddr
   // The same functions every render, so an effect can list them.
   const moves = useMemo(() => {
     const at = (path: Path) => () => withSteps(window.location.pathname, window.location.search, 'editing', path, owner)
-    const go = (to: Path) => {
+    const go = (to: Path, showing?: (change: () => void) => void) => {
       const was = now.current
       if (samePath(was, to)) return
       now.current = to
-      setPath(to)
+      if (showing) showing(() => setPath(to))
+      else setPath(to)
       if (!enabled) return
       const shared = sharedLength(was, to)
       if (was.length > shared) {
@@ -114,7 +118,7 @@ export function useEditorInAddress(enabled = true, owner?: string): EditorInAddr
     }
     const inRemoval = () => now.current[now.current.length - 1] === 'removal'
     return {
-      openForm: () => go(EDIT),
+      openForm: (_mode: 'edit', showing?: (change: () => void) => void) => go(EDIT, showing),
       openRemoval: () => go(REMOVAL),
       stepBack: () => go(now.current.slice(0, -1)),
       closeForm: () => go(NONE),

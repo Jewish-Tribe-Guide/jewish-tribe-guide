@@ -1,7 +1,9 @@
 'use client'
 
-import { useSlideOnce } from '@/lib/useSlideOnce'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { addTransitionType, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from 'react'
+import { FORWARD_SLIDE, usePlaceSlide, useUnderSlide } from '@/lib/navTransitions'
+import { markBackReveal } from '@/lib/backReveal'
+import { useBackReveal } from '@/lib/useBackReveal'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
 import ListingView, { type Onward } from '@/components/resources/ListingView'
@@ -116,25 +118,39 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // (useEditorInAddress).
   const formHistory = useEditorInAddress(true, item.id)
   const { formOpen, removalOpen, stepBack, closeForm, changeRemovalOpen } = formHistory
-  // The place's slide back in, once, as its editor is left, where
-  // `slides` is asked for.
-  const placeReturn = useSlideOnce()
-  const [wasEditing, setWasEditing] = useState(false)
-  if (!!formOpen !== wasEditing) {
-    setWasEditing(!!formOpen)
-    if (!formOpen) placeReturn.slide()
-  }
+  // Where `slides` is asked for (a phone): the editor comes in from the
+  // right by the browser's own page transition, the place leaving to the
+  // left, as a place comes in over its list; and the place slides back in
+  // when the editor's ‹ uncovers it (backReveal.ts).
+  const editorSlide = usePlaceSlide(slides)
+  const placeSlide = useUnderSlide(slides)
+  const placeReturn = useBackReveal(!formOpen)
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   // Whether the editor holds anything typed and not yet sent.
   const [changed, setChanged] = useState(false)
   const openForm = (mode: 'edit') => {
     setChanged(false)
-    formHistory.openForm(mode)
+    if (!slides) return formHistory.openForm(mode)
+    // Opening it is the page's own change, not a link's, so what's drawn
+    // is changed inside a transition and named here, as React has it. Only
+    // that: with the address's move inside it too, the editor waited on
+    // the move, and on the Map never came (Dec 30).
+    formHistory.openForm(mode, (change) =>
+      startTransition(() => {
+        addTransitionType(FORWARD_SLIDE)
+        change()
+      }),
+    )
   }
   // A row of the editor open (or a minyan, a person in one): Back closes
   // that, not the editor.
   const [editorStep, setEditorStep] = useState<EditorStep | null>(null)
-  const back = () => (editorStep ? editorStep.back() : stepBack())
+  const back = () => {
+    if (editorStep) return editorStep.back()
+    // Out of the editor, to the place: it slides back in.
+    if (slides && !removalOpen) markBackReveal()
+    stepBack()
+  }
   // Handed to a host that draws the back itself: a function that stays
   // the same, calling whichever back is current.
   const backRef = useRef(back)
@@ -177,9 +193,10 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
 
   if (formOpen) {
     return (
-      // Keyed apart from the place's own view below, so each is drawn
-      // afresh and its slide runs.
-      <div ref={rootRef} key="editor" data-testid="place-editor" className={slides ? 'slide-in-forward' : undefined}>
+      // Keyed apart from the place's own view below, so one is taken out
+      // and the other put in, which is what a transition slides.
+      <ViewTransition key="editor" {...editorSlide}>
+      <div ref={rootRef} data-testid="place-editor">
         {/* A chevron alone (BackIconButton) rather than naming a
             destination: unlike "Back to list", which really does go to a
             different screen, this returns to the same place you were
@@ -210,11 +227,13 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
           onHasChanges={setChanged}
         />
       </div>
+      </ViewTransition>
     )
   }
 
   return (
-    <div ref={rootRef} key="place" data-testid="place-view" className={`space-y-4 pb-2 ${slides && placeReturn.sliding ? 'slide-in-back' : ''}`} onAnimationEnd={placeReturn.onAnimationEnd}>
+    <ViewTransition key="place" {...placeSlide}>
+    <div ref={rootRef} data-testid="place-view" className={`space-y-4 pb-2 ${placeReturn.className ?? ''}`} onAnimationEnd={placeReturn.onAnimationEnd}>
       {/* The chevron alone (Oct 15), in the top-left spot the editor's ‹
           takes, rather than "‹ Back to list" in words; screen readers
           still hear where it goes. */}
@@ -243,5 +262,6 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
         }
       />
     </div>
+    </ViewTransition>
   )
 }
