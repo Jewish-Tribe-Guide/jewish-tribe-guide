@@ -299,6 +299,25 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   // (hidden, the library's focus guards were still in the page, which an
   // accessibility check rightly flagged).
   const phone = useIsMobile()
+  // Put at its rest without being seen to travel there. Its first frame
+  // is at the top of its box, before the library has said how far down
+  // its rest is, and with its glide on it was seen sliding down to its
+  // handle each time the Map opened (the owner, Dec 29: "when I go to map
+  // I see the bottom sheet going down"; the Map's own fade had covered
+  // it until that came off the same day). Unseen and without the glide
+  // for its first two frames.
+  const [placed, setPlaced] = useState(false)
+  useEffect(() => {
+    if (!phone) return
+    let second = 0
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setPlaced(true))
+    })
+    return () => {
+      cancelAnimationFrame(first)
+      cancelAnimationFrame(second)
+    }
+  }, [phone])
 
   // Drawn inside the map's own box, where it has always been: over the
   // map, under the search row and the tab bar, sized by the box. At the top
@@ -352,7 +371,7 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
             // sheet sits on the sheet's grey, its boxes a step lighter
             // (`data-raised`, globals.css).
             data-raised
-            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0`}
+            className={`group/sheet pointer-events-auto relative flex h-[calc(100%-var(--top-margin))] w-full min-h-0 flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.18)] outline-none touch-none [padding-bottom:max(0px,calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] [transform:translateY(calc(var(--drawer-snap-point-offset)+var(--drawer-swipe-movement-y)))] ${placed ? 'transition-transform duration-[280ms] ease-[cubic-bezier(0.32,0.72,0,1)] data-swiping:duration-0' : 'invisible'}`}
           >
             <Drawer.Title className="sr-only">{place && selected ? selected.name : 'Nearby places'}</Drawer.Title>
             <div

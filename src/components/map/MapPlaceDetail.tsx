@@ -1,5 +1,6 @@
 'use client'
 
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
@@ -115,10 +116,14 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // (useEditorInAddress).
   const formHistory = useEditorInAddress(true, item.id)
   const { formOpen, removalOpen, stepBack, closeForm, changeRemovalOpen } = formHistory
-  // Whether its editor has been open: the place then slides back in when
-  // the editor is left, where `slides` is asked for.
-  const [editorSeen, setEditorSeen] = useState(false)
-  if (formOpen && !editorSeen) setEditorSeen(true)
+  // The place's slide back in, once, as its editor is left, where
+  // `slides` is asked for.
+  const placeReturn = useSlideOnce()
+  const [wasEditing, setWasEditing] = useState(false)
+  if (!!formOpen !== wasEditing) {
+    setWasEditing(!!formOpen)
+    if (!formOpen) placeReturn.slide()
+  }
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   // Whether the editor holds anything typed and not yet sent.
   const [changed, setChanged] = useState(false)
@@ -209,7 +214,7 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   }
 
   return (
-    <div ref={rootRef} key="place" data-testid="place-view" className={`space-y-4 pb-2 ${slides && editorSeen ? 'slide-in-back' : ''}`}>
+    <div ref={rootRef} key="place" data-testid="place-view" className={`space-y-4 pb-2 ${slides && placeReturn.sliding ? 'slide-in-back' : ''}`} onAnimationEnd={placeReturn.onAnimationEnd}>
       {/* The chevron alone (Oct 15), in the top-left spot the editor's ‹
           takes, rather than "‹ Back to list" in words; screen readers
           still hear where it goes. */}

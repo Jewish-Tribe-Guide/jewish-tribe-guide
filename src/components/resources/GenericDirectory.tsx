@@ -1,5 +1,6 @@
 'use client'
 
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import type { HostedEditor } from './ListingEditor'
 import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
@@ -686,8 +687,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // Dec 29).
   const [listSeen, setListSeen] = useState(false)
   if (isMobile && !columnItem && !reopenItemId && !linkedItemId && !listSeen) setListSeen(true)
-  const [placeOpened, setPlaceOpened] = useState(false)
-  if (phonePage && listSeen && !placeOpened) setPlaceOpened(true)
+  // The list's slide back in, once, as a place is left.
+  const listReturn = useSlideOnce()
+  const [wasPhonePage, setWasPhonePage] = useState(false)
+  if (phonePage !== wasPhonePage) {
+    setWasPhonePage(phonePage)
+    if (!phonePage && listSeen) listReturn.slide()
+  }
   const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   // Arriving with `?item=` (a reload, Forward after one, the home search's
   // answer): on a phone that listing is a page as well, not a sheet.
@@ -1080,9 +1086,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           </NextMinyans>
         </div>
       )}
-      {/* Shown again after a place, it slides back in on a phone: a thing
-          hidden and shown again starts its animation over. */}
-      <div hidden={!!columnItem} data-testid="list-under-place" className={isMobile && placeOpened ? 'slide-in-back' : undefined}>
+      {/* Shown again after a place, it slides back in on a phone, once
+          (useSlideOnce). */}
+      <div hidden={!!columnItem} data-testid="list-under-place" className={isMobile && listReturn.sliding ? 'slide-in-back' : undefined} onAnimationEnd={listReturn.onAnimationEnd}>
       {/* A page of areas, on a phone or a narrow window: its map above the
           list, a little shorter than the Eruv page's was (board P3). */}
       {areas && !wide && (

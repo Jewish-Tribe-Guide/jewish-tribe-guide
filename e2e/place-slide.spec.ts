@@ -50,6 +50,12 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   await expect(listing).toBeVisible()
   await expect.poll(() => slid(page), 'into a place').toContain('listing-page from the right')
   await still(page)
+  // Each slide comes off its screen once it has played. Left on, it
+  // plays again whenever that screen is shown again after being hidden,
+  // as a page kept alive behind another is each time it's come back to
+  // (the owner, Dec 29, on a second visit to a category: "the movement of
+  // search bar lags behind the listings").
+  await expect(listing).not.toHaveClass(/slide-in-/)
 
   const edit = listing.getByRole('button', { name: 'Edit listing' }).filter({ visible: true }).first()
   await edit.scrollIntoViewIfNeeded()
@@ -67,10 +73,23 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   await page.locator('header').filter({ visible: true }).getByRole('button').first().click()
   await expect.poll(() => slid(page), 'back to the place').toContain('place-view from the left')
   await still(page)
+  await expect(page.getByTestId('place-view')).not.toHaveClass(/slide-in-/)
 
   await page.locator('header').filter({ visible: true }).getByRole('button').first().click()
   await expect(listing).toHaveCount(0)
   await expect.poll(() => slid(page), 'back to the list').toContain('list-under-place from the left')
+  await still(page)
+  const list = page.getByTestId('list-under-place')
+  await expect(list).not.toHaveClass(/slide-in-/)
+  // Hidden and shown again, as it is behind another page: nothing slides.
+  await slid(page)
+  await list.evaluate((el) => {
+    ;(el as HTMLElement).style.display = 'none'
+    void (el as HTMLElement).offsetHeight
+    ;(el as HTMLElement).style.display = ''
+  })
+  await page.waitForTimeout(300)
+  expect(await slid(page), 'shown again later').toEqual([])
 })
 
 test('a place opened by its own link doesn’t slide in: there was no list to come from', { tag: '@mobile' }, async ({ page, request }) => {

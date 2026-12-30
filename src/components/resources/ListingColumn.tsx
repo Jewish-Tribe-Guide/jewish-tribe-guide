@@ -1,5 +1,6 @@
 'use client'
 
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
@@ -87,6 +88,9 @@ export default function ListingColumn({ item, category, color, place, found, upv
     return () => window.removeEventListener('keydown', onKey)
   }, [onBack, onStep, hasPrev, hasNext, phone, editing])
 
+  // Its slide in, once, as it's opened from its list.
+  const entering = useSlideOnce(slideIn)
+
   const bar = <ListingBar backLabel={backLabel} onBack={onBack} position={position} onStep={onStep} onShowMap={onShowMap} />
 
   const listing = (
@@ -107,7 +111,7 @@ export default function ListingColumn({ item, category, color, place, found, upv
 
   if (phone) {
     return (
-      <section aria-label={item.name} data-testid="listing-page" className={`${editing ? 'pt-1 pb-24' : 'pt-1'} ${slideIn ? 'slide-in-forward' : ''}`}>
+      <section aria-label={item.name} data-testid="listing-page" className={`${editing ? 'pt-1 pb-24' : 'pt-1'} ${entering.sliding ? 'slide-in-forward' : ''}`} onAnimationEnd={entering.onAnimationEnd}>
         <MapPlaceDetail
           item={item}
           category={category}
