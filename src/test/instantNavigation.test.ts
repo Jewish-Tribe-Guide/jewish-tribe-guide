@@ -26,7 +26,7 @@ function pages(dir: string): string[] {
 
 /** Screens a navigation shows at once: they declare no `instant = false`,
  *  and read the address only inside a Suspense boundary. */
-const INSTANT = ['src/app/[community]/about/page.tsx']
+const INSTANT = ['src/app/[community]/about/page.tsx', 'src/app/[community]/[slug]/[id]/page.tsx']
 
 const WAITS = /^export const instant = false$/m
 

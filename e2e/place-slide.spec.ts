@@ -2,11 +2,16 @@ import { expect, test, type Page } from '@playwright/test'
 import { categoryWithListings, defaultCommunity, ready } from './helpers'
 
 // On a phone a place slides in from the right when it's opened from its
-// list, and the list slides back in from the left on Back; Edit listing
-// slides in the same way, and the place slides back when it's left (the
-// owner, Dec 29: these "just appear"; "i'd love to do this too"). None of
-// them changes the page, so the slide is the screen's own. Read in the
-// page, frame by frame: which screen is sliding, and from which side.
+// list, and slides away to the right on Back, uncovering the list; Edit
+// listing slides in the same way, and the place slides back when it's left
+// (the owner, Dec 29: these "just appear"; "i'd love to do this too").
+//
+// A place is opened by a change of address since Dec 30, so its slide is
+// the browser's own page transition (React's <ViewTransition>), as a
+// category's from the home is: the animation runs on the transition's
+// picture of the screen, not on the screen. Read in the page, frame by
+// frame: which picture is sliding (the one arriving or the one leaving),
+// and from or to which side.
 
 async function watch(page: Page) {
   await page.addInitScript(() => {
@@ -15,13 +20,23 @@ async function watch(page: Page) {
     const look = () => {
       for (const a of document.getAnimations()) {
         if ((a as CSSAnimation).animationName !== 'slide') continue
-        const el = (a.effect as KeyframeEffect | null)?.target as HTMLElement | null
-        const id = el?.getAttribute('data-testid')
-        if (!el || !id) continue
-        // "37.5%" or "141px" along, or "none": only its side matters.
-        const x = parseFloat(getComputedStyle(el).translate) || 0
-        const seen = `${id} from the ${x > 0 ? 'right' : x < 0 ? 'left' : 'middle'}`
-        if (x !== 0 && !w.slides.includes(seen)) w.slides.push(seen)
+        const effect = a.effect as KeyframeEffect | null
+        const pseudo = effect?.pseudoElement ?? ''
+        let seen: string | null = null
+        if (pseudo.startsWith('::view-transition-')) {
+          // Where the slide starts from, or (played in reverse) ends.
+          const x = parseFloat(String(effect!.getKeyframes()[0]?.translate ?? '0')) || 0
+          const side = x > 0 ? 'right' : x < 0 ? 'left' : 'middle'
+          seen = pseudo.startsWith('::view-transition-new') ? `the arriving screen from the ${side}` : `the leaving screen to the ${side}`
+        } else {
+          const el = effect?.target as HTMLElement | null
+          const id = el?.getAttribute('data-testid')
+          if (!el || !id) continue
+          // "37.5%" or "141px" along, or "none": only its side matters.
+          const x = parseFloat(getComputedStyle(el).translate) || 0
+          if (x !== 0) seen = `${id} from the ${x > 0 ? 'right' : 'left'}`
+        }
+        if (seen && !w.slides.includes(seen)) w.slides.push(seen)
       }
       requestAnimationFrame(look)
     }
@@ -45,17 +60,23 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   await ready(page)
   await slid(page)
 
-  await page.getByRole('button', { name: /^Show details for / }).filter({ visible: true }).first().click()
+  // Once the row has come alive (a touch on it starts loading its place):
+  // a tap sooner is a plain link's, a whole new page, which nothing slides.
+  const row = page.getByRole('link', { name: /^Show details for / }).filter({ visible: true }).first()
+  await expect(async () => {
+    await row.dispatchEvent('pointerdown', { bubbles: true })
+    await expect(row).toHaveAttribute('data-intent', '', { timeout: 500 })
+  }).toPass()
+  await row.click()
   const listing = page.getByTestId('listing-page')
   await expect(listing).toBeVisible()
-  await expect.poll(() => slid(page), 'into a place').toContain('listing-page from the right')
+  await expect.poll(() => slid(page), 'into a place').toContain('the arriving screen from the right')
   await still(page)
-  // Each slide comes off its screen once it has played. Left on, it
-  // plays again whenever that screen is shown again after being hidden,
-  // as a page kept alive behind another is each time it's come back to
-  // (the owner, Dec 29, on a second visit to a category: "the movement of
-  // search bar lags behind the listings").
-  await expect(listing).not.toHaveClass(/slide-in-/)
+  // Nothing of the slide is left on the place once it has played: a
+  // transform (or the transition's own name) left on it would make it the
+  // box that anything fixed inside it is measured from.
+  const slide = page.getByTestId('place-slide')
+  expect(await slide.evaluate((el) => `${getComputedStyle(el).translate} ${getComputedStyle(el).viewTransitionName}`)).toBe('none none')
 
   const edit = listing.getByRole('button', { name: 'Edit listing' }).filter({ visible: true }).first()
   await edit.scrollIntoViewIfNeeded()
@@ -75,6 +96,14 @@ test('a place slides in from its list and the list slides back; Edit listing sli
   await still(page)
   await expect(page.getByTestId('place-view')).not.toHaveClass(/slide-in-/)
 
+  // The header's ‹ is the browser's own Back here (the list is the entry
+  // behind), and the browser's Back is drawn at once, outside any
+  // transition: the list slides back in from the left by its own class,
+  // which comes off once it has played. Left on, it plays again whenever
+  // the list is shown again after being hidden, as a page kept alive
+  // behind another is each time it's come back to (the owner, Dec 29, on
+  // a second visit to a category: "the movement of search bar lags behind
+  // the listings").
   await page.locator('header').filter({ visible: true }).getByRole('button').first().click()
   await expect(listing).toHaveCount(0)
   await expect.poll(() => slid(page), 'back to the list').toContain('list-under-place from the left')
@@ -98,8 +127,8 @@ test('a place opened by its own link doesn’t slide in: there was no list to co
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const first = (body.resources as { id: string }[])[0]
-  // Its own address, and the list's address with the place named on it
-  // (what a reload of a place opened from the list is).
+  // Its own address (what a reload of a place opened from the list is,
+  // since Dec 30), and the older one that is sent on to it.
   for (const address of [`/${community}/${category.id}/${first.id}`, `/${community}/${category.id}?item=${first.id}`]) {
     await page.goto(address)
     await ready(page)
@@ -115,7 +144,7 @@ test('a computer’s place and editor don’t slide', { tag: '@desktop' }, async
   const { category } = await categoryWithListings(request, community)
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
-  await page.getByRole('button', { name: /^Show details for / }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: /^Show details for / }).filter({ visible: true }).first().click()
   await page.waitForTimeout(700)
   expect(await slid(page)).toEqual([])
 })

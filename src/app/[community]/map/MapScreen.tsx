@@ -85,8 +85,7 @@ export default function MapScreen() {
   // (a transform makes it the box `fixed` measures from; an opacity under
   // 1 keeps its z-index under the header's). For the fade's 180ms the Map
   // was a smaller box under the site's header, and the header's buttons
-  // could be reached through it (BodyPortal has the same trap written up
-  // for a listing's sheet). Two tests looked in that moment and failed
+  // could be reached through it. Two tests looked in that moment and failed
   // once the Map's code took longer to load than the fade (Dec 29, PR 561).
   return (
     <main data-testid="map-page" className="flex flex-1 flex-col w-full max-w-4xl mx-auto px-4 pt-0 pb-[var(--tab-bar-top)] sm:pt-8 sm:pb-8">

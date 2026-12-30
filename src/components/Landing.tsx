@@ -268,7 +268,7 @@ export default function Landing({ onNavigate, onOpenFlow, coords, initialQuery }
   const openListing = (item: { id: string; name: string; category: string }) => {
     track('listing_opened', { listing: item.name, category: item.category, source: 'today' })
     countEvent(communitySlug, 'listing_view', item.id)
-    onNavigate('patient', 'find', { findView: item.category, findItemId: item.id })
+    onNavigate('patient', 'find', { findView: item.category, findItem: item })
   }
   // On a phone, search takes the screen (boards S4–S7), in the address
   // (?sheet=search), so Back closes it. Closed, the box is empty again.

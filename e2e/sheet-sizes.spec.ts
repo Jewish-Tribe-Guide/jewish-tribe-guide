@@ -13,7 +13,7 @@ test('a half sheet opens at half whatever it holds, and a tap in a box takes it 
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const first = (body.resources as { id: string }[])[0]
-  await page.goto(`/${community}/${category.id}?form=edit&item=${first.id}`)
+  await page.goto(`/${community}/${category.id}/${first.id}?form=edit`)
   await ready(page)
   const sheet = page.locator('[role="dialog"][data-sheet="half"]')
   await expect(sheet).toBeVisible()
@@ -45,7 +45,7 @@ test('a swipe up on a half sheet’s content lifts the sheet; it scrolls only on
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const first = (body.resources as { id: string }[])[0]
-  await page.goto(`/${community}/${category.id}?form=edit&item=${first.id}`)
+  await page.goto(`/${community}/${category.id}/${first.id}?form=edit`)
   await ready(page)
   const sheet = page.locator('[role="dialog"][data-sheet="half"]')
   await expect(sheet).toBeVisible()
@@ -91,7 +91,7 @@ test('Edit listing: Send is in the sheet’s foot, on screen without scrolling',
   const { category } = await categoryWithListings(request, community)
   const body = await (await request.get(`/api/resources?category=${category.id}&community=${community}`)).json()
   const first = (body.resources as { id: string }[])[0]
-  await page.goto(`/${community}/${category.id}?form=edit&item=${first.id}`)
+  await page.goto(`/${community}/${category.id}/${first.id}?form=edit`)
   await ready(page)
   const sheet = page.locator('[role="dialog"][data-sheet="half"]')
   await expect(sheet).toBeVisible()

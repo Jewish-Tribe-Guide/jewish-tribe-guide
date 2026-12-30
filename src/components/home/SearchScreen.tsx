@@ -336,13 +336,8 @@ function ListingRows({ rows, coords, center, listings, typed, onPick }: { rows: 
               place={category.hasAddress === false ? null : placeName(item, hoods, towns)}
               found={found ?? undefined}
               look="list"
-              inColumn
               typed={typed}
-              upvotes={false}
-              count={0}
-              onVote={() => {}}
-              onExpandedChange={(open) => {
-                if (!open) return
+              onOpen={() => {
                 track('listing_opened', { listing: item.name, category: category.id, source: 'search' })
                 if (onPick) return onPick(item, category)
                 countEvent(community, 'listing_view', item.id)

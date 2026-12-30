@@ -62,11 +62,11 @@ function listing(overrides: Partial<DirectoryResource> = {}): DirectoryResource 
 }
 
 describe('FindResourcesConnected', () => {
-  it('reads ?form=/?item= off the real URL and passes them through as props', () => {
-    setMockSearchParams({ form: 'edit', item: 'l1' })
+  it('reads ?form= off the real URL, about the place the address is, and passes it through as props', () => {
+    setMockSearchParams({ form: 'edit' })
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
-      <FindResourcesConnected view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} />,
+      <FindResourcesConnected view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
 
@@ -90,7 +90,7 @@ describe('FindResourcesConnected', () => {
     await user.click(screen.getByText('Edit l1'))
 
     expect(mockRouter.push).not.toHaveBeenCalled()
-    expect(window.location.search).toBe('?form=edit&item=l1')
+    expect(window.location.search).toBe('?form=edit')
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
   })
 
@@ -100,10 +100,10 @@ describe('FindResourcesConnected', () => {
   it('closing the form changes the address without Next’s own mark, so the router hears it', async () => {
     const user = userEvent.setup()
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    window.history.replaceState({ __NA: true, keep: 1 }, '', '/philly/grocery?form=edit&item=l1')
-    setMockSearchParams({ form: 'edit', item: 'l1' })
+    window.history.replaceState({ __NA: true, keep: 1 }, '', '/philly/grocery?form=edit')
+    setMockSearchParams({ form: 'edit' })
     const replace = vi.spyOn(window.history, 'replaceState')
-    renderWithProviders(<FindResourcesConnected view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} />, {
+    renderWithProviders(<FindResourcesConnected view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} openItemId="l1" />, {
       content: { categories: [grocery] },
     })
 
@@ -114,5 +114,39 @@ describe('FindResourcesConnected', () => {
     expect(state).toEqual({ keep: 1 })
     expect(mockRouter.push).not.toHaveBeenCalled()
     replace.mockRestore()
+  })
+
+  // A place has one address, its own (Dec 30). `?item=<id>` on its
+  // category's is what a tapped row wrote until then, so what was shared
+  // and saved. A document load is sent on by the proxy; this is one met
+  // inside the site.
+  describe('an old ?item= link', () => {
+    const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
+    const show = (listings: DirectoryResource[]) =>
+      renderWithProviders(<FindResourcesConnected view="grocery" listings={listings} anchor={anchor} onUp={vi.fn()} />, {
+        community: { slug: 'philly' },
+        content: { categories: [grocery] },
+      })
+
+    it('goes to the place’s own address, the rest of its search along', () => {
+      window.history.replaceState(null, '', '/philly/grocery?item=l1abc234&match=wine')
+      setMockSearchParams({ item: 'l1abc234', match: 'wine' })
+      show([listing({ id: 'l1abc234' })])
+      expect(mockRouter.replace).toHaveBeenCalledWith('/philly/grocery/acme-grocery-l1abc2?match=wine')
+    })
+
+    it('by the id a place had before it was a listing, too', () => {
+      window.history.replaceState(null, '', '/philly/grocery?item=center-city')
+      setMockSearchParams({ item: 'center-city' })
+      show([listing({ id: 'cc-uuid-1', name: 'Center City Eruv', legacyId: 'center-city' })])
+      expect(mockRouter.replace).toHaveBeenCalledWith('/philly/grocery/center-city-eruv-ccuuid')
+    })
+
+    it('naming no place of this page: the list, without it', () => {
+      window.history.replaceState(null, '', '/philly/grocery?item=gone')
+      setMockSearchParams({ item: 'gone' })
+      show([listing()])
+      expect(mockRouter.replace).toHaveBeenCalledWith('/philly/grocery')
+    })
   })
 })

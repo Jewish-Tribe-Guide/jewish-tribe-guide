@@ -433,6 +433,16 @@ Looked at in a browser, Dec 29, not changed:
    that starts open would have to say so.
 
 When both are settled, `MobileSheet.tsx` and its tests go (step 7).
+
+**Gone, Dec 30 (`claude/one-address-slides-map-sheet`).** A place has
+one address now, its own, and a row tapped in a category's list goes
+there by a real change of address (the tracker's "A place has two
+addresses"). So a row opens no sheet of its own on any screen, the
+`?item=` fault above has nothing left to happen in (an old `?item=` link
+is sent on to the place's own address, which is a page), and
+`MobileSheet.tsx`, its 841 lines of tests and what only they used are
+deleted. `grep -rn "MobileSheet" src` finds only older notes that name it
+for why something is as it is.
 `MobileNearbySheet`'s old code is gone already, so
 `grep -rn "returningLowered" src` finds nothing.
 

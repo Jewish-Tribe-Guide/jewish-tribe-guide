@@ -6,6 +6,7 @@ import type { AppMode, MapFilters, NavigateFn } from '@/types'
 import { useCommunitySlug } from './communityContext'
 import { mapQueryString, routes } from './routes'
 import { markHomeReveal } from './homeRevealSignal'
+import { listingSlug } from './listingSlug'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // The navigation functions every screen already takes as props, reimplemented
@@ -40,25 +41,14 @@ function pathForMode(community: string, mode: AppMode, extra?: Record<string, un
       // 'find' means "open a category directory"; which one is in `extra`.
       const view = typeof extra?.findView === 'string' ? extra.findView : null
       if (!view) return routes.home(community)
-      // findQuery/findItemId (set when navigating from a search result) become
-      // the same ?q=/?item= params FindResources reads on mount, so the target
-      // category opens pre-filtered with the tapped listing already expanded.
-      // findAction ('edit', from a search result's Edit button)
-      // becomes ?form=, which FindResources resolves against the loaded listing
-      // to open that form directly rather than just expanding the card.
-      // findMatch (the search that found it) becomes ?match=, for the
-      // opened listing to mark what matched, without filtering the list.
+      // findItem (a place picked on the home: Right now, Before candles)
+      // is that place's own address, the one address a place has.
+      // findQuery becomes the ?q= the category's page reads on arrival, so
+      // it opens pre-filtered.
+      const item = extra?.findItem as { id: string; name: string } | undefined
+      if (item && typeof item.id === 'string' && typeof item.name === 'string') return routes.listing(community, view, listingSlug(item))
       const query = typeof extra?.findQuery === 'string' ? extra.findQuery : null
-      const itemId = typeof extra?.findItemId === 'string' ? extra.findItemId : null
-      const action = typeof extra?.findAction === 'string' ? extra.findAction : null
-      const match = typeof extra?.findMatch === 'string' ? extra.findMatch : null
-      const params = new URLSearchParams()
-      if (query) params.set('q', query)
-      if (itemId) params.set('item', itemId)
-      if (itemId && match) params.set('match', match)
-      if (action) params.set('form', action)
-      const qs = params.toString()
-      return qs ? `${routes.slug(community, view)}?${qs}` : routes.slug(community, view)
+      return query ? `${routes.slug(community, view)}?${new URLSearchParams({ q: query })}` : routes.slug(community, view)
     }
     // 'home', 'community-home' and the retired audience modes all land home.
     default:

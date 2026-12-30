@@ -174,7 +174,7 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
     await page.goto(`/${community}/${c.id}`)
     await ready(page)
     for (const name of names.slice(0, 2)) {
-      await page.locator('main').getByRole('button', { name: `Show details for ${name}` }).first().click()
+      await page.locator('main').getByRole('link', { name: `Show details for ${name}` }).first().click()
       const tile = page.getByTestId('listing-map-tile').filter({ visible: true }).first()
       await tile.scrollIntoViewIfNeeded()
       await tile.click()

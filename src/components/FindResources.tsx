@@ -16,7 +16,7 @@ import { useCategories } from '@/lib/useCategories'
 import { resolveCapabilities, bandImageFor, holdsListings } from '@/lib/categories'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useIsMobile } from '@/lib/useIsMobile'
-import type { ParamsOpts } from '@/components/resources/GenericDirectory'
+import type { OpenHow, ParamsOpts } from '@/components/resources/GenericDirectory'
 
 // Loaded when Edit is opened, not with the page: it was ~55 KB of every
 // category page's first download (Nov 22), for a screen few visitors open.
@@ -40,12 +40,14 @@ export type FindResourcesProps = {
    *  `null` means the read failed — not an empty category. */
   listings: DirectoryResource[] | null
   anchor: DirectoryAnchor
-  /** Expand this listing on arrival, same as `?item=` below — set by the
-   *  [id] route (a listing's own canonical URL), which has no query param of
-   *  its own to carry this. `?item=` still wins if both are somehow present,
-   *  since it reflects an in-page navigation (e.g. Edit closing) that
-   *  happened after this screen mounted. */
-  initialItemId?: string
+  /** The place that is open, which the address says (SlugScreen reads it
+   *  from the route): null on the category's own address. */
+  openItemId?: string | null
+  /** Opens a place, by going to its address; and closes the open one, back
+   *  to the list. */
+  onOpenItem?: (item: DirectoryResource, how: OpenHow) => void
+  placeHref?: (item: DirectoryResource) => string
+  onCloseItem?: () => void
   /** Up from any resource view — always home. Both mobile and desktop have a
    *  real, complete category index on the home screen (mobile's own grid;
    *  desktop's "Browse everything" — see Landing.tsx), so there's no longer
@@ -64,10 +66,8 @@ export type FindResourcesProps = {
   // FindResourcesConnected supplies the live values once hydrated; the
   // Suspense fallback around it is this same component called with none of
   // these set, which is exactly the plain-URL render already needed.
-  /** `?item=` */
-  searchItem?: string | null
-  /** `?match=` — the search that found `?item=`, for its listing to mark
-   *  what matched. */
+  /** `?match=` — the search that found the open place, for its listing
+   *  to mark what matched. */
   searchMatch?: string | null
   /** `?q=` */
   searchQuery?: string | null
@@ -105,9 +105,11 @@ export default function FindResources({
   view,
   listings,
   anchor,
-  initialItemId,
+  openItemId = null,
+  onOpenItem,
+  placeHref,
+  onCloseItem,
   onUp,
-  searchItem = null,
   searchMatch = null,
   searchQuery = null,
   searchOpenNow = null,
@@ -127,7 +129,7 @@ export default function FindResources({
 
   // Gates Add/Edit's presentation below — a bottom sheet layered over
   // the still-mounted directory on mobile, a centered dialog over it on
-  // desktop (see MobileSheet's and ActionDialog's own docs).
+  // desktop (see Sheet's and ActionDialog's own docs).
   const isMobile = useIsMobile()
   const categories = useCategories()
 
@@ -149,19 +151,13 @@ export default function FindResources({
   // These were four useStates seeded from history.state and reset by the
   // popstate handler above. As query params they survive a reload, make each
   // sub-view a real shareable link, and get browser back/forward for free.
-  // Supplied by FindResourcesConnected (see searchItem etc.'s own doc above),
+  // Supplied by FindResourcesConnected (see searchMatch etc.'s own doc above),
   // not read directly here.
   //
-  //   ?item=<id>      expand this listing on arrival
   //   ?q=<text>       pre-fill the category's search box
   //   ?form=<mode>    an add/edit form is open over the list
   //   ?davening=1     the Minyanim view, in place of the list
   //   ?day=<key>      the day it opens on
-  // A link may name a listing by the id it had before it was one (an
-  // eruv's `center-city`, from before Nov 29: a saved eruv, an old
-  // suggestion's link), which the listing keeps as `legacyId`.
-  const namedId = searchItem ?? initialItemId ?? null
-  const reopenItemId = namedId ? (listings?.find((l) => l.id === namedId || l.legacyId === namedId)?.id ?? namedId) : null
   const initialSearch = searchQuery
   const initialOpenNow = searchOpenNow === '1'
   const openMinyanimView = searchDavening === '1'
@@ -171,13 +167,13 @@ export default function FindResources({
   const setParams = onParamsChange
 
   // `formParam`/`deepLinkListing` resolve what a fresh page load or shared
-  // link's `?form=`/`?item=` names — `listings` arrived with this screen as a
+  // link's `?form=` names, about the place the address is — `listings` arrived with this screen as a
   // prop, not fetched after mount, so the listing is already in hand and
   // doesn't need a round trip to look up.
   const formParam = searchForm
   const deepLinkListing =
-    (formParam === 'edit' || formParam === 'report') && reopenItemId
-      ? (listings?.find((l) => l.id === reopenItemId) ?? null)
+    (formParam === 'edit' || formParam === 'report') && openItemId
+      ? (listings?.find((l) => l.id === openItemId) ?? null)
       : null
   // `?form=report` is what a shared link from before Report was folded into
   // the edit form still says; it opens the edit form, where "This place is
@@ -196,7 +192,7 @@ export default function FindResources({
   // all — both live in this one piece of local state now, seeded from the
   // URL once on mount (the deep-link case above) and otherwise set directly
   // by openAction/goToCategoryList below. This used to be re-derived from
-  // `?form=`/`?item=` on every render instead (only the listing itself was
+  // `?form=` on every render instead (only the listing itself was
   // state), which is what made "browser back closes the form" work with no
   // effect of its own — but it also meant OPENING the form had to go through
   // a real Next.js navigation (router.push) for `?form=` to come back around
@@ -237,7 +233,7 @@ export default function FindResources({
   const action = actionSubject
 
   // Whether ListingEditor is showing its Request removal panel — reported
-  // up via onRemovalOpenChange so the Edit MobileSheet/ActionDialog's own
+  // up via onRemovalOpenChange so the Edit Sheet/ActionDialog's own
   // title can become "Request removal of {name}" instead of a static
   // "Suggest an edit". Reset at both openAction (a fresh edit starting) and
   // goToCategoryList (closing back out), the two places a stale `true` from
@@ -261,21 +257,6 @@ export default function FindResources({
     setTurnstileWanted(true)
   }
 
-  // What ResourceLoader/GenericDirectory actually get told to auto-open —
-  // `reopenItemId` itself stays the raw `?item=` value above (still needed
-  // to resolve deepLinkListing regardless of whether a form is open), but
-  // GenericDirectory's own reopenItemId effect opens whatever id it's given
-  // unconditionally, with no way to tell "navigated here to view this" apart
-  // from "this happens to be the listing an edit action names". Left
-  // as the raw value, editing a collapsed row silently expanded
-  // its detail dialog behind the one actually visible the whole time —
-  // confirmed live as two overlapping dialogs, revealed once the visible
-  // one closed. Suppressed here specifically (not by leaving `item` out of
-  // openAction's own URL update) so the reload/deep-link resolution above
-  // keeps working unchanged.
-  const cardReopenItemId =
-    action?.mode === 'edit' && action.listing.id === reopenItemId ? null : reopenItemId
-
   // Open a listing action (create/edit form). `replace: true` — see
   // actionSubject's own doc above for why: a plain setParams call goes
   // through router.push, which re-renders this whole route (including the
@@ -283,47 +264,17 @@ export default function FindResources({
   function openAction(act: ListingAction) {
     setActionSubject(act)
     setRemovalOpen(false)
-    setParams(
-      {
-        form: act.mode,
-        // `item` is how edit resolves WHICH listing on a reload or a
-        // shared deep link (see deepLinkListing above) — not a request to
-        // expand its card. GenericDirectory's own reopenItemId effect can't
-        // tell those two reasons apart, though: it opens whatever `?item=`
-        // names unconditionally. Reached only from a COLLAPSED row's kebab or
-        // a deep link now (an opened listing's own Edit swaps the listing
-        // for its editor in place instead — see MapPlaceDetail — and never
-        // calls this), so the card was never genuinely open before
-        // this ran; goToCategoryList clears `item` back out on close so it
-        // doesn't linger as a false "reopen this" signal once the reason it
-        // was there (this form) is gone. Confirmed live: without that, a
-        // collapsed row's Edit — cancelled — silently expanded into the full
-        // detail dialog anyway, both dialogs open the whole time behind the
-        // one actually visible.
-        item: act.listing.id,
-      },
-      { replace: true },
-    )
+    // On the place's own address: the form is about the place it names.
+    setParams({ form: act.mode }, { replace: true })
   }
 
-  // Up from a listing form → the category list it was opened
-  // from. Also undoes openAction's own `item` (see its comment) for
-  // edit specifically — never for 'create', which doesn't set it in
-  // the first place and may be layered over a genuinely-expanded card that
-  // should stay expanded once this closes (e.g. "Add" clicked while
-  // already viewing a different listing's details). `replace: true` to
+  // Out of a listing form, to the place it was about. `replace: true` to
   // match openAction opening it — see that function's own doc.
   const goToCategoryList = () => {
     setActionSubject(null)
     setRemovalOpen(false)
-    setParams(
-      {
-        form: null,
-        ...(action ? { item: null } : {}),
-      },
-      // The router told, so a link back to ?form= is a change (above).
-      { replace: true, router: true },
-    )
+    // The router told, so a link back to ?form= is a change (above).
+    setParams({ form: null }, { replace: true, router: true })
   }
 
   // ── Special (non-category) detail views ─────────────────────────────────────
@@ -359,7 +310,7 @@ export default function FindResources({
     const sharedTurnstile = { token: turnstileToken, reset: () => { turnstileRef.current?.reset(); setTurnstileToken('') } }
 
     // Add/Edit (desktop: a centered dialog; mobile: a bottom sheet — see
-    // ActionDialog's and MobileSheet's own docs) layer over a ResourceLoader
+    // ActionDialog's and Sheet's own docs) layer over a ResourceLoader
     // that stays mounted the whole time, on both platforms. Requesting a
     // listing's removal is the last part of the edit form (see
     // RemovalRequest), so there is no separate Report overlay.
@@ -371,10 +322,10 @@ export default function FindResources({
           category={category}
           items={listings}
           anchor={anchor}
-          reopenItemId={cardReopenItemId}
-          // The listing's own link (/philly/food/judah-…), not ?item=: a
-          // phone shows it as a page of its own (see GenericDirectory).
-          linkedItemId={initialItemId && !searchItem ? initialItemId : null}
+          openItemId={openItemId}
+          onOpenItem={onOpenItem}
+          placeHref={placeHref}
+          onCloseItem={onCloseItem}
           reopenMatch={searchMatch}
           initialSearch={initialSearch ?? undefined}
           initialOpenNow={initialOpenNow}

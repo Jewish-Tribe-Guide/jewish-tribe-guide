@@ -1,21 +1,25 @@
 'use client'
 
-import { Suspense, ViewTransition } from 'react'
-import { useSearchParams } from 'next/navigation'
+import { startTransition, Suspense, useEffect, useOptimistic, useRef, ViewTransition } from 'react'
+import { useRouter, useSearchParams, useSelectedLayoutSegment } from 'next/navigation'
 import type { DirectoryResource } from '@/types'
 import type { HospitalChoice } from '@/lib/forms'
 import FindResources from '@/components/FindResources'
 import FindResourcesConnected from '@/components/FindResourcesConnected'
 import { useLocation } from '@/lib/locationContext'
 import { useSiteNavigation } from '@/lib/useSiteNavigation'
-import { useNavTransitionProps } from '@/lib/navTransitions'
+import { useForwardSlide, useNavTransitionProps } from '@/lib/navTransitions'
 import { markHomeReveal } from '@/lib/homeRevealSignal'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { TAB_BAR_CLEARANCE } from '@/lib/tabBarClearance'
 import dynamic from 'next/dynamic'
 import { EventLinksProvider } from '@/lib/eventLinksContext'
 import { NO_EVENT_LINKS, type EventLinks } from '@/lib/eventLinks'
-import { backOr } from '@/lib/backOnSite'
+import { backOr, entryBehindIs } from '@/lib/backOnSite'
+import { resolveListing, listingSlug } from '@/lib/listingSlug'
+import { routes } from '@/lib/routes'
+import { useCommunitySlug } from '@/lib/communityContext'
+import type { OpenHow } from '@/components/resources/GenericDirectory'
 
 // A form's page shares this route with every category, so its wizard is
 // loaded only on a form's own page (it still renders on the server there).
@@ -36,7 +40,6 @@ export default function SlugScreen({
   kind,
   listings,
   hospitals,
-  initialItemId,
   eventLinks = NO_EVENT_LINKS,
 }: {
   slug: string
@@ -50,12 +53,6 @@ export default function SlugScreen({
   /** The community's hospitals, for a form that asks which (the volunteer
    *  form's "Where can you help?"). */
   hospitals?: HospitalChoice[]
-  /** Mount with this listing already expanded — set by the [id] route (a
-   *  single listing's own canonical URL), which has no `?item=` in its own
-   *  address bar to read this from. A plain `/community/slug` visit has no
-   *  such id, and falls back to the `?item=` query param inside
-   *  FindResources, same as before this existed. */
-  initialItemId?: string
   /** Which places host events, and each event's host's listing, for the
    *  "Events here" and "Hosted by" links (eventLinks.ts). */
   eventLinks?: EventLinks
@@ -68,6 +65,59 @@ export default function SlugScreen({
   // ViewTransition config above (which is read at this same screen's own,
   // possibly-still-correcting, mount).
   const isMobile = useIsMobile()
+
+  // ── The place that is open: the address says ──
+  // This screen is drawn by the layout a category's address and its
+  // places' addresses share (layout.tsx), so it stays as it is between
+  // them, and the segment under it is the place's: none on the category's
+  // own address. A place is opened by going to its address and closed by
+  // leaving it, through Next's router, so Back, Forward and a reload need
+  // nothing of their own. (Until Dec 30 a tapped row wrote `?item=<id>`
+  // onto the category's address by hand, with no navigation.)
+  const router = useRouter()
+  const community = useCommunitySlug()
+  const segment = useSelectedLayoutSegment()
+  const openItem = kind === 'category' && segment && listings ? (resolveListing(listings, segment) ?? null) : null
+  const [openItemId, setSteppedTo] = useOptimistic(openItem?.id ?? null)
+  const listPath = routes.slug(community, slug)
+  // Whether the place was opened from this list, for where the browser
+  // can't say what the entry behind is (entryBehindIs): this screen showed
+  // its list, and then a place.
+  const fromList = useRef(false)
+  const segmentBefore = useRef(segment)
+  useEffect(() => {
+    if (!segment) fromList.current = false
+    else if (segmentBefore.current === null) fromList.current = true
+    segmentBefore.current = segment
+  }, [segment])
+  // A phone's place slides in from its list and out to it (usePlaceSlide).
+  const forward = useForwardSlide()
+  const placeHref = (item: DirectoryResource) => routes.listing(community, slug, listingSlug(item))
+  const openPlace = (item: DirectoryResource, how: OpenHow) => {
+    const href = placeHref(item)
+    // scroll: false. The screen puts itself where it should be (a phone's
+    // place at its top, the list back where it was): this page under the
+    // layout draws nothing for Next to scroll to.
+    // One place stepped to from another (‹ ›, an arrow key, the places
+    // near it): shown at once, ahead of the address, so a second step
+    // taken before the first has landed starts from where the first went
+    // (five quick presses of › went one place on, Dec 30). React's own way
+    // to show a change while its navigation is pending.
+    if (how === 'replace') {
+      startTransition(() => {
+        setSteppedTo(item.id)
+        router.replace(href, { scroll: false })
+      })
+    } else router.push(href, { scroll: false, transitionTypes: forward })
+  }
+  // To the list: back, when the list is the entry behind (it was opened
+  // from there), so Forward opens the place again and the list's own
+  // address, with its search and filters, is the one returned to.
+  // Otherwise (a place come to by its link) the list takes its entry.
+  const closePlace = () => {
+    if (entryBehindIs(listPath, fromList.current)) window.history.back()
+    else router.replace(listPath, { scroll: false })
+  }
 
   // The form's own boundary, for its useSearchParams. Only the form: an
   // empty fallback above a whole directory or listing was painted first on
@@ -83,7 +133,7 @@ export default function SlugScreen({
   }
 
   // Not read directly by this component — see FindResourcesConnected, which
-  // is what actually supplies ?item=/?q=/?hospital=/?form= once hydrated.
+  // is what actually supplies ?q=/?form= once hydrated.
   // Building the shared props once, rather than inline in both JSX spots
   // below, is what makes the fallback and the live render provably the same
   // component call with the same props (modulo the query-string ones).
@@ -91,7 +141,10 @@ export default function SlugScreen({
     view: slug,
     listings,
     anchor,
-    initialItemId,
+    openItemId,
+    onOpenItem: openPlace,
+    placeHref,
+    onCloseItem: closePlace,
     // Back to the home slides it back in on a phone, the reverse of a
     // tile's way in (navTransitions.ts). The header's ‹ is the browser's
     // own Back whenever the screen behind is ours (backOnSite.ts, Dec 14),
@@ -135,7 +188,7 @@ export default function SlugScreen({
       <main key={slug} className={`flex flex-1 flex-col w-full max-w-6xl mx-auto px-4 ${SLUG_MAIN_TOP} ${TAB_BAR_CLEARANCE} sm:pt-8 sm:pb-8 animate-[fadeIn_180ms_ease-out]`}>
         {/* The fallback IS FindResources — a full, real render of this category
             with no query-string state, which is exactly what a plain
-            /community/slug visit (no ?item=/?q=/etc.) looks like. That's what
+            /community/slug visit (no ?q=/etc.) looks like. That's what
             lets this prerender for real: nothing in this fallback's own tree
             calls useSearchParams, so it isn't deferred behind the boundary the
             way the whole thing used to be — only FindResourcesConnected,

@@ -137,10 +137,6 @@ export function listingDistance(item: DirectoryResource): string | null {
   return miles != null ? milesText(miles) : null
 }
 
-/** What on an opened listing has to show when its sheet opens: the buttons
- *  (Dec 12), or a group's Join row. */
-export const LISTING_BUTTONS = '[data-testid="listing-actions"],[data-testid="listing-join-row"]'
-
 // ── The main thing ───────────────────────────────────────────────────────────
 
 export type MainThing = 'section' | 'boxes' | 'davening' | 'items' | 'groups' | 'walk' | 'join'

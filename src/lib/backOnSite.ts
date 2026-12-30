@@ -37,6 +37,26 @@ export function canGoBackOnSite(env: {
   }
 }
 
+type NavigationEntries = { currentEntry?: { index: number } | null; entries?: () => { url: string | null }[] }
+
+/** Whether the entry behind this one is `path` (its search aside): a
+ *  place's way back to its list is the browser's Back when the list is
+ *  what Back would show, and a move to the list when it isn't. The
+ *  Navigation API says outright; where it's missing (Safari before 26.2)
+ *  `otherwise` answers, which is what the caller remembers of how it got
+ *  here. */
+export function entryBehindIs(path: string, otherwise: boolean, nav: NavigationEntries | undefined = (globalThis as { navigation?: NavigationEntries }).navigation): boolean {
+  const at = nav?.currentEntry?.index
+  if (!nav?.entries || typeof at !== 'number') return otherwise
+  const url = nav.entries()[at - 1]?.url
+  if (!url) return false
+  try {
+    return new URL(url).pathname === path
+  } catch {
+    return false
+  }
+}
+
 /** A screen's ‹: back when the entry behind is ours, else `up` (Dec 14,
  *  the user: Validated today's ‹ "didn't go back"). Every page-level ‹
  *  uses it; a step inside a screen (an editor's, Add's) keeps its own. */

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
+import { renderWithProviders } from '@/test/renderWithProviders'
 import userEvent from '@testing-library/user-event'
 import FindResourcesConnected from './FindResourcesConnected'
 
@@ -22,7 +23,7 @@ vi.mock('./FindResources', () => ({
   ),
 }))
 
-const show = () => render(<FindResourcesConnected {...({} as React.ComponentProps<typeof FindResourcesConnected>)} />)
+const show = (props: Partial<React.ComponentProps<typeof FindResourcesConnected>> = {}) => renderWithProviders(<FindResourcesConnected {...(props as React.ComponentProps<typeof FindResourcesConnected>)} />)
 const upkeep = () => userEvent.click(screen.getByRole('button', { name: 'its own upkeep' }))
 
 beforeEach(() => window.history.replaceState(null, '', '/philly/synagogue?davening=1'))
@@ -38,10 +39,10 @@ describe('a category page’s writes to the address', () => {
   it('once the visitor has moved to another page: nothing is written over that page’s address', async () => {
     show()
     await upkeep()
-    // Next pushes the shul's own address; this page is still alive behind it.
-    window.history.pushState(null, '', '/philly/synagogue/made-up-shul-1')
+    // Next pushes the next page's address; this page is still alive behind it.
+    window.history.pushState(null, '', '/philly/map')
     await upkeep()
-    expect(window.location.pathname + window.location.search).toBe('/philly/synagogue/made-up-shul-1')
+    expect(window.location.pathname + window.location.search).toBe('/philly/map')
   })
 
   it('before the address bar has shown this page at all, it is still arriving, and writes', async () => {
@@ -49,5 +50,15 @@ describe('a category page’s writes to the address', () => {
     show()
     await upkeep()
     expect(window.location.pathname + window.location.search).toBe('/philly/synagogue?q=kept')
+  })
+
+  // A place's address is the place's, whatever the list under it was
+  // narrowed to: the list's own upkeep (its search, its Filters, the
+  // Minyanim view) is written on the list's address only (Dec 30).
+  it('with a place open: the list’s own keys are left off the place’s address', async () => {
+    window.history.replaceState(null, '', '/philly/synagogue')
+    show({ openItemId: 'shul-1' })
+    await upkeep()
+    expect(window.location.pathname + window.location.search).toBe('/philly/synagogue')
   })
 })

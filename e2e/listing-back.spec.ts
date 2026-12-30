@@ -49,7 +49,7 @@ test.describe('a listing’s ‹ on a phone', { tag: '@mobile' }, () => {
 
     await page.locator('header').getByRole('button', { name: category.pluralLabel }).click()
     await expect(listing).toHaveCount(0)
-    await expect(page.getByRole('button', { name: `Show details for ${item.name}` }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: `Show details for ${item.name}` }).first()).toBeVisible()
     await expect.poll(() => new URL(page.url()).pathname).toBe(`/${community}/${category.id}`)
   })
 })

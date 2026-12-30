@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { createRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -8,7 +7,7 @@ import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { CategoryField } from '@/lib/categories'
 import { mockRouter } from '@/test/nextNavigationMock'
 import { ForcedViewport } from '@/lib/useIsMobile'
-import { GenericListingCard, type GenericListingCardHandle } from './GenericListingCard'
+import { GenericListingCard } from './GenericListingCard'
 import { NextMinyansContext } from './nextMinyans'
 import { placeTime } from '@/test/placeTime'
 
@@ -76,7 +75,6 @@ afterEach(() => {
 })
 
 const requiredHandlers = {
-  onVote: vi.fn(),
   onTagClick: vi.fn(),
   onFilterOpen: vi.fn(),
   onFilterBool: vi.fn(),
@@ -88,7 +86,7 @@ describe('GenericListingCard — collapsed', () => {
     const category = makeCategory()
     const item = makeListing({ name: 'Acme Grocery', address: '1 Main St, Philadelphia, PA 19104' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
       { content: { categories: [category] } },
     )
 
@@ -105,8 +103,8 @@ describe('GenericListingCard — collapsed', () => {
     const old = makeListing({ id: 'old', name: 'Old Bakery', addedAt: new Date(Date.now() - 90 * day).toISOString() })
     renderWithProviders(
       <>
-        <GenericListingCard item={fresh} category={category} upvotes={false} count={0} {...requiredHandlers} />
-        <GenericListingCard item={old} category={category} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={fresh} category={category} {...requiredHandlers} />
+        <GenericListingCard item={old} category={category} {...requiredHandlers} />
       </>,
       { content: { categories: [category] } },
     )
@@ -122,7 +120,7 @@ describe('GenericListingCard — collapsed', () => {
     const events = makeCategory({ id: 'events', detailFields: [{ key: 'when', label: 'When', type: 'when' } as CategoryField] })
     const item = makeListing({ id: 'talk', name: 'Book Talk', category: 'events', addedAt: new Date().toISOString() })
     renderWithProviders(
-      <GenericListingCard item={item} category={events} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={events} {...requiredHandlers} />,
       { content: { categories: [events] } },
     )
     expect(screen.getByText('Book Talk')).toBeInTheDocument()
@@ -135,7 +133,7 @@ describe('GenericListingCard — collapsed', () => {
   describe('Checked under the row', () => {
     const places = makeCategory({ id: 'restaurant', detailFields: [{ key: 'hours', label: 'Hours', type: 'hours' } as CategoryField] })
     const row = (over: Record<string, unknown>, category = places) =>
-      renderWithProviders(<GenericListingCard item={makeListing({ id: 'p', name: 'Made-up Deli', category: category.id, ...over })} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />, { content: { categories: [category] } })
+      renderWithProviders(<GenericListingCard item={makeListing({ id: 'p', name: 'Made-up Deli', category: category.id, ...over })} category={category} {...requiredHandlers} place="Center City" />, { content: { categories: [category] } })
 
     it('a place checked lately: a tick and its date', async () => {
       row({ googleSyncedAt: new Date(Date.now() - 2 * 86_400_000).toISOString() })
@@ -174,7 +172,7 @@ describe('GenericListingCard — collapsed', () => {
   it('is a step bigger on a computer: an 18px name and a 48px picture', () => {
     const category = makeCategory()
     renderWithProviders(
-      <GenericListingCard item={makeListing({ name: 'Acme Grocery' })} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ name: 'Acme Grocery' })} category={category} {...requiredHandlers} />,
       { content: { categories: [category] } },
     )
     const name = screen.getByTestId('row-name')
@@ -185,23 +183,45 @@ describe('GenericListingCard — collapsed', () => {
     expect(picture).toHaveClass('h-13', 'w-13')
   })
 
-  it('starts collapsed (aria-expanded=false) and expands on click', async () => {
+  // The row opens nothing itself: a tap says so, and its page goes to the
+  // place's own address (GenericDirectory, the search screen).
+  it('says it was tapped, by its button or anywhere on the row, and opens nothing itself', async () => {
     const user = userEvent.setup()
-    const category = makeCategory()
-    const item = makeListing()
+    const onOpen = vi.fn()
+    renderWithProviders(<GenericListingCard item={makeListing({ name: 'Acme Grocery' })} category={makeCategory()} onOpen={onOpen} {...requiredHandlers} />)
+
+    // The button is the accessible way in: the row itself is a plain div
+    // (it holds other real interactive children, so it can't also be an
+    // ARIA button).
+    await user.click(screen.getByRole('button', { name: /show details for/i }))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByText('Acme Grocery'))
+    expect(onOpen).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /show details for/i })).not.toHaveAttribute('aria-expanded')
+  })
+
+  // A place has one address, its own, and its row is a link to it (Dec
+  // 30). Until then a tapped row wrote `?item=<id>` onto its category's
+  // address by hand, and the row was a button.
+  it('given its place’s address, is a link there: a tap anywhere on the row presses it, once', async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ name: 'Acme Grocery' })} category={makeCategory()} href="/philly/grocery/acme-grocery-abc123" onOpen={onOpen} {...requiredHandlers} />,
     )
+    const link = screen.getByRole('link', { name: 'Show details for Acme Grocery' })
+    expect(link).toHaveAttribute('href', '/philly/grocery/acme-grocery-abc123')
+    expect(screen.queryByRole('button', { name: /show details for/i })).not.toBeInTheDocument()
+    const pressed = vi.fn((e: Event) => e.preventDefault())
+    link.addEventListener('click', pressed)
 
-    // The chevron is the only element carrying aria-expanded (the row
-    // itself is a plain div now — see GenericListingCard's own comment on
-    // why: it holds other real interactive children, so it can't also be
-    // an ARIA button). Clicking it exercises the real accessible path,
-    // not just the row's mouse-only onClick convenience.
-    const toggle = screen.getByRole('button', { name: /show details for/i })
-    await user.click(toggle)
-
-    expect(screen.getByRole('button', { name: /hide details for/i })).toBeInTheDocument()
+    await user.click(screen.getByText('Acme Grocery'))
+    expect(pressed).toHaveBeenCalledTimes(1)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    await user.click(link)
+    expect(pressed).toHaveBeenCalledTimes(2)
+    expect(onOpen).toHaveBeenCalledTimes(2)
   })
 
   // The outer card wrapper stretches to match its row-mates in the desktop
@@ -215,7 +235,7 @@ describe('GenericListingCard — collapsed', () => {
     const category = makeCategory()
     const item = makeListing()
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     const toggle = screen.getByRole('button', { name: /show details for/i })
@@ -238,7 +258,7 @@ describe('GenericListingCard — collapsed', () => {
   // those 32px back (346px -> 378px on a real card at phone width).
   it('centers the corner group against the full pre-badge block, with no reserve left for a kebab', () => {
     renderWithProviders(
-      <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} {...requiredHandlers} />,
     )
 
     const toggle = screen.getByRole('button', { name: /show details for Goldi Market/i })
@@ -258,22 +278,13 @@ describe('GenericListingCard — collapsed', () => {
   // the last such popup (the ••• fan, Oct 15). Deleted rather than rewritten
   // because a card with no kebab cannot exercise any of it.
 
-  it('does not render an upvote count when upvotes is false', () => {
-    const category = makeCategory()
-    const item = makeListing()
-    renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={7} {...requiredHandlers} />,
-    )
-    expect(screen.queryByText('7')).not.toBeInTheDocument()
-  })
-
   it('shows an "Open" badge only when a listing has hours saying so', () => {
     const category = makeCategory({ detailFields: [{ key: 'hours', label: 'Hours', type: 'hours', renderAs: 'row' }] })
     // hours as a plain string the app doesn't understand reads as closed —
     // good enough to prove the badge is absent without a fragile hours fixture.
     const item = makeListing({ hours: 'not a real schedule' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
     expect(screen.queryByText('Open')).not.toBeInTheDocument()
   })
@@ -294,7 +305,7 @@ describe('GenericListingCard — collapsed', () => {
       const item = makeListing({ hours: { fri: { open: '09:00', close: '17:00' } } })
 
       renderWithProviders(
-        <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+        <GenericListingCard item={item} category={category} {...requiredHandlers} />,
       )
       expect(screen.getByText('Open until 5 PM')).toBeInTheDocument()
 
@@ -333,7 +344,7 @@ describe('GenericListingCard — collapsed', () => {
       })
 
       renderWithProviders(
-        <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+        <GenericListingCard item={item} category={category} {...requiredHandlers} />,
       )
 
       expect(screen.getByText('Temporarily closed')).toBeInTheDocument()
@@ -358,7 +369,7 @@ describe('GenericListingCard — collapsed', () => {
       })
 
       renderWithProviders(
-        <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+        <GenericListingCard item={item} category={category} {...requiredHandlers} />,
       )
 
       expect(screen.getByText('Open until 5 PM')).toBeInTheDocument()
@@ -377,8 +388,6 @@ describe('GenericListingCard — collapsed', () => {
       <GenericListingCard
         item={item}
         category={category}
-        upvotes={false}
-        count={0}
         onNameClick={onNameClick}
         {...requiredHandlers}
       />,
@@ -399,7 +408,7 @@ describe('GenericListingCard — collapsed', () => {
     const category = makeCategory({ id: 'grocery' })
     const item = makeListing({ id: 'listing-1', name: 'Acme Grocery' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.getByTestId('saved-badge')).toBeInTheDocument()
@@ -410,7 +419,7 @@ describe('GenericListingCard — collapsed', () => {
     const category = makeCategory()
     const item = makeListing({ name: 'Acme Grocery' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.queryByTestId('saved-badge')).not.toBeInTheDocument()
@@ -426,7 +435,7 @@ describe('GenericListingCard — showInHeader text/textarea fields', () => {
     })
     const item = makeListing({ note: 'Sit-down glatt kosher steakhouse' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     // One copy, for both viewports, cut to one line.
@@ -443,7 +452,7 @@ describe('GenericListingCard — showInHeader text/textarea fields', () => {
     })
     const item = makeListing({ d: 'A network of young leaders and philanthropists giving back as they build connections and community.' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     // Inline style, not a `line-clamp-3` className — see
@@ -467,7 +476,7 @@ describe('GenericListingCard — showInHeader text/textarea fields', () => {
     })
     const item = makeListing({ d: 'A network of young leaders and philanthropists giving back as they build connections and community.' })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.getByText(/A network of young leaders/).closest('p')).toHaveClass('hidden', 'desktop:block')
@@ -476,28 +485,10 @@ describe('GenericListingCard — showInHeader text/textarea fields', () => {
   it('shows it on every viewport for a category with addresses', () => {
     const category = makeCategory({ detailFields: [{ key: 'note', label: 'Note', type: 'text', showInHeader: true }] })
     renderWithProviders(
-      <GenericListingCard item={makeListing({ note: 'Sit-down glatt kosher steakhouse' })} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ note: 'Sit-down glatt kosher steakhouse' })} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.getByText('Sit-down glatt kosher steakhouse').closest('p')).not.toHaveClass('hidden')
-  })
-})
-
-// Drawn into <body> (see BodyPortal): inside the page's content, which
-// rises into place with a transform as it appears, an opened listing's
-// backdrop sat under the site header for that moment.
-describe('GenericListingCard — the opened listing sits above the page', () => {
-  it('draws the phone sheet straight into the page body, outside the row', async () => {
-    const user = userEvent.setup()
-    const { container } = renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericListingCard item={makeListing()} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />
-      </ForcedViewport>,
-    )
-    await user.click(screen.getByRole('button', { name: /show details for/i }))
-    const sheet = screen.getByRole('dialog')
-    expect(document.body).toContainElement(sheet)
-    expect(container).not.toContainElement(sheet)
   })
 })
 
@@ -513,8 +504,6 @@ describe('GenericListingCard — items a search matched', () => {
       <GenericListingCard
         item={item}
         category={category}
-        upvotes={false}
-        count={0}
         {...requiredHandlers}
         found={{ terms: ['wine'], items: [{ tag: 'Wine', sometimes: false }, { tag: 'Challah', sometimes: true }], fields: [] }}
       />,
@@ -531,7 +520,7 @@ describe('GenericListingCard — items a search matched', () => {
       const badge = (key: string): CategoryField => ({ key, label: key, type: 'select', renderAs: 'badge', filterable: true })
       const category = makeCategory({ detailFields: [badge('t'), badge('cert'), { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' }] })
       const item = makeListing({ t: 'Meat', cert: 'OU', dishes: ['Burgers', 'Steak'], itemMenu: { dishes: { Burgers: '2026-10-02T15:00:00Z' } } })
-      const props = { item, category, upvotes: false, count: 0, ...requiredHandlers }
+      const props = { item, category, ...requiredHandlers }
       const { unmount } = renderWithProviders(<GenericListingCard {...props} />)
       expect(screen.getByTestId('row-items')).toHaveTextContent('Burgers, steak')
       expect(screen.getByTestId('row-facts')).not.toHaveTextContent('Burgers')
@@ -555,8 +544,6 @@ describe('GenericListingCard — items a search matched', () => {
         <GenericListingCard
           item={item}
           category={category}
-          upvotes={false}
-          count={0}
           {...requiredHandlers}
           found={{ terms: ['x'], items: [{ tag: 'Wine', sometimes: false }, { tag: 'Challah', sometimes: false }, { tag: 'Bread', sometimes: false }], fields: [] }}
         />,
@@ -578,8 +565,6 @@ describe('GenericListingCard — the field a search matched, when no item did', 
       <GenericListingCard
         item={makeListing({ kosherCert: 'OU' })}
         category={category}
-        upvotes={false}
-        count={0}
         {...requiredHandlers}
         found={{ terms: ['ou'], items: [], fields: [{ label: 'Hechsher', text: 'OU', describes: false }] }}
       />,
@@ -599,7 +584,7 @@ describe('GenericListingCard — items on the row', () => {
   it('counts the items on line two, sometimes ones included (the user, Dec 12)', () => {
     const category = makeCategory({ detailFields: [itemsField] })
     const item = makeListing({ items: ['Milk', 'Bread'], items_sometimes: ['Cheese'] })
-    renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
+    renderWithProviders(<GenericListingCard item={item} category={category} {...requiredHandlers} />)
 
     // Line two, WhatsApp's (board rows-whatsapp-height, Dec 12).
     expect(screen.getByTestId('row-items')).toHaveTextContent('3 kosher items')
@@ -616,7 +601,7 @@ describe('GenericListingCard — items on the row', () => {
     })
     const item = makeListing({ isKosher: true, items: [] })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.queryByText(/kosher item/)).not.toBeInTheDocument()
@@ -633,167 +618,11 @@ describe('GenericListingCard — items on the row', () => {
     })
     const item = makeListing({ isKosher: true, items: ['Milk', 'Bread'] })
     renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.getByText('2 kosher items')).toBeInTheDocument()
     expect(screen.queryByText('Kosher')).not.toBeInTheDocument()
-  })
-
-  // The replaced badge used to reappear the moment the card expanded — it
-  // was excluded from the collapsed row's badges (so the count could take
-  // its spot) but not from PlaceDetailBody's hiddenBadgeKeys, which only
-  // knew about what the collapsed row was actually showing. Same "12 kosher
-  // items already says yes, kosher" reasoning applies whether the card is
-  // open or closed.
-  it('does not bring the replaced badge back once the card is expanded', async () => {
-    const user = userEvent.setup()
-    const category = makeCategory({
-      detailFields: [
-        { key: 'isKosher', label: 'Kosher', type: 'boolean', renderAs: 'badge', filterable: true },
-        {
-          key: 'items',
-          label: 'Kosher items available',
-          type: 'tags',
-          showCountInHeader: true,
-          countLabel: 'kosher item',
-          countReplacesKey: 'isKosher',
-        },
-      ],
-    })
-    const item = makeListing({ isKosher: true, items: ['Milk', 'Bread'] })
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />
-      </ForcedViewport>,
-    )
-
-    await user.click(screen.getByRole('button', { name: /show details for/i }))
-
-    expect(screen.getByRole('dialog')).toBeInTheDocument()
-    expect(screen.queryByText('Kosher')).not.toBeInTheDocument()
-  })
-})
-
-// Opened, a listing is a sheet on a phone (below) and the list's column on
-// a computer (ListingColumn, drawn by GenericDirectory). The computer's
-// dialog (ListingDetailModal) went on Nov 19: a category page has opened
-// listings in its column since Sep 30, and nothing else draws these cards.
-// What its editor does is MapPlaceDetail's, and tested there.
-describe('GenericListingCard — expanded', () => {
-  const renderOpened = (props: Partial<Parameters<typeof GenericListingCard>[0]> = {}) =>
-    renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} defaultExpanded {...requiredHandlers} {...props} />
-      </ForcedViewport>,
-    )
-
-  // The sheet carries no kebab. It used to hold exactly one row, Edit,
-  // which is the whole reason this moved: people open a kebab looking for
-  // Share and Save, never for "I can change this." Edit is a labelled bar
-  // now (ListingEditBar). Removal is requested at the foot of the edit form
-  // (RemovalRequest), so there's no Report either.
-  it('shows the full address and the edit bar, with no kebab and no Report', () => {
-    renderOpened({ item: makeListing({ name: 'Goldi Market', address: '1 Main St, Philadelphia, PA 19104' }) })
-    const sheet = screen.getByRole('dialog', { name: 'Goldi Market' })
-    expect(within(sheet).getByText('1 Main St, Philadelphia, PA 19104')).toBeInTheDocument()
-    expect(within(sheet).queryByRole('button', { name: /more actions for/i })).not.toBeInTheDocument()
-    expect(within(sheet).getByRole('button', { name: 'Edit listing' })).toBeInTheDocument()
-    expect(screen.queryByRole('menuitem', { name: /report/i })).not.toBeInTheDocument()
-  })
-
-  // In place, the way the map does it: the sheet stays the same sheet and
-  // its content becomes the form, rather than closing and handing off to
-  // FindResources' separate Edit sheet.
-  it('swaps the sheet to the edit form from the bar, in the same sheet', async () => {
-    const user = userEvent.setup()
-    renderOpened()
-    const sheet = screen.getByRole('dialog', { name: 'Goldi Market' })
-    await user.click(within(sheet).getByRole('button', { name: 'Edit listing' }))
-
-    expect(within(sheet).getByText('ListingEditor stub — item=Goldi Market')).toBeInTheDocument()
-    expect(screen.getAllByRole('dialog')).toHaveLength(1)
-  })
-
-  // The quiet link is deliberately gone now that the bar carries this job:
-  // two doors to the same form, one of them near-invisible, is the
-  // duplication the bar was built to end. (FreshnessFooter no longer has the
-  // link at all. Its "Still right?" is asked beside what it's about now; see
-  // ListingView's own tests.)
-  it('drops the quiet "Suggest a correction" link', () => {
-    renderOpened()
-    expect(screen.queryByRole('button', { name: 'Suggest a correction' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Edit listing' })).toBeInTheDocument()
-  })
-
-  // A category that can't be edited loses the pill and KEEPS Save. This test
-  // used to assert only the first half, and so certified a real regression:
-  // the bar was gated on edit wholesale, and the overflow was then the only
-  // route to Pin a keyboard or screen reader could reach. Save is now the
-  // bookmark at the top of the listing (Oct 14), the route a keyboard has —
-  // the card's swipe and hover-reveal are pointer-only precisely because
-  // this exists.
-  it('keeps Save, without the pill, when the category cannot be edited', async () => {
-    const user = userEvent.setup()
-    renderOpened({ category: makeCategory({ capabilities: { add: true, edit: false, report: true, directorySearch: true, map: true } }) })
-    await Promise.resolve()
-    expect(screen.queryByRole('button', { name: 'Edit listing' })).not.toBeInTheDocument()
-
-    const save = screen.getByRole('button', { name: 'Save Goldi Market' })
-    expect(save).toHaveAttribute('aria-pressed', 'false')
-    await user.click(save)
-    expect(screen.getByRole('button', { name: 'Save Goldi Market' })).toHaveAttribute('aria-pressed', 'true')
-  })
-
-  // onExpandedChange — lets GenericDirectory keep ?item=<id> in sync with
-  // whichever card is open (see that component's own doc on why this is
-  // called directly rather than via a useEffect watching `expanded`).
-  it('calls onExpandedChange(true) then onExpandedChange(false) as the row is clicked open and closed', async () => {
-    const user = userEvent.setup()
-    const onExpandedChange = vi.fn()
-    const category = makeCategory()
-    const item = makeListing()
-    renderWithProviders(
-      <GenericListingCard item={item} category={category} upvotes={false} count={0} onExpandedChange={onExpandedChange} {...requiredHandlers} />,
-    )
-
-    await user.click(screen.getByRole('button', { name: /show details for/i }))
-    expect(onExpandedChange).toHaveBeenLastCalledWith(true)
-
-    await user.click(screen.getByRole('button', { name: /hide details for/i }))
-    expect(onExpandedChange).toHaveBeenLastCalledWith(false)
-  })
-
-  it('calls onExpandedChange via the imperative open()/close() handle', () => {
-    const ref = createRef<GenericListingCardHandle>()
-    const onExpandedChange = vi.fn()
-    const category = makeCategory()
-    const item = makeListing()
-    renderWithProviders(
-      <GenericListingCard ref={ref} item={item} category={category} upvotes={false} count={0} onExpandedChange={onExpandedChange} {...requiredHandlers} />,
-    )
-
-    act(() => ref.current?.open())
-    expect(onExpandedChange).toHaveBeenLastCalledWith(true)
-
-    act(() => ref.current?.close())
-    expect(onExpandedChange).toHaveBeenLastCalledWith(false)
-  })
-
-  // GenericDirectory needs to close THIS card and open a sibling from
-  // outside it (the opened listing's ‹ ›) — the whole reason
-  // GenericListingCard exposes a ref handle.
-  it('opens and closes via an imperative ref handle', () => {
-    const ref = createRef<GenericListingCardHandle>()
-    renderWithProviders(
-      <GenericListingCard ref={ref} item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />,
-    )
-
-    act(() => ref.current!.open())
-    expect(screen.getByRole('button', { name: /hide details for Goldi Market/i })).toHaveAttribute('aria-expanded', 'true')
-
-    act(() => ref.current!.close())
-    expect(screen.getByRole('button', { name: /show details for Goldi Market/i })).toHaveAttribute('aria-expanded', 'false')
   })
 })
 
@@ -817,7 +646,7 @@ describe('GenericListingCard — the row', () => {
       detailFields: [{ key: 'type', label: 'Type', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Parve', label: 'Parve' }] }],
     })
     renderWithProviders(
-      <GenericListingCard item={makeListing({ milesFromAddress: 0.42, type: 'Parve' })} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ milesFromAddress: 0.42, type: 'Parve' })} category={category} {...requiredHandlers} />,
     )
 
     const line = screen.getByTestId('row-facts')
@@ -839,7 +668,7 @@ describe('GenericListingCard — the row', () => {
       ],
     })
     renderWithProviders(
-      <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, note: 'Only the bakery case' })} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, note: 'Only the bakery case' })} category={category} {...requiredHandlers} />,
     )
 
     // A phone can't hover, so a caveat carried only by a colour and a title
@@ -865,7 +694,7 @@ describe('GenericListingCard — the row', () => {
     // is SwipeRow's data-pressed there, after a finger rests; a mouse keeps
     // :active, gated to a pointer that can hover.
     it('looks pressed by data-pressed, not a bare :active a swipe would flash', () => {
-      renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      renderWithProviders(<GenericListingCard item={item} category={category} {...requiredHandlers} place="Center City" />)
       const row = screen.getByText('Cambria').closest('.group\\/row')!
       expect(row.className).toContain('data-pressed:bg-slate-100')
       expect(row.className.split(' ')).not.toContain('active:bg-slate-100')
@@ -874,7 +703,7 @@ describe('GenericListingCard — the row', () => {
     // Dec 12, board rows-distance-right: the area is on the facts line,
     // last, as on the listing's top, not beside the name.
     it('says where it is last on the facts line, in place of the address line', () => {
-      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} {...requiredHandlers} place="Center City" />)
       expect(screen.getByTestId('row-name')).toHaveTextContent(/^Cambria$/)
       // Its own words take the second line, so the area goes to the listing.
       expect(screen.getByTestId('row-facts')).toHaveTextContent(/^·?“Reception will open the door”$/)
@@ -886,7 +715,7 @@ describe('GenericListingCard — the row', () => {
     // Sorted by most liked, the likes take the right; the distance stays
     // on the facts line.
     it('keeps the distance on the facts line while the likes are at the right', () => {
-      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes count={2} {...requiredHandlers} place="Center City" likes={2} />)
+      renderWithProviders(<GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} {...requiredHandlers} place="Center City" likes={2} />)
       expect(screen.queryByTestId('row-distance')).not.toBeInTheDocument()
       expect(screen.getByTestId('row-facts')).toHaveTextContent('0.3 mi')
       expect(screen.getByLabelText('2 likes')).toBeInTheDocument()
@@ -906,7 +735,7 @@ describe('GenericListingCard — the row', () => {
           { key: 'dishes', label: 'Main dishes', type: 'tags', showCountInHeader: true, countLabel: 'dish' },
         ],
       })
-      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', cert: 'IKC', tagline: 'Vegan Fast Food', dishes: ['Burgers'], milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Rittenhouse" />)
+      const { unmount } = renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Parve', cert: 'IKC', tagline: 'Vegan Fast Food', dishes: ['Burgers'], milesFromAddress: 0.3 })} category={food} {...requiredHandlers} place="Rittenhouse" />)
       expect(screen.getByTestId('row-facts')).toHaveTextContent(/Parve/)
       expect(screen.getByTestId('row-facts')).toHaveTextContent(/IKC/)
       expect(screen.getByTestId('row-facts')).not.toHaveTextContent(/Vegan Fast Food|Rittenhouse/)
@@ -914,7 +743,7 @@ describe('GenericListingCard — the row', () => {
       expect(screen.getByTestId('row-facts')).not.toContainElement(screen.getByTestId('row-words'))
       expect(screen.queryByTestId('row-items')).not.toBeInTheDocument()
       unmount()
-      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', dishes: ['Burgers', 'Steak', 'Wings', 'Ribs', 'Fries'], milesFromAddress: 0.3 })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Bala Cynwyd" />)
+      renderWithProviders(<GenericListingCard item={makeListing({ diet: 'Meat', cert: 'IKC', dishes: ['Burgers', 'Steak', 'Wings', 'Ribs', 'Fries'], milesFromAddress: 0.3 })} category={food} {...requiredHandlers} place="Bala Cynwyd" />)
       expect(screen.getByTestId('row-facts')).toHaveTextContent(/Meat.*IKC|IKC.*Meat/)
       expect(screen.getByTestId('row-items')).toHaveTextContent(/^Burgers, steak, wings\s*\+2$/)
       expect(screen.queryByText(/Bala Cynwyd/)).not.toBeInTheDocument()
@@ -928,13 +757,13 @@ describe('GenericListingCard — the row', () => {
       const shuls = makeCategory({
         detailFields: [{ key: 'denomination', label: 'Denomination', type: 'select', renderAs: 'badge', filterable: true, options: [{ value: 'Orthodox', label: 'Orthodox' }] }],
       })
-      renderWithProviders(<GenericListingCard item={makeListing({ denomination: 'Orthodox' })} category={shuls} upvotes={false} count={0} {...requiredHandlers} place="Center City" />)
+      renderWithProviders(<GenericListingCard item={makeListing({ denomination: 'Orthodox' })} category={shuls} {...requiredHandlers} place="Center City" />)
       expect(screen.getByTestId('row-facts')).toHaveTextContent('Orthodox')
     })
 
     it('quotes the admin’s note on the third line; elsewhere the note keeps its own place', () => {
       const { unmount } = renderWithProviders(
-        <GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
+        <GenericListingCard item={item} category={category} {...requiredHandlers} place="Center City" />,
       )
       // Dec 12: on the second line, after the status, as WhatsApp's last
       // message (board rows-whatsapp-height).
@@ -943,7 +772,7 @@ describe('GenericListingCard — the row', () => {
       expect(screen.queryByTestId('row-note')).not.toBeInTheDocument()
       unmount()
 
-      renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} />)
+      renderWithProviders(<GenericListingCard item={item} category={category} {...requiredHandlers} />)
       expect(screen.queryByTestId('row-note')).not.toBeInTheDocument()
       expect(screen.getByText('Reception will open the door')).toBeInTheDocument()
       expect(screen.getByText(/219 S Broad St/)).toBeInTheDocument()
@@ -960,7 +789,7 @@ describe('GenericListingCard — the row', () => {
         ],
       })
       renderWithProviders(
-        <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, s: 'Coffee bar', confirmedAt: '2026-09-01T00:00:00Z' })} category={food} upvotes={false} count={0} {...requiredHandlers} place="Center City" />,
+        <GenericListingCard item={makeListing({ cert: 'IKC', partial: true, s: 'Coffee bar', confirmedAt: '2026-09-01T00:00:00Z' })} category={food} {...requiredHandlers} place="Center City" />,
       )
       // Dec 12: its words on line two, the warning whole on line three.
       expect(screen.getByTestId('row-words')).toHaveTextContent('Coffee bar')
@@ -969,34 +798,34 @@ describe('GenericListingCard — the row', () => {
 
     it('shows likes beside the name only when given, and never zero', () => {
       const { unmount } = renderWithProviders(
-        <GenericListingCard item={item} category={category} upvotes count={3} {...requiredHandlers} place={null} likes={3} />,
+        <GenericListingCard item={item} category={category} {...requiredHandlers} place={null} likes={3} />,
       )
       // The canvas's grey outline thumb, not the 👍 emoji.
       expect(screen.getByLabelText('3 likes')).toContainElement(screen.getByTestId('row-likes-icon'))
       expect(screen.getByLabelText('3 likes')).not.toHaveTextContent('👍')
       unmount()
       const { unmount: again } = renderWithProviders(
-        <GenericListingCard item={item} category={category} upvotes count={0} {...requiredHandlers} place={null} likes={0} />,
+        <GenericListingCard item={item} category={category} {...requiredHandlers} place={null} likes={0} />,
       )
       expect(screen.queryByLabelText(/likes?$/)).not.toBeInTheDocument()
       again()
       // Sorted by likes, a place with none keeps its distance on line two,
       // as the liked ones do: the right is the likes' column on every row.
       const { unmount: none } = renderWithProviders(
-        <GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} upvotes count={0} {...requiredHandlers} place="Center City" likes={0} />,
+        <GenericListingCard item={{ ...item, milesFromAddress: 0.3 }} category={category} {...requiredHandlers} place="Center City" likes={0} />,
       )
       expect(screen.queryByTestId('row-distance')).not.toBeInTheDocument()
       expect(screen.getByTestId('row-facts')).toHaveTextContent('0.3 mi')
       none()
-      renderWithProviders(<GenericListingCard item={item} category={category} upvotes count={3} {...requiredHandlers} place={null} />)
+      renderWithProviders(<GenericListingCard item={item} category={category} {...requiredHandlers} place={null} />)
       expect(screen.queryByLabelText('3 likes')).not.toBeInTheDocument()
     })
 
     it('is its own card, or a plain row of the page’s flat list', () => {
-      const { container, unmount } = renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place={null} />)
+      const { container, unmount } = renderWithProviders(<GenericListingCard item={item} category={category} {...requiredHandlers} place={null} />)
       expect(container.firstElementChild).toHaveClass('border', 'rounded-lg', 'shadow-sm')
       unmount()
-      const flat = renderWithProviders(<GenericListingCard item={item} category={category} upvotes={false} count={0} {...requiredHandlers} place={null} look="list" />)
+      const flat = renderWithProviders(<GenericListingCard item={item} category={category} {...requiredHandlers} place={null} look="list" />)
       expect(flat.container.firstElementChild).not.toHaveClass('border')
       expect(flat.container.firstElementChild).not.toHaveClass('shadow-sm')
       expect(flat.container.querySelector('.rounded-lg')).toBeNull()
@@ -1008,7 +837,7 @@ describe('GenericListingCard — the row', () => {
       })
       const shul = makeListing({ denomination: 'Reform', milesFromAddress: 1 })
       renderWithProviders(
-        <GenericListingCard item={shul} category={shuls} upvotes={false} count={0} {...requiredHandlers} place={null} omitKey="denomination" />,
+        <GenericListingCard item={shul} category={shuls} {...requiredHandlers} place={null} omitKey="denomination" />,
       )
       expect(screen.getByTestId('row-distance')).toHaveTextContent('1 mi')
       expect(screen.queryByText('Reform')).not.toBeInTheDocument()
@@ -1021,7 +850,7 @@ describe('GenericListingCard — the row', () => {
     const item = makeListing({ id: 'shul-1', milesFromAddress: 1 })
     renderWithProviders(
       <NextMinyansContext.Provider value={{ 'shul-1': { text: 'Mincha 6:34 PM', tone: 'minyan', note: 'On Zoom' } }}>
-        <GenericListingCard item={item} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={item} category={makeCategory()} {...requiredHandlers} />
       </NextMinyansContext.Provider>,
     )
 
@@ -1033,7 +862,7 @@ describe('GenericListingCard — the row', () => {
   it('shows initials for a place with no photo of its own, not the category’s icon', () => {
     const category = makeCategory({ cardBandImageUrl: 'https://example.com/category.png' })
     renderWithProviders(
-      <GenericListingCard item={makeListing({ name: "Shlomo's Fish Market" })} category={category} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ name: "Shlomo's Fish Market" })} category={category} {...requiredHandlers} />,
     )
 
     expect(screen.getByText('SF')).toBeInTheDocument()
@@ -1045,13 +874,13 @@ describe('GenericListingCard — the row', () => {
     const photo = { key: 'photo', label: 'Photo', type: 'image' as const, renderAs: 'row' as const }
     const item = makeListing({ name: "Shlomo's Fish Market", photo: 'https://example.com/shlomo.jpg' })
     const { unmount } = renderWithProviders(
-      <GenericListingCard item={item} category={makeCategory({ detailFields: [photo] })} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={makeCategory({ detailFields: [photo] })} {...requiredHandlers} />,
     )
     expect(document.querySelector('img[src*="shlomo.jpg"]')).not.toBeNull()
     unmount()
 
     renderWithProviders(
-      <GenericListingCard item={item} category={makeCategory({ detailFields: [{ ...photo, onCard: false }] })} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={item} category={makeCategory({ detailFields: [{ ...photo, onCard: false }] })} {...requiredHandlers} />,
     )
     expect(screen.getByText('SF')).toBeInTheDocument()
     expect(document.querySelector('img[src*="shlomo.jpg"]')).toBeNull()
@@ -1073,14 +902,14 @@ describe('GenericListingCard — the row', () => {
 describe('GenericListingCard — collapsed row actions', () => {
   it('no longer renders a kebab on either viewport', () => {
     renderWithProviders(
-      <GenericListingCard item={makeListing()} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing()} category={makeCategory()} {...requiredHandlers} />,
     )
     expect(screen.queryByRole('button', { name: /more actions for/i })).not.toBeInTheDocument()
     cleanup()
 
     renderWithProviders(
       <ForcedViewport isMobile>
-        <GenericListingCard item={makeListing()} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={makeListing()} category={makeCategory()} {...requiredHandlers} />
       </ForcedViewport>,
     )
     expect(screen.queryByRole('button', { name: /more actions for/i })).not.toBeInTheDocument()
@@ -1091,7 +920,7 @@ describe('GenericListingCard — collapsed row actions', () => {
   it('has no Save or Share on a desktop row, and never hides its likes', () => {
     renderWithProviders(
       <ForcedViewport isMobile={false}>
-        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} likes={3} {...requiredHandlers} />
+        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} likes={3} {...requiredHandlers} />
       </ForcedViewport>,
     )
     for (const name of ['Save Goldi Market', 'Share Goldi Market']) {
@@ -1105,7 +934,7 @@ describe('GenericListingCard — collapsed row actions', () => {
   // scanning one — so it is deliberately NOT one of the card's two.
   it('keeps Set as location off the card, where only scanning actions belong', () => {
     renderWithProviders(
-      <GenericListingCard item={makeListing()} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing()} category={makeCategory()} {...requiredHandlers} />,
     )
     expect(screen.queryByRole('button', { name: /set as location/i })).not.toBeInTheDocument()
   })
@@ -1132,13 +961,12 @@ describe('GenericListingCard — collapsed row actions', () => {
   // What this file CAN still guarantee is the part that made the button
   // worth keeping: it is in the DOM, it is reachable by keyboard, and it
   // reports its state.
-  it('keeps the invisible toggle in the DOM, keyboard-reachable and stateful', () => {
+  it('keeps the invisible button in the DOM, keyboard-reachable', () => {
     renderWithProviders(
-      <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />,
+      <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} {...requiredHandlers} />,
     )
     const toggle = screen.getByRole('button', { name: /show details for Goldi Market/i })
     expect(toggle).not.toHaveAttribute('tabindex', '-1')
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 })
 
@@ -1150,10 +978,12 @@ describe('GenericListingCard — collapsed row actions', () => {
 // there (SwipeRow.test.tsx). These check the card's side: that it's wired
 // in, on mobile only, and that a swipe never also counts as opening the card.
 describe('GenericListingCard — swipe actions', () => {
+  const onOpen = vi.fn()
   function renderRow() {
+    onOpen.mockClear()
     renderWithProviders(
       <ForcedViewport isMobile>
-        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} onOpen={onOpen} {...requiredHandlers} />
       </ForcedViewport>,
     )
     return screen.getByRole('button', { name: /show details for Goldi Market/i }).closest('div[class*="cursor-pointer"]')!
@@ -1228,13 +1058,13 @@ describe('GenericListingCard — swipe actions', () => {
   // which returns early for its own reasons. Written the obvious way first,
   // this test passed with the guard deleted; only the springs-back case
   // actually isolates it.
-  it('does not expand the card on the click ending a drag that sprang back', () => {
+  it('does not open the place on the click ending a drag that sprang back', () => {
     const row = renderRow()
     drag(row, { x: 300, y: 100 }, { x: 275, y: 100 })
     fireEvent.click(row)
 
     expect(screen.queryByRole('button', { name: 'Save Goldi Market' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /show details for Goldi Market/i })).toHaveAttribute('aria-expanded', 'false')
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
   // Once the actions are up, the next tap on the row puts them away — the
@@ -1242,7 +1072,7 @@ describe('GenericListingCard — swipe actions', () => {
   // expanding the card. One tap, not a synthetic post-drag click plus a tap:
   // a phone only turns a touch into a click when it barely moved, so a swipe
   // long enough to open the row ends with no click at all.
-  it('closes the actions on the next tap, without expanding', () => {
+  it('closes the actions on the next tap, without opening the place', () => {
     const row = renderRow()
     drag(row, { x: 300, y: 100 }, { x: 180, y: 100 })
     expect(screen.getByRole('button', { name: 'Save Goldi Market' })).toBeInTheDocument()
@@ -1253,120 +1083,18 @@ describe('GenericListingCard — swipe actions', () => {
     fireEvent.click(row)
 
     expect(screen.queryByRole('button', { name: 'Save Goldi Market' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /show details for Goldi Market/i })).toHaveAttribute('aria-expanded', 'false')
+    expect(onOpen).not.toHaveBeenCalled()
   })
 
   it('has no swipe on desktop', () => {
     renderWithProviders(
       <ForcedViewport isMobile={false}>
-        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} />
+        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} {...requiredHandlers} />
       </ForcedViewport>,
     )
     const row = screen.getByRole('button', { name: /show details for Goldi Market/i }).closest('div[class*="cursor-pointer"]')!
     drag(row, { x: 300, y: 100 }, { x: 180, y: 100 })
 
     expect(row.getAttribute('style') ?? '').not.toContain('translateX')
-  })
-})
-
-describe('GenericListingCard — mobile listing sheet', () => {
-  afterEach(() => {
-    cleanup()
-    vi.useRealTimers()
-  })
-
-  function renderMobile(props: Partial<React.ComponentProps<typeof GenericListingCard>> = {}) {
-    return renderWithProviders(
-      <ForcedViewport isMobile>
-        <GenericListingCard item={makeListing({ name: 'Goldi Market' })} category={makeCategory()} upvotes={false} count={0} {...requiredHandlers} {...props} />
-      </ForcedViewport>,
-    )
-  }
-
-  // The chevron used to be the only visible signal that this row opens at
-  // all on mobile (no hover state exists there to hint at it); the sheet
-  // sliding up on the tap is that signal now.
-  it('renders no visible chevron svg any more', () => {
-    renderMobile()
-    const toggle = screen.getByRole('button', { name: /show details for/i })
-    expect(toggle.querySelector('svg')).not.toBeInTheDocument()
-  })
-
-  // A tap opens a sheet over the list rather than expanding the row inline.
-  // The sheet is the Add/Edit one; what's inside is the map's listing view.
-  it('opens the listing in a sheet over the list, not inline', async () => {
-    const user = userEvent.setup()
-    const onExpandedChange = vi.fn()
-    renderMobile({ onExpandedChange })
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /show details for Goldi Market/i }))
-    const sheet = screen.getByRole('dialog', { name: 'Goldi Market' })
-    expect(sheet).toHaveAttribute('aria-modal', 'true')
-    expect(within(sheet).getByTestId('listing-view')).toBeInTheDocument()
-    expect(within(sheet).getByRole('button', { name: 'Edit listing' })).toBeInTheDocument()
-    expect(onExpandedChange).toHaveBeenLastCalledWith(true)
-  })
-
-  it('has the upvote in the sheet, since the row no longer carries it', async () => {
-    const user = userEvent.setup()
-    renderMobile({ upvotes: true, count: 7, category: makeCategory({ upvotesEnabled: true }) })
-    expect(screen.queryByText('7')).not.toBeInTheDocument()
-
-    await user.click(screen.getByRole('button', { name: /show details for Goldi Market/i }))
-    expect(within(screen.getByRole('dialog', { name: 'Goldi Market' })).getByText('7')).toBeInTheDocument()
-  })
-
-  // No title row and no "Back to list": the name, at the top of the
-  // listing's own view, is the title, and the list is the page behind.
-  // One heading means MobileSheet's header didn't come back alongside it.
-  it('has the listing name as its only title, and no Back to list', () => {
-    renderMobile({ defaultExpanded: true })
-    const sheet = screen.getByRole('dialog', { name: 'Goldi Market' })
-    const headings = within(sheet).getAllByRole('heading')
-    expect(headings).toHaveLength(1)
-    expect(headings[0]).toHaveTextContent('Goldi Market')
-    expect(within(sheet).queryByRole('button', { name: 'Back to list' })).not.toBeInTheDocument()
-  })
-
-  // Tapping the dimmed list closes it, like Add and Edit — and it stays on
-  // screen long enough to animate away rather than vanishing on the tap.
-  it('closes on a tap on the dimmed list, animating out before it unmounts', () => {
-    vi.useFakeTimers()
-    const onExpandedChange = vi.fn()
-    renderMobile({ defaultExpanded: true, onExpandedChange })
-    const backdrop = screen.getByRole('dialog', { name: 'Goldi Market' }).parentElement!
-
-    // A tap: pressed and let go on the backdrop (a press inside the sheet
-    // let go there doesn't close it, see useBackdropClose).
-    act(() => {
-      fireEvent.pointerDown(backdrop)
-      fireEvent.click(backdrop)
-    })
-    expect(onExpandedChange).toHaveBeenLastCalledWith(false)
-    expect(screen.getByRole('dialog', { name: 'Goldi Market' })).toBeInTheDocument()
-
-    act(() => void vi.advanceTimersByTime(300))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  // The items are a list to read now, not filter chips: the filters are
-  // above the list, and a chip in the listing looked like a control.
-  it('lists the items, each opening to say if it’s still there, not as filter buttons', () => {
-    renderMobile({
-      defaultExpanded: true,
-      category: makeCategory({ detailFields: [{ key: 'items', label: 'Kosher items available', type: 'tags', showCountInHeader: true }] }),
-      item: makeListing({ name: 'Goldi Market', items: ['Challah'] }),
-    })
-    const sheet = screen.getByRole('dialog', { name: 'Goldi Market' })
-    expect(within(sheet).getByTestId('listing-items')).toHaveTextContent('Challah')
-    // A tap opens the item (Still here / Not anymore), never a filter.
-    const challah = within(sheet).getByRole('button', { name: 'Challah' })
-    expect(challah).toHaveAttribute('aria-expanded', 'false')
-    fireEvent.click(challah)
-    expect(challah).toHaveAttribute('aria-expanded', 'true')
-    expect(within(sheet).getByRole('button', { name: 'Still here' })).toBeInTheDocument()
-    expect(mockRouter.replace).not.toHaveBeenCalled()
-    expect(mockRouter.push).not.toHaveBeenCalled()
   })
 })

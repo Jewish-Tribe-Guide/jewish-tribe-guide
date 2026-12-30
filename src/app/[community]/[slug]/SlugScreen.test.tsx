@@ -6,14 +6,19 @@ import { renderWithProviders } from '@/test/renderWithProviders'
 import { LocationProvider } from '@/lib/locationContext'
 import { mockRouter, resetMockRouter } from '@/test/nextNavigationMock'
 import SlugScreen from './SlugScreen'
+import type { DirectoryResource } from '@/types'
+import { makeListing } from '@/test/providerFixtures'
 
 // SlugScreen calls useLocation() directly (for `anchor`), which throws
 // outside a LocationProvider — same reasoning as Landing.test.tsx's own
 // wrapper.
+// The part of the address under this screen's layout: a place's, or none.
+const route = vi.hoisted(() => ({ segment: null as string | null }))
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
   usePathname: () => '/philly/grocery',
   useSearchParams: () => new URLSearchParams(),
+  useSelectedLayoutSegment: () => route.segment,
 }))
 
 // The content FindResourcesConnected/FindResources would render (listings,
@@ -26,10 +31,30 @@ vi.mock('next/navigation', () => ({
 // scope, matching FindResourcesConnected.test.tsx's own reasoning for
 // keeping this narrowly about what SlugScreen itself does with its props.
 vi.mock('@/components/FindResourcesConnected', () => ({
-  default: ({ onUp }: { onUp: () => void }) => (
+  default: ({
+    onUp,
+    listings,
+    openItemId,
+    onOpenItem,
+    onCloseItem,
+  }: {
+    onUp: () => void
+    listings: DirectoryResource[]
+    openItemId: string | null
+    onOpenItem: (item: DirectoryResource, how: 'push' | 'replace') => void
+    onCloseItem: () => void
+  }) => (
     <div>
       FindResourcesConnected stub
+      <p>open: {openItemId ?? 'none'}</p>
       <button onClick={onUp}>Up</button>
+      {listings.map((l) => (
+        <span key={l.id}>
+          <button onClick={() => onOpenItem(l, 'push')}>Open {l.name}</button>
+          <button onClick={() => onOpenItem(l, 'replace')}>Step to {l.name}</button>
+        </span>
+      ))}
+      <button onClick={onCloseItem}>To the list</button>
     </div>
   ),
 }))
@@ -57,6 +82,9 @@ function mockViewport(isMobile: boolean) {
 afterEach(() => {
   cleanup()
   resetMockRouter()
+  route.segment = null
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
 beforeEach(() => {
@@ -152,5 +180,87 @@ describe('SlugScreen', () => {
 
     expect(mockRouter.push).toHaveBeenCalledWith('/test-community', { transitionTypes: ['nav-back'] })
     vi.unstubAllGlobals()
+  })
+
+  // ── One address for a place (Dec 30) ──
+  // The owner: "why do we have different urls I'm confused". A place
+  // opened from its category's list was `?item=<id>` on the category's
+  // address, written by hand with no navigation; its own link was
+  // /philly/grocery/<name>. The screen is drawn by the layout the two
+  // addresses share now, reads the place from the address, and opens one
+  // by going there.
+  describe('the place that is open is the address’s', () => {
+    const goldi = makeListing({ id: 'a1b2c3d4-0000', name: 'Goldi Market', category: 'grocery' })
+    const acme = makeListing({ id: 'ffee0011-0000', name: 'Acme', category: 'grocery' })
+    const show = () =>
+      renderWithProviders(
+        <LocationProvider>
+          <SlugScreen slug="grocery" kind="category" listings={[goldi, acme]} />
+        </LocationProvider>,
+        { community: { slug: 'philly' } },
+      )
+
+    it('none on the category’s own address; the place its address names, by its readable name or its bare id', () => {
+      const { rerenderWithProviders } = show()
+      expect(screen.getByText('open: none')).toBeInTheDocument()
+      const again = () =>
+        rerenderWithProviders(
+          <LocationProvider>
+            <SlugScreen slug="grocery" kind="category" listings={[goldi, acme]} />
+          </LocationProvider>,
+        )
+      route.segment = 'goldi-market-a1b2c3'
+      again()
+      expect(screen.getByText('open: a1b2c3d4-0000')).toBeInTheDocument()
+      route.segment = 'ffee0011-0000'
+      again()
+      expect(screen.getByText('open: ffee0011-0000')).toBeInTheDocument()
+    })
+
+    it('a tapped row goes to the place’s own address through the router, sliding on a phone', async () => {
+      const user = userEvent.setup()
+      show()
+      await user.click(screen.getByRole('button', { name: 'Open Goldi Market' }))
+      expect(mockRouter.push).toHaveBeenCalledWith('/philly/grocery/goldi-market-a1b2c3', { scroll: false, transitionTypes: ['nav-forward'] })
+    })
+
+    it('on a computer the same address, with no slide', async () => {
+      mockViewport(false)
+      const user = userEvent.setup()
+      show()
+      await user.click(screen.getByRole('button', { name: 'Open Goldi Market' }))
+      expect(mockRouter.push).toHaveBeenCalledWith('/philly/grocery/goldi-market-a1b2c3', { scroll: false, transitionTypes: undefined })
+    })
+
+    it('one place stepped to from another takes its entry, so Back doesn’t walk through each', async () => {
+      const user = userEvent.setup()
+      route.segment = 'goldi-market-a1b2c3'
+      show()
+      await user.click(screen.getByRole('button', { name: 'Step to Acme' }))
+      expect(mockRouter.replace).toHaveBeenCalledWith('/philly/grocery/acme-ffee00', { scroll: false })
+      expect(mockRouter.push).not.toHaveBeenCalled()
+    })
+
+    it('back to the list is the browser’s Back when the list is the entry behind', async () => {
+      const user = userEvent.setup()
+      vi.stubGlobal('navigation', { currentEntry: { index: 3 }, entries: () => [{ url: null }, { url: null }, { url: 'https://x.test/philly/grocery?q=wine' }, { url: 'https://x.test/philly/grocery/goldi-market-a1b2c3' }] })
+      const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+      route.segment = 'goldi-market-a1b2c3'
+      show()
+      await user.click(screen.getByRole('button', { name: 'To the list' }))
+      expect(back).toHaveBeenCalledTimes(1)
+      expect(mockRouter.replace).not.toHaveBeenCalled()
+    })
+
+    it('and a move to the list when it isn’t (a place come to by its link, or from a search)', async () => {
+      const user = userEvent.setup()
+      vi.stubGlobal('navigation', { currentEntry: { index: 1 }, entries: () => [{ url: 'https://x.test/philly' }, { url: 'https://x.test/philly/grocery/goldi-market-a1b2c3' }] })
+      const back = vi.spyOn(window.history, 'back').mockImplementation(() => {})
+      route.segment = 'goldi-market-a1b2c3'
+      show()
+      await user.click(screen.getByRole('button', { name: 'To the list' }))
+      expect(back).not.toHaveBeenCalled()
+      expect(mockRouter.replace).toHaveBeenCalledWith('/philly/grocery', { scroll: false })
+    })
   })
 })

@@ -340,7 +340,7 @@ export function addButton(page: Page) {
  *  reached by Tell us's "Add a place yourself", which went: a new place is
  *  sent in words. The editor is the same one. */
 export async function openEditForm(page: Page): Promise<void> {
-  await page.getByRole('button', { name: /^Show details for / }).filter({ visible: true }).first().click()
+  await page.getByRole('link', { name: /^Show details for / }).filter({ visible: true }).first().click()
   await openListingEditor(page)
   await expect(page.getByTestId('editor-list').filter({ visible: true })).toBeVisible()
 }

@@ -29,9 +29,9 @@ type Props = {
   category: CategoryConfig
   color: string
   /** "Back to list", to the nearby list this place was picked from. Omitted
-   *  by the category listing sheet, where the list is the page behind the
-   *  sheet and dragging down or tapping it away is the way back, and by the
-   *  desktop map's sidebar, whose way back is the ← in its search box. */
+   *  by a category's page of a place, whose way back is its header's ‹ (or
+   *  the bar over a computer's column), and by the desktop map's sidebar,
+   *  whose way back is the ← in its search box. */
   onBack?: () => void
   /** What the search that opened it matched — see PlaceDetailBody's `found`. */
   found?: SearchFound | null
@@ -80,7 +80,7 @@ type Props = {
  * Full place details shown inline in the mobile map's bottom sheet — the
  * Google-Maps-style alternative to navigating away to the category
  * directory — and, since the category list stopped expanding inline, in
- * that list's own listing sheet on a phone too (GenericListingCard), so a
+ * a place's own page on a phone too (ListingColumn), so a
  * listing reads the same wherever it's opened. Renders the same `PlaceDetailBody` the category directory's
  * expanded listing card does (hours, tags, badges, davening times, freeform
  * fields, caveat notes), read-only (no filter callbacks — the map has no

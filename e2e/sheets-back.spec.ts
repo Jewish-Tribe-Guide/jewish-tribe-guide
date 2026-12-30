@@ -3,7 +3,7 @@ import { addButton, categories, categoryWithListings, defaultCommunity, needs, r
 
 // Every sheet is an entry in the browser's history (the user, Dec 14: "when
 // a sheet comes up and a user hits the back button it goes to the previous
-// page"). A listing (?item=) and Filters (?sheet=filters) already were; How
+// page"). A listing (its own address) and Filters (?sheet=filters) already were; How
 // it works, Tell us, Add a minyan and a box's Edit were React state alone,
 // so a phone's Back left the page under them. Now Back closes the sheet and
 // stays where it was, and Forward opens it again. In a real browser: Next's
@@ -78,7 +78,7 @@ test('a box’s Edit on a listing: Back closes it and stays on the listing', { t
     }
   }
   needs(found, 'No shul with usual Shabbos times')
-  await page.goto(`/${community}/${found!.category}?item=${found!.id}`)
+  await page.goto(`/${community}/${found!.category}/${found!.id}`)
   await ready(page)
   const listing = page.getByTestId('listing-page')
   // One list of the next seven days (Dec 20): its Edit.
@@ -91,7 +91,7 @@ test('a box’s Edit on a listing: Back closes it and stays on the listing', { t
   await expect(box).toHaveCount(0)
   await expect(listing).toBeVisible()
   await expect.poll(() => sheetParam(page)).toBeNull()
-  expect(new URL(page.url()).searchParams.get('item')).toBe(found!.id)
+  expect(new URL(page.url()).pathname, 'still the listing’s own address').toMatch(new RegExp(`^/${community}/${found!.category}/[^/]+$`))
 })
 
 // The sheet takes focus itself when it opens, so a screen reader starts in

@@ -1,18 +1,21 @@
 'use client'
 
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import FindResources, { type FindResourcesProps } from './FindResources'
 import type { ParamsOpts } from './resources/GenericDirectory'
 import { replaceAddress } from '@/lib/replaceAddress'
+import { routes } from '@/lib/routes'
+import { listingSlug } from '@/lib/listingSlug'
+import { useCommunitySlug } from '@/lib/communityContext'
 
 type Props = Omit<
   FindResourcesProps,
-  'searchItem' | 'searchMatch' | 'searchQuery' | 'searchOpenNow' | 'searchFilters' | 'searchForm' | 'searchDavening' | 'searchDaveningDay' | 'searchDaveningTime' | 'onParamsChange'
+  'searchMatch' | 'searchQuery' | 'searchOpenNow' | 'searchFilters' | 'searchForm' | 'searchDavening' | 'searchDaveningDay' | 'searchDaveningTime' | 'onParamsChange'
 >
 
 // The query-string-aware half of FindResources, split out so the plain-URL
-// case (no ?item=/?q=/?form= at all — the common one: a fresh
+// case (no ?q=/?form= at all — the common one: a fresh
 // visit, a crawler, a card tap) never has to call useSearchParams() to
 // render. See FindResources' own searchItem/onParamsChange doc comments —
 // this is what actually supplies them once the page has hydrated. The
@@ -26,6 +29,34 @@ export default function FindResourcesConnected(props: Props) {
   const router = useRouter()
   // The path this page has been at, once the address bar has shown it.
   const landedAt = useRef<string | null>(null)
+  const community = useCommunitySlug()
+  const placeOpen = !!props.openItemId
+
+  // The list's own part of the address (its search, its Filters, the
+  // Minyanim view and its day) is what the list's address last said. A
+  // place's address carries none of it, and the list under the place is
+  // still the list it was: read from the place's address, an empty search
+  // would be taken for the visitor clearing it.
+  const [listParams, setListParams] = useState(params)
+  if (!placeOpen && params !== listParams) setListParams(params)
+  const list = placeOpen ? listParams : params
+
+  // An old link to a place, `?item=<id>` on its category's address (what a
+  // tapped row wrote until Dec 30, so what was shared and saved), goes to
+  // the place's own address. A document load never gets here: the proxy
+  // has already sent it on (oldPlaceLink.ts). This is for one met inside
+  // the site.
+  const oldItem = params.get('item')
+  const { listings } = props
+  useEffect(() => {
+    if (!oldItem) return
+    const item = listings?.find((l) => l.id === oldItem || l.legacyId === oldItem)
+    const rest = new URLSearchParams(window.location.search)
+    rest.delete('item')
+    const qs = rest.toString()
+    const to = item ? routes.listing(community, props.view, listingSlug(item)) : routes.slug(community, props.view)
+    router.replace(qs ? `${to}?${qs}` : to)
+  }, [oldItem, listings, community, props.view, router])
 
   const setParams = (changes: Record<string, string | null>, opts?: ParamsOpts) => {
     // A page that has been left writes nothing. Next keeps the page behind
@@ -55,10 +86,17 @@ export default function FindResourcesConnected(props: Props) {
     // the CURRENT address bar, synchronously, regardless of where this
     // component's own re-render happens to be.
     const next = new URLSearchParams(window.location.search)
+    let wrote = false
     for (const [key, value] of Object.entries(changes)) {
+      // The list's search and Filters are written on the list's address
+      // only: a place's address is the place's, the same whatever the
+      // list under it was narrowed to.
+      if (placeOpen && isListKey(key)) continue
+      wrote = true
       if (value === null) next.delete(key)
       else next.set(key, value)
     }
+    if (!wrote) return
     const qs = next.toString()
     const url = qs ? `${pathname}?${qs}` : pathname
     // The directory's own search/"Open now"/filter sync (see FindResources'
@@ -100,16 +138,21 @@ export default function FindResourcesConnected(props: Props) {
   return (
     <FindResources
       {...props}
-      searchItem={params.get('item')}
       searchMatch={params.get('match')}
-      searchQuery={params.get('q')}
-      searchOpenNow={params.get('openNow')}
-      searchFilters={Object.fromEntries(params.entries())}
+      searchQuery={list.get('q')}
+      searchOpenNow={list.get('openNow')}
+      searchFilters={Object.fromEntries(list.entries())}
       searchForm={params.get('form')}
-      searchDavening={params.get('davening')}
-      searchDaveningDay={params.get('day')}
-      searchDaveningTime={params.get('at')}
+      searchDavening={list.get('davening')}
+      searchDaveningDay={list.get('day')}
+      searchDaveningTime={list.get('at')}
       onParamsChange={setParams}
     />
   )
+}
+
+/** The keys of the address that are the list's own: its search, its
+ *  Filters, the Minyanim view and where it stands. */
+function isListKey(key: string) {
+  return ['q', 'read', 'openNow', 'davening', 'day', 'at', 'host'].includes(key) || /^(f|sel|has)_/.test(key)
 }

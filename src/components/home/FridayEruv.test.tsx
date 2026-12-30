@@ -81,7 +81,7 @@ describe('the eruv on the Friday card', () => {
     show()
     const line = await screen.findByTestId('today-eruv')
     expect(line).toHaveTextContent(/^Center City EruvUp for this ShabbosFrom the eruv’s website$/)
-    expect(line).toHaveAttribute('href', '/philly/eruv?item=center-city')
+    expect(line).toHaveAttribute('href', '/philly/eruv/center-city-eruv-center')
   })
 
   it('the nearest has only a hotline: its number, not a status', async () => {

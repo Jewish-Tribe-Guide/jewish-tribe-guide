@@ -1,8 +1,7 @@
 'use client'
 
-import { useSlideOnce } from '@/lib/useSlideOnce'
 import type { HostedEditor } from './ListingEditor'
-import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, selectValues, type CategoryConfig } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
@@ -23,6 +22,8 @@ import { badgeOrderByShare, isVouchedFor } from '@/lib/listingRow'
 import MinyanimView from './MinyanimView'
 import { useAddHere } from '@/lib/addHere'
 import { useIsMobile, useMeasuredIsMobile } from '@/lib/useIsMobile'
+import { usePlaceSlide } from '@/lib/navTransitions'
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import { useScrollShowHide, useSetScreenHeader } from '@/lib/headerVisibility'
 import { foundFor, namedElsewhere, searchAsk } from '@/lib/askSearch'
 import ElsewhereList from './ElsewhereList'
@@ -33,7 +34,6 @@ import { itemCounts, itemFields, listingItems } from '@/lib/itemFilter'
 import { itemName } from '@/lib/itemNames'
 import { learnFrom } from '@/lib/askReader'
 import { useLearnAfterPause } from '@/lib/useLearnAfterPause'
-import type { ListingOnwardSource } from './listingOnward'
 import ListingColumn from './ListingColumn'
 import UpvoteButton from './UpvoteButton'
 import { useActiveCommunity, useOptionalCommunitySlug, useContributions, useCommunityTimezone } from '@/lib/communityContext'
@@ -45,8 +45,7 @@ import { hostFieldsOf, readHost, whenFieldOf } from '@/lib/whenField'
 import MinyanSwitch from './MinyanSwitch'
 import { WalkOnMapContext } from './walkOnMap'
 import RowLookSwitch from './RowLookSwitch'
-import { routes } from '@/lib/routes'
-import { canGoBackOnSite } from '@/lib/backOnSite'
+import { backOr } from '@/lib/backOnSite'
 import { ui } from '@/lib/uiConfig'
 import { useCategories } from '@/lib/useCategories'
 import { getCategoryColor } from '@/lib/categoryColor'
@@ -54,7 +53,7 @@ import dynamic from 'next/dynamic'
 import { tellUsPlaceholder } from '@/lib/tellUs'
 import SearchAnnouncer from '@/components/SearchAnnouncer'
 
-import { LISTING_STEP, type ParamsOpts } from './directoryAddress'
+import type { ParamsOpts } from './directoryAddress'
 export type { ParamsOpts } from './directoryAddress'
 import { useDirectorySearch } from './useDirectorySearch'
 import { useMinyanimView } from './useMinyanimView'
@@ -74,7 +73,6 @@ import BoardMinyanSheet from './BoardMinyanSheet'
 import { AreaMap, useWide } from './CategoryMap'
 import MapBoundary from '@/components/map/MapBoundary'
 import { sheetFilters } from './sheetFilters'
-import { rowExpanded } from './rowExpanded'
 import DirectoryList from './DirectoryList'
 import { useMinyanQuestion } from './useMinyanQuestion'
 import { useSortChoice } from './useSortChoice'
@@ -90,14 +88,22 @@ type Props = {
   anchorLabel?: string
   /** When true and no anchorLabel, prompt the visitor to set their location. */
   addressPrompt?: boolean
-  /** A listing to mount already expanded (restored after returning from a form). */
-  reopenItemId?: string | null
-  /** The listing this page's own link names (/philly/food/judah-…), as
-   *  opposed to a `?item=` reopening one. On a phone it's a page of its own
-   *  until closed; on any screen, closing it takes the address back to the
-   *  category's, so a reload doesn't bring it back. */
-  linkedItemId?: string | null
-  /** The search that found `reopenItemId` elsewhere (the home search, as
+  /** The place that is open: its page on a phone, the list's column on a
+   *  computer. The category's page takes it from the address (SlugScreen),
+   *  and opens and closes a place by going to its address and leaving it
+   *  (`onOpenItem`, `onCloseItem`). Left out (the admin's preview of a
+   *  page, which has no address of its own), the screen keeps it itself. */
+  openItemId?: string | null
+  /** `push`: a place opened from the list, an entry Back undoes.
+   *  `replace`: one place stepped to from another (‹ ›, the places near
+   *  it), so Back doesn't walk back through every place read. */
+  onOpenItem?: (item: DirectoryResource, how: OpenHow) => void
+  /** Each place's own address: a row is a link to it, and a tap on one
+   *  is that link's navigation, not `onOpenItem`'s. */
+  placeHref?: (item: DirectoryResource) => string
+  /** Back to the list from the open place. */
+  onCloseItem?: () => void
+  /** The search that found the open place elsewhere (the home search, as
    *  `?match=`). Doesn't filter this list; only marks, in that listing,
    *  what the search matched. */
   reopenMatch?: string | null
@@ -152,7 +158,9 @@ type Props = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, reopenItemId, linkedItemId = null, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, addAsked = false, onAddTaken, onEdit, onParamsChange }: Props) {
+export type OpenHow = 'push' | 'replace'
+
+export default function GenericDirectory({ category, items, anchorLabel, addressPrompt, openItemId: openItemIdGiven, onOpenItem, placeHref, onCloseItem, reopenMatch = null, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, addAsked = false, onAddTaken, onEdit, onParamsChange }: Props) {
   // Hands the shared header this screen's own title + "up" handler — on
   // mobile, SiteHeader shows "‹ {category.pluralLabel}" in place of the site
   // name while this is mounted, and reverts automatically on unmount (see
@@ -161,17 +169,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // visitor drilled into, never the home grid itself. Called further down,
   // once it's known whether a listing is this screen (a phone, from a link).
 
-  // Which card currently has its listing open — the desktop column or the
-  // mobile sheet. On a phone the floating Add button steps aside while it's
-  // up: the listing's own row (Suggest an edit, its overflow) passes under
-  // it as the sheet scrolls. On desktop nothing passes under it, so it stays
-  // (Oct 6: "not seeing the add button"), for adding anything; the listing
-  // itself is Suggest an edit's, which opens the box about it
-  // (ListingEditBar, via TellAboutContext).
-  // A listing's own link starts open, so its page is what's first painted;
-  // its row opening it after the page loaded painted the whole list first
-  // (the user, Nov 22; e2e/first-paint.spec.ts).
-  const [openDialogItemId, setOpenDialogItemId] = useState<string | null>(linkedItemId)
+  // The place that is open, from the address; kept here only where there
+  // is no address to say (see `openItemId`).
+  const [ownOpenId, setOwnOpenId] = useState<string | null>(null)
+  const openItemId = openItemIdGiven !== undefined ? openItemIdGiven : ownOpenId
   // Drives the "Open now" filter below. Without it the filter answers for the
   // moment the page rendered, so a list narrowed to what's open at 4pm still
   // shows those places at 10pm. Null until the page has hydrated (see
@@ -278,7 +279,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const { controlsSentinelRef, controlsStuck } = useControlsStuck(isMobile)
   const { setItemRowRef, controlsRef, listingColumnRef, scrollItemIntoViewWhenSettled } = useRowScroller()
 
-  const { cardRefs, setCardRef, openCardIdsRef } = useListingCards({ reopenItemId, scrollItemIntoViewWhenSettled })
+  useListingCards({ scrollItemIntoViewWhenSettled })
 
   // On the Minyanim tab, what's typed narrows the minyanim (MinyanimView,
   // the user's note 4): it isn't a search of the shuls, nor a question for
@@ -344,15 +345,14 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const askMatches = todayMatches
   const matchesSearch = (item: DirectoryResource) => elsewhere.length === 0 && (askMatches === null || askMatches.has(item.id))
   // A listing opened from the home search: what that search matched in it.
-  // Until that listing is closed — reopened later, it's just the listing.
-  const [closedMatchFor, setClosedMatchFor] = useState<string | null>(null)
-  const reopenKey = reopenItemId && reopenMatch ? `${reopenItemId}\n${reopenMatch}` : null
+  // While the address says so (`?match=`): opened again from the list,
+  // it's just the listing.
   const reopenFound = useMemo(() => {
-    const reopened = reopenKey && items.find((i) => i.id === reopenItemId)
+    const reopened = reopenMatch && openItemId ? items.find((i) => i.id === openItemId) : null
     if (!reopened || !reopenMatch) return null
     const result = searchAsk([reopened], [category], reopenMatch, { categoryId: category.id })
     return result.hits[0] ? foundFor(result.hits[0], result) : null
-  }, [reopenKey, reopenItemId, reopenMatch, items, category])
+  }, [openItemId, reopenMatch, items, category])
   // Ticked in Has, the items say why each listing is in the list
   // ("Challah · sometimes"), as a search for them would.
   const hasChosen = Object.entries(hasFilters).filter(([, v]) => v.length > 0)
@@ -363,7 +363,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     return its.length ? { terms: [], items: its, fields: [] } : null
   }
   const foundOn = (item: DirectoryResource) =>
-    askMatches?.get(item.id) ?? hadItems(item) ?? (item.id === reopenItemId && closedMatchFor !== reopenKey ? reopenFound : null)
+    askMatches?.get(item.id) ?? hadItems(item) ?? (item.id === openItemId ? reopenFound : null)
 
   const filtered = filterDirectory(items, {
     matchesSearch,
@@ -395,24 +395,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     const index = shownItems.findIndex((i) => i.id === fromId)
     const target = shownItems[index + direction]
     if (index === -1 || !target) return
-    cardRefs.current.get(fromId)?.close()
-    cardRefs.current.get(target.id)?.open()
-    // Settle-aware, not a one-shot scrollItemIntoView — a row's own listing
-    // photo can still be loading when this fires, and an image with no
-    // reserved aspect ratio grows the row (and everything below it) once it
-    // arrives. A scroll measured against the shorter, image-not-yet-loaded
-    // layout overshoots once that settles: the target ends up further down
-    // than where this scrolled to, with the top of it — often most of it —
-    // above the viewport instead of visible.
-    //
-    // 'instant', not 'smooth' — confirmed live (with the computer's old
-    // listing dialog): closing one card and opening the next's mutates enough DOM in the same moment that
-    // Chrome cancels an in-flight 'smooth' scrollTo outright, snapping the
-    // page back to wherever it started (scrollY 0 in testing) rather than
-    // reaching the target at all. An animated scroll can't survive a
-    // concurrent modal swap; a synchronous one isn't vulnerable to being
-    // cancelled mid-flight because there's no "mid-flight" for it to be in.
-    scrollItemIntoViewWhenSettled(target.id, 'instant')
+    openPlace(target, 'replace')
   }
 
   // Log searches that match no listing in this category — by the search text
@@ -487,13 +470,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // ── Groups (see listGroups.ts) ──
   // Never a search's results: those are one list, best first.
   const grouping = typed ? null : groupListings(filtered, category, now, today)
-  const { revealedId, setRevealedId, setReopenClosedId, isGroupOpen, toggleGroup } = useGroupOpenness({
+  const { setRevealedId, isGroupOpen, toggleGroup } = useGroupOpenness({
     communitySlug,
     categoryId: category.id,
     openNow,
     boolFilters,
     selectFilters,
-    reopenItemId,
+    openItemId,
     activeFilterCount,
   })
   // ── What each row says (see listingRow.ts) ──
@@ -537,9 +520,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // A line in that card opens its shul, as next/previous does, and opens
   // the closed group it sits in until it's closed again.
   const openListing = (id: string) => {
+    const item = items.find((i) => i.id === id)
+    if (!item) return
     setRevealedId(id)
-    cardRefs.current.get(id)?.open()
-    scrollItemIntoViewWhenSettled(id, 'instant')
+    openPlace(item, columnItem ? 'replace' : 'push')
   }
 
   const { community: activeCommunity } = useActiveCommunity()
@@ -661,65 +645,80 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     scrollItemIntoViewWhenSettled,
   })
 
-  // ── A listing opened on desktop takes the list's column (ListingColumn) ──
-  // The list stays mounted underneath, hidden, so its cards (and what's
-  // open or scrolled) are where they were when Back brings it back.
-  // A listing someone arrived at from a link is, on a phone, a page of its
-  // own rather than a sheet over a list they never saw: the listing this
-  // page was first opened with, until it's closed (agreed Sep 30). Opened
-  // from the list, a listing is the sheet as always.
-  const [pagedItemId, setPagedItemId] = useState<string | null>(linkedItemId)
-  // A phone's listing page opened from the list, and where the list was
-  // scrolled to when it opened (see onRowExpanded).
-  const listPageRef = useRef<{ id: string; scrollY: number } | null>(null)
-  const restoreScrollRef = useRef<number | null>(null)
-  const scrollTopRef = useRef(false)
-  const hostedId = openDialogItemId && (!isMobile || openDialogItemId === pagedItemId) ? openDialogItemId : null
-  const columnItem = hostedId ? (items.find((i) => i.id === hostedId) ?? null) : null
+  // ── The open place takes the list's place ──
+  // On a computer it has the list's column, the map still beside it; on a
+  // phone it is the screen (the user, Dec 15; job 18). Either way the list
+  // stays mounted underneath, hidden, so its rows, its search and its
+  // Filters are as they were when the place is left.
+  const columnItem = openItemId ? (items.find((i) => i.id === openItemId) ?? null) : null
   const phonePage = isMobile && !!columnItem
-  // A place opened from the list slides in on a phone, and the list
-  // slides back in when it's left (Dec 29). Not a place the page opened
-  // on (its own link, a reload): there was no list to come from. So the
-  // list counts as seen only while the address names no place: a page
-  // opening on `?item=` has no place drawn for its first moment, and
-  // taking that for the list slid the place in on a reload (and moved the
-  // page under a test that had measured where it was; the full run,
-  // Dec 29).
-  const [listSeen, setListSeen] = useState(false)
-  if (isMobile && !columnItem && !reopenItemId && !linkedItemId && !listSeen) setListSeen(true)
-  // The list's slide back in, once, as a place is left.
+  const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
+  const placeSlide = usePlaceSlide(phonePage)
+  // The list slides back in from the left when a phone's place is left,
+  // once (useSlideOnce). Its own class, not the transition the place came
+  // in by: the browser's Back is drawn at once, outside any transition, so
+  // there is nothing for a view transition to run on.
   const listReturn = useSlideOnce()
   const [wasPhonePage, setWasPhonePage] = useState(false)
   if (phonePage !== wasPhonePage) {
     setWasPhonePage(phonePage)
-    if (!phonePage && listSeen) listReturn.slide()
+    if (!phonePage && isMobile) listReturn.slide()
   }
-  const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
-  // Arriving with `?item=` (a reload, Forward after one, the home search's
-  // answer): on a phone that listing is a page as well, not a sheet.
-  useEffect(() => {
-    if (!isMobile || !openDialogItemId || openDialogItemId === pagedItemId) return
-    if (new URLSearchParams(window.location.search).get('item') !== openDialogItemId) return
-    if (listPageRef.current?.id === openDialogItemId) return
-    listPageRef.current = { id: openDialogItemId, scrollY: 0 }
-    scrollTopRef.current = true
-    setPagedItemId(openDialogItemId)
-  }, [isMobile, openDialogItemId, pagedItemId])
-  // Before paint, so neither the page nor the list shows at the other's
+  // Where a phone's list was scrolled to when a place was opened from it,
+  // put back when the place is left; and whether the place just opened
+  // starts at its top (not one come back to by Back or Forward, which the
+  // browser puts where it was).
+  const listScrollRef = useRef<number | null>(null)
+  const toTopRef = useRef(false)
+  // A place is about to open: what a phone keeps of the moment.
+  const opening = () => {
+    if (!isMobile) return
+    if (!columnItem) listScrollRef.current = window.scrollY
+    toTopRef.current = true
+  }
+  const openPlace = (item: DirectoryResource, how: OpenHow) => {
+    opening()
+    if (openItemIdGiven !== undefined) onOpenItem?.(item, how)
+    else setOwnOpenId(item.id)
+  }
+  // A row with an address is a link, and its own navigation opens it.
+  const rowsAreLinks = openItemIdGiven !== undefined && !!placeHref
+  const closePlace = () => {
+    if (openItemIdGiven !== undefined) onCloseItem?.()
+    else setOwnOpenId(null)
+  }
+  // Before paint, so neither the place nor the list shows at the other's
   // scroll for a frame.
   useLayoutEffect(() => {
-    if (phonePage && scrollTopRef.current) {
-      scrollTopRef.current = false
+    if (phonePage && toTopRef.current) {
+      toTopRef.current = false
       window.scrollTo(0, 0)
-    } else if (!phonePage && restoreScrollRef.current !== null) {
-      window.scrollTo(0, restoreScrollRef.current)
-      restoreScrollRef.current = null
+    } else if (!phonePage && listScrollRef.current !== null) {
+      window.scrollTo(0, listScrollRef.current)
+      listScrollRef.current = null
     }
-  }, [phonePage])
+  }, [phonePage, openItemId])
+  // On a computer: opened far down a long list, the place is brought to
+  // the top of its column; left, its row is found again and outlined for
+  // a moment.
+  const lastOpenRef = useRef<string | null>(null)
+  const onOpenChanged = useEffectEvent(() => {
+    const was = lastOpenRef.current
+    lastOpenRef.current = openItemId
+    if (was === openItemId) return
+    // A phone's list is put back where it was (above); a place come to by
+    // its link and left for the list has its group opened.
+    if (isMobile) {
+      if (was && !openItemId) setRevealedId(was)
+      return
+    }
+    if (openItemId) return scrollItemIntoViewWhenSettled(openItemId, 'instant')
+    if (was) findRow(was)
+  })
+  useEffect(() => onOpenChanged(), [openItemId])
   // Tell us (tracker 115, boards P1, D1): the page's own box, which knows
   // the category, and the listing open on it, which comes along (L2).
-  const shownItem = openDialogItemId ? (items.find((i) => i.id === openDialogItemId) ?? null) : null
-  const tellUs = () => (shownItem ? tellAbout(shownItem) : tellWrite())
+  const tellUs = () => (columnItem ? tellAbout(columnItem) : tellWrite())
   useAddHere(canAdd, tellUs)
   // A link asked for Add (`?form=create`): the box opens on "Add to
   // <page>", once, and the ask leaves the address so Back from the box
@@ -736,103 +735,34 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // first paint was the computer's column under the list's photo and
   // search (the user, Nov 22; e2e/first-paint.spec.ts).
   const measuredMobile = useMeasuredIsMobile()
-  const linkedUnmeasured = measuredMobile === null && !!columnItem && columnItem.id === pagedItemId
-  // Another listing in its place: the one being read closes, the other
-  // opens (its closed group too), and the page comes back up to the top of
-  // the column if it had scrolled past it.
-  const switchListing = (fromId: string, toId: string) => {
+  const linkedUnmeasured = measuredMobile === null && !!columnItem
+  // Another place in its place (the places near it, a pin on the map
+  // beside it): it takes the open one's entry, and its closed group opens.
+  const switchListing = (toId: string) => {
+    const item = items.find((i) => i.id === toId)
+    if (!item) return
     setRevealedId(toId)
-    cardRefs.current.get(fromId)?.close()
-    cardRefs.current.get(toId)?.open()
-    scrollItemIntoViewWhenSettled(toId, 'instant')
+    openPlace(item, 'replace')
   }
-  // Back to the list, at the row just read, outlined for a moment. On a
-  // phone that was the listing's own page, and from now on listings open
-  // as sheets over the list.
-  // Closes the listing whether or not its row is on screen: on the
-  // Minyanim tab there are no shul rows, and closing through the row alone
-  // left the listing stuck open (found Oct 2).
-  const closeOpenListing = (id: string) => {
-    releaseListPage(listPageRef, restoreScrollRef, id)
-    cardRefs.current.get(id)?.close()
-    setOpenDialogItemId((prev) => (prev === id ? null : prev))
-    // An editor the address names goes with the listing: arrived at mid-edit
-    // there is no entry of its own to step back over (Nov 19).
-    const editing = new URLSearchParams(window.location.search).has('editing')
-    onParamsChange?.({ item: null, match: null, ...(editing ? { editing: null } : {}) }, { replace: true })
-    setPagedItemId(null)
-    // Closing the listing the address names: the address becomes the
-    // category's, as it would have been had it been opened from the list.
-    //
-    // Written so Next's router learns it. Next patches replaceState, but
-    // treats a call whose state carries its own `__NA` mark as its own and
-    // passes it straight through, so handing it `window.history.state` left
-    // the router holding the listing's address, and its next commit (a
-    // refresh on coming back to the app, or anything just after the tap)
-    // wrote the listing's back (Nov 17). Without the mark, Next copies its
-    // state in and moves its own address to this one, with no navigation:
-    // the list stays as it is. The other keys (a `step`) are kept.
-    if (id === linkedItemId && window.location.pathname !== routes.slug(activeCommunity.slug, category.id)) {
-      const state: Record<string, unknown> = { ...window.history.state }
-      delete state.__NA
-      window.history.replaceState(state, '', routes.slug(activeCommunity.slug, category.id) + window.location.search)
-    }
-  }
-  const closeColumn = (id: string) => {
-    // Opened from the page, it's a step (below): take it back, and the
-    // popstate listener closes it, so Forward doesn't reopen it.
-    if ((window.history.state as { step?: string } | null)?.step === LISTING_STEP) {
-      window.history.back()
-      return
-    }
-    closeOpenListing(id)
-    findRow(id)
-  }
-  // Back and Forward: the address says whether the Minyanim view is open,
-  // and on a computer whether a listing is (Oct 6). Next re-renders on
-  // popstate before this runs, so it reads the address, not its props.
+  // Back to the list.
+  const closeColumn = () => closePlace()
+  // Back and Forward: the address says whether the Minyanim view is open.
+  // Next re-renders on popstate before this runs, so it reads the address,
+  // not its props. (Which place is open is the route's, and needs nothing
+  // here.)
   const onPop = useEffectEvent(() => {
-    const params = new URLSearchParams(window.location.search)
-    setMinyanimViewOn(params.get('davening') === '1')
-    // A listing at its own address (/philly/synagogue/mekor-…) has no
-    // ?item: Back from a sheet over it (Edit, a day of its minyanim) lands
-    // on that address and the listing stays (Dec 16: it closed, and the
-    // address became the category's).
-    const ownAddress = hostedId === linkedItemId && window.location.pathname !== routes.slug(activeCommunity.slug, category.id)
-    if (hostedId && !isMobile && !params.get('item') && !ownAddress) {
-      closeOpenListing(hostedId)
-      findRow(hostedId)
-    }
-    // A phone's page opened from the list: Back closes it, and the list
-    // comes back as it was.
-    if (isMobile && listPageRef.current && params.get('item') !== listPageRef.current.id) {
-      closeOpenListing(listPageRef.current.id)
-    }
-    // A phone's sheet, Back from its step (Nov 18).
-    if (isMobile) {
-      for (const id of [...openCardIdsRef.current]) {
-        if (id !== params.get('item') && id !== pagedItemId) cardRefs.current.get(id)?.close()
-      }
-    }
+    setMinyanimViewOn(new URLSearchParams(window.location.search).get('davening') === '1')
   })
   useEffect(() => {
     const listener = () => onPop()
     window.addEventListener('popstate', listener)
     return () => window.removeEventListener('popstate', listener)
   }, [])
-  // A phone's listing page, opened by its own address (from search, the
-  // map, home's Right now, Saved): ‹ goes back to where the visitor was, as
-  // an app's does, the search with its typing still in it (Dec 14). Opened
-  // from outside the site (a shared link), there's nothing of ours behind
-  // it, and ‹ goes up to the list.
-  const backFromListing = (id: string) => {
-    const step = (window.history.state as { step?: string } | null)?.step === LISTING_STEP
-    if (!step && id === linkedItemId && canGoBackOnSite()) {
-      window.history.back()
-      return
-    }
-    closeColumn(id)
-  }
+  // A phone's place: ‹ goes back to where the visitor was, as an app's
+  // does (the list, or the search with its typing still in it, Dec 14).
+  // Opened from outside the site (a shared link), there's nothing of ours
+  // behind it, and ‹ goes up to the list.
+  const backFromListing = backOr(closePlace)
   // The header's back arrow: home, or from a listing's own page, back (or
   // the list); in the Minyanim view, which it names, Synagogues (Oct 6: it
   // was a second "‹ Synagogues" under the header).
@@ -843,7 +773,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   useSetScreenHeader(
     true,
     editingPage ? editingPage.title : category.pluralLabel,
-    editingPage ? editingPage.back : phonePage && columnItem ? () => backFromListing(columnItem.id) : minyanimView ? closeMinyanimView : onUp,
+    editingPage ? editingPage.back : phonePage && columnItem ? backFromListing : minyanimView ? closeMinyanimView : onUp,
     { named: phonePage && !editingPage, task: !!editingPage },
   )
   // A computer's opened listing. It had the top of the page (Oct 6, B), and
@@ -854,37 +784,8 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   // to the list: a search over a listing would narrow a list no one can see.
   const deskListing = !!columnItem && !phonePage
 
-  // From a list, a place opens as its own page (the user, Dec 15; job
-  // 18): on a phone, a tapped row's listing takes the screen as the
-  // listing's own link does, at the top, and Back brings the list back
-  // where it was, its search and filters untouched (the list stays
-  // mounted, hidden, under the page). The map keeps its sheet.
-  const onRowExpanded = (item: DirectoryResource, expanded: boolean) => {
-    if (isMobile && expanded && item.id !== pagedItemId) {
-      holdListPage(listPageRef, scrollTopRef, item.id)
-      setPagedItemId(item.id)
-    }
-    openRow(item, expanded)
-  }
-  // The linked listing's first opening since the route named it
-  // (rowExpanded's `arriving`): once per listing the route names.
-  const arrivedForRef = useRef<string | null>(null)
-  const openRow = (item: DirectoryResource, expanded: boolean) => {
-    const arriving = expanded && !!linkedItemId && item.id === linkedItemId && arrivedForRef.current !== linkedItemId
-    if (arriving) arrivedForRef.current = linkedItemId
-    return rowExpandedWith(item, expanded, arriving)
-  }
-  const rowExpandedWith = (item: DirectoryResource, expanded: boolean, arriving: boolean) =>
-    rowExpanded(item, expanded, { openCardIdsRef, isMobile, linkedItemId, arriving, activeCommunity, category, onParamsChange, hostedId, pagedItemId, reopenItemId, revealedId, setRevealedId, setClosedMatchFor, reopenKey, setReopenClosedId, setOpenDialogItemId })
-
-  // An opened listing's last part: the places near it in the list as it's
-  // filtered now, and the way back to all of them (ListingView's onward).
-  const onwardSource: ListingOnwardSource = {
-    items: filtered,
-    place: (item) => rowPlaces.get(item.id) ?? null,
-    open: openListing,
-    allLabel: `See all ${items.length} in ${category.pluralLabel}`,
-  }
+  // An opened place's last part ends with the way back to all of them.
+  const allLabel = `See all ${items.length} in ${category.pluralLabel}`
 
   // The listing column's props: a phone's page, or a computer's column.
   const columnProps = columnItem && {
@@ -904,13 +805,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     onward: {
       items: filtered,
       place: (i: DirectoryResource) => rowPlaces.get(i.id) ?? null,
-      onOpen: (other: DirectoryResource) => switchListing(columnItem.id, other.id),
-      seeAll: { label: onwardSource.allLabel, onClick: () => closeColumn(columnItem.id) },
+      onOpen: (other: DirectoryResource) => switchListing(other.id),
+      seeAll: { label: allLabel, onClick: closeColumn },
     },
     // "‹ All 71 places", across from "2 of 71": the title is on the
     // photo right above it, so "‹ Food" said it twice (Nov 15).
     backLabel: minyanimView ? minyanimTitle : `All ${shownItems.length} ${shownItems.length === 1 ? 'place' : 'places'}`,
-    onBack: () => closeColumn(columnItem.id),
+    onBack: closeColumn,
     position: { index: Math.max(0, shownIndex.get(columnItem.id) ?? 0), total: shownItems.length },
     onStep: (direction: 1 | -1) => navigateFromCard(columnItem.id, direction),
     alone: !mapBeside,
@@ -1028,7 +929,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             CategoryAsk). */}
         {/* Into the search goes back to the list; Tell us and Set
             location beside it keep the listing (Tell us is about it). */}
-        <div onFocusCapture={deskListing ? (e) => { if (!(e.target as Element).closest('[data-testid="category-top-actions"]')) closeColumn(columnItem.id) } : undefined}>
+        <div onFocusCapture={deskListing ? (e) => { if (!(e.target as Element).closest('[data-testid="category-top-actions"]')) closeColumn() } : undefined}>
           {/* The search, with Set location and Tell us across from it on
               a computer, where the home has them (board P5). */}
           <div className={`desktop:flex desktop:items-start desktop:gap-4 ${headingInToolbar ? '' : 'desktop:mb-[6px]'}`}>
@@ -1067,7 +968,11 @@ export default function GenericDirectory({ category, items, anchorLabel, address
       <div ref={splitRef} className={mapBeside ? 'group/split lg:grid lg:items-start' : undefined} style={mapBeside ? splitStyle : undefined}>
       <div className="min-w-0">
       {columnItem && (
-        <div ref={listingColumnRef}>
+        // A phone's place slides in over its list and out again
+        // (usePlaceSlide): it is put in and taken out by a change of
+        // address, which is what a view transition runs on.
+        <ViewTransition {...placeSlide}>
+        <div ref={listingColumnRef} data-testid="place-slide">
           {/* Each shul's next minyan, for the listing's status and the
               shuls near it, as the list has. */}
           <NextMinyans enabled={hasMinyanim} items={items}>
@@ -1081,14 +986,13 @@ export default function GenericDirectory({ category, items, anchorLabel, address
               </div>
             </>
           ) : (
-            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} slideIn={phonePage && listSeen} />
+            <ListingColumn phone={phonePage} {...columnProps!} onEditor={phonePage ? setPageEditor : undefined} />
           )}
           </NextMinyans>
         </div>
+        </ViewTransition>
       )}
-      {/* Shown again after a place, it slides back in on a phone, once
-          (useSlideOnce). */}
-      <div hidden={!!columnItem} data-testid="list-under-place" className={isMobile && listReturn.sliding ? 'slide-in-back' : undefined} onAnimationEnd={listReturn.onAnimationEnd}>
+      <div hidden={!!columnItem} data-testid="list-under-place" className={listReturn.sliding ? 'slide-in-back' : undefined} onAnimationEnd={listReturn.onAnimationEnd}>
       {/* A page of areas, on a phone or a narrow window: its map above the
           list, a little shorter than the Eruv page's was (board P3). */}
       {areas && !wide && (
@@ -1147,7 +1051,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
         <DirectoryList
           hasMinyanim={hasMinyanim}
           items={items}
-          onwardSource={onwardSource}
           sections={sections}
           closed={grouping?.closed}
           flat={flat}
@@ -1155,9 +1058,6 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           mapBeside={mapBeside}
           highlight={highlight}
           flashId={flashId}
-          setCardRef={setCardRef}
-          isMobile={isMobile}
-          pagedItemId={pagedItemId}
           category={category}
           rowPlaces={rowPlaces}
           omitKey={omitKey}
@@ -1167,10 +1067,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
           byPopular={byPopular}
           liveCount={liveCount}
           rowLook={rowLook}
-          reopenItemId={reopenItemId}
           foundOn={foundOn}
-          onRowExpanded={onRowExpanded}
-          onVote={(item, c) => setVoteCounts((prev) => ({ ...prev, [item.id]: c }))}
+          placeHref={rowsAreLinks ? placeHref : undefined}
+          onOpen={(item) => (rowsAreLinks ? opening() : openPlace(item, 'push'))}
         />
       )}
       {/* A link an admin set for what this guide doesn't list ("Other
@@ -1198,18 +1097,21 @@ export default function GenericDirectory({ category, items, anchorLabel, address
             highlight: highlight,
             selectedId: columnItem?.id ?? null,
             walk: columnItem && mapOnScreen ? walkShown : null,
-            onSelect: columnItem ? (id) => switchListing(columnItem.id, id) : findRow,
+            onSelect: columnItem ? switchListing : findRow,
             onHide: () => setMapHidden(true),
             fullMapHref: fullMapHref,
           }}
         />
       )}
-      {minyanimView && <BoardMinyanSheet openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} />}
+      {/* The board's own box, not a place's: a shul opened from the board is
+          drawn over it now, and a day on the shul's page is in the address
+          the same way (`?sheet=minyan/…`). */}
+      {minyanimView && !columnItem && <BoardMinyanSheet openKey={openMinyan} items={filtered} category={category} onClose={() => setOpenMinyan(null)} />}
       </div>
       </div>
       </div>
 
-      {filtered.length > 0 && !openDialogItemId && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
+      {filtered.length > 0 && !columnItem && !minyanimView && <RowLookSwitch look={rowLook} onChange={setRowLook} />}
 
       {/* No Tell us floats over an open listing on a phone: it's in the
           header (the user, Dec 11: "we also don't need tell us in the
@@ -1268,18 +1170,4 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     </WalkOnMapContext.Provider>
     </TellAboutContext.Provider>
   )
-}
-
-/** A phone's listing page closing: where the list was scrolled to, kept
- *  for the layout effect that puts it back. */
-function releaseListPage(page: { current: { id: string; scrollY: number } | null }, restore: { current: number | null }, id: string) {
-  if (page.current?.id !== id) return
-  restore.current = page.current.scrollY
-  page.current = null
-}
-/** A phone's listing page opening from the list: the list's scroll, kept
- *  from the first page of a run (one place's onward link to the next). */
-function holdListPage(page: { current: { id: string; scrollY: number } | null }, toTop: { current: boolean }, id: string) {
-  page.current = { id, scrollY: page.current?.scrollY ?? window.scrollY }
-  toTop.current = true
 }

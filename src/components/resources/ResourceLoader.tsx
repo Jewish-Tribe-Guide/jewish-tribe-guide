@@ -6,7 +6,7 @@ import type { CategoryConfig } from '@/lib/categories'
 import { withMilesFromAddress, withMilesFromCenter } from '@/lib/listingTravel'
 import { useActiveCommunity } from '@/lib/communityContext'
 import { useOptionalLocation } from '@/lib/locationContext'
-import GenericDirectory, { type ParamsOpts } from './GenericDirectory'
+import GenericDirectory, { type OpenHow, type ParamsOpts } from './GenericDirectory'
 import UpButton from '@/components/UpButton'
 
 type Props = {
@@ -19,11 +19,13 @@ type Props = {
    *  hospital that there is no kosher grocery near them. */
   items: DirectoryResource[] | null
   anchor: DirectoryAnchor
-  /** When returning from a form, re-expand this listing's card. */
-  reopenItemId?: string | null
-  /** The listing the page's own link named — see GenericDirectory's. */
-  linkedItemId?: string | null
-  /** The search that found `reopenItemId` — see GenericDirectory's own doc. */
+  /** The open place, and how it is opened and closed — see
+   *  GenericDirectory's own doc. */
+  openItemId?: string | null
+  onOpenItem?: (item: DirectoryResource, how: OpenHow) => void
+  placeHref?: (item: DirectoryResource) => string
+  onCloseItem?: () => void
+  /** The search that found the open place — see GenericDirectory's own doc. */
   reopenMatch?: string | null
   /** Pre-fill the directory's search box (from a landing "Places" result). */
   initialSearch?: string
@@ -53,7 +55,7 @@ type Props = {
 
 // Every category renders via the generic, hint-driven card renderer (badges,
 // filters, kosher-item tags + search, and upvotes — all from category config).
-export default function ResourceLoader({ category, items, anchor, reopenItemId, linkedItemId, reopenMatch, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, upLabel = 'All resources', addAsked, onAddTaken, onEdit, onParamsChange }: Props) {
+export default function ResourceLoader({ category, items, anchor, openItemId, onOpenItem, placeHref, onCloseItem, reopenMatch, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, upLabel = 'All resources', addAsked, onAddTaken, onEdit, onParamsChange }: Props) {
   const title = category.pluralLabel
 
   // Extract a stable dep from the anchor object (anchor itself is re-created
@@ -117,6 +119,6 @@ export default function ResourceLoader({ category, items, anchor, reopenItemId, 
   const addressPrompt = !anchor.label && category.hasAddress !== false
 
   return (
-    <GenericDirectory category={category} items={withDistance} anchorLabel={anchorLabel} addressPrompt={addressPrompt} reopenItemId={reopenItemId} linkedItemId={linkedItemId} reopenMatch={reopenMatch} initialSearch={initialSearch} initialOpenNow={initialOpenNow} initialFilters={initialFilters} openMinyanimView={openMinyanimView} initialDaveningDay={initialDaveningDay} initialDaveningTime={initialDaveningTime} onUp={onUp} addAsked={addAsked} onAddTaken={onAddTaken} onEdit={onEdit} onParamsChange={onParamsChange} />
+    <GenericDirectory category={category} items={withDistance} anchorLabel={anchorLabel} addressPrompt={addressPrompt} openItemId={openItemId} onOpenItem={onOpenItem} placeHref={placeHref} onCloseItem={onCloseItem} reopenMatch={reopenMatch} initialSearch={initialSearch} initialOpenNow={initialOpenNow} initialFilters={initialFilters} openMinyanimView={openMinyanimView} initialDaveningDay={initialDaveningDay} initialDaveningTime={initialDaveningTime} onUp={onUp} addAsked={addAsked} onAddTaken={onAddTaken} onEdit={onEdit} onParamsChange={onParamsChange} />
   )
 }

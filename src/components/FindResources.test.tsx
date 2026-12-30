@@ -83,15 +83,6 @@ describe('FindResources — the Eruv page (board P1, Nov 30)', () => {
     renderWithProviders(<FindResources view="eruv-information" listings={[center]} anchor={anchor} onUp={vi.fn()} />, { content: { categories: [eruvPage] } })
     expect(screen.getByText('ResourceLoader')).toBeInTheDocument()
   })
-
-  // A saved eruv, an old suggestion's link: ?item=center-city, the id it
-  // had before it was a listing.
-  it('a link naming an eruv by its old id opens its listing', () => {
-    renderWithProviders(<FindResources view="eruv-information" listings={[center]} anchor={anchor} searchItem="center-city" onUp={vi.fn()} />, {
-      content: { categories: [eruvPage] },
-    })
-    expect(screen.getByText('ResourceLoader (reopenItemId=cc-uuid)')).toBeInTheDocument()
-  })
 })
 
 describe('FindResources — curated (non-category) views', () => {
@@ -143,7 +134,7 @@ describe('FindResources — a real listing category', () => {
     expect(screen.queryByText('Add asked: take it')).not.toBeInTheDocument()
   })
 
-  it('opening Edit shows the form immediately and reports ?form=edit&item=l1 via onParamsChange with replace: true', async () => {
+  it('opening Edit shows the form immediately and reports ?form=edit via onParamsChange with replace: true', async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
@@ -153,7 +144,7 @@ describe('FindResources — a real listing category', () => {
 
     await user.click(screen.getByText('Edit l1'))
 
-    expect(onParamsChange).toHaveBeenCalledWith({ form: 'edit', item: 'l1' }, { replace: true })
+    expect(onParamsChange).toHaveBeenCalledWith({ form: 'edit' }, { replace: true })
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
   })
 
@@ -167,12 +158,12 @@ describe('FindResources — a real listing category', () => {
   it('closes an open Edit form when searchForm goes back to null via a real navigation (e.g. browser back)', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     const { rerenderWithProviders } = renderWithProviders(
-      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />,
+      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
 
-    rerenderWithProviders(<FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm={null} searchItem={null} />)
+    rerenderWithProviders(<FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm={null} openItemId={null} />)
 
     expect(screen.queryByText('ListingEditor: edit')).not.toBeInTheDocument()
   })
@@ -187,7 +178,7 @@ describe('FindResources — a real listing category', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
       <ForcedViewport isMobile>
-        <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />
+        <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />
       </ForcedViewport>,
       { content: { categories: [grocery] } },
     )
@@ -207,7 +198,7 @@ describe('FindResources — a real listing category', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
       <ForcedViewport isMobile>
-        <FindResources view="grocery" listings={[listing({ id: 'l1', name: 'Kosher Mart' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />
+        <FindResources view="grocery" listings={[listing({ id: 'l1', name: 'Kosher Mart' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />
       </ForcedViewport>,
       { content: { categories: [grocery] } },
     )
@@ -223,7 +214,7 @@ describe('FindResources — a real listing category', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
       <ForcedViewport isMobile>
-        <FindResources view="grocery" listings={[listing({ id: 'l1', name: 'Kosher Mart' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />
+        <FindResources view="grocery" listings={[listing({ id: 'l1', name: 'Kosher Mart' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />
       </ForcedViewport>,
       { content: { categories: [grocery] } },
     )
@@ -241,7 +232,7 @@ describe('FindResources — a real listing category', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
       <ForcedViewport isMobile>
-        <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="report" searchItem="l1" />
+        <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="report" openItemId="l1" />
       </ForcedViewport>,
       { content: { categories: [grocery] } },
     )
@@ -255,7 +246,7 @@ describe('FindResources — a real listing category', () => {
   it('on desktop, resolves a deep-linked edit to a dialog over the still-mounted directory', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
-      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />,
+      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
 
@@ -267,7 +258,7 @@ describe('FindResources — a real listing category', () => {
   it('on desktop, a ?form=report link opens straight onto Ask to remove it, over the still-mounted directory', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
-      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="report" searchItem="l1" />,
+      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="report" openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
 
@@ -290,7 +281,7 @@ describe('FindResources — a real listing category', () => {
   // Confirmed live: a collapsed row's Edit, cancelled, silently opened the
   // full detail dialog anyway — both dialogs open the whole time behind
   // the one actually visible. See openAction/goToCategoryList's own docs.
-  it("on desktop, the Edit dialog's cancel reports ?form=null AND ?item=null via onParamsChange — not just form, or the listing's detail dialog silently reopens", async () => {
+  it("on desktop, the Edit dialog's cancel reports ?form=null via onParamsChange, on the place's own address", async () => {
     const user = userEvent.setup()
     const onParamsChange = vi.fn()
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
@@ -302,14 +293,14 @@ describe('FindResources — a real listing category', () => {
         onUp={vi.fn()}
         onParamsChange={onParamsChange}
         searchForm="edit"
-        searchItem="l1"
+        openItemId="l1"
       />,
       { content: { categories: [grocery] } },
     )
 
     await user.click(screen.getByRole('button', { name: 'stub cancel' }))
 
-    expect(onParamsChange).toHaveBeenCalledWith({ form: null, item: null }, { replace: true, router: true })
+    expect(onParamsChange).toHaveBeenCalledWith({ form: null }, { replace: true, router: true })
   })
 
   // Root cause of the bug the previous test's own doc describes: while a
@@ -323,7 +314,7 @@ describe('FindResources — a real listing category', () => {
   it('on desktop, an Edit dialog for the SAME listing named by ?item= does not also tell ResourceLoader to auto-open its detail dialog', () => {
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
     renderWithProviders(
-      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />,
+      <FindResources view="grocery" listings={[listing({ id: 'l1' })]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
 
@@ -360,7 +351,7 @@ describe('FindResources — the shared Turnstile widget', () => {
 
   it('is there from the first render of a deep-linked form', () => {
     renderWithProviders(
-      <FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} searchForm="edit" searchItem="l1" />,
+      <FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} searchForm="edit" openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
     expect(screen.getByTestId('turnstile')).toBeInTheDocument()
@@ -381,7 +372,7 @@ describe('FindResources — the shared Turnstile widget', () => {
 
   it('is mounted for a legacy ?form=report link, since it now opens the edit form (which files removals too)', () => {
     renderWithProviders(
-      <FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} searchForm="report" searchItem="l1" />,
+      <FindResources view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} searchForm="report" openItemId="l1" />,
       { content: { categories: [grocery] } },
     )
     expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()

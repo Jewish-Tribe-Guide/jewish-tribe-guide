@@ -12,9 +12,11 @@ vi.mock('@/lib/communityStore', () => ({
   listCommunityVisibility: mockListCommunityVisibility,
 }))
 const mockFriendlyListingPath = vi.hoisted(() => vi.fn())
+const mockOldPlaceLinkTarget = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/bareListingLink', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/bareListingLink')>()),
   friendlyListingPath: mockFriendlyListingPath,
+  oldPlaceLinkTarget: mockOldPlaceLinkTarget,
 }))
 
 function req(url: string, cookie?: string): NextRequest {
@@ -36,6 +38,7 @@ beforeEach(async () => {
 afterEach(() => {
   mockListCommunityVisibility.mockReset()
   mockFriendlyListingPath.mockReset()
+  mockOldPlaceLinkTarget.mockReset()
 })
 
 describe('proxy — "/" redirect', () => {
@@ -251,5 +254,48 @@ describe('proxy — a listing’s bare-id link', () => {
     mockFriendlyListingPath.mockResolvedValue('/blatimore/grocery/x-d3661e')
     expect((await proxy(req(`/blatimore/grocery/${ID}`))).status).toBe(404)
     expect(mockFriendlyListingPath).not.toHaveBeenCalled()
+  })
+})
+
+// A place has one address, its own (Dec 30; the owner: "why do we have
+// different urls I'm confused"). Until then a row tapped in a category's
+// list wrote the place's id onto the category's address as `?item=`, so
+// that is what was shared, saved and bookmarked. It is sent on to the
+// place's own address, as a bare id is.
+describe('proxy — a place’s older address, ?item= on its category’s', () => {
+  const ID = 'd3661e08-9941-41b7-be41-9bb36cf34614'
+  const visible = () => mockListCommunityVisibility.mockResolvedValue({ philly: { visible: true, previewToken: 'tok' } })
+
+  it('308s to the place’s own address', async () => {
+    visible()
+    mockOldPlaceLinkTarget.mockResolvedValue('/philly/cemetery/montefiore-d3661e?match=stone')
+    const res = await proxy(req(`/philly/cemetery?item=${ID}&match=stone`))
+    expect(res.status).toBe(308)
+    const to = new URL(res.headers.get('location')!)
+    expect(to.pathname + to.search).toBe('/philly/cemetery/montefiore-d3661e?match=stone')
+    expect(mockOldPlaceLinkTarget.mock.calls[0][0]).toEqual({ community: 'philly', category: 'cemetery', id: ID })
+  })
+
+  it('lets the page answer when the place isn’t found, or the lookup fails (the page sends the visitor on itself)', async () => {
+    visible()
+    mockOldPlaceLinkTarget.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error('supabase blip'))
+    expect((await proxy(req(`/philly/cemetery?item=${ID}`))).status).toBe(200)
+    expect((await proxy(req(`/philly/cemetery?item=${ID}`))).status).toBe(200)
+  })
+
+  it('looks nothing up for an address that names no place that way', async () => {
+    visible()
+    await proxy(req('/philly/cemetery'))
+    await proxy(req('/philly/cemetery?q=stone'))
+    await proxy(req(`/philly/cemetery/montefiore-d3661e?item=${ID}`))
+    await proxy(req(`/api/resources?item=${ID}`))
+    expect(mockOldPlaceLinkTarget).not.toHaveBeenCalled()
+  })
+
+  it('keeps a hidden community’s places behind its gate', async () => {
+    mockListCommunityVisibility.mockResolvedValue({ blatimore: { visible: false, previewToken: 'secret-token' } })
+    mockOldPlaceLinkTarget.mockResolvedValue('/blatimore/grocery/x-d3661e')
+    expect((await proxy(req(`/blatimore/grocery?item=${ID}`))).status).toBe(404)
+    expect(mockOldPlaceLinkTarget).not.toHaveBeenCalled()
   })
 })

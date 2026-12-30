@@ -95,7 +95,7 @@ export default function PageRail({ menu, comingUp = true }: { menu?: ReactNode; 
             items={settings.beforeCandleItems}
             onOpenListing={(item) => {
               track('listing_opened', { listing: item.name, category: item.category, source: 'today' })
-              navigate('patient', 'find', { findView: item.category, findItemId: item.id })
+              navigate('patient', 'find', { findView: item.category, findItem: item })
             }}
             choice={settings.rightNowCategories}
           />

@@ -17,7 +17,7 @@ test('the first tap on a place shows the place on its page, never an empty page'
 
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
-  const row = page.getByRole('button', { name: /^Show details for / }).first()
+  const row = page.getByRole('link', { name: /^Show details for / }).first()
   await expect(row).toBeVisible()
   const name = (await row.getAttribute('aria-label'))!.replace(/^Show details for /, '')
 

@@ -1,14 +1,16 @@
 'use client'
 
 import { ROW_HOVER } from './rowHover'
-import { forwardRef, Suspense, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import Link from 'next/link'
+import { useForwardSlide } from '@/lib/navTransitions'
 import { track } from '@vercel/analytics'
 import type { DirectoryResource } from '@/types'
 import { PHOTO_FIELD_KEY, statusFieldOf, type CategoryConfig, type CategoryField } from '@/lib/categories'
 import { useNow } from '@/lib/useNow'
 import { NewLabel } from '@/components/NewLabel'
 import { itemDateFor, itemDateText } from '@/lib/itemMarks'
-import { isStale, LISTING_BUTTONS } from '@/lib/listingView'
+import { isStale } from '@/lib/listingView'
 import { getCategoryColor } from '@/lib/categoryColor'
 import { useCategories } from '@/lib/useCategories'
 import { useCommunitySlug, useCommunityTimezone } from '@/lib/communityContext'
@@ -16,10 +18,6 @@ import { routes } from '@/lib/routes'
 import { listingSlug } from '@/lib/listingSlug'
 import CategoryIcon from '@/components/CategoryIcon'
 import SavedBadge from '@/components/SavedBadge'
-import UpvoteButton from './UpvoteButton'
-import MobileSheet from './MobileSheet'
-import { useListingOnward } from './listingOnward'
-import type { Onward } from './ListingView'
 import Highlight from './Highlight'
 import { typedParts } from '@/lib/typedParts'
 import type { SearchFound } from '@/lib/askSearch'
@@ -36,13 +34,6 @@ import { FACT_TONE } from './rowFactTone'
 import { useIsMobile } from '@/lib/useIsMobile'
 import { usePinned } from '@/lib/pinnedContext'
 import { countEvent } from '@/lib/countEvent'
-import { preloadable, whenLoadedAndIdle } from '@/lib/preloadable'
-
-// On a phone the place opens in a sheet. Its code is loaded ahead on a
-// category page (below), so the first tap fills the sheet at once instead of
-// sliding it up empty for ~0.3s (see preloadable.tsx). Not on the home: its
-// cards are search answers, and the home has a budget to keep.
-const MapPlaceDetail = preloadable(() => import('@/components/map/MapPlaceDetail'))
 
 /** Save and Share are the two that belong to SCANNING a list — shortlisting
  *  as you read, sending one to someone. "Set as location" is deliberately
@@ -75,29 +66,14 @@ function shortAddress(addr: string): string {
   return parts.length <= 2 ? parts.join(', ') : `${parts[0]}, ${parts[1]}`
 }
 
-/** Imperative handle for opening/closing this card's detail from OUTSIDE it —
- *  specifically GenericDirectory's next/prev (the opened listing's ‹ ›, and
- *  the arrow keys), which needs to close THIS card and open a SIBLING one it has
- *  no other way to reach: `expanded` is local state, and there's no shared
- *  "currently open" state to lift without every card re-rendering on every
- *  other card's open/close. */
-export type GenericListingCardHandle = {
-  open: () => void
-  close: () => void
-}
-
 type Props = {
   item: DirectoryResource
   category: CategoryConfig
-  upvotes: boolean
-  count: number
-  defaultExpanded?: boolean
   /** Show "Category · address" as the subtitle instead of just the address —
    *  useful in a mixed-category list (e.g. search results) but redundant on a
    *  single-category directory page, which already says the category once in
    *  its header. Defaults on. */
   showCategoryLabel?: boolean
-  onVote: (count: number) => void
   /** When provided, clicking the listing's name navigates to that item's own
    *  category directory instead of expanding the card in place — used by
    *  cross-category lists (landing search) where "this row" and "its home
@@ -105,17 +81,17 @@ type Props = {
    *  unset so a name click still just expands, matching every other tap on
    *  the row. */
   onNameClick?: () => void
-  /** Fired synchronously alongside every `setExpanded` call (the row's own
-   *  toggle, the phone sheet's onClose, and the imperative open()/
-   *  close() below) — lets GenericDirectory keep `?item=<id>` in sync with
-   *  whichever card is actually open. Deliberately NOT a `useEffect`
-   *  watching `expanded`: `navigateFromCard`'s close-then-open pair runs on
-   *  two different card instances in the same commit, and passive effects
-   *  fire in tree order, not call order — a card later in the list would
-   *  have its "closed" effect run AFTER an earlier card's "opened" effect,
-   *  clobbering the URL back to the wrong value. Calling this directly at
-   *  each call site preserves the actual close-then-open sequence instead. */
-  onExpandedChange?: (expanded: boolean) => void
+  /** The place's own address. Given, the row is a link to it, as a list
+   *  on any website is: a tap is a real change of address through Next's
+   *  router (so Back, Forward and a reload need nothing of their own), a
+   *  crawler can follow it, and it can be opened in a new tab. Left out
+   *  (the admin's preview of a page, a search that picks a place for
+   *  something else), the row is a button and `onOpen` does the opening. */
+  href?: string
+  /** The row tapped (or its link or button pressed). With `href` this is
+   *  only told, for what the page keeps of the moment (where its list was
+   *  scrolled to); without, it is what opens the place. */
+  onOpen?: () => void
   /** What a search matched on this listing (see SearchFound). Its items
    *  show as chips on the collapsed card, so a search result says why it's
    *  there ("Wine", "Challah · sometimes") instead of only "6 kosher
@@ -142,10 +118,6 @@ type Props = {
    *  list, as the canvas draws it, where GenericDirectory draws the list's
    *  box and the lines between rows. Being tried on the preview. */
   look?: RowLook
-  /** The page shows this listing itself (ListingColumn): in the list's
-   *  column on desktop, or as the page on a phone that arrived from a link.
-   *  The card then opens no sheet of its own. */
-  inColumn?: boolean
   /** What's typed in the search screen's box: those letters of the name in
    *  grey, as Google's list does (board S8). */
   typed?: string
@@ -159,49 +131,37 @@ export type RowLook = 'cards' | 'list'
  *  (the user, Dec 12). On a computer the list is a box, so card colour. */
 export const LIST_ROW_BG = 'bg-surface desktop:bg-white'
 
-export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(function GenericListingCard({
+export function GenericListingCard({
   item,
   category,
-  upvotes,
-  count,
-  defaultExpanded,
-  onVote,
   showCategoryLabel = true,
   onNameClick,
   found = null,
-  onExpandedChange,
+  href,
+  onOpen,
   place,
   omitKey = null,
   badgeOrder = null,
   flagUnconfirmed = false,
   likes,
   look = 'cards',
-  inColumn = false,
   typed,
-}, ref) {
-  const [expanded, setExpanded] = useState(!!defaultExpanded)
-  // Once opened, the sheet keeps its content while it slides closed.
-  const [opened, setOpened] = useState(expanded)
-  if (expanded && !opened) setOpened(true)
+}: Props) {
   const cardRootRef = useRef<HTMLDivElement>(null)
-  useImperativeHandle(ref, () => ({
-    open: () => {
-      setExpanded(true)
-      onExpandedChange?.(true)
-    },
-    close: () => {
-      setExpanded(false)
-      onExpandedChange?.(false)
-    },
-  }))
+  // The row's link starts loading its place when someone shows they mean
+  // to open it (a finger down, a pointer resting on it, the keyboard
+  // reaching it), not before: a list is dozens of rows, and loading every
+  // place as it scrolls past costs data nobody asked for. A finger is down
+  // about a tenth of a second before its tap, so the place is usually
+  // there by the time it lands. Next's own hover-prefetch pattern, as the
+  // home's tiles have it (IntentLink).
+  const [intent, setIntent] = useState(false)
+  const linkRef = useRef<HTMLAnchorElement>(null)
+  // On a phone the place slides in from the right (navTransitions.ts).
+  const forward = useForwardSlide()
   const categories = useCategories()
   const community = useCommunitySlug()
-  // Where an opened listing shows: a sheet on a phone (MobileSheet, like Add
-  // and Edit), the list's column on a computer (ListingColumn, drawn by
-  // GenericDirectory) and for a phone's listing arrived at from a link.
-  // `useIsMobile` starts `false` until mount (see its own SSR-safe note),
-  // and GenericDirectory reads the same hook, so until then every card is
-  // in the column and draws no sheet.
+  // For the row's swipe, a phone's alone.
   const isMobile = useIsMobile()
   // The Share path the card's own swipe actions need.
   const listingPath = routes.listing(community, category.id, listingSlug(item))
@@ -237,9 +197,6 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const now = clock === null ? null : new Date(clock)
   // A category page's row: see the `place` prop.
   const pageRow = place !== undefined
-  useEffect(() => {
-    if (pageRow && isMobile) whenLoadedAndIdle(MapPlaceDetail.preload)
-  }, [pageRow, isMobile])
   // A page with a Status field (the Eruv page): the row's answer is the
   // status, and its last line when it was checked (board P3), so no note.
   const hasStatus = !!statusFieldOf(category)
@@ -286,26 +243,6 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   // the status, as before.
   const lineTwo: RowFact[] = allFacts.filter((f) => !f.ownLine && !(distance && f.distance))
   const wordsOwnLine = lineTwo.some((f) => f.badge)
-  // Upvotes live in the opened listing now (the sheet on a phone, the dialog
-  // on desktop), not on every row: a column of "👍 0" said nothing while a
-  // list was being scanned. Popularity still orders the list.
-  const upvote = upvotes ? <UpvoteButton name={item.name} resourceId={item.id} count={count} onCountChange={onVote} /> : null
-  // The opened listing's last part: the places near it in this list, then
-  // the whole list. Opening one closes this listing first.
-  const onwardSource = useListingOnward()
-  const onward: Onward | undefined = onwardSource
-    ? {
-        items: onwardSource.items,
-        place: onwardSource.place,
-        onOpen: (other) => {
-          setExpanded(false)
-          onExpandedChange?.(false)
-          onwardSource.open(other.id)
-        },
-        seeAll: { label: onwardSource.allLabel, onClick: () => { setExpanded(false); onExpandedChange?.(false) } },
-      }
-    : undefined
-
   // url fields explicitly opted into the collapsed row (showInHeader) — a
   // quick way to reach something like a WhatsApp "Join group" link without
   // expanding the card first. Unchecked (the default) leaves a url field
@@ -355,11 +292,10 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
   const subtitle = subtitleParts.length > 0 ? subtitleParts.join(' · ') : (item.googleDescription as string | undefined) || null
 
   const color = getCategoryColor(categories, category.id)
-  // Closes whichever surface the listing is open in: the sheet on a phone,
-  // the dialog on desktop.
-  const close = () => {
-    setExpanded(false)
-    onExpandedChange?.(false)
+  const opened = () => {
+    track('listing_opened', { listing: item.name, category: category.id })
+    countEvent(community, 'listing_view', item.id)
+    onOpen?.()
   }
   // The listing's own photo, for the row's picture, unless the admin chose
   // initials (cardLines.ts).
@@ -382,7 +318,13 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
     // looking mismatched even though their invisible containers matched. A
     // no-op everywhere the card isn't a stretched grid item (mobile's single
     // column, the admin category preview).
-    <div className={look === 'list' ? `h-full ${LIST_ROW_BG}` : 'h-full border border-slate-200 rounded-lg bg-white shadow-sm'}>
+    <div
+      className={look === 'list' ? `h-full ${LIST_ROW_BG}` : 'h-full border border-slate-200 rounded-lg bg-white shadow-sm'}
+      // Meaning to open it: see `intent`.
+      onPointerEnter={href ? () => setIntent(true) : undefined}
+      onPointerDown={href ? () => setIntent(true) : undefined}
+      onFocus={href ? () => setIntent(true) : undefined}
+    >
       {/* Not role="button"/tabIndex any more — the row also contains real
           interactive children (UpvoteButton, an external-link <a>, the
           Open/badge Chips), and an ARIA button role can't legally contain
@@ -404,26 +346,11 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
         // SwipeRow keeps this from firing for the click a swipe ends with,
         // and for a tap on a row whose actions are showing — that tap puts
         // them away instead of expanding the card.
+        // Anywhere on the row is the row's link (or its button, where it
+        // has no address): one place the opening is done.
         onContentClick={() => {
-          // The side effects deliberately sit OUTSIDE the state update, not
-          // inside an updater function. A `setExpanded((p) => { …effects…;
-          // return !p })` reads like the safe way to toggle, but React calls
-          // an updater during the render pass and may call it more than once
-          // (StrictMode does so on purpose) — so `track` could double-count,
-          // and a parent that does any state of its own in onExpandedChange
-          // gets "Cannot update a component while rendering a different
-          // component" (GenericDirectory does exactly that now, to hide its
-          // floating Add button while this card's dialog covers it).
-          // Reading `expanded` straight from the closure is correct here
-          // because this is an event handler: it runs after the last commit,
-          // so the value is current.
-          const next = !expanded
-          setExpanded(next)
-          if (next) {
-            track('listing_opened', { listing: item.name, category: category.id })
-            countEvent(community, 'listing_view', item.id)
-          }
-          onExpandedChange?.(next)
+          if (href) linkRef.current?.click()
+          else opened()
         }}
         // h-full: on desktop this row is the ENTIRE visible card (the outer
         // wrapper's own h-full — see its comment — only stretches the
@@ -703,88 +630,47 @@ export const GenericListingCard = forwardRef<GenericListingCardHandle, Props>(fu
               group's own edge sat and where the visible dots actually
               were — the earlier bug this comment is here to prevent
               reintroducing. */}
-          <button
-            type="button"
-            aria-expanded={expanded}
-            aria-label={`${expanded ? 'Hide' : 'Show'} details for ${item.name}`}
-            // -m-2.5 p-2.5: kept at the same footprint the visible chevron
-            // used to occupy (16px content + padding = ~36px tap target),
-            // even though nothing renders inside any more — see the
-            // invisible spacer below for why, and why this button stays in
-            // the DOM at all despite having no icon on either breakpoint
-            // now.
-            // Deliberately NOT pointer-events-none, which was tried here
-            // once pr-8 came off, on the reasoning that a click landing on
-            // an invisible spacer should fall through to the name beneath
-            // it. It costs more than it sounds like: with pointer events
-            // off, hit-testing at this button's own centre returns the
-            // absolutely-positioned group around it instead, so the button
-            // stops being clickable as itself — five e2e tests that open a
-            // listing by clicking `Show details for ...` failed on exactly
-            // that, on both viewports. Nothing was gained either way: this
-            // button has no onClick, so a click here has always just
-            // bubbled to the row's handler, and the name underneath is
-            // plain text with nothing of its own to receive.
-            className="-m-2.5 cursor-pointer p-2.5"
-          >
-            {/* No visible chevron on either breakpoint any more — this row
-                is already the tap target (the row div's own onClick above),
-                so a rotating arrow was always a redundant echo of state the
-                reveal itself already shows. Desktop already worked this way
-                (opens a modal, which needs no icon pointing at it, plus a
-                hover state this button never had anyway).
-                Mobile is different — no hover to hint at it, and removing
-                the chevron there needed a real substitute, not just
-                deleting the affordance: the listing sheet slides up from
-                the bottom on the tap, so the motion itself teaches "tapping
-                this row does something" the moment it happens.
-                The button itself stays — <button> is the actual accessible
-                toggle a keyboard/screen-reader visitor needs
-                (aria-expanded/aria-label above), it just no longer draws
-                anything. The empty spacer below only keeps its footprint
-                (and this row's layout) identical to before, not for any
-                visual purpose. */}
-            <span className="block h-4 w-4" aria-hidden="true" />
-          </button>
+          {href ? (
+            // The row's link: the accessible, keyboard-operable way to its
+            // place, and what a tap anywhere on the row presses
+            // (onContentClick above). It draws nothing: the row is the
+            // tap target, and its footprint keeps the row's layout.
+            // Deliberately not pointer-events-none: hit-testing at its
+            // centre would then return the group around it, and it would
+            // stop being clickable as itself.
+            <Link
+              ref={linkRef}
+              href={href}
+              prefetch={intent ? true : 'auto'}
+              // The page puts itself where it should be: a phone's place
+              // at its top, the list back where it was (GenericDirectory).
+              scroll={false}
+              transitionTypes={forward}
+              draggable={false}
+              data-intent={intent ? '' : undefined}
+              aria-label={`Show details for ${item.name}`}
+              className="-m-2.5 block cursor-pointer p-2.5"
+              onClick={(e) => {
+                // The row's own click handler presses this link: it mustn't
+                // hear this click and press it again.
+                e.stopPropagation()
+                opened()
+              }}
+            >
+              <span className="block h-4 w-4" aria-hidden="true" />
+            </Link>
+          ) : (
+            // No address to go to: a button, whose click bubbles to the
+            // row's handler.
+            <button type="button" aria-label={`Show details for ${item.name}`} className="-m-2.5 cursor-pointer p-2.5">
+              <span className="block h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         </div>
       </SwipeRow>
 
-      {/* Mobile: the listing opens in a sheet, the same one Add and Edit
-          use (MobileSheet), holding the same listing view the map's sheet
-          shows (MapPlaceDetail). It used to expand inline, pushing the list
-          down, with its own copy of that view; now a listing reads the same
-          wherever it's opened, and "Suggest an edit" is the last thing in
-          it, as it was at the foot of the dropdown.
-          Like Add and Edit: it's only there once tapped, opens at half,
-          pulls to full, and closes by dragging down, tapping the dimmed
-          list, or Escape. No title row: the listing's name, at the top of
-          its own view, is the title, and names the dialog for a screen
-          reader. No "Back to list" either — the list is the page behind.
-          Always mounted on mobile rather than `expanded &&`, so the sheet
-          stays on screen long enough to animate closed. */}
-      {isMobile && !inColumn && (
-        <MobileSheet isOpen={expanded} onClose={close} title={item.name} draggable titleHidden surface openTo={LISTING_BUTTONS}>
-          {/* Its own boundary (the user's note 10, Oct 10): loading it the
-              first time hid the whole page for a moment, and the page took
-              coming back for a return to it and cleared the search, so a
-              listing tapped in search results closed again. */}
-          <Suspense fallback={null}>
-            {opened && <MapPlaceDetail
-              item={item}
-              category={category}
-              color={color}
-              found={found}
-              upvote={upvote}
-              place={place ?? null}
-              onward={onward}
-              mapTile
-            />}
-          </Suspense>
-        </MobileSheet>
-      )}
-
     </div>
   )
-})
+}

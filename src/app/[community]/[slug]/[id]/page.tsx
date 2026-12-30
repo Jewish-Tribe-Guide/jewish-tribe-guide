@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import { knownParams } from '@/lib/knownCommunity'
 import type { Metadata } from 'next'
@@ -12,8 +13,6 @@ import { holdsListings } from '@/lib/categories'
 import { siteUrl } from '@/lib/siteUrl'
 import { buildJsonLdScript } from '@/lib/jsonLdScript'
 import { buildListingJsonLd } from '@/lib/structuredData'
-import SlugScreen from '../SlugScreen'
-import { loadEventLinks } from '@/lib/eventLinksLoad'
 import { placePreview, previewPhoto } from '@/lib/placePreview'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -121,12 +120,27 @@ export async function generateStaticParams() {
   return params.flat()
 }
 
-// Waits for the server on purpose, as every community screen but About
-// does: see `instant` in [community]/layout.tsx.
-export const instant = false
+// A navigation here is instant, unlike the other community screens (see
+// `instant` in [community]/layout.tsx): a place is opened from its
+// category's list, whose screen (the layout this page shares with it)
+// already holds every place and draws the one the address names. So this
+// page reads its address only inside a boundary, with nothing to show in
+// its place while it does, and a tap on a row is drawn at once, without
+// waiting on the server (measured Dec 30: with the server held back half a
+// second, 0.6s to the place while this page read its address first).
+// src/test/instantNavigation.test.ts keeps it so.
+export default function ListingPage(props: PageProps<'/[community]/[slug]/[id]'>) {
+  return (
+    <Suspense fallback={null}>
+      <PlaceData params={props.params} />
+    </Suspense>
+  )
+}
 
-export default async function ListingPage(props: PageProps<'/[community]/[slug]/[id]'>) {
-  const { community, slug, id } = await knownParams(props.params)
+/** What is this page's alone: its 404, and the place's facts for a search
+ *  engine. */
+async function PlaceData({ params }: Pick<PageProps<'/[community]/[slug]/[id]'>, 'params'>) {
+  const { community, slug, id } = await knownParams(params)
   const resolved = await resolve(community, slug, id)
   if (!resolved) notFound()
   // A bare id (an older link) is sent to the friendly one by the proxy
@@ -138,7 +152,6 @@ export default async function ListingPage(props: PageProps<'/[community]/[slug]/
   const communities = await listCommunities().catch(() => [])
   const settings = await getSiteSettings(community).catch(() => SITE_SETTINGS_DEFAULTS)
   const siteName = settings.name || communities.find((c) => c.slug === community)?.name || community
-  const eventLinks = await loadEventLinks(community)
 
   // The same facts the page shows, as schema.org — see structuredData.ts.
   const jsonLd = buildListingJsonLd({
@@ -149,18 +162,8 @@ export default async function ListingPage(props: PageProps<'/[community]/[slug]/
     base: siteUrl(),
   })
 
-  return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: buildJsonLdScript(jsonLd) }} />
-      {/* No Suspense boundary: its empty fallback was painted first and the
-          listing then pushed the footer away (Nov 24, layout-shift.spec). */}
-      <SlugScreen
-        slug={slug}
-        kind="category"
-        listings={resolved.listings}
-        initialItemId={resolved.item.id}
-        eventLinks={eventLinks}
-      />
-    </>
-  )
+  // The place itself is drawn by the category's screen, in the layout this
+  // page shares with its category (../layout.tsx), which reads the place
+  // from the address. This page is the place's title, its 404 and this.
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: buildJsonLdScript(jsonLd) }} />
 }

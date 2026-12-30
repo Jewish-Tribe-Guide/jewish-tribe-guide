@@ -53,15 +53,3 @@ export function preloadable<P extends object>(load: () => Promise<{ default: Com
   }
   return Object.assign(PreloadableComponent, { preload: () => void start().catch(() => {}) })
 }
-
-/** Runs `fn` once the page has loaded and the browser is idle. Safari has no
- *  requestIdleCallback, so it falls back to a short timer. */
-export function whenLoadedAndIdle(fn: () => void, idleTimeoutMs = 3000): void {
-  if (typeof window === 'undefined') return
-  const idle = () => {
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: idleTimeoutMs })
-    else setTimeout(fn, 1000)
-  }
-  if (document.readyState === 'complete') idle()
-  else window.addEventListener('load', idle, { once: true })
-}

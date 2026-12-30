@@ -46,12 +46,13 @@ test('a refresh on coming back keeps an open listing in the address', async ({ p
 
   await page.goto(`/${community}/${category.id}`)
   await ready(page)
-  await page.getByRole('button', { name: /^Show details for / }).first().click()
-  await expect.poll(() => new URL(page.url()).searchParams.get('item')).not.toBeNull()
-  const item = new URL(page.url()).searchParams.get('item')
+  await page.getByRole('link', { name: /^Show details for / }).first().click()
+  // The place's own address (Dec 30; it was `?item=<id>` on the category's).
+  await expect(page).toHaveURL(new RegExp(`/${community}/${category.id}/[^/?]+$`))
+  const address = page.url()
 
   await refreshOnReturn(page)
-  expect(new URL(page.url()).searchParams.get('item')).toBe(item)
+  expect(page.url()).toBe(address)
 })
 
 // Back and Forward onto a category land on what its address says, as a

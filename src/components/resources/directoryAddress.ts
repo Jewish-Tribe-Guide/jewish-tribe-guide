@@ -54,4 +54,3 @@ export function withoutChosen(chosen: Record<string, string[]>, gone: Record<str
 }
 
 export const MINYANIM_STEP = 'minyanim'
-export const LISTING_STEP = 'listing'

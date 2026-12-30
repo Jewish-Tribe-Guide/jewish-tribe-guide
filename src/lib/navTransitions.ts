@@ -56,3 +56,26 @@ const FORWARD = ['nav-forward']
 export function useForwardSlide(): string[] | undefined {
   return useIsMobile() ? FORWARD : undefined
 }
+
+const NO_SLIDE = { enter: 'none', exit: 'none', default: 'none' } as const
+// A screen that is only ever put in one level down has one way in: from
+// the right, whatever the move was called. Taken out, it is gone at once,
+// and the screen under it is what moves (the list slides back in).
+const PLACE_SLIDE = {
+  enter: { 'nav-forward': 'nav-forward', default: 'nav-forward' },
+  exit: 'none',
+  default: 'none',
+} as const
+
+/** For the <ViewTransition> round a screen one level down from the one it
+ *  is drawn over, on a phone: a place over its list. It slides in from the
+ *  right when a move puts it in. The browser's own Back and Forward don't
+ *  run a transition at all (React draws them at once, so the page is right
+ *  before the browser restores its scroll), so a place left by Back has no
+ *  slide of this kind: see GenericDirectory's `listReturn`. Read from the
+ *  screen it is drawn over, which is long on the screen by then (see the
+ *  note at the top on why not from the arriving screen). Nothing slides on
+ *  a computer. */
+export function usePlaceSlide(phone: boolean) {
+  return phone ? PLACE_SLIDE : NO_SLIDE
+}
