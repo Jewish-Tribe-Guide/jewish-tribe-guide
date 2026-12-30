@@ -1,21 +1,16 @@
 import type { Watch } from './watches'
-import { isMekorList } from './mekorWatch'
-import { isKclList } from './kclWatch'
 import { isPlaceListWatch } from './placeListWatch'
 
-/** A certifier's list: Keystone-K's, Mekor Habracha's or KCL's. One test
- *  for every place that sorts the watches, since three copies of it named
- *  only the first two, and KCL's list (added Nov 4) went under "Other" on
- *  Watches and was counted with the plain websites (the user, Nov 4). */
-export function isKosherListWatch(w: Pick<Watch, 'kind' | 'url'>): boolean {
-  return w.kind === 'keystone_list' || isMekorList(w.url) || isKclList(w.url)
+/** A row still marked for Keystone-K's own reader, by the kind migration
+ *  070 gave it. That reader is gone (Dec 30): the row is said to be not
+ *  working until it's removed and added again (watchRunner.ts). Mekor
+ *  Habracha's and KCL's lists were once known here by their addresses;
+ *  every list is a row marked as one now (placeListWatch.ts). */
+export function isKosherListWatch(w: Pick<Watch, 'kind'>): boolean {
+  return w.kind === 'keystone_list'
 }
 
-/** Any list of places the nightly job reads: one of those three, read by
- *  code written for it, or one an admin gave in Add's box, read by the AI
- *  when its words change (placeListWatch.ts, Dec 24). For sorting the
- *  watches; `isKosherListWatch` still says which have a reader of their
- *  own. */
-export function isListWatch(w: Pick<Watch, 'kind' | 'url'> & { createdBy?: string | null }): boolean {
+/** Any list of places the nightly job reads, for sorting the watches. */
+export function isListWatch(w: Pick<Watch, 'kind'> & { createdBy?: string | null }): boolean {
   return isKosherListWatch(w) || isPlaceListWatch({ createdBy: w.createdBy ?? null })
 }

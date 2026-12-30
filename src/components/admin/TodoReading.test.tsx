@@ -59,27 +59,24 @@ describe('todoAnswerLabels — a job’s reading in the change screens’ words'
     expect(lit(box)).toEqual([{ name: 'Shacharis', right: '8 AM', sub: 'Sunday', mark: 'gone' }])
   })
 
-  it('an archived place is added back to the guide; a closure keeps its own words', () => {
-    expect(labels(group({ kind: 'later', archivedId: 'a' }))).toEqual(['Add to the guide'])
+  it('a closure keeps its own words', () => {
     expect(labels(group({ kind: 'closure' }))).toEqual(['Keep closed', 'Show as open'])
   })
 })
 
 describe('ownGroups — what To do decides on the place, not in the queue', () => {
-  it('leaves out what is already a submission, and a later with nothing to bring back', () => {
+  it('leaves out what is already a submission', () => {
     const kinds = (gs: WaitGroup[]) => ownGroups(gs).map((g) => g.decide.kind)
     const all = [
       group({ kind: 'findings', ids: ['s'] }),
       group({ kind: 'off', id: 's' }),
       group({ kind: 'archive', id: 's' }),
       group({ kind: 'new', id: 's' }),
-      group({ kind: 'later' }),
-      group({ kind: 'later', archivedId: 'a' }),
       group({ kind: 'google' }),
       group({ kind: 'closure' }),
       group({ kind: 'menu' }),
     ]
-    expect(kinds(all)).toEqual(['later', 'google', 'closure', 'menu'])
+    expect(kinds(all)).toEqual(['google', 'closure', 'menu'])
   })
 })
 

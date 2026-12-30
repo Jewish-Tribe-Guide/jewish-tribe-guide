@@ -6,10 +6,8 @@ import { diffListing } from './submissionDiff'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { NEWSLETTER_WATCH_NAME } from './newsletter'
 import { REFUAH_WATCH_NAME } from './refuahWatch'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
-import { MEKOR_WATCH_NAME } from './mekorWatch'
-import { KCL_WATCH_NAME } from './kclWatch'
 import { submissionSource } from './submissionSource'
+import { listOfWatchName } from './placeListWatch'
 import { regularMinyanim, readSchedules, schedulesKey, type SpecialSchedule } from './schedules'
 import type { Minyan } from './davening'
 import { rebasePart, type TimesPart } from './timesParts'
@@ -41,7 +39,9 @@ export const FINDING_SOURCES: Record<FindingJob, readonly string[]> = {
   // them (Main dishes board 3, Oct 22).
   dishes: [LISTING_PAGE_WATCH_NAME],
   hospitals: [REFUAH_WATCH_NAME],
-  kosher: [KEYSTONE_WATCH_NAME, MEKOR_WATCH_NAME, KCL_WATCH_NAME],
+  // Every list's watch, known by how it signs (listOfWatchName), not by
+  // a name here: isFindingOf.
+  kosher: [],
   // Any other place's website (a grocery's, a childcare's): its phone,
   // email and hours, where Google doesn't have them. They wait under its
   // kind's row on the Watches tab (the user, Oct 25).
@@ -56,9 +56,6 @@ const FROM: Record<string, string> = {
   [LISTING_PAGE_WATCH_NAME]: 'its website',
   [NEWSLETTER_WATCH_NAME]: 'its newsletter',
   [REFUAH_WATCH_NAME]: 'Refuah',
-  [KEYSTONE_WATCH_NAME]: 'Keystone-K’s list',
-  [MEKOR_WATCH_NAME]: 'Mekor Habracha’s list',
-  [KCL_WATCH_NAME]: 'KCL’s list',
   [ERUV_WEBSITE_WATCH_NAME]: 'its website',
 }
 
@@ -67,10 +64,13 @@ const SAYS: Record<string, string> = {
   [LISTING_PAGE_WATCH_NAME]: 'Its page says',
   [NEWSLETTER_WATCH_NAME]: 'Its newsletter says',
   [REFUAH_WATCH_NAME]: 'Refuah says',
-  [KEYSTONE_WATCH_NAME]: 'Keystone-K says',
-  [MEKOR_WATCH_NAME]: 'Mekor Habracha says',
-  [KCL_WATCH_NAME]: 'KCL’s list says',
   [ERUV_WEBSITE_WATCH_NAME]: 'Its page says',
+}
+
+/** Whether a card signed this way is this job's to show. */
+export function isFindingOf(job: FindingJob, watchName: string | null | undefined): boolean {
+  if (job === 'kosher') return listOfWatchName(watchName) !== null
+  return FINDING_SOURCES[job].includes(watchName ?? '')
 }
 
 export const watchNameOf = (s: Pick<SubmissionRow, 'submitted_by'>): string | null => s.submitted_by?.name ?? null
@@ -199,8 +199,8 @@ export function findingFrom(s: SubmissionRow, current: ResourceRow | null, field
     operation: s.operation,
     targetId: s.target_id,
     name: typeof payload?.name === 'string' ? payload.name : current?.name ?? '',
-    from: FROM[name] ?? 'its source',
-    says: SAYS[name] ?? 'It says',
+    from: FROM[name] ?? (listOfWatchName(name) ? `${listOfWatchName(name)}’s list` : 'its source'),
+    says: SAYS[name] ?? (listOfWatchName(name) ? `${listOfWatchName(name)} says` : 'It says'),
     named: source.named ?? null,
     at: s.created_at,
     notes: [...new Set([source.note, s.note].filter((n): n is string => typeof n === 'string' && n.trim() !== ''))],

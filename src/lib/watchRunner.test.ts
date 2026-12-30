@@ -64,8 +64,7 @@ describe('runWatch: a newsletter', () => {
   })
 })
 
-// A list of places. Until Dec 30 three had a reader written for each
-// (Keystone-K's by its kind, Mekor Habracha's and KCL's by their address);
+// A list of places. Until Dec 30 three had a reader written for each;
 // every list is read by the one list reader now.
 describe('runWatch: a list of places', () => {
   const mekorList = { communityId: 'philly', kind: 'website' as const, url: 'https://www.mekorhabracha.org/center-city' }
@@ -79,12 +78,8 @@ describe('runWatch: a list of places', () => {
 
   // A row never moved off a reader the guide no longer has: said, and not
   // read as a plain page, which would call it working and file nothing.
-  it.each([
-    ['Keystone-K’s, by its kind', { communityId: 'philly', kind: 'keystone_list' as const, url: 'https://keystone-k.org/establishments/' }],
-    ['Mekor Habracha’s, by its address', mekorList],
-    ['KCL’s, by its address', { communityId: 'philly', kind: 'website' as const, url: 'https://www.kclkashrus.org/' }],
-  ])('a row still marked for a reader of its own is not working, and nothing is fetched: %s', async (_, row) => {
-    expect(await runWatch(row)).toEqual({ ok: false, error: LIST_NOT_MOVED })
+  it('a row still marked for Keystone-K’s own reader is not working, and nothing is fetched', async () => {
+    expect(await runWatch({ communityId: 'philly', kind: 'keystone_list' as const, url: 'https://keystone-k.org/establishments/' })).toEqual({ ok: false, error: LIST_NOT_MOVED })
     expect(given.run).not.toHaveBeenCalled()
     expect(m.readWebsite).not.toHaveBeenCalled()
     expect(page.run).not.toHaveBeenCalled()

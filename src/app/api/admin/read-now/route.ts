@@ -1,14 +1,13 @@
+import { isPlaceListWatch, type KeptListPlace } from '@/lib/placeListWatch'
+import type { KeptList } from '@/lib/kosherJob'
 import { reportServerError } from '@/lib/serverError'
 import { adminRead } from '@/lib/adminRoute'
 import { getCategoryById } from '@/lib/categoryStore'
 import { readEruvPage } from '@/lib/eruvReader'
-import { isMekorList } from '@/lib/mekorWatch'
 import { kosherLookup, readEmailNow, readEruvEmailNow, readMenuNow, readPageNow, readRefuahNow, readSiteNow, type ReadNowDraft } from '@/lib/readNow'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { getListReads, listWatches } from '@/lib/watchStore'
 import { normalizeWatchUrl } from '@/lib/watches'
-import type { KeystoneEntry } from '@/lib/keystoneWatch'
-import type { MekorEntry } from '@/lib/mekorWatch'
 
 // POST /api/admin/read-now — a place being added, read while it's added (boards
 // *13). Body: { category, slot, url?, draft }; slot is page, email, site, menu,
@@ -60,14 +59,12 @@ export const POST = adminRead(async (request: Request, { community }) => {
     if (body?.slot === 'kosher') {
       // Their last read: nothing outside is asked.
       const [{ watches }, reads] = await Promise.all([listWatches(community.slug), getListReads(community.slug)])
-      const kept = (w: { id: string } | undefined) => (w ? (reads.get(w.id)?.entries ?? null) : null)
-      const keystone = kept(watches.find((w) => w.active && w.kind === 'keystone_list')) as KeystoneEntry[] | null
-      const mekor = kept(watches.find((w) => w.active && isMekorList(w.url))) as MekorEntry[] | null
-      // Our copies are as old as the older list's last good read: said
+      const lists = watches.filter((w) => w.active && isPlaceListWatch(w) && w.label)
+      const kept: KeptList[] = lists.map((w) => ({ id: w.id, who: w.label!, url: w.url, entries: (reads.get(w.id)?.entries as KeptListPlace[] | undefined) ?? null }))
+      // Our copies are as old as the oldest list's last good read: said
       // beside "Not found" (Nov 25), so it isn't a claim with no date.
-      const lists = [watches.find((w) => w.active && w.kind === 'keystone_list'), watches.find((w) => w.active && isMekorList(w.url))].filter((w) => w && kept(w))
-      const readAt = lists.map((w) => w!.lastOkAt).filter((t): t is string => !!t).sort()[0] ?? null
-      const kosher = kosherLookup(category, draft, { keystone, mekor })
+      const readAt = lists.filter((w) => reads.get(w.id)).map((w) => w.lastOkAt).filter((t): t is string => !!t).sort()[0] ?? null
+      const kosher = kosherLookup(category, draft, kept)
       return Response.json({ ok: true, kosher: kosher && { ...kosher, readAt } })
     }
     const limited = await enforceRateLimit(request, 'admin-watch-check', LIMIT)

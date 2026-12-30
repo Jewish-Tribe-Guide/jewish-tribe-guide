@@ -299,31 +299,6 @@ describe('PlacePage', () => {
     fetchMock.mockRestore()
   })
 
-  it('a new place the guide has archived: Bring it back first, then Add as new or Don’t add', async () => {
-    const at = new Date().toISOString()
-    const lines = [{ key: 'kosherCert', label: 'Kosher Certification', before: '—', after: 'Keystone-K' }]
-    const f = { id: 'n1', operation: 'create', targetId: null, name: 'Rita’s', from: 'Mekor Habracha’s list', says: 'The list says', named: null, at, notes: [], lines, values: { kosherCert: ['Keystone-K'] }, address: '1 Main St', category: 'restaurant' }
-    const kosher = {
-      available: true, categories: [], counts: {}, places: [],
-      lists: [{ list: 'mekor', url: 'https://mekor.example/list', watch: null, error: null, entries: 1, updated: null }],
-      newPlaces: [{ name: 'Rita’s', address: '1 Main St', on: [{ list: 'mekor', name: 'Rita’s', url: '', says: '' }], archived: 'Rita’s Water Ice', archivedId: 'r-old', filed: 'queued', findings: [f] }],
-    }
-    const sent: unknown[] = []
-    await renderPage('new:Rita’s', [], (url, init) => {
-      if (url.includes('/api/admin/categories')) return { ok: true, categories: [{ id: 'restaurant', pluralLabel: 'Food', kind: 'listing', hasAddress: true }] }
-      if (url.includes('/api/admin/watches/kosher') && !init?.method) return { ok: true, ...kosher }
-      if (init?.method) {
-        sent.push([init.method, url.replace(/[?&]community=philly/, ''), JSON.parse(String(init.body))])
-        return { ok: true }
-      }
-    })
-    const user = userEvent.setup()
-    const [g] = within(screen.getByTestId('place-open')).getAllByTestId('waiting-group')
-    expect(within(g).getAllByRole('button').map((b) => b.textContent)).toEqual(['Bring it back', 'Add as new', 'Don’t add'])
-    await user.click(within(g).getByRole('button', { name: 'Bring it back' }))
-    expect(sent).toEqual([['POST', '/api/admin/watches/kosher', { action: 'restore', resourceId: 'r-old', id: 'n1' }]])
-  })
-
   it('a closure: Keep closed or Show as open', async () => {
     const at = new Date().toISOString()
     const ritas = place('r', 'Rita’s', { closure: { status: 'CLOSED_TEMPORARILY', shownOpen: false, since: at, readAt: at, kept: null } })
@@ -345,7 +320,7 @@ describe('PlacePage', () => {
   // that already exists. With nothing to decide, that's the listing.
   describe('nothing waiting: its listing, as in Places', () => {
     const at = new Date(Date.now() - 3_600_000).toISOString()
-    const page = { id: 'w1', url: 'https://kesher.example/davening', active: true, lastRunAt: at, lastOkAt: at, lastError: null, failingSince: null, createdAt: at, lastCheck: { at, what: 'times', from: 'page', result: 'agrees', read: [], parts: [{ part: 'weekday', size: 1 }], differences: [], queue: null } }
+    const page = { id: 'w1', url: 'https://kesher.example/davening', active: true, lastRunAt: at, lastOkAt: at, lastError: null, failingSince: null, createdAt: at, lastCheck: { at, what: 'times', from: 'page', result: 'agrees', read: [], parts: [{ part: 'weekday', size: 1 }], queue: null } }
     const shul = { id: 'a', name: 'Kesher Israel', href: '/philly/synagogues/a', website: 'https://kesher.example', pages: [{ watch: page }], off: false, reason: null, fields: [], times: { key: 'minyanim', minyanim: [{ id: 'm', tefillah: 'shacharis', days: ['mon'], time: '7:00 AM' }], schedules: [] } }
     const shulCategory = makeCategory({ id: 'synagogue', label: 'Synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }, { key: 'website', label: 'Website', type: 'url' }] as never })
     const row = (over = {}) => ({ id: 'a', name: 'Kesher Israel', category: 'synagogue', status: 'approved', hasAddress: true, changedAt: at, listing: makeListing({ id: 'a', name: 'Kesher Israel', category: 'synagogue', minyanim: [{ id: 'm', tefillah: 'shacharis', days: ['mon'], time: '7:00 AM' }], ...over } as never) })

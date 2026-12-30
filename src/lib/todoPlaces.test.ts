@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { dayToIso, firstThing, placeLine, shownPlaces, shownThing, todoPlaceCount, todoPlaces } from './todoPlaces'
 import { GOOGLE_SUBMITTER_NAME } from './activity'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
 import type { CategoryConfig } from './categories'
 import type { EnrichedSubmission } from '@/types'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 const SHUL = { id: 'synagogue', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] } as unknown as CategoryConfig
 const cats = new Map([['synagogue', SHUL]])

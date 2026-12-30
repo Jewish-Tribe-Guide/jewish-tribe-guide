@@ -3,7 +3,8 @@ import type { ResourceRow, SubmissionRow } from '@/types'
 import type { CategoryField } from './categories'
 import { findingFrom, findingPage, jobPageFor, keepOnly, pageOf, siteCategories } from './watchFindings'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 const FIELDS: CategoryField[] = [
   { key: 'women_s_hours', label: 'Women’s hours', type: 'text' },

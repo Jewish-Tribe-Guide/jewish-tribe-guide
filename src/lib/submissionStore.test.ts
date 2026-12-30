@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import type { CategorySubmissionPayload, ResourceSubmission, SubmissionRow } from '@/types'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
 import { REFUAH_WATCH_NAME } from './refuahWatch'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 // Same chainable-builder mocking pattern as tagStore.test.ts: getAdminClient
 // is mocked as a minimal thenable query-builder stand-in, since these tests

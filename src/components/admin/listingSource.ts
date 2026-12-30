@@ -84,7 +84,6 @@ const WHERE: Record<Change['kind'], string> = {
   'eruv-status': 'Where its status is',
   'eruv-map': 'Where its map is',
   'eruv-website': 'Where its website is',
-  keystone: 'Where it is on Keystone-K’s list',
 }
 
 const capital = (s: string) => (s.startsWith('its ') ? `I${s.slice(1)}` : s)

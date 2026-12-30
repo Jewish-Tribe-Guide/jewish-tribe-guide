@@ -103,10 +103,9 @@ describe('openedPlace', () => {
     const dishes = [{ id: 'p', name: 'Cherry Grill', href: '/x', dishes: ['Schnitzel', 'Steak'], sometimes: ['Steak'], menuDated: ['Schnitzel', 'Steak'], website: 'https://cherrygrill88.com', menuUrl: 'https://cherrygrill88.com/menu', reading: { status: 'approved' as const, readAt: '2026-10-20T08:00:00Z', sourceUrl: 'https://cherrygrill88.com/menu' } }]
     const kosher = {
       available: true,
-      lists: [{ list: 'keystone' as const, url: 'https://keystonek.example/list', watch: watch('k', 'https://keystonek.example/list', { lastOkAt: '2026-10-24T07:47:00Z' }), error: null, entries: 1, updated: null }],
+      lists: [{ list: 'keystone', name: 'Keystone-K’s list', url: 'https://keystonek.example/list', watch: watch('k', 'https://keystonek.example/list', { lastOkAt: '2026-10-24T07:47:00Z' }), error: null, entries: 1, updated: null }],
       counts: { checked: 1, toCheck: 0, cantRead: 0, didntLoad: 0, notListed: 0 },
-      places: [{ id: 'p', name: 'Cherry Grill', category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [{ list: 'keystone' as const, name: 'Cherry Grill', url: '', says: '' }], differences: [], href: '/x' }],
-      newPlaces: [],
+      places: [{ id: 'p', name: 'Cherry Grill', category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [{ list: 'keystone', who: 'Keystone-K', name: 'Cherry Grill', url: '', says: '' }], href: '/x' }],
     }
     const g = google({ fields: [{ field: 'hours', label: 'Hours', value: 'Sun 12–9 PM', by: { kind: 'google' } }] })
     const o = openedPlace('p', jobs({ dishes, kosher, google: { counts: { checked: 1, toCheck: 0, cantRead: 0, didntLoad: 0 }, places: [g] } }), NOW)
@@ -116,7 +115,7 @@ describe('openedPlace', () => {
     // Its menu link, read: Stop unlinks it.
     expect(d.foot).toEqual({ lead: 'Same as', links: [{ text: 'its menu', url: 'https://cherrygrill88.com/menu' }], when: 'read Oct 20', change: { kind: 'menu' }, stop: { kind: 'menu', action: 'unlink', what: 'its menu' } })
     // On Keystone-K's list: Change gives its page there (Oct 26).
-    expect(foot(o, 'kosher')).toEqual({ lead: 'Same as', links: [{ text: 'Keystone-K’s list', url: 'https://keystonek.example/list' }], when: 'read Oct 24', change: { kind: 'keystone' } })
+    expect(foot(o, 'kosher')).toEqual({ lead: 'Same as', links: [{ text: 'Keystone-K’s list', url: 'https://keystonek.example/list' }], when: 'read Oct 24' })
     // Its menu, and Keystone-K's list: each can be stopped here (Oct 26).
     expect(o.reads).toEqual([{ job: 'dishes', resourceId: 'p' }, { job: 'watch', watchId: 'k' }])
     // It has a menu link, changed on its Dishes box: nothing to add.
@@ -173,10 +172,9 @@ describe('openedPlace, not checked', () => {
   const nothing = (field: 'name' | 'hours' | 'phone' | 'website', label: string, value: string) => ({ field, label, value, by: { kind: 'nothing' as const } })
   const kosher = (id: string) => ({
     available: true,
-    lists: [{ list: 'keystone' as const, url: 'https://keystonek.example/list', watch: watch('k', 'https://keystonek.example/list', { lastOkAt: '2026-10-25T07:47:00Z' }), error: null, entries: 1, updated: null }],
+    lists: [{ list: 'keystone', name: 'Keystone-K’s list', url: 'https://keystonek.example/list', watch: watch('k', 'https://keystonek.example/list', { lastOkAt: '2026-10-25T07:47:00Z' }), error: null, entries: 1, updated: null }],
     counts: { checked: 1, toCheck: 0, cantRead: 0, didntLoad: 0, notListed: 0 },
-    places: [{ id, name: id, category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [{ list: 'keystone' as const, name: id, url: '', says: '' }], differences: [], href: '/x' }],
-    newPlaces: [],
+    places: [{ id, name: id, category: 'restaurant', certs: ['Keystone-K'], levels: [], on: [{ list: 'keystone', who: 'Keystone-K', name: id, url: '', says: '' }], href: '/x' }],
   })
 
   it('groups a place by what’s wrong: its name with Google, the rest with the page that would check them', () => {
@@ -201,7 +199,8 @@ describe('openedPlace, not checked', () => {
     ])
     expect(checkedLines(o.checked).map((l) => [l.label, l.value, l.foot.links.map((x) => x.text).join(' · '), l.foot.when, !!l.foot.change])).toEqual([
       ['Dishes', 'Cakes, Meringue Rolls, Macarons and 1 more', 'rivkacakes.com/?page=menu', 'read Oct 22', true],
-      ['Hechsher', 'Keystone-K', 'Keystone-K’s list', 'read Oct 25', true],
+      // A list names a place by itself: nothing for an admin to give it.
+      ['Hechsher', 'Keystone-K', 'Keystone-K’s list', 'read Oct 25', false],
     ])
   })
 
@@ -297,18 +296,17 @@ describe('openedPlace, what isn’t read', () => {
     expect(openedPlace('p', jobs({ times: { name: 'Shul times', places: [shul() as never] } }), NOW).again).toEqual([])
   })
 
-  it('a food place on neither kosher list: its hechsher, and Change to give its page on Keystone-K’s', () => {
+  it('a food place on no kosher list: its hechsher', () => {
     const kosher = {
       available: true,
       lists: [],
       counts: { checked: 0, toCheck: 0, cantRead: 0, didntLoad: 0, notListed: 1 },
-      places: [{ id: 'p', name: 'Joy Cafe', category: 'restaurant', certs: ['OU'], levels: [], on: [], differences: [], href: '/x' }],
-      newPlaces: [],
+      places: [{ id: 'p', name: 'Joy Cafe', category: 'restaurant', certs: ['OU'], levels: [], on: [], href: '/x' }],
     }
     const o = openedPlace('p', jobs({ kosher }), NOW)
     const box = o.boxes.find((b) => b.key === 'kosher')!
     expect(box.kind === 'rows' && box.groups[0].rows).toEqual([{ name: 'Hechsher', right: 'OU' }])
-    expect(box.foot).toEqual({ lead: 'Not on a kosher list', links: [], when: null, change: { kind: 'keystone' } })
+    expect(box.foot).toEqual({ lead: 'Not on a kosher list', links: [], when: null })
   })
 
   // Nov 4: Gelbstein's Bakery, on KCL's list only, said "Same as Mekor
@@ -316,10 +314,9 @@ describe('openedPlace, what isn’t read', () => {
   it('a food place on KCL’s list says KCL’s', () => {
     const kosher = {
       available: true,
-      lists: [{ list: 'kcl' as const, url: 'https://www.kclkashrus.org/', watch: null, error: null, entries: 207, updated: 'December 2025' }],
+      lists: [{ list: 'kcl', name: 'KCL’s list', url: 'https://www.kclkashrus.org/', watch: null, error: null, entries: 207, updated: 'December 2025' }],
       counts: { checked: 1, toCheck: 0, cantRead: 0, didntLoad: 0, notListed: 0 },
-      places: [{ id: 'p', name: 'Gelbstein’s Bakery', category: 'restaurant', certs: ['OU', 'cRc', 'KCL'], levels: [], on: [{ list: 'kcl' as const, name: 'Gelbstein’s Bakery', url: 'https://www.kclkashrus.org/', says: 'KCL' }], differences: [], href: '/x' }],
-      newPlaces: [],
+      places: [{ id: 'p', name: 'Gelbstein’s Bakery', category: 'restaurant', certs: ['OU', 'cRc', 'KCL'], levels: [], on: [{ list: 'kcl', who: 'KCL', name: 'Gelbstein’s Bakery', url: 'https://www.kclkashrus.org/', says: 'KCL' }], href: '/x' }],
     }
     const box = openedPlace('p', jobs({ kosher }), NOW).boxes.find((b) => b.key === 'kosher')!
     expect(box.foot?.links).toEqual([{ text: 'KCL’s list', url: 'https://www.kclkashrus.org/' }])

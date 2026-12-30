@@ -1,3 +1,4 @@
+import { listOfWatchName } from './placeListWatch'
 import type { Finding } from './watchFindings'
 import { addDays } from './isoDay'
 import type { StatusChange } from './email'
@@ -6,9 +7,6 @@ import { TIMES_PART_LABELS } from './timesParts'
 import type { SpecialSchedule } from './schedules'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { NEWSLETTER_WATCH_NAME } from './newsletter'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
-import { MEKOR_WATCH_NAME } from './mekorWatch'
-import { KCL_WATCH_NAME } from './kclWatch'
 import { REFUAH_WATCH_NAME } from './refuahWatch'
 import { GOOGLE_SUBMITTER_NAME } from './activity'
 import { ERUV_WEBSITE_WATCH_NAME } from './eruvWebsite'
@@ -53,16 +51,13 @@ export type Night = {
 const FROM: Record<string, string> = {
   [LISTING_PAGE_WATCH_NAME]: 'From their website',
   [NEWSLETTER_WATCH_NAME]: 'From their newsletter',
-  [KEYSTONE_WATCH_NAME]: 'From Keystone-K’s list',
-  [MEKOR_WATCH_NAME]: 'From Mekor Habracha’s list',
-  [KCL_WATCH_NAME]: 'From KCL’s list',
   [REFUAH_WATCH_NAME]: 'From Refuah',
   [GOOGLE_SUBMITTER_NAME]: 'From Google',
   [ERUV_WEBSITE_WATCH_NAME]: 'From its website',
 }
 
 /** "From their website", by the watch that filed it. */
-const fromLine = (watchName: string | null | undefined): string => (watchName && FROM[watchName]) || 'From a watch'
+const fromLine = (watchName: string | null | undefined): string => (watchName && FROM[watchName]) || (listOfWatchName(watchName) ? `From ${listOfWatchName(watchName)}’s list` : 'From a watch')
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 

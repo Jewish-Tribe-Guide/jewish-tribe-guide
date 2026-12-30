@@ -29,8 +29,8 @@ function watch(over: Partial<Watch>): Watch {
 }
 
 const keystone = watch({ id: 'keystone', kind: 'keystone_list', url: 'https://www.keystone-k.org/establishments', createdBy: 'migration 070' })
-const mekor = watch({ id: 'mekor', url: 'https://www.mekorhabracha.org/center-city/' })
-const kcl = watch({ id: 'kcl', url: 'https://www.kclkashrus.org/', label: 'KCL’s list' })
+const mekor = watch({ id: 'mekor', url: 'https://www.mekorhabracha.org/center-city/', createdBy: 'place list', label: 'IKC' })
+const kcl = watch({ id: 'kcl', url: 'https://www.kclkashrus.org/', createdBy: 'place list', label: 'KCL' })
 const refuah = watch({ id: 'refuah', url: 'https://refuah.com/hospitals/jx77h9d00qztqgbbe8e0rfj1r589mgf5', resourceId: 'h1' })
 const menu = watch({ id: 'menu', url: 'https://judah.example/menu', resourceId: 'f1', createdBy: 'menu links' })
 const newsletter = watch({ id: 'news', url: 'mailto:info@lms.org', resourceId: 's1', createdBy: 'shul newsletters' })

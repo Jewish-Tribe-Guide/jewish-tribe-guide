@@ -72,7 +72,6 @@ export function sourceActions(placeId: string, post: Post) {
       await post('/api/admin/watches/eruv', { id: placeId, action: 'save', edit: { lineUrl: url } })
       await post('/api/admin/watches/eruv', { id: placeId, action: 'check' })
     } else if (c.kind === 'eruv-website') await post('/api/admin/watches/eruv', { id: placeId, action: 'save', edit: { website: url } })
-    else if (c.kind === 'keystone') await post('/api/admin/watches/kosher', { action: 'page', resourceId: placeId, url })
     else await post('/api/admin/watches/hospitals', { action: 'choose', resourceId: placeId, url })
   }
 

@@ -4,7 +4,6 @@ import type { SpecialSchedule } from './schedules'
 import type { StatusChange } from './email'
 import { LISTING_PAGE_WATCH_NAME } from './listingPageWatch'
 import { NEWSLETTER_WATCH_NAME } from './newsletter'
-import { KEYSTONE_WATCH_NAME } from './keystoneWatch'
 import {
   buildNightlyEmail,
   findingWhat,
@@ -18,6 +17,8 @@ import {
   type Night,
   type WaitingRow,
 } from './nightlyEmail'
+// How a list's watch signs its cards (placeListWatch.ts's listWatchName).
+const KEYSTONE_WATCH_NAME = 'Keystone-K list (automated)'
 
 // The nightly email as drawn (canvas S7uB4KuZQtdF6bJywzUZBd, N7 busy,
 // N8 quiet, N9 the same on a computer).
@@ -102,6 +103,11 @@ describe('a place’s row', () => {
     expect(row(LISTING_PAGE_WATCH_NAME).from).toBe('From their website')
     expect(row(NEWSLETTER_WATCH_NAME).from).toBe('From their newsletter')
     expect(row(KEYSTONE_WATCH_NAME).from).toBe('From Keystone-K’s list')
+    // Any list's, by how its watch signs: until Dec 30 three names were
+    // known, and Mekor's list under its new name was "From a watch".
+    expect(row('IKC list (automated)').from).toBe('From IKC’s list')
+    expect(row('Made-up Vaad list (automated)').from).toBe('From Made-up Vaad’s list')
+    expect(row('Something else (automated)').from).toBe('From a watch')
   })
 
   it('a place’s findings together, as one row', () => {

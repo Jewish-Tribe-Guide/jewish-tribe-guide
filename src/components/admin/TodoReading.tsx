@@ -44,7 +44,7 @@ export function lit(b: WaitBox): WaitRow[] {
 /** The answers in the words of the change screens: one line, "Change to …"
  *  and "Keep …" while they're short; dishes only added, "Add the 2 dishes"
  *  and "Don’t add them" (E2Dishes); else "Update the listing" and "Leave
- *  it"; an archived place "Add to the guide" (R4Back). */
+ *  it". */
 export function todoAnswerLabels(g: WaitGroup, answers: readonly WaitAnswer[]): WaitAnswer[] {
   const line = g.lines.length === 1 && !g.boxes?.length ? g.lines[0] : null
   const short = !!line && line.old !== null && line.value.length <= 24 && line.old.length <= 24
@@ -53,7 +53,6 @@ export function todoAnswerLabels(g: WaitGroup, answers: readonly WaitAnswer[]): 
   return answers.map((a) => {
     if (a.label === 'Accept') return { ...a, label: short ? `Change to ${line!.value}` : added ? (added === 1 ? 'Add the dish' : `Add the ${added} dishes`) : 'Update the listing' }
     if (a.label === 'Keep as is') return { ...a, label: short ? `Keep ${line!.old}` : added ? (added === 1 ? 'Don’t add it' : 'Don’t add them') : 'Leave it' }
-    if (a.label === 'Bring it back') return { ...a, label: 'Add to the guide' }
     return a
   })
 }

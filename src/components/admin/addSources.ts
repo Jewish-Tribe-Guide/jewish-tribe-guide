@@ -22,7 +22,7 @@ import { shortUrl } from './watchText'
 /** The sources a new place can be given: a page for its times or hours, the
  *  email its times come from, its menu, its Refuah page, its Keystone-K page,
  *  and its own website, read for a phone and an email. */
-export type AddSlot = 'page' | 'email' | 'menu' | 'refuah' | 'keystone' | 'site'
+export type AddSlot = 'page' | 'email' | 'menu' | 'refuah' | 'site'
 export type GivenSources = Partial<Record<Exclude<AddSlot, 'site'>, string>>
 
 /** A Read now, in hand or done. */
@@ -213,9 +213,7 @@ export function addRowSources(s: AddState): (row: EditorRow) => AddRowSource | n
   }
 
   function kosherRow(): AddRowSource {
-    const label = 'Where it is on Keystone-K’s list'
-    if (s.kosherUsed) return { job: s.kosherUsed.replace(/’s list$/, ''), amber: false, lines: [{ text: s.kosherUsed, when: 'today', change: { slot: 'keystone', label } }] }
-    if (given.keystone) return { job: 'Keystone-K', amber: false, lines: [{ text: shortUrl(given.keystone), change: { slot: 'keystone', label } }] }
+    if (s.kosherUsed) return { job: s.kosherUsed.replace(/’s list$/, ''), amber: false, lines: [{ text: s.kosherUsed, when: 'today' }] }
     const on = s.kosher?.lists[0]
     if (on) return { job: 'Nothing', amber: true, lines: [{ text: `On ${on.name}`, says: true, useList: on }] }
     // Not found: nothing to give. The lists are matched every night, so

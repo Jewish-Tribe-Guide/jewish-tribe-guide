@@ -1,7 +1,8 @@
 import type { ResourceRow, SubmissionRow } from '@/types'
 import type { CategoryConfig } from './categories'
 import { getAdminClient } from './supabase/admin'
-import { FINDING_SOURCES, findingFrom, type Finding, type FindingJob } from './watchFindings'
+import { FINDING_SOURCES, findingFrom, isFindingOf, watchNameOf, type Finding, type FindingJob } from './watchFindings'
+import { LIST_WATCH_NAMES_LIKE } from './placeListWatch'
 import { readAll } from '@/lib/readAll'
 
 // What the job pages read of the suggestions their watches filed
@@ -11,6 +12,9 @@ import { readAll } from '@/lib/readAll'
 
 /** Every watch's name, in one order, so each job's read is the same. */
 const ALL_SOURCES = [...new Set(Object.values(FINDING_SOURCES).flat())].sort()
+/** Those, and every list's watch (it signs "… list (automated)"), as one
+ *  filter for PostgREST: a value with a space or a bracket goes in quotes. */
+export const SOURCES_FILTER = `submitted_by->>name.in.(${ALL_SOURCES.map((n) => `"${n}"`).join(',')}),submitted_by->>name.like."${LIST_WATCH_NAMES_LIKE}"`
 
 /** When a place's last finding from this job was decided, and how. */
 export type Decided = { at: string; status: 'approved' | 'rejected' }
@@ -36,6 +40,7 @@ export async function jobFindings(
   // N+1 a level up). So every job asks for all of them and keeps its own,
   // as latestRuns does with the runs; they're a few dozen small rows.
   const names = FINDING_SOURCES[job]
+  const nameOf = (r: { submitted_by?: unknown }) => watchNameOf(r as never)
   const read = async <T extends { submitted_by?: unknown },>(waiting: boolean): Promise<T[]> => {
     const { data, error } = await readAll((from, to) => {
       const q = supabase
@@ -43,16 +48,18 @@ export async function jobFindings(
         .select(waiting ? '*' : 'target_id,status,reviewed_at,submitted_by')
         .eq('community_id', community)
         .eq('target_type', 'listing')
-        .in('submitted_by->>name', ALL_SOURCES)
+        .or(SOURCES_FILTER)
       return (waiting ? q.eq('status', 'pending').order('created_at', { ascending: true }) : q.neq('status', 'pending')).order('id').range(from, to)
     })
     if (error) throw new Error(`Couldn’t read the findings: ${error.message}`)
-    return ((data ?? []) as unknown as T[]).filter((r) => names.includes((r.submitted_by as { name?: string } | null)?.name ?? ''))
+    return ((data ?? []) as unknown as T[]).filter((r) => isFindingOf(job, nameOf(r)))
   }
   // In the order of the job's watches, as when each was read on its own.
   const byWatch = <T extends { submitted_by?: unknown }>(rows: T[]) => {
-    const at = (r: T) => names.indexOf((r.submitted_by as { name?: string } | null)?.name ?? '')
-    return rows.map((r, i) => [r, i] as const).sort(([a, i], [b, j]) => at(a) - at(b) || i - j).map(([r]) => r)
+    // A list's cards have no place in a table of names: by whose list.
+    const at = (r: T) => (names.length ? names.indexOf(nameOf(r) ?? '') : 0)
+    const who = (r: T) => (names.length ? '' : (nameOf(r) ?? ''))
+    return rows.map((r, i) => [r, i] as const).sort(([a, i], [b, j]) => at(a) - at(b) || who(a).localeCompare(who(b)) || i - j).map(([r]) => r)
   }
   const [waitingRows, doneRows, shared] = await Promise.all([
     read<SubmissionRow>(true),

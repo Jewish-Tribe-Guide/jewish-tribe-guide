@@ -35,8 +35,9 @@ describe('what kind of check a watch is', () => {
   const kind = (over: Partial<Watch>) => watchCheckKind(w(over), CATEGORIES.find((c) => c.id === LISTINGS.find((l) => l.id === over.resourceId)?.category))
   it('the kosher lists, Refuah, an eruv’s website and a menu', () => {
     expect(kind({ kind: 'keystone_list' })).toBe('kosher')
-    expect(kind({ url: 'https://www.mekorhabracha.org/center-city' })).toBe('kosher')
-    expect(kind({ url: 'https://www.kclkashrus.org/' })).toBe('kosher')
+    // A list is a row marked as one (Dec 30), not an address.
+    expect(kind({ url: 'https://www.mekorhabracha.org/center-city', createdBy: 'place list' })).toBe('kosher')
+    expect(kind({ url: 'https://www.kclkashrus.org/', createdBy: 'place list' })).toBe('kosher')
     // A list an admin gave in Add's box (placeListWatch.ts).
     expect(kind({ url: 'https://vaad.example/list', createdBy: 'place list' })).toBe('kosher')
     expect(kind({ url: 'https://refuah.com/hospitals/jx77h9d00qztqgbbe8e0rfj1r589mgf5', resourceId: 'hosp' })).toBe('hospitals')

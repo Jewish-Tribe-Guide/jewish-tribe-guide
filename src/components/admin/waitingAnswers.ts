@@ -18,14 +18,9 @@ export function waitingAnswers(d: Decide, placeId: string, { patch, post }: Send
   }
   const google = (body: Record<string, unknown>) => () => post('/api/admin/watches/google', { ...body, id: placeId })
   const menu = (action: 'use' | 'skip') => () => post('/api/admin/main-dishes', { action, resourceId: placeId })
-  // Bring it back: the guide's archived listing restored, with the list's
-  // hechsher once its new place is filed.
-  const restore = (archivedId: string, id?: string) => () => post('/api/admin/watches/kosher', { action: 'restore', resourceId: archivedId, ...(id ? { id } : {}) })
-  if (d.kind === 'later') return d.archivedId ? [{ label: 'Bring it back', work: restore(d.archivedId) }] : []
   if (d.kind === 'closure') return [{ label: 'Keep closed', work: google({ action: 'open', open: false }) }, { label: 'Show as open', work: google({ action: 'open', open: true }) }]
   if (d.kind === 'new')
     return [
-      ...(d.archivedId ? [{ label: 'Bring it back', work: restore(d.archivedId, d.id) }] : []),
       { label: 'Add as new', work: each([d.id], () => ({ status: 'approved' })) },
       { label: 'Don’t add', work: each([d.id], () => ({ status: 'rejected' })) },
     ]

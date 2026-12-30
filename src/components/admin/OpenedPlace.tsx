@@ -220,7 +220,6 @@ const CHANGE_LABEL: Record<Change['kind'], string> = {
   'eruv-status': 'Its status page, or the address its emails come from',
   'eruv-map': 'Its map',
   'eruv-website': 'Its website',
-  keystone: 'Its page on Keystone-K’s list',
 }
 const changeEmail = (c: Change) => c.kind === 'newsletter' || c.kind === 'eruv-status'
 const readFor = (c: Change | null) => (c?.kind === 'eruv-status' ? 'status' : 'times')

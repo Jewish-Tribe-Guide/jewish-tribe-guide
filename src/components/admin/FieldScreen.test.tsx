@@ -132,7 +132,7 @@ describe('FieldScreen — a ready-made field', () => {
     renderWithProviders(<Screen field={{ key: 'kosherCert', label: 'Kosher Certification', type: 'select', options: [] }} />)
     const line = within(box('What this is')).getByTestId('watched')
     expect(within(line).getByText('Watched:').tagName).toBe('STRONG')
-    expect(line).toHaveTextContent(/^Watched: Keystone-K’s, Mekor Habracha’s and KCL’s lists are read every night\. How watches work$/)
+    expect(line).toHaveTextContent(/^Watched: Its certifier’s list is read every night, once the list is added in Places\. How watches work$/)
     expect(within(line).getByRole('link', { name: 'How watches work' })).toHaveAttribute('href', '/test-community/admin/watches/about')
     // Not run into what the field is.
     expect(line.previousElementSibling).toHaveTextContent(/^Which hechsher/)
@@ -152,7 +152,7 @@ describe('FieldScreen — a ready-made field', () => {
       const rows = within(watched).getAllByRole('link')
       expect(rows).toHaveLength(1)
       expect(rows[0]).toHaveAttribute('href', '/test-community/admin/watches/job/kosher')
-      expect(rows[0]).toHaveTextContent(/^Kosher certificationReads Keystone-K’s list, Mekor Habracha’s list and KCL’s list$/)
+      expect(rows[0]).toHaveTextContent(/^Kosher certificationReads its certifier’s list$/)
       expect(within(watched).queryByRole('switch')).toBeNull()
       expect(within(watched).queryByRole('link', { name: 'How watches work' })).toBeNull()
     })

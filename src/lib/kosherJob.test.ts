@@ -1,227 +1,87 @@
 import { describe, expect, it } from 'vitest'
-import { findingKey as keystoneKey, compareKeystone, type KeystoneEntry } from './keystoneWatch'
-import { kosherCounts, kosherPlaces, kosherSection, type Filed } from './kosherJob'
-import { findingKey as mekorKey, compareMekor, type GuideListing, type MekorEntry } from './mekorWatch'
+import type { CategoryConfig } from './categories'
+import { isKosherJobCategory, kosherCounts, kosherPlaces, kosherSection, type KeptList } from './kosherJob'
 
-function listing(over: Partial<GuideListing> & { details?: Record<string, unknown> }): GuideListing {
-  return {
-    id: over.id ?? 'id-' + (over.name ?? 'x'),
-    status: 'approved',
-    category: 'restaurant',
-    name: 'Somewhere',
-    address: null,
-    phone: null,
-    anchor_id: 'community',
-    distance: null,
-    ...over,
-    details: over.details ?? {},
-  }
+// The Kosher certification page's comparison, on the places each list's
+// last read kept (Dec 30). Until then it compared the guide with three
+// lists by the parsers written for their pages: Keystone-K's list was not
+// found at all once it moved to the one reader, and every place on Mekor's
+// page counted as "on Mekor Habracha's list" whoever certifies it.
+// Made-up lists here.
+const eats = {
+  id: 'eats', label: 'Eats', pluralLabel: 'Eats', active: true,
+  detailFields: [
+    { key: 'supervision', type: 'select', label: 'Supervision', holds: 'hechsher', multiSelect: true, options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }, { value: 'Other Vaad', label: 'Other Vaad' }] },
+    { key: 't', type: 'select', label: 'Food Type', multiSelect: true, options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }] },
+  ],
+} as unknown as CategoryConfig
+const shuls = { id: 'shuls', label: 'Shuls', pluralLabel: 'Shuls', active: true, detailFields: [{ key: 'minyanim', type: 'minyanim', label: 'Minyanim' }] } as unknown as CategoryConfig
+const place = (id: string, name: string, certs: string[], over: Record<string, unknown> = {}) => ({ id, name, category: 'eats', status: 'approved', address: null, phone: null, details: { supervision: certs }, ...over })
+
+const vaad: KeptList = {
+  id: 'w-vaad', who: 'Made-up Vaad', url: 'https://vaad.example/list',
+  entries: [
+    { name: 'Made-up Grill', address: '4 Oak Ave', link: 'https://vaad.example/list/grill', food_types: ['Meat'] },
+    { name: 'Elm Street Bagels', address: '9 Elm St' },
+    // A row it gives under another certifier, which has a list of its own.
+    { name: 'Other Deli', address: '2 Ash Rd', agency: 'Other Vaad' },
+  ],
 }
-
-function keystone(over: Partial<KeystoneEntry>): KeystoneEntry {
-  const slug = over.slug ?? 'somewhere'
-  return {
-    slug,
-    url: `https://keystone-k.org/kosher/${slug}/`,
-    name: 'Somewhere',
-    kinds: ['restaurants'],
-    updated: null,
-    address: '',
-    phone: '',
-    website: null,
-    certification: 'Meat',
-    levels: ['Meat'],
-    ...over,
-  }
-}
-
-function mekor(over: Partial<MekorEntry>): MekorEntry {
-  const slug = over.slug ?? 'somewhere'
-  return {
-    slug,
-    url: `https://www.mekorhabracha.org/post/${slug}`,
-    name: 'Somewhere',
-    neighborhood: 'Center City & Vicinity',
-    kinds: ['Restaurants'],
-    supervision: 'Under IKC Supervision',
-    certs: ['IKC'],
-    address: '',
-    phone: '',
-    website: null,
-    certificate: null,
-    ...over,
-  }
-}
-
-const FOOD = ['restaurant']
-
-const filed = (pending: string[] = [], settled: string[] = []): Filed => ({ pending: new Set(pending), settled: new Set(settled) })
-
-const cherry = listing({
-  id: 'cherry',
-  name: 'Cherry Grill',
-  details: { kosherCert: ['Keystone-K'], k: 'https://keystone-k.org/kosher/cherry-grill/', t: ['Meat'] },
-})
-const cherryEntry = keystone({ slug: 'cherry-grill', name: 'Cherry Grill', certification: 'Meat – Glatt', levels: ['Meat'] })
+const other: KeptList = { id: 'w-other', who: 'Other Vaad', url: 'https://other.example/places', entries: [{ name: 'Other Deli', address: '2 Ash Rd' }] }
 
 describe('kosherPlaces', () => {
-  // Item 68 (Nov 22): the community's Food pages by kind, so one at /eats
-  // is checked and a plain page at /restaurant isn't.
-  it('checks the places on the Food pages it is given, whatever their address', () => {
-    const atEats = { ...cherry, category: 'eats' }
-    expect(kosherPlaces({ listings: [atEats], keystone: [cherryEntry], mekor: null, food: ['eats'] }).places).toHaveLength(1)
-    expect(kosherPlaces({ listings: [cherry], keystone: [cherryEntry], mekor: null, food: ['eats'] }).places).toHaveLength(0)
+  const listings = [
+    place('1', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: ['Meat'] } }),
+    place('2', 'Elm Street Bagels', [], { address: '9 Elm St' }),
+    place('3', 'Other Deli', ['Other Vaad'], { address: '2 Ash Rd' }),
+    place('4', 'Corner Cafe', ['Made-up Vaad']),
+    place('5', 'Archived Grill', ['Made-up Vaad'], { status: 'archived' }),
+    { ...place('6', 'A Shul', []), category: 'shuls' },
+  ]
+  const places = kosherPlaces({ listings, categories: [eats, shuls], lists: [vaad, other] })
+  const of = (id: string) => places.find((p) => p.id === id)!
+
+  it('lists the live places of pages with a Hechsher field, with what each says', () => {
+    expect(places.map((p) => p.name)).toEqual(['Corner Cafe', 'Elm Street Bagels', 'Made-up Grill', 'Other Deli'])
+    expect(of('1')).toMatchObject({ certs: ['Made-up Vaad'], levels: ['Meat'] })
   })
 
-  it('a place a list agrees with is checked, and says what the list says', () => {
-    const { places } = kosherPlaces({ food: FOOD, listings: [cherry], keystone: [cherryEntry], mekor: null })
-    expect(places).toHaveLength(1)
-    expect(places[0].on).toEqual([{ list: 'keystone', name: 'Cherry Grill', url: cherryEntry.url, says: 'Meat – Glatt' }])
-    expect(places[0].differences).toEqual([])
-    expect(kosherSection(places[0])).toBe('checked')
+  it('a place is on a list when the list names it under its own certifier and the listing says so: what the night’s read confirms', () => {
+    expect(of('1').on).toEqual([{ list: 'w-vaad', who: 'Made-up Vaad', name: 'Made-up Grill', url: 'https://vaad.example/list/grill', says: 'Meat' }])
+    // Named by the list, and the listing doesn't say its certifier yet: the
+    // list's card says so, not this.
+    expect(of('2').on).toEqual([])
+    // Says the certifier, and no list has it.
+    expect(of('4').on).toEqual([])
   })
 
-  // Step 6: a finding filed before still waits here after the list changes.
-  it('a place with a finding waiting is to check, even once the list agrees', () => {
-    const { places } = kosherPlaces({ food: FOOD, listings: [cherry], keystone: [cherryEntry], mekor: null })
-    expect(kosherSection({ ...places[0], waiting: 1 })).toBe('to_check')
-    expect(kosherCounts([{ ...places[0], waiting: 1 }], [], 0).toCheck).toBe(1)
+  it('a place a list gives under another certifier is on that certifier’s own list, not on this one', () => {
+    expect(of('3').on.map((o) => o.list)).toEqual(['w-other'])
+    expect(of('3').on[0]).toMatchObject({ who: 'Other Vaad', url: 'https://other.example/places', says: 'Other Vaad' })
   })
 
-  it('a place on Keystone-K’s list whose listing doesn’t name Keystone-K is to check, in a line', () => {
-    const l = listing({ id: 'judah', name: 'Judah Grille', details: { kosherCert: ['IKC'], t: ['Meat'] } })
-    const e = keystone({ slug: 'judah-grille', name: 'Judah Grille' })
-    const { places } = kosherPlaces({ food: FOOD, listings: [l], keystone: [e], mekor: null })
-    expect(places[0].differences.map((d) => d.line)).toEqual([
-      'On Keystone-K’s list; the listing doesn’t name Keystone-K',
-      'The listing has no link to its page on Keystone-K’s list',
-    ])
-    expect(places[0].differences.every((d) => d.filed === 'next')).toBe(true)
-    expect(kosherSection(places[0])).toBe('to_check')
-  })
-
-  it('says meat, dairy or parve as each side has it, whatever the order', () => {
-    const l = listing({ id: 'bagel', name: 'New York Bagel', details: { kosherCert: ['Keystone-K'], k: 'https://keystone-k.org/kosher/bagel/', t: ['Dairy'] } })
-    const both = keystone({ slug: 'bagel', name: 'New York Bagel', levels: ['Dairy', 'Parve'] })
-    expect(kosherPlaces({ food: FOOD, listings: [l], keystone: [both], mekor: null }).places[0].differences.map((d) => d.line)).toEqual([
-      'Keystone-K says Dairy, Parve; the listing says Dairy',
-    ])
-    // Listed in the other order, beside a difference that is real.
-    const reordered = listing({ ...l, details: { ...l.details, kosherCert: ['OU'], t: ['Parve', 'Dairy'] } })
-    expect(kosherPlaces({ food: FOOD, listings: [reordered], keystone: [both], mekor: null }).places[0].differences.map((d) => d.line)).toEqual([
-      'On Keystone-K’s list; the listing doesn’t name Keystone-K',
-    ])
-  })
-
-  it('a place gone from Keystone-K’s list says whether Keystone-K was its only hechsher', () => {
-    const only = listing({ id: 'only', name: 'Gone Grill', details: { kosherCert: ['Keystone-K'] } })
-    const two = listing({ id: 'two', name: 'Half Grill', details: { kosherCert: ['Keystone-K', 'OU'] } })
-    const lines = kosherPlaces({ food: FOOD, listings: [only, two], keystone: [cherryEntry], mekor: null }).places.map((p) => p.differences.map((d) => d.line))
-    expect(lines).toEqual([
-      ['Not on Keystone-K’s list any more, and Keystone-K is its only hechsher'],
-      ['Not on Keystone-K’s list any more; the listing names Keystone-K'],
-    ])
-  })
-
-  it('a Mekor Habracha difference says both hechsherim', () => {
-    const l = listing({ id: 'sababa', name: 'Sababa', details: { kosherCert: ['OU'] } })
-    const e = mekor({ slug: 'sababa', name: 'Sababa', certs: ['IKC'] })
-    const { places } = kosherPlaces({ food: FOOD, listings: [l], keystone: null, mekor: [e] })
-    expect(places[0].on.map((o) => o.says)).toEqual(['Under IKC Supervision'])
-    expect(places[0].differences.map((d) => [d.list, d.line])).toEqual([['mekor', 'Mekor Habracha says IKC; the listing says OU']])
-  })
-
-  it('a listing that says IKC with no place on Mekor Habracha’s list is to check', () => {
-    const l = listing({ id: 'ikc', name: 'Only Here', details: { kosherCert: ['IKC'] } })
-    const { places } = kosherPlaces({ food: FOOD, listings: [l], keystone: null, mekor: [mekor({ slug: 'other', name: 'Elsewhere Cafe' })] })
-    expect(places[0].differences.map((d) => d.line)).toEqual(['The listing says IKC; Mekor Habracha’s list doesn’t have it'])
-  })
-
-  // The user, Nov 4: KCL's list, "to get hechsher things off of not checked".
-  it('a listing that says KCL is on KCL’s list by its name there', () => {
-    const l = listing({ id: 'ss', name: 'Southside', details: { kosherCert: ['KCL'] } })
-    const other = listing({ id: 'akc', name: 'Authentic Kosher Chinese', details: { kosherCert: ['OU'] } })
-    const { places } = kosherPlaces({ food: FOOD, listings: [l, other], keystone: null, mekor: null, kcl: [{ name: 'South Side Smokehouse' }, { name: 'Authentic Kosher Chinese' }] })
-    expect(places.map((p) => [p.name, p.on.map((o) => [o.list, o.name])])).toEqual([
-      ['Authentic Kosher Chinese', []],
-      ['Southside', [['kcl', 'South Side Smokehouse']]],
-    ])
-    expect(kosherSection(places[1])).not.toBe('not_listed')
-  })
-
-  // Nov 18: one that says KCL and isn't on it is a difference to check,
-  // with its card's state, as Mekor's IKC one is.
-  it('a listing that says KCL and isn’t on KCL’s list is a difference, filed or not', () => {
-    const l = listing({ id: 'z', name: 'Zayde’s Deli', details: { kosherCert: ['OU', 'KCL'] } })
-    const kcl = [{ name: 'South Side Smokehouse' }]
-    const { places } = kosherPlaces({ food: FOOD, listings: [l], keystone: null, mekor: null, kcl })
-    expect(places[0].differences).toEqual([{ list: 'kcl', line: 'The listing says KCL; KCL’s list doesn’t have it by this name', filed: 'next' }])
-    expect(kosherSection(places[0])).toBe('to_check')
-    const key = 'cert:z:["OU"]'
-    const queued = kosherPlaces({ food: FOOD, listings: [l], keystone: null, mekor: null, kcl, filed: { kcl: { pending: new Set([key]), settled: new Set() } } })
-    expect(queued.places[0].differences[0].filed).toBe('queued')
-  })
-
-  it('a place on neither list is not listed, not checked', () => {
-    const l = listing({ id: 'star', name: 'Star K Place', details: { kosherCert: ['Star-K'] } })
-    const { places } = kosherPlaces({ food: FOOD, listings: [l], keystone: [cherryEntry], mekor: [] })
-    expect(kosherSection(places[0])).toBe('not_listed')
-  })
-
-  it('a list that wasn’t read says nothing, rather than that every place is gone from it', () => {
-    const { places } = kosherPlaces({ food: FOOD, listings: [cherry], keystone: null, mekor: null })
-    expect(places[0].differences).toEqual([])
-    expect(kosherSection(places[0])).toBe('not_listed')
-  })
-
-  it('a difference says whether it waits in the queue, was decided, or files tomorrow', () => {
-    const l = listing({ id: 'judah', name: 'Judah Grille', details: { kosherCert: ['IKC'], t: ['Meat'] } })
-    const e = keystone({ slug: 'judah-grille', name: 'Judah Grille' })
-    const key = keystoneKey(compareKeystone([e], [l])[0])
-    const at = (f: Filed) => kosherPlaces({ food: FOOD, listings: [l], keystone: [e], mekor: null, filed: { keystone: f } }).places[0]
-    expect(at(filed([key])).differences[0].filed).toBe('queued')
-    expect(kosherSection(at(filed([key])))).toBe('to_check')
-    expect(at(filed([], [key])).differences[0].filed).toBe('decided')
-    expect(kosherSection(at(filed([], [key])))).toBe('decided')
-    expect(at(filed()).differences[0].filed).toBe('next')
-  })
-
-  it('archived listings aren’t places on the page, but Mekor Habracha’s list having one is said', () => {
-    const gone = listing({ id: 'old', name: 'Old Deli', status: 'archived', details: { kosherCert: ['IKC'] } })
-    const e = mekor({ slug: 'old-deli', name: 'Old Deli' })
-    const { places, newPlaces } = kosherPlaces({ food: FOOD, listings: [gone], keystone: null, mekor: [e] })
-    expect(places).toEqual([])
-    expect(newPlaces).toEqual([{ name: 'Old Deli', address: '', on: [expect.objectContaining({ list: 'mekor' })], archived: 'Old Deli', archivedId: 'old', filed: 'next' }])
-  })
-
-  // The user, Oct 22: "We only need to check Food, not grocery stores".
-  it('a grocery isn’t a place on the page, and one on a list isn’t a new place', () => {
-    const giant = listing({ id: 'giant', category: 'grocery', name: 'GIANT', address: '50 E Wynnewood Rd' })
-    const k = keystone({ slug: 'giant-wynnewood', name: 'GIANT', kinds: ['groceries', 'bakeries'] })
-    const m = mekor({ slug: 'giant', name: 'GIANT', kinds: ['Bakery'], address: '50 E Wynnewood Rd' })
-    expect(kosherPlaces({ food: FOOD, listings: [giant, cherry], keystone: [k, cherryEntry], mekor: [m] })).toEqual({ places: [expect.objectContaining({ id: 'cherry' })], newPlaces: [] })
-    // Nor is a grocery the guide doesn't have.
-    expect(kosherPlaces({ food: FOOD, listings: [], keystone: [k], mekor: null }).newPlaces).toEqual([])
-  })
-
-  it('a place new on both lists is one place, waiting if either filed it', () => {
-    const k = keystone({ slug: 'shug', name: 'Shug Sisters', kinds: ['bakeries'] })
-    const m = mekor({ slug: 'shug-sisters', name: 'Shug Sisters', kinds: ['Bakery'] })
-    const mKey = mekorKey(compareMekor([m], [], [])[0])
-    const { newPlaces } = kosherPlaces({ food: FOOD, listings: [], keystone: [k], mekor: [m], filed: { mekor: filed([mKey]) } })
-    expect(newPlaces).toHaveLength(1)
-    expect(newPlaces[0].on.map((o) => o.list)).toEqual(['keystone', 'mekor'])
-    expect(newPlaces[0].filed).toBe('queued')
+  it('a list not read yet, or paused, names nothing', () => {
+    expect(kosherPlaces({ listings, categories: [eats], lists: [{ ...vaad, entries: null }] }).every((p) => p.on.length === 0)).toBe(true)
   })
 })
 
-describe('kosherCounts', () => {
-  it('counts places to check and new places, but not ones decided before', () => {
-    const judah = listing({ id: 'judah', name: 'Judah Grille', details: { kosherCert: ['IKC'], t: ['Meat'] } })
-    const star = listing({ id: 'star', name: 'Star K Place', details: { kosherCert: ['Star-K'] } })
-    const entries = [cherryEntry, keystone({ slug: 'judah-grille', name: 'Judah Grille' }), keystone({ slug: 'shug', name: 'Shug Sisters', kinds: ['bakeries'] })]
-    const newKey = 'new:shug'
-    const { places, newPlaces } = kosherPlaces({ food: FOOD, listings: [cherry, judah, star], keystone: entries, mekor: null, filed: { keystone: filed([], [newKey]) } })
-    expect(kosherCounts(places, newPlaces, 1)).toEqual({ checked: 1, toCheck: 1, cantRead: 0, didntLoad: 1, notListed: 1 })
+describe('kosherSection and kosherCounts', () => {
+  const on = [{ list: 'w', who: 'Made-up Vaad', name: 'x', url: '', says: '' }]
+  it('a place waits while a list’s card for it does, is checked on a list, and not listed otherwise', () => {
+    expect(kosherSection({ on, waiting: 1 })).toBe('to_check')
+    expect(kosherSection({ on })).toBe('checked')
+    expect(kosherSection({ on: [] })).toBe('not_listed')
+  })
+
+  it('counts them, and the lists that didn’t load', () => {
+    const p = (id: string, waiting: number, listed: boolean) => ({ id, name: id, category: 'eats', certs: [], levels: [], on: listed ? on : [], waiting })
+    expect(kosherCounts([p('a', 1, true), p('b', 0, true), p('c', 0, false)], 1)).toEqual({ checked: 1, toCheck: 1, cantRead: 0, didntLoad: 1, notListed: 1 })
+  })
+})
+
+describe('isKosherJobCategory', () => {
+  it('is a page with a Hechsher field, whatever it is called', () => {
+    expect(isKosherJobCategory(eats)).toBe(true)
+    expect(isKosherJobCategory(shuls)).toBe(false)
   })
 })

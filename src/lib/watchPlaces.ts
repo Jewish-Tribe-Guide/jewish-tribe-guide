@@ -3,7 +3,7 @@ import { closureText, closureWaits, type GooglePlace } from './googleJob'
 import { hoursDidntLoad, hoursSection } from './hoursJob'
 import { dishJobStatus, didntLoad, hospitalSection, type DishPlace } from './watchJobs'
 import { eruvStanding, findingFor, websiteWatchOf, type EruvJobLoaded } from './eruvJob'
-import { KOSHER_NEW_PLACE_CATEGORY, kosherSection, type KosherPlace, type NewOnList } from './kosherJob'
+import { KOSHER_NEW_PLACE_CATEGORY, kosherSection, type KosherPlace } from './kosherJob'
 import { dishProposal } from './dishProposal'
 import { watchHealth, type Watch } from './watches'
 import { linkBroken, type LinkStanding } from './linkCheck'
@@ -40,10 +40,16 @@ import { listingSlug } from './listingSlug'
 export type WatchState = 'waiting' | 'not_checked' | 'up_to_date'
 
 /** Where a place is read from, in the order it's said. */
-export type WatchSource = 'refuah' | 'google' | 'keystone' | 'mekor' | 'kcl' | 'menu' | 'website' | 'newsletter' | 'email'
-const SOURCES: readonly WatchSource[] = ['refuah', 'google', 'keystone', 'mekor', 'kcl', 'menu', 'website', 'newsletter', 'email']
-const NAMED: Partial<Record<WatchSource, string>> = { refuah: 'Refuah', google: 'Google', keystone: 'Keystone-K', mekor: 'Mekor Habracha', kcl: 'KCL' }
-const OWN: Partial<Record<WatchSource, [one: string, many: string]>> = {
+/** `list:<certifier>`: a certifier's list that names it, whoever's. */
+export type WatchSource = 'refuah' | 'google' | `list:${string}` | 'menu' | 'website' | 'newsletter' | 'email'
+const SOURCES = ['refuah', 'google', 'list', 'menu', 'website', 'newsletter', 'email'] as const
+const isList = (s: WatchSource): s is `list:${string}` => s.startsWith('list:')
+/** In the order they're said, the lists by name between Google and menus. */
+const inOrder = (have: ReadonlySet<WatchSource>): WatchSource[] =>
+  SOURCES.flatMap((s): WatchSource[] => (s === 'list' ? [...have].filter(isList).sort() : have.has(s) ? [s] : []))
+const NAMED: Partial<Record<WatchSource, string>> = { refuah: 'Refuah', google: 'Google' }
+const named = (s: WatchSource) => (isList(s) ? s.slice(5) : NAMED[s])
+const OWN: Partial<Record<string, [one: string, many: string]>> = {
   menu: ['its menu', 'menus'],
   website: ['its website', 'websites'],
   newsletter: ['its newsletter', 'newsletters'],
@@ -86,7 +92,6 @@ export type SitePlace = { id: string; name: string; category: string; href: stri
 export type HospitalPlace = { id: string; name: string; href: string; watch: Watch | null; notOnRefuah: boolean; findings?: readonly Found[] }
 export type KosherJob = {
   places: (KosherPlace & { href: string; findings?: readonly Found[] })[]
-  newPlaces: (NewOnList & { findings?: readonly Found[] })[]
   others?: readonly (Found & { name: string; targetId: string | null; operation?: string; from?: string })[]
 }
 
@@ -107,7 +112,6 @@ export type WatchJobsIn = {
 
 const dayText = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
-const LIST_NAMES = { keystone: 'Keystone-K’s', mekor: 'Mekor Habracha’s', kcl: 'KCL’s' } as const
 
 /** What one job says of a place: changes waiting, things not checked
  *  (each with its own pill), and where it reads it from. */
@@ -115,7 +119,7 @@ type Say = { changes: number; unchecked: string[]; sources: WatchSource[]; pill?
 
 /** Its sources, as its row on Up to date says them: "Google · its website". */
 export function placeSourcesText(sources: readonly WatchSource[]): string {
-  return sources.map((s) => NAMED[s] ?? OWN[s]![0]).join(' · ')
+  return sources.map((s) => named(s) ?? OWN[s]![0]).join(' · ')
 }
 
 /** A category's, all told: "Google · their websites · newsletters", and
@@ -124,7 +128,7 @@ export function kindSourcesText(sources: readonly WatchSource[]): string {
   const firstOwn = sources.find((s) => OWN[s])
   const words = sources.map((s) => {
     const own = OWN[s]
-    if (!own) return NAMED[s]!
+    if (!own) return named(s)!
     return s === firstOwn && s !== 'menu' ? `their ${own[1]}` : own[1]
   })
   const text = words.join(' · ')
@@ -161,7 +165,7 @@ function placeOf(id: string, name: string, category: string, listingHref: string
     state,
     pill: pillOf(state, says),
     ...(state === 'waiting' ? { rank: first?.rank ?? 'changes', ...(first?.red ? { red: true } : {}) } : {}),
-    sources: SOURCES.filter((s) => have.has(s)),
+    sources: inOrder(have),
     listing: listingHref,
   }
 }
@@ -259,7 +263,7 @@ function offSay(f: Found): Say | null {
 function kosherSays(p: KosherJob['places'][number]): Say {
   const waiting = p.findings?.length ?? 0
   const open = kosherSection({ ...p, waiting }) === 'to_check'
-  const sources = [...new Set(p.on.map((o) => o.list))]
+  const sources = [...new Set(p.on.map((o): WatchSource => `list:${o.who}`))]
   const off = (p.findings ?? []).map((f) => offSay(f)).find((x) => x)
   if (off) return { ...off, changes: Math.max(1, waiting), sources }
   return { changes: open ? Math.max(1, waiting) : 0, unchecked: [], sources }
@@ -329,13 +333,6 @@ export function watchKinds(jobs: WatchJobsIn, base: string, now: number): WatchK
   // A place nothing else reads, its row for a link that doesn't open.
   const sites = new Set((jobs.sites ?? []).map((p) => p.id))
   for (const [id, l] of broken) if (!listed.has(id) && !sites.has(id)) put(placeOf(id, l.place, l.category, l.href, says.get(id) ?? []))
-  for (const n of jobs.kosher?.newPlaces ?? []) {
-    if (n.filed === 'decided' && !n.findings?.length) continue
-    const lists = [...new Set(n.on.map((o) => o.list))]
-    const at = n.findings?.map((f) => f.at).filter((x): x is string => !!x).sort()[0]
-    const pill = `New on ${lists.map((l) => LIST_NAMES[l]).join(' and ')} list${lists.length > 1 ? 's' : ''}${at ? ` · ${dayText(at)}` : ''}`
-    put({ id: `new:${n.name}`, name: n.name, category: KOSHER_NEW_PLACE_CATEGORY, state: 'waiting', pill, rank: 'new', sources: lists, listing: null })
-  }
   loose.forEach(put)
 
   if (jobs.eruvim) {
@@ -362,7 +359,7 @@ export function watchKinds(jobs: WatchJobsIn, base: string, now: number): WatchK
         label: c.pluralLabel,
         places: [...places].sort((a, b) => RANKS.indexOf(a.rank ?? 'changes') - RANKS.indexOf(b.rank ?? 'changes') || a.name.localeCompare(b.name)),
         counts: { waiting: n('waiting'), notChecked: n('not_checked'), upToDate: n('up_to_date') },
-        sources: SOURCES.filter((s) => have.has(s)),
+        sources: inOrder(have),
       },
     ]
   })
