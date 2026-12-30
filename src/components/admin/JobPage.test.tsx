@@ -113,7 +113,7 @@ describe('a job on Watches, opened (boards L2b, L2f)', () => {
     show('kosher')
     const rows = await screen.findAllByTestId('kosher-list')
     expect(rows.map((r) => r.textContent)).toEqual(['KCL’s listkcl.org · Read Nov 27', 'Keystone-K’s listkeystone-k.org · Read Nov 27'])
-    expect(screen.getByTestId('watching-line')).toHaveTextContent('This reads the kosher agencies’ own lists of who they certify.')
+    expect(screen.getByTestId('watching-line')).toHaveTextContent('This reads the kosher agencies’ own lists of who they certify, each list you add in the same way.')
     // No Read now: the job reads every list each night.
     expect(screen.queryByRole('button', { name: /Read now/ })).toBeNull()
     expect(within(rows[0]).getByRole('button', { name: 'Edit KCL’s list' })).toHaveAttribute('data-action', 'edit')

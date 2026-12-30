@@ -103,6 +103,11 @@ describe('a place’s row', () => {
     expect(row(LISTING_PAGE_WATCH_NAME).from).toBe('From their website')
     expect(row(NEWSLETTER_WATCH_NAME).from).toBe('From their newsletter')
     expect(row(KEYSTONE_WATCH_NAME).from).toBe('From Keystone-K’s list')
+    // Any list's, by how its watch signs: until Dec 30 three names were
+    // known, and Mekor's list under its new name was "From a watch".
+    expect(row('IKC list (automated)').from).toBe('From IKC’s list')
+    expect(row('Made-up Vaad list (automated)').from).toBe('From Made-up Vaad’s list')
+    expect(row('Something else (automated)').from).toBe('From a watch')
   })
 
   it('a place’s findings together, as one row', () => {

@@ -241,5 +241,7 @@ export function kosherLookup(
     const link = row.link ? category.detailFields.find(isCertificateLink) : undefined
     on.push({ name: kosherListName(list.who), url: row.link ?? list.url, values: delta({ ...add?.details, ...(link ? { [link.key]: row.link } : {}) }) })
   }
-  return { lists: on, none: `Not found on ${own.join(' or ')}’s list` }
+  // "Keystone-K, IKC or KCL’s list".
+  const whose = own.length > 1 ? `${own.slice(0, -1).join(', ')} or ${own.at(-1)}` : own[0]
+  return { lists: on, none: `Not found on ${whose}’s list` }
 }

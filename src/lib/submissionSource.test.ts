@@ -38,6 +38,12 @@ describe('submissionSource', () => {
     expect(s.original).toBeUndefined()
   })
 
+  // Dec 30: any list's card, not three names'.
+  it('names whose list a card is from, for any list', () => {
+    expect(submissionSource(sub('IKC’s list says: "Mama’s"', 'IKC list (automated)'))).toMatchObject({ readBy: 'automatic', from: 'IKC’s list', named: 'IKC' })
+    expect(submissionSource(sub('x', 'Made-up Vaad list (automated)'))).toMatchObject({ from: 'Made-up Vaad’s list', named: 'Made-up Vaad' })
+  })
+
   it('shows a watch’s quote of the list as the original, read by the site, not AI', () => {
     expect(submissionSource(sub('Keystone-K’s list says: "Mama’s"', KEYSTONE_WATCH_NAME))).toEqual({
       readBy: 'automatic',

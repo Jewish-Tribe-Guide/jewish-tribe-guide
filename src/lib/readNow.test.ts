@@ -47,5 +47,6 @@ describe('kosherLookup (KosherFound13, KosherNone13)', () => {
     expect(got.lists).toEqual([])
     expect(got.none).toBe('Not found on Made-up Vaad or Other Vaad’s list')
     expect(kosherLookup(food, { ...draft, name: 'Somewhere Else' }, [vaad])!.none).toBe('Not found on Made-up Vaad’s list')
+    expect(kosherLookup(food, { ...draft, name: 'Somewhere Else' }, [vaad, other, { ...other, id: 'w3', who: 'Third-K' }])!.none).toBe('Not found on Made-up Vaad, Other Vaad or Third-K’s list')
   })
 })
