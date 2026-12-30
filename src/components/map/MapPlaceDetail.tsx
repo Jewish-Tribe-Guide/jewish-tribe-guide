@@ -1,7 +1,8 @@
 'use client'
 
-import { addTransitionType, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type ReactNode } from 'react'
+import { addTransitionType, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition, type ReactNode, type RefObject } from 'react'
 import { FORWARD_SLIDE, usePlaceSlide, useUnderSlide } from '@/lib/navTransitions'
+import { placeKey } from '@/lib/mapPlace'
 import { markBackReveal } from '@/lib/backReveal'
 import { useBackReveal } from '@/lib/useBackReveal'
 import type { DirectoryResource } from '@/types'
@@ -73,6 +74,9 @@ type Props = {
    *  slides back in from the left when it's left, as an app's screens do
    *  (Dec 29). */
   slides?: boolean
+  /** Filled with how to open this place's editor, while it can be edited
+   *  (ListingColumn's, for the page's Tell us). */
+  openEditorRef?: RefObject<(() => void) | null>
   /** Where the editor's Send goes when the host pins it outside what
    *  scrolls (a phone's listing page). */
   editorSendSlot?: HTMLElement | null
@@ -92,7 +96,7 @@ type Props = {
  * can be corrected and recommended, the same whether you found it here or in
  * the category directory.
  */
-export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, editorTitleByHost = false, editorSendSlot = null, mapTile, slides = false }: Props) {
+export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, editorTitleByHost = false, editorSendSlot = null, mapTile, slides = false, openEditorRef }: Props) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, category.id, listingSlug(item))
   // Where it is ("Rittenhouse"), on the grey line under its name. A
@@ -116,7 +120,9 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // entirely, and a reload lands on the form. Its Request removal screen is
   // a step of its own too, one more entry on top of the form's
   // (useEditorInAddress).
-  const formHistory = useEditorInAddress(true, item.id)
+  // Named in the address the way the place is (mapPlace.ts), not by its
+  // long id.
+  const formHistory = useEditorInAddress(true, placeKey(item), item.id)
   const { formOpen, removalOpen, stepBack, closeForm, changeRemovalOpen } = formHistory
   // Where `slides` is asked for (a phone): the editor comes in from the
   // right by the browser's own page transition, the place leaving to the
@@ -184,6 +190,17 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   const caps = resolveCapabilities(category.capabilities)
   const contributions = useContributions()
   const canEdit = contributions.edit && caps.edit
+  const openFormRef = useRef(openForm)
+  useLayoutEffect(() => {
+    openFormRef.current = openForm
+  })
+  useEffect(() => {
+    if (!openEditorRef) return
+    openEditorRef.current = canEdit ? () => openFormRef.current('edit') : null
+    return () => {
+      openEditorRef.current = null
+    }
+  }, [openEditorRef, canEdit])
   const shownUpvote =
     upvote !== undefined
       ? upvote

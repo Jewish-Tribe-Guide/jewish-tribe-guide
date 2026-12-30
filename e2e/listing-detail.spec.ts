@@ -12,6 +12,10 @@ const ADDRESS_WAIT = 15_000
 // it (ListingColumn); a phone opens it in a bottom sheet, the one Add and
 // Edit use (MobileSheet). Neither expands inline.
 
+/** What the address calls a place: its name and the start of its id, as
+ *  its own address has (mapPlace.ts). It was its long id until Dec 30. */
+const named = (item: { id: string; name: string }) => `${item.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')}-${item.id.replace(/-/g, '').slice(0, 6)}`
+
 test.describe('listing detail — desktop', { tag: '@desktop' }, () => {
 
   test('clicking a listing opens it in the list’s column, not a dialog', async ({ page, request }) => {
@@ -576,7 +580,7 @@ test('Ask to remove it is a step of its own inside Edit listing: Back, the brows
 
   await openListingEditor(page, listing)
   await expect(editor).toBeVisible()
-  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing`)
+  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${named(item)}~listing`)
 
   const openRemoval = async () => {
     const ask = page.getByRole('button', { name: 'Ask to remove it' })
@@ -584,7 +588,7 @@ test('Ask to remove it is a step of its own inside Edit listing: Back, the brows
     await ask.click()
     await expect(removal).toBeVisible()
     // Its history entry is written only when the router's navigation lands.
-    await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing/removal`)
+    await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${named(item)}~listing/removal`)
   }
 
   await openRemoval()
@@ -594,7 +598,7 @@ test('Ask to remove it is a step of its own inside Edit listing: Back, the brows
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(editor).toBeVisible()
   await expect(removal).toHaveCount(0)
-  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing`)
+  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${named(item)}~listing`)
 
   // The browser's own Back (a phone's back swipe is the same thing).
   await openRemoval()
@@ -634,7 +638,7 @@ test('the editor is an address of its own: a reload, Back, Forward, and Back fro
 
   await openListingEditor(page, listing)
   await expect(editor).toBeVisible()
-  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${item.id}~listing`)
+  await expect.poll(editing, { timeout: ADDRESS_WAIT }).toBe(`${named(item)}~listing`)
 
   // A reload is the editor, and Back from there is the listing.
   await page.reload()
@@ -654,7 +658,7 @@ test('the editor is an address of its own: a reload, Back, Forward, and Back fro
   await page.goBack()
   await ready(page)
   await expect(editor).toBeVisible()
-  expect(editing()).toBe(`${item.id}~listing`)
+  expect(editing()).toBe(`${named(item)}~listing`)
   // And Back from it, the listing.
   await page.goBack()
   await expect(name).toBeVisible()

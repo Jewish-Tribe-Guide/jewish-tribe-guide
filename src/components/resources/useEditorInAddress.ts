@@ -75,8 +75,10 @@ export function editingIn(search: string, owner?: string): Path {
   return SCREENS.find((s) => samePath(s, path)) ?? NONE
 }
 
-/** `owner`: the listing's id. */
-export function useEditorInAddress(enabled = true, owner?: string): EditorInAddress {
+/** `owner`: what the address calls the listing, its readable name
+ *  (mapPlace.ts's placeKey). `formerOwner`: what it was called before
+ *  Dec 30, its long id, so a link from then still opens its editor. */
+export function useEditorInAddress(enabled = true, owner?: string, formerOwner?: string): EditorInAddress {
   const router = useRouter()
   const [path, setPath] = useState<Path>(NONE)
   // The path as of the last move, for a second one before the next render.
@@ -88,7 +90,8 @@ export function useEditorInAddress(enabled = true, owner?: string): EditorInAddr
   useEffect(() => {
     if (!enabled) return
     const read = () => {
-      now.current = editingIn(window.location.search, owner)
+      const named = editingIn(window.location.search, owner)
+      now.current = named.length === 0 && formerOwner !== undefined ? editingIn(window.location.search, formerOwner) : named
       setPath(now.current)
     }
     read()
@@ -97,7 +100,7 @@ export function useEditorInAddress(enabled = true, owner?: string): EditorInAddr
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
-  }, [enabled, owner])
+  }, [enabled, owner, formerOwner])
 
   // The same functions every render, so an effect can list them.
   const moves = useMemo(() => {

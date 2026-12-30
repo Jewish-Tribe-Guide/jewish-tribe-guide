@@ -299,3 +299,32 @@ describe('proxy — a place’s older address, ?item= on its category’s', () =
     expect(mockOldPlaceLinkTarget).not.toHaveBeenCalled()
   })
 })
+
+// A link that asks to edit a place goes to the place's own editor, the one
+// editor it has (Dec 30, editLink.ts).
+describe('proxy — a link that asks to edit a place', () => {
+  const visible = () => mockListCommunityVisibility.mockResolvedValue({ philly: { visible: true, previewToken: 'tok' } })
+
+  it('308s to the place’s own editor', async () => {
+    visible()
+    const res = await proxy(req('/philly/cemetery/montefiore-d3661e?form=edit'))
+    expect(res.status).toBe(308)
+    const to = new URL(res.headers.get('location')!)
+    expect(to.pathname + to.search).toBe('/philly/cemetery/montefiore-d3661e?editing=montefiore-d3661e%7Elisting')
+  })
+
+  it('leaves a bare id to become the place’s own address first, its search kept', async () => {
+    visible()
+    mockFriendlyListingPath.mockResolvedValue('/philly/cemetery/montefiore-d3661e')
+    const res = await proxy(req('/philly/cemetery/d3661e08-9941-41b7-be41-9bb36cf34614?form=edit'))
+    const to = new URL(res.headers.get('location')!)
+    expect(to.pathname + to.search).toBe('/philly/cemetery/montefiore-d3661e?form=edit')
+  })
+
+  it('leaves Add’s link and a plain place alone', async () => {
+    visible()
+    expect((await proxy(req('/philly/cemetery?form=create'))).status).toBe(200)
+    expect((await proxy(req('/philly/cemetery/montefiore-d3661e'))).status).toBe(200)
+  })
+})
+

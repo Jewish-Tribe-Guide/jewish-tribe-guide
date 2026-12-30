@@ -253,8 +253,14 @@ export default function ResourceMapView({ userLocation, initialCategory, initial
   // it again once the editor's own entry lands (a navigation, so the map
   // hears of the place for the first time) and after a reload, and
   // unwinding there closed the editor it had just opened.
+  // By the name its editor goes by in the address, or (a link from before
+  // Dec 30) its id.
+  const editorNames = (id: string) => {
+    const point = allPoints.find((p) => p.id === id)
+    return [id, ...(point ? [placeKey(point)] : [])].some((owner) => stepsIn(window.location.search, 'editing', owner).length > 0)
+  }
   const leaveEditThen = (then: () => void, to?: string) => {
-    if (to !== undefined && stepsIn(window.location.search, 'editing', to).length > 0) return then()
+    if (to !== undefined && editorNames(to)) return then()
     const open = editorRef.current
     if (!open) return unwindEditorHistory(then)
     if (open.changed && !window.confirm('Discard your changes?')) return

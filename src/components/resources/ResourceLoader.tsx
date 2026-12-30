@@ -48,14 +48,13 @@ type Props = {
   upLabel?: string
   addAsked?: boolean
   onAddTaken?: () => void
-  onEdit: (item: DirectoryResource) => void
   /** Pushes search/openNow changes into the URL — see GenericDirectory's own doc. */
   onParamsChange?: (changes: Record<string, string | null>, opts?: ParamsOpts) => void
 }
 
 // Every category renders via the generic, hint-driven card renderer (badges,
 // filters, kosher-item tags + search, and upvotes — all from category config).
-export default function ResourceLoader({ category, items, anchor, openItemId, onOpenItem, placeHref, onCloseItem, reopenMatch, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, upLabel = 'All resources', addAsked, onAddTaken, onEdit, onParamsChange }: Props) {
+export default function ResourceLoader({ category, items, anchor, openItemId, onOpenItem, placeHref, onCloseItem, reopenMatch, initialSearch, initialOpenNow, initialFilters, openMinyanimView, initialDaveningDay, initialDaveningTime, onUp, upLabel = 'All resources', addAsked, onAddTaken, onParamsChange }: Props) {
   const title = category.pluralLabel
 
   // Extract a stable dep from the anchor object (anchor itself is re-created
@@ -119,6 +118,6 @@ export default function ResourceLoader({ category, items, anchor, openItemId, on
   const addressPrompt = !anchor.label && category.hasAddress !== false
 
   return (
-    <GenericDirectory category={category} items={withDistance} anchorLabel={anchorLabel} addressPrompt={addressPrompt} openItemId={openItemId} onOpenItem={onOpenItem} placeHref={placeHref} onCloseItem={onCloseItem} reopenMatch={reopenMatch} initialSearch={initialSearch} initialOpenNow={initialOpenNow} initialFilters={initialFilters} openMinyanimView={openMinyanimView} initialDaveningDay={initialDaveningDay} initialDaveningTime={initialDaveningTime} onUp={onUp} addAsked={addAsked} onAddTaken={onAddTaken} onEdit={onEdit} onParamsChange={onParamsChange} />
+    <GenericDirectory category={category} items={withDistance} anchorLabel={anchorLabel} addressPrompt={addressPrompt} openItemId={openItemId} onOpenItem={onOpenItem} placeHref={placeHref} onCloseItem={onCloseItem} reopenMatch={reopenMatch} initialSearch={initialSearch} initialOpenNow={initialOpenNow} initialFilters={initialFilters} openMinyanimView={openMinyanimView} initialDaveningDay={initialDaveningDay} initialDaveningTime={initialDaveningTime} onUp={onUp} addAsked={addAsked} onAddTaken={onAddTaken} onParamsChange={onParamsChange} />
   )
 }

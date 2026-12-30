@@ -8,6 +8,7 @@ import {
 import { listCommunityVisibility } from '@/lib/communityStore'
 import { createVisibilityLoader } from '@/lib/visibilityLoader'
 import { previewCookieName, previewCookieOptions } from '@/lib/previewCookie'
+import { editLinkTarget } from '@/lib/editLink'
 import { friendlyListingPath, oldPlaceLinkTarget, parseBareListingLink, parseOldPlaceLink } from '@/lib/bareListingLink'
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -199,10 +200,19 @@ async function redirectOldPlaceLink(request: NextRequest) {
   return NextResponse.redirect(new URL(to, request.url), 308)
 }
 
+// A link that asks to edit a place goes to the place's own editor
+// (editLink.ts). After the two above, so an older address has become the
+// place's own by the time it gets here; a bare id is left to them.
+function redirectEditLink(request: NextRequest) {
+  if (parseBareListingLink(request.nextUrl.pathname)) return null
+  const to = editLinkTarget(request.nextUrl.pathname, request.nextUrl.searchParams)
+  return to ? NextResponse.redirect(new URL(to, request.url), 308) : null
+}
+
 export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === '/') return redirectRoot(request)
   if (request.nextUrl.pathname.startsWith('/api/')) return (await gateCommunityApi(request)) ?? NextResponse.next()
-  return (await gateCommunityPath(request)) ?? (await redirectBareListingLink(request)) ?? (await redirectOldPlaceLink(request)) ?? NextResponse.next()
+  return (await gateCommunityPath(request)) ?? (await redirectBareListingLink(request)) ?? (await redirectOldPlaceLink(request)) ?? redirectEditLink(request) ?? NextResponse.next()
 }
 
 export const config = {

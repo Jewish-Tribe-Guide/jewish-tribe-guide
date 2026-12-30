@@ -144,7 +144,10 @@ type Props = {
    *  <page>", and `onAddTaken` takes the ask out of the address. */
   addAsked?: boolean
   onAddTaken?: () => void
-  onEdit: (item: DirectoryResource) => void
+  /** "Edit it yourself", asked from the page's own Tell us about the open
+   *  place. Left out, the place's own editor opens, the one it has. The
+   *  admin's preview of a page gives its own, which sends nothing. */
+  onEdit?: (item: DirectoryResource) => void
   /** Pushes the search text / "Open now" toggle into the URL (`?q=`,
    *  `?openNow=`) as they change, so a search + filter combination is a
    *  shareable link — e.g. sending someone `?q=bagel&openNow=1` opens the
@@ -655,6 +658,9 @@ export default function GenericDirectory({ category, items, anchorLabel, address
   const phonePage = isMobile && !!columnItem
   const [pageEditor, setPageEditor] = useState<HostedEditor | null>(null)
   const placeSlide = usePlaceSlide(phonePage)
+  // How to open the open place's own editor from outside it, which the
+  // place says while it can be edited (MapPlaceDetail).
+  const openPlaceEditor = useRef<(() => void) | null>(null)
   // The list slides back in from the left when a phone's place is left by
   // one of the site's own ‹ (backReveal.ts), once.
   const listReturn = useBackReveal(!phonePage)
@@ -813,6 +819,7 @@ export default function GenericDirectory({ category, items, anchorLabel, address
     onStep: (direction: 1 | -1) => navigateFromCard(columnItem.id, direction),
     alone: !mapBeside,
     onShowMap: hasMapColumn && mapHidden ? () => setMapHidden(false) : undefined,
+    openEditorRef: openPlaceEditor,
   }
 
 
@@ -1136,7 +1143,10 @@ export default function GenericDirectory({ category, items, anchorLabel, address
                 ? () => {
                     setTellOpen(false)
                     if (editYourself.current) editYourself.current()
-                    else onEdit(openItem)
+                    // Asked from the header's Tell us, about the place that
+                    // is open: that place's own editor, the one it has.
+                    else if (onEdit) onEdit(openItem)
+                    else openPlaceEditor.current?.()
                   }
                 : undefined
             }

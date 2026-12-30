@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode, type RefObject } from 'react'
 import type { DirectoryResource } from '@/types'
 import type { CategoryConfig } from '@/lib/categories'
 import type { SearchFound } from '@/lib/askSearch'
@@ -43,9 +43,12 @@ type Props = {
    *  has the page, so the site header can be them (one header, one Back;
    *  the owner, Dec 29: "‹ Grocery" stood over a second "‹ Edit listing"). */
   onEditor?: (editor: HostedEditor | null) => void
+  /** Filled with how to open this place's editor, while it can be edited:
+   *  for the page's own Tell us, which offers "edit it yourself". */
+  openEditorRef?: RefObject<(() => void) | null>
 }
 
-export default function ListingColumn({ item, category, color, place, found, upvote, onward, backLabel, onBack, position, onStep, alone, onShowMap, phone = false, onEditor }: Props) {
+export default function ListingColumn({ item, category, color, place, found, upvote, onward, backLabel, onBack, position, onStep, alone, onShowMap, phone = false, onEditor, openEditorRef }: Props) {
   // Editing (Oct 11): the bar and the places beside it are about the
   // listing, and each one left the edit without a word, what was changed
   // lost. The editor's own ‹ is the way back.
@@ -98,6 +101,7 @@ export default function ListingColumn({ item, category, color, place, found, upv
       onward={onward}
       wide
       onEditingChange={setEditing}
+      openEditorRef={openEditorRef}
       // Beside the listing instead, where there's room for it.
       onwardClassName={alone ? 'lg:hidden' : ''}
     />
@@ -117,6 +121,7 @@ export default function ListingColumn({ item, category, color, place, found, upv
           titleAs="h1"
           mapTile
           onEditingChange={setEditing}
+          openEditorRef={openEditorRef}
           onEditor={onEditor}
           editorTitleByHost={!!onEditor}
           editorSendSlot={onEditor ? sendSlot : null}
