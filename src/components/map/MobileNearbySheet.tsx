@@ -164,6 +164,24 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
   const listing = selected && selected.raw && selectedCategory ? { item: selected.raw, category: selectedCategory, color: selected.color } : null
   const other = selected && !selected.raw ? (renderOther?.(selected, clearSelection) ?? null) : null
   const place = !!(listing || other)
+  // The place the sheet draws, a moment longer than it is selected: put
+  // away, it fades out over the list while everything else (the address,
+  // the list's reach, the sheet's rests) has already moved on. Tapped, it
+  // fades in over the list. Until Dec 29 the two swapped in one frame (the
+  // owner: "it might pop up instead of transition").
+  const [shown, setShown] = useState<Point | null>(null)
+  if (selected && place && shown?.id !== selected.id) setShown(selected)
+  const leaving = !place && shown !== null
+  useEffect(() => {
+    if (!leaving) return
+    // If the fade's end is never heard (a tab in the background).
+    const late = setTimeout(() => setShown(null), 400)
+    return () => clearTimeout(late)
+  }, [leaving])
+  const drawn = place && selected ? selected : shown
+  const drawnCategory = drawn ? categories.find((c) => c.id === drawn.filterId) : undefined
+  const drawnListing = place ? listing : drawn && drawn.raw && drawnCategory ? { item: drawn.raw, category: drawnCategory, color: drawn.color } : null
+  const drawnOther = place ? other : drawn && !drawn.raw ? (renderOther?.(drawn, clearSelection) ?? null) : null
   const rests = restsFor(place)
 
   // Report the settled height upward. Capped at part way even when the
@@ -385,12 +403,22 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
               >
                 <NearbyList points={points} userLocation={userLocation} onViewListing={onViewListing} onSelectPlace={selectPlace} eruvim={eruvim} onSelectEruv={onSelectEruv} empty={empty} />
               </Drawer.Content>
-              {place && selected && (
-                <div key={selected.id} data-testid="place-scroll" className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP}`}>
+              {drawn && (drawnListing || drawnOther) && (
+                <div
+                  key={drawn.id}
+                  data-testid="place-scroll"
+                  data-leaving={leaving ? '' : undefined}
+                  aria-hidden={leaving ? true : undefined}
+                  inert={leaving ? true : undefined}
+                  onAnimationEnd={(e) => {
+                    if (leaving && e.target === e.currentTarget) setShown(null)
+                  }}
+                  className={`absolute inset-0 px-3 pb-3 bg-surface ${SCROLLS_WHEN_UP} ${leaving ? 'pointer-events-none animate-[fadeOut_140ms_ease-in_both]' : 'animate-[fade_160ms_ease-out]'}`}
+                >
                   {/* One ✕, however the place was opened: from the list or
                       by its pin (the owner, Dec 29). Away while its editor
                       is open: the ‹ above is the one way out of that. */}
-                  <div className={`sticky top-0 z-10 flex h-0 justify-end ${editing ? 'hidden' : ''}`}>
+                  <div className={`sticky top-0 z-10 flex h-0 justify-end ${editing || leaving ? 'hidden' : ''}`}>
                     <button
                       type="button"
                       onClick={clearSelection}
@@ -403,12 +431,12 @@ const MobileNearbySheet = forwardRef<MobileNearbySheetHandle, Props>(function Mo
                       </svg>
                     </button>
                   </div>
-                  {listing ? (
+                  {drawnListing ? (
                     <div data-testid="map-listing">
-                      <MapPlaceDetail item={listing.item} category={listing.category} color={listing.color} found={foundOn?.(listing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} />
+                      <MapPlaceDetail item={drawnListing.item} category={drawnListing.category} color={drawnListing.color} found={foundOn?.(drawnListing.item.id) ?? null} onEditor={setEditor} editorTitleByHost editorSendSlot={sendSlot} />
                     </div>
                   ) : (
-                    other
+                    drawnOther
                   )}
                 </div>
               )}

@@ -757,6 +757,12 @@ body {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
+/* A thing fading away over what replaces it (a place over the Map's list).
+   Its own name: the same name with another direction doesn't start again. */
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
 
 /* SiteHeader carries `viewTransitionName: 'site-header'` so it's captured as
    its own layer instead of being swept into the root snapshot the slide

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createRef } from 'react'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import type { MapPoint } from './ResourceMap'
@@ -66,7 +66,60 @@ afterEach(() => {
   window.history.replaceState(null, '')
 })
 
+// A place put away fades out over the list before it goes. jsdom runs no
+// animation, so its end is said here, under both names: jsdom has no
+// AnimationEvent, and React then listens for the old prefixed one.
+const faded = () => {
+  const layer = screen.getByTestId('place-scroll')
+  fireEvent.animationEnd(layer)
+  if (layer.isConnected) fireEvent(layer, new Event('webkitAnimationEnd', { bubbles: true }))
+}
+
 describe('MobileNearbySheet', () => {
+  // The owner, Dec 29, on a place tapped in the list: "it might pop up
+  // instead of transition". The place and the list swapped in one frame.
+  it('a place fades in over the list, and put away, fades out over it before it goes', async () => {
+    const user = userEvent.setup()
+    render(<MobileNearbySheet points={[point]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /Expand nearby list/ }))
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    const layer = screen.getByTestId('place-scroll')
+    expect(layer.className).toContain('animate-[fade_')
+    expect(layer).not.toHaveAttribute('data-leaving')
+
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    // Still drawn, fading, and out of the way: the list is in reach at
+    // once, the ✕ is gone, and nothing in the place can be tapped or read.
+    expect(screen.getByTestId('place-scroll')).toBe(layer)
+    expect(layer).toHaveAttribute('data-leaving')
+    expect(layer.className).toContain('animate-[fadeOut_')
+    expect(layer).toHaveAttribute('inert')
+    expect(screen.getByTestId('sheet-scroll')).not.toHaveAttribute('inert')
+    expect(screen.getByTestId('place-close').parentElement).toHaveClass('hidden')
+    expect(screen.getByText('detail for Goldi Market')).toBeInTheDocument()
+
+    faded()
+    expect(screen.queryByTestId('place-scroll')).toBeNull()
+  })
+
+  it('a place tapped while another is fading away shows at once, not the one that left', async () => {
+    const user = userEvent.setup()
+    const second: Point = { ...point, id: 'p2', name: 'Second Place', raw: makeListing({ id: 'p2', name: 'Second Place' }) }
+    render(<MobileNearbySheet points={[point, second]} userLocation={null} categories={[category]} containerHeight={600} />)
+    await user.click(screen.getByRole('button', { name: /select Goldi Market/ }))
+    act(() => {
+      window.history.replaceState(null, '')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    await user.click(screen.getByRole('button', { name: /select Second Place/ }))
+    expect(screen.getByText('detail for Second Place')).toBeInTheDocument()
+    expect(screen.queryByText('detail for Goldi Market')).toBeNull()
+    expect(screen.getByTestId('place-scroll')).not.toHaveAttribute('data-leaving')
+  })
+
   it('is not drawn at all on a computer, which has the sidebar', () => {
     screenIs.phone = false
     try {
@@ -137,6 +190,7 @@ describe('MobileNearbySheet', () => {
       window.history.replaceState(null, '')
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     })
+    faded()
     expect(screen.queryByText('detail for Goldi Market')).toBeNull()
     expect(screen.getByTestId('sheet-scroll')).not.toHaveAttribute('inert')
     expect(screen.getByTestId('map-sheet')).toHaveAttribute('data-level', '1')
@@ -156,6 +210,7 @@ describe('MobileNearbySheet', () => {
       window.history.replaceState(null, '')
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     })
+    faded()
     expect(screen.queryByText('detail for Goldi Market')).toBeNull()
     expect(sheet).toHaveAttribute('data-level', '0')
   })
@@ -324,6 +379,7 @@ describe('MobileNearbySheet', () => {
       window.dispatchEvent(new PopStateEvent('popstate', { state: {} }))
     })
 
+    faded()
     expect(screen.queryByText('detail for Goldi Market')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /select Goldi Market/ })).toBeInTheDocument()
   })
