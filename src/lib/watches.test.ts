@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterRun, settles, listCheck, listDifference, kindForUrl, normalizeWatchUrl, STALE_AFTER_MS, watchHealth, withoutListRead, type CheckFound, type WatchCheck, type Watch } from './watches'
+import { afterRun, settles, listCheck, listDifference, normalizeWatchUrl, STALE_AFTER_MS, watchHealth, withoutListRead, type CheckFound, type WatchCheck, type Watch } from './watches'
 
 const NOW = '2026-10-06T07:00:00.000Z'
 const DAY = 86_400_000
@@ -39,17 +39,6 @@ describe('normalizeWatchUrl', () => {
     expect(normalizeWatchUrl('mailto:rabbi@example.org')).toBeNull()
     expect(normalizeWatchUrl('not a url')).toBeNull()
     expect(normalizeWatchUrl('localhost')).toBeNull()
-  })
-})
-
-describe('kindForUrl', () => {
-  it('reads Keystone-K’s list entry by entry, however it was typed', () => {
-    expect(kindForUrl('https://keystone-k.org/establishments/')).toBe('keystone_list')
-    expect(kindForUrl('https://www.keystone-k.org/establishments')).toBe('keystone_list')
-  })
-  it('watches any other page for changes', () => {
-    expect(kindForUrl('https://keystone-k.org/kosher/cherry-grill/')).toBe('website')
-    expect(kindForUrl('https://www.mekorhabracha.org/davening')).toBe('website')
   })
 })
 

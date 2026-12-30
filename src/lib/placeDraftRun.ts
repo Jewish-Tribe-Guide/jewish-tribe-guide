@@ -1,4 +1,5 @@
 import type { CategoryConfig, CategoryField } from './categories'
+import { typeChoices } from './placeListWatch'
 import { isCategorySyncEligible } from './categories'
 import type { Community } from './communityStore'
 import { fetchPlaceSync, namesOverlap, searchPlaces, type PlaceSync } from './googlePlaces'
@@ -83,7 +84,7 @@ export type FoundPlace = {
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
-  fromList?: { who: string; url: string; foodType?: string; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string }
+  fromList?: { who: string; url: string; /** Each of Meat, Dairy and Parve its list says it is. */ foodTypes?: string[]; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -483,9 +484,9 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       set(f.foodType, type?.value, { from: 'site', quote: got?.foodTypeQuote || undefined, url: home.url })
     }
     // What the list's own words say it is, where its site didn't.
-    if (found.fromList?.foodType && f.foodType && !details[f.foodType.key]) {
-      const type = (f.foodType.options ?? []).find((o) => [o.value, o.label].some((w) => w.trim().toLowerCase() === found.fromList!.foodType!.toLowerCase()))
-      set(f.foodType, type?.value, { from: 'list', url: found.fromList.url })
+    if (found.fromList?.foodTypes?.length && f.foodType && !details[f.foodType.key]) {
+      const kinds = typeChoices(f.foodType, found.fromList.foodTypes)
+      if (kinds.length) set(f.foodType, f.foodType.multiSelect || kinds.length > 1 ? kinds : kinds[0], { from: 'list', url: found.fromList.url })
     }
     if (f.short) tried.push({ key: f.short.key, label: f.short.label, blankWhy: site('Nothing to write one from') })
     if (f.foodType) tried.push({ key: f.foodType.key, label: f.foodType.label, blankWhy: site('Its site doesn’t say') })

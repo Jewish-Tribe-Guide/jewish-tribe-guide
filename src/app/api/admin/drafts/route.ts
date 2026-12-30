@@ -14,14 +14,13 @@ import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
 import { updateCategory } from '@/lib/categoryStore'
 import { revalidatePublicContent } from '@/lib/revalidateContent'
 import { agencyNamed } from '@/lib/kosherAgencies'
-import { isKosherListWatch } from '@/lib/kosherListWatch'
 import { EVENTS_SOURCE_CREATOR } from '@/lib/eventsSource'
 import { previewEventsSource } from '@/lib/eventsRun'
 import { whenFieldOf } from '@/lib/whenField'
 import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
 import { NO_PLACES_READ } from '@/lib/placeListRun'
 import { runAndRecord } from '@/lib/watchRunner'
-import { kindForUrl, normalizeWatchUrl } from '@/lib/watches'
+import { normalizeWatchUrl } from '@/lib/watches'
 
 // /api/admin/drafts — a whole draft listing from one thing given (Dec 24;
 // placeDraftRun.ts). The user: "an admin gives one thing and approves a
@@ -60,7 +59,7 @@ const LIMIT = { limit: 30, windowSec: 600 }
 // A look is one page opened at most, and one is made per thing typed.
 const LOOK_LIMIT = { limit: 120, windowSec: 600 }
 
-export const POST = adminRead(async (request: Request, { community, admin }) => {
+export const POST = adminRead(async (request: Request, { community }) => {
   const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown; look?: unknown; note?: unknown } | null
   const given = typeof body?.given === 'string' ? body.given.trim().slice(0, 500) : ''
   if (!given) return Response.json({ ok: false, errors: ['Nothing was given.'] }, { status: 400 })
@@ -127,19 +126,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
         })
         return Response.json({ ok: true, state: 'calendar', given: url, ...(turnedOn ? { turnedOn } : {}) })
       }
-      // A list the nightly job reads with its own tested reader.
-      if (isKosherListWatch({ kind: kindForUrl(url), url })) {
-        after(async () => {
-          try {
-            const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: null, createdBy: admin.email })
-            if (added) await runAndRecord(added, undefined, undefined, { full: true })
-          } catch (err) {
-            reportServerError('[admin/drafts] could not add the list:', err)
-          }
-        })
-        return Response.json({ ok: true, state: 'list-added', name: got.name, given: url })
-      }
-      // Any other list of places: kept, and read now by the reader every
+      // A list of places: kept, and read now by the reader every
       // list gets (placeListRun.ts). Each place the guide lacks is drafted,
       // and the list is read again each night its words change.
       const who = agencyNamed(`${got.name} ${url}`)?.agency ?? got.name
@@ -151,7 +138,7 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
           const more = withCertifier(categories, who)
           for (const page of more) await updateCategory(community.slug, page.category.id, { fields: page.category.detailFields })
           if (more.length) await revalidatePublicContent({ communities: [community.slug] })
-          const added = await addWatch(community.slug, { kind: kindForUrl(url), url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
+          const added = await addWatch(community.slug, { kind: 'website', url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
           if (!added) return
           const { outcome } = await runAndRecord(added, undefined, undefined, { full: true })
           // Taken for a list, and not one place could be read from it (a

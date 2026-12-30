@@ -7,14 +7,18 @@
 // The AI that reads the list says which it is; code keeps the answer only
 // when the page's own words for that place say the same: the word is in
 // what the list calls the place (its kind) or says of it (its notes), and
-// those words are on the page near the place's name. A kind that names two
-// ("Meat & Dairy caterer") says neither.
+// those words are on the page near the place's name. A place can be more
+// than one ("Meat & Dairy caterer"): it is given each the list names, when
+// the AI and the page's words name the same ones (Dec 30).
 
 export const FOOD_TYPES = ['Meat', 'Dairy', 'Parve'] as const
 export type FoodType = (typeof FOOD_TYPES)[number]
 
 const SAYS: readonly (readonly [FoodType, RegExp])[] = [
-  ['Meat', /\bmeat\b|\bfleish\w*|\bbasari\b/i],
+  // Glatt is said of meat alone (Dec 30: Keystone-K writes "Glatt Kosher"
+  // where others write "Meat"; "Deli – Glatt Kosher / Bakery – Pareve" was
+  // read as Parve until it counted).
+  ['Meat', /\bmeat\b|\bfleish\w*|\bbasari\b|\bglatt\b/i],
   ['Dairy', /\bdairy\b|\bmilch\w*|\bchalavi\b/i],
   ['Parve', /\bpar(?:e)?ve\b|\bparev\b/i],
 ]
@@ -57,11 +61,9 @@ function underItsName(name: string, pageText: string, names: readonly string[]):
   return out
 }
 
-/** The one of Meat, Dairy and Parve these words say, or '' when they say
- *  none or more than one. */
-export function foodTypeIn(words: string): FoodType | '' {
-  const said = SAYS.filter(([, re]) => re.test(words)).map(([t]) => t)
-  return said.length === 1 ? said[0] : ''
+/** Each of Meat, Dairy and Parve these words name, in that order. */
+export function foodTypesIn(words: string): FoodType[] {
+  return SAYS.filter(([, re]) => re.test(words)).map(([t]) => t)
 }
 
 /** An answer as the field's choice: "Pareve" is Parve. */
@@ -70,36 +72,46 @@ export function asFoodType(answer: unknown): FoodType | '' {
   return FOOD_TYPES.find((t) => t.toLowerCase() === a.toLowerCase()) ?? (/^parev?e?$/i.test(a) ? 'Parve' : '')
 }
 
-export type ListedFood = { name: string; kind?: string; notes?: string; food_type?: string }
+export type ListedFood = { name: string; kind?: string; notes?: string; food_types?: readonly string[] }
 
-/** What the list says a place is, kept only when the page's own words for
- *  it say so. `why` says what was left out. */
-export function listFoodType(place: ListedFood, pageText: string, names: readonly string[] = []): { value: FoodType | ''; from: string; why: string } {
-  const said = asFoodType(place.food_type)
-  if (!said) return { value: '', from: '', why: '' }
+const sameTypes = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((t) => b.includes(t))
+
+/** What the list says a place is, each of Meat, Dairy and Parve it names,
+ *  kept only when the page's own words for the place name the same ones:
+ *  no more and no fewer. A place can be several (a grocery that is "Meat,
+ *  Dairy and Pareve"; "Deli – Glatt Kosher / Bakery – Pareve"), and until
+ *  Dec 30 such a row said nothing. `why` says what was left out. */
+export function listFoodTypes(place: ListedFood, pageText: string, names: readonly string[] = []): { value: FoodType[]; from: string; why: string } {
+  const nothing = (why: string) => ({ value: [] as FoodType[], from: '', why })
+  const said = FOOD_TYPES.filter((t) => (place.food_types ?? []).some((x) => asFoodType(x) === t))
+  if (!said.length) return nothing('')
   const under = underItsName(place.name, pageText, names)
   // What the list calls the place speaks first; what it says of it (which
   // can name another kind in passing: "baked goods are parve") only when
   // its kind is silent.
   const kind = place.kind?.trim() ?? ''
   const notes = place.notes?.trim() ?? ''
-  const inKind = SAYS.filter(([, re]) => re.test(kind)).map(([t]) => t)
+  const inKind = foodTypesIn(kind)
   const from = inKind.length ? kind : notes
-  const words = inKind.length ? (inKind.length === 1 ? inKind[0] : '') : foodTypeIn(notes)
-  const mixed = inKind.length > 1 || SAYS.filter(([, re]) => re.test(notes)).length > 1
+  const words = inKind.length ? inKind : foodTypesIn(notes)
   // Its kind and notes silent, the page's own lines under its name can
   // still say: the cRC's "Meat or Dairy: Meat" is a line of its own, in
   // neither.
-  if (!words && !mixed && under.some((block) => foodTypeIn(block) === said)) return { value: said, from: under.find((block) => foodTypeIn(block) === said)!.split('\n').find((l) => foodTypeIn(l) === said)?.trim() ?? '', why: '' }
-  if (!words) return { value: '', from: '', why: mixed ? `the list’s words name more than one: “${from}”` : 'the list’s words for it don’t say' }
-  if (words !== said) return { value: '', from: '', why: `it said ${said}; the list’s words say ${words}: “${from}”` }
+  if (!words.length) {
+    const block = under.find((b) => sameTypes(foodTypesIn(b), said))
+    if (!block) return nothing('the list’s words for it don’t say')
+    return { value: said, from: block.split('\n').find((l) => foodTypesIn(l).length > 0)?.trim() ?? '', why: '' }
+  }
+  if (!sameTypes(words, said)) return nothing(`it said ${said.join(', ')}; the list’s words say ${words.join(', ')}: “${from}”`)
   // Those words, on the page under the place's name.
   const lines = pageText.split('\n').map(squash)
   const name = squash(place.name)
-  const word = SAYS.find(([t]) => t === said)![1]
   const raw = pageText.split('\n')
-  const near = name ? lines.some((l, i) => l.includes(name) && raw.slice(i, i + NEAR_LINES).some((r) => word.test(r))) : false
-  if (!near) return { value: '', from: '', why: `“${from}” isn’t on the page under its name` }
+  const near = (t: FoodType) => {
+    const word = SAYS.find(([x]) => x === t)![1]
+    return name ? lines.some((l, i) => l.includes(name) && raw.slice(i, i + NEAR_LINES).some((r) => word.test(r))) : false
+  }
+  if (!said.every(near)) return nothing(`“${from}” isn’t on the page under its name`)
   return { value: said, from, why: '' }
 }
 

@@ -100,11 +100,6 @@ describe('/api/admin/watches', () => {
     expect((await res.json()).watch.lastRunAt).toBe('now')
   })
 
-  it('reads Keystone-K’s list as a list, from its address', async () => {
-    await POST(req('POST', { action: 'add', url: 'https://www.keystone-k.org/establishments' }))
-    expect(m.addWatch.mock.calls[0][1].kind).toBe('keystone_list')
-  })
-
   it('refuses what isn’t a web address, a listing from elsewhere, and a page already watched', async () => {
     expect((await POST(req('POST', { action: 'add', url: 'mailto:a@b.org' }))).status).toBe(400)
     expect((await POST(req('POST', { action: 'add', url: 'x.org', resourceId: WATCH }))).status).toBe(400)
@@ -206,16 +201,17 @@ describe('/api/admin/watches', () => {
       expect(m.addWatch.mock.calls[0][1]).toMatchObject({ url: 'mailto:info@mekor.org', createdBy: NEWSLETTER_WATCH_CREATOR })
     })
 
-    // Dec 24: Lists' Undo puts a removed list back. One with no reader of
-    // its own comes back as a list, read by the AI, under its own name.
-    it('a list of places with no reader of its own is kept as a list, named for whose it is', async () => {
+    // Dec 24: Lists' Undo puts a removed list back: as a list, read by
+    // the one list reader, under its own name.
+    it('a list of places is kept as a list, named for whose it is', async () => {
       expect((await POST(req('POST', { action: 'add', purpose: 'kosher', url: 'vaad.example/list', label: 'Made-up Vaad' }))).status).toBe(200)
       expect(m.addWatch.mock.calls[0][1]).toMatchObject({ url: 'https://vaad.example/list', resourceId: null, label: 'Made-up Vaad', createdBy: 'place list' })
     })
 
-    it('a list the nightly job has a reader for stays that list', async () => {
+    // Dec 30: Keystone-K's list once went to a reader written for it.
+    it('a list that once had a reader of its own is kept for the one list reader too, named for whose it is', async () => {
       expect((await POST(req('POST', { action: 'add', purpose: 'kosher', url: 'keystone-k.org/establishments' }))).status).toBe(200)
-      expect(m.addWatch.mock.calls[0][1]).toMatchObject({ kind: 'keystone_list', createdBy: 'me@x.co' })
+      expect(m.addWatch.mock.calls[0][1]).toMatchObject({ kind: 'website', label: 'Keystone-K', createdBy: 'place list' })
     })
 
     it('keeps any other page as a plain watch', async () => {

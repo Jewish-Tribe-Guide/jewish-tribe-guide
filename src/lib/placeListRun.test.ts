@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { CategoryConfig } from './categories'
 import { pageTextHash } from './eventsPageReader'
+import { READER_VERSIONS, withReaderVersion } from './readerVersion'
 import type { PlaceSync } from './googlePlaces'
 import { htmlToText } from './menuReader'
 import type { DraftReach, DraftSubmission } from './placeDraftRun'
@@ -15,7 +16,9 @@ const eats = { id: 'eats', label: 'Eats', pluralLabel: 'Eats', active: true, det
 const community = { region: 'Made-up City, PA', mapCenterLabel: null, name: 'Made-up City', timezone: 'America/New_York', mapCenter: { lat: 40, lng: -75 } } as unknown as ListGuide['community']
 const URL_ = 'https://vaad.example/list'
 const BODY = '<p>Made-up Grill, 1 Elm St. Made-up Bakery, 2 Elm St.</p>'
-const HASH = pageTextHash(htmlToText(BODY))
+/** The page's words alone, and as today's list reader keeps them. */
+const WORDS = pageTextHash(htmlToText(BODY))
+const HASH = withReaderVersion(WORDS, 'list')
 const watch = { communityId: 'made-up', url: URL_, label: 'Made-up Vaad', pageHash: 'older words' }
 
 const row = (id: string, name: string, supervision: string[], over: Partial<ResourceRow> = {}) => ({ id, name, category: 'eats', status: 'approved', address: `${id} Elm St`, phone: null, anchor_id: 'community', distance: null, details: { supervision }, ...over }) as unknown as ResourceRow
@@ -66,16 +69,17 @@ describe('a list given in Add’s box, read again at night', () => {
   // read once more and then left alone again. A made-up list here.
   it('after a fix to the list reader: an unchanged list is read once more, then left alone', async () => {
     const real = await vi.importActual<typeof import('./readerVersion')>('./readerVersion')
+    const NEXT = READER_VERSIONS.list + 1
     vi.resetModules()
-    vi.doMock('./readerVersion', () => ({ ...real, withReaderVersion: (f: string, r: import('./readerVersion').Reader) => real.withReaderVersion(f, r, 2) }))
+    vi.doMock('./readerVersion', () => ({ ...real, withReaderVersion: (f: string, r: import('./readerVersion').Reader) => real.withReaderVersion(f, r, NEXT) }))
     try {
       const fixed = (await import('./placeListRun')).runPlaceListWatch
       const listed = [{ name: 'Made-up Grill', address: '1 Elm St' }]
       const rows = [row('1', 'Made-up Grill', ['Made-up Vaad'])]
-      // Kept by the reader as it was: the page's words alone.
+      // Kept by the reader as it was before the fix.
       const out = await fixed({ ...watch, pageHash: HASH }, undefined, { reach: reach({ places: listed }, { rows }) })
       expect(readList).toHaveBeenCalledTimes(1)
-      const now = real.withReaderVersion(HASH, 'list', 2)
+      const now = real.withReaderVersion(WORDS, 'list', NEXT)
       expect(now).not.toBe(HASH)
       expect(out).toMatchObject({ ok: true, pageHash: now })
       const again = await fixed({ ...watch, pageHash: now }, undefined, { reach: reach({ places: listed }, { rows }) })

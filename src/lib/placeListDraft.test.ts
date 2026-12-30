@@ -31,7 +31,7 @@ const forever = { quickAfter: Infinity, stopAfter: Infinity }
 describe('a list given: each place on it, drafted', () => {
   it('files a draft for each place, on the page with a hechsher, its certifier from the list itself', async () => {
     const filed: DraftSubmission[] = []
-    const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill', { types: ['restaurant'] })], [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St', food_type: 'Meat' }])
+    const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill', { types: ['restaurant'] })], [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St', food_types: ['Meat'] }])
     const count = await draftList(list, base, r, { ...forever, file: async (d) => void filed.push(d) })
     expect(count).toEqual({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: true })
     expect(filed.map((d) => [d.name, d.category, d.details.kosherCert, d.details.t])).toEqual(expect.arrayContaining([['Made-up Bakery', 'restaurant', 'Made-up Vaad', undefined], ['Made-up Grill', 'restaurant', 'Made-up Vaad', 'Meat']]))
@@ -186,7 +186,7 @@ describe('a list’s shops, on the page of shops', () => {
     detailFields: [{ key: 'isKosher', type: 'select', label: 'Kosher Store', options: [{ value: 'Kosher Store', label: 'Kosher Store' }, { value: 'Kosher Items', label: 'Kosher Items' }] }, cert(['Made-up Vaad']), { key: 'm', type: 'tags', label: 'Kosher items available', countLabel: 'kosher item', showCountInHeader: true }],
   } as unknown as CategoryConfig
   const eats = { ...food, detailFields: [...food.detailFields, { key: 'dishes', type: 'tags', label: 'Main dishes', countLabel: 'dish', showCountInHeader: true }] } as unknown as CategoryConfig
-  const rows = [{ name: 'Made-up Market', kind: 'Supermarket' }, { name: 'Made-up Grill', kind: 'Restaurant', food_type: 'Meat' }, { name: 'Made-up Butcher', kind: 'Butcher' }, { name: 'Made-up Bagels', kind: 'Restaurant, Grocery' }]
+  const rows = [{ name: 'Made-up Market', kind: 'Supermarket' }, { name: 'Made-up Grill', kind: 'Restaurant', food_types: ['Meat'] }, { name: 'Made-up Butcher', kind: 'Butcher' }, { name: 'Made-up Bagels', kind: 'Restaurant, Grocery' }]
   const places = [g('1', 'Made-up Market', { types: ['supermarket'] }), g('2', 'Made-up Grill', { types: ['restaurant'] }), g('3', 'Made-up Butcher'), g('4', 'Made-up Bagels', { types: ['restaurant'] })]
   const drafted = async (categories: CategoryConfig[]) => {
     const filed: DraftSubmission[] = []

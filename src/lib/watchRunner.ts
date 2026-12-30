@@ -1,9 +1,3 @@
-import { KEYSTONE_LIST_URL } from './keystoneWatch'
-import { runKeystoneWatch } from './keystoneRun'
-import { isMekorList } from './mekorWatch'
-import { runMekorWatch } from './mekorRun'
-import { isKclList } from './kclWatch'
-import { runKclWatch } from './kclRun'
 import { readWebsite } from './websiteWatch'
 import { refuahHospitalId } from './refuahWatch'
 import { runRefuahWatch } from './refuahRun'
@@ -13,7 +7,7 @@ import { isListingPageWatch } from './listingPageWatch'
 import { runListingPageWatch } from './listingPageRun'
 import { updateWatch } from './watchStore'
 import { stopsAfterNothing } from './hoursJob'
-import { afterRun, listCheck, MENU_WATCH_CREATOR, withoutListRead, type Watch, type WatchOutcome } from './watches'
+import { afterRun, MENU_WATCH_CREATOR, withoutListRead, type Watch, type WatchOutcome } from './watches'
 import { isNewsletterWatch, quietError } from './newsletter'
 import { receivingSwitchedOff } from './receivedEmail'
 import { isEruvWebsiteWatch } from './eruvWebsite'
@@ -21,20 +15,17 @@ import { runEruvWebsiteWatch } from './eruvWebsiteRun'
 import { isEventsSourceWatch } from './eventsSource'
 import { runEventsSource } from './eventsRun'
 import { isPlaceListWatch } from './placeListWatch'
+import { isKosherListWatch } from './kosherListWatch'
 import { runPlaceListWatch } from './placeListRun'
 
 // Runs a watch and records how it went (watches.ts has the rules). Shared by
 // the daily cron and the admin tab's "Check now". Server-only.
 
-/** Philadelphia's Keystone-K watch ran from code alone before migration 070
- *  gave watches a table. Until that migration is run, the cron still runs
- *  it, with nothing recorded. */
-export const BUILT_IN_WATCHES: Pick<Watch, 'communityId' | 'kind' | 'url'>[] = [
-  { communityId: 'philly', kind: 'keystone_list', url: KEYSTONE_LIST_URL },
-]
-
-/** What Google said was closed, kept on the check for the next run. */
-const closedOf = (run: { closedSeen?: { name: string; at: string }[] }) => (run.closedSeen?.length ? { closedOnGoogle: run.closedSeen } : {})
+/** Said on a row of one of the three lists that once had a reader written
+ *  for it (Keystone-K's, Mekor Habracha's, KCL's) and was never moved to
+ *  the one list reader (scripts/move-list-to-one-reader.mjs). Those
+ *  readers are gone (Dec 30), and such a row is not read as a plain page. */
+export const LIST_NOT_MOVED = 'This list is still marked for a reader the guide no longer has. Remove it and add it again'
 
 /** Said on every newsletter while Resend's webhook is off: none of them
  *  is being read, whatever each last sent. */
@@ -71,26 +62,9 @@ export async function runWatch(
     }
     // A list on the general list reader, however it got there: one an
     // admin gave in Add's box, or one moved off the reader written for
-    // it. Asked first: Mekor's and KCL's readers are chosen by the list's
-    // address, which doesn't change when a list is moved (Dec 25).
+    // it.
     if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full })
-    if (watch.kind === 'keystone_list') {
-      const run = await runKeystoneWatch(watch.communityId, watch.url, { closedBefore: watch.lastCheck?.closedOnGoogle, now })
-      return run.ok ? { ok: true, filed: run.filed, check: { ...listCheck(run), listRead: run.listRead, ...closedOf(run) } } : { ok: false, error: run.error }
-    }
-    // Mekor Habracha's kosher list, read place by place like Keystone-K's
-    // (mekorWatch.ts). A website watch: no migration gave it a kind.
-    if (isMekorList(watch.url)) {
-      const run = await runMekorWatch(watch.communityId, watch.url, { closedBefore: watch.lastCheck?.closedOnGoogle, now })
-      return run.ok ? { ok: true, filed: run.filed, check: { ...listCheck(run), listRead: run.listRead, ...closedOf(run) } } : { ok: false, error: run.error }
-    }
-    // KCL's list of names, linked from its home page: it dates the
-    // hechsher of the places that say KCL and are on it, and files a card
-    // for each that says KCL and isn't (kclWatch.ts).
-    if (isKclList(watch.url)) {
-      const run = await runKclWatch(watch.communityId, watch.url)
-      return run.ok ? { ok: true, filed: run.filed, check: { ...listCheck(run), listRead: run.listRead } } : { ok: false, error: run.error }
-    }
+    if (isKosherListWatch(watch)) return { ok: false, error: LIST_NOT_MOVED }
     // A hospital's page on Refuah builds itself in the browser, so it's read
     // from the data it's built from, and compared with the hospital's
     // listing (refuahWatch.ts).

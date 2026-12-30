@@ -32,7 +32,7 @@
 // watch runs as it did, with nothing recorded.
 //
 import { listAllWatches } from '@/lib/watchStore'
-import { BUILT_IN_WATCHES, runAndRecord, runWatch } from '@/lib/watchRunner'
+import { runAndRecord } from '@/lib/watchRunner'
 import { runEruvLines } from '@/lib/eruvLineRun'
 import { newMenuReadBudget, syncMenuWatches, type MenuReadBudget } from '@/lib/menuWatchRun'
 import { syncRefuahWatches } from '@/lib/refuahMatchRun'
@@ -116,10 +116,8 @@ async function runAll(started: number, community?: string): Promise<Body> {
   const available = all.available
 
   if (!available) {
-    const results = []
-    for (const w of BUILT_IN_WATCHES.filter((b) => !community || b.communityId === community)) results.push({ url: w.url, ...(await runWatch(w)) })
-    const run = { active: results.length, ran: results.length, notWorking: results.filter((r) => !r.ok).length, left: 0 }
-    return { ok: true, recorded: false, results, eruvLines: await lines, run }
+    // No table of watches yet (before migration 070): nothing to run.
+    return { ok: true, recorded: false, results: [], eruvLines: await lines, run: { active: 0, ran: 0, notWorking: 0, left: 0 } }
   }
 
   // Each community its own AI reads (Nov 20): shared, the first community's

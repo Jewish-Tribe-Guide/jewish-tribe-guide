@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CategoryConfig } from './categories'
-import { namesCertifiers, waitingNamedOnList, listAdds, listAddNote, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
+import { namesCertifiers, waitingNamedOnList, typeChoices, listAdds, listAddNote, anothersToSay, refusedChange, refusedNew, rowCerts, stillLinked, withListLinks, isPlaceListWatch, knownByName, listGoneFiled, listGoneNote, listStanding, PLACE_LIST_CREATOR, sameListName, saysCertifier, tooManyGone } from './placeListWatch'
 
 // Made-up places and a made-up certifier throughout. The page and its
 // hechsher field are named as no real one is, so nothing here can pass by
@@ -122,7 +122,7 @@ describe('a place already waiting that the list names', () => {
     note: 'as it was sent',
     payload: { category: 'eats', name, address, details, draft: { given: name, sources: { address: { from: 'google' } }, look: [{ key: 'supervision', label: 'Supervision', why: 'Its site names no certifier', kind: 'blank' }, { key: 't', label: 'Food Type', why: 'Its site doesn’t say', kind: 'blank' }, { key: 'site', label: 'Website', why: 'It wouldn’t open', kind: 'doubt' }] } },
   })
-  const list = [{ name: 'Made-up Grill', food_type: 'Meat' }, { name: 'Made-up Pizza', food_type: '' }, { name: 'Made-up Chain', address: '5 Elm St' }]
+  const list = [{ name: 'Made-up Grill', food_types: ['Meat'] }, { name: 'Made-up Pizza', food_types: [] }, { name: 'Made-up Chain', address: '5 Elm St' }]
   const run = (waiting: ReturnType<typeof draft>[]) => waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', list, waiting, [page, shuls])
 
   it('gets the list’s certifier and its Meat or Dairy, marked as the list’s, and they’re no longer blanks to look at', () => {
@@ -151,7 +151,7 @@ describe('a place already waiting that the list names', () => {
 // (Dec 25), so that reader can go.
 describe('a place the list names that doesn’t say its certifier', () => {
   const typed = { ...eats, detailFields: [...eats.detailFields, { key: 't', type: 'select', label: 'Type', options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }] }] } as unknown as CategoryConfig
-  const list = [{ name: 'Made-up Grill', address: '4 Oak Ave', food_type: 'Meat' }, { name: 'Elm Street Bagels', address: '9 Elm St' }]
+  const list = [{ name: 'Made-up Grill', address: '4 Oak Ave', food_types: ['Meat'] }, { name: 'Elm Street Bagels', address: '9 Elm St' }]
 
   it('is given the certifier, kept beside one it has, and the list’s Meat or Dairy where it has none', () => {
     const rows = [
@@ -170,6 +170,51 @@ describe('a place the list names that doesn’t say its certifier', () => {
     ])
     expect(listAddNote(adds[2], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving sets Meat.')
     expect(listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')).toContain('Approving adds Made-up Vaad, and Meat.')
+  })
+
+  // Dec 30: Keystone-K's own reader raised a place the list called Dairy
+  // and the guide called Meat. The one reader raised it only where the
+  // guide said nothing, so a place that changed over was never said.
+  it('says the list’s Meat or Dairy where the guide says another, and not where the guide’s several include it', () => {
+    const rows = [
+      place('1', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: 'Dairy' } }),
+      place('2', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: ['Dairy'] } }),
+      place('3', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: ['Meat', 'Dairy'] } }),
+      place('4', 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], t: 'Meat' } }),
+    ]
+    const adds = listAdds('Made-up Vaad', list, rows, [shuls, typed])
+    // As the listing keeps it: a word stays a word, a list a list.
+    expect(adds.map((a) => [a.listing.id, a.details.t, a.was, a.only, a.key])).toEqual([
+      ['1', 'Meat', ['Dairy'], 'type', 'type:1:Meat'],
+      ['2', ['Meat'], ['Dairy'], 'type', 'type:2:Meat'],
+    ])
+    const note = listAddNote(adds[0], 'Made-up Vaad', 'https://vaad.example/list')
+    expect(note).toContain('Made-up Vaad’s list says this place is Meat, and the guide says Dairy: https://vaad.example/list')
+    expect(note).toContain('Approving changes it to Meat. Rejecting leaves it as it is, and it isn’t asked again.')
+    // Turned down once, it isn't asked again (the run leaves these out).
+    expect(refusedChange(rows[0], adds[0].details, [{ operation: 'update', targetId: '1', payload: { details: { supervision: ['Made-up Vaad'], t: 'Meat' } } }])).toBe(true)
+  })
+
+  // Dec 30: a row that named two or three said nothing, since the reader
+  // gave one type a place. 17 of Keystone-K's 51 rows name several.
+  it('a place the list calls several is given each, where the page’s field holds several; a field of one choice is left alone', () => {
+    const several = { ...eats, detailFields: [...eats.detailFields, { key: 't', type: 'select', label: 'Type', multiSelect: true, options: [{ value: 'Meat', label: 'Meat' }, { value: 'Dairy', label: 'Dairy' }, { value: 'Parve', label: 'Parve' }] }] } as unknown as CategoryConfig
+    const both = [{ name: 'Made-up Grill', address: '4 Oak Ave', food_types: ['Meat', 'Parve'] }]
+    const has = (id: string, t: unknown) => place(id, 'Made-up Grill', ['Made-up Vaad'], { address: '4 Oak Ave', details: { supervision: ['Made-up Vaad'], ...(t === undefined ? {} : { t }) } })
+    const adds = listAdds('Made-up Vaad', both, [has('1', undefined), has('2', ['Meat']), has('3', ['Meat', 'Parve']), has('4', ['Meat', 'Dairy', 'Parve']), has('5', ['Dairy'])], [shuls, several])
+    expect(adds.map((a) => [a.listing.id, a.details.t, a.was, a.type, a.key])).toEqual([
+      ['1', ['Meat', 'Parve'], undefined, 'Meat, Parve', 'type:1:Meat+Parve'],
+      // The list says one the guide lacks: the list's, whole.
+      ['2', ['Meat', 'Parve'], ['Meat'], 'Meat, Parve', 'type:2:Meat+Parve'],
+      // 3 says the same, and 4 says every one the list does and more: no card.
+      ['5', ['Meat', 'Parve'], ['Dairy'], 'Meat, Parve', 'type:5:Meat+Parve'],
+    ])
+    expect(listAddNote(adds[1], 'Made-up Vaad', 'https://vaad.example/list')).toContain('says this place is Meat, Parve, and the guide says Meat:')
+    // `typed` holds one choice: two can't be put in it, so nothing is said.
+    expect(listAdds('Made-up Vaad', [{ name: 'Made-up Grill', address: '4 Oak Ave', food_types: ['Meat', 'Dairy'] }], [has('1', undefined)], [shuls, typed])).toEqual([])
+    // A type the field has no choice for (typed has no Parve): nothing, not half of it.
+    expect(typeChoices(typed.detailFields.find((f) => f.key === 't'), ['Parve'])).toEqual([])
+    expect(typeChoices(several.detailFields.find((f) => f.key === 't'), ['meat', 'Parve'])).toEqual(['Meat', 'Parve'])
   })
 
   it('a field that holds one choice as a word, not a list, takes the certifier as a word', () => {

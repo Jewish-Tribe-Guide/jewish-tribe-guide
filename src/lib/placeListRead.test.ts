@@ -16,12 +16,12 @@ Old Made-up Deli, 77 Ash Ln.`
 describe('a list of places, read off its page', () => {
   it('keeps the places the page names, with Meat or Dairy only as its words say', async () => {
     const fetchImpl = answer([
-      { name: 'Made-up Grill', address: '12 Elm St', city: 'Made-up City', notes: 'Meat', food_type: 'Meat' },
+      { name: 'Made-up Grill', address: '12 Elm St', city: 'Made-up City', notes: 'Meat', food_types: ['Meat'] },
       // The reader's own answer against the list's words is never kept.
-      { name: 'Made-up Dairy Bar', address: '4 Oak Ave', city: 'Made-up City', notes: 'Dairy', food_type: 'Meat' },
+      { name: 'Made-up Dairy Bar', address: '4 Oak Ave', city: 'Made-up City', notes: 'Dairy', food_types: ['Meat'] },
     ])
     const got = await readPlaceList('Made-up Vaad', 'https://vaad.example/list', page, { apiKey: 'k', fetchImpl })
-    expect(got.places.map((p) => [p.name, p.food_type])).toEqual([['Made-up Grill', 'Meat'], ['Made-up Dairy Bar', '']])
+    expect(got.places.map((p) => [p.name, p.food_types])).toEqual([['Made-up Grill', ['Meat']], ['Made-up Dairy Bar', []]])
     expect(got).toMatchObject({ whole: true, leftOut: 0, notOnPage: 0 })
   })
 
@@ -104,9 +104,9 @@ describe('two readings of one list, as one', () => {
   it('keeps every place either gave, and fills what one left blank from the other', async () => {
     const { mergeListReads } = await import('./placeListRead')
     const a = { places: [{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '' }, { name: 'Elm Street Bagels' }], whole: false, leftOut: 2, notOnPage: 0 }
-    const b = { places: [{ name: 'Made-up Grill', phone: '555-201-1000', food_type: 'Meat' }, { name: 'Café Olé' }], whole: true, leftOut: 0, notOnPage: 0 }
+    const b = { places: [{ name: 'Made-up Grill', phone: '555-201-1000', food_types: ['Meat'] }, { name: 'Café Olé' }], whole: true, leftOut: 0, notOnPage: 0 }
     const got = mergeListReads(a as never, b as never)
-    expect(got.places).toEqual([{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '555-201-1000', food_type: 'Meat' }, { name: 'Elm Street Bagels' }, { name: 'Café Olé' }])
+    expect(got.places).toEqual([{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '555-201-1000', food_types: ['Meat'] }, { name: 'Elm Street Bagels' }, { name: 'Café Olé' }])
     expect([got.whole, got.leftOut]).toEqual([true, 0])
   })
 })
