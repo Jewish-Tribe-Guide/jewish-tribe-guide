@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import { Drawer } from '@base-ui/react/drawer'
 import BackIconButton from '@/components/BackIconButton'
 import { SheetUnsentProvider } from '@/components/sheetUnsent'
@@ -112,6 +112,17 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
     if (isOpen) setRest(HALF)
     setAsking(false)
   }
+  // Drawn closed for its first moment, then opened, so the first open
+  // rises like every one after it. A sheet's code is fetched the first
+  // time one is wanted (SheetWhenOpened), so it arrives already asked to
+  // be open, and one that starts open has nothing to rise from: the first
+  // Filters of a visit "just kind of appears", the owner found on Dec 29,
+  // and every later one came up from the bottom.
+  const [drawn, setDrawn] = useState(false)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the point is one commit closed before the first open one, which only an effect gives
+    setDrawn(true)
+  }, [])
   const rests = size === 'half'
   // The handle from a keyboard, and a tap on it: Enter or Space as a tap
   // (half, then full, then half), the arrows up and down.
@@ -134,7 +145,7 @@ export default function Sheet({ isOpen, onClose, onPushedDown, title, children, 
 
   return (
     <Drawer.Root
-      open={shown}
+      open={shown && drawn}
       {...(rests
         ? {
             snapPoints: HALF_AND_FULL,

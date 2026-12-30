@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { defaultCommunity, ready } from './helpers'
+import { categories, defaultCommunity, ready } from './helpers'
+import { onDay } from './fixedDays'
 
 // A category slides in from the right when it's opened from the home on a
 // phone, and the home slides back in on Back, as an app's screens do. It
@@ -32,16 +33,28 @@ const slid = (page: Page) =>
     return seen
   })
 
+// Right now's rows change with the hour and the day (at night its first
+// row was a page that isn't a category's list, and this failed), so the
+// page is given a Tuesday at midday, and the row or tile is one that
+// opens a category's own list.
+test.use({ serviceWorkers: 'block' })
+
 for (const from of ['a tile', 'a Right now row'] as const) {
-  test(`a category opened from ${from} slides in on a phone, and the home slides back in on Back`, { tag: '@mobile' }, async ({ page }) => {
+  test(`a category opened from ${from} slides in on a phone, and the home slides back in on Back`, { tag: '@mobile' }, async ({ page, request }) => {
     await watch(page)
+    await onDay(page, 'tuesday')
     const community = await defaultCommunity(page)
+    const lists = new Set((await categories(request, community)).map((c) => `/${community}/${c.id}`))
     await page.goto(`/${community}`)
     await ready(page)
     const home = new URL(page.url()).pathname
     await slid(page)
 
-    await (from === 'a tile' ? page.getByTestId('tile-name') : page.getByTestId('right-now-row')).filter({ visible: true }).first().click()
+    const links = from === 'a tile' ? page.locator('a:has([data-testid="tile-name"])') : page.getByTestId('right-now-row')
+    await expect(links.first()).toBeVisible()
+    const at = await links.evaluateAll((els, wanted) => els.findIndex((a) => (a as HTMLElement).offsetParent !== null && wanted.includes(new URL((a as HTMLAnchorElement).href).pathname)), [...lists])
+    expect(at, `${from} that opens a category's list`).toBeGreaterThanOrEqual(0)
+    await links.nth(at).click()
     await expect.poll(() => new URL(page.url()).pathname).not.toBe(home)
     await expect.poll(() => slid(page), 'going in').toContain('the new page')
 
