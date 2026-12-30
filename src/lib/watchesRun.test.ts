@@ -47,7 +47,8 @@ vi.mock('@/lib/jobRunStore', () => ({
   },
 }))
 
-const { runWatches } = await import('./watchesRun')
+const { runWatches, WAIT_FOR_NO_WATCH_AFTER_MS } = await import('./watchesRun')
+const { TOOK_TOO_LONG } = await import('./watchRunner')
 // Every community's run, as one call, read as the route once answered.
 const GET = async (...req: unknown[]) => (void req, Response.json(await runWatches()))
 
@@ -92,6 +93,24 @@ afterEach(() => {
 })
 
 describe('/api/cron/watches', () => {
+  // Dec 29: the run had no finish on its record and ten watches unread,
+  // because one read never came back and the run waited on it to the end.
+  it('finishes when one read never comes back: that watch is not working, the rest are read', async () => {
+    vi.useFakeTimers()
+    try {
+      mockList.mockResolvedValue({ available: true, watches: [watch({ id: 'hung', url: 'https://hung.org/' }), watch({ id: 'fine', url: 'https://fine.org/' })] })
+      mockWebsite.mockImplementation((url: string) => (url === 'https://hung.org/' ? new Promise(() => {}) : Promise.resolve({ ok: true, filed: 0, pageHash: 'h' })))
+      const run = runWatches('philly')
+      await vi.advanceTimersByTimeAsync(WAIT_FOR_NO_WATCH_AFTER_MS + 1_000)
+      const body = await run
+      expect(body.run).toMatchObject({ active: 2, ran: 2, notWorking: 1 })
+      expect(mockUpdate).toHaveBeenCalledWith('philly', 'hung', expect.objectContaining({ lastError: TOOK_TOO_LONG }))
+      expect(recordedOutcomes).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
   // The user, Oct 31: off means nothing is read and nothing is paid for, in
   // that community only.
   it('reads nothing a community turned off, and another community’s pages still', async () => {

@@ -14,7 +14,9 @@ const m = vi.hoisted(() => ({
   keepNewSender: vi.fn(),
   sendForwardedEmail: vi.fn(),
   reportServerError: vi.fn(),
+  after: vi.fn(),
 }))
+vi.mock('next/server', () => ({ after: m.after }))
 vi.mock('resend', () => ({
   Resend: class {
     constructor(key: string) {
@@ -249,6 +251,43 @@ describe('POST /api/inbound/email', () => {
     expect(res.status).toBe(502)
     expect((await res.json()).error).toMatch(/RESEND_RECEIVING_API_KEY/)
     expect(m.keys.at(-1)).toBe('re_full')
+  })
+
+  // Dec 28: the read came before the answer. From Dec 10 every delivery
+  // timed out at Resend, which switched the webhook off on Dec 14, and no
+  // newsletter was read for 18 days.
+  describe('a read that takes longer than Resend waits', () => {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    it('answers Resend within seconds, and finishes the read afterwards', async () => {
+      let finish: (r: { status: 'read'; filed: number }) => void = () => {}
+      m.receiveNewsletter.mockReturnValue(new Promise((done) => (finish = done)))
+      const answering = POST(req())
+      await vi.advanceTimersByTimeAsync(5_000)
+      const res = await answering
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ ok: true, status: 'reading' })
+      // The read is kept going past the answer, not dropped: what the
+      // platform waits on ends only when the read does.
+      expect(m.after).toHaveBeenCalledTimes(1)
+      const kept = (m.after.mock.calls[0][0] as () => Promise<Response>)()
+      let done = false
+      void kept.then(() => (done = true))
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(done).toBe(false)
+      finish({ status: 'read', filed: 2 })
+      expect(await (await kept).json()).toMatchObject({ status: 'read', filed: 2 })
+      expect(m.reportServerError).not.toHaveBeenCalled()
+      expect(m.sendForwardedEmail).not.toHaveBeenCalled()
+    })
+
+    it('answers with what came of it when the read is quick', async () => {
+      m.receiveNewsletter.mockResolvedValue({ status: 'read', filed: 1 })
+      const answering = POST(req())
+      await vi.advanceTimersByTimeAsync(100)
+      expect(await (await answering).json()).toMatchObject({ status: 'read', filed: 1 })
+    })
   })
 
   it('asks Resend to send it again when forwarding fails', async () => {

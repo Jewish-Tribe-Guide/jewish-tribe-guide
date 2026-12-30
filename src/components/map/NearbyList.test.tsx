@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { ROW_HOVER } from '@/components/resources/rowHover'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { PinnedProvider } from '@/lib/pinnedContext'
@@ -385,6 +387,41 @@ describe('NearbyList — what a row says', () => {
 // The user, Oct 16: with several kinds of place in the list, people want to
 // know which each is. Said first on the second line, in its pins' colour;
 // not in a list of one kind, where it would say the same thing every row.
+// The user, Dec 28: "the map sheet seems to do a different hover than the
+// category landing pages". A page's row tints whole and leaves its name
+// alone; the Map's left the row white and turned the name blue.
+describe('NearbyList — how a row answers the mouse', () => {
+  const rowOf = (name: HTMLElement) => name.closest('[class*="touch-pan-y"]') as HTMLElement
+
+  it('tints the whole row and leaves the name as it is, as a category page’s row does', () => {
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[makePoint()]} userLocation={null} onSelectPlace={() => {}} />
+      </PinnedProvider>,
+    )
+    const name = screen.getByTestId('nearby-name')
+    for (const cls of ROW_HOVER.split(' ')) expect(rowOf(name).className.split(' ')).toContain(cls)
+    expect(name.className).not.toMatch(/hover/)
+    expect(name.closest('button')!.className).not.toMatch(/\bgroup\b/)
+  })
+
+  it('doesn’t answer at all where a row opens nothing', () => {
+    renderWithProviders(
+      <PinnedProvider>
+        <NearbyList points={[makePoint()]} userLocation={null} />
+      </PinnedProvider>,
+    )
+    expect(rowOf(screen.getByTestId('nearby-name')).className).not.toMatch(/hover/)
+  })
+
+  it('is the one a category page’s row has', () => {
+    const page = readFileSync('src/components/resources/GenericListingCard.tsx', 'utf8')
+    expect(page).toContain('${ROW_HOVER}')
+    expect(page).not.toMatch(/hover:bg-slate-50 data-pressed/)
+    expect(ROW_HOVER).toMatch(/\bhover:bg-slate-50\b/)
+  })
+})
+
 describe('NearbyList — which kind of place', () => {
   const hours = { key: 'hours', label: 'Hours', type: 'hours' as const, renderAs: 'row' as const }
   const food = makeCategory({ id: 'restaurant', label: 'Food', detailFields: [hours] })

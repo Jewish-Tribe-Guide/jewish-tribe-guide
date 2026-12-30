@@ -1,4 +1,5 @@
 import { Resend } from 'resend'
+import { after } from 'next/server'
 import { reportServerError } from '@/lib/serverError'
 import { listCommunities } from '@/lib/communityStore'
 import { receiveEruvEmail } from '@/lib/eruvEmailRun'
@@ -31,8 +32,22 @@ import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
 // Answers 200 for everything that's done with, mail to no community
 // included, so Resend doesn't send it again; a failure to read or forward
 // answers 500, and Resend tries again (a forward is sent once per email).
+//
+// Resend waits only so long for that answer, and a newsletter's read by
+// the AI can take longer. Until Dec 28 the read came first: from Dec 10
+// every delivery timed out, and on Dec 14 Resend switched the webhook off,
+// which nothing here noticed for two weeks. So an email that isn't done
+// with inside ANSWER_WITHIN_MS is answered 200 "reading" and finished
+// afterwards (`after`), inside the route's own limit. Resend doesn't send
+// that one again, so if its read then fails, nothing reads it: the
+// sender's next email is the next read (the nightly run read it for a
+// day, Dec 28, and was held to its limit by those reads; tracker 122).
 
-export const maxDuration = 60
+export const maxDuration = 300
+
+/** How long Resend is kept waiting. Forwards and the quick answers take a
+ *  second or two; only an AI read runs past this. */
+const ANSWER_WITHIN_MS = 5_000
 
 const closed = (why: string) => Response.json({ ok: false, error: why }, { status: 503 })
 
@@ -64,6 +79,27 @@ export async function POST(request: Request) {
   if (event.type !== 'email.received') return Response.json({ ok: true, status: 'not_received' })
 
   const data = event.data
+  // Started now and kept going to its end whatever becomes of this request
+  // (`after`): Resend is answered with what came of it, or, past
+  // ANSWER_WITHIN_MS, that it's still being read. What a late one comes to
+  // is in the logs (`said`) and on the watch.
+  const taking = takeIn(resend, data, domain).catch((err) => {
+    reportServerError('[inbound/email] failed:', err)
+    return Response.json({ ok: false, error: 'Couldn’t take it in.' }, { status: 500 })
+  })
+  after(() => taking)
+  let waited: ReturnType<typeof setTimeout> | undefined
+  const answer = await Promise.race([taking, new Promise<null>((done) => (waited = setTimeout(() => done(null), ANSWER_WITHIN_MS)))])
+  clearTimeout(waited)
+  if (answer) return answer
+  console.log(`[inbound/email] ${data.email_id} reading: answered before it was done`)
+  return Response.json({ ok: true, status: 'reading' })
+}
+
+type Received = Extract<ReturnType<Resend['webhooks']['verify']>, { type: 'email.received' }>['data']
+
+/** Takes one email in, and gives the answer for Resend. */
+async function takeIn(resend: Resend, data: Received, domain: string): Promise<Response> {
   const communities = await listCommunities()
   const slug = communityOfRecipients([...data.to, ...(data.cc ?? []), ...(data.received_for ?? [])], domain, communities.map((c) => c.slug))
   const community = communities.find((c) => c.slug === slug)

@@ -1,5 +1,6 @@
 'use client'
 
+import { ROW_HOVER } from '@/components/resources/rowHover'
 import { NewLabel } from '@/components/NewLabel'
 import { useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { haversineMiles, milesText } from '@/lib/geo'
@@ -73,6 +74,24 @@ function distanceLabel(miles: number): string {
 }
 
 export default function NearbyList({ points, userLocation, onViewListing, onSelectPlace, eruvim, onSelectEruv, onHover, empty }: Props) {
+  // The rows sit straight on what holds them, with no box of their own:
+  // the phone Map's sheet and the computer's sidebar are each the
+  // container already (the owner, Dec 29, on a box a step lighter than
+  // its sheet in dark mode: "it feels weird"; Apple Maps and Google Maps
+  // draw their lists this way). Both holders carry `data-raised`, so
+  // `bg-surface` is their ground (globals.css).
+  //
+  // `overflow-hidden` stays, with nothing left to clip: it is what keeps
+  // the rows scrolling the moment the phone's sheet is all the way up. The
+  // sheet holds its list still until then with `touch-action: none` on the
+  // scroller, and a row's own touch setting is read only as far up as the
+  // nearest thing that clips. Without this, each row sat directly under
+  // that `none`, and on an iPhone the list stayed stuck for about a second
+  // after the sheet arrived (the owner, Dec 29, the night the box came
+  // off: "it doesn't right away"; "I assume it has something to do with
+  // removing that layer"). Not seen in Chromium at any speed, so no test
+  // here can show it: it is checked on a real iPhone.
+  const box = 'divide-y divide-slate-100 overflow-hidden'
   const { toggle } = usePinned()
   // A row opened with a click unmounts the list before the pointer leaves
   // it, so its mouseleave never comes: let go of the pin as the list goes,
@@ -135,7 +154,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
   // a category is on too, rather than giving way to its places (the user,
   // Oct 15: they "disappear" once something else is selected).
   const eruvRows = eruvim && eruvim.length > 0 && (
-    <div className="divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden" data-testid="nearby-eruvim">
+    <div className={box} data-testid="nearby-eruvim">
       {eruvim.map((e) => (
         <button key={e.id} type="button" onClick={() => onSelectEruv?.(e.id)} className="flex w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left hover:bg-slate-50">
           <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[e.tone]}`} />
@@ -164,7 +183,7 @@ export default function NearbyList({ points, userLocation, onViewListing, onSele
     // SwipeRowGroup: only one row's actions stay revealed at a time.
     <SwipeRowGroup>
       {eruvRows && <div className="mb-3">{eruvRows}</div>}
-      <div className="divide-y divide-slate-100 rounded-2xl ring-1 ring-slate-900/5 bg-white overflow-hidden">
+      <div className={box} data-testid="nearby-places">
         {sorted.map((p) => {
           const canViewListing = !!(onSelectPlace || onViewListing)
 
@@ -243,8 +262,8 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
     <SwipeRow
       rowId={p.id}
       actions={swipeActions}
-      className="bg-white"
-      contentClassName="relative flex items-stretch gap-2 bg-white px-4 py-3.5 touch-pan-y"
+      className="bg-surface"
+      contentClassName={`relative flex items-stretch gap-2 bg-surface px-4 py-3.5 touch-pan-y ${canViewListing ? ROW_HOVER : ''}`}
     >
       {/* Name and where, then the facts line: tappable when a directory
           exists. Icon lives inside the button too so the whole left cluster
@@ -252,7 +271,7 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
       <button
         onClick={canViewListing ? onSelect : undefined}
         disabled={!canViewListing}
-        className={`flex min-w-0 flex-1 items-center gap-3 text-left ${canViewListing ? 'cursor-pointer group' : 'cursor-default'}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 text-left ${canViewListing ? 'cursor-pointer' : 'cursor-default'}`}
       >
         {/* Same SavedBadge the category page's card puts on its own
             avatar (see GenericListingCard). The category's icon, not the
@@ -278,7 +297,7 @@ function NearbyRow({ point: p, category, place, now, checked, showCategory, canV
               page's row has them (the user, Dec 24: the Map's rows "look
               slightly different from others. Like distance"). */}
           <span className="flex items-baseline gap-2">
-            <span className={`block min-w-0 flex-1 truncate text-[1.0625rem] font-semibold desktop:text-[1.125rem] ${canViewListing ? 'text-slate-900 group-hover:text-blue-600 transition-colors' : 'text-slate-900'}`} data-testid="nearby-name">
+            <span className="block min-w-0 flex-1 truncate text-[1.0625rem] font-semibold text-slate-900 desktop:text-[1.125rem]" data-testid="nearby-name">
               {p.name}
               <NewLabel item={p.raw} className="ml-1.5" />
             </span>

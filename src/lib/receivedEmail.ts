@@ -162,3 +162,26 @@ export async function receivedEmailById(resend: Resend, id: string): Promise<New
     return null
   }
 }
+
+/** The address Resend's webhook posts received mail to. */
+const INBOUND_PATH = '/api/inbound/email'
+
+/**
+ * Whether Resend has stopped handing the guide its mail: its webhook for
+ * received email is switched off. Resend does that on its own after
+ * deliveries fail for days, and says nothing; from Dec 14 to Dec 28 the
+ * mail came in to Resend and none of it reached the guide. null when it
+ * can't be told (no key, Resend didn't answer, no such webhook there).
+ */
+export async function receivingSwitchedOff(resend: Resend | null = receivingClient()): Promise<boolean | null> {
+  if (!resend) return null
+  try {
+    const { data, error } = await resend.webhooks.list({ limit: 100 })
+    if (error || !data) return null
+    const ours = data.data.filter((w) => w.endpoint.includes(INBOUND_PATH) || (w.events ?? []).includes('email.received'))
+    if (!ours.length) return null
+    return ours.every((w) => w.status === 'disabled')
+  } catch {
+    return null
+  }
+}

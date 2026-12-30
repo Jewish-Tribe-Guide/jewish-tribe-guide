@@ -5,11 +5,18 @@ import { useBodyScrollLock } from '@/lib/useBodyScrollLock'
 import BodyPortal from '@/components/BodyPortal'
 import BackIconButton from '@/components/BackIconButton'
 import { useBackdropClose } from '@/lib/useBackdropClose'
+import { useKeyboardCover } from '@/components/useKeyboardCover'
 import { useDialogFocus } from '@/lib/useDialogFocus'
 
 type Props = {
   isOpen: boolean
   onClose: () => void
+  /** Called just before `onClose` when the sheet was pushed down to
+   *  close it, and by no other close (the button, Escape, a tap outside,
+   *  Back). Pushing a sheet down asks for what's behind it, so a caller
+   *  can make room: the Map lowers its list under a place closed this way
+   *  (Dec 28). */
+  onPushedDown?: () => void
   title: string
   children: ReactNode
   /** Opts into a drag handle that resizes the sheet between a 'half' and
@@ -204,7 +211,7 @@ const MOMENTUM_MIN_VELOCITY = 0.02
  *  instead of resizing/dismissing the sheet the way the map's list already
  *  does — see onContentPointerDown's own doc for why the fix is the same
  *  hand-driven-scroll takeover MobileNearbySheet uses, not a smaller one. */
-export default function MobileSheet({ isOpen, onClose, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, hug = false, openTo, tall = false, action, lead }: Props) {
+export default function MobileSheet({ isOpen, onClose, onPushedDown, title, children, draggable = false, titleHidden = false, onBack, surface = false, fit = false, hug = false, openTo, tall = false, action, lead }: Props) {
   const [phase, setPhase] = useState<Phase>(isOpen ? 'open' : 'closed')
   useBodyScrollLock(phase !== 'closed')
 
@@ -237,6 +244,7 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
   const [dragHeight, setDragHeight] = useState<number | null>(null)
   const dragRef = useRef<DragState | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
+  const keyboardCover = useKeyboardCover(isOpen)
   const contentDragRef = useRef<ContentDragState | null>(null)
   const momentumFrameRef = useRef<number | null>(null)
   const [viewportH, setViewportH] = useState(() => (typeof window === 'undefined' ? 800 : window.innerHeight))
@@ -487,7 +495,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     }
     const resolved = resolveSnap(drag, dragHeight ?? heights[snap])
     setDragHeight(null)
-    if (resolved === 'dismiss') close()
+    if (resolved === 'dismiss') {
+      onPushedDown?.()
+      close()
+    }
     else setSnap(resolved)
   }
 
@@ -609,7 +620,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
     if (!drag.moved) return
     const resolved = resolveSnap(drag, dragHeight ?? heights[snap])
     setDragHeight(null)
-    if (resolved === 'dismiss') close()
+    if (resolved === 'dismiss') {
+      onPushedDown?.()
+      close()
+    }
     else setSnap(resolved)
   }
 
@@ -772,6 +786,10 @@ export default function MobileSheet({ isOpen, onClose, title, children, draggabl
             className={`overflow-y-auto overscroll-contain px-5 pt-4 [--sheet-pb:calc(1rem+env(safe-area-inset-bottom))] pb-(--sheet-pb) ${draggable && !hug ? 'touch-none' : ''}`}
           >
             {fit || hug || openTo ? <div ref={fitRef}>{children}</div> : children}
+            {/* Room to bring the last rows above an iPhone's keyboard, which
+                comes up over the sheet (useKeyboardCover.ts). After the
+                content, so a `fit` sheet's own height isn't measured with it. */}
+            {keyboardCover > 0 && <div aria-hidden="true" data-testid="sheet-keyboard-room" style={{ height: keyboardCover }} />}
           </div>
         </div>
       </div>

@@ -152,7 +152,9 @@ describe('Places', () => {
     expect(within(sheet).getAllByRole('combobox').map((c) => c.closest('label')?.firstChild?.textContent)).toEqual(['On the site', 'Category', 'Checked'])
     expect(within(sheet).getByRole('button', { name: 'Show 2 places' })).toBeInTheDocument()
     await user.selectOptions(within(sheet).getByRole('combobox', { name: 'Category' }), 'networking')
-    expect(screen.getByRole('button', { name: 'Open Goldie' })).toBeInTheDocument()
+    // Still listed behind the sheet, which keeps the page under it out of
+    // reach while it's open (`hidden`): the pick is a draft until Show.
+    expect(screen.getByRole('button', { name: 'Open Goldie', hidden: true })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Show 1 place' }))
     expect(screen.queryByRole('dialog', { name: 'Filters' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Open Goldie' })).toBeNull()

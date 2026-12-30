@@ -141,8 +141,8 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
     await page.getByRole('button', { name: 'Expand nearby list' }).click()
     const list = page.getByTestId('sheet-scroll')
     await list.getByTestId('nearby-name').first().click()
-    // The listing covers the screen now (Dec 13), ‹ included; closed,
-    // its entry goes with it, so ‹ still goes back to the category.
+    // The place has an entry of its own; put away, its entry goes with it,
+    // so ‹ still goes back to the category.
     await expect(page.getByTestId('map-listing')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByTestId('map-listing')).toHaveCount(0)
@@ -179,11 +179,10 @@ test.describe('the phone list row with Map', { tag: '@mobile' }, () => {
       await tile.scrollIntoViewIfNeeded()
       await tile.click()
       await expect(page).toHaveURL(new RegExp(`/${community}/map\\?`))
-      // The listing opens in a sheet of its own over the map (Dec 13),
-      // not in the map's list sheet, which goes out of sight under it.
+      // The place takes the list's spot in the map's one sheet (Dec 29).
       await expect(page.getByTestId('map-listing').getByRole('heading').first()).toHaveText(name)
-      // Closed first: the map's own back arrow is under the listing's sheet.
-      await page.keyboard.press('Escape')
+      // Put away first, by its ✕, as a visitor on a phone would.
+      await page.getByTestId('place-close').click()
       await expect(page.getByTestId('map-listing')).toHaveCount(0)
       await page.getByTestId('map-back').click()
       await expect(page).toHaveURL(new RegExp(`/${community}/${c.id}(\\?.*)?$`))

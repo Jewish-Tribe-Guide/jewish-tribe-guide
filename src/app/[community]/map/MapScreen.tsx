@@ -79,8 +79,22 @@ export default function MapScreen() {
   // doc), so there's nothing left for collapsing to do there.
   useCollapseHeader(isMobile)
 
+  // No fade as the page comes in, unlike every other screen. The Map is a
+  // `fixed` layer over the whole screen, and while an ancestor animates,
+  // a fixed thing inside it is laid out and layered inside that ancestor
+  // (a transform makes it the box `fixed` measures from; an opacity under
+  // 1 keeps its z-index under the header's). For the fade's 180ms the Map
+  // was a smaller box under the site's header, and the header's buttons
+  // could be reached through it (BodyPortal has the same trap written up
+  // for a listing's sheet). Two tests looked in that moment and failed
+  // once the Map's code took longer to load than the fade (Dec 29, PR 561).
   return (
-    <main className="flex flex-1 flex-col w-full max-w-4xl mx-auto px-4 pt-0 pb-[var(--tab-bar-top)] sm:pt-8 sm:pb-8 animate-[fadeIn_180ms_ease-out]">
+    <main data-testid="map-page" className="flex flex-1 flex-col w-full max-w-4xl mx-auto px-4 pt-0 pb-[var(--tab-bar-top)] sm:pt-8 sm:pb-8">
+      {/* The page's name for a screen reader, as a category page has: the
+          Map shows no title of its own. Found Dec 28, once the site's side
+          column showed beside it and the accessibility check counted the
+          page as one without a heading. */}
+      <h1 className="sr-only">Map</h1>
       <ResourceMapView
         userLocation={coords}
         initialSelectedCategories={view.categories ?? undefined}

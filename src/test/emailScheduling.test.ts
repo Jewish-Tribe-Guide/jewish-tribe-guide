@@ -76,9 +76,25 @@ function senderHelpers(src: string): string[] {
   return names
 }
 
+/** Calls whose promise is kept in a `const` that an after() callback is
+ *  given: `const taking = takeIn(…)` then `after(() => taking)`. The work is
+ *  started at once and the platform waits on it all the same, which is how
+ *  the inbound route answers Resend in time and still finishes a long read
+ *  (Dec 28). A const no after() names is not kept. */
+function keptRanges(src: string): Array<[number, number]> {
+  const afters = afterRanges(src).map(([a, b]) => src.slice(a, b))
+  const out: Array<[number, number]> = []
+  for (const m of src.matchAll(/\bconst\s+(\w+)\s*=\s*(?=\w+\s*\()/g)) {
+    if (!afters.some((inner) => new RegExp(`\\b${m[1]}\\b`).test(inner))) continue
+    const [call] = callRanges(src.slice(m.index! + m[0].length), /^\w+\s*\(/g)
+    if (call) out.push([m.index!, m.index! + m[0].length + call[1]])
+  }
+  return out
+}
+
 /** Email sends in `src` that are neither awaited nor inside an after() call. */
 function unscheduledSends(src: string): string[] {
-  const ranges = scheduledRanges(src)
+  const ranges = [...scheduledRanges(src), ...keptRanges(src)]
   const helpers = senderHelpers(src)
   const callable = ['send[A-Z]\\w*', ...helpers].join('|')
   const out: string[] = []
@@ -114,6 +130,17 @@ describe('route handlers never abandon an email', () => {
       ).toEqual([])
     })
   }
+})
+
+describe('a promise kept for after()', () => {
+  const helper = 'async function notify(s: Row) {\n  await sendThing(s)\n}\n'
+  it('counts when an after() callback is given it', () => {
+    expect(unscheduledSends(`${helper}const going = notify(row)\nafter(() => going)\n`)).toEqual([])
+  })
+  it('doesn’t count when nothing waits on it', () => {
+    expect(unscheduledSends(`${helper}const going = notify(row)\nreturn ok()\n`)).toEqual(['notify'])
+    expect(unscheduledSends(`${helper}const going = notify(row)\nafter(() => other)\n`)).toEqual(['notify'])
+  })
 })
 
 describe('the after() callback does not abandon the work inside it', () => {

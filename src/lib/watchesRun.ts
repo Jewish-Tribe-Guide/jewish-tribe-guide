@@ -61,6 +61,11 @@ import { nightKindOf } from '@/lib/nightKinds'
  *  (SEARCH_PAGES_FOR_MS), so the watches keep most of the run. */
 const START_NO_WATCH_AFTER_MS = 220_000
 
+/** No watch's read is waited for after this much of the run: it is
+ *  recorded as taking too long and the run finishes, with half a minute
+ *  of maxDuration left for the run's record and the alerts (Dec 29). */
+export const WAIT_FOR_NO_WATCH_AFTER_MS = 270_000
+
 /** The shul and mikvah page search (syncHoursWatches) starts no place's
  *  search after this much of the run, each search given its own 20s:
  *  every place's website, every night, could take most of the watches'
@@ -143,7 +148,7 @@ async function runAll(started: number, community?: string): Promise<Body> {
       const at = () => `+${Math.round((Date.now() - started) / 1000)}s`
       console.log(`[cron/watches] start ${at()} ${watch.url}`)
       try {
-        const { result, validated: found } = await validatedDuring(() => aiReadsFor(watch.url, () => runAndRecord(watch, undefined, budgetOf(watch.communityId))))
+        const { result, validated: found } = await validatedDuring(() => aiReadsFor(watch.url, () => runAndRecord(watch, undefined, budgetOf(watch.communityId), { giveUpAt: started + WAIT_FOR_NO_WATCH_AFTER_MS })))
         if (found.length) validated.set(watch.id, found)
         console.log(`[cron/watches] end ${at()} ${result.outcome.ok ? (result.outcome.skipped ? 'skipped' : 'read') : 'failed'} ${watch.url}`)
         return { id: watch.id, url: watch.url, ...result.outcome }

@@ -231,7 +231,6 @@ const listButton = () => within(minyanSwitch()).getAllByRole('button')[0]
 
 const handlers = {
   onUp: vi.fn(),
-  onAdd: vi.fn(),
   onEdit: vi.fn(),
 }
 
@@ -392,31 +391,52 @@ describe('GenericDirectory', () => {
   // It opened Add to this page, a form, until Dec 24.
   it('opens Tell us from the empty state', async () => {
     const user = userEvent.setup()
-    const onAdd = vi.fn()
     const category = makeCategory({ label: 'Grocery Store', pluralLabel: 'Grocery Stores' })
-    renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} onAdd={onAdd} />)
+    renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} />)
 
     await user.click(screen.getByRole('button', { name: /Add grocery store/ }))
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
-    expect(onAdd).not.toHaveBeenCalled()
+  })
+
+  // Dec 29: a link asking for Add (`?form=create`) opened an older form of
+  // the page's own. It opens the same box the page's Add button does, and
+  // says it has, so the ask can leave the address.
+  it('opens the box when the address asked for Add, once, and says it took the ask', async () => {
+    const onAddTaken = vi.fn()
+    const category = makeCategory({ label: 'Grocery Store', pluralLabel: 'Grocery Stores' })
+    renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} addAsked onAddTaken={onAddTaken} />)
+    const box = await screen.findByRole('dialog')
+    const asButton = box.getAttribute('aria-label')
+    expect(onAddTaken).toHaveBeenCalledTimes(1)
+    // The same box, by its name, as the page's own Add opens.
+    cleanup()
+    const user = userEvent.setup()
+    renderWithProviders(<GenericDirectory category={category} items={[]} {...handlers} />)
+    await user.click(screen.getByRole('button', { name: /Add grocery store/ }))
+    expect((await screen.findByRole('dialog')).getAttribute('aria-label')).toBe(asButton)
+  })
+
+  it('opens nothing when the address asked for nothing', () => {
+    const onAddTaken = vi.fn()
+    renderWithProviders(<GenericDirectory category={makeCategory()} items={[]} {...handlers} onAddTaken={onAddTaken} />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(onAddTaken).not.toHaveBeenCalled()
   })
 
   // The header's Tell us (tracker 115) opens the box. Under it sat "Add a
   // place yourself", straight to Add to this page (S2), until Dec 24.
   it('opens the box from the header’s Tell us, and the box is all there is', async () => {
-    const onAdd = vi.fn()
     const category = makeCategory({
       label: 'Grocery Store',
       pluralLabel: 'Grocery Stores',
       upvotesEnabled: true,
       detailFields: [{ key: 'isKosher', label: 'Kosher', type: 'boolean', filterable: true }],
     })
-    renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} onAdd={onAdd} />)
+    renderWithProviders(<GenericDirectory category={category} items={[makeListing()]} {...handlers} />)
 
     act(() => requestTellUs())
     expect(await screen.findByRole('dialog', { name: 'Tell us' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add a place yourself' })).not.toBeInTheDocument()
-    expect(onAdd).not.toHaveBeenCalled()
   })
 
   // A phone's Tell us is in the header since Dec 11 (board phone-layout-7):

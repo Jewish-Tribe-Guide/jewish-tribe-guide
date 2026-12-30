@@ -32,20 +32,19 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('@/components/resources/ResourceLoader', () => ({
-  default: ({ onAdd }: { onAdd: () => void }) => (
+  default: ({ onEdit }: { onEdit: (item: DirectoryResource) => void }) => (
     <div>
       <p>ResourceLoader</p>
-      <button onClick={onAdd}>Add listing</button>
+      <button onClick={() => onEdit({ id: 'l1', category: 'grocery', name: 'Acme Grocery', anchorId: 'community', distance: 1, address: '1 Main St' })}>Edit l1</button>
     </div>
   ),
 }))
 vi.mock('@/components/resources/ListingEditor', () => ({
-  default: () => <p>ListingEditor: edit</p>,
-}))
-// Add's first step is the Google search; the real one loads the Maps SDK.
-vi.mock('@/components/intake/AddressInput', () => ({
-  default: ({ id, value, onChange }: { id?: string; value: string; onChange: (v: string) => void }) => (
-    <input id={id} value={value} onChange={(e) => onChange(e.target.value)} />
+  default: ({ onClose }: { onClose: () => void }) => (
+    <div>
+      <p>ListingEditor: edit</p>
+      <button onClick={onClose}>stub cancel</button>
+    </div>
   ),
 }))
 vi.mock('@/components/TurnstileWidget', () => ({ default: () => null }))
@@ -84,31 +83,31 @@ describe('FindResourcesConnected', () => {
     // history.replaceState instead — no router.push, no re-render cascade.
     const user = userEvent.setup()
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    renderWithProviders(<FindResourcesConnected view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} />, {
+    renderWithProviders(<FindResourcesConnected view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} />, {
       content: { categories: [grocery] },
     })
 
-    await user.click(screen.getByText('Add listing'))
+    await user.click(screen.getByText('Edit l1'))
 
     expect(mockRouter.push).not.toHaveBeenCalled()
-    expect(window.location.search).toBe('?form=create')
-    expect(screen.getByLabelText('Find the place')).toBeInTheDocument()
+    expect(window.location.search).toBe('?form=edit&item=l1')
+    expect(screen.getByText('ListingEditor: edit')).toBeInTheDocument()
   })
 
   // Closing tells Next's router (Nov 25): the state goes without Next's
   // `__NA` mark, which Next would take as its own and leave its router
-  // reading ?form=create, so a link back to it opened nothing.
+  // reading ?form=, so a link back to it opened nothing.
   it('closing the form changes the address without Next’s own mark, so the router hears it', async () => {
     const user = userEvent.setup()
     const grocery = makeCategory({ id: 'grocery', kind: 'listing' })
-    window.history.replaceState({ __NA: true, keep: 1 }, '', '/philly/grocery?form=create')
-    setMockSearchParams({ form: 'create' })
+    window.history.replaceState({ __NA: true, keep: 1 }, '', '/philly/grocery?form=edit&item=l1')
+    setMockSearchParams({ form: 'edit', item: 'l1' })
     const replace = vi.spyOn(window.history, 'replaceState')
-    renderWithProviders(<FindResourcesConnected view="grocery" listings={[]} anchor={anchor} onUp={vi.fn()} />, {
+    renderWithProviders(<FindResourcesConnected view="grocery" listings={[listing()]} anchor={anchor} onUp={vi.fn()} />, {
       content: { categories: [grocery] },
     })
 
-    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await user.click(screen.getByText('stub cancel'))
 
     const [state, , url] = replace.mock.calls.at(-1)!
     expect(url).toBe('/philly/grocery')

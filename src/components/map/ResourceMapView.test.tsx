@@ -124,6 +124,17 @@ vi.mock('./ResourceMap', () => ({
 afterEach(() => {
   cleanup()
   localStorage.clear()
+  // A sheet left open in the address (?sheet=filters) opened it again in
+  // the next test's map. The old sheet drew over the page and the next
+  // test found its buttons all the same; the new one takes the page
+  // behind an open sheet away from a screen reader, as a dialog should,
+  // and "Expand nearby list" was no longer there to find (Dec 29).
+  const params = new URLSearchParams(window.location.search)
+  if (params.has('sheet')) {
+    params.delete('sheet')
+    const search = params.toString()
+    window.history.replaceState(null, '', `${window.location.pathname}${search ? `?${search}` : ''}`)
+  }
 })
 
 // usePinned()/useDroppedPins() throw outside their providers, and
@@ -1043,13 +1054,11 @@ describe('ResourceMapView — nested touch gestures', () => {
     // persists to the shared localStorage mock across tests (see
     // vitest.setup.ts), so reusing 'g1'/Acme Grocery here would pick up
     // whatever pinned state the "pinning" describe block above left behind.
-    renderMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-1', category: 'grocery', name: 'Nosh Deli' })], [grocery])
+    renderMobileMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-1', category: 'grocery', name: 'Nosh Deli' })], [grocery])
 
-    // MobileNearbySheet stays mounted (CSS-hidden, not unmounted) even on
-    // desktop (see the frame-token test above) — its content area is the
-    // only ancestor with this class, so it's enough to scope into the
-    // sheet's own copy of the row rather than the sidebar's.
-    const sheetContent = document.querySelector('.overscroll-contain') as HTMLElement
+    // The phone's sheet (a computer has none, Dec 29): its own copy of the
+    // row, not the sidebar's.
+    const sheetContent = screen.getByTestId('sheet-scroll')
     const rowContent = rowContentFor(sheetContent, 'Nosh Deli')
 
     fireEvent.pointerDown(rowContent, { clientX: 300 })
@@ -1068,9 +1077,9 @@ describe('ResourceMapView — nested touch gestures', () => {
   // horizontal row action at all. See onPointerMove's own comment.
   it('a vertical-dominant drag over a row does not reveal its pin/share actions, even once its horizontal component crosses the row\'s own 8px threshold', () => {
     const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
-    renderMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-2', category: 'grocery', name: 'Corner Bakery' })], [grocery])
+    renderMobileMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-2', category: 'grocery', name: 'Corner Bakery' })], [grocery])
 
-    const sheetContent = document.querySelector('.overscroll-contain') as HTMLElement
+    const sheetContent = screen.getByTestId('sheet-scroll')
     const rowContent = rowContentFor(sheetContent, 'Corner Bakery')
 
     fireEvent.pointerDown(rowContent, { clientX: 300, clientY: 300 })
@@ -1090,47 +1099,9 @@ describe('ResourceMapView — nested touch gestures', () => {
     fireEvent.pointerUp(rowContent, { clientX: 290, clientY: 350 })
   })
 
-  // The other side of the same axis-lock: once a row's own gesture commits
-  // to horizontal, it now calls stopPropagation so MobileNearbySheet's own
-  // vertical-drag listener (an ancestor) never sees those events either —
-  // otherwise a horizontal-dominant swipe with even a small Y component
-  // would still nudge the sheet's height at the same time it opens the row.
-  it('a horizontal swipe on a row does not also drag the sheet, even though the events would otherwise bubble to it', () => {
-    const grocery = makeCategory({ id: 'grocery', pluralLabel: 'Grocery Stores' })
-    renderMap(<ResourceMapView />, [listingWithGeo({ id: 'row-swipe-3', category: 'grocery', name: 'Test Grocery' })], [grocery])
-
-    const sheetContent = document.querySelector('.overscroll-contain') as HTMLElement
-    const sheetEl = sheetContent.parentElement as HTMLElement
-    const handle = sheetContent.previousElementSibling as HTMLElement
-
-    // Raise the sheet to 'half' — at 'peek'/'half' every touch on the
-    // content area is treated as a sheet-drag from the very first move (see
-    // onContentPointerDown), the state where a row's own horizontal swipe
-    // would leak into the sheet most easily if left unguarded.
-    fireEvent.pointerDown(handle, { clientY: 100 })
-    fireEvent.pointerUp(handle, { clientY: 100 })
-    // The actual height number can't tell these two cases apart in jsdom —
-    // ResizeObserver never fires here, so containerHeight stays 0 and every
-    // snap point computes to the same PEEK_PX floor. But dragHeight is a
-    // separate bit of state from the settled snap height, and a live drag
-    // sets it (dropping the CSS transition to 'none') even when its numeric
-    // value happens to match — a detectable side effect either way.
-    const idleTransition = sheetEl.style.transition
-    expect(idleTransition).toContain('280ms')
-
-    const rowContent = rowContentFor(sheetContent, 'Test Grocery')
-
-    fireEvent.pointerDown(rowContent, { clientX: 300, clientY: 300 })
-    // 90px horizontal, 20px vertical — clearly horizontal, but a real Y
-    // component too. Short of the 132px strip, so the row sits at a live,
-    // unclamped position that proves it's following the finger.
-    fireEvent.pointerMove(rowContent, { clientX: 210, clientY: 320 })
-
-    expect(rowContent.style.transform).toBe('translateX(-90px)') // the row did respond
-    expect(sheetEl.style.transition).toBe(idleTransition) // ...but the sheet did not
-
-    fireEvent.pointerUp(rowContent, { clientX: 210, clientY: 320 })
-  })
+  // That a row's sideways swipe doesn't also pull the sheet is checked in a
+  // real browser (e2e/map-back.spec.ts): the sheet is moved by the library
+  // from the browser's own touch events, which jsdom doesn't have.
 })
 
 describe('ResourceMapView — mobile full-screen category picker', () => {
@@ -1349,17 +1320,17 @@ describe('ResourceMapView — the map’s own location control', () => {
 
   // Oct 15, the user: the chips ran to within 12px of the ✕, with Set
   // location on a line of its own under it. Now one row: the chips take
-  // what's left and end 16px before Set location, which sits just left of
-  // the corner's button.
-  it('sits on the chips’ row, just left of the corner’s button, the chips ending a gap before it', () => {
+  // what's left and end 16px before Set location, which ends the row
+  // since the ✕ went (Dec 28, board C).
+  it('sits on the chips’ row, in the corner, the chips ending a gap before it', () => {
     renderFullscreen(mapControls())
     const control = screen.getByTestId('map-location-control')
     expect(control).toContainElement(screen.getByRole('button', { name: /^Set location/ }))
     const corner = screen.getByTestId('map-top-corner')
     expect(corner).toContainElement(control)
     expect(corner.className).toMatch(/\bshrink-0\b/)
-    // Set location first, then the corner's button.
-    expect(corner.lastElementChild).toBeInstanceOf(HTMLButtonElement)
+    // Set location alone: the map page has no close beside it.
+    expect(corner.lastElementChild).toBe(control)
     expect(corner.firstElementChild).toBe(control)
     // The same row as the chips, which shrink rather than run under it.
     const row = screen.getByTestId('map-top-row')
@@ -1415,37 +1386,50 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
     const onExit = vi.fn()
     renderStandalone(onExit)
 
-    expect(screen.getByRole('button', { name: 'Close map' })).toBeInTheDocument()
+    const shell = () => document.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]')
+    expect(shell()).not.toBeNull()
 
     fireEvent.keyDown(document, { key: 'Escape' })
 
     expect(onExit).toHaveBeenCalledTimes(1)
     // Still the fullscreen layout, synchronously — nothing ever flipped it to
     // the boxed one, so there's no frame for that flash to happen in.
-    expect(screen.getByRole('button', { name: 'Close map' })).toBeInTheDocument()
+    expect(shell()).not.toBeNull()
     expect(screen.queryByRole('button', { name: 'View fullscreen' })).not.toBeInTheDocument()
   })
 
-  // Oct 15 (board "A"): the way out is a bare ✕ in the map's top-right
-  // corner. The ‹ Back that used to sit beside the search read as "close
-  // this panel", it sat on the sidebar, and it was one of three ‹ on screen.
-  it('✕ Close map in the corner (its other exit path) behaves the same way, and nothing sits beside the search', async () => {
-    const user = userEvent.setup()
-    const onExit = vi.fn()
-    renderStandalone(onExit)
+  // Dec 28 (board C): the map page stops at the site's side column and has
+  // no close of its own. The bare ✕ in its top-right corner (Oct 15) was
+  // the only way out and people couldn't find it; the ‹ Back beside the
+  // search before it read as "close this panel".
+  it('has no close of its own: it leaves the site’s side column showing, which is the way out', () => {
+    const { container } = renderStandalone(vi.fn())
+    expect(screen.queryByRole('button', { name: 'Close map' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Exit fullscreen' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument()
-    const close = screen.getByRole('button', { name: 'Close map' })
-    // Words for a screen reader only; on screen it's the ✕ alone.
-    expect(close).toHaveTextContent(/^$/)
-    // The corner of the map's top row, after Set location.
-    expect(screen.getByTestId('map-top-corner').lastElementChild).toBe(close)
+    const shell = container.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]') as HTMLElement
+    // Fixed from the side column's right edge (w-64), not over it.
+    expect(shell.className).toMatch(/\bdesktop:left-64\b/)
+    expect(shell.className).not.toMatch(/\bdesktop:inset-0\b/)
+    // Nothing in the corner of the top row where the ✕ was.
+    expect(screen.getByTestId('map-top-corner').querySelector('button')).toBeNull()
     expect(screen.getByTestId('map-top-row').className).toMatch(/\bright-3\b.*\btop-3\b/)
+  })
 
-    await user.click(close)
-
-    expect(onExit).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Close map' })).toBeInTheDocument()
+  // A boxed map expanded to fullscreen (the admin's category preview) has
+  // no side column to leave showing: it covers everything, as before.
+  it('still covers the whole window when a boxed map is expanded', async () => {
+    const user = userEvent.setup()
+    const { container } = renderMap(
+      <HeaderCollapseProvider>
+        <ResourceMapView />
+      </HeaderCollapseProvider>,
+      [listingWithGeo({ category: 'grocery' })],
+    )
+    await user.click(screen.getByRole('button', { name: 'View fullscreen' }))
+    const shell = container.querySelector('[class*="bottom-\\[var(--tab-bar-top)\\]"]') as HTMLElement
+    expect(shell.className).toMatch(/\bdesktop:inset-0\b/)
+    expect(shell.className).not.toMatch(/\bdesktop:left-64\b/)
   })
 
   // Escape steps back one level at a time: a place open in the sidebar goes
@@ -1711,28 +1695,6 @@ describe('ResourceMapView — standalone map Escape/exit', () => {
       expect(editing()).toBe('a1~listing')
       expect(new URLSearchParams(window.location.search).get('open')).not.toBeNull()
     })
-  })
-
-  // Oct 15: ✕ mid-edit only closed the editor. The editor's own history
-  // entry was the one router.back() popped, so the visitor stayed on the
-  // map. ✕ now unwinds the editor's entries first and then leaves.
-  it('✕ mid-edit leaves the map, not just the edit', async () => {
-    const user = userEvent.setup()
-    let addressAtExit = 'not called'
-    const onExit = vi.fn(() => {
-      addressAtExit = window.location.search
-    })
-    renderStandalone(onExit)
-    await user.click(screen.getByRole('button', { name: /^Select / }))
-    await user.click(await screen.findByRole('button', { name: 'Edit listing' }))
-    await waitFor(() => expect(window.location.search).toContain('editing='))
-
-    await user.click(screen.getByRole('button', { name: 'Close map' }))
-
-    await waitFor(() => expect(onExit).toHaveBeenCalledTimes(1))
-    // Leaving from the map's own entry, so the caller's router.back() goes
-    // where the map was opened from rather than into the edit's listing.
-    expect(addressAtExit).not.toContain('editing=')
   })
 
   // Escape mid-edit is one step back inside the editor, like its ‹, not a
@@ -2117,7 +2079,12 @@ describe('ResourceMapView — the Filters sheet', () => {
     expect(screen.queryByRole('button', { name: 'Select Sweet Box' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Select Har Jehuda' })).toBeInTheDocument()
     expect(screen.getByTestId('map-filters-button')).toHaveAccessibleName('Filters, 1 on')
-    expect(within(sheet).getByRole('button', { name: 'Show 3 places' })).toBeInTheDocument()
+    // In the dialog's foot, outside what scrolls, as a category page's is
+    // (Dec 29: it ended the list and needed scrolling to reach).
+    const show = screen.getByRole('button', { name: 'Show 3 places' })
+    expect(sheet).not.toContainElement(show)
+    expect(show.closest('[data-sheet-foot]')).not.toBeNull()
+    expect(show.closest('.overflow-y-auto')).toBeNull()
   })
 
   // Oct 15: no line of chips repeating what was just tapped, as a category

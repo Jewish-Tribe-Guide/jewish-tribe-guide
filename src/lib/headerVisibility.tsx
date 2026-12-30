@@ -145,8 +145,15 @@ export function useCollapseHeader(collapse: boolean): void {
  *
  *  No `onBack`: a tab's own page (You, Activity, Browse; the user, Nov 16).
  *  The header keeps the logo and shows the page's name in place of the
- *  site's, with no Back: a chevron is what says a page is a step down. */
-export type ScreenHeaderState = { title: string; onBack?: () => void; named?: boolean } | null
+ *  site's, with no Back: a chevron is what says a page is a step down.
+ *
+ *  `task`: a screen stepped into to do one thing (a phone's Edit listing,
+ *  Dec 29). The header's title and Back are that screen's, and the tab
+ *  bar steps aside, as an iPhone's does on a screen pushed for editing:
+ *  the screen's own button (Send) sits where the bar was. The header
+ *  keeps Set location and Tell us, as on every page (the owner's call,
+ *  Dec 29). */
+export type ScreenHeaderState = { title: string; onBack?: () => void; named?: boolean; task?: boolean } | null
 
 const ScreenHeaderContext = createContext<{
   screenHeader: ScreenHeaderState
@@ -180,7 +187,7 @@ export function useScreenHeader(): ScreenHeaderState {
  *  useSiteNavigation) every render, and depending on it directly would re-run
  *  the effect, and therefore re-render the header's context, on every render
  *  of the calling screen instead of only when the title actually changes. */
-export function useSetScreenHeader(active: boolean, title: string, onBack: () => void, { named = false }: { named?: boolean } = {}): void {
+export function useSetScreenHeader(active: boolean, title: string, onBack: () => void, { named = false, task = false }: { named?: boolean; task?: boolean } = {}): void {
   const { setScreenHeader } = useContext(ScreenHeaderContext)
   const onBackRef = useRef(onBack)
   // Keeps the ref current without writing to it during render (React's
@@ -195,9 +202,9 @@ export function useSetScreenHeader(active: boolean, title: string, onBack: () =>
 
   useLayoutEffect(() => {
     if (!active) return
-    setScreenHeader({ title, onBack: () => onBackRef.current(), named })
+    setScreenHeader({ title, onBack: () => onBackRef.current(), named, task })
     return () => setScreenHeader(null)
-  }, [active, title, named, setScreenHeader])
+  }, [active, title, named, task, setScreenHeader])
 }
 
 /** Whether the header should be showing after a scroll to `y`, given the

@@ -197,8 +197,13 @@ describe('newsletterText', () => {
 
 describe('quietError', () => {
   const now = Date.parse('2026-11-20T12:00:00Z')
-  it('is nothing for a newsletter heard from this month', () => {
-    expect(quietError('2026-11-01T12:00:00Z', '2026-10-01T00:00:00Z', now)).toBeNull()
+  it('is nothing for a newsletter that skipped a week', () => {
+    expect(quietError('2026-11-06T12:00:00Z', '2026-10-01T00:00:00Z', now)).toBeNull()
+  })
+  // Dec 28: five weekly newsletters had been silent for 18 days, and the
+  // warning was still 12 days off.
+  it('says so once two weeks have been missed', () => {
+    expect(quietError('2026-11-04T12:00:00Z', '2026-10-01T00:00:00Z', now)).toBe('No newsletter from them since Nov 4')
   })
   it('says since when once it has gone quiet a month', () => {
     expect(quietError('2026-10-15T12:00:00Z', '2026-10-01T00:00:00Z', now)).toBe('No newsletter from them since Oct 15')

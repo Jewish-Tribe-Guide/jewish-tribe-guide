@@ -3,8 +3,8 @@
 import { useIsMobile } from '@/lib/useIsMobile'
 import { orderForPicking } from '@/lib/listGroups'
 import { CategoryGlyph } from '@/lib/categoryIcons'
-import MobileSheet from '@/components/resources/MobileSheet'
-import { FILTER_LABEL, ClearAll, FilterChip, FiltersDialog, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
+import Sheet from '@/components/SheetWhenOpened'
+import { FILTER_LABEL, ClearAll, FilterChip, FiltersDialog, ShowButton, SwitchRow, type FilterSelect } from '@/components/resources/FiltersSheet'
 
 // ── The Map page's Filters (agreed Sep 30) ───────────────────────────────────
 // The category pages' own sheet (FiltersSheet), with a section for each
@@ -53,18 +53,21 @@ export default function MapFiltersSheet(props: Props) {
   const body = <Body {...props} />
   // On the title's line, as on a category page's sheet (a tester, Dec 6).
   const clear = props.anyOn ? <ClearAll onClick={props.onClearAll} /> : null
+  // In the sheet's foot, as a category page's is: it used to end the
+  // list, and needed scrolling to reach (the owner, Dec 29).
+  const foot = <ShowButton onClose={props.onClose} label={props.doneLabel ?? `Show ${props.count} place${props.count === 1 ? '' : 's'}`} />
   return isMobile ? (
-    <MobileSheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} draggable>
+    <Sheet isOpen={props.isOpen} onClose={props.onClose} title="Filters" action={clear} size="content" foot={foot}>
       {body}
-    </MobileSheet>
+    </Sheet>
   ) : (
-    <FiltersDialog isOpen={props.isOpen} onClose={props.onClose} action={clear} wide>
+    <FiltersDialog isOpen={props.isOpen} onClose={props.onClose} action={clear} wide foot={foot}>
       {body}
     </FiltersDialog>
   )
 }
 
-function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onClose, count, doneLabel }: Props) {
+function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect }: Props) {
   return (
     <div className="space-y-4" data-testid="map-filters">
       {/* Headed like each category's own section below it, so it reads as
@@ -108,13 +111,6 @@ function Body({ top, onTopOpenNow, sections, onOpenNow, onBoolean, onSelect, onC
           ))}
         </section>
       ))}
-      <button
-        type="button"
-        onClick={onClose}
-        className="h-12 w-full cursor-pointer rounded-xl bg-primary text-[0.96875rem] font-bold text-white transition-transform active:scale-[0.99]"
-      >
-        {doneLabel ?? `Show ${count} place${count === 1 ? '' : 's'}`}
-      </button>
     </div>
   )
 }

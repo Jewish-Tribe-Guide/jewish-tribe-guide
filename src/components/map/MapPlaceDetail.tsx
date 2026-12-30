@@ -1,5 +1,6 @@
 'use client'
 
+import { useSlideOnce } from '@/lib/useSlideOnce'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { DirectoryResource } from '@/types'
 import { resolveCapabilities, type CategoryConfig } from '@/lib/categories'
@@ -62,6 +63,17 @@ type Props = {
    *  hears how to step back, and whether anything typed would be lost —
    *  null when the listing is showing. */
   onEditor?: (editor: HostedEditor | null) => void
+  /** With `onEditor`: the host draws the editor's title too (a phone's
+   *  listing page, whose site header becomes "‹ Edit listing"), so the
+   *  editor has no row of its own for it. */
+  editorTitleByHost?: boolean
+  /** On a phone: Edit listing slides in from the right, and the place
+   *  slides back in from the left when it's left, as an app's screens do
+   *  (Dec 29). */
+  slides?: boolean
+  /** Where the editor's Send goes when the host pins it outside what
+   *  scrolls (a phone's listing page). */
+  editorSendSlot?: HTMLElement | null
 }
 
 /**
@@ -78,7 +90,7 @@ type Props = {
  * can be corrected and recommended, the same whether you found it here or in
  * the category directory.
  */
-export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, mapTile }: Props) {
+export default function MapPlaceDetail({ item, category, color, onBack, found, upvote, place: placeGiven, onward, wide = false, onwardClassName, titleAs, onEditingChange, onEditor, editorTitleByHost = false, editorSendSlot = null, mapTile, slides = false }: Props) {
   const community = useCommunitySlug()
   const listingPath = routes.listing(community, category.id, listingSlug(item))
   // Where it is ("Rittenhouse"), on the grey line under its name. A
@@ -104,6 +116,14 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // (useEditorInAddress).
   const formHistory = useEditorInAddress(true, item.id)
   const { formOpen, removalOpen, stepBack, closeForm, changeRemovalOpen } = formHistory
+  // The place's slide back in, once, as its editor is left, where
+  // `slides` is asked for.
+  const placeReturn = useSlideOnce()
+  const [wasEditing, setWasEditing] = useState(false)
+  if (!!formOpen !== wasEditing) {
+    setWasEditing(!!formOpen)
+    if (!formOpen) placeReturn.slide()
+  }
   const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null)
   // Whether the editor holds anything typed and not yet sent.
   const [changed, setChanged] = useState(false)
@@ -125,10 +145,12 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   // Out of a row or Request removal, a step inside the edit; from the
   // edit itself, the listing.
   const backLabel = editorStep || removalOpen ? 'Back' : 'Back to listing'
+  // As the editor's own title says it (and Edit listing's sheet).
+  const editorTitle = editorStep?.title ?? (removalOpen ? `Ask to remove ${item.name}` : 'Edit listing')
   useEffect(() => {
     if (!onEditor) return
-    onEditor(formOpen ? { back: hostedBack, label: backLabel, changed } : null)
-  }, [onEditor, formOpen, hostedBack, backLabel, changed])
+    onEditor(formOpen ? { back: hostedBack, label: backLabel, changed, title: editorTitle } : null)
+  }, [onEditor, formOpen, hostedBack, backLabel, changed, editorTitle])
   useEffect(() => () => onEditor?.(null), [onEditor])
   // Opening or closing the form swaps everything inside the parent's scroll
   // region, and that region stays mounted, so it would keep its offset: the
@@ -155,7 +177,9 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
 
   if (formOpen) {
     return (
-      <div ref={rootRef}>
+      // Keyed apart from the place's own view below, so each is drawn
+      // afresh and its slide runs.
+      <div ref={rootRef} key="editor" data-testid="place-editor" className={slides ? 'slide-in-forward' : undefined}>
         {/* A chevron alone (BackIconButton) rather than naming a
             destination: unlike "Back to list", which really does go to a
             different screen, this returns to the same place you were
@@ -165,15 +189,21 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
             centred. Left out where the host draws the back (onEditor):
             the desktop sidebar's ← in its search box, one arrow on screen
             and always in the same place (Oct 15). */}
-        <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <span>{!onEditor && <BackIconButton onClick={back} />}</span>
-          <div ref={setTitleSlot} className="min-w-0 text-center text-base" />
-        </div>
+        {/* The host's header shows the title; this is the screen's heading
+            for a screen reader, which the header's Back button isn't. */}
+        {editorTitleByHost && <h1 className="sr-only">{editorTitle}</h1>}
+        {!editorTitleByHost && (
+          <div className="mb-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <span>{!onEditor && <BackIconButton onClick={back} />}</span>
+            <div ref={setTitleSlot} className="min-w-0 text-center text-base" />
+          </div>
+        )}
         <ListingEditor
           item={item}
           category={category}
           onClose={closeForm}
           titleSlot={titleSlot}
+          sendSlot={editorSendSlot}
           removalOpen={removalOpen}
           onRemovalOpenChange={changeRemovalOpen}
           onStep={setEditorStep}
@@ -184,7 +214,7 @@ export default function MapPlaceDetail({ item, category, color, onBack, found, u
   }
 
   return (
-    <div ref={rootRef} className="space-y-4 pb-2">
+    <div ref={rootRef} key="place" data-testid="place-view" className={`space-y-4 pb-2 ${slides && placeReturn.sliding ? 'slide-in-back' : ''}`} onAnimationEnd={placeReturn.onAnimationEnd}>
       {/* The chevron alone (Oct 15), in the top-left spot the editor's ‹
           takes, rather than "‹ Back to list" in words; screen readers
           still hear where it goes. */}
