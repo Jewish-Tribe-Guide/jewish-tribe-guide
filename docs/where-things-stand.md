@@ -86,15 +86,15 @@ and marks the drafts against answers written before the first run.
 
 | Run | Lists | Places | Lost | Wrong place | Conditions dropped |
 | --- | --- | --- | --- | --- | --- |
-| Working lists, first run | 5 | 60 | 2 | 1 | 0 of 11 |
+| Working lists, first run | 5 | 60 | 1 | 0 | 0 of 11 |
 | Set aside, 1st | Cleveland, Seattle, Queens | 175 | 1 | 0 | 0 of 2 |
 | Set aside, 2nd | St. Louis, Cape Town, Bergen County, South Florida | 235 | 2 | 0 | 0 of 21 |
 | All twelve, after the fixes, twice | 12 | 472 | 0 | 0 | 0 of 35, 0 of 33 |
 | **Set aside, 3rd** | London (KLBD, KF), Montreal | 68 | **0** | **0** | none on them drafted |
 
-The counts are after each mark was checked against its page: 14 of the
-marks on set-aside lists were Claude's answer key or marking, not the
-site. The answers are Claude's, from the pages; no person has checked
+The counts are after each mark was checked against its page. Of the 16
+marks on set-aside lists, 11 were Claude's answer key or marking, 2 were
+right places at an address the list has differently, and 3 were losses. The answers are Claude's, from the pages; no person has checked
 them. A set-aside list that was fixed against became an ordinary one, so
 the third run was on lists nothing was fixed for.
 **What it found and is fixed:** "Southwest" not read as SW; a row folded
