@@ -51,7 +51,6 @@ const { samePlace, hostOf } = await import('../../src/lib/placeIdentity')
 const { joinFound } = await import('../../src/lib/joinFound')
 type GooglePlace = import('../../src/lib/placeMatch').GooglePlace
 type Accept = import('../../src/lib/placeMatch').Accept
-const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
 
 type Shul = { source: string; name: string; address: string; lat: number | null; lng: number | null; website?: string; note?: string; /** Google's identity for it, when Google has it. */ placeId?: string }
 
@@ -63,7 +62,6 @@ const miles = (aLat: number, aLng: number, bLat: number, bLng: number) => {
   const h = Math.sin(r(bLat - aLat) / 2) ** 2 + Math.cos(r(aLat)) * Math.cos(r(bLat)) * Math.sin(r(bLng - aLng) / 2) ** 2
   return 3958.8 * 2 * Math.asin(Math.sqrt(h))
 }
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const failed: string[] = []
 let googleCalls = 0
 let searchCalls = 0
@@ -136,57 +134,10 @@ async function websiteOf(id: string): Promise<string> {
 }
 
 // ── 2. The other nets ──────────────────────────────────────────────────────
-async function google(): Promise<Shul[]> {
-  // The centre and four points about eleven miles out, each asked for
-  // twelve miles around: Google gives sixty places a point at most.
-  const off = 0.16
-  const centres = [centre, { lat: centre.lat + off, lng: centre.lng }, { lat: centre.lat - off, lng: centre.lng }, { lat: centre.lat, lng: centre.lng + off * 1.4 }, { lat: centre.lat, lng: centre.lng - off * 1.4 }]
-  const seen = new Map<string, Shul>()
-  for (const c of centres) {
-    let token = ''
-    for (let page = 0; page < 3; page++) {
-      googleCalls++
-      const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${c.lat},${c.lng}&radius=20000&type=synagogue&key=${googleKey}${token ? `&pagetoken=${token}` : ''}`
-      const d = (await (await fetch(url, { signal: AbortSignal.timeout(20_000) })).json()) as { next_page_token?: string; results?: GoogleResult[] }
-      for (const r of d.results ?? []) {
-        if (r.business_status === 'CLOSED_PERMANENTLY') continue
-        seen.set(r.place_id, { source: 'Google', name: r.name ?? '', address: r.vicinity ?? '', lat: r.geometry?.location?.lat ?? null, lng: r.geometry?.location?.lng ?? null, placeId: r.place_id })
-      }
-      if (!d.next_page_token) break
-      token = d.next_page_token
-      await pause(2200)
-    }
-  }
-  return [...seen.values()]
-}
-async function ou(): Promise<Shul[]> {
-  if (!state) throw new Error('no state to ask for')
-  const url = `https://schools-api.ouapis.org/public/community-resource?page=1&limit=500&order=id&direction=asc&name=&state=${state}&city=&type=&zip=0`
-  const d = (await (await fetch(url, { headers: WATCH_FETCH_HEADERS, signal: AbortSignal.timeout(30_000) })).json()) as { results?: Record<string, unknown>[] }
-  return (d.results ?? []).flatMap((r) => {
-    if (r.type !== 'synagogue' || r.is_active === false) return []
-    const a = (r.address ?? {}) as Record<string, string>
-    return [{ source: 'OU', name: String(r.name ?? ''), address: [a.Street, a.City, [a.State, a.Zip].filter(Boolean).join(' ')].filter(Boolean).join(', '), lat: Number(r.latitude) || null, lng: Number(r.longitude) || null, website: String(r.website ?? '') || undefined, note: r.movement ? `movement: ${r.movement}` : undefined }]
-  })
-}
-async function youngIsrael(): Promise<Shul[]> {
-  const url = `https://youngisrael.org/wp-admin/admin-ajax.php?action=store_search&lat=${centre.lat}&lng=${centre.lng}&max_results=100&search_radius=50&autoload=0`
-  const d = (await (await fetch(url, { headers: WATCH_FETCH_HEADERS, signal: AbortSignal.timeout(30_000) })).json()) as Record<string, string>[]
-  // With no branch in reach it answers with something that isn't a list.
-  if (!Array.isArray(d)) return []
-  return d.map((r) => ({ source: 'Young Israel', name: r.store, address: [r.address, r.city, r.state].filter(Boolean).join(', '), lat: Number(r.lat) || null, lng: Number(r.lng) || null, website: r.url || undefined }))
-}
-/** The kinds of centre that hold services; a day camp isn't a shul. */
-const CHABAD_KINDS = /^(chabad house|campus chabad house|synagogue|israeli center|russian jewry center)$/i
-async function chabad(): Promise<Shul[]> {
-  const d = (await (await fetch('https://www.chabad.org/api/v2/chabadorg/centers/', { headers: WATCH_FETCH_HEADERS, signal: AbortSignal.timeout(60_000) })).json()) as { data?: Record<string, unknown>[] }
-  return (d.data ?? []).flatMap((r) => {
-    const kind = ((r['center-type'] ?? {}) as { name?: string }).name ?? ''
-    const at = (r.coordinates ?? {}) as { latitude?: number; longitude?: number }
-    if (!CHABAD_KINDS.test(kind) || !at.latitude || !at.longitude) return []
-    return [{ source: 'Chabad', name: String(r.name ?? ''), address: String(r.city ?? ''), lat: at.latitude, lng: at.longitude, note: `${kind}; movement: Chabad` }]
-  })
-}
+// The four the site itself asks (cityNets.ts), so what is measured here is
+// what a new community gets.
+const { chabadShuls, googleShuls, ouShuls, youngIsraelShuls } = await import('../../src/lib/cityNets')
+const here = { ...centre, state, stateName: '' }
 /** OpenStreetMap's Jewish places of worship, through its public query
  *  service: the standard open map of such places. */
 async function openStreetMap(): Promise<Shul[]> {
@@ -224,7 +175,7 @@ for (const run of ['Search 1', 'Search 2']) {
     console.log(`${run} failed: ${err instanceof Error ? err.message : err}`)
   }
 }
-const nets: [string, () => Promise<Shul[]>][] = [['Google', google], ['OU', ou], ['Young Israel', youngIsrael], ['Chabad', chabad], ['OpenStreetMap', openStreetMap]]
+const nets: [string, () => Promise<Shul[]>][] = [['Google', () => googleShuls(here)], ['OU', () => ouShuls(here)], ['Young Israel', () => youngIsraelShuls(here)], ['Chabad', chabadShuls], ['OpenStreetMap', openStreetMap]]
 for (const [label, read] of nets) {
   try {
     const got = await read()

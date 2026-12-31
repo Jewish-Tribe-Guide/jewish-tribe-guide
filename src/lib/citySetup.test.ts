@@ -35,6 +35,10 @@ describe('foundRow', () => {
     expect(foundRow(place('a', 'shul', { details: { minyanim: [{ tefillah: 'shacharis' }] } }), shuls)).toMatchObject({ line: 'Memphis', times: true })
   })
 
+  it('this week’s times are times, with no usual schedule', () => {
+    expect(foundRow(place('a', 'shul', { details: { minyanim: [], minyanim_schedules: [{ minyanim: [{}] }] } }), shuls)).toMatchObject({ line: 'Memphis', times: true })
+  })
+
   it('a place to eat says what it is and whether it is dairy', () => {
     const eat = { ...food, detailFields: [{ key: 's', label: 'Short', type: 'text' as const }, ...food.detailFields] }
     expect(foundRow(place('a', 'food', { details: { s: 'Bakery', t: ['dairy'] } }), eat)?.line).toBe('Memphis · Bakery · Dairy')

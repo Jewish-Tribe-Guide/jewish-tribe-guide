@@ -106,11 +106,18 @@ async function fill(found: FoundPlace, where: Where, reach: DraftReach): Promise
 
 // ── 2. A shul ──────────────────────────────────────────────────────────────
 
-export async function draftShul(s: FoundShul, where: Where, category: CategoryConfig, reach: DraftReach, filing: (d: DraftSubmission) => Promise<unknown>): Promise<Ended> {
+/** The draft with the finder's own question first, for one it can't show is
+ *  a shul or what it does: it starts unticked in Add places, so nobody adds
+ *  it unseen, and nobody is left wondering where it is (Dec 31: the
+ *  largest congregation in Indianapolis turns readers away). */
+const asking = (d: DraftSubmission, why: string): DraftSubmission => ({ ...d, draft: { ...d.draft, look: [{ key: 'website', label: 'Website', why, kind: 'doubt' }, ...d.draft.look.filter((l) => l.key !== 'website')] } })
+
+export async function draftShul(s: FoundShul, where: Where, category: CategoryConfig, reach: DraftReach, filing: (d: DraftSubmission, ask?: boolean) => Promise<unknown>): Promise<Ended> {
   const place = s.placeId ? await reach.place(s.placeId) : null
   if (place?.businessStatus === 'CLOSED_PERMANENTLY') return 'not-found'
   const website = place?.website ?? s.website
-  const home = await reach.open(website).catch(() => null)
+  if (!website && !s.vouched) return 'no-site'
+  const home = website ? await reach.open(website).catch(() => null) : null
   if (home) {
     s.kosher = kosherLinks(home.body, home.url).slice(0, 4).map((l) => l.url)
     s.mikvah = mikvahLinks(home.body, home.url).slice(0, 2).map((l) => l.url)
@@ -123,20 +130,26 @@ export async function draftShul(s: FoundShul, where: Where, category: CategoryCo
   } else {
     // A directory's, with no place of Google's: found by its website, as
     // one given to Add is.
-    const got = await findGiven(website, { community: where.community, categories: where.categories, listed: where.listed, waiting: where.waiting, page: category.id, onePlace: true }, reach)
+    const got = await findGiven(website || `${s.name}, ${s.address}`, { community: where.community, categories: where.categories, listed: where.listed, waiting: where.waiting, page: category.id, onePlace: true }, reach)
     if (!got.ok) return got.why === 'listed' || got.why === 'waiting' ? 'listed' : got.why === 'wont-open' ? 'no-page' : 'not-found'
     // A site's own title is often a slogan; the directory has its name.
     found = got.found.place ? got.found : { ...got.found, name: s.name, address: got.found.address || s.address }
   }
-  // Its site never opened, and no directory speaks for it: Google's word alone.
-  if (!home && !s.vouched) return 'no-page'
   // Beside others being read now, filed before this one is.
   where.waiting.push({ id: `now:${s.name}`, name: found.name, address: found.address, website: found.website, placeId: s.placeId ?? null })
+  // Its site never opened and no directory speaks for it (Google's word
+  // alone), or it has none.
+  const why = !found.website ? 'No website found for it' : !home && !s.vouched ? 'Its website didn’t open, so nothing on it was read' : null
+  if (why) {
+    await filing(asking(await fillDraftUnread(found, where.community, reach), why), true)
+    return 'drafted'
+  }
   const draft = await fill(found, where, reach)
   // The gate (Dec 22, changed Dec 31): its own site gives davening times,
   // or it posts none and a directory or its own site shows it is a shul.
   const times = draftFieldsOf(category).minyanim
-  const has = times && Array.isArray(draft.details[times.key]) && (draft.details[times.key] as unknown[]).length > 0
+  const some = (key: string) => Array.isArray(draft.details[key]) && (draft.details[key] as unknown[]).length > 0
+  const has = !!times && (some(times.key) || some(`${times.key}_schedules`))
   if (!has && !s.vouched && !showsAShul(home ? htmlToText(home.body) : '')) return 'not-shown'
   await filing(draft)
   return 'drafted'
@@ -250,7 +263,7 @@ export async function findStretch(slug: string, started: number, changed: () => 
         // The slow search is left out: what is here has a website.
         delete reach.findSite
         try {
-          await eachOf(finding.shuls, started, save, (s) => draftShul(s, where, category, reach, (d) => file(slug, d, {})))
+          await eachOf(finding.shuls, started, save, (s) => draftShul(s, where, category, reach, (d, ask) => file(slug, d, ask ? { ask } : {})))
         } finally {
           await reach.close?.().catch(() => {})
         }

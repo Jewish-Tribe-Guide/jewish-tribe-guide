@@ -119,7 +119,9 @@ export function foundRow(s: Waiting, category: CategoryConfig): FoundRow | null 
   const f = draftFieldsOf(category)
   const d = p.details ?? {}
   const draft = readDraft(p.draft)
-  const times = !!f.minyanim && Array.isArray(d[f.minyanim.key]) && (d[f.minyanim.key] as unknown[]).length > 0
+  // A site that posts only this week's times has times too.
+  const some = (key: string) => Array.isArray(d[key]) && (d[key] as unknown[]).length > 0
+  const times = !!f.minyanim && (some(f.minyanim.key) || some(`${f.minyanim.key}_schedules`))
   const line = [
     townOf(p.address ?? ''),
     ...labelsOf(category, f.denomination?.key, f.denomination && d[f.denomination.key]),

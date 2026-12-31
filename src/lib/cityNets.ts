@@ -129,8 +129,8 @@ const oneName = (a: string, b: string) => {
 }
 
 /** The nets' records as shuls to read, and the names of those with no
- *  website, which wait unseen: a lead with no site of its own isn't a
- *  draft. `websiteOf`: Google's website for a place of its own. */
+ *  website that only Google has, which wait unseen. One a directory speaks
+ *  for is drafted without a site, with a question (cityFinder.ts). `websiteOf`: Google's website for a place of its own. */
 export async function shulLeads(records: readonly NetRecord[], websiteOf: (placeId: string) => Promise<string | null>): Promise<{ shuls: ShulLead[]; noSite: string[] }> {
   const places = joinFound(records)
   const sites = await Promise.all(
@@ -144,12 +144,12 @@ export async function shulLeads(records: readonly NetRecord[], websiteOf: (place
   places.forEach((p, i) => {
     const first = p.find((s) => s.placeId) ?? p[0]
     const website = sites[i]
-    if (!website) return void noSite.push(first.name)
+    const vouched = p.find((s) => s.source !== 'Google')?.source
+    if (!website && !vouched) return void noSite.push(first.name)
     // One shul in two buildings (Temple Emanu-El's sanctuary and its chapel,
     // each a place of Google's own): one website and one name is one draft.
-    if (shuls.some((x) => hostOf(x.website) === hostOf(website) && oneName(x.name, first.name))) return
-    const vouched = p.find((s) => s.source !== 'Google')?.source
-    shuls.push({ name: first.name, address: first.address, website: /^https?:/i.test(website) ? website : `https://${website}`, ...(first.placeId ? { placeId: first.placeId } : {}), ...(vouched ? { vouched } : {}) })
+    if (website && shuls.some((x) => x.website && hostOf(x.website) === hostOf(website) && oneName(x.name, first.name))) return
+    shuls.push({ name: first.name, address: first.address, website: !website || /^https?:/i.test(website) ? website : `https://${website}`, ...(first.placeId ? { placeId: first.placeId } : {}), ...(vouched ? { vouched } : {}) })
   })
   return { shuls, noSite }
 }
