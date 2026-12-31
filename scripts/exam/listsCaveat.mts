@@ -5,7 +5,7 @@
 // certifier and not that says more than the certifier does (Pittsburgh's
 // rehearsal, Dec 31: a brewery drafted as certified).
 //
-//   npx tsx scripts/exam/listsCaveat.mts save    save Pittsburgh's list as a case
+//   npx tsx scripts/exam/listsCaveat.mts save    save Pittsburgh's and Kansas City's lists as cases
 //   npx tsx scripts/exam/listsCaveat.mts [part]  read every case (or those whose id has `part`)
 //
 // Runs today's list reader over the saved lists (exam/lists/pages, as
@@ -38,15 +38,23 @@ const same = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').t
 if (process.argv[2] === 'save') {
   const { fetchPublic, htmlToText } = await import('../../src/lib/menuReader')
   const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
-  const url = 'https://www.vaadpgh.org/kashrus/our-establishments'
-  const page = await fetchPublic(url, { headers: WATCH_FETCH_HEADERS })
-  if (!page || page.type !== 'html') throw new Error(`${url} didn’t open`)
-  // Its places, written out by a person from the page (Claude, Dec 31).
-  const names = ['Bunny Bakes', 'Nothing Bundt Cakes E. Liberty', 'Pigeon Bagels', 'Giant Eagle Bakery Squirrel Hill', 'The Pop Cakery LLC', 'Bruster\'s Real Ice Cream Squirrel Hill', 'Bruster’s Real Ice Cream – Shadyside', 'Cafe Eighteen @ Pinskers', 'Tahini by Elegant Edge @ CMU', 'Fire & Stone – Resnik Dining Hall (CMU)', 'Manna Takeout by Elegant Edge', 'Mondays Brewery', 'Zebra Lounge', 'Milky Way', 'The Edge by Elegant Edge @ CMU', 'Sweet Plantain', 'Rita\'s Squirrel Hill', 'Jewish Community Center of Greater Pittsburgh', 'Creative Kosher / Deena\'s Dishes', 'Elegant Edge Catering', 'Murray Avenue Kosher']
+  // Each list's places, written out by a person from its page (Claude, Dec 31).
+  const cases = [
+    { id: 'pittsburgh', who: 'Vaad Harabonim of Pittsburgh', url: 'https://www.vaadpgh.org/kashrus/our-establishments', names: ['Bunny Bakes', 'Nothing Bundt Cakes E. Liberty', 'Pigeon Bagels', 'Giant Eagle Bakery Squirrel Hill', 'The Pop Cakery LLC', 'Bruster\'s Real Ice Cream Squirrel Hill', 'Bruster’s Real Ice Cream – Shadyside', 'Cafe Eighteen @ Pinskers', 'Tahini by Elegant Edge @ CMU', 'Fire & Stone – Resnik Dining Hall (CMU)', 'Manna Takeout by Elegant Edge', 'Mondays Brewery', 'Zebra Lounge', 'Milky Way', 'The Edge by Elegant Edge @ CMU', 'Sweet Plantain', 'Rita\'s Squirrel Hill', 'Jewish Community Center of Greater Pittsburgh', 'Creative Kosher / Deena\'s Dishes', 'Elegant Edge Catering', 'Murray Avenue Kosher'] },
+    { id: 'kansas-city', who: 'Vaad HaKashruth of Kansas City', url: 'https://vaadkc.org/eat', names: ['Cold Stone Creamery', 'Hen House Market', 'Heritage Center Lunch Program', 'Meshuggah Bagels', 'Ram’s Café', 'Krispy Kreme', 'Strawberry Hill Baking Company', 'Emily Kate’s Gluten Free Bakery'] },
+  ]
   mkdirSync(dir, { recursive: true })
-  const text = htmlToText(page.body)
-  writeFileSync(path.join(dir, 'pittsburgh.json'), `${JSON.stringify({ id: 'pittsburgh', who: 'Vaad Harabonim of Pittsburgh', url, text, names, key: 'written out from the page by Claude, Dec 31', savedAt: new Date().toISOString() }, null, 1)}\n`)
-  console.log(`pittsburgh: ${names.length} names in its key, ${text.length} characters`)
+  for (const c of cases) {
+    if (existsSync(path.join(dir, `${c.id}.json`))) {
+      console.log(`${c.id}: kept as saved`)
+      continue
+    }
+    const page = await fetchPublic(c.url, { headers: WATCH_FETCH_HEADERS })
+    if (!page || page.type !== 'html') throw new Error(`${c.url} didn’t open`)
+    const text = htmlToText(page.body)
+    writeFileSync(path.join(dir, `${c.id}.json`), `${JSON.stringify({ ...c, text, key: 'written out from the page by Claude, Dec 31', savedAt: new Date().toISOString() }, null, 1)}\n`)
+    console.log(`${c.id}: ${c.names.length} names in its key, ${text.length} characters`)
+  }
   process.exit(0)
 }
 

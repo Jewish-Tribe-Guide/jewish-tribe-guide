@@ -31,7 +31,7 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done** | Read in the code: the Add box (`placeDraftRun.ts`), a list's draft (`placeListDraft.ts`) and a list's nightly read (`placeListWatch.ts`) all ask `samePlace` in `placeIdentity.ts`; its first rule is Google's own identity, and Google's nightly check goes by the identity kept on the place and matches nothing itself. Its ten tests pass, the spelling and street-number mismatches among them. Not rerun: the Dec 25 comparison on Keystone-K's list. |
-| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done** | Two fresh cities run Dec 31 on dev. **Pittsburgh:** one wrong fact, a brewery drafted as certified; fixed that night with a measure (0 of 9 before, 9 of 9 after). **Kansas City**, run after the fix: one wrong fact, a supermarket whose deli and bakery are certified drafted as a "Kosher Store"; and two gaps the drafts don't say (a shul's weekday Shacharis; a bagel shop's second branch). Details below. **Closes with:** those three fixed, each with its measure, then a fresh city with none. |
+| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done** | Three fresh cities run Dec 31 on dev, each after the fix for the one before. **Pittsburgh:** a brewery drafted as certified; fixed. **Kansas City:** a supermarket drafted as a Kosher Store; fixed. **Columbus:** two faults of the site's own logic, not fixed: a place taken for another by its name alone (a kosher food truck's certifier put on the restaurant that owns it), and five caterers certified only on request drafted as certified. Details below. **Closes with:** those two fixed, each measured first (the matching exam; the list exam), then a fresh city with none. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
@@ -65,10 +65,81 @@ tables, read only):
   after that run was turned down.
 
 **The owner, Dec 30: "Yes, close them"** (steps 2 and 3 before anything
-more on step 4), and Dec 31, of the bar for step 2: "Yes, that's the
-bar". **Next:** step 3's count after the night of Dec 31; for step 2, the
-three things Kansas City found, then another fresh city. Nothing else is
-started in between, and step 4 stays where it is.
+more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
+"are these all patches or do you think these are the right things to
+do?", then "would be really nice if you could ask these questions
+instead of me", and of the bar, "Whatever bar you think makes sense".
+**Next:** step 3's count after the night of Dec 31; for step 2, the two
+faults Columbus found, then another fresh city. Nothing else is started
+in between, and step 4 stays where it is.
+
+**A draft no longer says a certified shop is a "Kosher Store" (BUILT Dec
+31, a change to what was built Dec 24 to 26).** A page of shops shows a
+place's certifier only once "Kosher Store" is answered, and since Dec 24
+a draft answered it for any shop given a certifier. No list says that:
+certifiers list ordinary supermarkets for a kosher deli, a bakery or a
+fish counter beside the kosher grocers (Kansas City's Hen House; by
+Claude's reading of the saved lists, eight such rows on five lists, seven
+of them on Philly's own two). Now the certifier is kept and the admin is
+asked, first: "<certifier> certifies it; all of the store, or a part of
+it?" (`placeDraftRun.ts`). **The cost, said plainly:** a real kosher
+grocer on a list is asked the same question, where it used to arrive
+answered. **Tried first and taken back out:** asking the list reader
+which part is certified. On its first measure it got 5 of 8, missed the
+supermarket that prompted it, and made the reader call three other rows
+part-certified by mistake; tuning it further would have been fitting the
+question to these lists. The new test fails on the old code (1 failed);
+two older tests that held the old answer are changed. Not seen in a
+browser. No reader's question changed by this.
+
+**The shul reader's exam has a Kansas City page (Dec 31,
+`exam/shul-times-set-aside-5`).** Beth Israel Abraham and Voliner's
+Minyan Times page, saved as the reader got it; marks are Claude's, from
+the page read in a browser. 15 of 15 right lines read; 0 of 2 gaps
+closed (weekday Shacharis, Monday and Thursday 6:30, the other days
+6:45, laid out in a table beside "Week of Dec 21 only"). Not fixed, on
+purpose: one page's layout is the exam's to count, not a thing to nudge
+the reader for. The same goes for Meshuggah Bagels' second branch, one
+row in about 430.
+
+**Columbus, the sixth city (run Dec 31 on dev, hidden community
+`columbus-rehearsal`, with both fixes; nothing on live).** Untouched
+before. Given one at a time: four shuls, "Columbus Community Mikvah",
+buckeyekosher.org. The answer key is Claude's reading of the list.
+- **Both fixes held on a city they weren't built on.** Graeter's arrived
+  with "Sundaes that contain baked goods such as brownie or cake are not
+  certified kosher" in its box, and a caterer with "All dairy production
+  is not certified…", each the list's own words.
+- **A fault of the site's logic: a place taken for another by its name
+  alone.** The list is names only, no address or phone. "Smoked on Chai
+  BBQ" was drafted as Google's "Smoked On High BBQ" at 755 S High St,
+  certified, with nothing to look at. That restaurant's own site (read)
+  sells a holiday ham and names Smoked on Chai as its kosher food truck,
+  at another address. So the certifier was put on a restaurant that
+  isn't kosher. The name rule that let it through (`nameCarries`, most
+  of a name's words and the word it begins with) was itself added on Dec
+  26 for the same kind of miss in Memphis. **And the nightly list run
+  would not have drafted it:** it holds that a list of bare names only
+  confirms (`bareNames`, `placeListRun.ts`), and the Add box's path for a
+  list (`placeListDraft.ts`) has no such rule. Two paths, one thing.
+- **A fault of the site's logic: five caterers drafted as certified**
+  that the list heads "occasionally under Vaad Supervision by customer's
+  request", certified only when a table card or label says so (Alibabka,
+  Arie Catering, Cameron Mitchell, Premier Events, Simply Special
+  Catering). Whether the reader said so and the new check dropped it
+  (the words stand above the names, and the check looks under each), or
+  the reader didn't say, isn't established.
+- Also seen, none of them said as fact by a draft without a question:
+  Krispy Kreme asks about "KOA" as a certifier; three places not on
+  Google carry a website found by web search that may be another
+  business's (each marked "found by its own website"); the university's
+  Hillel asks whether it is open to the public.
+- **Shuls:** four right places. Torat Emet this week's times only, said;
+  Ahavas Sholom two usual lines and this week's; Tifereth Israel four
+  usual lines, two of them filed as "other"; Beth Jacob none found. None
+  checked against its site line by line. **The mikvah:** not found on
+  Google, said so, nothing drafted.
+- 18 drafts are left waiting on dev in the hidden community.
 
 **What a list says isn't certified reaches the draft (BUILT Dec 31, on
 `claude/design-step-4-gate`).** The list reader was already asked whether

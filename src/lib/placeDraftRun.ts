@@ -504,14 +504,19 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
   }
 
   // A hechsher field that shows only when another field has an answer
-  // (a Grocery page's Kosher Certification, under "Kosher Store"): a
-  // place given its certifier is given that answer too, or the certifier
-  // would be there and never shown. A certified shop is a kosher store.
+  // (a Grocery page's Kosher Certification, under "Kosher Store"). Until
+  // Dec 31 a place given its certifier was given that answer too: "a
+  // certified shop is a kosher store". No list and no shop's site says
+  // that. A certifier lists an ordinary supermarket for its kosher deli
+  // or its bakery beside the kosher grocers (Kansas City's rehearsal: a
+  // chain's branch drafted as a Kosher Store; seven such rows on Philly's
+  // own two lists), and which it is the source doesn't say. So the answer
+  // is the admin's, asked first; the certifier is kept and shows once
+  // they give it.
   const gate = f.hechsher?.showIf
   const gateField = gate ? field(gate.field) : undefined
   if (f.hechsher && gate && gateField && details[f.hechsher.key] !== undefined && details[gate.field] === undefined) {
-    details[gate.field] = gate.equals
-    sources[gate.field] = { ...sources[f.hechsher.key] }
+    doubts.push({ key: gate.field, label: gateField.label, why: `${details[f.hechsher.key]} certifies it; all of the store, or a part of it?`, kind: 'doubt' })
   }
 
   const blanks: DraftLook[] = []

@@ -135,10 +135,15 @@ export function foodTypeFrom(list: FoodType | '', site: FoodType | ''): { value:
  *  under the supervision and copies the words, and those words must be on
  *  the page with the place's name, before the next place the list names. */
 export function listCaveat(place: { name: string; all_kosher?: boolean | null; not_kosher_quote?: string }, pageText: string, names: readonly string[] = []): string {
-  if (place.all_kosher !== false) return ''
-  const quote = place.not_kosher_quote?.replace(/\s+/g, ' ').trim() ?? ''
+  return place.all_kosher === false ? withItsName(place.name, place.not_kosher_quote, pageText, names) : ''
+}
+
+/** The reader's quote, when those words are on the page with the place's
+ *  name, before the next place the list names; else ''. */
+function withItsName(name: string, said: string | undefined, pageText: string, names: readonly string[]): string {
+  const quote = said?.replace(/\s+/g, ' ').trim() ?? ''
   const want = squash(quote)
-  const mine = squash(place.name)
+  const mine = squash(name)
   if (!want || !mine) return ''
   const lines = pageText.split('\n').map(squash)
   const others = new Set(names.map(squash).filter((n) => n.length >= 4 && n !== mine && !n.startsWith(`${mine} `) && !mine.startsWith(`${n} `)))

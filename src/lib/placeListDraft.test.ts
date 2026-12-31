@@ -225,13 +225,24 @@ describe('a list’s shops, on the page of shops', () => {
     expect(['Restaurant', 'Restaurant, Grocery', 'Bakery', 'Cafe, Bagels', 'Caterer', ''].map((kind) => listedShop({ kind }))).toEqual([false, false, false, false, false, false])
   })
 
+  // Kansas City, Dec 31: a supermarket chain's branch, on a certifier's list for its deli and bakery, was drafted as a Kosher Store.
+  it('a shop on a list isn’t called a kosher store by the draft: its certifier is kept and the admin is asked', async () => {
+    const d = await drafted([shuls, shops, eats])
+    expect(d['Made-up Market']).toMatchObject({ category: 'shops', details: { kosherCert: 'Made-up Vaad' } })
+    expect(d['Made-up Market'].details.isKosher).toBeUndefined()
+    expect(d['Made-up Market'].draft.look).toContainEqual({ key: 'isKosher', label: 'Kosher Store', why: 'Made-up Vaad certifies it; all of the store, or a part of it?', kind: 'doubt' })
+    // A place to eat has no such question.
+    expect(d['Made-up Grill'].draft.look.some((l) => l.key === 'isKosher')).toBe(false)
+  })
+
   // Shops stands before Eats, as Grocery stands before Food in a guide.
-  it('shops go to the page of shops as Kosher Stores, with the certifier; everything else to the page of dishes', async () => {
+  it('shops go to the page of shops, with the certifier; everything else to the page of dishes', async () => {
     const got = await drafted([shops, shuls, eats])
     expect(Object.fromEntries(Object.entries(got).map(([name, d]) => [name, d.category]))).toEqual({ 'Made-up Market': 'shops', 'Made-up Butcher': 'shops', 'Made-up Grill': 'restaurant', 'Made-up Bagels': 'restaurant' })
-    expect(got['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad', isKosher: 'Kosher Store' })
-    expect(got['Made-up Market'].draft.sources.isKosher).toEqual({ from: 'list', url: 'https://vaad.example/list' })
-    // A restaurant's page has no such gate, and gets no such answer.
+    // Whether the whole shop is kosher is the admin's to say (the test above).
+    expect(got['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad' })
+    expect(got['Made-up Market'].draft.sources.kosherCert).toEqual({ from: 'list', url: 'https://vaad.example/list' })
+    // A restaurant's page has no such gate, and gets no such question.
     expect(got['Made-up Grill'].details).toMatchObject({ kosherCert: 'Made-up Vaad', t: 'Meat' })
     expect(got['Made-up Grill'].details.isKosher).toBeUndefined()
   })
@@ -245,7 +256,7 @@ describe('a list’s shops, on the page of shops', () => {
     await draftList(list, { ...base, categories: [shops, shuls, eats] }, r, { ...forever, file: async (d) => void filed.push(d) })
     const by = Object.fromEntries(filed.map((d) => [d.name, d]))
     expect(by['Made-up Market'].category).toBe('shops')
-    expect(by['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad', isKosher: 'Kosher Store' })
+    expect(by['Made-up Market'].details).toMatchObject({ kosherCert: 'Made-up Vaad' })
     expect(by['Made-up Grill'].category).toBe('restaurant')
     // Never "Elm Caterers, 9 Far Rd" for a name.
     expect(Object.keys(by).some((n) => n.includes(','))).toBe(false)

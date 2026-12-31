@@ -1,0 +1,175 @@
+{
+ "id": "01-congregation-beth-israel-abraham-and-voliner",
+ "place": "Congregation Beth Israel Abraham and Voliner",
+ "url": "https://www.biav.org/worship/",
+ "capturedAt": 1798681683748,
+ "communityName": "Congregation Beth Israel Abraham and Voliner",
+ "where": {
+  "timezone": "America/Chicago",
+  "mapCenter": {
+   "lat": 39.9526,
+   "lng": -75.1652
+  }
+ },
+ "reads": {
+  "kind": "times",
+  "key": "minyanim"
+ },
+ "category": {
+  "id": "synagogue",
+  "label": "Synagogue",
+  "detailFields": [
+   {
+    "key": "website",
+    "type": "url",
+    "label": "Website",
+    "renderAs": "row",
+    "filterable": false,
+    "coreSection": true
+   },
+   {
+    "key": "photo",
+    "type": "image",
+    "label": "Photo",
+    "renderAs": "row",
+    "filterable": false
+   },
+   {
+    "key": "denomination",
+    "type": "select",
+    "label": "Denomination",
+    "options": [
+     {
+      "label": "Orthodox",
+      "value": "Orthodox"
+     },
+     {
+      "label": "Conservative",
+      "value": "Conservative"
+     },
+     {
+      "label": "Reform",
+      "value": "Reform"
+     },
+     {
+      "label": "Reconstructionist",
+      "value": "Reconstructionist"
+     },
+     {
+      "label": "Non-Denominational",
+      "value": "Non-Denominational"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "badge",
+    "allowOther": true,
+    "filterable": true,
+    "filterLabel": "Denomination",
+    "multiSelect": false
+   },
+   {
+    "key": "nusach",
+    "type": "select",
+    "label": "Nusach",
+    "options": [
+     {
+      "label": "Ashkenaz",
+      "value": "Ashkenaz"
+     },
+     {
+      "label": "Sefard",
+      "value": "Sefard"
+     },
+     {
+      "label": "Ari (Chabad)",
+      "value": "Ari (Chabad)"
+     },
+     {
+      "label": "Sephardi (Edot HaMizrach)",
+      "value": "Sephardi (Edot HaMizrach)"
+     },
+     {
+      "label": "Other",
+      "value": "Other"
+     }
+    ],
+    "renderAs": "row",
+    "filterable": true,
+    "filterLabel": "Nusach",
+    "multiSelect": false
+   },
+   {
+    "key": "minyanim",
+    "type": "minyanim",
+    "label": "Davening Times (Minyanim)",
+    "renderAs": "row",
+    "filterable": false
+   }
+  ]
+ },
+ "listing": {
+  "id": "fresh-congregation-beth-israel-abraham-and-voliner",
+  "category": "synagogue",
+  "name": "Congregation Beth Israel Abraham and Voliner",
+  "address": "",
+  "anchorId": "all",
+  "distance": 0
+ },
+ "source": {
+  "url": "https://www.biav.org/worship/minyan-times/",
+  "text": "Go\nClose\n(000) 000-0000\nname@example.org\nToggle navigation\nAbout Us\nMission & History\nClergy\nOffice Staff\nBoard of Directors\nMembership\nContact Us\nCommunity\nAbout Overland Park\nJewish Life in Overland Park\nKosher Food\nMikvah\nLocal Eruv\nReal Estate\nSheffield Cemetery\nJewish Community Calendar\nTefillah\nMinyan Times\nZmanim\nEvents\nUpcoming Events\nFull Calendar\nPast Events\nPhotos\nProgram Suggestion\nYouth\n2026/5787 High Holiday Youth Groups Attendance Sign-Up\n2026/5787 High Holiday Youth Program Volunteers\nWeekly Programming\nSpecial Programming\nDonate\nGeneral Donations\nPayments on Account\nSponsor a Simcha Kiddush\nSponsor a Seudah Shlishit\nMinyan Times\nShacharit\nUnless otherwise noted:\nSunday/Legal Holidays 8:00 AM\nWeek of Dec 21 only:\nMonday, Thursday\nTuesday, Wednesday, Friday\n7:15 AM\n6:30 AM\n6:45 AM\nRosh Chodesh 6:30 AM\nShabbat 9:00 AM\nMincha/Ma’ariv\n(Sunday – Thursday) 15 minutes before Shkiah (sunset)\nDec 20 – 24 4:40 PM\nDec 27 – 31 4:50 PM\nJan 3 – 7 4:55 PM\nJan 10 – 14 5:00 PM\nJan 17 – 21 5:05 PM\nErev Shabbat – 7:00 PM during daylight savings time otherwise candle lighting time rounded back to the nearest 5 minutes; no later than 7:00 PM\nShabbat – Mincha 30 minutes before Sunset; Maariv after Shabbat ends.\nIn This Section\nMinyan Times\nZmanim\nHome\nAbout Us\nCommunity\nWorship\nEvents\nYouth\nDonate\n9900 Antioch Road, Overland Park, KS 66212 | (000) 000-0000 | name@example.org\nCopyright &copy; 2026 Congregation Beth Israel Abraham and Voliner. All rights reserved. Website designed by Addicott Web ."
+ },
+ "pdf": null,
+ "judged": {
+  "right": [
+   "Shacharis Rosh Chodesh 6:30 AM",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat 9:00 AM",
+   "Mincha & Maariv Fri 7:00 PM · Summer",
+   "Mincha Sat 30 min before Sunset",
+   "Mincha & Maariv Sun–Thu 15 minutes before Shkiah (sunset)",
+   "Mincha & Maariv Fri candle lighting time rounded back to the nearest 5 minutes; no later than 7:00 P · Winter",
+   "Maariv Sat after Shabbat ends",
+   "Mincha & Maariv Wed Dec 30 4:50 PM",
+   "Mincha & Maariv Thu Dec 31 4:50 PM",
+   "Mincha & Maariv Sun Jan 3 4:55 PM",
+   "Mincha & Maariv Mon Jan 4 4:55 PM",
+   "Mincha & Maariv Tue Jan 5 4:55 PM",
+   "Mincha & Maariv Wed Jan 6 4:55 PM",
+   "Mincha & Maariv Thu Jan 7 4:55 PM"
+  ],
+  "wrong": [],
+  "rightElsewhere": [
+   "Shacharis Mon, Thu 6:30 AM",
+   "Shacharis Tue, Wed, Fri 6:45 AM"
+  ],
+  "missed": [
+   "Weekday Shacharis: Monday and Thursday 6:30 AM, Tuesday, Wednesday and Friday 6:45 AM. The page lays them in a table beside \"Week of Dec 21 only: 7:15 AM\"."
+  ],
+  "byClaude": [
+   "Shacharis Rosh Chodesh 6:30 AM",
+   "Shacharis Sun, Holiday 8:00 AM",
+   "Shacharis Sat 9:00 AM",
+   "Mincha & Maariv Fri 7:00 PM · Summer",
+   "Mincha Sat 30 min before Sunset",
+   "Mincha & Maariv Sun–Thu 15 minutes before Shkiah (sunset)",
+   "Mincha & Maariv Fri candle lighting time rounded back to the nearest 5 minutes; no later than 7:00 P · Winter",
+   "Maariv Sat after Shabbat ends",
+   "Mincha & Maariv Wed Dec 30 4:50 PM",
+   "Mincha & Maariv Thu Dec 31 4:50 PM",
+   "Mincha & Maariv Sun Jan 3 4:55 PM",
+   "Mincha & Maariv Mon Jan 4 4:55 PM",
+   "Mincha & Maariv Tue Jan 5 4:55 PM",
+   "Mincha & Maariv Wed Jan 6 4:55 PM",
+   "Mincha & Maariv Thu Jan 7 4:55 PM",
+   "Shacharis Mon, Thu 6:30 AM",
+   "Shacharis Tue, Wed, Fri 6:45 AM"
+  ]
+ },
+ "judgedIn": [
+  "2026-12-31-kc-shuls"
+ ]
+}
