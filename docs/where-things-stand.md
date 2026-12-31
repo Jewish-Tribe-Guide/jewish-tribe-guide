@@ -118,10 +118,11 @@ shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
    cities: every change right. A fresh Providence run: 21 of the 24 shuls
    on the key go on (20 before); the three missed are Fall River and
    Newport.
-   Seen, not fixed: Barrington's draft has no times. Its own site
-   (chabadri.org) doesn't open, and in the fresh run the search gave
-   chabad.org's page for Providence as its website, which gives no times
-   and isn't Barrington's own: a wrong website on a draft.
+   **Barrington is still not a full draft.** Its street comes only from the
+   web search, which the design leaves out for now; from Chabad's directory
+   alone it is a name, a town and a map point, with no website to read.
+   With the search, the website it gave was chabad.org's page for
+   Providence, not Barrington's own, and chabadri.org doesn't open.
 8. **Too many questions on food:** 32 on 13 places, about 24 not worth
    asking ("Ave" against "Avenue", "Baked fresh daily" as a condition, "Is
    this the place?" on a name that matches, Food Type blank on 12).
