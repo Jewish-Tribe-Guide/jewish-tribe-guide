@@ -133,3 +133,38 @@ test('Make your own category: Site’s screen, and Save and Back both return to 
     await db().from('category').delete().eq('community_id', TEST_COMMUNITY).eq('plural_label', label)
   }
 })
+
+test('Add places says it is looking, then that it has finished', async ({ page }) => {
+  // Where the finder is, as it keeps it (community_setup); it is not run here.
+  const at = (step: string, finished: boolean) =>
+    db().from('community_setup').upsert({
+      community_id: TEST_COMMUNITY,
+      finding: { step, shuls: [{ name: 'x', address: '', website: '', ended: 'drafted' }], noSite: [], lists: [], mikvahs: [], failed: [] },
+      busy_until: new Date(Date.now() + 600_000).toISOString(),
+      finished_at: finished ? new Date().toISOString() : null,
+    }, { onConflict: 'community_id' })
+  const { data: before } = await db().from('community_setup').select('*').eq('community_id', TEST_COMMUNITY).maybeSingle()
+  const status = page.getByRole('status')
+  await db().from('submission').insert({ community_id: TEST_COMMUNITY, operation: 'create', target_type: 'listing', target_id: null, status: 'pending', payload: { category: 'restaurant', name: place('D'), anchorId: 'community', distance: null, address: '', phone: '', details: {}, setup: { from: who } } })
+  try {
+    expect((await at('lists', false)).error).toBeNull()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openAdmin(page, base)
+    await expect(page.getByRole('link', { name: /Add places Finding places in / })).toBeVisible()
+    await page.screenshot({ path: 'test-results/setup-todo-looking.png' })
+    await openAdmin(page, `${base}/setup/places`)
+    await expect(status).toContainText('Finding places in')
+    await expect(page.getByRole('region', { name: 'Found for you' })).toContainText('Looking now')
+    await page.screenshot({ path: 'test-results/setup-looking.png' })
+    expect((await at('done', true)).error).toBeNull()
+    // The open screen asks again by itself.
+    await expect(status).toContainText('Finished looking in', { timeout: 30_000 })
+    await page.screenshot({ path: 'test-results/setup-finished.png' })
+    await openAdmin(page, base)
+    await expect(page.getByRole('link', { name: /Add places Finished looking/ })).toBeVisible()
+    await page.screenshot({ path: 'test-results/setup-todo-finished.png' })
+  } finally {
+    if (before) await db().from('community_setup').upsert(before, { onConflict: 'community_id' })
+    else await db().from('community_setup').delete().eq('community_id', TEST_COMMUNITY)
+  }
+})

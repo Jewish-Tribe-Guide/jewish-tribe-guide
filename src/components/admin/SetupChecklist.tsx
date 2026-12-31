@@ -1,18 +1,30 @@
 'use client'
 
+import { useEffect } from 'react'
 import Link from 'next/link'
 import { adminBase } from '@/lib/adminNav'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { setupSteps, type SetupState } from '@/lib/setup'
+import { rereadSetup } from '@/lib/useTodo'
 import { GoChevron } from './AdminUI'
 
 // To do's "Set up your guide" (board "Setup"): four rows, each opening the
 // screen that does it, ticked when it's saved. Gone once all four are done.
+// While the site is finding places it is read again, so it says when it's
+// finished without being reopened.
+
+const AGAIN_MS = 20_000
 
 export default function SetupChecklist({ setup }: { setup: SetupState }) {
   const base = adminBase(useCommunitySlug())
   const steps = setupSteps(setup, base)
   const done = steps.filter((s) => s.done).length
+  const finding = !!setup.finding
+  useEffect(() => {
+    if (!finding) return
+    const t = setInterval(() => void rereadSetup(), AGAIN_MS)
+    return () => clearInterval(t)
+  }, [finding])
   if (done === steps.length) return null
 
   return (
@@ -38,6 +50,8 @@ export default function SetupChecklist({ setup }: { setup: SetupState }) {
                     <path d="M3.5 8.5l3 3 6-7" />
                   </svg>
                 </span>
+              ) : s.busy ? (
+                <span className="size-6 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-primary motion-reduce:animate-none" aria-hidden="true" />
               ) : (
                 <span className="shrink-0 w-6 h-6 rounded-full border-2 border-slate-400" aria-hidden="true" />
               )}

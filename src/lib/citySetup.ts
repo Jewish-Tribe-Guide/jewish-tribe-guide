@@ -1,4 +1,4 @@
-import type { CategoryConfig } from './categories'
+import { hasBikurCholim, type CategoryConfig } from './categories'
 import type { City, MikvahLead, ShulLead } from './cityNets'
 import { draftFieldsOf, kindOfPage, readDraft } from './placeDraft'
 
@@ -159,6 +159,35 @@ export function foundGroups(rows: readonly FoundRow[], categories: readonly Cate
       return { category: c.id, label: c.pluralLabel || c.label, icon: c.icon, count: mine.length, line: groupLine(mine, kindOfPage(c)) }
     })
     .filter((g) => g.count > 0)
+}
+
+const STEPS: FinderStep[] = ['leads', 'shuls', 'lists', 'mikvahs', 'hospitals', 'done']
+
+/** Add places' rows with a finder at work or finished: each kind it looks
+ *  for says where it is up to, and after, one it found none of says so. */
+export function finderRows(rows: readonly FoundRow[], categories: readonly CategoryConfig[], finding: Finding | null, finished: boolean): FoundGroup[] {
+  const groups = foundGroups(rows, categories)
+  if (!finding) return groups
+  const on = categories.filter((c) => c.active !== false)
+  const drafted = (all: readonly { ended?: Ended }[]) => all.some((x) => x.ended === 'drafted')
+  const at = finished ? STEPS.indexOf('done') : Math.max(STEPS.indexOf(finding.step), STEPS.indexOf('shuls'))
+  const looks = [
+    { step: 'shuls', category: on.find((c) => kindOfPage(c) === 'shul'), any: drafted(finding.shuls) },
+    { step: 'lists', category: on.find((c) => kindOfPage(c) === 'food'), any: drafted(finding.lists) },
+    { step: 'mikvahs', category: on.find((c) => kindOfPage(c) === 'mikvah'), any: drafted(finding.mikvahs) },
+    // Its category comes with the first one found (cityFinder.ts).
+    { step: 'hospitals', category: on.find(hasBikurCholim), any: !!finding.hospitals, label: 'Hospitals' },
+  ] as const
+  const looked = looks.flatMap((l): FoundGroup[] => {
+    if (!l.category && !('label' in l)) return []
+    const had = groups.find((g) => g.category === l.category?.id)
+    const step = STEPS.indexOf(l.step)
+    if (finished && !had && l.any) return []
+    const line = finished ? (had?.line ?? 'None found') : step < at ? (had || l.any ? 'Finished' : 'None found') : step === at ? 'Looking now' : 'Next'
+    return [{ ...(had ?? { category: l.category?.id ?? l.step, label: l.category ? l.category.pluralLabel || l.category.label : 'Hospitals', icon: l.category?.icon ?? '', count: 0 }), line }]
+  })
+  const others = groups.filter((g) => !looked.some((l) => l.category === g.category))
+  return [...looked, ...others]
 }
 
 /** "From Vaad of Memphis", "From Vaad of Memphis and KCL". */

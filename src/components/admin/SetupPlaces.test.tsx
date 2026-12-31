@@ -10,12 +10,16 @@ const { default: SetupPlaces, SetupFound } = await import('./SetupPlaces')
 const row = (id: string, over = {}) => ({ id, category: 'food', name: `Place ${id}`, line: 'Memphis · Dairy', from: 'Vaad of Memphis', list: 'https://v.example', times: false, ask: false, ...over })
 let rows: ReturnType<typeof row>[]
 let finding = false
+let looked = false
+let extra: object[] = []
 const posts: unknown[] = []
 afterEach(cleanup)
 beforeEach(() => {
   push.mockReset()
   posts.length = 0
   finding = false
+  looked = false
+  extra = []
   vi.stubGlobal(
     'fetch',
     vi.fn(async (_url: string, init?: RequestInit) => {
@@ -23,7 +27,7 @@ beforeEach(() => {
         posts.push(JSON.parse(String(init.body)))
         return new Response(JSON.stringify({ ok: true, added: [], failed: [] }), { status: 200 })
       }
-      return new Response(JSON.stringify({ ok: true, rows, finding, groups: rows.length ? [{ category: 'food', label: 'Food', icon: 'x', count: rows.length, line: 'From Vaad of Memphis' }] : [] }), { status: 200 })
+      return new Response(JSON.stringify({ ok: true, rows, finding, looked, city: 'Memphis', groups: [...(rows.length ? [{ category: 'food', label: 'Food', icon: 'x', count: rows.length, line: 'From Vaad of Memphis' }] : []), ...extra] }), { status: 200 })
     }),
   )
 })
@@ -36,11 +40,21 @@ describe('Add places', () => {
     expect(within(found).getByRole('link').textContent).toBe('FoodFrom Vaad of Memphis2')
     expect(screen.getByRole('link', { name: 'Add a place' }).getAttribute('href')).toMatch(/\/places\?add=&setup=1$/)
   })
-  it('says it is still looking', async () => {
-    rows = []
+  it('says it is looking, and a kind with none yet opens nothing', async () => {
+    rows = [row('1')]
     finding = true
+    extra = [{ category: 'mikvah', label: 'Mikvahs', icon: 'x', count: 0, line: 'Next' }]
     renderWithProviders(<SetupPlaces token="t" />)
-    expect(await screen.findByRole('status')).toHaveTextContent('Looking for places…')
+    expect(await screen.findByRole('status')).toHaveTextContent('Finding places in MemphisUsually under 15 minutes. You can leave and come back.')
+    const found = screen.getByRole('region', { name: 'Found for you' })
+    expect(found).toHaveTextContent('MikvahsNext')
+    expect(within(found).getAllByRole('link')).toHaveLength(1)
+  })
+  it('says when it has finished, and how many', async () => {
+    rows = [row('1'), row('2')]
+    looked = true
+    renderWithProviders(<SetupPlaces token="t" />)
+    expect(await screen.findByRole('status')).toHaveTextContent('Finished looking in Memphis2 places found. Open each kind to add them.')
   })
 })
 

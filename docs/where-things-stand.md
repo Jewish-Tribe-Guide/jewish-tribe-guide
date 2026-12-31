@@ -76,11 +76,13 @@ it has run there); and Beth Sholom's mikvah was found and taken for Beth
 Sholom itself, the shul it is in. From the owner trying it:
 - **Built (the owner: "build Make your own category"):** that line under
   Choose your categories opens Site's own screen; Back and Create return.
-- **Drawn, not built ("maybe draw the clearer finding places"; "it's also not
-  clear to me when it's finished"):** a box on Add places while it looks,
-  each kind's state, a green "Finished looking" after; To do's row says the
-  same. "Eruv, Food, Grocery and 3 more are ready" read as the search being
-  done: it only means they are on, and would say "are on".
+- **Built (drawn first; the owner: "rest of the drawing looks great"):** Add
+  places opens with a box that says it is finding places, or has finished
+  and how many; each kind says Finished, Looking now, Next or None found.
+  To do's row says the same and turns while it works, and asks again every
+  20 seconds. Choose your categories says "6 categories on", not their
+  names and "are ready", which read as the search being done. Grey words,
+  no green ones.
 - **A found logo looks added and isn't** ("it could find some pictures but
   didn't really add it as the photo"): the opened place shows it, the
   listing doesn't get it. It needs copying into the guide's own storage.

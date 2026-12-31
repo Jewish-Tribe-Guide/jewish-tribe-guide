@@ -13,8 +13,6 @@
 // own address from the start. The board's "Kosher lists
 // to watch" is still left out: a new community has no way to add one yet.
 
-import { listLine } from './readyMade'
-
 /** What's saved, as GET /api/admin/setup reads it. */
 export type SetupState = {
   /** The header has a logo. */
@@ -30,27 +28,31 @@ export type SetupState = {
   found?: number
   /** It is still looking. */
   finding?: boolean
-  /** The categories that are on, by name. */
-  names?: string[]
+  /** It has looked, and finished. */
+  looked?: boolean
+  /** The city it looks in. */
+  city?: string
 }
 
-export type SetupStep = { key: string; name: string; line: string; href: string; done: boolean }
+export type SetupStep = { key: string; name: string; line: string; href: string; done: boolean; /** The site is working on it now. */ busy?: boolean }
 
+// Says it is looking, and says when it has finished (the owner, Dec 31, on
+// the first live city: "it's also not clear to me when it's finished").
 function foundLine(s: SetupState): string {
-  if (s.finding) return s.found ? `${s.found} found so far` : 'Looking for places'
-  return s.found ? `${s.found} found for you` : 'Add the first ones'
+  if (s.finding) return `Finding places${s.city ? ` in ${s.city}` : ''}${s.found ? ` · ${s.found} so far` : ''}`
+  const line = s.found ? `${s.found} found, ready to add` : 'Add the first ones'
+  return s.looked ? `Finished looking · ${line}` : line
 }
 
 // Dec 31 (boards W1-W5): "Your first category" became two. Categories are
 // chosen from the ready-made ones, and what the site found for the city
 // waits in Add places, with adding your own.
 export function setupSteps(s: SetupState, base: string): SetupStep[] {
-  const names = s.names ?? []
   return [
     {
       key: 'categories',
       name: 'Choose your categories',
-      line: names.length ? `${listLine(names)} ${names.length === 1 ? 'is' : 'are'} ready` : 'What your guide lists',
+      line: s.categories ? `${s.categories} ${s.categories === 1 ? 'category' : 'categories'} on` : 'What your guide lists',
       href: `${base}/setup/categories`,
       // One with places in it has its categories, whoever chose them.
       done: s.categories > 0 && (!!s.chosen || s.places > 0),
@@ -61,6 +63,7 @@ export function setupSteps(s: SetupState, base: string): SetupStep[] {
       line: foundLine(s),
       href: `${base}/setup/places`,
       done: s.places > 0 && !s.found && !s.finding,
+      busy: !!s.finding,
     },
     { key: 'logo', name: 'Your logo', line: 'At the top of every page', href: `${base}/home`, done: s.logo },
     { key: 'admins', name: 'A second admin', line: 'Someone to share the deciding', href: `${base}/team`, done: s.admins >= 2 },

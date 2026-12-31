@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
-import { foundGroups, foundRow, isFoundForSetup, listsToTry, toDo, townOf } from './citySetup'
+import { finderRows, foundGroups, foundRow, isFoundForSetup, listsToTry, newFinding, toDo, townOf } from './citySetup'
 
 const shuls = makeCategory({
   id: 'shul',
@@ -71,6 +71,30 @@ describe('foundGroups', () => {
   })
   it('a category switched off has none', () => {
     expect(foundGroups(rows, [{ ...food, active: false }, shuls]).map((g) => g.category)).toEqual(['shul'])
+  })
+})
+
+describe('finderRows: each kind, and where it is up to', () => {
+  const mikvahs = makeCategory({ id: 'mikvah', pluralLabel: 'Mikvahs', detailFields: [{ key: 'h', label: 'Women', type: 'hours', audienceKey: 'women' }] })
+  const rows = [foundRow(place('s1', 'shul'), shuls)!, foundRow(place('f', 'food', { setup: { from: 'Vaad' } }), food)!]
+  const cats = [food, mikvahs, shuls]
+  const shown = (step: string, over: object = {}, r = rows) => finderRows(r, cats, { ...newFinding(), step, ...over } as never, step === 'done').map((g) => [g.label, g.count, g.line])
+  it('finished, looking now, and next', () => {
+    expect(shown('lists')).toEqual([['Synagogues', 1, 'Finished'], ['Food', 1, 'Looking now'], ['Mikvahs', 0, 'Next'], ['Hospitals', 0, 'Next']])
+    expect(shown('leads', {}, [])[0]).toEqual(['Synagogues', 0, 'Looking now'])
+  })
+  it('once it has finished, where they come from, and a kind it found none of says so', () => {
+    expect(shown('done', { hospitals: 0 })).toEqual([['Synagogues', 1, 'None with times yet'], ['Food', 1, 'From Vaad'], ['Mikvahs', 0, 'None found'], ['Hospitals', 0, 'None found']])
+  })
+  it('a kind whose places were all added has no row, and isn’t called none found', () => {
+    const done = { shuls: [{ ended: 'drafted' }], lists: [{ ended: 'drafted' }], mikvahs: [{ ended: 'drafted' }], hospitals: 2 }
+    expect(shown('done', done, [])).toEqual([])
+  })
+  it('a category switched off isn’t looked for', () => {
+    expect(finderRows([], [{ ...food, active: false }, shuls], { ...newFinding(), step: 'shuls' }, false).map((g) => g.label)).toEqual(['Synagogues', 'Hospitals'])
+  })
+  it('with no finder, only what waits', () => {
+    expect(finderRows(rows, cats, null, false).map((g) => g.label)).toEqual(['Synagogues', 'Food'])
   })
 })
 

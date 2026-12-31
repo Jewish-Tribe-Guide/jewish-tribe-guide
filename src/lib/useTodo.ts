@@ -169,17 +169,23 @@ let setupRecheck: ReturnType<typeof setTimeout> | null = null
 onAdminWrite((community, token) => {
   if (!state.data || !state.key.startsWith(`${community}|`)) return
   if (setupRecheck) clearTimeout(setupRecheck)
-  setupRecheck = setTimeout(async () => {
+  setupRecheck = setTimeout(() => {
     setupRecheck = null
-    const key = state.key
-    try {
-      const { setup } = await get<{ setup: SetupState }>(adminApi(token, community), '/api/admin/setup', 'Failed to load the setup.')
-      if (state.key === key) updateTodo((d) => ({ ...d, setup }))
-    } catch {
-      // The count stays as it was; To do reads it again when it opens.
-    }
+    void rereadSetup(token)
   }, SETUP_RECHECK_MS)
 })
+
+/** Reads only the setup again, for the community To do has loaded. */
+export async function rereadSetup(token = state.key.slice(state.key.indexOf('|') + 1)) {
+  const key = state.key
+  if (!state.data) return
+  try {
+    const { setup } = await get<{ setup: SetupState }>(adminApi(token, key.slice(0, key.indexOf('|'))), '/api/admin/setup', 'Failed to load the setup.')
+    if (state.key === key) updateTodo((d) => ({ ...d, setup }))
+  } catch {
+    // It stays as it was; To do reads it again when it opens.
+  }
+}
 
 /** Changes the loaded copy after a decision, so the page and the count
  *  follow it without loading again. */

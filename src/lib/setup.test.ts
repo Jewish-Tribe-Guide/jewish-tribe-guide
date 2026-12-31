@@ -7,20 +7,25 @@ describe('setupSteps', () => {
   // Dec 31 (board W1): the first category became two steps, choosing the
   // categories and adding the places the site found.
   it('a new community has four to do, its categories and places first', () => {
-    expect(setupSteps({ ...NEW, categories: 3, names: ['Synagogues', 'Food', 'Mikvahs'], found: 27 }, '/x/admin').map((s) => [s.name, s.line, s.href, s.done])).toEqual([
-      ['Choose your categories', 'Synagogues, Food and Mikvahs are ready', '/x/admin/setup/categories', false],
-      ['Add places', '27 found for you', '/x/admin/setup/places', false],
+    expect(setupSteps({ ...NEW, categories: 3, found: 27 }, '/x/admin').map((s) => [s.name, s.line, s.href, s.done])).toEqual([
+      ['Choose your categories', '3 categories on', '/x/admin/setup/categories', false],
+      ['Add places', '27 found, ready to add', '/x/admin/setup/places', false],
       ['Your logo', 'At the top of every page', '/x/admin/home', false],
       ['A second admin', 'Someone to share the deciding', '/x/admin/team', false],
     ])
     expect(setupLeft(NEW)).toBe(4)
   })
 
-  it('says it is still looking, and what it has so far', () => {
-    const line = (s: Partial<SetupState>) => setupSteps({ ...NEW, ...s }, '')[1].line
-    expect(line({ finding: true })).toBe('Looking for places')
-    expect(line({ finding: true, found: 4 })).toBe('4 found so far')
+  // The owner, Dec 31, after the first live city: it wasn't clear it was
+  // looking, or when it had finished.
+  it('says it is looking, what it has so far, and that it has finished', () => {
+    const line = (s: Partial<SetupState>) => setupSteps({ ...NEW, city: 'Memphis', ...s }, '')[1].line
+    expect(line({ finding: true })).toBe('Finding places in Memphis')
+    expect(line({ finding: true, found: 6 })).toBe('Finding places in Memphis · 6 so far')
+    expect(line({ looked: true, found: 16 })).toBe('Finished looking · 16 found, ready to add')
+    expect(line({ looked: true })).toBe('Finished looking · Add the first ones')
     expect(line({})).toBe('Add the first ones')
+    expect(setupSteps({ ...NEW, categories: 1 }, '')[0].line).toBe('1 category on')
   })
 
   it('ticks each off by what is saved', () => {
