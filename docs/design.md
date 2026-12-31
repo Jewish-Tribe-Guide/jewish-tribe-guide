@@ -358,13 +358,26 @@ re-read job reads pages that haven't changed (it doesn't).
 ### The plan, kind by kind
 
 **Shuls.**
-1. *Leads:* a web search for the city's shuls, done once when the city
-   is set up. It was the strongest net tried.
-2. *A second opinion:* Google's place, or a directory that speaks for
-   its members.
+1. *Leads:* Google's "synagogue" places around the city, and the
+   directories that speak for their members (the OU's, Young Israel's,
+   Chabad's), asked once when the city is set up.
+2. *Told apart* by the one answer to "which place is this?".
 3. *The gate:* the shul's own site gives davening times (agreed for
    shuls Dec 22). Then it is a draft.
 A shul that is only a lead, with no site of its own, waits unseen.
+
+**The web search is left out for now (Dec 31; the owner left it to Claude:
+"you can decide what's best practice").** It was
+first here because of Dec 28's measure, which was two agents working seven
+minutes each. The search the site can do takes ten seconds and was the
+weakest net in Portland, then in Austin, Omaha and Providence: of 38 shuls
+on those cities' own lists Google and the directories had 35, the search
+22, none of them new. Keeping it would do little harm, since the gate stops
+most of what it gets wrong; it is left out because it would have to be built
+and has found nothing needed yet. What would bring a search back: a real shul with
+times on its own site that the others missed, or a new city's draft that
+looks thin; then the slow, deep kind, not this one. What dropping it costs
+is small minyanim with no building, which people add.
 
 **Where to eat and shop.**
 1. *The city's certifiers,* found two ways: from a register of
@@ -398,7 +411,7 @@ ready." A shelf, kept by the site owner and never shown to a
 community's admin: the register of certifiers and each one's list,
 the directories of shuls, mikvah.org. A new city takes what falls
 inside its area. What can't be gathered ahead is what is asked around
-a point or by a city's name: Google's places, and the web search.
+a point: Google's places.
 
 From a directory only a place's name, address, website and movement are
 kept, never a person's details. The OU's data holds those beside each
@@ -434,8 +447,8 @@ the first real try to set, not guessed here.
 ### Order to build in
 
 Each part measured before it is built, as the readers were.
-1. The shul finder: search, second opinion, gate. Tried on a city not
-   yet seen, with a key made by hand.
+1. The shul finder: Google's places, the directories, the gate. Tried on
+   cities not yet seen, against each city's own published list.
 2. The register of certifiers, gathered and kept; a new city handed
    the ones that cover it.
 3. The shelf for the rest (directories, mikvah.org).
