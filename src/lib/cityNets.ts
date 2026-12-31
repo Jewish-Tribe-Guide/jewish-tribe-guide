@@ -187,8 +187,18 @@ export type MikvahLead = { name: string; address: string; website: string | null
 
 /** mikvah.org's mikvahs in reach. Its cards are asked for by the state in
  *  their address; each one's town is only in its link. */
-export async function mikvahOrgNear(c: City): Promise<MikvahLead[]> {
-  const cards = mikvahOrgCards(await (await read(`${MIKVAH_ORG}/directory/united_states`)).text())
+export async function mikvahOrgNear(c: City, open: (url: string) => Promise<{ body: string } | null>): Promise<MikvahLead[]> {
+  // Asked plainly; one that turns that away (it answered live's servers 403,
+  // Dec 31) is opened as the reader opens any page.
+  const pageOf = (url: string) =>
+    read(url)
+      .then((r) => r.text())
+      .catch(async (err) => {
+        const p = await open(url).catch(() => null)
+        if (!p) throw err
+        return p.body
+      })
+  const cards = mikvahOrgCards(await pageOf(`${MIKVAH_ORG}/directory/united_states`))
   const states = [c.stateName, c.state].filter(Boolean).map((s) => s.toLowerCase().replace(/ /g, '-'))
   const mine = cards.filter((k) => states.includes(k.url.split('/')[5]?.toLowerCase() ?? ''))
   const near = await Promise.all(
@@ -201,7 +211,7 @@ export async function mikvahOrgNear(c: City): Promise<MikvahLead[]> {
   const out: MikvahLead[] = []
   for (const n of near) {
     if (!n) continue
-    const page = await read(n.k.url).then((r) => r.text()).catch(() => null)
+    const page = await pageOf(n.k.url).catch(() => null)
     const p = page ? parseMikvahOrgPage(page, n.k.url) : null
     out.push({ name: p?.name ?? n.k.name, address: p?.address ?? n.k.address, website: p?.website ?? null, url: n.k.url, ...n.at })
   }

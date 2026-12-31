@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 import { createClient } from '@supabase/supabase-js'
 import { TEST_COMMUNITY } from '../scripts/testCommunity.mjs'
 import { openAdmin } from '../e2e/helpers'
@@ -103,4 +103,33 @@ test('Add a place opens Places’ own box, and its way back is Add places', asyn
   await page.screenshot({ path: 'test-results/setup-categories-phone.png' })
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.screenshot({ path: 'test-results/setup-categories.png' })
+})
+
+test('Make your own category: Site’s screen, and Save and Back both return to set-up', async ({ page }) => {
+  const visible = (l: Locator) => l.and(page.locator(':visible'))
+  const label = `E2E Setup Own ${run}`
+  await page.setViewportSize({ width: 1280, height: 900 })
+  try {
+    await openAdmin(page, `${base}/setup/categories`)
+    const own = visible(page.getByRole('button', { name: 'Make your own category' }))
+    await own.click()
+    await expect(page).toHaveURL(/\/setup\/categories\/new$/)
+    await visible(page.getByRole('button', { name: '‹ Choose your categories' })).click()
+    await expect(page).toHaveURL(/\/setup\/categories$/)
+    await own.click()
+    // The browser's own Back, and a reload, land where they should.
+    await expect(page).toHaveURL(/\/setup\/categories\/new$/)
+    await page.goBack()
+    await expect(own).toBeVisible()
+    await page.goForward()
+    await page.reload()
+    await visible(page.getByLabel('Name', { exact: true })).fill(label)
+    await page.screenshot({ path: 'test-results/setup-own.png' })
+    await visible(page.getByRole('button', { name: 'Create category' })).click()
+    await expect(page).toHaveURL(/\/setup\/categories$/)
+    await expect(visible(page.getByRole('switch', { name: label }))).toBeChecked()
+    await page.screenshot({ path: 'test-results/setup-categories-own.png', fullPage: true })
+  } finally {
+    await db().from('category').delete().eq('community_id', TEST_COMMUNITY).eq('plural_label', label)
+  }
 })

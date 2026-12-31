@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({ fillDraft: vi.fn(), findGiven: vi.fn() }))
 vi.mock('server-only', () => ({}))
 vi.mock('./placeDraftRun', async (orig) => ({ ...(await orig<typeof import('./placeDraftRun')>()), fillDraft: m.fillDraft, findGiven: m.findGiven }))
 
-const { draftShul, joinMikvahs, saysHere } = await import('./cityFinder')
+const { draftMikvah, draftShul, joinMikvahs, saysHere } = await import('./cityFinder')
 
 const category = makeCategory({ id: 'shul', pluralLabel: 'Synagogues', detailFields: [{ key: 'minyanim', label: 'Minyanim', type: 'minyanim' }] })
 const where = () => ({ community: makeCommunity({ region: 'Memphis' }), categories: [category], listed: [], waiting: [] })
@@ -91,6 +91,31 @@ describe('saysHere: whether a list is about this city', () => {
   })
   it('a certifier across the country is not', () => {
     expect(saysHere('Establishments in Los Angeles, CA 90035', city, 'Memphis')).toBe(false)
+  })
+})
+
+// Beth Sholom of Memphis's mikvah was found on live and never shown: it is
+// in the shul, so it was taken for the shul, already waiting (Dec 31).
+describe('draftMikvah: one inside a shul', () => {
+  const mikvahs = makeCategory({ id: 'mikvah', pluralLabel: 'Mikvahs' })
+  const lead = { name: 'Beth Test Mikvah', address: '1 Main St, Memphis, TN', website: 'https://bethtest.example/mikvah', url: 'https://bethtest.example/mikvah' }
+  const draft = async (known: { category: string; name: string }) => {
+    m.findGiven.mockReset()
+    m.fillDraft.mockImplementation(async (f: { name: string }) => ({ name: f.name, category: 'mikvah', details: {}, draft: { given: 'x', sources: {}, look: [] } }))
+    // As the real one answers: the guide's own is said first, then Google's place there, the shul.
+    m.findGiven.mockImplementation(async (_g: string, w: { waiting: { id: string; name: string }[] }) =>
+      w.waiting.length ? { ok: false, why: 'waiting', name: w.waiting[0].name, id: w.waiting[0].id } : { ok: true, found: { given: 'x', how: 'name', kind: 'mikvah', category: mikvahs, name: 'Beth Test', address: google.address, phone: '', website: google.website, place: google, home: null } },
+    )
+    const filed: { name: string }[] = []
+    const w = { ...where(), waiting: [{ id: '1', name: known.name, category: known.category }] }
+    const ended = await draftMikvah(lead, w as never, mikvahs, {} as never, async (d) => filed.push(d as { name: string }))
+    return { ended, names: filed.map((f) => f.name) }
+  }
+  it('is a place of its own, by its own name', async () => {
+    expect(await draft({ category: 'shul', name: 'Beth Test' })).toEqual({ ended: 'drafted', names: ['Beth Test Mikvah'] })
+  })
+  it('a mikvah already waiting is still the same one', async () => {
+    expect(await draft({ category: 'mikvah', name: 'Beth Test Mikvah' })).toEqual({ ended: 'listed', names: [] })
   })
 })
 
