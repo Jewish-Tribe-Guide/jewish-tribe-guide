@@ -73,7 +73,7 @@ from item 122, not a new fault.** Resend was not delivering from Dec 10 to
 Dec 30. The Shtiebel's, Mekor Habracha's and BZBI's last ones came on a
 Thursday or Friday (Dec 3, 4 and 10), so their next are due Dec 31 or Jan
 1. All three shuls' times were checked against their own websites on the
-Dec 31 night. **If any of the three is still quiet on Jan 2,** look for its
+Dec 31 night. **BZBI's came Dec 31. If either of the other two is still quiet on Jan 2,** look for its
 email in Resend: an email whose read fails isn't read again.
 
 **The gate for starting step 4, as the design words it** ("a clean second
@@ -98,6 +98,21 @@ tables, read only):
 - **KCL's.** Moved Dec 29. Read at 15:15 UTC: 206 names, 4 of the guide's
   places confirmed, one row left out (a school's kitchen), nothing filed.
   Dec 30's night: unchanged, no error, nothing filed.
+- **Dec 31's night, all three (read from live, Dec 31).** The run finished
+  in under two minutes: 64 of 64 checked, 3 not working at the time. Each list was read
+  again from scratch, the first time without anyone pressing a button:
+  Keystone-K's 45 rows, 37 confirmed; Mekor's 76, 25 confirmed; KCL's 206,
+  4 confirmed. No differences, no cards. Nothing in it reopens step 2 or 3.
+  PR 570 (shul times) was merged after the run, so its first night is Jan 1.
+- **Also from that night.** BZBI's newsletter arrived Dec 31, 13:03 UTC, was
+  read, and filed a card. **The card has one wrong line:** the email says
+  the New Year's Day minyan is at 9:00 on Zoom, and the card has that and
+  the usual 7:45 too. A one-day change should replace the usual time that
+  day. Seen, not fixed. **Mikveh Israel disagrees with itself** about
+  Friday, Jan 1: its homepage says 4:25, its calendar 4:30. The site shows
+  4:25 and nothing tells an admin the two differ. Seen, not fixed.
+  The look-again job's one try, the Elkins Park eruv's website, failed;
+  why isn't known (the reason is only in Vercel's log).
 - **Philly's desk through it:** seven cards since Dec 28, six from shul
   pages and one from Keystone-K's list. Two were wrong and turned down
   (Mekor Habracha's summer times, on Dec 28's morning run); none filed
@@ -108,8 +123,8 @@ more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
 "are these all patches or do you think these are the right things to
 do?", then "would be really nice if you could ask these questions
 instead of me", and of the bar, "Whatever bar you think makes sense".
-**Next:** step 4, finding. PRs 568 and 569 are merged; PR 570 (shul times)
-is open.
+**Next:** step 4, finding. PRs 568, 569 and 570 (shul times) are
+merged.
 
 **Shul times, the same treatment (Dec 31, on `claude/time-rules`; the
 owner: "Yes, do it").** A Baltimore shul's sheet showed 4:15 and 4:40 AM
