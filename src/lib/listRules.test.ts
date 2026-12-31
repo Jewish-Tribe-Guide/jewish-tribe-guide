@@ -32,6 +32,12 @@ describe('rule 2: a draft is the place its list means, or the admin is asked', (
     const agrees = draft()
     expect(heldToRules({ name: 'Made-up Grill', address: '4 Oak Ave' }, agrees, food, LIST)).toBe(agrees)
   })
+  // Queens's list, Dec 31: a caterer with the list's phone, at an address across the neighbourhood from the list's.
+  it('says when the phone agrees and the address doesn’t; a few doors along is one building', () => {
+    const d = draft()
+    expect(heldToRules({ name: 'Made-up Grill', address: '900 Pine Street', phone: '215-555-0100' }, d, food, LIST).draft.look).toEqual([{ key: 'address', label: 'Address', why: 'Its list gives another: 900 Pine Street', kind: 'doubt' }])
+    expect(heldToRules({ name: 'Made-up Grill', address: '8 Oak Ave', phone: '215-555-0100' }, d, food, LIST)).toBe(d)
+  })
   it('never keeps its list’s own page as its website', () => {
     const d = draft({ details: { website: 'https://www.vaad.example/list' }, draft: { given: LIST, sources: { website: { from: 'site' } }, look: [] } } as never)
     expect(heldToRules({ name: 'Made-up Grill', address: '4 Oak Ave' }, d, food, LIST).details.website).toBeUndefined()

@@ -97,7 +97,7 @@ export type KnownPlace = { id: string; name: string; placeId?: string | null; we
 export type FindAnswer =
   | { ok: true; found: FoundPlace }
   | { ok: false; why: 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-ask'; name?: string }
-  | { ok: false; why: 'listed' | 'waiting'; name: string; id: string }
+  | { ok: false; why: 'listed' | 'waiting'; name: string; id: string; /** Google's place it was found to be. */ placeId?: string }
   /** What it is couldn't be told: the admin says which page. */
   | { ok: false; why: 'which-page'; name: string }
   /** Not one place: a calendar of events, or a list of places (its page,
@@ -309,7 +309,7 @@ export async function findGiven(
   const have = where.listed.find(same)
   if (have) return { ok: false, why: 'listed', name: have.name, id: have.id }
   const queued = where.waiting.find(same)
-  if (queued) return { ok: false, why: 'waiting', name: queued.name, id: queued.id }
+  if (queued) return { ok: false, why: 'waiting', name: queued.name, id: queued.id, ...(place?.placeId ? { placeId: place.placeId } : {}) }
 
   const picked = where.page ? where.categories.find((c) => c.id === where.page) : null
   const pickedKind = picked ? kindOfPage(picked) : null

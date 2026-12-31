@@ -8,7 +8,7 @@ import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import { heldToRules, type Row } from './listRules'
-import { samePlace } from './placeIdentity'
+import { samePlace, wholeName } from './placeIdentity'
 import { sameSpot } from './placeMatch'
 import type { ListRead, ListedPlace } from './placeListRead'
 import { namesCertifiers } from './placeListWatch'
@@ -51,6 +51,11 @@ export async function draftList(
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
   // A list that names a certifier for its places: a row with none read is given none.
   const named = namesCertifiers(read.places)
+  // One body named on most of its rows is the list's own, under a name or a
+  // symbol of its own ("K-COR", the Council of Orthodox Rabbis of Greater
+  // Detroit's); one on a row or two may be another's, and is asked about.
+  const agencies = read.places.map((p) => wholeName(p.agency ?? '')).filter(Boolean)
+  const itself = !named && agencies.length * 2 > read.places.length
   const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: read.whole }
   // A list of places a certifier names goes on a page with a hechsher: a
   // bakery or a grocery on it is still one of its places. Where the page
@@ -89,6 +94,18 @@ export async function draftList(
     count.notFound++
     count.notFoundNames.push(p.name)
   }
+  // One place under two rows is one draft. Said when the rows' own words don't
+  // make them one: a store and a counter in it that Google has as one place;
+  // and a row of its own taken for another's place is not found, by name
+  // (listRules.ts, rule 1). Both ways a row is found to be filed already come
+  // here: Queens's list lost a restaurant's second branch by the other one.
+  const joined = (p: ListedPlace, twin: (typeof filed)[number], placeId: string | null) => {
+    const oneRow = !!twin.row && samePlace({ name: p.name, address: p.address }, { name: twin.row.name, address: twin.row.address })
+    if (!oneRow && (!placeId || placeId !== twin.placeId)) return missed(p)
+    if (!oneRow) count.together = [...(count.together ?? []), `${p.name.trim()} (with ${twin.name})`]
+    count.waiting++
+    ended(p)
+  }
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) {
       count.notReachedNames = [...(count.notReachedNames ?? []), p.name]
@@ -99,6 +116,8 @@ export async function draftList(
     const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, listUrl: list.url, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
     if (!got || !got.ok) {
       if (got?.why !== 'listed' && got?.why !== 'waiting') return missed(p)
+      const twin = filed.find((k) => k.id === got.id)
+      if (twin) return joined(p, twin, got.placeId ?? null)
       count[got.why]++
       return ended(p)
     }
@@ -118,7 +137,7 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(kinds(p).length ? { foodTypes: kinds(p) } : {}), ...(listEntry(p.name, pageText, listed, p.address) ? { entry: listEntry(p.name, pageText, listed, p.address) } : {}), ...(p.notes?.trim() ? { status: p.notes.trim() } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
+      fromList: { who: itself ? list.who : p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(kinds(p).length ? { foodTypes: kinds(p) } : {}), ...(listEntry(p.name, pageText, listed, p.address) ? { entry: listEntry(p.name, pageText, listed, p.address) } : {}), ...(p.notes?.trim() ? { status: p.notes.trim() } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec
@@ -127,16 +146,7 @@ export async function draftList(
     // address, were one draft (Washington's Sunflower Bakery was lost).
     const mine: KnownPlace = { id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website, address: found.place?.address ?? p.address ?? null, phone: found.place?.phone ?? p.phone ?? null }
     const twin = filed.find((k) => samePlace(mine, k))
-    // One place under two rows is one draft. Said when the rows' own words
-    // don't make them one: a store and a counter in it that Google has as one
-    // place, or a shop taken for its neighbour (listRules.ts, rule 1).
-    if (twin) {
-      const oneRow = !!twin.row && samePlace({ name: p.name, address: p.address }, { name: twin.row.name, address: twin.row.address })
-      if (!oneRow && (!mine.placeId || mine.placeId !== twin.placeId)) return missed(p)
-      if (!oneRow) count.together = [...(count.together ?? []), `${p.name.trim()} (with ${twin.name})`]
-      count.waiting++
-      return ended(p)
-    }
+    if (twin) return joined(p, twin, mine.placeId ?? null)
     filed.push({ ...mine, row: p })
     // Past the quick mark its own site isn't read: the reach opens nothing.
     const quick = now() > opts.quickAfter
@@ -161,7 +171,7 @@ function unreadSaid(d: DraftSubmission): DraftSubmission {
   return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
 }
 
-const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical|rabbis|rabbinate|beis din|beth din|hechsher|supervision)\b/i
+const SAYS_CERTIFIER = /\b(?:va['’‘]?ad|kosher|kashru[st]h?|kashrus|rabbinical|rabbis|rabbinate|beis din|beth din|hechsher|supervision)\b/i
 
 /** The page a certifier's places go on, with that certifier among its
  *  hechsher's choices: added when it isn't one already. A community giving

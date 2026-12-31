@@ -99,7 +99,7 @@ describe('finding what was given', () => {
 
   it('a place the guide has, or one waiting in To do, isn’t drafted again', async () => {
     expect(await findGiven('Made-up Shul', { ...where, listed: [{ id: 'l1', name: 'Made-up Shul', placeId: 'p-shul' }] }, reach({ places: [shul] }))).toEqual({ ok: false, why: 'listed', name: 'Made-up Shul', id: 'l1' })
-    expect(await findGiven('Made-up Shul', { ...where, waiting: [{ id: 's1', name: 'Made-up Shul (sent)', website: 'http://madeupshul.example' }] }, reach({ places: [shul] }))).toEqual({ ok: false, why: 'waiting', name: 'Made-up Shul (sent)', id: 's1' })
+    expect(await findGiven('Made-up Shul', { ...where, waiting: [{ id: 's1', name: 'Made-up Shul (sent)', website: 'http://madeupshul.example' }] }, reach({ places: [shul] }))).toMatchObject({ ok: false, why: 'waiting', name: 'Made-up Shul (sent)', id: 's1' })
   })
 
   it('what it is can’t be told: the admin is asked which page, and their pick is taken', async () => {

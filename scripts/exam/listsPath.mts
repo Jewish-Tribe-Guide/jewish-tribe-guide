@@ -129,7 +129,7 @@ async function run(c: Case) {
     const q = front(d)
     if (!k && !q.some((l) => l.key === 'place' || l.key === 'kind')) { wrong++; say.push(`WRONG, on no key: ${d.name}, ${d.address}`) }
     else if (k?.is === 'out' && !q.some((l) => l.key === 'kind')) { wrong++; say.push(`WRONG, not somewhere to go: ${d.name}`) }
-    if (k?.street && apart(k.street, d.address) && !q.some((l) => l.key === 'place')) { wrongPlace++; say.push(`WRONG PLACE: ${k.name}, ${k.street} → ${d.name}, ${d.address}`) }
+    if (k?.street && apart(k.street, d.address) && !q.some((l) => l.key === 'place' || l.key === 'address')) { wrongPlace++; say.push(`WRONG PLACE: ${k.name}, ${k.street} → ${d.name}, ${d.address}`) }
     if (k?.is === 'cond') {
       conds++
       if (!saysItsCondition({ all_kosher: false, notes: '' }, d, categories.find((x) => x.id === d.category)!)) { dropped++; say.push(`CONDITION DROPPED: ${d.name} | list: ${entry(d).slice(0, 120)}`) }

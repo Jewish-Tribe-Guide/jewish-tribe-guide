@@ -163,6 +163,29 @@ describe('a list given: each place on it, drafted', () => {
     expect(filed.map((d) => [d.name, d.details.website])).toEqual([['Made-up Butcher', undefined]])
   })
 
+  // Queens, Dec 31: a restaurant's Roslyn branch, not on Maps under its name, was taken for its Great Neck one and lost.
+  it('a branch found only by its site isn’t quietly another branch’s draft', async () => {
+    const neck = g('1', 'Colby Restaurant', { address: '75 Elm Plaza, Made-up City, PA 19000, USA' })
+    const rows = [{ name: 'Colby Restaurant- Elmtown', address: '75 Elm Plaza' }, { name: 'Colby Restaurant- Oakville', address: 'The Intervale' }]
+    const search = vi.fn(async (q: string) => (q.includes('Elm Plaza') ? [{ placeId: '1', name: 'Colby Restaurant', address: neck.address! }] : []))
+    const site = { url: 'https://colby.example/', body: '<title>Colby Restaurant</title><p>Colby Restaurant- Oakville, Intervale</p>' }
+    const count = await draftList(list, base, reach([neck], rows, { search, findSite: vi.fn(async () => site.url), open: vi.fn(async () => site) } as never), { ...forever, file: async () => {} })
+    // Whichever is found first is drafted; the other is said by name.
+    expect([count.drafted, count.notFoundNames.length]).toEqual([1, 1])
+  })
+
+  // Detroit, Dec 31: a list that writes its own symbol on most rows; Columbus: another body's on one.
+  it('the one body a list names on most rows is its own; one on a single row is asked about', async () => {
+    const run = async (rows: ListRead['places']) => {
+      const filed: DraftSubmission[] = []
+      await draftList(list, base, reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill'), g('3', 'Made-up Deli')], rows), { ...forever, file: async (x) => void filed.push(x) })
+      return Object.fromEntries(filed.map((x) => [x.name, x.details.kosherCert]))
+    }
+    const at = [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St' }, { name: 'Made-up Deli', address: '3 Elm St' }]
+    expect(await run([{ ...at[0], agency: 'M-UV' }, { ...at[1], agency: 'M-UV' }, at[2]])).toEqual({ 'Made-up Bakery': 'Made-up Vaad', 'Made-up Grill': 'Made-up Vaad', 'Made-up Deli': 'Made-up Vaad' })
+    expect(await run([{ ...at[0], agency: 'KXX' }, at[1], at[2]])).toEqual({ 'Made-up Bakery': undefined, 'Made-up Grill': 'Made-up Vaad', 'Made-up Deli': 'Made-up Vaad' })
+  })
+
   // The Bay Area and Detroit, Dec 31: a market folded into the deli inside it, and a store into its pizza counter, with nothing said.
   it('two rows that become one draft are said, unless they are one row written twice', async () => {
     const store = g('1', 'Grove One Stop', { address: '5 Elm St, Made-up City, PA 19000, USA', phone: '(215) 555-0100' })
@@ -273,6 +296,7 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
     expect(withCertifier([food], 'Elmtown Kashrus')[0]?.added).toBe('Elmtown Kashrus')
     // Detroit's (Dec 31), whose 26 places were drafted with no certifier.
     expect(withCertifier([food], 'Council of Orthodox Rabbis of Greater Elmtown')[0]?.added).toBe('Council of Orthodox Rabbis of Greater Elmtown')
+    expect(withCertifier([food], "Elmtown Va'ad")[0]?.added).toBe("Elmtown Va'ad")
     expect(withCertifier([food], 'Jewish Federation of Greater Elmtown')).toEqual([])
     expect(withCertifier([food], 'GoDaddy')).toEqual([])
     expect(withCertifier([food], '')).toEqual([])

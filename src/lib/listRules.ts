@@ -3,7 +3,7 @@ import { draftFieldsOf } from './placeDraft'
 import type { DraftSubmission } from './placeDraftRun'
 import { hostOf, samePlace, wholeName } from './placeIdentity'
 import type { ListedPlace } from './placeListRead'
-import { sameSpot, streetNumber } from './placeMatch'
+import { doorsOff, sameSpot, streetNumber } from './placeMatch'
 
 // ── The three rules a list is held to (docs/design.md, Dec 31) ─────────────
 // Kept by the site every time it reads one, whatever the steps before did:
@@ -21,6 +21,9 @@ export type Row = { name: string; address?: string | null; phone?: string | null
 
 /** Two addresses that can't be one place's. */
 const apart = (a?: string | null, b?: string | null) => !!streetNumber(a ?? '') && !!streetNumber(b ?? '') && !sameSpot(a ?? '', b ?? '')
+
+/** One building numbered two ways: a few doors along one street. */
+const oneBuilding = (a?: string | null, b?: string | null) => doorsOff(a ?? '', b ?? '') !== null || doorsOff(b ?? '', a ?? '') !== null
 
 /** One row of a list is another: the same name, or one place's by the site's
  *  one answer, and never two street numbers. */
@@ -62,6 +65,8 @@ export function saysItsCondition(row: Pick<ListedPlace, 'all_kosher' | 'notes'>,
 export function heldToRules(row: ListedPlace, draft: DraftSubmission, category: CategoryConfig, listUrl: string): DraftSubmission {
   const look = [...draft.draft.look]
   if (!atItsListsPlace(row, draft) && !asks(draft, 'place')) look.unshift({ key: 'place', label: 'Google Maps', why: `Its list says ${[row.name.trim(), row.address?.trim(), row.phone?.trim()].filter(Boolean).join(', ')}. Is this the place?`, kind: 'doubt' })
+  // The same phone at another address: it moved, or one of the two is wrong.
+  else if (apart(row.address, draft.address) && !oneBuilding(row.address, draft.address) && !asks(draft, 'place') && !asks(draft, 'address')) look.push({ key: 'address', label: 'Address', why: `Its list gives another: ${row.address!.trim()}`, kind: 'doubt' })
   const cert = draftFieldsOf(category).hechsher
   if (cert && !saysItsCondition(row, draft, category)) look.push({ key: cert.key, label: cert.label, why: `Its list adds: ${row.not_kosher?.trim() || row.notes?.trim() || 'not all of it is certified'}`, kind: 'doubt' })
   // And never its list's own page as its website.
