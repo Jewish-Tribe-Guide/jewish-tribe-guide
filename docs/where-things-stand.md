@@ -13,20 +13,34 @@ behind the open list followed it, so this file is the open list and what's
 decided. Look there for why something
 was built the way it was; this file is what's open.
 
-## Which design step we are on (checked Dec 30, 2026)
+## Which design step we are on (checked Dec 30, 2026; corrected that night)
 
-**Step 4, finding. Its gate is met.** The steps are `docs/design.md`'s
-six, in its order. Each line is what was checked on Dec 30, from live
-(read only), from GitHub and from the code, not from memory.
+**Step 1 is done. Steps 2 and 3 are not, by their own finish lines.
+Step 4 has had one measure and waits until they are closed.**
 
-| Step | Where it stands | What was checked |
-| --- | --- | --- |
-| 1. Places, once | **Done for the Add box and lists.** One left over. | `src/lib/placeIdentity.ts` is what the Add box, a list's draft and a list's nightly read ask. Its own note says Refuah's hospital match still asks its own way; not looked at further. |
-| 2. Day 1 on shuls, food and mikvahs | **Proven, by the design's own test.** Two things left open, below. | Live: all three of Philly's certifier lists are on the one list reader (Keystone-K since Dec 26, Mekor's and KCL's since Dec 29, about 15:15 UTC). The Dec 30 night finished in 62 seconds, 64 of 64 watches, none of the three with an error, nothing filed by any. Second cities: Memphis and Washington, Dec 26 and 27, on dev. |
-| 3. Every fact carries who said so, and when | **Parts 1 and 2 done and merged. Part 3 not built.** | Part 2 is PR 564, merged Dec 30. Part 3 (saying what isn't known) is a screen for the site owner. Live's count of facts has not been run again since the merge. |
-| 4. Finding | **Started Dec 30.** The shul finder measured on one untuned city (Portland, Oregon); nothing built into the site. | See "Design step 4, the shul finder's first measure" below: the web search was the weakest net there, Google's places and the directories the strongest. |
-| 5. Trust earned | Not started. | Nothing built. How long a witness must be right is not set. |
-| 6. The other readers (events, menus, eruv) | Not started as a step. | Events has an exam (Dec 25). Menus are switched off for Philly on live. |
+The first version of this table called step 2 "proven" and step 3 "done"
+because the gate the design sets for starting step 4 was met. The owner,
+the same night: "we're on step 4 but actually haven't finished any step".
+That was right: a step is done by its own "Done when" line in
+`docs/design.md`, not by whether the next may start. It also listed
+Refuah's hospital matching as holding step 1 open, from a note in the
+code; step 1's finish line doesn't name hospitals, and that matching (by
+map position and a telling word of the name, measured on 24 hospitals
+Dec 23) stays as it is. Each row now says how it was checked.
+
+| Step | Its finish line | Done? | How it was checked, Dec 30 |
+| --- | --- | --- | --- |
+| 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done** | Read in the code: the Add box (`placeDraftRun.ts`), a list's draft (`placeListDraft.ts`) and a list's nightly read (`placeListWatch.ts`) all ask `samePlace` in `placeIdentity.ts`; its first rule is Google's own identity, and Google's nightly check goes by the identity kept on the place and matches nothing itself. Its ten tests pass, the spelling and street-number mismatches among them. Not rerun: the Dec 25 comparison on Keystone-K's list. |
+| 2. Day 1 on shuls, food and mikvahs | A city nobody tuned for passes: every place lands right, shuls and mikvahs get the times and hours their sites post, a certifier's list comes through with nothing wrong, Philly's desk quiet | **Not done** | From the tracker's record of Memphis and Washington (Dec 26 to 27), not rerun: Washington's list had seven faults, fixed on that city, so no list has been clean on a city's first try; a mikvah's hours were read in neither. Philly's side is met, checked on live (below). **Closes with:** one fresh city that has a certifier's list, run once and read; and the owner's word on whether a mikvah's hours kept inside an app or a nightly sheet are in or out of Day 1. |
+| 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done** | The count was run on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%), the same as before part 2. The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The first half can't be shown yet: part 2 was merged Dec 30 at 17:09 UTC and no night has run since, and the count doesn't yet pick out facts written after the build. **Closes with:** a night's run, and the count telling those facts apart. Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
+| 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
+| 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
+| 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
+
+**The gate for starting step 4, as the design words it** ("a clean second
+night for Keystone-K's list, and Mekor's and KCL's lists moved", and step
+3's second part merged) **is met**, checked on live and on GitHub. That
+allowed step 4 to start. It does not make step 2 or 3 done.
 
 **The three lists on live, night by night** (the `watch` and `job_run`
 tables, read only):
@@ -50,30 +64,11 @@ tables, read only):
   (Mekor Habracha's summer times, on Dec 28's morning run); none filed
   after that run was turned down.
 
-**What step 2 leaves open, said plainly.** The design's test for
-"Day 1 is proven" is the one it gives with step 3: "a clean second
-night for Keystone-K's list, and Mekor's and KCL's lists moved". That
-is met. Its fuller line for step 2 also asks that a second city get
-"the times and hours their sites post" and that a list come through
-"with nothing wrong". Two things there are short, and neither blocks
-step 4:
-
-1. **A mikvah's hours were read in neither second city.** Memphis's
-   are inside an app that only opens from the site's own first page;
-   Washington's are on a sheet of hours night by night. Both are in the
-   tracker as things to build, not built.
-2. **Washington's list came through clean only after seven faults found
-   on it were fixed**, so no city has yet had a list come through clean
-   the first time it was seen. A produce distributor is still drafted
-   as a place to eat on some readings.
-
-**Next:** the owner's word on what the shul finder's first measure found
-(whether a city's leads come from Google's places and the directories
-first, with the web search as one more net), and a key made by hand for
-Portland from its Federation's directory, which Claude's reader is told
-not to page through. Then the measure on a second city. The screen where a new city's first
-drafts arrive is drawn (the W boards) and is not to be built before the
-owner says so.
+**Next, in order (Claude's recommendation; the owner has not yet said
+yes):** close step 3 (a night's run, then the count), then step 2 (one
+fresh city with a list; the owner's word on mikvah hours), and only then
+go on with step 4. Today's Portland measure stands until then. Nothing
+else is started in between.
 
 ## Start here (written Dec 25, at the end of a very long session)
 
