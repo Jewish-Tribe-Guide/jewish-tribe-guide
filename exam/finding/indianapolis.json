@@ -1,0 +1,48 @@
+{
+ "city": "Indianapolis, Indiana",
+ "source": "https://jewishindianapolis.org/new-to-indy",
+ "written": "2026-12-31, before the finder was run on it",
+ "note": "The page is the Federation's, with others checked against it.",
+ "shuls": [
+  {
+   "name": "Congregation B'nai Torah",
+   "address": "",
+   "website": "btorahindy.org"
+  },
+  {
+   "name": "Congregation Beth-El Zedeck",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Etz Chaim Sephardic Congregation",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Congregation Shaarey Tefilla",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Congregation Beth Shalom",
+   "address": "",
+   "website": "bethshalomindy.org"
+  },
+  {
+   "name": "Indianapolis Hebrew Congregation",
+   "address": "",
+   "website": "ihcindy.org"
+  },
+  {
+   "name": "Lubavitch of Indiana",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Chabad of Fishers-Noblesville",
+   "address": "",
+   "website": ""
+  }
+ ]
+}

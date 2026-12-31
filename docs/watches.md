@@ -187,6 +187,11 @@ as admins add their own.
 
 ## A new community's first night
 
+Since Dec 31 making a community starts the finder (`cityFinder.ts`): shuls,
+food from a certifier's or shul's kosher page, mikvahs and Refuah's
+hospitals are drafted into set-up's "Add places", and a kosher page it read
+is kept as a list. None of it is on the guide until the admin adds it.
+
 What a city we've never seen would get, if its admin pastes in shuls,
 food and mikvahs from the templates:
 

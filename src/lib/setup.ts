@@ -13,6 +13,8 @@
 // own address from the start. The board's "Kosher lists
 // to watch" is still left out: a new community has no way to add one yet.
 
+import { listLine } from './readyMade'
+
 /** What's saved, as GET /api/admin/setup reads it. */
 export type SetupState = {
   /** The header has a logo. */
@@ -22,21 +24,45 @@ export type SetupState = {
   /** Categories, and places on the site in any of them. */
   categories: number
   places: number
+  /** Done was pressed on Choose your categories. */
+  chosen?: boolean
+  /** Places the finder found, waiting in Add places (citySetup.ts). */
+  found?: number
+  /** It is still looking. */
+  finding?: boolean
+  /** The categories that are on, by name. */
+  names?: string[]
 }
 
 export type SetupStep = { key: string; name: string; line: string; href: string; done: boolean }
 
+function foundLine(s: SetupState): string {
+  if (s.finding) return s.found ? `${s.found} found so far` : 'Looking for places'
+  return s.found ? `${s.found} found for you` : 'Add the first ones'
+}
+
+// Dec 31 (boards W1-W5): "Your first category" became two. Categories are
+// chosen from the ready-made ones, and what the site found for the city
+// waits in Add places, with adding your own.
 export function setupSteps(s: SetupState, base: string): SetupStep[] {
+  const names = s.names ?? []
   return [
-    { key: 'logo', name: 'Your logo', line: 'At the top of every page', href: `${base}/home`, done: s.logo },
     {
-      key: 'category',
-      name: 'Your first category',
-      line: s.categories === 0 ? 'Pick a kind, then add its places' : 'Add its places',
-      // Made but empty: its places are added from Places.
-      href: s.categories === 0 ? `${base}/categories/cat:new` : `${base}/places`,
-      done: s.categories > 0 && s.places > 0,
+      key: 'categories',
+      name: 'Choose your categories',
+      line: names.length ? `${listLine(names)} ${names.length === 1 ? 'is' : 'are'} ready` : 'What your guide lists',
+      href: `${base}/setup/categories`,
+      // One with places in it has its categories, whoever chose them.
+      done: s.categories > 0 && (!!s.chosen || s.places > 0),
     },
+    {
+      key: 'places',
+      name: 'Add places',
+      line: foundLine(s),
+      href: `${base}/setup/places`,
+      done: s.places > 0 && !s.found && !s.finding,
+    },
+    { key: 'logo', name: 'Your logo', line: 'At the top of every page', href: `${base}/home`, done: s.logo },
     { key: 'admins', name: 'A second admin', line: 'Someone to share the deciding', href: `${base}/team`, done: s.admins >= 2 },
   ]
 }

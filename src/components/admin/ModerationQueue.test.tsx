@@ -642,26 +642,20 @@ describe('ModerationQueue — Set up your guide', () => {
     })
   }
 
-  it('lists the three, ticks the ones saved, and says nothing else is waiting', async () => {
+  it('lists the four, ticks the ones saved, and says nothing else is waiting', async () => {
     renderWithSetup(SETUP)
     const box = await screen.findByRole('region', { name: 'Set up your guide' })
-    expect(within(box).getByText('2 of 3 done')).toBeInTheDocument()
+    expect(within(box).getByText('2 of 4 done')).toBeInTheDocument()
     const rows = within(box).getAllByRole('link')
     expect(rows.map((r) => [r.textContent, r.getAttribute('data-done')])).toEqual([
+      ['Choose your categoriesWhat your guide lists', 'false'],
+      ['Add placesAdd the first ones', 'false'],
       ['Your logoDone', 'true'],
-      ['Your first categoryPick a kind, then add its places', 'false'],
       ['A second adminDone', 'true'],
     ])
-    expect(rows.map((r) => r.getAttribute('href')!.replace(/^.*\/admin/, ''))).toEqual(['/home', '/categories/cat:new', '/team'])
+    expect(rows.map((r) => r.getAttribute('href')!.replace(/^.*\/admin/, ''))).toEqual(['/setup/categories', '/setup/places', '/home', '/team'])
     expect(screen.getByText('Nothing else to do.')).toBeInTheDocument()
     expect(screen.queryByText('Nothing to do')).toBeNull()
-  })
-
-  it('a category with no places yet sends you to add them', async () => {
-    renderWithSetup({ ...SETUP, categories: 1 })
-    const row = await screen.findByRole('link', { name: /Your first category/ })
-    expect(row).toHaveTextContent('Add its places')
-    expect(row.getAttribute('href')).toMatch(/\/admin\/places$/)
   })
 
   // The Searches page opens from Reports, Feedback from the nav.

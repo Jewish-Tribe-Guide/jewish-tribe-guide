@@ -205,6 +205,7 @@ export async function runPlaceListWatch(
     now = Date.now,
     apiKey = process.env.OPENAI_API_KEY,
     reach: given,
+    unhurried = false,
   }: {
     /** The list just given, or Check now: read by the AI whether or not
      *  the page changed, and its new places' own sites read too. */
@@ -212,6 +213,10 @@ export async function runPlaceListWatch(
     now?: () => number
     apiKey?: string
     reach?: Partial<ListRunReach>
+    /** Every place read in full, its own site too, and those there is no
+     *  time for left to the next run: a new city's finder, which runs again
+     *  until none is left (cityFinder.ts). */
+    unhurried?: boolean
   } = {},
 ): Promise<WatchOutcome> {
   const reach = { ...realReach(apiKey, budget, full), ...given }
@@ -302,7 +307,7 @@ export async function runPlaceListWatch(
           { who, url, page },
           { community: guide.community, categories: guide.categories, listed, waiting },
           { ...drafting, readList: async () => ({ ...read, places: tonight }) },
-          { now, quickAfter: full ? started + FULL_QUICK_MS : 0, stopAfter: started + (full ? FULL_STOP_MS : NIGHT_STOP_MS), file: (d) => reach.fileNew(community, d) },
+          { now, quickAfter: unhurried ? Infinity : full ? started + FULL_QUICK_MS : 0, stopAfter: started + (full ? FULL_STOP_MS : NIGHT_STOP_MS), file: (d) => reach.fileNew(community, d) },
         )
       } finally {
         await drafting.close?.().catch(() => {})

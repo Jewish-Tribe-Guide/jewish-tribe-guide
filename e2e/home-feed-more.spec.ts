@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { defaultCommunity, needs, ready } from './helpers'
 import { onDay } from './fixedDays'
+import { FEED_LIMITS } from '../src/lib/homeFeed'
 
 // The computer home's middle ends with one button, Show more, which brings
 // ten more rows in under the ones there (the owner, Dec 28: "it just opens
@@ -18,6 +19,11 @@ test('Show more brings ten more rows in place, and Back from a place keeps them'
   await ready(page)
   const rows = page.getByTestId('feed-post')
   await expect(page.getByTestId('feed-end')).toBeVisible()
+  // The feed draws before the day's minyanim are known: those at a set
+  // time come first, those by sunset once the zmanim load. Counted before
+  // its four were in, Show more was blamed for the rest: 13 rows, 6 runs
+  // in 30 (Dec 31).
+  await expect(page.locator('[data-testid="feed-post"][data-kind="minyan"]')).toHaveCount(FEED_LIMITS.minyan)
   const first = await rows.count()
   const more = page.getByRole('button', { name: 'Show more' })
   needs((await more.count()) > 0 || null, 'more places open on a Tuesday midday than the feed’s first rows')

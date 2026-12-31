@@ -24,6 +24,8 @@ import { cronAuthorized } from '@/lib/cronAuth'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { runWatches } from '@/lib/watchesRun'
 import { cronHeartbeat } from '@/lib/cronHeartbeat'
+import { siteCallHeaders, startFinding } from '@/lib/cityFinderStart'
+import { unfinishedFindings } from '@/lib/citySetupStore'
 
 export const maxDuration = 300
 
@@ -38,10 +40,11 @@ async function communitySlugs(): Promise<string[]> {
 
 /** Starts each community's run, as a call of its own. */
 async function startEach(req: NextRequest): Promise<NextResponse> {
-  const headers: Record<string, string> = {}
-  if (process.env.CRON_SECRET) headers.authorization = `Bearer ${process.env.CRON_SECRET}`
-  // Set by Vercel when its deployment protection lets automation through.
-  if (process.env.VERCEL_AUTOMATION_BYPASS_SECRET) headers['x-vercel-protection-bypass'] = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+  const headers = siteCallHeaders()
+  // A new community whose finder was cut off partway is taken up again.
+  await unfinishedFindings()
+    .then((slugs) => Promise.all(slugs.map((slug) => startFinding(req.nextUrl.origin, slug))))
+    .catch((err) => reportServerError('[cron/watches] couldn’t take up a new community’s finding:', err))
   const communities = await Promise.all(
     (await communitySlugs()).map(async (slug) => {
       const url = new URL('/api/cron/watches', req.nextUrl.origin)

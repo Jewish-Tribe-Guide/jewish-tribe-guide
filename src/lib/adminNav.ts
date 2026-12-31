@@ -143,6 +143,8 @@ export function adminTabs(community: string, isSuperAdmin: boolean): AdminTabLin
 // /site is Site on a phone: a list of its screens (board 21), and Site's
 // own tab there.
 const TAB_ALSO_COVERS: Partial<Record<AdminTab, string[]>> = {
+  // Set-up's screens open from To do's card (Dec 31).
+  queue: ['/setup'],
   places: ['/watches'],
   metrics: ['/history', '/searches', '/changes'],
   home: ['/site'],
@@ -164,8 +166,8 @@ export function adminNavPosition(
   const under = (path: string) => pathname === path || pathname.startsWith(`${path}/`)
   for (const a of adminAreas(community, isSuperAdmin)) {
     for (const t of a.tabs) {
-      const paths = t.href === base ? [] : [t.href, ...(TAB_ALSO_COVERS[t.tab] ?? []).map((p) => `${base}${p}`)]
-      if (t.href === base ? pathname === base : paths.some(under)) return { area: a.area, tab: t.tab }
+      const also = (TAB_ALSO_COVERS[t.tab] ?? []).map((p) => `${base}${p}`)
+      if (t.href === base ? pathname === base || also.some(under) : [t.href, ...also].some(under)) return { area: a.area, tab: t.tab }
     }
   }
   return null

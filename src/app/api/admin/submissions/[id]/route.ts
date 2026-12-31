@@ -1,18 +1,13 @@
 import { reportServerError } from '@/lib/serverError'
 import { runWalkRoutesAfterChange } from '@/lib/walkRouteJob'
-import { revalidateTag } from 'next/cache'
 import { after, type NextRequest } from 'next/server'
-import { TAGS } from '@/lib/cacheTags'
 import { adminWrite, unchanged } from '@/lib/adminRoute'
 import { approveSubmission, decidePart, rejectSubmission, ReviewEditError } from '@/lib/submissionStore'
 import { sendDecisionEmail } from '@/lib/confirmationEmail'
-import { sendReviewActionNotification, sendStatusChangeDigest } from '@/lib/email'
-import { loadSyncableListing, syncOneListing } from '@/lib/syncListing'
+import { sendReviewActionNotification } from '@/lib/email'
 import { getResourceRowById } from '@/lib/resourceStore'
 import { getCategoryById } from '@/lib/categoryStore'
-import { keepPagesRead, pageBaseline } from '@/lib/hoursJobRun'
-import { readDraft } from '@/lib/placeDraft'
-import { websiteKeyOf } from '@/lib/googleJob'
+import { keepSourcesRead, syncApprovedListing } from '@/lib/afterApproval'
 import { listSubscribersForCategory } from '@/lib/subscriberStore'
 import { sendNewListingNotification, sendClosureNotification } from '@/lib/subscriberEmail'
 import { siteUrl } from '@/lib/siteUrl'
@@ -114,29 +109,9 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
   // failure here must never affect the approval that already happened.
   // 'update' is deliberately excluded — subscribers only opted into add/
   // closure, never edits.
-  // A new place whose times or hours were read from its own site when it
-  // was drafted: those pages are its sources from now on, so tonight's run
-  // reads them and doesn't go looking for them again (hoursJobRun.ts,
-  // keepPagesRead). Best-effort, after the answer, as the emails are.
-  const pagesRead = decision === 'approved' && submission.operation === 'create' ? (readDraft((submission.payload as { draft?: unknown } | null)?.draft)?.pages ?? []) : []
-  if (pagesRead.length && submission.target_id) {
-    const targetId = submission.target_id
-    after(async () => {
-      try {
-        const resource = await getResourceRowById(targetId, community.slug)
-        const category = resource ? await getCategoryById(community.slug, resource.category) : null
-        if (!resource || !category) return
-        const key = websiteKeyOf(category)
-        const site = key ? (resource.details as Record<string, unknown> | null)?.[key] : null
-        // Approved as it was read: that reading is each page's baseline.
-        // One the admin changed first is compared with its pages tonight.
-        const asRead = body.payload === undefined && body.only === undefined
-        await keepPagesRead(community.slug, { id: resource.id, name: resource.name }, typeof site === 'string' && site.trim() ? site.trim() : null, pagesRead, asRead ? pageBaseline(resource, category) : null)
-      } catch (err) {
-        reportServerError('[admin/submissions/:id] Keeping the pages read failed:', err)
-      }
-    })
-  }
+  // The pages a new place's times were read from are its sources from now
+  // on (afterApproval.ts).
+  if (decision === 'approved') after(() => keepSourcesRead(community.slug, submission, body.payload === undefined && body.only === undefined))
 
   if (decision === 'approved' && (submission.operation === 'create' || submission.operation === 'delete')) {
     after(async () => {
@@ -199,35 +174,3 @@ export const PATCH = adminWrite(async (request: NextRequest, { community, admin 
   if (decision === 'approved') after(() => runWalkRoutesAfterChange(community.slug))
   return Response.json({ ok: true, submission })
 })
-
-/** The Google sync of a listing just approved, after the response. What it
- *  writes reaches the site by its own invalidation: the wrapper's ran before
- *  the response. Its listings' tag with 'days', not 'max' — the same tag and
- *  profile as the wrapper's would be dropped, as Next runs only the
- *  revalidations an after() callback adds that weren't already pending
- *  (revalidation-utils' diffRevalidationState). Either profile marks it
- *  stale at once and serves the old copy while the new one renders.
- *
- *  The page entries come round again with the save's second pass, 5s after
- *  the response (revalidateAfterInFlightRenders.ts), which catches a render
- *  in flight at this invalidation when Google answers within it, as it
- *  does; tonight's run settles one that doesn't. */
-async function syncApprovedListing(community: string, listingId: string): Promise<void> {
-  try {
-    const row = await loadSyncableListing(community, listingId)
-    if (!row || row.details.googleSyncedAt) return
-    const result = await syncOneListing(row)
-    if (result.outcome !== 'synced') return
-    revalidateTag(TAGS.resources(community), 'days')
-    // The cron digests these for a whole run; a sync that happens here
-    // would otherwise discover a closure and tell nobody. A permanent one
-    // still files its own submission from inside syncOneListing.
-    if (result.statusChange) {
-      await sendStatusChangeDigest([result.statusChange]).catch((err) =>
-        reportServerError('[admin/submissions/:id] Status digest failed:', err),
-      )
-    }
-  } catch (err) {
-    reportServerError('[admin/submissions/:id] Post-approval sync failed:', err)
-  }
-}

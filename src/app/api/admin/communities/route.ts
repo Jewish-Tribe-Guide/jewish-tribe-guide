@@ -14,6 +14,9 @@ import {
 import tzLookup from 'tz-lookup'
 import { addMissingSiteScreens } from '@/lib/communityCloning'
 import { copyStarterPack } from '@/lib/starterPack'
+import { after } from 'next/server'
+import { canFind, startFinding } from '@/lib/cityFinderStart'
+import { beginFinding } from '@/lib/citySetupStore'
 
 // GET /api/admin/communities — the same data as the public GET
 // /api/communities, but superadmin-gated (getAdminUser — the global
@@ -151,6 +154,21 @@ export const POST = siteAdminRead(async (request: Request) => {
     // immediately instead of waiting out cacheLife('days'). Its own address
     // must work on the first load, so the list isn't served stale.
     await revalidatePublicContent({ newCommunity: community.slug })
+
+    // Its places are looked for from here on, by itself (cityFinder.ts):
+    // several minutes, and nobody waits on it. Only with the starter pack,
+    // whose categories are what they go in. A finder that can't start
+    // leaves a community made as before.
+    if (body.starterPack && canFind()) {
+      const { origin } = new URL(request.url)
+      after(async () => {
+        try {
+          if (await beginFinding(community.slug)) await startFinding(origin, community.slug)
+        } catch (err) {
+          reportServerError(`[admin/communities] ${community.slug}’s places couldn’t be looked for:`, err)
+        }
+      })
+    }
 
     return Response.json({ ok: true, community })
   } catch (err) {

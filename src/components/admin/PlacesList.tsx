@@ -7,6 +7,8 @@ import { useRouter } from 'next/navigation'
 import { holdsListings, type CategoryConfig } from '@/lib/categories'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { ADMIN_AREA_TAPPED } from '@/lib/adminNav'
+import { adminBase } from '@/lib/adminNav'
+import { useCommunitySlug } from '@/lib/communityContext'
 import { stepCount, withoutSteps } from '@/lib/stepAddress'
 import { filterPlaces, isPlaceShow, nameKey, placeCounts, placeLine, placeShows, sharedNames, streetOf, type AdminPlace, type DatedPage, type PlaceShow } from '@/lib/adminPlaces'
 import { hostFieldsOf, whenFieldOf } from '@/lib/whenField'
@@ -85,6 +87,8 @@ function openFromAddress(): { place: string | null; add: string | null; how: Add
   return { place: params.get('place'), add: params.get('add'), how: how === 'guide' || how === 'hand' ? how : null, picked: params.get('from') === 'pick', lists: params.get('lists') }
 }
 
+const fromSetup = () => new URLSearchParams(window.location.search).has('setup')
+
 /** This address with `place` or `add` (or neither: the list), the list's
  *  own choices kept and the steps of whatever was open dropped. `add: ''`
  *  is Add's choice of two ways, and with `how` the way chosen (the
@@ -118,6 +122,7 @@ function setAddressParam(name: string, value: string, fallback: string) {
 
 export default function PlacesList({ token }: { token: string }) {
   const api = useAdminApi(token)
+  const community = useCommunitySlug()
   const router = useRouter()
   // Add: at the end of the filters' row, after the four menus while
   // there's room, else after Filters (board l06). Nothing till the window's
@@ -153,6 +158,8 @@ export default function PlacesList({ token }: { token: string }) {
   // State, not read from the address at render: the router writes the
   // address only once its move lands, after the screen has drawn.
   const [addPicked, setAddPicked] = useState(false)
+  // Opened from set-up's Add places (`?setup=1`), whose Back returns there.
+  const [inSetup, setInSetup] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -169,6 +176,7 @@ export default function PlacesList({ token }: { token: string }) {
       setAdding(open.add)
       setAddHow(open.how)
       setAddPicked(open.picked)
+      setInSetup(fromSetup())
       setData(next)
       void loadCalendars()
     } catch (err) {
@@ -278,7 +286,7 @@ export default function PlacesList({ token }: { token: string }) {
         // Under a place picked by hand: the choice and by hand's pages.
         return 1 + stepCount(window.location.search) + (open.add && open.picked ? 2 : 0) + (open.add === '' && open.how ? 1 : 0)
       },
-      () => listHref(lists !== null ? { lists } : {}),
+      () => (fromSetup() ? `${adminBase(community)}/setup/places` : listHref(lists !== null ? { lists } : {})),
     )
     setOpenId(null)
     setAdding(null)
@@ -311,7 +319,7 @@ export default function PlacesList({ token }: { token: string }) {
     for (const p of places) if (p.status === 'approved') counts.set(p.category, (counts.get(p.category) ?? 0) + 1)
     return <AddWhat categories={listingCategories} counts={counts} onPick={(id) => startAdding(id, true)} onBack={backToChoice} />
   }
-  if (adding === '') return <AddChoice onPick={pickHow} onBack={close} />
+  if (adding === '') return <AddChoice onPick={pickHow} onBack={close} from={inSetup ? 'Add places' : undefined} />
 
   const opened = openId ? places.find((p) => p.id === openId) : undefined
   if (opened) return <PlaceListing key={opened.id} place={opened} category={categoriesById.get(opened.category)} token={token} jobs={jobs} reload={reload} now={now} onClose={close} onSaved={changed} />

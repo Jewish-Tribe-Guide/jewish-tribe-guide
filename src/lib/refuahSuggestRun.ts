@@ -32,7 +32,7 @@ type Earlier = { status: string; payload: { name?: unknown; category?: unknown }
  *  Google not asked. */
 export async function suggestRefuahHospitals(
   community: string,
-  { dry = false, fetcher = fetch, most = SUGGEST_AT_ONCE }: { dry?: boolean; fetcher?: typeof fetch; most?: number } = {},
+  { dry = false, fetcher = fetch, most = SUGGEST_AT_ONCE, setup = false }: { dry?: boolean; fetcher?: typeof fetch; most?: number; /** A new community's finder: decided in Add places (citySetup.ts). */ setup?: boolean } = {},
 ): Promise<{ ok: true; suggested: RefuahSuggested[]; left: number } | { ok: false; error: string }> {
   const page = (await listCategoriesUncached(community)).find((c) => c.kind === 'listing' && hasBikurCholim(c))
   // Only a page with the one sectioned field: Refuah's kinds of help are
@@ -103,6 +103,8 @@ export async function suggestRefuahHospitals(
         geo: { lat: s.latitude, lng: s.longitude },
         submittedBy: { name: REFUAH_WATCH_NAME },
         source: { readBy: 'automatic', from: REFUAH_NAME, named: REFUAH_NAME, original: note },
+        // One right beside a hospital the guide has is asked about.
+        ...(setup ? { setup: { from: REFUAH_NAME, ...(s.beside ? { ask: true } : {}) } } : {}),
       } as Parameters<typeof submitListingCreate>[1],
       note,
     )

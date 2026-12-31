@@ -35,7 +35,8 @@ describe('useTodoCount', () => {
   it('counts the setup steps left with what there is to decide', async () => {
     answer({ logo: true, admins: 2, categories: 0, places: 0 })
     const { result } = renderHook(() => useTodoCount('tok', 'newtown'))
-    await waitFor(() => expect(result.current).toBe(2))
+    // Two steps, categories and places, and one suggestion.
+    await waitFor(() => expect(result.current).toBe(3))
   })
 
   it('counts no setup once it is done, or when it could not be read', async () => {
