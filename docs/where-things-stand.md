@@ -107,6 +107,8 @@ shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
    makes five new matches, all right; the 12 lists of the whole-path exam
    have no wrong place. "Root on Broadway" is not a miss: Google's only
    Root is on Broadway in Newport.
+   Greenline Apothecary in Providence has closed for good, so it is rightly
+   left out.
 7. **Fixed Dec 31: Chabad of Barrington's records are joined**
    (`joinFound.ts`). The search gave a street, Chabad's directory a point
    on the map; the street is now asked for its point. A bare point joins
@@ -116,6 +118,10 @@ shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
    cities: every change right. A fresh Providence run: 21 of the 24 shuls
    on the key go on (20 before); the three missed are Fall River and
    Newport.
+   Seen, not fixed: Barrington still isn't a draft. Its own site
+   (chabadri.org) doesn't open, and in the fresh run the search gave
+   chabad.org's page for Providence as its website, which gives no times
+   and isn't Barrington's own.
 8. **Too many questions on food:** 32 on 13 places, about 24 not worth
    asking ("Ave" against "Avenue", "Baked fresh daily" as a condition, "Is
    this the place?" on a name that matches, Food Type blank on 12).
