@@ -108,6 +108,7 @@ shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
 8. **Too many questions on food:** 32 on 13 places, about 24 not worth
    asking ("Ave" against "Avenue", "Baked fresh daily" as a condition, "Is
    this the place?" on a name that matches, Food Type blank on 12).
+   **Left as it is (the owner, Dec 31: "I think I'm fine with how it is").**
 9. **Sites that don't open for the reader:** Beth Sholom, Touro,
    chabadri.org (three Chabads). They are drafted with times blank.
 
