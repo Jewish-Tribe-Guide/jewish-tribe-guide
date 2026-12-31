@@ -9,7 +9,7 @@
 // Run nightly by /api/cron/watches with the other watches, and once in
 // full when the list is given (api/admin/drafts).
 
-import { unaccounted, type Row } from './listRules'
+import { sameRow, unaccounted, type Row } from './listRules'
 import { reportServerError } from './serverError'
 import type { CategoryConfig } from '@/lib/categories'
 import { listCategoriesUncached } from '@/lib/categoryStore'
@@ -29,7 +29,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, sameListPlace, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -410,7 +410,7 @@ export async function runPlaceListWatch(
   // Bagels (11th Ave location only)"): one found is found (Nashville).
   const missed = new Set(count.notFoundNames ?? [])
   const met = tonight.filter((p) => !missed.has(p.name) && !(count.notReachedNames ?? []).includes(p.name))
-  const notFound = read.places.filter((p) => missed.has(p.name) && !met.some((m) => sameListPlace(p, m))).filter((p, i, all) => all.findIndex((q) => sameListPlace(p, q)) === i).map((p) => p.name)
+  const notFound = read.places.filter((p) => missed.has(p.name) && !met.some((m) => sameRow(p, m))).filter((p, i, all) => all.findIndex((q) => sameRow(p, q)) === i).map((p) => p.name)
   // One the other reading kept is among the list's places, and drafted
   // with the question: not left out.
   const kept = new Set(read.places.map((p) => p.name.trim().toLowerCase()))

@@ -7,7 +7,7 @@ import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
-import { heldToRules, type Row } from './listRules'
+import { heldToRules, sameRow, type Row } from './listRules'
 import { samePlace, wholeName } from './placeIdentity'
 import { sameSpot } from './placeMatch'
 import type { ListRead, ListedPlace } from './placeListRead'
@@ -100,7 +100,7 @@ export async function draftList(
   // (listRules.ts, rule 1). Both ways a row is found to be filed already come
   // here: Queens's list lost a restaurant's second branch by the other one.
   const joined = (p: ListedPlace, twin: (typeof filed)[number], placeId: string | null) => {
-    const oneRow = !!twin.row && samePlace({ name: p.name, address: p.address }, { name: twin.row.name, address: twin.row.address })
+    const oneRow = !!twin.row && sameRow(p, twin.row)
     if (!oneRow && (!placeId || placeId !== twin.placeId)) return missed(p)
     if (!oneRow) count.together = [...(count.together ?? []), `${p.name.trim()} (with ${twin.name})`]
     count.waiting++

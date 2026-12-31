@@ -13,6 +13,11 @@ describe('rule 1: nothing on a list vanishes', () => {
     const rows = [{ name: 'Made-up Buns', address: '5 Elm Blvd' }, { name: 'Made-up Buns', address: '904 W 36th St' }, { name: 'Made-up Buns', address: '904 West 36th Street' }, { name: 'Oak Cafe' }]
     expect(unaccounted(rows, [{ name: 'Made-up Buns', address: '5 Elm Boulevard' }, { name: 'Oak Cafe', address: '1 Pine St' }])).toEqual([{ name: 'Made-up Buns', address: '904 W 36th St' }])
   })
+  // South Florida, Dec 31.
+  it('a shop that begins alike a few doors down accounts for nobody but itself', () => {
+    expect(unaccounted([{ name: 'Made-up Ari’s Bamboo Kitchen', address: '3322 Elm Rd' }], [{ name: 'Made-up Ari’s Pizza', address: '3330 Elm Rd' }])).toHaveLength(1)
+    expect(unaccounted([{ name: 'Coffeetime@Elm' }], [{ name: 'Coffee Time', address: '20 Oak St' }])).toHaveLength(1)
+  })
   it('a row named as left out is accounted for; one written two ways is one row', () => {
     expect(unaccounted([{ name: 'Oak Cafe (Pine Ave only)', address: '1 Pine Ave' }, { name: 'Elm Bottlers' }], [{ name: 'Oak Cafe', address: '1 Pine Ave' }, { name: 'Elm Bottlers' }])).toEqual([])
   })

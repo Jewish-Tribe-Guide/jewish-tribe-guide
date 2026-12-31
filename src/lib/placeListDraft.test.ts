@@ -186,6 +186,16 @@ describe('a list given: each place on it, drafted', () => {
     expect(await run([{ ...at[0], agency: 'KXX' }, at[1], at[2]])).toEqual({ 'Made-up Bakery': undefined, 'Made-up Grill': 'Made-up Vaad', 'Made-up Deli': 'Made-up Vaad' })
   })
 
+  // South Florida, Dec 31: a restaurant taken for the pizza shop of the same owner, four doors down, and lost.
+  it('a neighbour whose name begins alike is a place of its own: drafted, or not found by name', async () => {
+    const rows = [{ name: 'Ari’s Delicious Pizza', address: '3330 Elm Rd' }, { name: 'Ari’s Bamboo Kitchen', address: '3322 Elm Rd' }]
+    const google = [g('1', 'Ari’s Delicious Pizza', { address: '3330 Elm Rd, Made-up City, PA 19000, USA' }), g('2', 'Bamboo Kitchen', { address: '3322 Elm Rd, Made-up City, PA 19000, USA' })]
+    const search = vi.fn(async (q: string) => google.filter((x) => q.includes(x.address!.slice(0, 4))).map((x) => ({ placeId: x.placeId, name: x.name ?? '', address: x.address ?? '' })))
+    const site = { url: 'https://order.example/', body: '<title>Ari’s Bamboo Kitchen</title><p>Ari’s Bamboo Kitchen, 3322 Elm Rd, Made-up City, PA 19000</p>' }
+    const count = await draftList(list, base, reach(google, rows, { search, findSite: vi.fn(async () => site.url), open: vi.fn(async () => site) } as never), { ...forever, file: async () => {} })
+    expect(count.drafted + count.notFoundNames.length).toBe(2)
+  })
+
   // The Bay Area and Detroit, Dec 31: a market folded into the deli inside it, and a store into its pizza counter, with nothing said.
   it('two rows that become one draft are said, unless they are one row written twice', async () => {
     const store = g('1', 'Grove One Stop', { address: '5 Elm St, Made-up City, PA 19000, USA', phone: '(215) 555-0100' })

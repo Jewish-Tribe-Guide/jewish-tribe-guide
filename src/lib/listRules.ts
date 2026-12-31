@@ -1,7 +1,7 @@
 import type { CategoryConfig } from './categories'
 import { draftFieldsOf } from './placeDraft'
 import type { DraftSubmission } from './placeDraftRun'
-import { hostOf, samePlace, wholeName } from './placeIdentity'
+import { compact, hostOf, wholeName } from './placeIdentity'
 import type { ListedPlace } from './placeListRead'
 import { doorsOff, sameSpot, streetNumber } from './placeMatch'
 
@@ -25,9 +25,13 @@ const apart = (a?: string | null, b?: string | null) => !!streetNumber(a ?? '') 
 /** One building numbered two ways: a few doors along one street. */
 const oneBuilding = (a?: string | null, b?: string | null) => doorsOff(a ?? '', b ?? '') !== null || doorsOff(b ?? '', a ?? '') !== null
 
-/** One row of a list is another: the same name, or one place's by the site's
- *  one answer, and never two street numbers. */
-const sameRow = (a: Row, b: Row) => !apart(a.address, b.address) && (wholeName(a.name) === wholeName(b.name) || samePlace(a, b))
+/** One row of a list is another, written twice: the whole name, less what is
+ *  in brackets or after a dash, and never two street numbers. Stricter on
+ *  purpose than whether two are one place (placeIdentity.ts), which takes
+ *  names that begin alike a few doors apart for one: asked that here, a
+ *  pizza shop accounted for the restaurant beside it, and the check agreed
+ *  with the mistake (South Florida's list, Dec 31). */
+export const sameRow = (a: Row, b: Row) => !apart(a.address, b.address) && (wholeName(a.name) === wholeName(b.name) || (compact(a.name) !== '' && compact(a.name) === compact(b.name)))
 
 /** Rule 1. The rows read off a list that nothing accounts for, each once. */
 export function unaccounted(rows: readonly Row[], said: readonly Row[]): Row[] {

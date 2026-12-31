@@ -66,7 +66,8 @@ const pages = JSON.parse(readFileSync(path.join(dir, '_pages.json'), 'utf8')) as
 const cases = readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_') && !f.endsWith('.answers.json')).map((f) => JSON.parse(readFileSync(path.join(dir, f), 'utf8')) as Case).filter((c) => (only ? c.id.includes(only) : c.aside === aside))
 
 const letters = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/\bthe\b/g, '').replace(/[^a-z0-9]+/g, '')
-const alike = (a: string, b: string) => { const [x, y] = [letters(a), letters(b)]; return x === y || (Math.min(x.length, y.length) >= 5 && (x.includes(y) || y.includes(x) || x.slice(0, 8) === y.slice(0, 8))) }
+const alike = (a: string, b: string) => { const [x, y] = [letters(a), letters(b)]; return x === y || (Math.min(x.length, y.length) >= 5 && (x.includes(y) || y.includes(x) || x.slice(0, 8) === y.slice(0, 8))) || (own(a)[0] === own(b)[0] && own(a).length > 1 && own(a).every((w) => own(b).includes(w))) }
+const own = (s: string) => s.normalize('NFD').replace(/[̀-ͯ’']/g, '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !['the', 'kosher', 'and'].includes(w))
 // A few doors along the same street is how a list and Google number one building.
 const apart = (a = '', b = '') => !!streetNumber(a) && !!streetNumber(b) && !sameSpot(a, b) && doorsOff(a, b) === null && doorsOff(b, a) === null
 
