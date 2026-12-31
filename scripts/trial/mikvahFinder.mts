@@ -34,7 +34,7 @@ const miles = (p: At) => 3959 * Math.acos(Math.min(1, Math.sin(p.lat * rad) * Ma
 // The state's own cards, and its neighbours' within reach: a card's
 // address is a street with no town, so the town is read from its link.
 const state = middle.address_components.find((c) => c.types.includes('administrative_area_level_1'))!
-const near = [state.long_name, state.short_name, ...(process.env.ALSO?.split(',') ?? [])].map((s) => s.toLowerCase().replace(/ /g, '-'))
+const near = [state.long_name, state.short_name, ...(process.argv.find((a) => a.startsWith('--also='))?.slice(7).split(',') ?? [])].map((s) => s.toLowerCase().replace(/ /g, '-'))
 const res = await fetch(`${MIKVAH_ORG}/directory/united_states`, { headers: WATCH_FETCH_HEADERS, signal: AbortSignal.timeout(30_000) })
 const cards = res.ok ? mikvahOrgCards(await res.text()) : []
 const mine = cards.filter((c) => near.includes(c.url.split('/')[5]?.toLowerCase() ?? ''))

@@ -49,12 +49,22 @@ pages written down first (`exam/finding/`). Test scripts only
 | Mikvahs | mikvah.org 3 of 4, and two more | One wrong street number on mikvah.org |
 
 Open from it:
-1. **A shop a page says is not certified gets the certifier.** On Rhode
-   Island Kosher's page eight supermarket and warehouse-store drafts got
-   "Rhode Island Kosher"; the page says stores there are not certified, or
-   only carry kosher items. Omaha's and Austin's pages did the same with
-   Trader Joe's and others, with a note to the admin. The list reader has no
-   question for it. To fix before any community's page is read into drafts.
+1. **Fixed Dec 31: a shop a page says is not certified got the certifier.**
+   The list reader is now asked of each place whether the page says it only
+   stocks some kosher goods (`only_carries`, `placeListRead.ts`), and leaves
+   it out only when the page has those words. The admin is told the names;
+   a chain's branch left out while another is kept is told by its address.
+   A store with a kosher bakery or deli stays. (Correction: of the eight on
+   Rhode Island Kosher's page only one was called uncertified; the other
+   seven are "Store Bakeries", now read as the bakery only.) Run twice on
+   the final wording: Omaha 4 of 4 left out both times; Austin 0 and 1 of 1;
+   South Austin 2 and 3 of 4 (some of the misses are one name written two
+   ways, some a shop kept by one reading, which is drafted with the
+   question); no certified place left out. Twelve certifiers' lists to
+   drafts, twice: 0 wrong places, 0 conditions dropped; the one marked lost
+   (Falafelim) is drafted and mismarked, the same on the old code. **Seen,
+   not fixed, older than this:** Center City Soft Pretzel is taken for a
+   maker with no shop by about one reading in three, old code and new.
 2. **A name split by a page's own styling is lost.** Lighthouse's page
    writes "Garden Grille" as "Garde" and "n Grille" in two pieces, and
    `htmlToText` puts a space between, so the place isn't found on Google.

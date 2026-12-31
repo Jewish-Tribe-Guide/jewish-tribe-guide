@@ -414,7 +414,11 @@ export async function runPlaceListWatch(
   // One the other reading kept is among the list's places, and drafted
   // with the question: not left out.
   const kept = new Set(read.places.map((p) => p.name.trim().toLowerCase()))
-  const notToGo = (read.namedNotToGo ?? []).filter((name) => !kept.has(name.trim().toLowerCase()) && !knownByName({ name }, names))
+  const leftOut = (read.namedNotToGo ?? []).filter((name) => !kept.has(name.trim().toLowerCase()) && !knownByName({ name }, names))
+  // A chain's branch left out while another is kept: said with its address,
+  // since the name alone is among the places (St. Louis, Dec 31).
+  const branches = (read.notToGoRows ?? []).filter((r) => r.address && kept.has(r.name.trim().toLowerCase()) && !read.places.some((p) => sameRow(p, r))).map((r) => `${r.name}, ${r.address}`)
+  const notToGo = [...leftOut, ...branches]
   const counted = listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences })
   // The places it read, kept on the watch (WatchCheck.listRead) for what
   // asks whether a place is on this list between readings: a place's
