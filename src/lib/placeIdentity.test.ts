@@ -61,6 +61,9 @@ describe('which place is this?', () => {
 })
 
 describe('baseName', () => {
+  it('leaves off how a place cooks, as Google does (Providence’s list, Dec 31)', () => {
+    expect(samePlace({ name: 'Madeup Vegan Bakery & Cafe' }, { name: 'Madeup Bakery and Cafe', address: '727 East Ave, Elmtown, RI' })).toBe(true)
+  })
   it('drops the branch, punctuation and filler words', () => {
     expect(baseName('The Kosher Grill – Xfinity Center')).toBe('grill')
     expect(baseName('Mia’s Meals – Falafel Bar')).toBe('mias meals')

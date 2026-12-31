@@ -28,7 +28,10 @@ import { doorsOff, oneDigitOff, sameSpot, streetNumber } from './placeMatch'
 // Pure. Refuah's match still asks its own way until it is moved; nothing
 // new should.
 
-const NAME_NOISE = new Set(['the', 'and', 'kosher', 'inc', 'llc', 'co', 'company'])
+// "Vegan" and "vegetarian" as "kosher": a list says how a place cooks where
+// Google leaves it off (Providence's list, Dec 31: "Wildflour Vegan Bakery
+// & Cafe" is Google's "Wildflour Bakery and Cafe").
+const NAME_NOISE = new Set(['the', 'and', 'kosher', 'vegan', 'vegetarian', 'inc', 'llc', 'co', 'company'])
 
 /** A name with branch suffixes ("– Cherry Hill"), punctuation and filler
  *  words gone. */

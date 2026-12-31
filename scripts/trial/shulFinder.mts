@@ -48,6 +48,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 
 const { choosePlace, sharesName, streetNumber } = await import('../../src/lib/placeMatch')
 const { samePlace, hostOf } = await import('../../src/lib/placeIdentity')
+const { joinFound } = await import('../../src/lib/joinFound')
 type GooglePlace = import('../../src/lib/placeMatch').GooglePlace
 type Accept = import('../../src/lib/placeMatch').Accept
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
@@ -252,12 +253,19 @@ const same = (a: Shul, b: Shul) => {
   if (samePlace({ name: a.name, address: a.address, website: a.website }, { name: b.name, address: b.address, website: b.website })) return true
   return d !== null && d <= 0.09 && sharesName(a.name, b.name)
 }
-const places: Shul[][] = []
-for (const s of all) {
-  const at = places.find((p) => p.some((q) => same(q, s)))
-  if (at) at.push(s)
-  else places.push([s])
-}
+// (joinFound.ts does the joining; `same` marks a run against a city's list.)
+//
+// A search's lead that Google hasn't got gives a street and no point, and
+// Chabad's directory a point and no street: with nothing in common, one
+// shul was two, and neither had a second opinion (Barrington, Dec 31). So
+// the street is asked for its point.
+await Promise.all(
+  all.filter((s) => s.lat === null && streetNumber(s.address)).map(async (s) => {
+    const loc = (await textSearch(s.address, centre).catch(() => []))[0]?.geometry?.location
+    if (loc) Object.assign(s, loc)
+  }),
+)
+const places = joinFound(all)
 const has = (p: Shul[], src: string) => p.some((s) => s.source === src)
 const isLead = (p: Shul[]) => has(p, 'Search 1') || has(p, 'Search 2')
 /** A second opinion: Google's place for it, or a directory that speaks for its members. */

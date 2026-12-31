@@ -100,15 +100,27 @@ shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
    sometimes drafted, with that question on it, in place of its certified
    bakery; two of Lighthouse's packaged foods (Anchor Toffee, Popette of
    Pendulum) were drafted as places in one run.
-6. **Certified places nearby not matched on Google:** NAVAD Bakers and
-   Wildflour (3 miles), probably Root in Newport. Named to the admin. Plant
-   City and Greenline Apothecary are closed for good, so rightly left out.
-7. **Two records of one shul not joined:** Chabad of Barrington, in the
-   Chabad directory (no street) and both searches.
+6. **Fixed Dec 31: certified places nearby not matched on Google.** NAVAD
+   Bakers (the list adds "(formerly Buns Bakery)") and Wildflour (the list
+   adds "Vegan") are drafted now: words in brackets aren't the name, and
+   "vegan" is left off as "kosher" is. Over 1,036 saved pairs of names it
+   makes five new matches, all right; the 12 lists of the whole-path exam
+   have no wrong place. "Root on Broadway" is not a miss: Google's only
+   Root is on Broadway in Newport.
+7. **Fixed Dec 31: Chabad of Barrington's records are joined**
+   (`joinFound.ts`). The search gave a street, Chabad's directory a point
+   on the map; the street is now asked for its point. A bare point joins
+   the nearest place, and two different street addresses are never joined
+   by nearness, which also parts Portland's Kesser Israel and Ahavath
+   Achim, wrongly one shul until now. Replayed on 11 saved runs of four
+   cities: every change right. A fresh Providence run: 21 of the 24 shuls
+   on the key go on (20 before); the three missed are Fall River and
+   Newport.
 8. **Too many questions on food:** 32 on 13 places, about 24 not worth
    asking ("Ave" against "Avenue", "Baked fresh daily" as a condition, "Is
    this the place?" on a name that matches, Food Type blank on 12).
-   **Left as it is (the owner, Dec 31: "I think I'm fine with how it is").**
+   **Left for now (the owner, Dec 31: "I'm fine with it for now but maybe
+   that will change"). Open to raise again.**
 9. **Sites that don't open for the reader:** Beth Sholom, Touro,
    chabadri.org (three Chabads). They are drafted with times blank.
 
