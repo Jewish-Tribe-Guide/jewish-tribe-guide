@@ -43,6 +43,8 @@ describe('streetOf and sameSpot', () => {
 
   it('is the same number on the same street, not the same number on another', () => {
     expect(sameSpot('2240 Marlton Tpke, Cherry Hill, NJ', '2240 Marlton Pike West, Cherry Hill Township, NJ 08002, USA')).toBe(true)
+    // A direction written out (Portland's list, Dec 31).
+    expect(sameSpot('4397 Southwest Vermont Street, Portland, OR', '4397 SW Vermont St, Portland, OR 97219, USA')).toBe(true)
     expect(sameSpot('150 East Broadway, New York, NY', '150 Ocean Ave, Brooklyn, NY')).toBe(false)
     expect(sameSpot('Hahaganah 21, Jerusalem', 'Ha-Hagana St 21, Jerusalem')).toBe(true)
     // A street's first word written short (Mikvah Mei Sara, Fort Washington).

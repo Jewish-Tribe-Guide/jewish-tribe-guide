@@ -45,7 +45,25 @@ Two things run across all five:
   or a list from an admin is a hint, not the only way in.
 - **Measuring.** Every kind of reading has an exam: saved real pages
   with known answers, including cities it wasn't built on. No reader
-  changes without one.
+  changes without one. **An exam covers the whole path, from the source to
+  what an admin is asked, not only the reading (added Dec 31).** Some of
+  its pages are set aside: never fixed against, and run at the end.
+
+**Three rules a source is held to, kept by the site itself every time it
+reads one (added Dec 31):**
+
+1. **Nothing vanishes.** Every place a source names ends somewhere that is
+   said: in the guide, drafted, or named as left out.
+2. **A draft is the place its source means.** Its address or phone is the
+   one the source gives, or the admin is asked.
+3. **A condition is never dropped.** What a source says against, or limits,
+   what it vouches for is on the draft's front.
+
+What changed the design: nine cities the site had never seen, Dec 30 and
+31, each found something, and most of it was not the AI misreading. It was
+our own code after the reading: rows lost when two readings were joined, a
+place taken for another by its name, a guess made where nothing was known.
+The design had put its checks on the reading and trusted the rest.
 
 ## What we need to do to get there
 
@@ -71,8 +89,11 @@ In order. Each step ends in something measured.
      fixed:** the site saying more than its source says (a brewery
      drafted as certified when only its beer is), dropping an answer it
      was given, or taking one place for another. These are few, and
-     fixing one is for every city. **Step 2 is done when a fresh city
-     shows none.**
+     fixing one is for every city. **Step 2 is done when the
+     set-aside lists pass the three rules above with no wrong fact**
+     (changed Dec 31 from "when a fresh city shows none": one city can
+     come up clean by luck; the owner: "ok add those to the design and
+     build it").
    - **A page the AI misread is not judged by the city.** A reader will
      never read every page right, so every new city will have one, and
      fixing each for its own page is patching. It goes into that

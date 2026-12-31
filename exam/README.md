@@ -216,3 +216,17 @@ three cases are as saved on Dec 27 and can't be made again by code. For
 Washington's directory it is the entries its page lays out. The saved
 pages are other people's and are git-ignored (`exam/lists/pages/`), so the
 cases are on the machine that saved them.
+
+## The list exam's whole path
+
+```bash
+npx tsx scripts/exam/listsPath.mts           # the working lists
+npx tsx scripts/exam/listsPath.mts --aside   # the set-aside ones: at the end, once
+```
+
+runs a certifier's saved page through the site's own code for a list an admin
+gives, and holds the drafts against an answer key written from the page before
+the first run, by the three rules in `docs/design.md`. Google's answers are
+saved the first time. Run it from the folder the code is in: from another
+checkout, part of the code comes from there. The cases are in
+`exam/lists/path/`, which isn't committed.

@@ -33,7 +33,7 @@ describe('a list given: each place on it, drafted', () => {
     const filed: DraftSubmission[] = []
     const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill', { types: ['restaurant'] })], [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St', food_types: ['Meat'] }])
     const count = await draftList(list, base, r, { ...forever, file: async (d) => void filed.push(d) })
-    expect(count).toEqual({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: true })
+    expect(count).toMatchObject({ read: 2, drafted: 2, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: true })
     expect(filed.map((d) => [d.name, d.category, d.details.kosherCert, d.details.t])).toEqual(expect.arrayContaining([['Made-up Bakery', 'restaurant', 'Made-up Vaad', undefined], ['Made-up Grill', 'restaurant', 'Made-up Vaad', 'Meat']]))
     const grill = filed.find((d) => d.name === 'Made-up Grill')!
     expect(grill.draft.sources.kosherCert).toEqual({ from: 'list', url: 'https://vaad.example/list' })
@@ -163,6 +163,49 @@ describe('a list given: each place on it, drafted', () => {
     expect(filed.map((d) => [d.name, d.details.website])).toEqual([['Made-up Butcher', undefined]])
   })
 
+  // Queens, Dec 31: a restaurant's Roslyn branch, not on Maps under its name, was taken for its Great Neck one and lost.
+  it('a branch found only by its site isn’t quietly another branch’s draft', async () => {
+    const neck = g('1', 'Colby Restaurant', { address: '75 Elm Plaza, Made-up City, PA 19000, USA' })
+    const rows = [{ name: 'Colby Restaurant- Elmtown', address: '75 Elm Plaza' }, { name: 'Colby Restaurant- Oakville', address: 'The Intervale' }]
+    const search = vi.fn(async (q: string) => (q.includes('Elm Plaza') ? [{ placeId: '1', name: 'Colby Restaurant', address: neck.address! }] : []))
+    const site = { url: 'https://colby.example/', body: '<title>Colby Restaurant</title><p>Colby Restaurant- Oakville, Intervale</p>' }
+    const count = await draftList(list, base, reach([neck], rows, { search, findSite: vi.fn(async () => site.url), open: vi.fn(async () => site) } as never), { ...forever, file: async () => {} })
+    // Whichever is found first is drafted; the other is said by name.
+    expect([count.drafted, count.notFoundNames.length]).toEqual([1, 1])
+  })
+
+  // Detroit, Dec 31: a list that writes its own symbol on most rows; Columbus: another body's on one.
+  it('the one body a list names on most rows is its own; one on a single row is asked about', async () => {
+    const run = async (rows: ListRead['places']) => {
+      const filed: DraftSubmission[] = []
+      await draftList(list, base, reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill'), g('3', 'Made-up Deli')], rows), { ...forever, file: async (x) => void filed.push(x) })
+      return Object.fromEntries(filed.map((x) => [x.name, x.details.kosherCert]))
+    }
+    const at = [{ name: 'Made-up Bakery', address: '1 Elm St' }, { name: 'Made-up Grill', address: '2 Elm St' }, { name: 'Made-up Deli', address: '3 Elm St' }]
+    expect(await run([{ ...at[0], agency: 'M-UV' }, { ...at[1], agency: 'M-UV' }, at[2]])).toEqual({ 'Made-up Bakery': 'Made-up Vaad', 'Made-up Grill': 'Made-up Vaad', 'Made-up Deli': 'Made-up Vaad' })
+    expect(await run([{ ...at[0], agency: 'KXX' }, at[1], at[2]])).toEqual({ 'Made-up Bakery': undefined, 'Made-up Grill': 'Made-up Vaad', 'Made-up Deli': 'Made-up Vaad' })
+  })
+
+  // South Florida, Dec 31: a restaurant taken for the pizza shop of the same owner, four doors down, and lost.
+  it('a neighbour whose name begins alike is a place of its own: drafted, or not found by name', async () => {
+    const rows = [{ name: 'Ari’s Delicious Pizza', address: '3330 Elm Rd' }, { name: 'Ari’s Bamboo Kitchen', address: '3322 Elm Rd' }]
+    const google = [g('1', 'Ari’s Delicious Pizza', { address: '3330 Elm Rd, Made-up City, PA 19000, USA' }), g('2', 'Bamboo Kitchen', { address: '3322 Elm Rd, Made-up City, PA 19000, USA' })]
+    const search = vi.fn(async (q: string) => google.filter((x) => q.includes(x.address!.slice(0, 4))).map((x) => ({ placeId: x.placeId, name: x.name ?? '', address: x.address ?? '' })))
+    const site = { url: 'https://order.example/', body: '<title>Ari’s Bamboo Kitchen</title><p>Ari’s Bamboo Kitchen, 3322 Elm Rd, Made-up City, PA 19000</p>' }
+    const count = await draftList(list, base, reach(google, rows, { search, findSite: vi.fn(async () => site.url), open: vi.fn(async () => site) } as never), { ...forever, file: async () => {} })
+    expect(count.drafted + count.notFoundNames.length).toBe(2)
+  })
+
+  // The Bay Area and Detroit, Dec 31: a market folded into the deli inside it, and a store into its pizza counter, with nothing said.
+  it('two rows that become one draft are said, unless they are one row written twice', async () => {
+    const store = g('1', 'Grove One Stop', { address: '5 Elm St, Made-up City, PA 19000, USA', phone: '(215) 555-0100' })
+    const search = vi.fn(async () => [{ placeId: '1', name: 'Grove One Stop', address: store.address! }])
+    const run = (rows: ListRead['places']) => draftList(list, base, reach([store], rows, { search } as never), { ...forever, file: async () => {} })
+    const phone = '215-555-0100'
+    expect((await run([{ name: 'Grove One Stop', phone }, { name: 'Grove Superior One', phone }])).together).toEqual(['Grove Superior One (with Grove One Stop)'])
+    expect((await run([{ name: 'Grove One Stop', address: '5 Elm St' }, { name: 'Grove One Stop', address: '5 Elm Street' }])).together).toBeUndefined()
+  })
+
   // Cincinnati, Dec 31: a bistro's two kitchens are two rows, and the draft said Meat; a place whose renewal is on hold said nothing of it.
   it('a place under two rows is what both say, and its certifier comes with the list’s own entry', async () => {
     const filed: DraftSubmission[] = []
@@ -261,6 +304,10 @@ describe('a given list’s certifier, as one of the page’s choices', () => {
     expect(withCertifier([food], 'Kashrus')).toEqual([])
     expect(withCertifier([food], 'Kosher')).toEqual([])
     expect(withCertifier([food], 'Elmtown Kashrus')[0]?.added).toBe('Elmtown Kashrus')
+    // Detroit's (Dec 31), whose 26 places were drafted with no certifier.
+    expect(withCertifier([food], 'Council of Orthodox Rabbis of Greater Elmtown')[0]?.added).toBe('Council of Orthodox Rabbis of Greater Elmtown')
+    expect(withCertifier([food], "Elmtown Va'ad")[0]?.added).toBe("Elmtown Va'ad")
+    expect(withCertifier([food], 'Jewish Federation of Greater Elmtown')).toEqual([])
     expect(withCertifier([food], 'GoDaddy')).toEqual([])
     expect(withCertifier([food], '')).toEqual([])
     // An agency known here is added by its name.

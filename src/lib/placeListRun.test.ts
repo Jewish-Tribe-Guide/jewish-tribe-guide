@@ -222,6 +222,15 @@ describe('a list given in Add’s box, read again at night', () => {
     expect(confirmed).toContain('1')
   })
 
+  // Rule 1 (docs/design.md, Dec 31), whichever step loses the row: here the joined reading has one branch of the two that were read.
+  it('a row read and then lost is said by name, and told to the site owner', async () => {
+    const reportLost = vi.fn()
+    const rows = [{ name: 'Elm Street Bagels', address: '5 Elm Blvd' }, { name: 'Elm Street Bagels', address: '904 Oak St' }]
+    const out = await runPlaceListWatch(watch, undefined, { full: true, reach: { ...reach({ places: [rows[0]], rows }, {}, [{ ...g('p1', 'Elm Street Bagels'), address: '5 Elm Blvd, Elmtown' }]), reportLost } })
+    expect((out as { check: { list: unknown } }).check.list).toMatchObject({ lost: ['Elm Street Bagels, 904 Oak St'] })
+    expect(reportLost).toHaveBeenCalledWith(watch.communityId, URL_, ['Elm Street Bagels, 904 Oak St'])
+  })
+
   // Washington, Dec 26: 44 rows, 31 drafts, and nothing said which were missing.
   it('says by name which rows it made no draft for, and why', async () => {
     const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Elm Street Bagels' }, { name: 'Nowhere Doughnuts' }], namedNotToGo: ['Made-up Bottling Co', 'Elm Street Bagels'] }, {}, [g('p1', 'Elm Street Bagels')]) })

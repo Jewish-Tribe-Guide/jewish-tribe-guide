@@ -64,7 +64,7 @@ export function streetNumber(address: string): string | null {
   return !m ? null : m[2] && m[1].length <= 3 && m[2].length === 2 ? m[1] + m[2] : m[1]
 }
 
-const DIRECTION = new Set('n s e w ne nw se sw north south east west'.split(' '))
+const DIRECTION = new Set('n s e w ne nw se sw north south east west northeast northwest southeast southwest'.split(' '))
 /** A street's first word written short ("Ft Washington Ave"). */
 const SHORT: Record<string, string> = { ft: 'fort', mt: 'mount' }
 const STREET_KIND = new Set('st street ave avenue rd road blvd boulevard dr drive ln lane way pl place ct court pike tpke turnpike hwy highway pkwy parkway ter terrace'.split(' '))

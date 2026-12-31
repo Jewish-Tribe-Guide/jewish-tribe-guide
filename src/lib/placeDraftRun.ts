@@ -97,7 +97,7 @@ export type KnownPlace = { id: string; name: string; placeId?: string | null; we
 export type FindAnswer =
   | { ok: true; found: FoundPlace }
   | { ok: false; why: 'empty' | 'not-found' | 'maps-link' | 'wont-open' | 'closed' | 'cant-ask'; name?: string }
-  | { ok: false; why: 'listed' | 'waiting'; name: string; id: string }
+  | { ok: false; why: 'listed' | 'waiting'; name: string; id: string; /** Google's place it was found to be. */ placeId?: string }
   /** What it is couldn't be told: the admin says which page. */
   | { ok: false; why: 'which-page'; name: string }
   /** Not one place: a calendar of events, or a list of places (its page,
@@ -309,7 +309,7 @@ export async function findGiven(
   const have = where.listed.find(same)
   if (have) return { ok: false, why: 'listed', name: have.name, id: have.id }
   const queued = where.waiting.find(same)
-  if (queued) return { ok: false, why: 'waiting', name: queued.name, id: queued.id }
+  if (queued) return { ok: false, why: 'waiting', name: queued.name, id: queued.id, ...(place?.placeId ? { placeId: place.placeId } : {}) }
 
   const picked = where.page ? where.categories.find((c) => c.id === where.page) : null
   const pickedKind = picked ? kindOfPage(picked) : null
@@ -481,7 +481,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       if (found.fromList) {
         const choice = agencyChoice(found.fromList.who, f.hechsher.options ?? [])
         if (choice) set(f.hechsher, choice, { from: 'list', ...(found.fromList.entry ? { quote: found.fromList.entry } : {}), url: found.fromList.url })
-        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `On ${found.fromList.who}’s list, which isn’t one of this page’s choices`, kind: 'doubt' })
+        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: found.fromList.who ? `On ${found.fromList.who}’s list, which isn’t one of this page’s choices` : 'Its list doesn’t say who certifies it', kind: 'doubt' })
         const ask = found.fromList.notCertifiedAsk
         // Whatever else the list says of its status, on the draft's front:
         // a caterer certified only on request (Louisville) and a roaster
