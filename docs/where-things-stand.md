@@ -31,7 +31,7 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done for lists since Dec 31; not for a name an admin types** | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
-| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done; no known fault left** | Nine fresh cities, Dec 30 to 31, on dev (Pittsburgh, Kansas City, Columbus, Cincinnati, Nashville, Louisville, Minneapolis, Phoenix, Houston). Each found something on its first run; all of it is fixed, with tests that fail on the old code. The last three found no place wrongly called kosher. **Closes with:** one fresh city, with a list of a dozen places or more, that finds nothing. |
+| 2. Day 1 on shuls, food and mikvahs | Set-aside lists pass the three rules with no wrong fact (`docs/design.md`, changed Dec 31; the owner: "ok add those to the design and build it"); shuls and mikvahs get the times and hours their sites post | **Lists: passed. Shuls and mikvahs: not checked against this line since Dec 27** | Third set-aside run, Dec 31 (two London certifiers and Montreal, 68 places, on code committed before the answers were run): nothing lost, no wrong place, nothing wrong. Below, "Three rules, and an exam of the whole path". **Closes with:** the shul and mikvah exams' set-aside scores read against this line, and the times of a few of the nine cities' shuls checked against their sites. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
@@ -69,9 +69,45 @@ more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
 "are these all patches or do you think these are the right things to
 do?", then "would be really nice if you could ask these questions
 instead of me", and of the bar, "Whatever bar you think makes sense".
-**Next:** step 3's count after the night of Dec 31; for step 2, one
-more fresh city. None of this branch is merged or live. Nothing else is started
+**Next:** step 3's count after the night of Dec 31; for step 2, the shul
+and mikvah half of its line. PR 568 is open, and `claude/list-path-exam`
+stands on it; none of it is live. Nothing else is started
 in between, and step 4 stays where it is.
+
+**Three rules, and an exam of the whole path (Dec 31, on
+`claude/list-path-exam`, on top of PR 568; the owner: "is there a better
+way to do this", then "ok add those to the design and build it").** Every
+list is held to three rules (`docs/design.md`; `src/lib/listRules.ts`):
+nothing on it vanishes, a draft is the place it means or the admin is
+asked, a condition is never dropped. The site keeps them on every read: a
+row nothing accounts for shows on the list's screen and is reported.
+`scripts/exam/listsPath.mts` runs saved lists through the site's own code
+and marks the drafts against answers written before the first run.
+
+| Run | Lists | Places | Lost | Wrong place | Conditions dropped |
+| --- | --- | --- | --- | --- | --- |
+| Working lists, first run | 5 | 60 | 2 | 1 | 0 of 11 |
+| Set aside, 1st | Cleveland, Seattle, Queens | 175 | 1 | 0 | 0 of 2 |
+| Set aside, 2nd | St. Louis, Cape Town, Bergen County, South Florida | 235 | 2 | 0 | 0 of 21 |
+| All twelve, after the fixes, twice | 12 | 472 | 0 | 0 | 0 of 35, 0 of 33 |
+| **Set aside, 3rd** | London (KLBD, KF), Montreal | 68 | **0** | **0** | none on them drafted |
+
+The counts are after each mark was checked against its page: 14 of the
+marks on set-aside lists were Claude's answer key or marking, not the
+site. The answers are Claude's, from the pages; no person has checked
+them. A set-aside list that was fixed against became an ordinary one, so
+the third run was on lists nothing was fixed for.
+**What it found and is fixed:** "Southwest" not read as SW; a row folded
+into another place's draft and not said, by three ways; the self-check
+asking the same loose question as the step it checks; a list and Google
+giving one phone and two addresses, not said; a Council of Rabbis, a Va'ad
+with a straight apostrophe, and a list's own symbol not taken for the
+certifier; a failed lookup counted and not named.
+**Seen, not fixed:** a certifier known by one word (KLBD) isn't taken for
+one, so each of its drafts asks; "6900 Bd Décarie" and "6900 Decarie" are
+read as two addresses, which asks needlessly; about one place in six is
+named as not found (caterers with no shop, mostly); a bagged-vegetable
+company is drafted on some readings.
 
 **The pass through the draft (Dec 31; the owner: "great let's do it").**
 Every fact the draft code states (`placeDraftRun.ts`, `placeListDraft.ts`),

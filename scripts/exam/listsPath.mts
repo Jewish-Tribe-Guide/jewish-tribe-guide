@@ -119,7 +119,7 @@ async function run(c: Case) {
   const bySite = list?.lost ?? []
   const entry = (d: Draft) => d.draft.sources.kosherCert?.quote ?? ''
   /** The key's place a draft is of: at its address, else by its name (Google's, or the list's own). */
-  const answerOf = (d: Draft) => c.key.find((k) => k.street && d.address && !apart(k.street, d.address) && alike(k.name, d.name)) ?? c.key.find((k) => alike(k.name, d.name) && !(k.street && apart(k.street, d.address))) ?? c.key.find((k) => !!k.street && !!d.address && !!streetNumber(k.street) && sameSpot(k.street, d.address) && sharesName(k.name, d.name)) ?? c.key.find((k) => !!k.street && !!d.address && !!streetNumber(k.street) && sameSpot(k.street, d.address)) ?? c.key.find((k) => alike(k.name, d.name))
+  const answerOf = (d: Draft) => c.key.find((k) => letters(k.name) === letters(d.name) && !(k.street && apart(k.street, d.address))) ?? c.key.find((k) => !!k.street && !!d.address && !!streetNumber(k.street) && streetNumber(k.street) === streetNumber(d.address) && sharesName(k.name, d.name)) ?? c.key.find((k) => k.street && d.address && !apart(k.street, d.address) && alike(k.name, d.name)) ?? c.key.find((k) => alike(k.name, d.name) && !(k.street && apart(k.street, d.address))) ?? c.key.find((k) => !!k.street && !!d.address && !!streetNumber(k.street) && sameSpot(k.street, d.address) && sharesName(k.name, d.name)) ?? c.key.find((k) => !!k.street && !!d.address && !!streetNumber(k.street) && sameSpot(k.street, d.address)) ?? c.key.find((k) => alike(k.name, d.name))
   const front = (d: Draft) => d.draft.look.filter((l) => l.kind === 'doubt')
   const say: string[] = []
   const met = new Set<Answer>()
