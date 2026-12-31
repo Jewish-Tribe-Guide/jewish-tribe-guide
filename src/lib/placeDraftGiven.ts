@@ -51,6 +51,9 @@ const unescape = (s: string) =>
   s.replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&rsquo;|&#8217;/g, '’').replace(/&quot;/g, '"').replace(/&ndash;|&#8211;/g, '–').replace(/&mdash;|&#8212;/g, '—').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()
 const PAGE_WORD = /^(?:home(?:\s*page)?|welcome|about(?: us)?|main|index|official (?:web)?site|contact(?: us)?)$/i
 
+/** A page's whole title, as written. */
+export const pageTitle = (html: string) => unescape(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '')
+
 /** A website's own name for itself: what it gives link previews, else its
  *  title without the page's name ("Home | Made-up Shul" → "Made-up
  *  Shul"). '' when it says none. */
@@ -58,7 +61,7 @@ export function siteName(html: string): string {
   const meta = html.match(/<meta\b[^>]*property\s*=\s*["']og:site_name["'][^>]*>/i)?.[0].match(/content\s*=\s*(?:"([^"]*)"|'([^']*)')/i)
   const og = unescape(meta?.[1] ?? meta?.[2] ?? '')
   if (og) return og
-  const title = unescape(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '')
+  const title = pageTitle(html)
   const parts = title.split(/\s+[|–—·:-]\s+/).map((p) => p.trim()).filter((p) => p && !PAGE_WORD.test(p))
   return parts[0] ?? ''
 }

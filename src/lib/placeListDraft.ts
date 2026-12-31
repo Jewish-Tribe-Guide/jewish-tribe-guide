@@ -86,7 +86,7 @@ export async function draftList(
       return void count.notReached++
     }
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
-    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
+    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, listUrl: list.url, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
     if (!got || !got.ok) {
       if (got?.why === 'listed') count.listed++
       else if (got?.why === 'waiting') count.waiting++

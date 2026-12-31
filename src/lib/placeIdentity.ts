@@ -154,7 +154,8 @@ function sameWhere(a: string | null | undefined, b: string | null | undefined): 
   return !!a && !!b && (sameSpot(a, b) || doorsOff(a, b) !== null || doorsOff(b, a) !== null || oneDigitOff(a, b))
 }
 
-const hostOf = (u: string | null | undefined) => {
+/** A web address's site, without its "www". */
+export const hostOf = (u: string | null | undefined) => {
   if (!u?.trim()) return null
   try {
     return new URL(/^https?:\/\//i.test(u) ? u : `https://${u}`).hostname.replace(/^www\./, '').toLowerCase()

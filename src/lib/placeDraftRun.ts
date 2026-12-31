@@ -11,10 +11,10 @@ import { findLogo } from './logoFinder'
 import { fetchPublic, htmlToText } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { sellsFoodByGoogle, draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
-import { addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
+import { pageTitle, addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
 import { pageLinks, readListOwner, readPageIs, type PageIs, type PageLink } from './pageIsList'
-import { samePlace, type PlaceKeys } from './placeIdentity'
+import { hostOf, samePlace, type PlaceKeys } from './placeIdentity'
 import { schedulesKey } from './schedules'
 import { readPageNow, type ReadNowAnswer, type ReadNowDraft } from './readNow'
 import { pageRenderer } from './renderPage'
@@ -104,7 +104,7 @@ export type FindAnswer =
    *  opened, for its reader). The one box takes all three (the user, Dec
    *  24: "isn't it all just adding one link?"). */
   | { ok: false; why: 'calendar'; url: string }
-  | { ok: false; why: 'list'; name: string; home: Page }
+  | { ok: false; why: 'list'; name: string; home: Page; /** The page was read and doesn't say whose list it is: the name is only its heading, never a certifier's. */ unsaid?: true }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
 
@@ -165,7 +165,7 @@ export async function lookAtGiven(raw: string, open: DraftReach['open'], pageIs?
  *  after "which page". */
 export async function findGiven(
   raw: string,
-  where: { community: Pick<Community, 'region' | 'mapCenterLabel'> & Partial<Pick<Community, 'mapCenter'>>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; page?: string | null; /** A place off a list: its page is never taken for a list or a calendar itself. */ onePlace?: boolean; /** What its list says of it, to tell whether Google's place is that one. */ row?: PlaceKeys; /** Its list gives it nothing but a name: no street, town or phone. */ nameOnly?: boolean },
+  where: { community: Pick<Community, 'region' | 'mapCenterLabel'> & Partial<Pick<Community, 'mapCenter'>>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; page?: string | null; /** A place off a list: its page is never taken for a list or a calendar itself. */ onePlace?: boolean; /** What its list says of it, to tell whether Google's place is that one. */ row?: PlaceKeys; /** Its list gives it nothing but a name: no street, town or phone. */ nameOnly?: boolean; /** The list's own address: never the place's own site. */ listUrl?: string },
   reach: DraftReach,
 ): Promise<FindAnswer> {
   const given = readGiven(raw)
@@ -195,9 +195,13 @@ export async function findGiven(
       // Whose list it is, in the page's own words, where a reader can be
       // asked: its places take that name as their certifier, and a page's
       // title ("Kashrus") is not one.
-      const words = kept === home ? htmlToText(home.body) : `${htmlToText(home.body)}\n${htmlToText(kept.body)}`
+      // Its titles with its words: a list's page can name its certifier in
+      // its title alone ("Kosher in Houston – Houston Kashruth
+      // Association", Dec 31).
+      const all = (p: Page) => `${pageTitle(p.body)}\n${htmlToText(p.body)}`
+      const words = kept === home ? all(home) : `${all(home)}\n${all(kept)}`
       const owner = reach.listOwner ? await reach.listOwner(words).catch(() => null) : null
-      return { ok: false, why: 'list', name: owner ?? name, home: kept }
+      return { ok: false, why: 'list', name: owner ?? name, home: kept, ...(reach.listOwner && !owner ? { unsaid: true as const } : {}) }
     }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
@@ -259,7 +263,10 @@ export async function findGiven(
     // Not for a place known by nothing but a name off a list: a site found
     // by searching for that name is a guess, with nothing to check it by.
     if ((!place || !website) && reach.findSite && !(nameOnly && !place)) {
-      const url = await reach.findSite(said, region).catch(() => null)
+      const searched = await reach.findSite(said, region).catch(() => null)
+      // The certifier's own page names the place and gives its address, and
+      // isn't its site (Phoenix's butcher, Dec 31).
+      const url = searched && where.listUrl && hostOf(searched) === hostOf(where.listUrl) ? null : searched
       const page = url ? await reach.open(url).catch(() => null) : null
       const text = page ? htmlToText(page.body) : ''
       const own = ownWords(said, { address: place?.address, region })
@@ -286,6 +293,10 @@ export async function findGiven(
       }
     }
     if (!place && !home) return { ok: false, why: 'not-found', name: said }
+    // The same question of a place come to by its own site: the web search
+    // for a chain's one branch lands on another's page (Minneapolis's list,
+    // Dec 31: a mall's second Cinnabon was taken for its first, and lost).
+    if (where.row && !samePlace(where.row, place ? { name: place.name ?? '', address: place.address, phone: place.phone } : { name: where.row.name, address: siteAddress })) return { ok: false, why: 'not-found', name: said }
   }
 
   if (place?.name) name = place.name

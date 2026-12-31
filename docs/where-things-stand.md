@@ -31,7 +31,7 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done for lists since Dec 31; not for a name an admin types** | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
-| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done; no known fault left** | Six fresh cities on Dec 31, on dev (Pittsburgh, Kansas City, Columbus, Cincinnati, Nashville, Louisville). Each found something on its first run, and what each found is fixed, with tests that fail on the old code. **Closes with:** one fresh city, with a list of a dozen places or more, that finds nothing. |
+| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done; no known fault left** | Nine fresh cities, Dec 30 to 31, on dev (Pittsburgh, Kansas City, Columbus, Cincinnati, Nashville, Louisville, Minneapolis, Phoenix, Houston). Each found something on its first run; all of it is fixed, with tests that fail on the old code. The last three found no place wrongly called kosher. **Closes with:** one fresh city, with a list of a dozen places or more, that finds nothing. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
@@ -70,7 +70,7 @@ more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
 do?", then "would be really nice if you could ask these questions
 instead of me", and of the bar, "Whatever bar you think makes sense".
 **Next:** step 3's count after the night of Dec 31; for step 2, one
-fresh city with a real list. Nothing else is started
+more fresh city. None of this branch is merged or live. Nothing else is started
 in between, and step 4 stays where it is.
 
 **The pass through the draft (Dec 31; the owner: "great let's do it").**
@@ -121,6 +121,26 @@ it says little about a list. **Seen, not fixed:** a chain's row "White
 Bridge Road location only" fills "What isn't kosher" with those words,
 though that branch is wholly certified. None of the times of Nashville's
 or Louisville's shuls were checked against their sites.
+**Minneapolis, Phoenix and Houston (Dec 31, late).** Every place drafted
+was the right one. Four faults of the site's own, fixed:
+1. *Two branches a list writes alike were one row* (`mergeListReads` went
+   by name alone): Minneapolis's 22 rows, in every reading, became 20.
+   Kansas City's bagel shop's second branch was this too; it had been put
+   down as one page's misread and left, wrongly. Philly's three lists don't
+   change by it (measured). The list reader's version is not raised.
+2. *A web search's page for another branch was taken without asking which
+   place it is* (a mall's second Cinnabon, lost unsaid). Both ways to a
+   place are asked now.
+3. *The certifier's own page was taken for a shop's website* (Phoenix's
+   butcher; 1 of 93 list drafts).
+4. *A list's heading became its certifier* ("Kosher in Houston", on
+   fourteen places). The reader is shown the page's title (nine lists of
+   nine named right, twice over), and when it can't tell, no certifier is
+   made of the heading and each draft asks.
+Seen, not fixed: where the address agrees, a list's phone that differs from
+Google's isn't mentioned (Phoenix, three); a duplicate row can remain when
+two readings name a branch two ways (counts only, not drafts). The shuls'
+times weren't checked against their sites.
 **A correction:** an entry below says the Add box and the nightly run treat
 a list in two ways. They don't; both are one path.
 **Cincinnati** (hidden `cincinnati-rehearsal`, and `cincinnati-two` after

@@ -143,6 +143,26 @@ describe('a list given: each place on it, drafted', () => {
     expect(cert('Made-up Grill')).toEqual([])
   })
 
+  // Minneapolis, Dec 31: the web search for a mall's second counter found the first one's page.
+  it('a row whose site turns out to be another branch’s is not found, by name, and never quietly the other branch', async () => {
+    const filed: DraftSubmission[] = []
+    const rows = [{ name: 'Made-up Buns', address: '180 Elm St' }, { name: 'Made-up Buns Upstairs', address: '392 Oak St' }]
+    const first = g('1', 'Made-up Buns', { address: '180 Elm St, Made-up City, PA 19000, USA', website: 'https://buns.example/180' })
+    const page = { url: 'https://buns.example/180', body: '<title>Made-up Buns Upstairs</title><p>Made-up Buns, 180 Elm St, Made-up City, PA 19000</p>' }
+    const count = await draftList(list, base, reach([first], rows, { search: vi.fn(async (q: string) => (q.includes('392') ? [] : [{ placeId: '1', name: 'Made-up Buns', address: first.address! }])), findSite: vi.fn(async () => page.url), open: vi.fn(async () => page) } as never), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => d.name)).toEqual(['Made-up Buns'])
+    expect(count.notFoundNames).toEqual(['Made-up Buns Upstairs'])
+  })
+
+  // Phoenix, Dec 31: the web search for a butcher found the certifier's list, which names it and gives its address.
+  it('the list a place is on is never taken for its own website', async () => {
+    const filed: DraftSubmission[] = []
+    const shop = g('1', 'Made-up Butcher', { address: '8 Elm St, Made-up City, PA 19000, USA' })
+    const body = '<title>Made-up Butcher</title><p>Made-up Butcher, 8 Elm St, Made-up City, PA 19000</p>'
+    await draftList({ ...list, page: { url: list.url, body } }, base, reach([shop], [{ name: 'Made-up Butcher', address: '8 Elm St' }], { findSite: vi.fn(async () => 'https://www.vaad.example/list'), open: vi.fn(async (url: string) => ({ url, body })) } as never), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => [d.name, d.details.website])).toEqual([['Made-up Butcher', undefined]])
+  })
+
   // Cincinnati, Dec 31: a bistro's two kitchens are two rows, and the draft said Meat; a place whose renewal is on hold said nothing of it.
   it('a place under two rows is what both say, and its certifier comes with the list’s own entry', async () => {
     const filed: DraftSubmission[] = []
