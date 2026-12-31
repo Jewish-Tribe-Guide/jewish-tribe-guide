@@ -40,7 +40,7 @@ Dec 23) stays as it is. Each row now says how it was checked.
 **Setting up a city, built Dec 31 (`claude/set-up-a-city`).** The owner, on
 boards W1 to W5: "Yeah I think that makes sense if you think it does".
 Making a community starts the finder by itself; it works in the background
-for about four to ten minutes, in stretches (`/api/cron/find-places`), and
+for four to over ten minutes, in stretches (`/api/cron/find-places`), and
 the morning run takes up one that was cut off. Set-up has "Choose your
 categories" and "Add places": a row for each kind, its places ticked, the
 admin unticks the wrong ones and adds the rest in one go. Found places are
@@ -54,6 +54,12 @@ Whole runs, local copy, Dec 31 (`exam/finding/`):
 | --- | --- | --- | --- | --- |
 | Indianapolis | 5 of 8; the other three had no website or turned readers away, and are shown with a question since (`a8c358aa`; not run again there) | none, and no certified restaurant was found by hand | 1 of 1 | 2 |
 | Memphis | 6 of the 7 on the Federation's old guide (Or Chadash is the other) | the 6 certified addresses on Baron Hirsch's page, and one Kroger with a question | Baron Hirsch's, as its own; Beth Sholom's found too | 2 |
+
+St. Louis (read before, so not a test of finding) was run for its
+certifier's own list: OV Kosher's nine places had the hechsher filled in,
+its name a choice by itself. Stopped after ten minutes, still opening the
+other kosher leads. One wrong shul row: "Religious School at Shaare Emeth",
+beside Shaare Emeth itself at the same address.
 
 Beth Sholom of Memphis's usual times match its own page line for line. A
 shul whose website won't open, and one a directory vouches for with no
