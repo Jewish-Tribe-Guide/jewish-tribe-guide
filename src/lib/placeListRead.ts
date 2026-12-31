@@ -125,6 +125,11 @@ export type ListRead = {
    *  place to go: on the list all the same, so a guide place among them
    *  hasn't left it (placeListRun.ts). */
   namedNotToGo?: string[]
+  /** Every row either reading gave, as it came, before anything is joined
+   *  or left out: what rule 1 is asked of (listRules.ts). */
+  rows?: { name: string; address?: string }[]
+  /** Those the list says are no longer certified. */
+  lapsed?: string[]
   /** Names the reading gave that the page's words don't have: dropped. */
   notOnPage: number
 }
@@ -157,7 +162,9 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   const words = bare(text)
   // A host is the page's own words, or it isn't given.
   const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
-  return { places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
+  const rows = byPart.flat().filter((p) => words.includes(bare(p.name))).map((p) => ({ name: p.name, ...(p.address?.trim() ? { address: p.address } : {}) }))
+  const lapsed = dropped.filter((p) => p.still_certified === false && words.includes(bare(p.name))).map((p) => p.name)
+  return { rows, ...(lapsed.length ? { lapsed } : {}), places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
 }
 
 /** Two readings of one list as one: every place either gave, and for a
@@ -195,7 +202,9 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.some((p) => key(p.name) === key(n)))
   // Named by the list, whichever reading left it out: either is enough to know it is there.
   const namedNotToGo = [...new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])])]
-  return { ...a, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
+  const lapsed = [...new Set([...(a.lapsed ?? []), ...(b.lapsed ?? [])])].filter((n) => !out.some((p) => key(p.name) === key(n)))
+  const rows = [...(a.rows ?? []), ...(b.rows ?? [])]
+  return { ...a, ...(rows.length ? { rows } : {}), lapsed: lapsed.length ? lapsed : undefined, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
 
 /** A list read twice and made one (mergeListReads). */

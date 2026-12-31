@@ -25,7 +25,7 @@ import type { AdminApi } from '@/lib/adminApi'
  *  which are places"); until then a calendar was added on the Events
  *  job's page under Watches (EventSources). An event doesn't keep which
  *  calendar it came from, so a calendar has no count and no rows. */
-export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[]; /** Only a name on the list, and not looked for. */ notLooked?: readonly string[] }
+export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[]; /** Only a name on the list, and not looked for. */ notLooked?: readonly string[]; /** No longer certified, by the list. */ lapsed?: readonly string[]; /** Rows Google has as one place with another. */ together?: readonly string[]; /** On the list, and lost by the site. */ lost?: readonly string[] }
 
 /** Names in a line, a long list's first dozen and how many more. */
 const named = (names: readonly string[]) => (names.length > 14 ? `${names.slice(0, 12).join(', ')} and ${names.length - 12} more` : names.join(', '))
@@ -139,6 +139,21 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
       {!!list.notToGo?.length && (
         <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-not-to-go">
           Left out, not somewhere to go: {named(list.notToGo)}
+        </p>
+      )}
+      {!!list.lost?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-lost">
+          Also on the list, not added: {named(list.lost)}
+        </p>
+      )}
+      {!!list.together?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-together">
+          Added as one place: {named(list.together)}
+        </p>
+      )}
+      {!!list.lapsed?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-lapsed">
+          No longer certified, by the list: {named(list.lapsed)}
         </p>
       )}
       {!!list.notLooked?.length && (

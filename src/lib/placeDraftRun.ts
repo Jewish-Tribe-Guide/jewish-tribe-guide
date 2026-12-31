@@ -481,7 +481,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       if (found.fromList) {
         const choice = agencyChoice(found.fromList.who, f.hechsher.options ?? [])
         if (choice) set(f.hechsher, choice, { from: 'list', ...(found.fromList.entry ? { quote: found.fromList.entry } : {}), url: found.fromList.url })
-        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `On ${found.fromList.who}’s list, which isn’t one of this page’s choices`, kind: 'doubt' })
+        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: found.fromList.who ? `On ${found.fromList.who}’s list, which isn’t one of this page’s choices` : 'Its list doesn’t say who certifies it', kind: 'doubt' })
         const ask = found.fromList.notCertifiedAsk
         // Whatever else the list says of its status, on the draft's front:
         // a caterer certified only on request (Louisville) and a roaster

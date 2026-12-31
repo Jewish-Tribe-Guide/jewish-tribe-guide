@@ -358,5 +358,7 @@ describe('one row read with a certifier of its own, on a list that names none', 
   it('a list that names a certifier on most rows is still one that names them', () => {
     expect(namesCertifiers([{ agency: 'A' }, { agency: 'B' }, { agency: '' }])).toBe(true)
     expect(namesCertifiers([{ agency: 'A' }, {}, {}, {}])).toBe(false)
+    // Its own name on each is no other certifier's.
+    expect(namesCertifiers([{ agency: 'Elmtown Kosher' }, { agency: 'Elmtown Kosher' }, {}])).toBe(false)
   })
 })

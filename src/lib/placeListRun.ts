@@ -9,6 +9,8 @@
 // Run nightly by /api/cron/watches with the other watches, and once in
 // full when the list is given (api/admin/drafts).
 
+import { unaccounted, type Row } from './listRules'
+import { reportServerError } from './serverError'
 import type { CategoryConfig } from '@/lib/categories'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { readCommunity, type Community } from '@/lib/communityStore'
@@ -87,6 +89,8 @@ export type ListRunReach = {
   fileNew: (community: string, draft: DraftSubmission) => Promise<void>
   fileGone: (community: string, gone: ListGone<ResourceRow>, payload: ResourceSubmission, note: string, by: { name: string }) => Promise<void>
   confirm: (community: string, ids: readonly string[], who: string) => Promise<number>
+  /** Rows of a list nothing accounts for: our fault, told to the site owner. */
+  reportLost: (community: string, url: string, rows: readonly string[]) => void
   /** A new place waiting in To do, with what the list says of it put in.
    *  False when it's no longer waiting (decided meanwhile). */
   amend: (community: string, id: string, payload: ResourceSubmission, note: string | null) => Promise<boolean>
@@ -184,6 +188,7 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
       return linked?.type === 'html' ? { text: htmlToText(linked.body), url: linked.url } : { error: 'Couldn’t open the page the list is on' }
     },
     guide: readGuide,
+    reportLost: (community, url, rows) => reportServerError('[lists] rows of a list nothing accounts for:', new Error(`${community}, ${url}: ${rows.slice(0, 20).join('; ')}`)),
     drafting: (guide) => draftReach(apiKey!, guide.community),
     fileNew: async (community, draft) => void (await submitListingCreate(community, draft)),
     fileGone: async (community, gone, payload, note, by) => void (await submitListingUpdate(community, gone.listing.id, payload, note, by)),
@@ -285,7 +290,7 @@ export async function runPlaceListWatch(
   const unlisted = read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
   const lacking = bare && !full ? [] : unlisted
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
-  let count: { drafted: number; notReached: number; notFoundNames?: string[]; notReachedNames?: string[] } = { drafted: 0, notReached: 0 }
+  let count: { drafted: number; notReached: number; notFoundNames?: string[]; notReachedNames?: string[]; together?: string[]; met?: Row[] } = { drafted: 0, notReached: 0 }
   let unasked = false
   if (tonight.length) {
     // No Google to find them on: left, and said (below).
@@ -387,6 +392,17 @@ export async function runPlaceListWatch(
         : notReached
           ? `${notReached} new ${notReached === 1 ? 'place waits' : 'places wait'} for the next reading.`
         : undefined
+  // Rule 1 (listRules.ts): every row read is in the guide, set aside for a
+  // reason, waiting its turn, or ended somewhere above. Asked of the rows as
+  // they were read, not of what the steps between made of them.
+  const accounted: Row[] = [
+    ...read.places.filter((p) => !lacking.includes(p)),
+    ...lacking.slice(tonight.length),
+    ...(unasked ? tonight : (count.met ?? [])),
+    ...[...(read.leftOutNames ?? []), ...(read.namedNotToGo ?? []), ...(read.lapsed ?? [])].map((name) => ({ name })),
+  ]
+  const lost = unaccounted(read.rows ?? read.places, accounted).map((r) => (r.address ? `${r.name}, ${r.address}` : r.name))
+  if (lost.length) reach.reportLost(community, url, lost)
   // What the list names and no draft was made for, by name: a list of 44
   // gave 31 drafts and nothing said which rows were missing (Washington,
   // Dec 26). One the guide has is not missing.
@@ -405,7 +421,7 @@ export async function runPlaceListWatch(
   // Kosher box in Places, and Add (Dec 30; until then only the three
   // readers written by hand kept theirs).
   const listRead: KeptRead = { updated: null, entries: read.places.map(keptPlace) }
-  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}), ...(notLooked.length ? { notLooked } : {}) }, from: 'page' as const, ...(note ? { note } : {}), listRead }
+  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}), ...(notLooked.length ? { notLooked } : {}), ...(read.lapsed?.length ? { lapsed: read.lapsed } : {}), ...(count.together?.length ? { together: count.together } : {}), ...(lost.length ? { lost } : {}) }, from: 'page' as const, ...(note ? { note } : {}), listRead }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.

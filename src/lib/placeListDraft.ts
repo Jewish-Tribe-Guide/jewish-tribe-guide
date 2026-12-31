@@ -7,6 +7,7 @@ import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
+import { heldToRules, type Row } from './listRules'
 import { samePlace } from './placeIdentity'
 import { sameSpot } from './placeMatch'
 import type { ListRead, ListedPlace } from './placeListRead'
@@ -25,7 +26,7 @@ import { namesCertifiers } from './placeListWatch'
 // read in full (their own sites too); once `quickAfter` has passed the
 // rest are filed with what Google and the list give, their sites unread.
 
-export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; /** Those there was no time to look for, by name, when any. */ notReachedNames?: string[]; notReached: number; whole: boolean }
+export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; /** Those there was no time to look for, by name, when any. */ notReachedNames?: string[]; /** Rows Google has as one place with another row's: "The Grove (with Pizza Stop)". */ together?: string[]; /** Rows this run put somewhere: drafted, in the guide, waiting, or named above. */ met?: Row[]; notReached: number; whole: boolean }
 
 /** A place taken from Google on a list's name for it alone: the row gives
  *  no street, and no phone that is Google's. Said, for the admin to look. */
@@ -68,7 +69,7 @@ export async function draftList(
     return { ...(address ? { address } : {}), ...(onPage(p.phone) ? { phone: onPage(p.phone) } : {}) }
   }
   // What this run has filed, so two lines of one place file one draft.
-  const filed: KnownPlace[] = []
+  const filed: (KnownPlace & { row?: Row })[] = []
   // A list can name one business several times, by its counters: a
   // supermarket, its bakery, its caterer (Washington's directory, Dec 26).
   // They are one place on Maps and one draft, so the row that calls it a
@@ -80,21 +81,26 @@ export async function draftList(
   // (Cincinnati, Dec 31), is one draft, and is what both rows say: until
   // then the second row's word was lost, and it was drafted as Meat.
   const kinds = (p: ListedPlace) => [...new Set(read.places.filter((q) => q === p || (!!p.address && !!q.address && sameSpot(p.address, q.address) && samePlace(p, q))).flatMap((q) => q.food_types ?? []))]
+  // Where each row ended, written down as it ends: never worked out after.
+  const met: Row[] = []
+  const ended = (p: ListedPlace) => void met.push({ name: p.name, ...(p.address ? { address: p.address } : {}) })
+  const missed = (p: ListedPlace) => {
+    ended(p)
+    count.notFound++
+    count.notFoundNames.push(p.name)
+  }
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) {
       count.notReachedNames = [...(count.notReachedNames ?? []), p.name]
+      ended(p)
       return void count.notReached++
     }
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
     const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, listUrl: list.url, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
     if (!got || !got.ok) {
-      if (got?.why === 'listed') count.listed++
-      else if (got?.why === 'waiting') count.waiting++
-      else {
-        count.notFound++
-        count.notFoundNames.push(p.name)
-      }
-      return
+      if (got?.why !== 'listed' && got?.why !== 'waiting') return missed(p)
+      count[got.why]++
+      return ended(p)
     }
     // Where the list's own words don't say what kind of place it is (a
     // directory with its kinds as tabs: Washington's, Dec 26, where two
@@ -120,20 +126,32 @@ export async function draftList(
     // bakery and the café of the same charity, each on Maps at its own
     // address, were one draft (Washington's Sunflower Bakery was lost).
     const mine: KnownPlace = { id: `list:${filed.length}`, name: found.name, placeId: found.place?.placeId ?? null, website: found.website, address: found.place?.address ?? p.address ?? null, phone: found.place?.phone ?? p.phone ?? null }
-    if (filed.some((k) => samePlace(mine, k))) return void count.waiting++
-    filed.push(mine)
+    const twin = filed.find((k) => samePlace(mine, k))
+    // One place under two rows is one draft. Said when the rows' own words
+    // don't make them one: a store and a counter in it that Google has as one
+    // place, or a shop taken for its neighbour (listRules.ts, rule 1).
+    if (twin) {
+      const oneRow = !!twin.row && samePlace({ name: p.name, address: p.address }, { name: twin.row.name, address: twin.row.address })
+      if (!oneRow && (!mine.placeId || mine.placeId !== twin.placeId)) return missed(p)
+      if (!oneRow) count.together = [...(count.together ?? []), `${p.name.trim()} (with ${twin.name})`]
+      count.waiting++
+      return ended(p)
+    }
+    filed.push({ ...mine, row: p })
     // Past the quick mark its own site isn't read: the reach opens nothing.
     const quick = now() > opts.quickAfter
     const draft = await fillDraft(quick ? { ...found, home: null, website: found.website } : found, { community: where.community, shortExamples: where.shortExamples }, quick ? { ...reach, open: async () => null } : reach)
-    await opts.file(quick ? unreadSaid(draft) : draft)
+    const held = heldToRules(p, draft, found.category, list.url)
+    await opts.file(quick ? unreadSaid(held) : held)
     count.drafted++
+    ended(p)
   }
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
-      for (let p = queue.shift(); p; p = queue.shift()) await one(p).catch(() => void count.notFound++)
+      for (let p = queue.shift(); p; p = queue.shift()) await one(p).catch(() => missed(p))
     }),
   )
-  return count
+  return { ...count, met }
 }
 
 /** A draft whose site wasn't read for want of time says that, not that
@@ -143,7 +161,7 @@ function unreadSaid(d: DraftSubmission): DraftSubmission {
   return { ...d, draft: { ...d.draft, look: d.draft.look.map((l) => ({ ...l, why: said(l.why) })) } }
 }
 
-const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical|hechsher|supervision)\b/i
+const SAYS_CERTIFIER = /\b(?:vaad|va’ad|kosher|kashru[st]h?|kashrus|rabbinical|rabbis|rabbinate|beis din|beth din|hechsher|supervision)\b/i
 
 /** The page a certifier's places go on, with that certifier among its
  *  hechsher's choices: added when it isn't one already. A community giving

@@ -127,8 +127,14 @@ export function anothersToSay(place: { agency?: string | null }, ownLists: reado
  *  words): the whole list was then taken for one that names a certifier
  *  per place, its other 47 rows said nothing, and its first night on live
  *  confirmed 1 place of 38 and filed nothing. A list that names them
- *  (Mekor's) does on nearly every row. */
-export const namesCertifiers = (places: readonly { agency?: string | null }[]) => places.filter((p) => !!p.agency?.trim()).length * 2 > places.length
+ *  (Mekor's) does on nearly every row, and names more than one: a list
+ *  that says of each place it is under its own supervision names nobody
+ *  else, and a row where that wasn't read is its own too (Portland's, Dec
+ *  31, a shop left with no certifier). */
+export function namesCertifiers(places: readonly { agency?: string | null }[]): boolean {
+  const said = places.map((p) => compact(p.agency ?? '')).filter(Boolean)
+  return said.length * 2 > places.length && new Set(said).size > 1
+}
 
 export function rowCerts(place: { agency?: string | null }, who: string, options: readonly { value: string; label?: string }[], ownLists: readonly string[] = [], named = false): string[] {
   const own = agencyChoice(who, options)
