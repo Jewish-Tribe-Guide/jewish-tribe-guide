@@ -47,7 +47,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch
 
 const { choosePlace, sharesName, streetNumber } = await import('../../src/lib/placeMatch')
-const { samePlace } = await import('../../src/lib/placeIdentity')
+const { samePlace, hostOf } = await import('../../src/lib/placeIdentity')
 type GooglePlace = import('../../src/lib/placeMatch').GooglePlace
 type Accept = import('../../src/lib/placeMatch').Accept
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
@@ -273,6 +273,11 @@ const line = (p: Shul[]) => {
 // ── What goes on to the gate: with a second opinion, and a website ─────────
 // Google's place for it or a directory's word; and with no key, a search's
 // lead too, as the design first had it. With a key, any net's.
+/** Two names that begin with the same three words. */
+const oneName = (a: string, b: string) => {
+  const [x, y] = [a, b].map((n) => (n.toLowerCase().match(/[a-z0-9]+/g) ?? []).slice(0, 3).join(' '))
+  return x === y
+}
 const shuls: { shul: string; website: string; timezone: string }[] = []
 const noSite: string[] = []
 const siteOf = new Map<Shul[], string>()
@@ -286,6 +291,11 @@ await Promise.all(
 for (const p of places.filter((q) => (keyName || isLead(q)) && second(q))) {
   const site = siteOf.get(p)
   const first = p.find((s) => s.placeId) ?? p[0]
+  // One shul in two buildings (Temple Emanu-El's sanctuary and its chapel,
+  // each a place of Google's own): one website and one name is one draft.
+  // The three Chabads on chabadri.org have names of their own, and stay.
+  const twin = site ? shuls.find((x) => hostOf(x.website) === hostOf(site) && oneName(x.shul, first.name)) : undefined
+  if (twin) { console.log(`one shul, two buildings: ${twin.shul} and ${first.name}`); continue }
   if (site) shuls.push({ shul: first.name, website: site, timezone })
   else noSite.push(line(p))
 }
