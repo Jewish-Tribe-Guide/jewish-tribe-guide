@@ -61,7 +61,9 @@ Open from it:
    Every reader uses it, so a fix needs every exam run.
 3. **An established shul with no times posted is left off.** The gate asks
    for davening times; Providence's Beth Sholom (Orthodox) posts none on the
-   pages read, and Touro's site didn't open. The owner's to decide.
+   pages read, and Touro's site didn't open. **Decided Dec 31 (the owner: "Yes,
+   include it"):** it is a draft with its times blank when a directory or
+   its own site shows it is a shul. Not built: the finder isn't in the site.
 4. **Reading many shuls at once makes sites fail to open** (six of seven
    failures, all fine when read three at a time). The set-up run must pace.
 

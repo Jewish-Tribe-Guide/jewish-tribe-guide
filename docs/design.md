@@ -366,6 +366,12 @@ re-read job reads pages that haven't changed (it doesn't).
    shuls Dec 22). Then it is a draft.
 A shul that is only a lead, with no site of its own, waits unseen.
 
+**A real shul that posts no times is still a draft, its times blank**
+(Dec 31, the owner: "Yes, include it"), when a directory that speaks for
+its members or its own site shows it is a shul. This changes the gate
+agreed Dec 22: Providence's Beth Sholom posts none that were found, and
+anyone there would notice it missing.
+
 **The web search is left out for now (Dec 31; the owner left it to Claude:
 "you can decide what's best practice").** It was
 first here because of Dec 28's measure, which was two agents working seven
