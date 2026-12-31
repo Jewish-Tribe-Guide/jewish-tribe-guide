@@ -1,3 +1,4 @@
+import { isFoundForSetup } from '@/lib/citySetup'
 import { reportServerError } from './serverError'
 import { dayInTimezone } from './isoDay'
 import type { ResourceRow, SubmissionRow } from '@/types'
@@ -85,7 +86,8 @@ async function queue(slug: string, since: string, today: string): Promise<{ wait
   const db = getAdminClient()
   const { data, error } = await readAll((from, to) => db.from('submission').select('*').eq('community_id', slug).eq('status', 'pending').order('created_at', { ascending: true }).order('id').range(from, to))
   if (error) throw new Error(`Couldn’t read the queue: ${error.message}`)
-  const pending = (data ?? []) as SubmissionRow[]
+  // What a new community's finder found is decided in Add places.
+  const pending = ((data ?? []) as SubmissionRow[]).filter((s) => !isFoundForSetup(s))
   const automated = pending.filter(isAutomated)
   const tonight = automated.filter((s) => s.created_at >= since)
   const people = pending.length - automated.length

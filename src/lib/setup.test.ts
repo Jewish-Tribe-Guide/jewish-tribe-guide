@@ -4,30 +4,40 @@ import { setupLeft, setupSteps, type SetupState } from './setup'
 const NEW: SetupState = { logo: false, admins: 1, categories: 0, places: 0 }
 
 describe('setupSteps', () => {
-  // Nov 25: the name is chosen in New community, the home's words went, and
-  // a second admin went last: they may all have been added when the
-  // community was made. Nov 29: the community email step (a Gmail to make)
-  // went with the Gmail; every community has the site's own address.
-  it('a new community has three to do: the logo, a first category, a second admin', () => {
-    expect(setupSteps(NEW, '/x/admin').map((s) => [s.name, s.line, s.href, s.done])).toEqual([
+  // Dec 31 (board W1): the first category became two steps, choosing the
+  // categories and adding the places the site found.
+  it('a new community has four to do, its categories and places first', () => {
+    expect(setupSteps({ ...NEW, categories: 3, names: ['Synagogues', 'Food', 'Mikvahs'], found: 27 }, '/x/admin').map((s) => [s.name, s.line, s.href, s.done])).toEqual([
+      ['Choose your categories', 'Synagogues, Food and Mikvahs are ready', '/x/admin/setup/categories', false],
+      ['Add places', '27 found for you', '/x/admin/setup/places', false],
       ['Your logo', 'At the top of every page', '/x/admin/home', false],
-      ['Your first category', 'Pick a kind, then add its places', '/x/admin/categories/cat:new', false],
       ['A second admin', 'Someone to share the deciding', '/x/admin/team', false],
     ])
-    expect(setupSteps(NEW, '').map((s) => s.name).join(' ')).not.toMatch(/name|words|email/i)
-    expect(setupLeft(NEW)).toBe(3)
+    expect(setupLeft(NEW)).toBe(4)
+  })
+
+  it('says it is still looking, and what it has so far', () => {
+    const line = (s: Partial<SetupState>) => setupSteps({ ...NEW, ...s }, '')[1].line
+    expect(line({ finding: true })).toBe('Looking for places')
+    expect(line({ finding: true, found: 4 })).toBe('4 found so far')
+    expect(line({})).toBe('Add the first ones')
   })
 
   it('ticks each off by what is saved', () => {
     const done = (s: Partial<SetupState>) => setupSteps({ ...NEW, ...s }, '').filter((x) => x.done).map((x) => x.key)
     expect(done({ logo: true })).toEqual(['logo'])
     expect(done({ admins: 2 })).toEqual(['admins'])
-    // A category alone isn't enough: its places make it a guide.
-    expect(done({ categories: 1 })).toEqual([])
-    expect(done({ categories: 1, places: 3 })).toEqual(['category'])
+    // The starter pack's are there from the start: chosen is Done pressed.
+    expect(done({ categories: 3 })).toEqual([])
+    expect(done({ categories: 3, chosen: true })).toEqual(['categories'])
+    // A guide from before this step, with places in it, has chosen.
+    expect(done({ categories: 1, places: 3 })).toEqual(['categories', 'places'])
+    // Places found and not yet decided, or still being looked for.
+    expect(done({ categories: 1, places: 3, found: 2 })).toEqual(['categories'])
+    expect(done({ categories: 1, places: 3, finding: true })).toEqual(['categories'])
   })
 
-  it('nothing left once all three are done, and nothing counted when it could not be read', () => {
+  it('nothing left once all four are done, and nothing counted when it could not be read', () => {
     expect(setupLeft({ logo: true, admins: 2, categories: 1, places: 1 })).toBe(0)
     expect(setupLeft(null)).toBe(0)
   })

@@ -1,6 +1,7 @@
 import { after } from 'next/server'
 import { adminRead } from '@/lib/adminRoute'
 import { listCategoriesUncached } from '@/lib/categoryStore'
+import { isFoundForSetup } from '@/lib/citySetup'
 import { canAskGoogle } from '@/lib/googlePlaces'
 import { draftFieldsOf, readDraft } from '@/lib/placeDraft'
 import { draftReach, fillDraft, findGiven, lookAtGiven } from '@/lib/placeDraftRun'
@@ -9,16 +10,14 @@ import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
 import { listPendingSubmissions, submitListingCreate } from '@/lib/submissionStore'
-import { withCertifier } from '@/lib/placeListDraft'
-import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
+import { keepPlaceList } from '@/lib/placeListAdd'
 import { updateCategory } from '@/lib/categoryStore'
 import { revalidatePublicContent } from '@/lib/revalidateContent'
 import { agencyNamed } from '@/lib/kosherAgencies'
 import { EVENTS_SOURCE_CREATOR } from '@/lib/eventsSource'
 import { previewEventsSource } from '@/lib/eventsRun'
 import { whenFieldOf } from '@/lib/whenField'
-import { addWatch, listWatches, removeWatch } from '@/lib/watchStore'
-import { NO_PLACES_READ } from '@/lib/placeListRun'
+import { addWatch, listWatches } from '@/lib/watchStore'
 import { runAndRecord } from '@/lib/watchRunner'
 import { normalizeWatchUrl } from '@/lib/watches'
 
@@ -134,30 +133,12 @@ export const POST = adminRead(async (request: Request, { community }) => {
       // Whose list it is, not said on it: its heading is no certifier's name
       // ("Kosher in Houston" became one, on fourteen places, Dec 31). No
       // choice is made of it, and each draft asks the admin who certifies.
-      const certifier = known || !got.unsaid
+      const certifier = !!known || !got.unsaid
       after(async () => {
         try {
-          // Its certifier becomes one of the page's choices, so its places
-          // can say it (placeListDraft's withCertifier). The one thing this
-          // route changes that a visitor can see: a new choice to filter by.
-          const more = certifier ? withCertifier(categories, who) : []
-          for (const page of more) await updateCategory(community.slug, page.category.id, { fields: page.category.detailFields })
-          if (more.length) await revalidatePublicContent({ communities: [community.slug] })
-          const added = await addWatch(community.slug, { kind: 'website', url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })
-          if (!added) return
-          const { outcome } = await runAndRecord(added, undefined, undefined, { full: true })
-          // Taken for a list, and not one place could be read from it (a
-          // directory of certifiers, given in a city never read, Dec 26):
-          // not kept as a source that fails every night, and the choice
-          // added for it is taken back.
-          if (!outcome.ok && outcome.error === NO_PLACES_READ) {
-            await removeWatch(community.slug, added.id)
-            for (const page of more) {
-              const was = categories.find((c) => c.id === page.category.id)
-              if (was) await updateCategory(community.slug, was.id, { fields: was.detailFields })
-            }
-            if (more.length) await revalidatePublicContent({ communities: [community.slug] })
-          }
+          // Its certifier becomes one of the page's choices: the one thing
+          // this route changes that a visitor can see (placeListAdd.ts).
+          await keepPlaceList(community.slug, { url, who, certifier }, { categories, changed: () => revalidatePublicContent({ communities: [community.slug] }) })
         } catch (err) {
           reportServerError('[admin/drafts] could not read the list:', err)
         }
@@ -190,7 +171,7 @@ export const POST = adminRead(async (request: Request, { community }) => {
 })
 
 export const GET = adminRead(async (_request: Request, { community }) => {
-  const pending = await listPendingSubmissions(community.slug)
+  const pending = (await listPendingSubmissions(community.slug)).filter((s) => !isFoundForSetup(s))
   const drafts = pending.flatMap((s) => {
     const draft = s.operation === 'create' ? readDraft((s.payload as { draft?: unknown }).draft) : null
     if (!draft) return []

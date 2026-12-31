@@ -1,5 +1,6 @@
 import { reportServerError } from '@/lib/serverError'
 import { adminRead } from '@/lib/adminRoute'
+import { isFoundForSetup } from '@/lib/citySetup'
 import { listSubmissionsByStatus } from '@/lib/submissionStore'
 import type { SubmissionStatus } from '@/types'
 
@@ -10,7 +11,9 @@ const VALID_STATUSES: SubmissionStatus[] = ['pending', 'approved', 'rejected']
 
 // GET /api/admin/submissions?status=pending|approved|rejected — changes in
 // that status, most-recently-acted-on first. Defaults to 'pending' (the
-// moderation queue's own call never passes one). Admin only.
+// moderation queue's own call never passes one). Admin only. What a new
+// community's finder found isn't among them: Add places has it
+// (api/admin/setup/found).
 //
 // Approved and rejected come HISTORY_PAGE at a time, `more` saying whether
 // there are older; `before=<reviewed_at>&beforeId=<id>` (the last one
@@ -35,7 +38,7 @@ export const GET = adminRead(async (request: Request, { community }) => {
   }
 
   try {
-    if (status === 'pending') return Response.json({ ok: true, submissions: await listSubmissionsByStatus(community.slug, status) })
+    if (status === 'pending') return Response.json({ ok: true, submissions: (await listSubmissionsByStatus(community.slug, status)).filter((s) => !isFoundForSetup(s)) })
     const page = await listSubmissionsByStatus(community.slug, status, { limit: HISTORY_PAGE + 1, before: at && id ? { at, id } : undefined })
     return Response.json({ ok: true, submissions: page.slice(0, HISTORY_PAGE), more: page.length > HISTORY_PAGE })
   } catch (err) {

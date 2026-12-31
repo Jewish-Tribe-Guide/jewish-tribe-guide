@@ -20,10 +20,10 @@ export function AddStep({ n }: { n: 1 | 2 | 3 }) {
 export type AddHow = 'guide' | 'hand'
 
 /** Add's first screen: the two ways, as two cards. */
-export function AddChoice({ onPick, onBack }: { onPick: (how: AddHow) => void; onBack: () => void }) {
+export function AddChoice({ onPick, onBack, from = 'Places' }: { onPick: (how: AddHow) => void; onBack: () => void; /** What Back goes to: set-up's Add places opens this too. */ from?: string }) {
   return (
     <div className="flex flex-col gap-4">
-      <AdminBack back={{ label: 'Places', onClick: onBack }} title="Add to the guide" />
+      <AdminBack back={{ label: from, onClick: onBack }} title="Add to the guide" />
       <div className="grid gap-3.5 desktop:grid-cols-2">
         <Way onClick={() => onPick('guide')} title="Have the guide add it" sub="Give a website, a Google Maps link or a name. We look it up and put a draft in To do." eg="A place, a list of places or a calendar" />
         <Way onClick={() => onPick('hand')} title="Fill it in yourself" sub="For a place with no website and nothing on Google." eg="You pick its page and type every fact" />

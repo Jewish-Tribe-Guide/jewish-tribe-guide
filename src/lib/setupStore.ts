@@ -1,4 +1,7 @@
+import { readAll } from './readAll'
 import { getAdminClient } from './supabase/admin'
+import { listCategoriesUncached } from './categoryStore'
+import { readCitySetup } from './citySetupStore'
 import { getCommunityAdminEmails } from './communityStore'
 import type { SetupState } from './setup'
 
@@ -8,18 +11,27 @@ import type { SetupState } from './setup'
 
 export async function getSetupState({ slug: community }: { slug: string }): Promise<SetupState> {
   const db = getAdminClient()
-  const [settings, admins, categories, places] = await Promise.all([
+  const [settings, admins, categories, places, found, city] = await Promise.all([
     // The row itself, not getSiteSettings: its logo falls back to none.
     db.from('site_settings').select('logo_url').eq('community_id', community).maybeSingle(),
     getCommunityAdminEmails(community),
-    db.from('category').select('id', { count: 'exact', head: true }).eq('community_id', community),
+    listCategoriesUncached(community),
     db.from('resource').select('id', { count: 'exact', head: true }).eq('community_id', community).eq('status', 'approved'),
+    // Only what the finder found (citySetup.ts), and only which category.
+    readAll<{ category: string }>((from, to) => db.from('submission').select('category:payload->>category').eq('community_id', community).eq('status', 'pending').not('payload->setup', 'is', null).order('id').range(from, to)),
+    readCitySetup(community),
   ])
-  for (const r of [settings, categories, places]) if (r.error) throw new Error(`Failed to load setup: ${r.error.message}`)
+  for (const r of [settings, places, found]) if (r.error) throw new Error(`Failed to load setup: ${r.error.message}`)
+  const on = categories.filter((c) => c.kind === 'listing' && c.active !== false)
+  const ids = new Set(on.map((c) => c.id))
   return {
     logo: !!(settings.data as { logo_url: string | null } | null)?.logo_url?.trim(),
     admins: admins.length,
-    categories: categories.count ?? 0,
+    categories: on.length,
     places: places.count ?? 0,
+    chosen: !!city?.categoriesChosenAt,
+    found: ((found.data ?? []) as unknown as { category: string }[]).filter((f) => ids.has(f.category)).length,
+    finding: !!city?.finding && !city.finishedAt,
+    names: on.map((c) => c.pluralLabel || c.label),
   }
 }

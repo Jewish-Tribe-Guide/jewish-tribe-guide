@@ -16,7 +16,7 @@ import { isEventsSourceWatch } from './eventsSource'
 import { runEventsSource } from './eventsRun'
 import { isPlaceListWatch } from './placeListWatch'
 import { isKosherListWatch } from './kosherListWatch'
-import { runPlaceListWatch } from './placeListRun'
+import { runPlaceListWatch, type ListRunReach } from './placeListRun'
 
 // Runs a watch and records how it went (watches.ts has the rules). Shared by
 // the daily cron and the admin tab's "Check now". Server-only.
@@ -48,7 +48,7 @@ export async function runWatch(
   watch: Pick<Watch, 'communityId' | 'kind' | 'url'> & Partial<Pick<Watch, 'label' | 'resourceId' | 'createdBy' | 'pageHash' | 'pageChangedAt' | 'createdAt' | 'lastFiled' | 'lastCheck'>>,
   budget?: MenuReadBudget,
   now = Date.now(),
-  { full = false }: { full?: boolean } = {},
+  { full = false, finder }: { full?: boolean; /** A new city's finder reading a list (cityFinder.ts). */ finder?: Pick<ListRunReach, 'fileNew'> } = {},
 ): Promise<WatchOutcome> {
   try {
     // A shul's newsletter comes to the guide (newsletter.ts): nothing to
@@ -62,7 +62,7 @@ export async function runWatch(
     // A list on the general list reader, however it got there: one an
     // admin gave in Add's box, or one moved off the reader written for
     // it.
-    if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full })
+    if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full, ...(finder ? { reach: finder, unhurried: true } : {}) })
     if (isKosherListWatch(watch)) return { ok: false, error: LIST_NOT_MOVED }
     // A hospital's page on Refuah builds itself in the browser, so it's read
     // from the data it's built from, and compared with the hospital's
@@ -124,8 +124,8 @@ function orGiveUp(reading: Promise<WatchOutcome>, giveUpAt: number | undefined):
  * 29). Now that watch is recorded as not working, by name, and the run
  * finishes.
  */
-export async function runAndRecord(watch: Watch, now = new Date().toISOString(), budget?: MenuReadBudget, { full = false, giveUpAt }: { full?: boolean; giveUpAt?: number } = {}) {
-  const outcome = await orGiveUp(runWatch(watch, budget, undefined, { full }), giveUpAt)
+export async function runAndRecord(watch: Watch, now = new Date().toISOString(), budget?: MenuReadBudget, { full = false, giveUpAt, finder }: { full?: boolean; giveUpAt?: number; finder?: Pick<ListRunReach, 'fileNew'> } = {}) {
+  const outcome = await orGiveUp(runWatch(watch, budget, undefined, { full, finder }), giveUpAt)
   const { update: ran, alert } = afterRun(watch, outcome, now)
   const update = stopsAfterNothing(watch, ran)
   if (Object.keys(update).length) await updateWatch(watch.communityId, watch.id, update)
