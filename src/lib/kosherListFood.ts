@@ -138,6 +138,19 @@ export function listCaveat(place: { name: string; all_kosher?: boolean | null; n
   return place.all_kosher === false ? withItsName(place.name, place.not_kosher_quote, pageText, names) : ''
 }
 
+/** The same words where they are on the page but not with the place's
+ *  name: a heading over several places ("Caterers that are occasionally
+ *  under Vaad supervision by customer's request", Columbus's list, Dec
+ *  31), which the check above dropped, so five caterers were drafted as
+ *  certified. Whose they are is the reader's say alone, so they are put to
+ *  the admin and not written; never dropped. '' when the page doesn't have
+ *  them, or listCaveat gave them. */
+export function listCaveatToAsk(place: { name: string; all_kosher?: boolean | null; not_kosher_quote?: string }, pageText: string, names: readonly string[] = []): string {
+  if (place.all_kosher !== false || listCaveat(place, pageText, names)) return ''
+  const quote = place.not_kosher_quote?.replace(/\s+/g, ' ').trim() ?? ''
+  return quote && squash(pageText).includes(squash(quote)) ? quote : ''
+}
+
 /** The reader's quote, when those words are on the page with the place's
  *  name, before the next place the list names; else ''. */
 function withItsName(name: string, said: string | undefined, pageText: string, names: readonly string[]): string {

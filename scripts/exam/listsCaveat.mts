@@ -5,7 +5,7 @@
 // certifier and not that says more than the certifier does (Pittsburgh's
 // rehearsal, Dec 31: a brewery drafted as certified).
 //
-//   npx tsx scripts/exam/listsCaveat.mts save    save Pittsburgh's and Kansas City's lists as cases
+//   npx tsx scripts/exam/listsCaveat.mts save    save Pittsburgh's, Kansas City's and Columbus's lists as cases
 //   npx tsx scripts/exam/listsCaveat.mts [part]  read every case (or those whose id has `part`)
 //
 // Runs today's list reader over the saved lists (exam/lists/pages, as
@@ -13,7 +13,8 @@
 // (exam/lists/pages/_part-certified.json): how many of them come out with
 // the page's own words for what isn't certified (listCaveat, what a draft
 // is given), and how many other rows are given such words by mistake.
-// Asks the AI; no Google, no database.
+// The lists are read at once, so a run is about as long as its longest
+// list. Asks the AI; no Google, no database.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -41,6 +42,7 @@ if (process.argv[2] === 'save') {
   // Each list's places, written out by a person from its page (Claude, Dec 31).
   const cases = [
     { id: 'pittsburgh', who: 'Vaad Harabonim of Pittsburgh', url: 'https://www.vaadpgh.org/kashrus/our-establishments', names: ['Bunny Bakes', 'Nothing Bundt Cakes E. Liberty', 'Pigeon Bagels', 'Giant Eagle Bakery Squirrel Hill', 'The Pop Cakery LLC', 'Bruster\'s Real Ice Cream Squirrel Hill', 'Bruster’s Real Ice Cream – Shadyside', 'Cafe Eighteen @ Pinskers', 'Tahini by Elegant Edge @ CMU', 'Fire & Stone – Resnik Dining Hall (CMU)', 'Manna Takeout by Elegant Edge', 'Mondays Brewery', 'Zebra Lounge', 'Milky Way', 'The Edge by Elegant Edge @ CMU', 'Sweet Plantain', 'Rita\'s Squirrel Hill', 'Jewish Community Center of Greater Pittsburgh', 'Creative Kosher / Deena\'s Dishes', 'Elegant Edge Catering', 'Murray Avenue Kosher'] },
+    { id: 'columbus', who: 'Buckeye Kosher', url: 'https://buckeyekosher.org/establishments/', names: ['Creekside at the Village', 'The Geraldine Schottenstein Cottage', 'The Jewish Community Center of Greater Columbus', 'Brownie Points', 'Krispy Kreme', 'Matt’s Bakery', 'Giorgio Cookie Co', 'Silver Bridge Coffee', 'Catering by Chani', 'Hillel Cafe', 'Saba Mediterranean Grill', 'Alibabka', 'Arie Catering', 'Cameron Mitchell Premier Events', 'Simply Special Catering', 'East Pizzeria', 'Saba Middle Eastern Grill', 'Smoked on Chai BBQ', 'Crunchy RaRa', 'Graeters', 'Nola Daq Shaq'] },
     { id: 'kansas-city', who: 'Vaad HaKashruth of Kansas City', url: 'https://vaadkc.org/eat', names: ['Cold Stone Creamery', 'Hen House Market', 'Heritage Center Lunch Program', 'Meshuggah Bagels', 'Ram’s Café', 'Krispy Kreme', 'Strawberry Hill Baking Company', 'Emily Kate’s Gluten Free Bakery'] },
   ]
   mkdirSync(dir, { recursive: true })
@@ -66,19 +68,19 @@ if (!existsSync(marksFile)) {
 }
 const marks: Marks = JSON.parse(readFileSync(marksFile, 'utf8'))
 const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
-const { listCaveat } = await import('../../src/lib/kosherListFood')
+const { listCaveat, listCaveatToAsk } = await import('../../src/lib/kosherListFood')
 const only = process.argv[2]
 const total = { part: 0, said: 0, wrongly: 0, others: 0 }
-for (const file of readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort()) {
+await Promise.all(readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort().map(async (file) => {
   const c = JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as Case
-  if (only && !c.id.includes(only)) continue
+  if (only && !c.id.includes(only)) return
   const m = marks[c.id]
-  if (!m || typeof m === 'string') continue
+  if (!m || typeof m === 'string') return
   const read = await readPlaceListTwice(c.who, c.url, c.text, { apiKey })
   const near = (a: string, names: string[]) => names.some((n) => same(n) === same(a) || (Math.min(same(n).length, same(a).length) >= 6 && (same(a).startsWith(same(n)) || same(n).startsWith(same(a)))))
   // What a draft would be given: the page's own words, or nothing.
   const listed = read.places.map((p) => p.name)
-  const caveat = (p: (typeof read.places)[number]) => listCaveat(p, c.text, listed)
+  const caveat = (p: (typeof read.places)[number]) => listCaveat(p, c.text, listed) || listCaveatToAsk(p, c.text, listed)
   const given = read.places.filter((p) => caveat(p))
   const flagged = read.places.filter((p) => p.all_kosher === false)
   const said = m.part.filter((n) => given.some((p) => near(p.name, [n])))
@@ -92,7 +94,7 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json') && !f.star
     const p = read.places.find((q) => near(q.name, [n]))
     console.log(`   not said: ${n} | reader: ${p ? `all_kosher ${p.all_kosher}, not_kosher “${p.not_kosher ?? ''}”, notes “${p.notes ?? ''}”` : 'row not read'}`)
   }
-  for (const p of given) console.log(`   ${near(p.name, m.part) ? 'right' : near(p.name, m.unsure) ? 'unsure' : 'WRONG'}: ${p.name} → “${caveat(p)}”`)
-}
+  for (const p of given) console.log(`   ${near(p.name, m.part) ? 'right' : near(p.name, m.unsure) ? 'unsure' : 'WRONG'}: ${p.name} → ${listCaveat(p, c.text, listed) ? 'written' : 'asked'} “${caveat(p)}”`)
+}))
 console.log(`\nlists, what isn’t certified (marks: ${marks.by}): ${total.said} of ${total.part} part-certified rows given the page’s words; ${total.wrongly} of ${total.others} other rows given some by mistake`)
 process.exit(0)

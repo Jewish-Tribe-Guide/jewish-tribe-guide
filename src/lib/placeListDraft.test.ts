@@ -116,6 +116,33 @@ describe('a list given: each place on it, drafted', () => {
     expect(plain[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'Its list says: “Only beer of the Made-up brand is certified.”', kind: 'doubt' })
   })
 
+  // Columbus, Dec 31: a kosher food truck was drafted as the restaurant it belongs to, which isn't kosher, on three words of its name.
+  it('Google’s place is taken for a row only when it is that place; one matched on its name alone is asked about', async () => {
+    const filed: DraftSubmission[] = []
+    const google = [g('1', 'Smoked On Elm BBQ'), g('2', 'Made-up Grill', { phone: '(215) 555-0102' }), g('3', 'Made-up Deli', { phone: '(215) 555-0103' }), g('4', 'Made-up Cafe', { phone: '(215) 555-0104' }), g('5', 'Made-up Pizza', { phone: '(215) 555-0105' })]
+    const rows = [{ name: 'Smoked on Oak BBQ' }, { name: 'Made-up Grill' }, { name: 'Made-up Deli', phone: '215-555-0103' }, { name: 'Made-up Cafe', phone: '215-555-0199' }, { name: 'Made-up Pizza', address: '5 Elm St' }]
+    const near: Record<string, string> = { Smoked: '1', Grill: '2', Deli: '3', Cafe: '4', Pizza: '5' }
+    const search = vi.fn(async (q: string) => google.filter((x) => Object.entries(near).some(([w, id]) => q.includes(w) && x.placeId === id)).map((x) => ({ placeId: x.placeId, name: x.name ?? '', address: x.address ?? '' })))
+    const count = await draftList(list, base, reach(google, rows, { search } as never), { ...forever, file: async (d) => void filed.push(d) })
+    expect(count.notFoundNames).toEqual(['Smoked on Oak BBQ'])
+    const asks = Object.fromEntries(filed.map((d) => [d.name, d.draft.look.filter((l) => l.key === 'place').map((l) => l.why)]))
+    expect(asks).toEqual({
+      'Made-up Grill': ['Its list gives only a name, “Made-up Grill”. Is this the place?'],
+      'Made-up Deli': [],
+      'Made-up Cafe': ['Its list gives another phone, 215-555-0199. Is this the place?'],
+      'Made-up Pizza': [],
+    })
+  })
+
+  // Columbus, Dec 31: caterers certified only on request, by a heading over all of them.
+  it('what a list says over several places isn’t dropped: the admin is told, in the list’s words', async () => {
+    const filed: DraftSubmission[] = []
+    const page = { url: list.url, body: '<p>Made-up Grill</p><p>Certified only when there is a table card.</p><p>Made-up Deli</p><p>Made-up Cafe</p>' }
+    const quote = 'Certified only when there is a table card.'
+    await draftList({ ...list, page }, base, reach([g('1', 'Made-up Cafe')], [{ name: 'Made-up Grill' }, { name: 'Made-up Deli' }, { name: 'Made-up Cafe', all_kosher: false, not_kosher_quote: quote }]), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.find((d) => d.name === 'Made-up Cafe')!.draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: `Its list says: “${quote}”`, kind: 'doubt' })
+  })
+
   // Washington, Dec 26: a summer camp both readings kept, drafted as any restaurant.
   it('a place on Maps that Google calls neither a food place nor a shop is drafted with that question; a caterer isn’t', async () => {
     const filed: DraftSubmission[] = []

@@ -2,7 +2,7 @@ import { listedShop } from './listHandRules'
 import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
-import { listCaveat } from './kosherListFood'
+import { listCaveat, listCaveatToAsk } from './kosherListFood'
 import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
@@ -25,6 +25,15 @@ import { namesCertifiers } from './placeListWatch'
 // rest are filed with what Google and the list give, their sites unread.
 
 export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; notReached: number; whole: boolean }
+
+/** A place taken from Google on a list's name for it alone: the row gives
+ *  no street, and no phone that is Google's. Said, for the admin to look. */
+function nameAlone(p: ListedPlace, googlePhone: string | null): { nameAlone?: string } {
+  if (p.address?.trim()) return {}
+  const digits = (x: string | null | undefined) => (x ?? '').replace(/\D/g, '').slice(-10)
+  if (digits(p.phone).length === 10 && digits(p.phone) === digits(googlePhone)) return {}
+  return { nameAlone: p.phone?.trim() ? `Its list gives another phone, ${p.phone.trim()}. Is this the place?` : `Its list gives only a name, “${p.name.trim()}”. Is this the place?` }
+}
 
 /** Places off one list drafted at a time: each asks Google and may draw
  *  its site in a browser. */
@@ -69,7 +78,7 @@ export async function draftList(
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) return void count.notReached++
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
-    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true }, reach).catch(() => null)
+    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null } }, reach).catch(() => null)
     if (!got || !got.ok) {
       if (got?.why === 'listed') count.listed++
       else if (got?.why === 'waiting') count.waiting++
@@ -95,7 +104,7 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...said(p) },
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec
