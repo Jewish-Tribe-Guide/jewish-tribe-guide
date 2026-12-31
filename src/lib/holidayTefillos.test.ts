@@ -113,7 +113,7 @@ describe('the holiday reader names them', () => {
   it('Neilah and Kol Nidre at a bare "6:30" are the evening, a Megillah reading could be either', () => {
     expect(asRegularTime('neilah', '6:30').time).toBe('6:30pm')
     expect(asRegularTime('kol_nidre', '6:45').time).toBe('6:45pm')
-    expect(asRegularTime('megillah', '7:00').time).toBe('7:00')
+    expect(asRegularTime('megillah', '7:00').time).toBe('7:00 (am or pm not said)')
     expect(asRegularTime('selichos', '6:15').time).toBe('6:15am')
   })
 
