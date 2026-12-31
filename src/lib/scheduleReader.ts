@@ -162,6 +162,8 @@ export function readSunsetTime(time: string): number | null {
  *  lighting isn't turned into sunset: the guide only has the coming
  *  Shabbos's. */
 function asGuideTime(tefillah: Tefillah, time: string): Pick<ReadTime, 'time' | 'anchor' | 'offsetMinutes'> {
+  const bare = bareClock(tefillah, time)
+  if (bare) return { time: bare }
   if (Number.isFinite(parseTimeToMinutes(time))) return { time }
   const fromSunset = RELATIVE_ELIGIBLE.includes(tefillah) ? readSunsetTime(time) : null
   return fromSunset === null ? { time } : { time: formatAnchorRule('sunset', fromSunset), anchor: 'sunset', offsetMinutes: fromSunset }
@@ -296,6 +298,25 @@ const EVENING: Tefillah[] = ['kabbalas_shabbos', 'kabbalas_shabbos_maariv', 'min
 const PM_BARE: Tefillah[] = [...EVENING, 'kol_nidre', 'neilah']
 const EITHER_BARE: Tefillah[] = ['other', 'megillah']
 
+/** What a time with no am or pm is kept as when nothing says which. */
+const HALF_NOT_SAID = 'am or pm not said'
+
+/** A clock time with no am or pm ("4:15"), as its tefillah means it: Mincha's
+ *  is the afternoon, Shacharis's the morning. Where the tefillah doesn't say
+ *  (one the reader couldn't name, a megillah, a Shacharis at 4:15) it is kept
+ *  in the page's own words with that said, never as a time: every reader of
+ *  a time takes a bare one for the morning, so a sheet's "4:15" on Shabbos
+ *  was shown as 4:15 AM (Dec 31, a page of the exam). Null when the time
+ *  isn't a bare one. "19:30" and "0:30" say which half they are. */
+export function bareClock(tefillah: Tefillah, time: string): string | null {
+  const m = time.trim().match(/^(\d{1,2}):(\d{2})$/)
+  const h = Number(m?.[1])
+  if (!m || h < 1 || h > 11) return null
+  if (PM_BARE.includes(tefillah)) return `${h}:${m[2]}pm`
+  if (!EITHER_BARE.includes(tefillah) && h >= 5 && h <= 11) return `${h}:${m[2]}am`
+  return `${h}:${m[2]} (${HALF_NOT_SAID})`
+}
+
 /** A time as the guide keeps it, for a shul's regular times: a clock time
  *  (a bare "5:59" for Mincha is the afternoon, a bare "9:00" for Shacharis
  *  the morning: no shul davens Mincha at 5:59 AM), or a rule from a zman
@@ -324,12 +345,8 @@ export function asRegularTime(tefillah: Tefillah, time: string): { time: string;
   // else it's text, not a clock, and never the listing's 9:00am.
   const dotted = time.trim().match(/^(\d{1,2}):(\d{2})\s*([ap])\.\s*m\.?$/i)
   if (dotted) return { time: `${Number(dotted[1])}:${dotted[2]}${dotted[3].toLowerCase()}m` }
-  const bare = time.trim().match(/^(\d{1,2}):(\d{2})$/)
-  if (bare) {
-    const h = Number(bare[1])
-    if (PM_BARE.includes(tefillah) && h >= 1 && h <= 11) return { time: `${h}:${bare[2]}pm` }
-    if (!PM_BARE.includes(tefillah) && !EITHER_BARE.includes(tefillah) && h >= 5 && h <= 11) return { time: `${h}:${bare[2]}am` }
-  }
+  const bare = bareClock(tefillah, time)
+  if (bare) return { time: bare }
   if (Number.isFinite(parseTimeToMinutes(time))) return { time }
   const rule = RELATIVE_ELIGIBLE.includes(tefillah) ? readZmanTime(time) : null
   return rule ? { time: formatAnchorRule(rule.anchor, rule.offsetMinutes), ...rule } : { time }

@@ -74,6 +74,38 @@ and mikvah half of its line. PR 568 is open, and `claude/list-path-exam`
 stands on it; none of it is live. Nothing else is started
 in between, and step 4 stays where it is.
 
+**Shul times, the same treatment (Dec 31, on `claude/time-rules`; the
+owner: "Yes, do it").** A Baltimore shul's sheet showed 4:15 and 4:40 AM
+on Shabbos. The AI had read "4:15" as the sheet has it; the site then took
+a time with no am or pm for the morning. Of every line in the exam runs
+saved so far, the only impossible hours were 8, all from that one sheet.
+Now such a time stays in the page's words and is asked (`bareClock` in
+`scheduleReader.ts`, used for a page and for a pasted message; the rules
+are in `docs/design.md`). No separate limit on hours was built: after the
+fix, no run gave an impossible one.
+
+| Shul exam | Right lines read, before | After (last two run twice) | Known wrong still read, before | After |
+| --- | --- | --- | --- | --- |
+| shul-times | not run | 272 of 274 | not run | 0 of 12 |
+| set-aside | not run | 225 of 234 | not run | 1 of 42 |
+| set-aside-2 | not run | 296 of 315 | not run | 1 of 10 |
+| set-aside-3 | 215 of 229 | 222, 216 | 2 of 27 | 1, 1 |
+| set-aside-4 | 145 of 157 | 150, 145 | 0 of 9 | 0, 0 |
+
+The scores move by a few lines from run to run on the same code; the
+change is that no 4 AM is given. Those runs also held a bare Selichos time
+as unsaid; that was put back to the morning after, and no page in them has
+one.
+**Fourteen shuls never read before** (Columbus, Cincinnati, Nashville,
+Louisville, Minneapolis, Phoenix), read once: 12 gave times, 139 lines on
+22 pages, each checked by Claude against its page, **none wrong**. Two gave
+none: Golf Manor's page only links to its calendar, and Kenesseth Israel's
+times are in a bulletin PDF that couldn't be fetched. Seen missed: Keneseth
+Israel's events page has a dated Friday night and Shabbos morning that
+weren't read (its services page gives both).
+**Seen, not fixed:** a page that says "Morning Minyan" with no prayer named
+is sometimes "Other" and not Shacharis (Keneseth Israel, Louisville).
+
 **Three rules, and an exam of the whole path (Dec 31, on
 `claude/list-path-exam`, on top of PR 568; the owner: "is there a better
 way to do this", then "ok add those to the design and build it").** Every

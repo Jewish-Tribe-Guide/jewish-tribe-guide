@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Festival } from './festivals'
 import { formatAnchorRule } from './davening'
 import { readingMemo } from './readingMemo'
-import { agreedReading, asRegularTime, clipNote, datesWritten, withoutPagePointers, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
+import { clockMinutes } from './clockMinutes'
+import { agreedReading, asRegularTime, bareClock, clipNote, datesWritten, withoutPagePointers, namedByLine, quotedIn, READER_TIMEOUT_MS, readingOfMost, readingSignature, readRegular, readSchedule, readSunsetTime, readZmanTime, regularMessages, scheduleMessages, tidyRegularReading, tidyScheduleReading } from './scheduleReader'
 
 const sukkos: Festival = {
   festival: 'Sukkos',
@@ -47,6 +48,12 @@ describe('what the AI read, kept to what holds up', () => {
     // What goes on the listing carries no reading bookkeeping.
     expect(Object.keys(r.schedule.minyanim[2]).sort()).toEqual(['id', 'notes', 'on', 'tefillah', 'time'])
     expect(r.missing).toBe('No Mincha on Simchas Torah.')
+  })
+
+  it('a pasted message’s bare times go by the same rule', () => {
+    const said = 'Mincha 4:15\nMegillah 4:15'
+    const r = tidyScheduleReading({ times: [{ tefillah: 'mincha', on: ['yom_tov'], time: '4:15', quote: 'Mincha 4:15' }, { tefillah: 'megillah', on: ['yom_tov'], time: '4:15', quote: 'Megillah 4:15' }] }, sukkos, { text: said }, id)
+    expect(r.times.map((x) => x.time)).toEqual(['4:15pm', '4:15 (am or pm not said)'])
   })
 
   it('drops a time whose words aren’t in the message: the message doesn’t say it', () => {
@@ -1174,6 +1181,18 @@ describe('reading a shul’s regular times', () => {
     const [system] = regularMessages({ text: '2026-12-20 (Sun) 9:00 AM: Sunday Morning Minyan' }, DAYS, 'BZBI') as { content: string }[]
     const all = (regularMessages({ text: 'x' }, DAYS, 'BZBI') as { content: string }[]).map((m) => m.content).join('\n')
     expect(`${system.content}\n${all}`).toMatch(/Today is not over: give every time it has, the ones earlier in the day too/)
+  })
+
+  // Bais Medrash of Ranchleigh's sheet (the exam, Dec 31): "4:15" on Shabbos, for a service the reader couldn't name, was shown as 4:15 AM.
+  it('a time with no am or pm is the half its tefillah means, or is kept in the page’s words and never counted as the morning', () => {
+    expect(['mincha', 'maariv', 'mincha_kabbalas_shabbos'].map((x) => bareClock(x as never, '4:15'))).toEqual(['4:15pm', '4:15pm', '4:15pm'])
+    expect(bareClock('shacharis', '6:45')).toBe('6:45am')
+    for (const x of ['other', 'megillah'] as const) expect(asRegularTime(x, '4:15')).toEqual({ time: '4:15 (am or pm not said)' })
+    expect(asRegularTime('shacharis', '4:15')).toEqual({ time: '4:15 (am or pm not said)' })
+    // No reader of a time takes it for one.
+    expect(clockMinutes('4:15 (am or pm not said)')).toBeNull()
+    // Said, or a clock of twenty-four hours: as it is.
+    expect(['4:15 PM', '16:15', '12:30'].map((x) => bareClock('other', x))).toEqual([null, null, null])
   })
 
   it('knows the zmanim a time can be set from', () => {

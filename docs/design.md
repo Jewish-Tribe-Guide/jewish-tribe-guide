@@ -59,6 +59,19 @@ reads one (added Dec 31):**
 3. **A condition is never dropped.** What a source says against, or limits,
    what it vouches for is on the draft's front.
 
+**The same for a shul's times (added Dec 31):**
+
+1. **No time vanishes.** A prayer's time on the page that no reading gave
+   is named to the admin (`unreadLines`, since Dec 23). Not for a PDF or a
+   picture, which have no lines of text to hold it against.
+2. **The site never guesses morning or afternoon.** A time with no am or
+   pm is the half its prayer means (Mincha the afternoon, Shacharis the
+   morning). Where the prayer doesn't say, it is kept in the page's words,
+   "4:15 (am or pm not said)", and is never counted as a time
+   (`bareClock`).
+3. **A time in words is never shown as a clock time.** It waits for the
+   admin as written.
+
 What changed the design: nine cities the site had never seen, Dec 30 and
 31, each found something, and most of it was not the AI misreading. It was
 our own code after the reading: rows lost when two readings were joined, a
