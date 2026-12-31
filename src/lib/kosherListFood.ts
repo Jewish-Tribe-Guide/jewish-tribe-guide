@@ -157,8 +157,11 @@ export function listCaveatToAsk(place: { name: string; all_kosher?: boolean | nu
  *  linked LOC expired December 31, 2024", Cincinnati's, Dec 31) is one tap
  *  away, whether or not a question of ours asked for it. '' when the page
  *  has nothing under the name. */
-export function listEntry(name: string, pageText: string, names: readonly string[] = []): string {
-  const block = underItsName(name, pageText, names)[0] ?? ''
+export function listEntry(name: string, pageText: string, names: readonly string[] = [], address = ''): string {
+  const all = underItsName(name, pageText, names)
+  const number = /^\s*(\d+)/.exec(address)?.[1]
+  // A chain's branches written alike: the one at this place's number.
+  const block = (number && all.find((b) => new RegExp(`\\b${number}\\b`).test(b))) || (all[0] ?? '')
   const said = block.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l.length > 1).join(' · ')
   return said.length > ENTRY_LONG ? `${said.slice(0, ENTRY_LONG).replace(/\s+\S*$/, '')}…` : said
 }

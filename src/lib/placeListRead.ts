@@ -2,6 +2,7 @@ import { listPlacesAbout, looksLikeList } from './listHandRules'
 import { listFoodTypes } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
 import { DEFAULT_READER_MODEL } from './readQuestion'
+import { sameSpot, streetNumber } from './placeMatch'
 
 // ── A list of places, read off its page (Dec 24) ──────────────────────────
 // The reader the trials judged on certifiers' lists in other cities
@@ -167,11 +168,16 @@ export async function readPlaceList(who: string, url: string, text: string, opts
  *  name is checked against the page's own words before it is kept. */
 export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   const key = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
-  const out = new Map<string, ListedPlace>()
+  // One place is one name at one street number, as where a list's pieces are
+  // joined (listPieces.ts). By name alone until Dec 31: a list that writes
+  // two branches of a chain alike lost the second, with nothing said
+  // (Minneapolis: 22 rows in every reading, 20 once two were made one).
+  const out: ListedPlace[] = []
+  const twoSpots = (x: ListedPlace, y: ListedPlace) => !!streetNumber(x.address ?? '') && !!streetNumber(y.address ?? '') && !sameSpot(x.address ?? '', y.address ?? '')
   for (const p of [...a.places, ...b.places]) {
-    const had = out.get(key(p.name))
+    const had = out.find((q) => key(q.name) === key(p.name) && !twoSpots(q, p))
     if (!had) {
-      out.set(key(p.name), { ...p })
+      out.push({ ...p })
       continue
     }
     for (const [k, v] of Object.entries(p)) {
@@ -184,12 +190,12 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   // produce distributor were drafted as any restaurant on the nights one
   // reading of two kept them).
   const outOnce = new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])].map(key))
-  for (const [k, p] of out) if (outOnce.has(k)) p.toGoUnsure = true
+  for (const p of out) if (outOnce.has(key(p.name))) p.toGoUnsure = true
   // Left out only when both readings left it out: one that either kept is a place.
-  const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.has(key(n)))
+  const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.some((p) => key(p.name) === key(n)))
   // Named by the list, whichever reading left it out: either is enough to know it is there.
   const namedNotToGo = [...new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])])]
-  return { ...a, places: [...out.values()], whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
+  return { ...a, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
 
 /** A list read twice and made one (mergeListReads). */
