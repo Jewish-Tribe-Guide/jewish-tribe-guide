@@ -391,12 +391,32 @@ is small minyanim with no building, which people add.
 3. *The tail:* a rabbi who certifies one bakery is in no register.
    Those come from people.
 
+**Measured Dec 31 on Omaha, Austin and Providence.** The way in is the
+city's own shuls: a link that says kosher on an Orthodox shul's site led to
+the city's kosher page in all three. Asking Google for kosher places gave
+ordinary delis; asking it for certifiers found both of Providence's. Two
+things it showed:
+- **Two certifiers can disagree.** Lighthouse lists about a dozen
+  restaurants in Rhode Island; Rhode Island Kosher's page says none is
+  reliably certified. So a list is always offered and a person chooses,
+  never added by itself.
+- **A community's page is not a certifier's list.** It names certified
+  places beside shops that only sell some kosher food. The list reader was
+  built for certifiers' lists and drafts both. Not fixed yet: until a shop
+  a page says is not certified, or only carries kosher items, is left out,
+  these pages are not ready to be read into drafts.
+
 **Mikvahs.** The weakest. One national lead (mikvah.org) and no
 authority, and shuls mostly don't link to theirs.
 1. *Leads:* mikvah.org for the area, and each shul's own site searched
    for a mikvah page, as the trial did.
 2. *The gate:* the mikvah's own site, or the site of the shul it is in,
    says it is one. Half have no site listed; those wait for a person.
+
+**Measured Dec 31:** mikvah.org had three of the four on the three cities'
+own pages, and two more real ones near Providence. It had Omaha's street
+number wrong, where the shul's own page had it right: mikvah.org is a lead,
+and the shul's page is the source.
 
 **Hospitals.** Refuah, as today. Nothing new.
 

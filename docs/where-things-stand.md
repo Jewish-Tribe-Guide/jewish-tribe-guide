@@ -33,9 +33,37 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Closed Dec 31.** A typed name is still matched by its words; the admin seeing what was found is the check | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
 | 2. Day 1 on shuls, food and mikvahs | Set-aside lists pass the three rules with no wrong fact (`docs/design.md`, changed Dec 31; the owner: "ok add those to the design and build it"); shuls and mikvahs get the times and hours their sites post | **Closed Dec 31,** on Claude's own marks | Lists: third set-aside run, Dec 31 (two London certifiers and Montreal, 68 places, on code committed before the answers were run): nothing lost, no wrong place, nothing wrong. Shuls: fourteen never read before, Dec 31: 139 lines, none wrong ("Shul times, the same treatment", below). Mikvahs: the two set-aside exams, Dec 31: 57 of 63 and 62 of 69 right lines read, 1 of 14 known wrong still read. That one, every lost line and every unjudged one is a note in the site's own words, picked differently; no opening hour was lost or wrong. Every mark is Claude's; no person has checked them. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Closed Dec 31.** The site owner's screen of it moved to step 5 | Counted on live after the Dec 31 night (07:07 UTC, read only, `scripts/facts-count.mts --since=2026-12-30T17:09:00Z`): 172 facts given or confirmed since part 2 reached live, all 172 say who, none "nobody". The six kinds a watch reads: phone 148 of 148, hours 116 of 119, website 134 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12. Facts with any date went from 886 to 855 of 1,437 that night: a check now dates only the fields it read (`factWitness.ts`), so an address or a website that had borrowed its box's date lost it. Addresses (70 of 151), descriptions, tags and photos are still mostly undated, as step 3 left them: nothing reads those. |
-| 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
+| 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; measured on three new cities Dec 31 | See "Design step 4, three new cities" and "the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. Has step 3's screen to draw: the site owner looks up any fact and sees who said it and when. The admin's version (stickers on each row, drawn Dec 28, canvas "Who said so, on a place") is not planned. |
 | 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
+
+**Design step 4, three new cities (Dec 31).** Austin, Omaha and Providence,
+never read before, each from its name alone, against its own community's
+pages written down first (`exam/finding/`). Test scripts only
+(`scripts/trial/shulFinder.mts`, `kosherFinder.mts`, `mikvahFinder.mts`).
+
+| | Found | What came of it |
+| --- | --- | --- |
+| Shuls | 35 of 38 by Google and the directories (hand-checked) | 31 of 41 websites gave times; of the first run's 203 lines four were wrong (a family program as Shacharis, an online minyan run from New York, two morning services labelled Mussaf) |
+| Food | The city's kosher page, in all three, through an Orthodox shul's site | Certified places drafted, but so were shops that only sell some kosher food |
+| Mikvahs | mikvah.org 3 of 4, and two more | One wrong street number on mikvah.org |
+
+Open from it:
+1. **A shop a page says is not certified gets the certifier.** On Rhode
+   Island Kosher's page eight supermarket and warehouse-store drafts got
+   "Rhode Island Kosher"; the page says stores there are not certified, or
+   only carry kosher items. Omaha's and Austin's pages did the same with
+   Trader Joe's and others, with a note to the admin. The list reader has no
+   question for it. To fix before any community's page is read into drafts.
+2. **A name split by a page's own styling is lost.** Lighthouse's page
+   writes "Garden Grille" as "Garde" and "n Grille" in two pieces, and
+   `htmlToText` puts a space between, so the place isn't found on Google.
+   Every reader uses it, so a fix needs every exam run.
+3. **An established shul with no times posted is left off.** The gate asks
+   for davening times; Providence's Beth Sholom (Orthodox) posts none on the
+   pages read, and Touro's site didn't open. The owner's to decide.
+4. **Reading many shuls at once makes sites fail to open** (six of seven
+   failures, all fine when read three at a time). The set-up run must pace.
 
 **Three newsletters still show as quiet (looked into Dec 31): left over
 from item 122, not a new fault.** Resend was not delivering from Dec 10 to
