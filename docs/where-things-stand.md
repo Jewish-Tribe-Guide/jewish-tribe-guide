@@ -81,12 +81,25 @@ Open from it:
    failures, all fine when read three at a time). The set-up run must pace.
 
 **The whole Providence draft, put together for the owner (Dec 31):** 27
-shuls (17 with times), 13 places for food, 3 mikvahs. What it shows, none
-fixed:
-5. **A place is given the page owner's name as its certifier when the page
-   doesn't say who certifies it.** Rhode Island Kosher's page recommends
-   Life's A Bagel, Zayde's Market and Crescent Ridge near Sharon and names
-   no certifier; all three were drafted "Rhode Island Kosher". Most serious.
+shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
+5. **Fixed Dec 31: a place was given the page owner's name as its certifier
+   when the page doesn't say who certifies it** (`listGuide.ts`). Rhode
+   Island Kosher's page recommends Life's A Bagel, Zayde's Market and
+   Crescent Ridge and names no certifier. After a list is read, its page is
+   now asked whether it is its owner's own list or a guide to the area too.
+   It is a guide only by words copied from the page, and only when two
+   readings agree; then a place it doesn't say its owner certifies is
+   drafted with no certifier and the admin is asked, and the nightly watch
+   neither confirms it, gives it the certifier, nor calls it gone. Asking
+   for the words that say "we certify these" was tried first and dropped:
+   St. Louis's own list never says it. Measured on 24 saved lists (the
+   set-aside ones not run): no certifier's own list lost its certifier in
+   any run; Cape Town's page is caught too (two ice cream counters it says
+   are not under supervision). Providence run twice: right both times.
+   Seen, not fixed: the Stop & Shop that page calls not certified is
+   sometimes drafted, with that question on it, in place of its certified
+   bakery; two of Lighthouse's packaged foods (Anchor Toffee, Popette of
+   Pendulum) were drafted as places in one run.
 6. **Certified places nearby not matched on Google:** NAVAD Bakers and
    Wildflour (3 miles), probably Root in Newport. Named to the admin. Plant
    City and Greenline Apothecary are closed for good, so rightly left out.

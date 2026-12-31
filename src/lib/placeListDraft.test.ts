@@ -45,6 +45,18 @@ describe('a list given: each place on it, drafted', () => {
     expect(r.search).toHaveBeenCalledWith('Made-up Grill, 2 Elm St Made-up City, PA')
   })
 
+  // Providence, Dec 31: a certifier's page of what's in the area.
+  it('a place its page doesn’t say the owner certifies is drafted with no certifier, and the admin is asked', async () => {
+    const filed: DraftSubmission[] = []
+    const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill')], [{ name: 'Made-up Bakery', address: '1 Elm St', unsaid: true }, { name: 'Made-up Grill', address: '2 Elm St' }])
+    await draftList(list, base, r, { ...forever, file: async (d) => void filed.push(d) })
+    const [bakery, grill] = ['Made-up Bakery', 'Made-up Grill'].map((n) => filed.find((d) => d.name === n)!)
+    expect(bakery.details.kosherCert).toBeUndefined()
+    expect(bakery.draft.look).toContainEqual(expect.objectContaining({ key: 'kosherCert', kind: 'doubt', why: 'Its list doesn’t say who certifies it' }))
+    expect(bakery.source.from).toBe('A list you gave')
+    expect(grill.details.kosherCert).toBe('Made-up Vaad')
+  })
+
   it('leaves a place the guide has, one waiting, and one Google can’t find, and says how many of each', async () => {
     const filed: DraftSubmission[] = []
     const r = reach([g('1', 'Made-up Bakery'), g('2', 'Made-up Grill'), g('3', 'Made-up Deli')], [{ name: 'Made-up Bakery' }, { name: 'Made-up Grill' }, { name: 'Made-up Deli' }, { name: 'Nowhere Cafe' }])

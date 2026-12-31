@@ -136,13 +136,15 @@ export function namesCertifiers(places: readonly { agency?: string | null }[]): 
   return said.length * 2 > places.length && new Set(said).size > 1
 }
 
-export function rowCerts(place: { agency?: string | null }, who: string, options: readonly { value: string; label?: string }[], ownLists: readonly string[] = [], named = false): string[] {
+export function rowCerts(place: { agency?: string | null; unsaid?: boolean }, who: string, options: readonly { value: string; label?: string }[], ownLists: readonly string[] = [], named = false): string[] {
   const own = agencyChoice(who, options)
   // `named`: the list names a certifier for its places. A row of such a
   // list with none read says nothing, and is never given the list's own:
   // one night's reading left a Keystone-K bakery's blank, and it was to
   // be given the IKC (dev, Dec 25).
-  if (!place.agency?.trim()) return own && !named ? [own] : []
+  // `unsaid`: the page is a guide too, and doesn't say its owner certifies
+  // this one (listGuide.ts).
+  if (!place.agency?.trim()) return own && !named && !place.unsaid ? [own] : []
   const theirs = new Set(ownLists.map((o) => agencyChoice(o, options)).filter(Boolean))
   const said = place.agency.split(/\s*(?:,|;|&|\/|\+|\band\b)\s*/i).map((a) => agencyChoice(a, options)).filter(Boolean)
   return [...new Set(said)].filter((c) => c === own || !theirs.has(c))
@@ -174,12 +176,14 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
       const has = selectValues(l.details[field.key])
       says.push(l)
       const rows = places.filter((p) => sameListPlace(p, l))
-      if (rows.some((p) => rowCerts(p as { agency?: string | null }, who, field.options ?? [], [], named).includes(cert))) {
+      if (rows.some((p) => rowCerts(p as { agency?: string | null; unsaid?: boolean }, who, field.options ?? [], [], named).includes(cert))) {
         agree.push(l.id)
         continue
       }
       // On a list that names certifiers, with none read for it: the
       // reading said nothing of it this time. Neither confirmed nor gone.
+      // The same of one its page names without saying whose it is.
+      if (rows.length && rows.every((p) => (p as ListedPlace).unsaid)) continue
       if (named && rows.length && rows.every((p) => !(p as { agency?: string | null }).agency?.trim())) continue
       // On the list, and under another certifier only: the list doesn't
       // say this one of it (the owner, Oct 18: the guide must not say a
@@ -198,11 +202,12 @@ export function listStanding<L extends ListListing>(who: string, places: readonl
 
 /** A place of a list's last read, as its watch keeps it: what tells
  *  which place it is, and what the list says of it. */
-export type KeptListPlace = Pick<ListedPlace, 'name' | 'address' | 'phone' | 'city' | 'link' | 'agency' | 'food_types'>
+export type KeptListPlace = Pick<ListedPlace, 'name' | 'address' | 'phone' | 'city' | 'link' | 'agency' | 'food_types' | 'unsaid'>
 export function keptPlace(p: ListedPlace): KeptListPlace {
   const out: KeptListPlace = { name: p.name }
   for (const k of ['address', 'phone', 'city', 'link', 'agency'] as const) if (p[k]?.trim()) out[k] = p[k]
   if (p.food_types?.length) out.food_types = p.food_types
+  if (p.unsaid) out.unsaid = true
   return out
 }
 
@@ -396,7 +401,7 @@ export function waitingNamedOnList(who: string, url: string, places: readonly Li
     const details = { ...(p.details ?? {}) }
     const gave: string[] = []
     const blank = (key: string) => details[key] === undefined || details[key] === null || details[key] === '' || (Array.isArray(details[key]) && (details[key] as unknown[]).length === 0)
-    const cert = agencyChoice(who, f.hechsher.options ?? [])
+    const cert = listed.unsaid ? '' : agencyChoice(who, f.hechsher.options ?? [])
     if (cert && blank(f.hechsher.key)) {
       details[f.hechsher.key] = cert
       gave.push(f.hechsher.key)

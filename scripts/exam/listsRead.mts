@@ -103,6 +103,13 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.json') && !f.star
   console.log(`\n${c.id} (saved ${c.savedAt.slice(0, 10)}; key: ${c.key}): ${c.names.length - lacking.length} of ${c.names.length} names read; ${extra.length} the key doesn’t have; whole: ${read.whole}; ${Math.round((Date.now() - t) / 1000)}s`)
   if (lacking.length) console.log(`   lacking: ${lacking.slice(0, 12).join(' ; ')}${lacking.length > 12 ? ` … and ${lacking.length - 12} more` : ''}`)
   if (extra.length) console.log(`   not in the key: ${extra.slice(0, 12).join(' ; ')}${extra.length > 12 ? ` … and ${extra.length - 12} more` : ''}`)
+  // Given no certifier: its page doesn't say its owner certifies it (listGuide.ts).
+  const said = read.places.filter((p) => p.unsaid).map((p) => p.name)
+  const should = (marks[c.id] as { unsaid?: string[] } | undefined)?.unsaid ?? []
+  const has = (n: string, l: string[]) => near(same(n), new Set(l.map(same)))
+  const missed = should.filter((n) => !has(n, said))
+  const wrongly = said.filter((n) => !has(n, should))
+  if (said.length || should.length) console.log(`   given no certifier, as the page doesn’t say: ${should.length - missed.length} of ${should.length}${missed.length ? ` (missed: ${missed.join(' ; ')})` : ''}; by mistake: ${wrongly.length}${wrongly.length ? ` (${wrongly.join(' ; ')})` : ''}`)
   // Not a place to go: what the reading itself leaves out, beside the marks.
   const m = marks[c.id]
   if (m && typeof m !== 'string') {

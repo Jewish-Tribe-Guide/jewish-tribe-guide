@@ -1,6 +1,7 @@
 import { listPlacesAbout, looksLikeList } from './listHandRules'
 import { listFoodTypes } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
+import { markUnsaid } from './listGuide'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { sameSpot, streetNumber } from './placeMatch'
 
@@ -55,6 +56,10 @@ export type ListedPlace = {
    *  not a place to go (a maker, a supplier, an institution's own kitchen)
    *  and one for a place. Can't tell, so the draft asks (mergeListReads). */
   toGoUnsure?: boolean
+  /** Set here, never read off the row: the page is a guide as well as its
+   *  owner's list, and doesn't say its owner certifies this one
+   *  (listGuide.ts). It is given no certifier, and the admin is asked. */
+  unsaid?: boolean
 }
 
 // A listing's own choices, as Philly's food page has them (Dec 21).
@@ -178,7 +183,7 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   const dropped = all.filter((p) => p.still_certified === false || ownPeopleOnly(p) || onlyCarries(p, words))
   const kept = all.filter((p) => !dropped.includes(p))
   // A host is the page's own words, or it isn't given.
-  const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
+  const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, unsaid: _nor, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
   const rows = byPart.flat().filter((p) => words.includes(bare(p.name))).map((p) => ({ name: p.name, ...(p.address?.trim() ? { address: p.address } : {}) }))
   const lapsed = dropped.filter((p) => p.still_certified === false && words.includes(bare(p.name))).map((p) => p.name)
   return { rows, ...(lapsed.length ? { lapsed } : {}), places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), notToGoRows: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => ({ name: p.name, ...(p.address?.trim() ? { address: p.address } : {}) })), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
@@ -227,10 +232,11 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   return { ...a, ...(rows.length ? { rows } : {}), lapsed: lapsed.length ? lapsed : undefined, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notToGoRows, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
 
-/** A list read twice and made one (mergeListReads). */
+/** A list read twice and made one (mergeListReads), then asked whether its
+ *  page is its owner's word for each place on it (listGuide.ts). */
 export async function readPlaceListTwice(who: string, url: string, text: string, opts: Opts): Promise<ListRead> {
   const [a, b] = await Promise.all([readPlaceList(who, url, text, opts), readPlaceList(who, url, text, opts)])
-  return mergeListReads(a, b)
+  return markUnsaid(mergeListReads(a, b), who, url, text, opts)
 }
 
 export { listPlacesAbout, looksLikeList }

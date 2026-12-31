@@ -21,7 +21,7 @@ if (!name || !url || !region || !apiKey) {
 }
 const { draftReach, findGiven } = await import('../../src/lib/placeDraftRun')
 const { draftList } = await import('../../src/lib/placeListDraft')
-const { readPlaceList } = await import('../../src/lib/placeListRead')
+const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
 const { agencyNamed } = await import('../../src/lib/kosherAgencies')
 const { withCertifier } = await import('../../src/lib/placeListDraft')
 
@@ -53,7 +53,7 @@ try {
     {
       ...reach,
       readList: async (w, u, text) => {
-        const read = await readPlaceList(w, u, text, { apiKey })
+        const read = await readPlaceListTwice(w, u, text, { apiKey })
         console.log(`${w}: ${read.places.length} places read${read.whole ? '' : ' (not the whole list)'}; ${read.leftOut} left out by rule, ${read.notOnPage} names not on the page`)
         return { ...read, places: read.places.slice(0, Number(most)) }
       },
