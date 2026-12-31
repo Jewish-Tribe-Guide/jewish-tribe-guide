@@ -1,0 +1,24 @@
+{
+ "from": null,
+ "who": "No list found by Claude on Dec 31, 2026: not on a certifier's site, Shalom Austin's or in two web searches",
+ "list": false,
+ "certified": [
+  {
+   "name": "H-E-B",
+   "address": "Village Center Drive",
+   "note": "its kosher deli; a travel directory, undated"
+  },
+  {
+   "name": "Shevet Cafe",
+   "address": "Dell JCC",
+   "note": "Shalom Austin, July 2025"
+  },
+  {
+   "name": "Austinuts",
+   "address": "2900 W. Anderson Lane",
+   "note": "a travel directory, undated"
+  }
+ ],
+ "notCertified": [],
+ "note": "Weak: leads, not a list."
+}
