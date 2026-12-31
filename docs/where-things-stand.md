@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 30, 2026.
+Last updated: Dec 31, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -31,8 +31,8 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done** | Read in the code: the Add box (`placeDraftRun.ts`), a list's draft (`placeListDraft.ts`) and a list's nightly read (`placeListWatch.ts`) all ask `samePlace` in `placeIdentity.ts`; its first rule is Google's own identity, and Google's nightly check goes by the identity kept on the place and matches nothing itself. Its ten tests pass, the spelling and street-number mismatches among them. Not rerun: the Dec 25 comparison on Keystone-K's list. |
-| 2. Day 1 on shuls, food and mikvahs | A city nobody tuned for passes: every place lands right, shuls and mikvahs get the times and hours their sites post, a certifier's list comes through with nothing wrong, Philly's desk quiet | **Not done** | From the tracker's record of Memphis and Washington (Dec 26 to 27), not rerun: Washington's list had seven faults, fixed on that city, so no list has been clean on a city's first try; a mikvah's hours were read in neither. Philly's side is met, checked on live (below). **Closes with:** one fresh city that has a certifier's list, run once and read; and the owner's word on whether a mikvah's hours kept inside an app or a nightly sheet are in or out of Day 1. |
-| 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done** | The count was run on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%), the same as before part 2. The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The first half can't be shown yet: part 2 was merged Dec 30 at 17:09 UTC and no night has run since, and the count doesn't yet pick out facts written after the build. **Closes with:** a night's run, and the count telling those facts apart. Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
+| 2. Day 1 on shuls, food and mikvahs | A city nobody tuned for passes: every place lands right, shuls and mikvahs get the times and hours their sites post, a certifier's list comes through with nothing wrong, Philly's desk quiet | **Not done** | **A fresh city was run Dec 31: Pittsburgh** (below, "Pittsburgh, the fourth city"). It did not pass clean: a brewery was drafted as certified though the list says only its own beer is; one shul's times weren't read when it was given with five other things, and given alone came with two lines whose time is the word "daily". 21 of the list's 21 rows were read, 18 drafted on the right places as far as checked, 3 not on Google and named on the list's screen. Philly's side is met, checked on live (below). **Closes with:** the owner's word on what "passes" means, since four cities in a row have each found something; then those faults fixed with their measures. |
+| 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
 | 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
@@ -64,11 +64,60 @@ tables, read only):
   (Mekor Habracha's summer times, on Dec 28's morning run); none filed
   after that run was turned down.
 
-**Next, in order (Claude's recommendation; the owner has not yet said
-yes):** close step 3 (a night's run, then the count), then step 2 (one
-fresh city with a list; the owner's word on mikvah hours), and only then
-go on with step 4. Today's Portland measure stands until then. Nothing
-else is started in between.
+**The owner, Dec 30: "Yes, close them"** (steps 2 and 3 before anything
+more on step 4). **Next:** step 3's count after the night of Dec 31; for
+step 2, the owner's word on what "passes" means. Nothing else is started
+in between, and step 4 stays where it is.
+
+**Pittsburgh, the fourth city (run Dec 31 on dev, a hidden community
+`pittsburgh-rehearsal`; nothing on live).** Chosen because no trial, exam
+or tracker entry names it. Given through the Add box, all at once: four
+shuls by name, "Pittsburgh mikvah", and the certifier's home page
+(vaadpgh.org). Every draft was read, and each doubt checked against the
+place's own site in a browser. The answer key for the list is Claude's own
+reading of the Vaad's page: 21 places.
+- **The list was found behind its link and read whole:** 21 of 21 rows,
+  the certifier named right ("Vaad Harabanim of Pittsburgh"). 18 drafted,
+  each on the place the list means as far as checked (14 by the list's own
+  phone or address; Giant Eagle's bakery, The Pop Cakery, Tahini and Manna
+  by name only). The kosher grocery went to Grocery as a Kosher Store.
+  Three inside Carnegie Mellon aren't on Google (Sweet Plantain, Fire &
+  Stone, The Edge): named on the list's screen, not drafted, as built.
+  Four more inside a college or a centre arrive asking "Open to the
+  public?" or "A place to go?".
+- **Wrong: Mondays Brewery is drafted as certified.** The list says only
+  the beer of its own brand is certified and no food or other beer served
+  there is. The draft has the certifier and nothing else. The page has
+  fields for this (a part-certified switch and a note) and the reader
+  filled neither. Not fixed.
+- **Shaare Torah: nothing read the first time** ("Its pages couldn't be
+  read"), when six things were given at once. Its site posts times, and
+  the site's own finder, run alone, found its Minyanim page in 41
+  seconds. Given again alone, it was read. Why the first failed isn't
+  established; six at once is Claude's doing, not what an admin does.
+  **Wrong in what was then read:** its page says there is "a daily
+  minyan" and gives no time, and the draft has two usual lines whose time
+  is the word "daily". Its monthly Sephardi minyan (9:15, with a
+  condition) wasn't read. Its two Shabbos times and today's are right.
+  Not fixed.
+- **Poale Zedeck:** right place, this week's times in four dated parts and
+  no usual ones, said so; the two of today's checked against its home page
+  agree. **Beth Shalom:** right place, seven usual lines and this
+  Shabbos's; not checked against its site line by line. **Young Israel:**
+  right place, no times, rightly: its "Davening Times" link leads back to
+  its home page, which has none.
+- **The mikvah:** the right place from the words "Pittsburgh mikvah". Its
+  site posts no hours in words; it is by appointment through a booking
+  calendar. The draft's hours are Google's, marked as Google's, and the
+  reader took one thin note from the site. So for the third fresh city in
+  three, a mikvah's hours are not something its site posts plainly
+  (Memphis an app, Washington a nightly sheet, Pittsburgh a booking
+  calendar).
+- Not checked: how Meat kept as a list of one and Dairy kept as a word
+  show on a place's page (the field takes several); the night after
+  (upkeep); Google's hours for anyone.
+- The rehearsal's 23 drafts are left waiting on dev in the hidden
+  community. Claude's scratch scripts are in `.pwtmp/pgh*`.
 
 ## Start here (written Dec 25, at the end of a very long session)
 
