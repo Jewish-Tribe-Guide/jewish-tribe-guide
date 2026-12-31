@@ -121,3 +121,34 @@ export function foodTypeFrom(list: FoodType | '', site: FoodType | ''): { value:
   if (list && site && list !== site) return { value: '', why: `the list says ${list}, its site ${site}` }
   return { value: list || site, why: '' }
 }
+
+/** What a list's own page says isn't certified at a place, in the page's
+ *  words, or '' when it says nothing of the kind.
+ *
+ *  A certifier sometimes certifies part of a place: "the bar includes some
+ *  non-kosher beverages", "pretzels only", only the beer of a brewery's own
+ *  brand. Until Dec 31 the reader was asked and its answer went nowhere, so
+ *  a draft carried the certifier and nothing else: Pittsburgh's rehearsal
+ *  drafted a brewery as certified whose list says no food served there is.
+ *
+ *  Kept only as the page writes it: the reader says the place isn't all
+ *  under the supervision and copies the words, and those words must be on
+ *  the page with the place's name, before the next place the list names. */
+export function listCaveat(place: { name: string; all_kosher?: boolean | null; not_kosher_quote?: string }, pageText: string, names: readonly string[] = []): string {
+  if (place.all_kosher !== false) return ''
+  const quote = place.not_kosher_quote?.replace(/\s+/g, ' ').trim() ?? ''
+  const want = squash(quote)
+  const mine = squash(place.name)
+  if (!want || !mine) return ''
+  const lines = pageText.split('\n').map(squash)
+  const others = new Set(names.map(squash).filter((n) => n.length >= 4 && n !== mine && !n.startsWith(`${mine} `) && !mine.startsWith(`${n} `)))
+  const next = (l: string) => [...others].some((n) => l === n || l.startsWith(`${n} `))
+  return lines.some((l, i) => {
+    if (!l.includes(mine)) return false
+    const block = [l]
+    for (let j = i + 1; j < Math.min(lines.length, i + NEAR_LINES) && !next(lines[j]); j++) block.push(lines[j])
+    return block.join(' ').includes(want)
+  })
+    ? quote
+    : ''
+}

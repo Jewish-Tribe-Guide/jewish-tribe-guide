@@ -31,7 +31,7 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done** | Read in the code: the Add box (`placeDraftRun.ts`), a list's draft (`placeListDraft.ts`) and a list's nightly read (`placeListWatch.ts`) all ask `samePlace` in `placeIdentity.ts`; its first rule is Google's own identity, and Google's nightly check goes by the identity kept on the place and matches nothing itself. Its ten tests pass, the spelling and street-number mismatches among them. Not rerun: the Dec 25 comparison on Keystone-K's list. |
-| 2. Day 1 on shuls, food and mikvahs | A city nobody tuned for passes: every place lands right, shuls and mikvahs get the times and hours their sites post, a certifier's list comes through with nothing wrong, Philly's desk quiet | **Not done** | **A fresh city was run Dec 31: Pittsburgh** (below, "Pittsburgh, the fourth city"). It did not pass clean: a brewery was drafted as certified though the list says only its own beer is; one shul's times weren't read when it was given with five other things, and given alone came with two lines whose time is the word "daily". 21 of the list's 21 rows were read, 18 drafted on the right places as far as checked, 3 not on Google and named on the list's screen. Philly's side is met, checked on live (below). **Closes with:** the owner's word on what "passes" means, since four cities in a row have each found something; then those faults fixed with their measures. |
+| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set by the owner Dec 31: no wrong fact on any draft; a gap is allowed when the draft says it is one** (`docs/design.md`, step 2) | **Not done** | Two fresh cities run Dec 31 on dev. **Pittsburgh:** one wrong fact, a brewery drafted as certified; fixed that night with a measure (0 of 9 before, 9 of 9 after). **Kansas City**, run after the fix: one wrong fact, a supermarket whose deli and bakery are certified drafted as a "Kosher Store"; and two gaps the drafts don't say (a shul's weekday Shacharis; a bagel shop's second branch). Details below. **Closes with:** those three fixed, each with its measure, then a fresh city with none. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
@@ -65,9 +65,70 @@ tables, read only):
   after that run was turned down.
 
 **The owner, Dec 30: "Yes, close them"** (steps 2 and 3 before anything
-more on step 4). **Next:** step 3's count after the night of Dec 31; for
-step 2, the owner's word on what "passes" means. Nothing else is started
-in between, and step 4 stays where it is.
+more on step 4), and Dec 31, of the bar for step 2: "Yes, that's the
+bar". **Next:** step 3's count after the night of Dec 31; for step 2, the
+three things Kansas City found, then another fresh city. Nothing else is
+started in between, and step 4 stays where it is.
+
+**What a list says isn't certified reaches the draft (BUILT Dec 31, on
+`claude/design-step-4-gate`).** The list reader was already asked whether
+everything at a place is under the supervision, and its answer went
+nowhere. Now it also copies the page's own words for it
+(`not_kosher_quote`), code keeps them only when they are on the page with
+the place's name and before the next place (`listCaveat`,
+`kosherListFood.ts`), and the draft's "what isn't kosher" box is filled
+with them, marked as the list's; a page with no such box puts them to the
+admin. **Measured** (`scripts/exam/listsCaveat.mts`, the list exam's
+fourth part; five saved lists, Pittsburgh's added; marks are Claude's):
+part-certified rows given the page's words, **0 of 9 before, 9 of 9 on
+both runs after**. One more row was given words and marked a mistake,
+Washington's Keany Produce ("The Vaad does not certify vegetables that
+require checking"): it is on the page under its name, Claude's marks had
+missed it, and they are corrected, so 10 of 10 and none by mistake. **The
+reading itself, since its question changed** (`listsRead.mts`): 389 and
+386 of 399 names before, 389 and 390 after; not places to go left out 9
+and 9 of 11 before, 9 and 8 after; real places left out by mistake 0 and
+2 before, 0 and 0 after. The new test fails on the old drafting code (1
+failed). Unit 9,824, types, lint, knip. **Not done by this:** a place
+already on the guide whose list says part isn't certified gets no card;
+the nightly comparison wasn't touched. Not seen in a browser.
+
+**Kansas City, the fifth city (run Dec 31 on dev, hidden community
+`kc-rehearsal`, with the fix above; nothing on live).** Untouched but for
+its mikvah, which is a set-aside case in the mikvah exam. Given one at a
+time, each after the one before had its draft: four shuls, "Kansas City
+Community Mikvah", and vaadkc.org. The answer key is Claude's reading of
+the Vaad's pages.
+- **The right page was taken for the list:** its "Eat" page, the eight
+  places it certifies, and not "Shop", which lists ordinary supermarkets
+  it doesn't certify. 8 of 8 rows read and drafted, the certifier named
+  right; two asked "Open to the public?" or "A place to go?" (a seniors'
+  lunch programme, a school's café), rightly.
+- **Wrong: Hen House Market is drafted as a "Kosher Store".** The page
+  says its kosher delicatessen and its bakery department are kosher; it
+  is an ordinary supermarket. The draft's rule that a certified shop is a
+  kosher store is right for a kosher supermarket (Washington's two) and
+  wrong here. Not fixed.
+- **A gap the draft doesn't say: Meshuggah Bagels' second branch.** The
+  page gives two addresses under one name; one draft, the first.
+- **Beth Israel Abraham and Voliner:** right place. Its eight usual lines
+  and this week's two agree with its Minyan Times page, read in a browser
+  (Friday 7:00 in summer, Shabbos Mincha 30 minutes before sunset, 4:50
+  this week). **A gap the draft doesn't say: weekday Shacharis** (Monday
+  and Thursday 6:30, the other days 6:45), which that page gives in a
+  table laid out beside "Week of Dec 21 only".
+- **Kehilath Israel:** right place, "No times found on its site". Its
+  Services page has the heading "Upcoming service times" and no words
+  under it; its calendar wasn't looked at. **Beth Shalom:** right place,
+  one usual line, four dated parts, Conservative; not checked line by
+  line. **The Chabad House and the mikvah:** the box asked which page
+  each is for and drafted nothing.
+- **A correction to Pittsburgh's entry below:** the two lines at Shaare
+  Torah whose time is the word "daily" are not a fault. The reader keeps
+  a minyan a page names with no time, with the page's words where a time
+  would go (its own rule since Dec 20, `scheduleReader.ts`), and the page
+  says "a daily minyan". Claude called it wrong before reading that rule.
+- The 11 drafts are left waiting on dev in the hidden community.
 
 **Pittsburgh, the fourth city (run Dec 31 on dev, a hidden community
 `pittsburgh-rehearsal`; nothing on live).** Chosen because no trial, exam

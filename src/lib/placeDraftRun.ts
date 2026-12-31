@@ -84,7 +84,7 @@ export type FoundPlace = {
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
-  fromList?: { who: string; url: string; /** Each of Meat, Dairy and Parve its list says it is. */ foodTypes?: string[]; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string }
+  fromList?: { who: string; url: string; /** Each of Meat, Dairy and Parve its list says it is. */ foodTypes?: string[]; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string; /** What the list says isn't certified there, in its page's own words (listCaveat). */ notCertified?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -447,6 +447,17 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
         const choice = agencyChoice(found.fromList.who, f.hechsher.options ?? [])
         if (choice) set(f.hechsher, choice, { from: 'list', url: found.fromList.url })
         else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `On ${found.fromList.who}’s list, which isn’t one of this page’s choices`, kind: 'doubt' })
+        // The list certifies part of the place: its own words go in the
+        // page's "what isn't kosher" box, and where the page has none, to
+        // the admin. A certifier named without them says more than it does.
+        const not = found.fromList.notCertified
+        if (not) {
+          const [flag, note] = [field(f.hechsher.caveat?.flagField), field(f.hechsher.caveat?.noteField)]
+          if (choice && flag && note) {
+            set(flag, true, { from: 'list', quote: not, url: found.fromList.url })
+            set(note, not, { from: 'list', quote: not, url: found.fromList.url })
+          } else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `Its list says: “${not}”`, kind: 'doubt' })
+        }
       }
       if (said?.said) {
         const { agency, quote } = said.said

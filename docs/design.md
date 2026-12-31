@@ -61,6 +61,14 @@ In order. Each step ends in something measured.
    hours their sites post, a certifier's list comes through with nothing
    wrong, and Philly's desk stays quiet through it. Events, menus and
    eruv are not in Day 1.
+   **What "passes" means, set Dec 31 by the owner** ("Yes, that's the
+   bar", to Claude's proposal after a fourth city, Pittsburgh, again
+   found something): no wrong fact on any draft; a gap is allowed when
+   the draft says it is one. The fact that changed it: four fresh cities
+   in a row each turned up a fault, fewer each time, so "nothing wrong"
+   as first written would never be met. A mikvah's hours are a gap by
+   this bar where its site posts none in words, which was so in all
+   three fresh cities that had a mikvah's site to read.
 3. **Every fact carries its witness and date.** Done when any fact on
    the site can answer "who said so, and when".
 4. **Finding.** Done when a new community's first draft is made by the

@@ -90,6 +90,32 @@ describe('a list given: each place on it, drafted', () => {
     expect(of('Another Caterer')).toMatchObject({ address: '', phone: '' })
   })
 
+  // Pittsburgh, Dec 31: a brewery whose list certifies only its own beer was drafted as certified, and nothing more.
+  it('what the list says isn’t certified goes in the page’s box in the list’s own words; words not on its page are dropped', async () => {
+    const filed: DraftSubmission[] = []
+    const partly = { ...food, detailFields: [...food.detailFields.map((f) => (f.key === 'kosherCert' ? { ...f, caveat: { flagField: 'kosherPartial', noteField: 'kosherNote' } } : f)), { key: 'kosherPartial', type: 'boolean', label: 'Everything here is kosher' }, { key: 'kosherNote', type: 'textarea', label: 'What isn’t kosher?' }] } as unknown as CategoryConfig
+    const page = { url: list.url, body: '<p>Made-up Brewery</p><p>Only beer of the Made-up brand is certified.</p><p>Made-up Grill</p><p>Glatt</p><p>Made-up Deli</p>' }
+    const rows = [
+      { name: 'Made-up Brewery', all_kosher: false, not_kosher_quote: 'Only beer of the Made-up brand is certified.' },
+      // The reader's own words, which its page doesn't have.
+      { name: 'Made-up Grill', all_kosher: false, not_kosher_quote: 'The bar is not supervised' },
+      { name: 'Made-up Deli' },
+    ]
+    const r = reach([g('1', 'Made-up Brewery'), g('2', 'Made-up Grill'), g('3', 'Made-up Deli')], rows)
+    await draftList({ ...list, page }, { ...base, categories: [shuls, partly] }, r, { ...forever, file: async (d) => void filed.push(d) })
+    const of = (name: string) => filed.find((d) => d.name === name)!
+    expect(of('Made-up Brewery').details).toMatchObject({ kosherCert: 'Made-up Vaad', kosherPartial: true, kosherNote: 'Only beer of the Made-up brand is certified.' })
+    expect(of('Made-up Brewery').draft.sources.kosherNote).toEqual({ from: 'list', quote: 'Only beer of the Made-up brand is certified.', url: list.url })
+    for (const name of ['Made-up Grill', 'Made-up Deli']) {
+      expect(of(name).details.kosherPartial).toBeUndefined()
+      expect(of(name).details.kosherNote).toBeUndefined()
+    }
+    // A page with no such box: the words go to the admin, never dropped.
+    const plain: DraftSubmission[] = []
+    await draftList({ ...list, page }, base, reach([g('1', 'Made-up Brewery')], rows.slice(0, 1)), { ...forever, file: async (d) => void plain.push(d) })
+    expect(plain[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'Its list says: “Only beer of the Made-up brand is certified.”', kind: 'doubt' })
+  })
+
   // Washington, Dec 26: a summer camp both readings kept, drafted as any restaurant.
   it('a place on Maps that Google calls neither a food place nor a shop is drafted with that question; a caterer isn’t', async () => {
     const filed: DraftSubmission[] = []

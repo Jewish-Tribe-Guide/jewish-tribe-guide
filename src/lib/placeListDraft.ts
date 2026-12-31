@@ -2,6 +2,7 @@ import { listedShop } from './listHandRules'
 import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
+import { listCaveat } from './kosherListFood'
 import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
@@ -48,7 +49,8 @@ export async function draftList(
   const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
   // The list's own address and phone for a row, only as its page writes
   // them: a street the reading gave that the page doesn't have is no witness.
-  const words = htmlToText(list.page.body).replace(/\s+/g, ' ')
+  const pageText = htmlToText(list.page.body)
+  const words = pageText.replace(/\s+/g, ' ')
   const onPage = (v?: string) => (v?.trim() && words.includes(v.trim().replace(/\s+/g, ' ')) ? v.trim() : '')
   const said = (p: ListedPlace) => {
     const street = onPage(p.address)
@@ -62,6 +64,7 @@ export async function draftList(
   // They are one place on Maps and one draft, so the row that calls it a
   // shop goes first: a supermarket with a bakery is a supermarket, and it
   // was filed under Food for its bakery.
+  const listed = read.places.map((p) => p.name)
   const queue = [...read.places].sort((a, b) => Number(listedShop(b)) - Number(listedShop(a)))
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) return void count.notReached++
@@ -92,7 +95,7 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...said(p) },
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec

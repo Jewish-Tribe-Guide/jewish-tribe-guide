@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { asFoodType, foodTypeFrom, foodTypesIn, listFoodTypes } from './kosherListFood'
+import { asFoodType, foodTypeFrom, foodTypesIn, listCaveat, listFoodTypes } from './kosherListFood'
 
 // Made-up lists, in the three shapes the agencies' pages take.
 const beside = ['Establishment Listings', 'Golden Wok', 'Meat', '12 Elm St', 'Details', 'Sweet Spoon', 'Dairy, Bakery', '14 Elm St', 'Details', 'Both Sides Catering', 'Meat, Dairy, Catering', '16 Elm St', 'Details', 'Corner Market', 'Grocery', '18 Elm St'].join('\n')
@@ -86,5 +86,28 @@ describe('Meat, Dairy or Parve from a kosher list', () => {
     expect(foodTypeFrom('', 'Dairy')).toEqual({ value: 'Dairy', why: '' })
     expect(foodTypeFrom('Dairy', 'Dairy').value).toBe('Dairy')
     expect(foodTypeFrom('Dairy', 'Parve')).toEqual({ value: '', why: 'the list says Dairy, its site Parve' })
+  })
+})
+
+// Made-up places. Pittsburgh's rehearsal, Dec 31: a brewery drafted as certified whose list certifies only its beer.
+describe('what a list says isn’t certified at a place', () => {
+  const page = ['Made-up Brewery', 'Only beer of the Made-up brand is certified.', 'Made-up Grill', '555-0100', 'Glatt', 'Made-up Bar (drinks not supervised)', 'Made-up Deli', 'The bar includes some uncertified drinks. Learn more'].join('\n')
+  const names = ['Made-up Brewery', 'Made-up Grill', 'Made-up Bar', 'Made-up Deli']
+
+  it('is the page’s own words, under the place’s name or on its own line', () => {
+    expect(listCaveat({ name: 'Made-up Brewery', all_kosher: false, not_kosher_quote: 'Only beer of the Made-up brand is certified.' }, page, names)).toBe('Only beer of the Made-up brand is certified.')
+    expect(listCaveat({ name: 'Made-up Bar', all_kosher: false, not_kosher_quote: 'drinks not supervised' }, page, names)).toBe('drinks not supervised')
+    expect(listCaveat({ name: 'Made-up Deli', all_kosher: false, not_kosher_quote: 'The bar includes some  uncertified drinks.' }, page, names)).toBe('The bar includes some uncertified drinks.')
+  })
+
+  it('is nothing when the reader’s words aren’t the page’s, or are another place’s', () => {
+    expect(listCaveat({ name: 'Made-up Grill', all_kosher: false, not_kosher_quote: 'The bar is not supervised' }, page, names)).toBe('')
+    // The brewery's line, said of the grill under it.
+    expect(listCaveat({ name: 'Made-up Grill', all_kosher: false, not_kosher_quote: 'The bar includes some uncertified drinks.' }, page, names)).toBe('')
+  })
+
+  it('is nothing unless the reader said the place isn’t all under the supervision', () => {
+    expect(listCaveat({ name: 'Made-up Brewery', all_kosher: null, not_kosher_quote: 'Only beer of the Made-up brand is certified.' }, page, names)).toBe('')
+    expect(listCaveat({ name: 'Made-up Brewery', all_kosher: false }, page, names)).toBe('')
   })
 })
