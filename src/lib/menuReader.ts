@@ -303,6 +303,16 @@ export function decode(text: string): string {
   })
 }
 
+/** Styling or link tags inside a word: a small letter after, and one of the two
+ *  sides a single letter ("Garde</span><span>n Grille", "<b>S</b>unday"),
+ *  which no word but "a" is. Only then is no space put between. Joining as
+ *  a browser does would run a time or an address into what sits beside it
+ *  ("Mincha4:30", "8HREmail"): of 509 such places on 80 saved pages a
+ *  browser joined 345, mostly those (Dec 31). Joining any two pieces ran
+ *  whole words together ("Welcometo"). */
+const TAGS_IN_WORD = String.raw`(?:<\/?(?:span|a|b|strong|i|em|u|font|mark)\b[^>]*>)+`
+const MID_WORD = new RegExp(String.raw`(?<=(?<!\p{L})(?!a)\p{L})${TAGS_IN_WORD}(?=\p{Ll})|(?<=\p{L})${TAGS_IN_WORD}(?=(?!a)\p{Ll}(?!\p{L}))`, 'gu')
+
 /** A page's readable text, a line per block: what a menu says, without its
  *  scripts, styles and markup. */
 export function htmlToText(html: string): string {
@@ -312,6 +322,7 @@ export function htmlToText(html: string): string {
       .replace(/<(script|style|noscript|svg|template|iframe|head)\b[\s\S]*?<\/\1\s*>/gi, ' ')
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<\/(p|div|li|h[1-6]|tr|section|article|header|footer|dt|dd|ul|ol|table)\s*>/gi, '\n')
+      .replace(MID_WORD, '')
       .replace(/<[^>]+>/g, ' '),
   )
     .split('\n')

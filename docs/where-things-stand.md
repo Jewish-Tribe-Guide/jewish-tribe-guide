@@ -65,10 +65,13 @@ Open from it:
    (Falafelim) is drafted and mismarked, the same on the old code. **Seen,
    not fixed, older than this:** Center City Soft Pretzel is taken for a
    maker with no shop by about one reading in three, old code and new.
-2. **A name split by a page's own styling is lost.** Lighthouse's page
-   writes "Garden Grille" as "Garde" and "n Grille" in two pieces, and
-   `htmlToText` puts a space between, so the place isn't found on Google.
-   Every reader uses it, so a fix needs every exam run.
+2. **Fixed Dec 31: a name split by a page's own styling is read whole**
+   (`MID_WORD`, `menuReader.ts`): "Garde" + "n Grille", "H" + "anukkah".
+   Joined only where one side is a single letter and the next is a small
+   one; joining as a browser does would have made "Mincha4:30". On 742
+   saved pages it changes 13 and gets two words wrong, in text no reader
+   uses. The exam pages it changes were read before and after: the same.
+   Still split: "Barre tt's Garden" (two letters each side).
 3. **An established shul with no times posted is left off.** The gate asks
    for davening times; Providence's Beth Sholom (Orthodox) posts none on the
    pages read, and Touro's site didn't open. **Decided Dec 31 (the owner: "Yes,
@@ -118,11 +121,14 @@ tables, read only):
   read, and filed a card. **The card has one wrong line:** the email says
   the New Year's Day minyan is at 9:00 on Zoom, and the card has that and
   the usual 7:45 too. A one-day change should replace the usual time that
-  day. Seen, not fixed. **Mikveh Israel disagrees with itself** about
+  day. Seen, not fixed (the owner
+  took the 7:45 off when approving). **Mikveh Israel disagrees with itself** about
   Friday, Jan 1: its homepage says 4:25, its calendar 4:30. The site shows
   4:25 and nothing tells an admin the two differ. Seen, not fixed.
   The look-again job's one try, the Elkins Park eruv's website, failed;
-  why isn't known (the reason is only in Vercel's log).
+  its link was a dead page (404 since Dec 24 at least); the owner changed it
+  to the shul's homepage the same day. No page says that eruv's status; the
+  shul announces it by email, and its sender is still unknown.
 - **Philly's desk through it:** seven cards since Dec 28, six from shul
   pages and one from Keystone-K's list. Two were wrong and turned down
   (Mekor Habracha's summer times, on Dec 28's morning run); none filed

@@ -108,6 +108,22 @@ describe('reading a page', () => {
     expect(htmlToText(html)).toBe('BURGERS\nClassic Burger & Fries $14\nBeyond Burger')
   })
 
+  it('keeps a word whole that a page styles in two pieces, and nothing else', () => {
+    // Lighthouse Kosher's page wrote a restaurant's name so (Dec 31).
+    expect(htmlToText('<p><u>The <a href="/g">Garde</a></u><span class="b"><a href="/g">n Grille</a></span></p>')).toBe('The Garden Grille')
+    expect(htmlToText('<p><strong>S</strong>unday <b>P</b><i>resident</i></p>')).toBe('Sunday President')
+    // Two things side by side stay two: a time, a new word, a link.
+    expect(htmlToText('<p><span>Mincha</span><b>4:30</b><span>PM</span></p>')).toBe('Mincha 4:30 PM')
+    expect(htmlToText('<p><span>NW11 8HR</span><span>Email</span></p>')).toBe('NW11 8HR Email')
+    expect(htmlToText('<p><a href="/a">Menu</a><a href="/b">about</a></p>')).toBe('Menu about')
+    expect(htmlToText('<p><b>open</b> <i>daily</i></p>')).toBe('open daily')
+    // Two whole words a page only styled apart (a Detroit café's,
+    // Dec 31), and "a", which is a word of its own.
+    expect(htmlToText('<p><span>Welcome</span><b>to</b><span>Soul Cafe</span></p>')).toBe('Welcome to Soul Cafe')
+    expect(htmlToText('<p><b>for</b><i>a</i><b>while</b></p>')).toBe('for a while')
+    expect(htmlToText('<h2><b>S</b><i>t</i><b>o</b><i>r</i><b>y</b></h2>')).toBe('Story')
+  })
+
   it('finds the links that say they’re the menu, best first, on the same site or a PDF anywhere', () => {
     const html = `
       <a href="/about">About</a>
