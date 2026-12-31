@@ -15,9 +15,8 @@ was built the way it was; this file is what's open.
 
 ## Which design step we are on (checked Dec 31, 2026)
 
-**Steps 2 and 3 meet their finish lines as of Dec 31, for the owner to call
-closed. Step 1 is open for a name an admin types. Step 4 has had one
-measure and waits until they are closed.**
+**Steps 1, 2 and 3 are closed (the owner, Dec 31: "ok close steps 1, 2 and
+3"). Step 4 is next; it has had one measure.**
 
 The first version of this table called step 2 "proven" and step 3 "done"
 because the gate the design sets for starting step 4 was met. The owner,
@@ -31,11 +30,11 @@ Dec 23) stays as it is. Each row now says how it was checked.
 
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
-| 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done for lists since Dec 31; not for a name an admin types** | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
-| 2. Day 1 on shuls, food and mikvahs | Set-aside lists pass the three rules with no wrong fact (`docs/design.md`, changed Dec 31; the owner: "ok add those to the design and build it"); shuls and mikvahs get the times and hours their sites post | **Its line is met, by Claude's own marks; the owner hasn't called it closed** | Lists: third set-aside run, Dec 31 (two London certifiers and Montreal, 68 places, on code committed before the answers were run): nothing lost, no wrong place, nothing wrong. Shuls: fourteen never read before, Dec 31: 139 lines, none wrong ("Shul times, the same treatment", below). Mikvahs: the two set-aside exams, Dec 31: 57 of 63 and 62 of 69 right lines read, 1 of 14 known wrong still read. That one, every lost line and every unjudged one is a note in the site's own words, picked differently; no opening hour was lost or wrong. Every mark is Claude's; no person has checked them. |
-| 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Its line is met; the owner hasn't called it closed** | Counted on live after the Dec 31 night (07:07 UTC, read only, `scripts/facts-count.mts --since=2026-12-30T17:09:00Z`): 172 facts given or confirmed since part 2 reached live, all 172 say who, none "nobody". The six kinds a watch reads: phone 148 of 148, hours 116 of 119, website 134 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12. Facts with any date went from 886 to 855 of 1,437 that night: a check now dates only the fields it read (`factWitness.ts`), so an address or a website that had borrowed its box's date lost it. Addresses (70 of 151), descriptions, tags and photos are still mostly undated, as step 3 left them: nothing reads those. |
+| 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Closed Dec 31.** A typed name is still matched by its words; the admin seeing what was found is the check | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
+| 2. Day 1 on shuls, food and mikvahs | Set-aside lists pass the three rules with no wrong fact (`docs/design.md`, changed Dec 31; the owner: "ok add those to the design and build it"); shuls and mikvahs get the times and hours their sites post | **Closed Dec 31,** on Claude's own marks | Lists: third set-aside run, Dec 31 (two London certifiers and Montreal, 68 places, on code committed before the answers were run): nothing lost, no wrong place, nothing wrong. Shuls: fourteen never read before, Dec 31: 139 lines, none wrong ("Shul times, the same treatment", below). Mikvahs: the two set-aside exams, Dec 31: 57 of 63 and 62 of 69 right lines read, 1 of 14 known wrong still read. That one, every lost line and every unjudged one is a note in the site's own words, picked differently; no opening hour was lost or wrong. Every mark is Claude's; no person has checked them. |
+| 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Closed Dec 31.** The site owner's screen of it moved to step 5 | Counted on live after the Dec 31 night (07:07 UTC, read only, `scripts/facts-count.mts --since=2026-12-30T17:09:00Z`): 172 facts given or confirmed since part 2 reached live, all 172 say who, none "nobody". The six kinds a watch reads: phone 148 of 148, hours 116 of 119, website 134 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12. Facts with any date went from 886 to 855 of 1,437 that night: a check now dates only the fields it read (`factWitness.ts`), so an address or a website that had borrowed its box's date lost it. Addresses (70 of 151), descriptions, tags and photos are still mostly undated, as step 3 left them: nothing reads those. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
-| 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
+| 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. Has step 3's screen to draw: the site owner looks up any fact and sees who said it and when. The admin's version (stickers on each row, drawn Dec 28, canvas "Who said so, on a place") is not planned. |
 | 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
 
 **Seen Dec 31, not looked into:** three shuls' newsletters went quiet within a week of each other: nothing from the Shtiebel since Dec 3, Mekor Habracha since Dec 4, BZBI since Dec 10. That may be our mail and not theirs.
@@ -72,10 +71,8 @@ more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
 "are these all patches or do you think these are the right things to
 do?", then "would be really nice if you could ask these questions
 instead of me", and of the bar, "Whatever bar you think makes sense".
-**Next:** step 3's count after the night of Dec 31; for step 2, the shul
-and mikvah half of its line. PR 568 is open, and `claude/list-path-exam`
-stands on it; none of it is live. Nothing else is started
-in between, and step 4 stays where it is.
+**Next:** step 4, finding. PRs 568 and 569 are merged; PR 570 (shul times)
+is open.
 
 **Shul times, the same treatment (Dec 31, on `claude/time-rules`; the
 owner: "Yes, do it").** A Baltimore shul's sheet showed 4:15 and 4:40 AM

@@ -86,6 +86,10 @@ In order. Each step ends in something measured.
    several that exist. Done when the Add box, lists and Google all match
    through it, and the mismatches of Dec 24–25 (a mikvah matched to
    another, restaurants called new for a spelling) can't happen.
+   **Closed Dec 31 by the owner, with one change to that line:** a name
+   an admin types, with no address to hold it to, is still matched by its
+   words. The admin sees the name and address found before anything is
+   added, and that is the check.
 2. **Day 1 on three kinds of place: shuls, where to eat and shop,
    mikvahs.** Done when a second city neither of us has tuned for passes:
    every place given lands right, shuls and mikvahs get the times and
@@ -115,13 +119,17 @@ In order. Each step ends in something measured.
    A mikvah's hours that its site doesn't post in words are neither: a
    gap, said on the draft. That was so in all three fresh cities with a
    mikvah's site to read.
+   **Closed Dec 31 by the owner.**
 3. **Every fact carries its witness and date.** Done when any fact on
    the site can answer "who said so, and when".
+   **Closed Dec 31 by the owner:** the site keeps the record. The screen
+   that shows it to the site owner (part 3) moves to step 5.
 4. **Finding.** Done when a new community's first draft is made by the
    system from the city alone.
 5. **Trust earned.** A witness that has been right for long enough
    stops needing approval line by line. Done when the desk holds only
-   exceptions.
+   exceptions. Carries step 3's screen: the site owner looks up any fact
+   and sees who said it and when, or "from before the site kept this".
 6. **The rest of the readers** (events, menus, eruv), each moved behind
    the same five parts with its exam first.
 
