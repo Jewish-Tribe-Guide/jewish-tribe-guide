@@ -460,6 +460,11 @@ to eat and mikvahs, with few an admin would turn down. On Philly's
 shuls the search found all 14; "most" and "few" for a new city are for
 the first real try to set, not guessed here.
 
+**Set Dec 31, with the owner:** the draft is a good starting point, not a
+count of everything. It is done when the established places are there, what
+is there is right, an admin has little to do, and people add the rest. A
+wrong fact counts against it more than a missing place.
+
 ### What it is not
 
 - **Not adding places on its own.** Everything found is a draft in To

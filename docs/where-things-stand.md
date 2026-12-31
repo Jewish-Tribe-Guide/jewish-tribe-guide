@@ -80,6 +80,24 @@ Open from it:
 4. **Reading many shuls at once makes sites fail to open** (six of seven
    failures, all fine when read three at a time). The set-up run must pace.
 
+**The whole Providence draft, put together for the owner (Dec 31):** 27
+shuls (17 with times), 13 places for food, 3 mikvahs. What it shows, none
+fixed:
+5. **A place is given the page owner's name as its certifier when the page
+   doesn't say who certifies it.** Rhode Island Kosher's page recommends
+   Life's A Bagel, Zayde's Market and Crescent Ridge near Sharon and names
+   no certifier; all three were drafted "Rhode Island Kosher". Most serious.
+6. **Certified places nearby not matched on Google:** NAVAD Bakers and
+   Wildflour (3 miles), probably Root in Newport. Named to the admin. Plant
+   City and Greenline Apothecary are closed for good, so rightly left out.
+7. **Two records of one shul not joined:** Chabad of Barrington, in the
+   Chabad directory (no street) and both searches.
+8. **Too many questions on food:** 32 on 13 places, about 24 not worth
+   asking ("Ave" against "Avenue", "Baked fresh daily" as a condition, "Is
+   this the place?" on a name that matches, Food Type blank on 12).
+9. **Sites that don't open for the reader:** Beth Sholom, Touro,
+   chabadri.org (three Chabads). They are drafted with times blank.
+
 **Three newsletters still show as quiet (looked into Dec 31): left over
 from item 122, not a new fault.** Resend was not delivering from Dec 10 to
 28. Mail reaches the guide again: Society Hill's on Dec 29, Kol Tzedek's on
