@@ -37,7 +37,14 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. Has step 3's screen to draw: the site owner looks up any fact and sees who said it and when. The admin's version (stickers on each row, drawn Dec 28, canvas "Who said so, on a place") is not planned. |
 | 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
 
-**Seen Dec 31, not looked into:** three shuls' newsletters went quiet within a week of each other: nothing from the Shtiebel since Dec 3, Mekor Habracha since Dec 4, BZBI since Dec 10. That may be our mail and not theirs.
+**Three newsletters still show as quiet (looked into Dec 31): left over
+from item 122, not a new fault.** Resend was not delivering from Dec 10 to
+28. Mail reaches the guide again: Society Hill's on Dec 29, Kol Tzedek's on
+Dec 30. The Shtiebel's, Mekor Habracha's and BZBI's last ones came on a
+Thursday or Friday (Dec 3, 4 and 10), so their next are due Dec 31 or Jan
+1. All three shuls' times were checked against their own websites on the
+Dec 31 night. **If any of the three is still quiet on Jan 2,** look for its
+email in Resend: an email whose read fails isn't read again.
 
 **The gate for starting step 4, as the design words it** ("a clean second
 night for Keystone-K's list, and Mekor's and KCL's lists moved", and step
