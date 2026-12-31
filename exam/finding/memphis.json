@@ -1,0 +1,43 @@
+{
+ "city": "Memphis, Tennessee",
+ "source": "https://cdn-assets.fedwebplatform.org/fed-70/2/JCP%2520Guide%2520to%2520Jewish%2520Memphis.pdf",
+ "written": "2026-12-31, while the finder was running, before its result was read",
+ "note": "The Memphis Jewish Federation's guide, about 2015. Or Chadash is on it and is not in Google's or any directory's records; whether it still meets was not checked.",
+ "shuls": [
+  {
+   "name": "Anshei Sphard-Beth El Emeth",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Baron Hirsch Congregation",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Beth Sholom Synagogue",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Chabad Lubavitch",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Or Chadash Synagogue",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Temple Israel",
+   "address": "",
+   "website": ""
+  },
+  {
+   "name": "Young Israel",
+   "address": "",
+   "website": ""
+  }
+ ]
+}

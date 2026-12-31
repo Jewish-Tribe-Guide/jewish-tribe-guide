@@ -364,7 +364,11 @@ re-read job reads pages that haven't changed (it doesn't).
 2. *Told apart* by the one answer to "which place is this?".
 3. *The gate:* the shul's own site gives davening times (agreed for
    shuls Dec 22). Then it is a draft.
-A shul that is only a lead, with no site of its own, waits unseen.
+A shul only Google has, with no site of its own, waits unseen.
+**Changed Dec 31 (Claude's decision):** one a directory vouches for with no
+website, or one whose website won't open, is shown with a question and
+starts unticked, since dropping it silently left out the largest Reform
+congregation in Indianapolis.
 
 **A real shul that posts no times is still a draft, its times blank**
 (Dec 31, the owner: "Yes, include it"), when a directory that speaks for
@@ -467,8 +471,8 @@ wrong fact counts against it more than a missing place.
 
 ### What it is not
 
-- **Not adding places on its own.** Everything found is a draft in To
-  do. Trust is step 5.
+- **Not adding places on its own.** Everything found is a draft in
+  set-up's "Add places", not in To do (Dec 31). Trust is step 5.
 - **Not a nightly job.** A web search took about seven minutes and 160
   page reads a city. It is for setting a city up, and perhaps a few
   times a year after.

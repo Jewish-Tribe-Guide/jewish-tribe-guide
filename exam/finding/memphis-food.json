@@ -1,0 +1,33 @@
+{
+ "from": "https://www.baronhirsch.org/kosher-food.html",
+ "who": "Baron Hirsch Congregation's page as the site's reader read it, Dec 31, 2026. Not a key written beforehand: the page turned Claude's own request away. A travel directory (undated) agrees on Ricki's, Nosh-a-Rye and the Kroger on Mendenhall",
+ "list": true,
+ "certified": [
+  {
+   "name": "Kroger",
+   "address": "540 S Mendenhall Rd"
+  },
+  {
+   "name": "Sam's Corner",
+   "address": "6560 Poplar Ave"
+  },
+  {
+   "name": "Ricki's Cookie Corner",
+   "address": "5068 Park Ave"
+  },
+  {
+   "name": "Nosh-a-Rye",
+   "address": "36 Bazeberry Rd"
+  },
+  {
+   "name": "Dinstuhl's",
+   "address": "436 S Grove Park Rd"
+  },
+  {
+   "name": "Dinstuhl's",
+   "address": "7730 Poplar Ave #3"
+  }
+ ],
+ "notCertified": [],
+ "note": "Chabad of Tennessee's page adds a second Kroger, 6660 Poplar Ave, and doesn't say who certifies it."
+}
