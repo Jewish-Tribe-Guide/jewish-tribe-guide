@@ -60,6 +60,13 @@ shul whose website won't open, and one a directory vouches for with no
 website, is shown with a question (Claude's decision, Dec 31; dropped
 silently before). A shul whose site is slow gets a second, longer turn.
 
+**Open, for the owner:** when a kosher page never says who certifies its
+places (Memphis's is a shul's page), every one of them has that question
+and starts unticked: seven ticks, and the hechsher blank on each. Asking
+once for the whole list, "Who certifies these?", would settle it. Not
+drawn, not built. A certifier's own list doesn't have this: its name
+becomes a choice by itself.
+
 Seen, not fixed:
 - Times posted only as a picture or a PDF aren't read (B'nai Torah of
   Indianapolis's monthly PDFs; Young Israel of Memphis's).
