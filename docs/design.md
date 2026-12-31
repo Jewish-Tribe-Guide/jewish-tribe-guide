@@ -61,6 +61,26 @@ In order. Each step ends in something measured.
    hours their sites post, a certifier's list comes through with nothing
    wrong, and Philly's desk stays quiet through it. Events, menus and
    eruv are not in Day 1.
+   **What "passes" means, set Dec 31.** Twice that night. First the
+   owner agreed to "no wrong fact on any draft; a gap is allowed when
+   the draft says it is one", because four fresh cities in a row had
+   each found a fault and "nothing wrong" would never be met. A fifth
+   city, Kansas City, then showed that bar mixes two things, and the
+   owner left the bar to Claude ("Whatever bar you think makes sense"):
+   - **A fault in the site's own logic closes nothing until it is
+     fixed:** the site saying more than its source says (a brewery
+     drafted as certified when only its beer is), dropping an answer it
+     was given, or taking one place for another. These are few, and
+     fixing one is for every city. **Step 2 is done when a fresh city
+     shows none.**
+   - **A page the AI misread is not judged by the city.** A reader will
+     never read every page right, so every new city will have one, and
+     fixing each for its own page is patching. It goes into that
+     reader's exam and is judged by the exam's score over many saved
+     pages; an admin's approval catches the single miss.
+   A mikvah's hours that its site doesn't post in words are neither: a
+   gap, said on the draft. That was so in all three fresh cities with a
+   mikvah's site to read.
 3. **Every fact carries its witness and date.** Done when any fact on
    the site can answer "who said so, and when".
 4. **Finding.** Done when a new community's first draft is made by the

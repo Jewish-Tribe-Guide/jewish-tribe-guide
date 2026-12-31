@@ -2,11 +2,13 @@ import { listedShop } from './listHandRules'
 import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
+import { listCaveat, listCaveatToAsk, listEntry } from './kosherListFood'
 import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import { samePlace } from './placeIdentity'
+import { sameSpot } from './placeMatch'
 import type { ListRead, ListedPlace } from './placeListRead'
 import { namesCertifiers } from './placeListWatch'
 
@@ -23,7 +25,16 @@ import { namesCertifiers } from './placeListWatch'
 // read in full (their own sites too); once `quickAfter` has passed the
 // rest are filed with what Google and the list give, their sites unread.
 
-export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; notReached: number; whole: boolean }
+export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; /** Those there was no time to look for, by name, when any. */ notReachedNames?: string[]; notReached: number; whole: boolean }
+
+/** A place taken from Google on a list's name for it alone: the row gives
+ *  no street, and no phone that is Google's. Said, for the admin to look. */
+function nameAlone(p: ListedPlace, googlePhone: string | null): { nameAlone?: string } {
+  if (p.address?.trim()) return {}
+  const digits = (x: string | null | undefined) => (x ?? '').replace(/\D/g, '').slice(-10)
+  if (digits(p.phone).length === 10 && digits(p.phone) === digits(googlePhone)) return {}
+  return { nameAlone: p.phone?.trim() ? `Its list gives another phone, ${p.phone.trim()}. Is this the place?` : `Its list gives only a name, “${p.name.trim()}”. Is this the place?` }
+}
 
 /** Places off one list drafted at a time: each asks Google and may draw
  *  its site in a browser. */
@@ -48,7 +59,8 @@ export async function draftList(
   const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
   // The list's own address and phone for a row, only as its page writes
   // them: a street the reading gave that the page doesn't have is no witness.
-  const words = htmlToText(list.page.body).replace(/\s+/g, ' ')
+  const pageText = htmlToText(list.page.body)
+  const words = pageText.replace(/\s+/g, ' ')
   const onPage = (v?: string) => (v?.trim() && words.includes(v.trim().replace(/\s+/g, ' ')) ? v.trim() : '')
   const said = (p: ListedPlace) => {
     const street = onPage(p.address)
@@ -62,11 +74,19 @@ export async function draftList(
   // They are one place on Maps and one draft, so the row that calls it a
   // shop goes first: a supermarket with a bakery is a supermarket, and it
   // was filed under Food for its bakery.
+  const listed = read.places.map((p) => p.name)
   const queue = [...read.places].sort((a, b) => Number(listedShop(b)) - Number(listedShop(a)))
+  // One place under two rows at one address, a meat kitchen and a dairy one
+  // (Cincinnati, Dec 31), is one draft, and is what both rows say: until
+  // then the second row's word was lost, and it was drafted as Meat.
+  const kinds = (p: ListedPlace) => [...new Set(read.places.filter((q) => q === p || (!!p.address && !!q.address && sameSpot(p.address, q.address) && samePlace(p, q))).flatMap((q) => q.food_types ?? []))]
   const one = async (p: ListedPlace) => {
-    if (now() > opts.stopAfter) return void count.notReached++
+    if (now() > opts.stopAfter) {
+      count.notReachedNames = [...(count.notReachedNames ?? []), p.name]
+      return void count.notReached++
+    }
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
-    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true }, reach).catch(() => null)
+    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, listUrl: list.url, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
     if (!got || !got.ok) {
       if (got?.why === 'listed') count.listed++
       else if (got?.why === 'waiting') count.waiting++
@@ -92,7 +112,7 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...said(p) },
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(kinds(p).length ? { foodTypes: kinds(p) } : {}), ...(listEntry(p.name, pageText, listed, p.address) ? { entry: listEntry(p.name, pageText, listed, p.address) } : {}), ...(p.notes?.trim() ? { status: p.notes.trim() } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec

@@ -8,7 +8,7 @@ import type { PlaceDraft } from '@/lib/placeDraft'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
 import TodoNewPlace from './TodoNewPlace'
-import { fineNow, lookNow } from './DraftLook'
+import { fineNow, lookNow, lookValue } from './DraftLook'
 
 // A place the site drafted itself, on To do (boards E1, E2, E4): whether
 // there's anything to look at comes first, each thing with why; the rest
@@ -116,4 +116,13 @@ describe('a drafted place on To do', () => {
     // A doubt stays until the admin decides: filling it isn't what it asks.
     expect(lookNow(toLook, () => true).map((l) => l.key)).toEqual(['denomination'])
   })
+})
+
+// Dec 31: a place Google gave, asked about because its list gave only a name, read "Google Maps: Not found".
+it('a place Google gave and the draft asks about is shown by its address; one it hasn’t got is “Not found”', () => {
+  const look = { key: 'place', label: 'Google Maps', why: 'Is this the place?', kind: 'doubt' as const }
+  const values = { address: '1 Elm St', phone: '', details: {} }
+  const said = (from: 'google' | 'list') => lookValue(look, { detailFields: [] } as never, values, { given: '', look: [look], sources: { address: { from } } })
+  expect(said('google')).toBe('1 Elm St')
+  expect(said('list')).toBe('Not found')
 })

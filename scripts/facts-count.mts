@@ -5,10 +5,16 @@
 //
 //   npx tsx scripts/facts-count.mts            # philly
 //   npx tsx scripts/facts-count.mts --community=ues
+//   npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z
 //
 // The measure for step 3: run before and after a change to how facts are
 // recorded. First run, Dec 28, 2026: 1,436 facts on Philly's 171 places,
 // 61% with a date, 48% with a date and a known source.
+//
+// --since is step 3's finish line: of the facts given or confirmed at or
+// after that moment (when its second part was deployed), how many say who,
+// and each one that doesn't, by place. A fact written since with no date
+// at all can't be told from an old one, and isn't counted by it.
 
 import { existsSync } from 'node:fs'
 import { readLiveWithReadKey } from './liveReadKey.mjs'
@@ -43,6 +49,13 @@ const { hechsherFieldOf } = await import('../src/lib/categories')
 const { factsOf, GOOGLE } = await import('../src/lib/factWitness')
 
 const community = process.argv.find((a) => a.startsWith('--community='))?.split('=')[1] ?? 'philly'
+const sinceArg = process.argv.find((a) => a.startsWith('--since='))?.split('=')[1]
+const since = sinceArg ? Date.parse(sinceArg) : null
+if (sinceArg && !Number.isFinite(since)) {
+  console.error(`--since isn’t a date: ${sinceArg}`)
+  process.exit(1)
+}
+const recent = { facts: 0, check: 0, person: 0, nobody: [] as string[], by: {} as Record<string, number> }
 const categories = await listCategoriesUncached(community)
 const rows: Record<string, unknown>[] = []
 for (let from = 0; ; from += 1000) {
@@ -89,6 +102,15 @@ for (const row of rows) {
       else t.check++
       sources[witness.name] = (sources[witness.name] ?? 0) + 1
     } else t[witness.who]++
+    if (since !== null && Date.parse(witness.at) >= since) {
+      recent.facts++
+      if (witness.who === 'unknown') recent.nobody.push(`${String(row.name)}: ${key}, ${witness.at}`)
+      else {
+        recent[witness.who]++
+        const name = witness.who === 'check' ? witness.name : `a person (${witness.by})`
+        recent.by[name] = (recent.by[name] ?? 0) + 1
+      }
+    }
     const days = (now - Date.parse(witness.at)) / 86_400_000
     if (days <= 30) t.month++
     else if (days <= 90) t.quarter++
@@ -105,4 +127,8 @@ const all = Object.values(tally).reduce((a, t) => ({ facts: a.facts + t.facts, d
 const pct = (n: number) => (all.facts ? Math.round((100 * n) / all.facts) : 0)
 console.log(`\nAll facts ${all.facts}; with a date ${all.dated} (${pct(all.dated)}%); with a date and a known source ${all.known} (${pct(all.known)}%).`)
 console.log('Checks that gave a date:', Object.entries(sources).sort((a, b) => b[1] - a[1]).map(([name, n]) => `${name} ${n}`).join(', '))
+if (since !== null) {
+  console.log(`\nGiven or confirmed since ${sinceArg}: ${recent.facts} facts; ${recent.check + recent.person} say who (${Object.entries(recent.by).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${n} ${c}`).join(', ') || 'none'}); ${recent.nobody.length} say nobody.`)
+  for (const line of recent.nobody) console.log(`  nobody: ${line}`)
+}
 process.exit(0)

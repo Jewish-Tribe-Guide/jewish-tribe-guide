@@ -5,13 +5,326 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 30, 2026.
+Last updated: Dec 31, 2026.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
 behind the open list followed it, so this file is the open list and what's
 decided. Look there for why something
 was built the way it was; this file is what's open.
+
+## Which design step we are on (checked Dec 30, 2026; corrected that night)
+
+**Steps 1, 2 and 3 are each nearly done and none is closed.
+Step 4 has had one measure and waits until they are closed.**
+
+The first version of this table called step 2 "proven" and step 3 "done"
+because the gate the design sets for starting step 4 was met. The owner,
+the same night: "we're on step 4 but actually haven't finished any step".
+That was right: a step is done by its own "Done when" line in
+`docs/design.md`, not by whether the next may start. It also listed
+Refuah's hospital matching as holding step 1 open, from a note in the
+code; step 1's finish line doesn't name hospitals, and that matching (by
+map position and a telling word of the name, measured on 24 hospitals
+Dec 23) stays as it is. Each row now says how it was checked.
+
+| Step | Its finish line | Done? | How it was checked, Dec 30 |
+| --- | --- | --- | --- |
+| 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done for lists since Dec 31; not for a name an admin types** | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
+| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done; no known fault left** | Nine fresh cities, Dec 30 to 31, on dev (Pittsburgh, Kansas City, Columbus, Cincinnati, Nashville, Louisville, Minneapolis, Phoenix, Houston). Each found something on its first run; all of it is fixed, with tests that fail on the old code. The last three found no place wrongly called kosher. **Closes with:** one fresh city, with a list of a dozen places or more, that finds nothing. |
+| 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
+| 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
+| 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
+| 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
+
+**The gate for starting step 4, as the design words it** ("a clean second
+night for Keystone-K's list, and Mekor's and KCL's lists moved", and step
+3's second part merged) **is met**, checked on live and on GitHub. That
+allowed step 4 to start. It does not make step 2 or 3 done.
+
+**The three lists on live, night by night** (the `watch` and `job_run`
+tables, read only):
+
+- **Keystone-K's.** Its one full read on the one reader was Dec 28,
+  17:32 UTC: 45 rows read, 36 of the guide's places confirmed, one card
+  filed (House of Kosher, to add Keystone-K; since approved), six rows
+  left out as not places to go, one not found on Google (Kosher Crops).
+  Since then its page has not changed, so it has not been read again and
+  has filed nothing: Dec 29 07:00 (a run that did not finish, though this
+  list's part did), three runs by hand on Dec 29, and Dec 30 07:00, the
+  first night that finished. That is the clean second night.
+- **Mekor's (kept as "IKC").** Moved Dec 29. Read that day at 15:15 UTC:
+  76 rows, 25 of the guide's places confirmed, nothing filed. Dec 30's
+  night: page unchanged, no error, nothing filed.
+- **KCL's.** Moved Dec 29. Read at 15:15 UTC: 206 names, 4 of the guide's
+  places confirmed, one row left out (a school's kitchen), nothing filed.
+  Dec 30's night: unchanged, no error, nothing filed.
+- **Philly's desk through it:** seven cards since Dec 28, six from shul
+  pages and one from Keystone-K's list. Two were wrong and turned down
+  (Mekor Habracha's summer times, on Dec 28's morning run); none filed
+  after that run was turned down.
+
+**The owner, Dec 30: "Yes, close them"** (steps 2 and 3 before anything
+more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
+"are these all patches or do you think these are the right things to
+do?", then "would be really nice if you could ask these questions
+instead of me", and of the bar, "Whatever bar you think makes sense".
+**Next:** step 3's count after the night of Dec 31; for step 2, one
+more fresh city. None of this branch is merged or live. Nothing else is started
+in between, and step 4 stays where it is.
+
+**The pass through the draft (Dec 31; the owner: "great let's do it").**
+Every fact the draft code states (`placeDraftRun.ts`, `placeListDraft.ts`),
+asked one thing: did the source say it, or is the site guessing? What
+Google, a place's own site and the quote-checked readers give was in
+order. Found and fixed, each with a test seen to fail on the old code:
+1. *Google's place taken for a list's row on words of its name* (Columbus:
+   a kosher food truck drafted as the restaurant that owns it, which sells
+   ham). Asked of `samePlace` now; on the matching exam it keeps 92 of 97
+   right matches, and the other five read "not found".
+2. *Nothing said when the list gave only a name, or another phone than
+   Google's.* The draft asks "Is this the place?".
+3. *What a list says over several places was dropped* by the check built
+   earlier that night. Words on the page that can't be tied to one place
+   go to the admin as a question.
+4. *A place under two rows kept only the first's word* (Cincinnati: a meat
+   kitchen and a dairy one, drafted as Meat). Both now.
+5. *The list's own entry never reached the admin* ("Renewal on hold. The
+   linked LOC expired December 31, 2024"). It is beside the certifier when
+   that row is opened. It is not a question on the draft's front, so a
+   lapsed certificate can still be approved by someone who doesn't open it.
+6. *The admin's screen said "Google Maps: Not found"* over a place that was
+   found and only in doubt. Seen in a browser, fixed.
+**Tried and taken out:** widening the reader's "is all of it certified?" to
+cover "only at times". It pinned a page's general disclaimer to some 200
+places. As it stands the reader flags 16 and 11 of 16 part-certified rows
+on two runs (`listsCaveat.mts`): the exam's to judge.
+**A list of bare names drafts its places now (built Dec 31; the owner:
+"yes, build it").** Nashville's 15 places had been read, none drafted and
+nobody told. When an admin gives such a list, each name is looked for on
+Google inside the community's own area (30 miles, `SUGGEST_MILES`), must
+be a place that sells food by Google's kind, and is drafted with "Is this
+the place?". No web search for a site: nothing would check it. At night
+its names still aren't looked for, and the list's screen names what
+wasn't added. **Measured on KCL's names from Philly** (52 of 207, nothing
+saved): 4 taken, three of them a barber, a daycare and an investment
+firm; with the food check, 1. **Nashville again:** five drafts, the right
+places and the right branches; the rest named, a Vanderbilt dining hall
+and Woodlands (Google has it under a longer name) among them.
+**What a list says of a place's status is on the draft's front ("Its list
+adds: ...").** Louisville's Bristol Catering, kosher only on request, was
+drafted as certified with those words behind a row. The reader's yes or no
+on it wavers (14, 16 and 11 of 16 on three runs); its note is there for
+16, 16 and 15. The cost: a list that says "Pas Yisroel" of each place puts
+a line on each draft. Seen in a browser. **Louisville** has four rows, so
+it says little about a list. **Seen, not fixed:** a chain's row "White
+Bridge Road location only" fills "What isn't kosher" with those words,
+though that branch is wholly certified. None of the times of Nashville's
+or Louisville's shuls were checked against their sites.
+**Minneapolis, Phoenix and Houston (Dec 31, late).** Every place drafted
+was the right one. Four faults of the site's own, fixed:
+1. *Two branches a list writes alike were one row* (`mergeListReads` went
+   by name alone): Minneapolis's 22 rows, in every reading, became 20.
+   Kansas City's bagel shop's second branch was this too; it had been put
+   down as one page's misread and left, wrongly. Philly's three lists don't
+   change by it (measured). The list reader's version is not raised.
+2. *A web search's page for another branch was taken without asking which
+   place it is* (a mall's second Cinnabon, lost unsaid). Both ways to a
+   place are asked now.
+3. *The certifier's own page was taken for a shop's website* (Phoenix's
+   butcher; 1 of 93 list drafts).
+4. *A list's heading became its certifier* ("Kosher in Houston", on
+   fourteen places). The reader is shown the page's title (nine lists of
+   nine named right, twice over), and when it can't tell, no certifier is
+   made of the heading and each draft asks.
+Seen, not fixed: where the address agrees, a list's phone that differs from
+Google's isn't mentioned (Phoenix, three); a duplicate row can remain when
+two readings name a branch two ways (counts only, not drafts). The shuls'
+times weren't checked against their sites.
+**A correction:** an entry below says the Add box and the nightly run treat
+a list in two ways. They don't; both are one path.
+**Cincinnati** (hidden `cincinnati-rehearsal`, and `cincinnati-two` after
+fixes 4 and 5): 21 rows, 17 drafts, 3 left out as makers, 3 not found and
+named; no place taken for another; Kroger's kosher deli asks about the
+store. Zichron Eliezer's seven usual lines match its davening page.
+Sha'arei Torah's and Golf Manor's weren't checked against their sites.
+
+**A draft no longer says a certified shop is a "Kosher Store" (BUILT Dec
+31, a change to what was built Dec 24 to 26).** A page of shops shows a
+place's certifier only once "Kosher Store" is answered, and since Dec 24
+a draft answered it for any shop given a certifier. No list says that:
+certifiers list ordinary supermarkets for a kosher deli, a bakery or a
+fish counter beside the kosher grocers (Kansas City's Hen House; by
+Claude's reading of the saved lists, eight such rows on five lists, seven
+of them on Philly's own two). Now the certifier is kept and the admin is
+asked, first: "<certifier> certifies it; all of the store, or a part of
+it?" (`placeDraftRun.ts`). **The cost, said plainly:** a real kosher
+grocer on a list is asked the same question, where it used to arrive
+answered. **Tried first and taken back out:** asking the list reader
+which part is certified. On its first measure it got 5 of 8, missed the
+supermarket that prompted it, and made the reader call three other rows
+part-certified by mistake; tuning it further would have been fitting the
+question to these lists. The new test fails on the old code (1 failed);
+two older tests that held the old answer are changed. Not seen in a
+browser. No reader's question changed by this.
+
+**The shul reader's exam has a Kansas City page (Dec 31,
+`exam/shul-times-set-aside-5`).** Beth Israel Abraham and Voliner's
+Minyan Times page, saved as the reader got it; marks are Claude's, from
+the page read in a browser. 15 of 15 right lines read; 0 of 2 gaps
+closed (weekday Shacharis, Monday and Thursday 6:30, the other days
+6:45, laid out in a table beside "Week of Dec 21 only"). Not fixed, on
+purpose: one page's layout is the exam's to count, not a thing to nudge
+the reader for. The same goes for Meshuggah Bagels' second branch, one
+row in about 430.
+
+**Columbus, the sixth city (run Dec 31 on dev, hidden community
+`columbus-rehearsal`, with both fixes; nothing on live).** Untouched
+before. Given one at a time: four shuls, "Columbus Community Mikvah",
+buckeyekosher.org. The answer key is Claude's reading of the list.
+- **Both fixes held on a city they weren't built on.** Graeter's arrived
+  with "Sundaes that contain baked goods such as brownie or cake are not
+  certified kosher" in its box, and a caterer with "All dairy production
+  is not certified…", each the list's own words.
+- **A fault of the site's logic: a place taken for another by its name
+  alone.** The list is names only, no address or phone. "Smoked on Chai
+  BBQ" was drafted as Google's "Smoked On High BBQ" at 755 S High St,
+  certified, with nothing to look at. That restaurant's own site (read)
+  sells a holiday ham and names Smoked on Chai as its kosher food truck,
+  at another address. So the certifier was put on a restaurant that
+  isn't kosher. The name rule that let it through (`nameCarries`, most
+  of a name's words and the word it begins with) was itself added on Dec
+  26 for the same kind of miss in Memphis. **Fixed the same night** ("The pass through the draft", above). (This
+  entry first said the Add box and the nightly run treat a list in two
+  ways; they are one path.)
+- **A fault of the site's logic: five caterers drafted as certified**
+  that the list heads "occasionally under Vaad Supervision by customer's
+  request", certified only when a table card or label says so (Alibabka,
+  Arie Catering, Cameron Mitchell, Premier Events, Simply Special
+  Catering). Whether the reader said so and the new check dropped it
+  (the words stand above the names, and the check looks under each), or
+  the reader didn't say, isn't established.
+- Also seen, none of them said as fact by a draft without a question:
+  Krispy Kreme asks about "KOA" as a certifier; three places not on
+  Google carry a website found by web search that may be another
+  business's (each marked "found by its own website"); the university's
+  Hillel asks whether it is open to the public.
+- **Shuls:** four right places. Torat Emet this week's times only, said;
+  Ahavas Sholom two usual lines and this week's; Tifereth Israel four
+  usual lines, two of them filed as "other"; Beth Jacob none found. None
+  checked against its site line by line. **The mikvah:** not found on
+  Google, said so, nothing drafted.
+- 18 drafts are left waiting on dev in the hidden community.
+
+**What a list says isn't certified reaches the draft (BUILT Dec 31, on
+`claude/design-step-4-gate`).** The list reader was already asked whether
+everything at a place is under the supervision, and its answer went
+nowhere. Now it also copies the page's own words for it
+(`not_kosher_quote`), code keeps them only when they are on the page with
+the place's name and before the next place (`listCaveat`,
+`kosherListFood.ts`), and the draft's "what isn't kosher" box is filled
+with them, marked as the list's; a page with no such box puts them to the
+admin. **Measured** (`scripts/exam/listsCaveat.mts`, the list exam's
+fourth part; five saved lists, Pittsburgh's added; marks are Claude's):
+part-certified rows given the page's words, **0 of 9 before, 9 of 9 on
+both runs after**. One more row was given words and marked a mistake,
+Washington's Keany Produce ("The Vaad does not certify vegetables that
+require checking"): it is on the page under its name, Claude's marks had
+missed it, and they are corrected, so 10 of 10 and none by mistake. **The
+reading itself, since its question changed** (`listsRead.mts`): 389 and
+386 of 399 names before, 389 and 390 after; not places to go left out 9
+and 9 of 11 before, 9 and 8 after; real places left out by mistake 0 and
+2 before, 0 and 0 after. The new test fails on the old drafting code (1
+failed). Unit 9,824, types, lint, knip. **Not done by this:** a place
+already on the guide whose list says part isn't certified gets no card;
+the nightly comparison wasn't touched. Not seen in a browser.
+
+**Kansas City, the fifth city (run Dec 31 on dev, hidden community
+`kc-rehearsal`, with the fix above; nothing on live).** Untouched but for
+its mikvah, which is a set-aside case in the mikvah exam. Given one at a
+time, each after the one before had its draft: four shuls, "Kansas City
+Community Mikvah", and vaadkc.org. The answer key is Claude's reading of
+the Vaad's pages.
+- **The right page was taken for the list:** its "Eat" page, the eight
+  places it certifies, and not "Shop", which lists ordinary supermarkets
+  it doesn't certify. 8 of 8 rows read and drafted, the certifier named
+  right; two asked "Open to the public?" or "A place to go?" (a seniors'
+  lunch programme, a school's café), rightly.
+- **Wrong: Hen House Market is drafted as a "Kosher Store".** The page
+  says its kosher delicatessen and its bakery department are kosher; it
+  is an ordinary supermarket. The draft's rule that a certified shop is a
+  kosher store is right for a kosher supermarket (Washington's two) and
+  wrong here. Not fixed.
+- **A gap the draft doesn't say: Meshuggah Bagels' second branch.** The
+  page gives two addresses under one name; one draft, the first.
+- **Beth Israel Abraham and Voliner:** right place. Its eight usual lines
+  and this week's two agree with its Minyan Times page, read in a browser
+  (Friday 7:00 in summer, Shabbos Mincha 30 minutes before sunset, 4:50
+  this week). **A gap the draft doesn't say: weekday Shacharis** (Monday
+  and Thursday 6:30, the other days 6:45), which that page gives in a
+  table laid out beside "Week of Dec 21 only".
+- **Kehilath Israel:** right place, "No times found on its site". Its
+  Services page has the heading "Upcoming service times" and no words
+  under it; its calendar wasn't looked at. **Beth Shalom:** right place,
+  one usual line, four dated parts, Conservative; not checked line by
+  line. **The Chabad House and the mikvah:** the box asked which page
+  each is for and drafted nothing.
+- **A correction to Pittsburgh's entry below:** the two lines at Shaare
+  Torah whose time is the word "daily" are not a fault. The reader keeps
+  a minyan a page names with no time, with the page's words where a time
+  would go (its own rule since Dec 20, `scheduleReader.ts`), and the page
+  says "a daily minyan". Claude called it wrong before reading that rule.
+- The 11 drafts are left waiting on dev in the hidden community.
+
+**Pittsburgh, the fourth city (run Dec 31 on dev, a hidden community
+`pittsburgh-rehearsal`; nothing on live).** Chosen because no trial, exam
+or tracker entry names it. Given through the Add box, all at once: four
+shuls by name, "Pittsburgh mikvah", and the certifier's home page
+(vaadpgh.org). Every draft was read, and each doubt checked against the
+place's own site in a browser. The answer key for the list is Claude's own
+reading of the Vaad's page: 21 places.
+- **The list was found behind its link and read whole:** 21 of 21 rows,
+  the certifier named right ("Vaad Harabanim of Pittsburgh"). 18 drafted,
+  each on the place the list means as far as checked (14 by the list's own
+  phone or address; Giant Eagle's bakery, The Pop Cakery, Tahini and Manna
+  by name only). The kosher grocery went to Grocery as a Kosher Store.
+  Three inside Carnegie Mellon aren't on Google (Sweet Plantain, Fire &
+  Stone, The Edge): named on the list's screen, not drafted, as built.
+  Four more inside a college or a centre arrive asking "Open to the
+  public?" or "A place to go?".
+- **Wrong: Mondays Brewery is drafted as certified.** The list says only
+  the beer of its own brand is certified and no food or other beer served
+  there is. The draft has the certifier and nothing else. The page has
+  fields for this (a part-certified switch and a note) and the reader
+  filled neither. Not fixed.
+- **Shaare Torah: nothing read the first time** ("Its pages couldn't be
+  read"), when six things were given at once. Its site posts times, and
+  the site's own finder, run alone, found its Minyanim page in 41
+  seconds. Given again alone, it was read. Why the first failed isn't
+  established; six at once is Claude's doing, not what an admin does.
+  **Wrong in what was then read:** its page says there is "a daily
+  minyan" and gives no time, and the draft has two usual lines whose time
+  is the word "daily". Its monthly Sephardi minyan (9:15, with a
+  condition) wasn't read. Its two Shabbos times and today's are right.
+  Not fixed.
+- **Poale Zedeck:** right place, this week's times in four dated parts and
+  no usual ones, said so; the two of today's checked against its home page
+  agree. **Beth Shalom:** right place, seven usual lines and this
+  Shabbos's; not checked against its site line by line. **Young Israel:**
+  right place, no times, rightly: its "Davening Times" link leads back to
+  its home page, which has none.
+- **The mikvah:** the right place from the words "Pittsburgh mikvah". Its
+  site posts no hours in words; it is by appointment through a booking
+  calendar. The draft's hours are Google's, marked as Google's, and the
+  reader took one thin note from the site. So for the third fresh city in
+  three, a mikvah's hours are not something its site posts plainly
+  (Memphis an app, Washington a nightly sheet, Pittsburgh a booking
+  calendar).
+- Not checked: how Meat kept as a list of one and Dairy kept as a word
+  show on a place's page (the field takes several); the night after
+  (upkeep); Google's hours for anyone.
+- The rehearsal's 23 drafts are left waiting on dev in the hidden
+  community. Claude's scratch scripts are in `.pwtmp/pgh*`.
 
 ## Start here (written Dec 25, at the end of a very long session)
 
@@ -3113,6 +3426,16 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 **Design step 3 is agreed, and its first part built (Dec 28, on `claude/step3-proposal`; the owner: "Yes, start part 1").** Part 1: one function that says who gave or last confirmed a fact and when, from what the site already stores (`src/lib/factWitness.ts`: Google for what it keeps, else the fact's boxes, else the listing's own date when a person gave it; a date nobody is known to have given says so). It changes no data and no screen. `scripts/facts-count.mts` counts live with it, read only: 1,436 facts, 62% with a date, 48% with a date and a known source, as the first count found. **Part 2 is built on `claude/step3-part2` and held: not to be merged until Day 1 is proven** (the owner, Dec 28: "Start part 2", after Claude said the design's "not before Day 1 is proven" is about shipping, not building). A check that dates a box now says which of its fields it read (`ConfirmedFrom.facts`: the page watch, Refuah, an approved card from a source), and the answer gives its date to those alone; an admin's approval of what a source brought is put down to the admin (`confirmedBy: admin`), where it was nobody's. No database change: a first version added a field of its own, which the unit suite refused because the site's own keys are also listed in a migration (`resourceState.test.ts`). `docs/design.md` says what of the proposal this leaves as it is, and why. Tests fail on the old code: 2 for the answer. Live's numbers move only once it is deployed and nights have run. **Not built:** part 3 (saying what isn't known), which is a screen for the site owner. What follows is the proposal as it was made. Counted on live, read only: 1,436 facts on Philly's 171 places, 61% with a date, 48% with a date and a known source; what a watch reads (phone, hours, website, hechsher, davening times, hospital contacts) is at or near all, and the gap is what nothing reads (address, kind of place, description, tags), with 191 facts dated by nobody known. The proposal is at the end of `docs/design.md`: one function that answers "who said so, and when", every write recording it per fact, and saying plainly what isn't known. Four things there are the owner's to decide. Nothing is built. **Drawn Dec 28, not built** (the owner: "Draw the screen"): canvas "Who said so, on a place" (https://claude.ai/artifact/V51xbwZE9M799krNpVuMPL), today's place screen in Places (T1 to T3, photographed on dev) beside four boards. S1 and S4: each row's sticker says who and when ("Google · Dec 27" green where a check keeps it, "You · Sep 4" grey where a person gave it, "No record"). S2 and S3: an opened row's line under its field ("Checked nightly from Google · last Dec 27", "From you · Sep 4", "From before the site kept this"). **A change to Nov 25's stickers** (boards M1 to M6): "Checked nightly", "Checked weekly" and "Not checked" would leave the row; the opened row keeps "Checked nightly". The values on the boards are made up. **Set aside the same day:** the record is the site owner's, not an admin's; the admin's place screen stays as it is, and the proposal in `docs/design.md` says so.
 
 **A reader that has been fixed reads its pages once more (Dec 28, on `claude/reader-version`; the owner: "Yes, both").** Keystone-K's list stayed wrong for two days after its fix because its page hadn't changed, and was read only after its saved fingerprint was cleared on live by hand. The list reader, a shul page's reader and a place page's reader each have a number now, part of their pages' fingerprints (`src/lib/readerVersion.ts`). Raising one makes every page of that reader look changed on the next run, read once, and settle. Version 1 is the fingerprint as it was, so adding this re-read nothing. **To be raised on purpose and rarely**, with a fix that changes what a reading files or confirms: a page read again with nothing changed is where wrong cards come from, and `times` is every shul page on every community. `readerVersion.test.ts` holds the numbers as they stand, so raising one is a line changed in two places and said in the commit. A test fails without the wiring (the list run's). Not covered: menus, events, eruv and hospitals have no number. **Ahavas Torah's weekly bulletin, measured the same day and left alone:** 3 of 6 readings took its weekday times as usual times and 3 as this week's; of the exam's 193 shul pages only two shuls have a sheet that mixes the two; nothing on live reads that bulletin and no card was filed for the shul in 45 days. To fix if its bulletin is ever added as a source.
+
+**Design step 4, the shul finder's first measure: Portland, Oregon, Dec 30 (`claude/design-step-4-gate`; a measure, nothing built into the site).** The gate was checked first (the section at the top of this file). Portland was chosen because no trial, exam or tracker entry names it. `scripts/trial/shulFinder.mts` takes a city's name and nothing else, and sets the design's three parts beside each other using what the site already has: the site's own web search (the service `webFind.ts` asks, the same model), Google's place for each lead (`choosePlace`), the directories read on Dec 22 (the OU's, Young Israel's, Chabad's), and, new, OpenStreetMap's Jewish places of worship, the standard open map. Places are told apart by the site's one identity (`samePlace`). Then `scripts/trial/fresh.mts`, unchanged, reads each shul's own site for times: the gate.
+- **The web search, as the site can ask it today, was the weakest net, not the strongest.** One question, answered in about ten seconds: 19, 17, 19 and 19 leads on four askings of the site's model, and 19 and 15 on a larger one. Measured against the eight Portland congregations Wikipedia's page on Oregon names that are still open: the site's model found 4, 7, 4 and 4 of the 8; the larger model 6 and 6, both times missing Kesser Israel, the city's Orthodox shul with daily minyanim, and once naming Beit Yosef, which the Federation's page says closed in October 2025. No asking found Bais Menachem. **Dec 28's "119 shuls, the strongest net tried" was two Claude agents each spending seven minutes and about 160 page reads; the site has nothing that searches that way.** A third model named in the script's first try is not one this account can ask.
+- **Google's "synagogue" places found all 8**, among 19: four of the 19 are not congregations (three rooms of Beth Israel's building and a menorah lighting). **OpenStreetMap had 7 of the 8** among 13, with websites and movements on some. **Chabad's own directory had 10 centres** in reach; Google calls five of the Chabad houses the search named "a business, not a place of worship", so for those the directory was the only second opinion. The OU's had one (Kesser Israel). Young Israel has none there.
+- **All the nets together: 33 places.** 18 from the search, 13 of them with a second opinion, 12 of those with a website. 15 that no search found, four of them in two other nets (Shaarie Torah, Shir Tikvah and Kol Ami among them).
+- **The gate, on those 12: 6 gave times from their own sites** (Kesser Israel 24 lines; Havurah Shalom 5; Beth Israel 3; Beit Haverim 2; Neveh Shalom 1; Chabad SW Portland 1). The six that gave none are five Chabad houses and a humanistic congregation. One of them, Chabad of Northeast Portland, has a page called "Daily Schedule" that was read and gave nothing: not looked into. **Not judged:** nobody has read the 37 lines against the pages (11 pages wait in the trial for marking). The shuls only Google found never reached the gate.
+- **No key made by hand yet, and this needs the owner.** The Jewish Federation of Greater Portland's directory lists 22 synagogues across Oregon over three pages; its rules file tells Claude's reader not to open pages two and three, so Claude read only the first (eight, two of them Portland's). The eight-name yardstick above is Wikipedia's, which is thin and has no Chabad house, no havurah and nothing in the suburbs. So "most of the shuls, few to turn down" can't be said for Portland yet.
+- **What this changes, for the owner to decide (nothing is built on it):** the design's plan for shuls starts with "a web search for the city's shuls" as the leads. On this measure the leads should be Google's synagogue places together with the directories, with OpenStreetMap as a free second map, and the web search kept as one more net. Getting Dec 28's result inside the site would mean a search that works for minutes and opens pages, which the site does not have; whether the search service offers that ready-made was not checked.
+- **Not checked:** a second city; the 37 lines; Reform's, Conservative's and Reconstructing Judaism's directories (not asked here); whether the 15 places no search found are all real congregations; cost (42 to 60 Google calls and two searches a run, about half a minute; the gate took about nine minutes for twelve shuls).
+- The trial's files are on the owner's machine only (`trials/2026-12-30-finder-portland*`, git-ignored). Checks: unit, types, lint, knip.
 
 **Design step 4 (finding), where it stands: a first look, Dec 28, read only (the owner: "Go ahead").** Not a proposal yet. Philly's 171 places by page, and what could have found each: **Food, 74:** 70 are confirmed by a certifier's list we read, so given the three lists the list reader finds 95% of them. **Synagogues, 14:** Google's "synagogue" places found 13 of them on Dec 22 (`2026-12-22-shul-sources`), with 77 more to sift. **Hospitals, 15:** Refuah's directory, which already files suggestions. **Mikvahs, 4:** mikvah.org, not measured for Philly; only 1 of the 4 is on Google. **Grocery, 23:** 5 on a list; the rest are ordinary stores with kosher items, which no source names. **The other 41** (hotels, schools, childcare, cemeteries, networking, WhatsApp groups, eruvs): nothing finds them; a person added each. So recall isn't the gap where a source exists. The gaps are: finding a new city's sources (which certifiers, which directories) without being told; sifting what Google over-finds; and that the finders for shuls and mikvahs are trial scripts, not part of the site. Not run today: a fresh pass of every finder over Philly as if unseen. **Proposed the same day, not agreed** (the owner: "Write the proposal"): the end of `docs/design.md`. A finder is a witness that lists places; sources that are the same everywhere are known (Google, mikvah.org, Refuah), a city's certifiers are found and offered to an admin as a hint, and what one finder alone lists is not drafted. Five things there are the owner's to decide. Nothing is built. **Rewritten the same evening around the day's measures (the owner: "Rewrite it"):** several nets and nothing from one alone; for shuls a web search for leads, Google or a directory as a second opinion, and the shul's own site giving times as the gate; for food a register of certifiers gathered once plus the shuls' own links to the local one, each offered to an admin as a hint; mikvahs the weakest; a shelf of national sources gathered ahead; and an order to build in. **Its five decisions made that evening (the owner: "go with your picks except that I think the site's own reading can try for number 2"):** shuls, food, mikvahs and hospitals as they are; a screen of its own for setting a city up, to be drawn first; GoDaven a lead only; nothing built until Day 1 is proven and step 3's second part is merged; and, the owner's own call, the site's reader may try a directory whose rules file allows it though its server refused (Chabad's). Claude's understanding of that, written into the design for the owner to correct: it asks plainly at the address the rules file allows and stops at a check or a refusal; Claude builds no way through one. On `claude/step4-decisions`, off PR 550's branch. **The set-up screens to build from are the W boards (the owner, Dec 28, asked which set to take forward: "yes, W").** W1 the four steps as tasks, W2 Choose your categories, W3 and W4 Add places, W5 a kind opened with its certifier named; a kind opened is one screen for every kind. U and V are the earlier sets, kept on the canvas for comparing. Not built, and not to be before Day 1 is proven. Still the owner's to say: adding several places at once; and today's category screen hasn't been looked at beside W2. **The screen for setting a city up is drawn, not built (Dec 28; the owner agreed to the drawing): canvas "Setting up a city" (https://claude.ai/artifact/5kLRzgMvGemLcFdLYd2EBC).** T1 is today's To do for a new community, photographed on dev: "Set up your guide" above its first drafts in one list. U1: that box's "Your first category" row becomes "Your places · 41 found", first, and the drafts leave To do. U2 (U4 on a phone): Your places, a screen of its own, a row for each kind with how many were found, and above them a certifier offered ("Use its list" / "Not ours"). U3: one kind opened, each place found with a tick, its area and what was read, and one button, "Add 11 to the guide". **Two changes to how things are today, both the owner's to say yes to:** places are added several at once, where every draft has been opened and approved one by one; and a new community's found places are kept out of To do until they are added. The places and times on the boards are made up. **Surveyed the same day (the owner: "think and plan what it would mean to have a finder"):** what a finder would rest on is written into the proposal, with which figures Claude checked itself. In short: certifiers can be gathered ahead (about 110 agencies in one association's list; New York State registers 1,290 kosher places with their certifiers, 338 named, 244 of them certifying one place); four shul directories read plainly and each speaks for its own members; mikvah.org is the one national mikvah list (522) and is a lead, not an authority; Refuah is the one hospital directory. Shtetly's rules file names Claude's readers and says no, so Claude doesn't read it; the owner can give Claude what they see there.
 

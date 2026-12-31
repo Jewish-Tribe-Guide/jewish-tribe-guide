@@ -158,6 +158,15 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
     expect(m.updateCategory).not.toHaveBeenCalled()
   })
 
+  // Houston, Dec 31: a list's heading, "Kosher in Houston", became the certifier of fourteen places.
+  it('a list that doesn’t say whose it is adds no certifier to the page’s choices', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Kosher in Elmtown', unsaid: true, home })
+    expect(await (await send({ given: 'vaad.example/list' })).json()).toMatchObject({ state: 'list', name: 'Kosher in Elmtown' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.addWatch).toHaveBeenCalled()
+    expect(m.withCertifier).not.toHaveBeenCalled()
+  })
+
   // A city never read, Dec 26: a directory of certifiers was taken for a
   // list, kept, and read no places, that night and every night after.
   it('a page taken for a list that gives no place at all isn’t kept, and the choice added for it is taken back', async () => {

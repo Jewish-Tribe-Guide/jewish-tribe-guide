@@ -2,6 +2,7 @@ import { listPlacesAbout, looksLikeList } from './listHandRules'
 import { listFoodTypes } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
 import { DEFAULT_READER_MODEL } from './readQuestion'
+import { sameSpot, streetNumber } from './placeMatch'
 
 // ── A list of places, read off its page (Dec 24) ──────────────────────────
 // The reader the trials judged on certifiers' lists in other cities
@@ -33,6 +34,9 @@ export type ListedPlace = {
   food_types?: string[]
   all_kosher?: boolean | null
   not_kosher?: string
+  /** The page's own words for it, copied: checked against the page before
+   *  a draft is given them (listCaveat). */
+  not_kosher_quote?: string
   still_certified?: boolean | null
   own_people_only?: boolean | null
   /** The institution whose own dining hall or café this is, in the page's
@@ -65,6 +69,7 @@ List every place in this part, exactly as the page gives it. For each:
 - food_types: each of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')} the page says the place is: meat (fleishig, glatt), dairy (milchig) or pareve. A place can be more than one: a place with two parts has both ("Deli – Glatt Kosher / Bakery – Pareve" is Meat and Parve), and a grocery the page calls meat, dairy and pareve is all three. Only what the place is: not what one thing it sells is ("baked goods are parve") or what can be asked for ("Cholov Yisroel on request"); [] if the page doesn't say
 - all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
 - not_kosher: what the page says isn't under the supervision, in few words, or ""
+- not_kosher_quote: the page's own words that say so, copied exactly as the page writes them, one sentence or phrase and no more, or ""
 - still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
 - host: when the place is a dining hall, café, eatery or food counter that belongs to an institution and serves it (a university's or college's, a Hillel's, a school's, a community centre's, a museum's, a hospital's), the institution, in the page's own words ("University of Pennsylvania", "Temple Hillel"); "" for a business of its own, also one in a mall or a rented space, and "" when the page says it is open to the public
 - own_people_only: true if the page's words (its name, kind, notes, or the heading it sits under) show it is not somewhere a member of the public goes to eat or to shop. Two sorts. (1) It makes, packs or supplies: a factory, a manufacturer, a bottler, a maker of a product ("Tofu bearing a symbol", "products with symbol only"), a wholesaler, a distributor or a supplier to other businesses. (2) It feeds the people of an institution: a shul's, school's, camp's or retreat centre's kitchen, a nursing home's, home for the aged's or hospital's, a meal or food program, a hotel listed for its kosher events or catering programme and not for a restaurant of its own. false if it's a place anyone can buy food from: a restaurant, takeout, bakery, ice cream or doughnut shop, store, supermarket, grocery, butcher, fish store, caterer, a café or dining hall on a campus, at a Hillel or in a shul that sells meals to visitors. A word in its name ("Factory", "Kitchen", "Products") or a list's label ("Cafe", "Restaurant") is not enough to say true: a pretzel shop called a "Pretzel Factory" and a bistro called a "Factory" sell to anyone. A kitchen in a shul, school, camp or other institution ("Kosher Kitchen @ Congregation …") is true unless the page says it sells meals to visitors; a dining hall or café is not a kitchen; null if the words don't tell
@@ -163,11 +168,16 @@ export async function readPlaceList(who: string, url: string, text: string, opts
  *  name is checked against the page's own words before it is kept. */
 export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   const key = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '')
-  const out = new Map<string, ListedPlace>()
+  // One place is one name at one street number, as where a list's pieces are
+  // joined (listPieces.ts). By name alone until Dec 31: a list that writes
+  // two branches of a chain alike lost the second, with nothing said
+  // (Minneapolis: 22 rows in every reading, 20 once two were made one).
+  const out: ListedPlace[] = []
+  const twoSpots = (x: ListedPlace, y: ListedPlace) => !!streetNumber(x.address ?? '') && !!streetNumber(y.address ?? '') && !sameSpot(x.address ?? '', y.address ?? '')
   for (const p of [...a.places, ...b.places]) {
-    const had = out.get(key(p.name))
+    const had = out.find((q) => key(q.name) === key(p.name) && !twoSpots(q, p))
     if (!had) {
-      out.set(key(p.name), { ...p })
+      out.push({ ...p })
       continue
     }
     for (const [k, v] of Object.entries(p)) {
@@ -180,12 +190,12 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   // produce distributor were drafted as any restaurant on the nights one
   // reading of two kept them).
   const outOnce = new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])].map(key))
-  for (const [k, p] of out) if (outOnce.has(k)) p.toGoUnsure = true
+  for (const p of out) if (outOnce.has(key(p.name))) p.toGoUnsure = true
   // Left out only when both readings left it out: one that either kept is a place.
-  const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.has(key(n)))
+  const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.some((p) => key(p.name) === key(n)))
   // Named by the list, whichever reading left it out: either is enough to know it is there.
   const namedNotToGo = [...new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])])]
-  return { ...a, places: [...out.values()], whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
+  return { ...a, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
 
 /** A list read twice and made one (mergeListReads). */

@@ -255,7 +255,8 @@ export async function findPlaceStatus(
  *  the Watches tab's Google page (Oct 22), for a listing with no match or
  *  one whose match stopped answering. One Text Search call. Null when
  *  Google can't be asked or doesn't answer. Server-side only. */
-export async function searchPlaces(query: string): Promise<{ placeId: string; name: string; address: string }[] | null> {
+export type FoundOnGoogle = { placeId: string; name: string; address: string; /** Where Google puts it on the map. */ at?: { lat: number; lng: number } }
+export async function searchPlaces(query: string): Promise<FoundOnGoogle[] | null> {
   const key = serverKey()
   const q = query.trim()
   if (!key || !q) return null
@@ -263,10 +264,10 @@ export async function searchPlaces(query: string): Promise<{ placeId: string; na
     const url = `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(q)}&key=${key}`
     const res = await fetch(url, { signal: AbortSignal.timeout(GOOGLE_TIMEOUT_MS) })
     if (!res.ok) return null
-    const data = (await res.json()) as { status: string; results?: { place_id?: string; name?: string; formatted_address?: string }[] }
+    const data = (await res.json()) as { status: string; results?: { place_id?: string; name?: string; formatted_address?: string; geometry?: { location?: { lat: number; lng: number } } }[] }
     if (data.status === 'ZERO_RESULTS') return []
     if (data.status !== 'OK') return null
-    return (data.results ?? []).flatMap((r) => (r.place_id && r.name ? [{ placeId: r.place_id, name: r.name, address: r.formatted_address ?? '' }] : [])).slice(0, 5)
+    return (data.results ?? []).flatMap((r) => (r.place_id && r.name ? [{ placeId: r.place_id, name: r.name, address: r.formatted_address ?? '', ...(r.geometry?.location ? { at: r.geometry.location } : {}) }] : [])).slice(0, 5)
   } catch {
     return null
   }

@@ -101,6 +101,15 @@ describe('a list or one place’s own site', () => {
 })
 
 describe('two readings of one list, as one', () => {
+  // Minneapolis, Dec 31: a chain's branches written alike were one row, and the second was lost.
+  it('two branches under one name are two places, by their street numbers; one written two ways, or once without its address, is one', async () => {
+    const { mergeListReads } = await import('./placeListRead')
+    const a = { places: [{ name: 'Made-up Doughnuts', address: '5003 Elm Blvd' }, { name: 'Made-up Doughnuts', address: '904 West 36th St' }, { name: 'Made-up Grill' }], whole: true, leftOut: 0, notOnPage: 0 }
+    const b = { places: [{ name: 'Made-up Doughnuts', address: '5003 Elm Boulevard' }, { name: 'Made-up Doughnuts', address: '904 W 36th Street' }, { name: 'Made-up Grill', address: '4 Oak Ave' }], whole: true, leftOut: 0, notOnPage: 0 }
+    const got = mergeListReads(a as never, b as never)
+    expect(got.places.map((p) => `${p.name} ${p.address}`)).toEqual(['Made-up Doughnuts 5003 Elm Blvd', 'Made-up Doughnuts 904 West 36th St', 'Made-up Grill 4 Oak Ave'])
+  })
+
   it('keeps every place either gave, and fills what one left blank from the other', async () => {
     const { mergeListReads } = await import('./placeListRead')
     const a = { places: [{ name: 'Made-up Grill', address: '4 Oak Ave', phone: '' }, { name: 'Elm Street Bagels' }], whole: false, leftOut: 2, notOnPage: 0 }

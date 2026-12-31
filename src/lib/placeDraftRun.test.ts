@@ -259,7 +259,13 @@ describe('what a thing given would be taken for, before it’s sent', () => {
       const named = reach({ pages: { 'https://council.example/places': places }, pageIs, listOwner: vi.fn(async () => 'Vaad Harabanim of Greater Elmtown') })
       expect(await findGiven('council.example/places', where, named)).toMatchObject({ why: 'list', name: 'Vaad Harabanim of Greater Elmtown' })
       const unnamed = reach({ pages: { 'https://council.example/places': places }, pageIs, listOwner: vi.fn(async () => null) })
-      expect(await findGiven('council.example/places', where, unnamed)).toMatchObject({ why: 'list', name: 'Made-up Council' })
+      expect(await findGiven('council.example/places', where, unnamed)).toMatchObject({ why: 'list', name: 'Made-up Council', unsaid: true })
+      expect(await findGiven('council.example/places', where, named)).not.toHaveProperty('unsaid')
+      // Asked with the page's whole title, which can be the only place its keeper is named (Houston, Dec 31).
+      const titled = `${places.replace('Made-up Council', 'Kosher in Elmtown – Elmtown Kashruth Association')}`
+      const asked = vi.fn(async () => null)
+      await findGiven('council.example/places', where, reach({ pages: { 'https://council.example/places': titled }, pageIs, listOwner: asked }))
+      expect((asked.mock.calls as unknown as string[][])[0][0]).toContain('Elmtown Kashruth Association')
     })
 
     it('a linked page that isn’t a list itself leaves the site one place', async () => {

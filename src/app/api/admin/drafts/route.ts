@@ -129,13 +129,18 @@ export const POST = adminRead(async (request: Request, { community }) => {
       // A list of places: kept, and read now by the reader every
       // list gets (placeListRun.ts). Each place the guide lacks is drafted,
       // and the list is read again each night its words change.
-      const who = agencyNamed(`${got.name} ${url}`)?.agency ?? got.name
+      const known = agencyNamed(`${got.name} ${url}`)?.agency
+      const who = known ?? got.name
+      // Whose list it is, not said on it: its heading is no certifier's name
+      // ("Kosher in Houston" became one, on fourteen places, Dec 31). No
+      // choice is made of it, and each draft asks the admin who certifies.
+      const certifier = known || !got.unsaid
       after(async () => {
         try {
           // Its certifier becomes one of the page's choices, so its places
           // can say it (placeListDraft's withCertifier). The one thing this
           // route changes that a visitor can see: a new choice to filter by.
-          const more = withCertifier(categories, who)
+          const more = certifier ? withCertifier(categories, who) : []
           for (const page of more) await updateCategory(community.slug, page.category.id, { fields: page.category.detailFields })
           if (more.length) await revalidatePublicContent({ communities: [community.slug] })
           const added = await addWatch(community.slug, { kind: 'website', url, resourceId: null, label: who, createdBy: PLACE_LIST_CREATOR })

@@ -395,7 +395,7 @@ export default function PlacesList({ token }: { token: string }) {
     const pages = new Map<string, number>()
     for (const p of its) pages.set(p.category, (pages.get(p.category) ?? 0) + 1)
     const page = [...pages].sort((a, b) => b[1] - a[1])[0]?.[0]
-    return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: categoriesById.get(page)?.pluralLabel } : {}), notFound: t.watch.notFound, notToGo: t.watch.notToGo }]
+    return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: categoriesById.get(page)?.pluralLabel } : {}), notFound: t.watch.notFound, notToGo: t.watch.notToGo, notLooked: t.watch.notLooked }]
   })
   const eventsPage = data.categories.some((c) => whenFieldOf(c))
   for (const c of eventsPage ? calendars : []) readLists.push({ id: c.id, name: c.label, url: c.url, status: c.lastError ?? '', bad: !!c.lastError, places: 0, events: true })
