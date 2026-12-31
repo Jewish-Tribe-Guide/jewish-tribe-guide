@@ -589,7 +589,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     address: found.address,
     phone: hasPhone ? phone : '',
     details,
-    source: found.fromList ? { readBy: 'ai', from: `${found.fromList.who}’s list, which you gave`, note: `You gave: ${found.fromList.url}` } : { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
+    source: found.fromList ? { readBy: 'ai', from: found.fromList.who ? `${found.fromList.who}’s list, which you gave` : 'A list you gave', note: `You gave: ${found.fromList.url}` } : { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
     // A place off a list is filed under the list, so the box can say how
     // many of its places have arrived.
     draft: { given: found.fromList?.url ?? found.given, sources, look: [...look, ...blanks], ...(pagesRead.length ? { pages: pagesRead } : {}), ...(logo ? { logo } : {}), ...(notAShul ? { notAShul } : {}) },

@@ -214,7 +214,10 @@ const nameWords = (name: string) => [...new Set((name.toLowerCase().replace(/[â€
  *  of the community's name, which an admin types after the name). */
 export function ownWords(asked: string, where: { address?: string | null; region?: string | null } = {}): string[] {
   const there = new Set(nameWords(`${where.address ?? ''} ${where.region ?? ''}`))
-  return nameWords(asked.split(',')[0]).filter((w) => !KIND_WORD.test(w) && !there.has(w))
+  // What a list says of it in brackets isn't its name: "Navad Bakers
+  // (formerly Buns Bakery)" (Providence's list, Dec 31).
+  const name = asked.replace(/\([^)]*\)/g, ' ')
+  return nameWords((name.trim() ? name : asked).split(',')[0]).filter((w) => !KIND_WORD.test(w) && !there.has(w))
 }
 
 /** Whether a place found carries the name given: every one of its own

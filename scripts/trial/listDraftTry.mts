@@ -21,13 +21,18 @@ if (!name || !url || !region || !apiKey) {
 }
 const { draftReach, findGiven } = await import('../../src/lib/placeDraftRun')
 const { draftList } = await import('../../src/lib/placeListDraft')
-const { readPlaceList } = await import('../../src/lib/placeListRead')
+const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
 const { agencyNamed } = await import('../../src/lib/kosherAgencies')
 const { withCertifier } = await import('../../src/lib/placeListDraft')
 
 const rows = (JSON.parse(readFileSync('supabase/seed/tables/category.json', 'utf8')) as Record<string, unknown>[]).filter((r) => r.community_id === 'philly')
 const seeded = rows.map((r) => ({ id: r.id, label: r.label, pluralLabel: r.plural_label ?? r.label, active: r.active !== false, hasAddress: r.has_address !== false, hasPhone: r.has_phone !== false, detailFields: r.fields }) as never) as import('../../src/lib/categories').CategoryConfig[]
-const community = { region, name: region, timezone: 'America/New_York', mapCenter: { lat: 0, lng: 0 } }
+// The city's own middle, as a community has: with 0, 0 every place a list
+// gives no street for was too far away to be the one (Dec 31, Lighthouse's
+// list on Providence: 0 of 29).
+const middle = ((await (await fetch(`https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(region)}&key=${process.env.GOOGLE_MAPS_SERVER_KEY}`)).json()) as { results?: { geometry: { location: { lat: number; lng: number } } }[] }).results?.[0]?.geometry.location
+if (!middle) throw new Error(`Google doesn’t know ${region}`)
+const community = { region, name: region, timezone: 'America/New_York', mapCenter: middle }
 const reach = draftReach(apiKey, community)
 const dir = path.resolve('trials', name)
 mkdirSync(dir, { recursive: true })
@@ -48,7 +53,7 @@ try {
     {
       ...reach,
       readList: async (w, u, text) => {
-        const read = await readPlaceList(w, u, text, { apiKey })
+        const read = await readPlaceListTwice(w, u, text, { apiKey })
         console.log(`${w}: ${read.places.length} places read${read.whole ? '' : ' (not the whole list)'}; ${read.leftOut} left out by rule, ${read.notOnPage} names not on the page`)
         return { ...read, places: read.places.slice(0, Number(most)) }
       },

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { LIST_PROMPT, listPlacesAbout, looksLikeList, readPlaceList } from './placeListRead'
+import { mergeListReads, LIST_PROMPT, listPlacesAbout, looksLikeList, readPlaceList } from './placeListRead'
 
 // Made-up places and a made-up agency throughout.
 const answer = (places: unknown[], extra: Record<string, unknown> = {}) =>
@@ -38,6 +38,37 @@ describe('a list of places, read off its page', () => {
     })
     expect(got.places.map((p) => p.name)).toEqual(['Made-up Grill'])
     expect(got.leftOut).toBe(2)
+  })
+
+  it('leaves out a shop the page says only sells some kosher food, in the page’s own words', async () => {
+    const community = 'Kosher in Made-up City\nMade-up Bagels, 1 Main St\nBig Mart carries a small kosher section\nCorner Mart, 9 Elm St\nTotal Mart\nKosher bakery and deli'
+    const got = await readPlaceList('Congregation Made-up', 'https://shul.example/kosher', community, {
+      apiKey: 'k',
+      fetchImpl: answer([
+        { name: 'Made-up Bagels' },
+        { name: 'Big Mart', only_carries: true, only_carries_quote: 'carries a small kosher section' },
+        // Said by the reader and not by the page: kept.
+        { name: 'Corner Mart', only_carries: true, only_carries_quote: 'is not certified' },
+        { name: 'Total Mart', only_carries: false, all_kosher: false },
+      ]),
+    })
+    expect(got.places.map((p) => p.name)).toEqual(['Made-up Bagels', 'Corner Mart', 'Total Mart'])
+    // Never lost without a word: the admin is told its name.
+    expect(got.leftOutNames).toEqual(['Big Mart'])
+    expect(got.namedNotToGo).toEqual(['Big Mart'])
+  })
+
+  it('a chain with one branch left out and one kept still says which was left out', () => {
+    const side = { whole: true, leftOut: 1, notOnPage: 0, leftOutNames: ['Total Mart'], namedNotToGo: ['Total Mart'], notToGoRows: [{ name: 'Total Mart', address: '9 Elm St' }] }
+    const got = mergeListReads({ ...side, places: [{ name: 'Total Mart', address: '700 Oak Ave' }] }, { ...side, places: [{ name: 'Total Mart', address: '700 Oak Ave' }] })
+    expect(got.notToGoRows).toEqual([{ name: 'Total Mart', address: '9 Elm St' }])
+    // The branch both readings kept isn't in doubt for the other's sake.
+    expect(got.places[0].toGoUnsure).toBeUndefined()
+  })
+
+  it('asks of each place whether it is certified, or only sells some kosher food', () => {
+    expect(LIST_PROMPT).toContain('only_carries')
+    expect(LIST_PROMPT).toContain('Store Bakeries')
   })
 
   it('a reading that fails gives no places and says it isn’t the whole list', async () => {
@@ -125,7 +156,7 @@ describe('two readings that disagree on whether a row is a place to go', () => {
   it('keep it, and say it is in doubt; one both kept is in none', async () => {
     const { mergeListReads } = await import('./placeListRead')
     const a = { places: [{ name: 'Made-up Camp' }, { name: 'Elm Street Bagels' }], whole: true, leftOut: 0, notOnPage: 0, leftOutNames: [], namedNotToGo: [] }
-    const b = { places: [{ name: 'Elm Street Bagels' }], whole: true, leftOut: 1, notOnPage: 0, leftOutNames: ['Made-up Camp'], namedNotToGo: ['Made-up Camp'] }
+    const b = { places: [{ name: 'Elm Street Bagels' }], whole: true, leftOut: 1, notOnPage: 0, leftOutNames: ['Made-up Camp'], namedNotToGo: ['Made-up Camp'], notToGoRows: [{ name: 'Made-up Camp' }] }
     const got = mergeListReads(a as never, b as never)
     expect(got.places.find((p) => p.name === 'Made-up Camp')?.toGoUnsure).toBe(true)
     expect(got.places.find((p) => p.name === 'Elm Street Bagels')?.toGoUnsure).toBeUndefined()

@@ -1,0 +1,58 @@
+{
+ "from": "https://www.orthodoxomaha.org/kashrut.html",
+ "who": "Beth Israel Synagogue's own page, \"Kosher food in Omaha\", read by Claude Dec 31, 2026, before the finder was run",
+ "list": true,
+ "certified": [
+  {
+   "name": "The Bagel Bin",
+   "address": "1215 S 119th St"
+  },
+  {
+   "name": "Star Kosher Deli and Catering",
+   "address": "323 S 132 Street"
+  },
+  {
+   "name": "Krispy Kreme",
+   "address": "2715 S 120th Street"
+  },
+  {
+   "name": "Nothing Bundt Cakes",
+   "address": "10347 Pacific St"
+  },
+  {
+   "name": "Nothing Bundt Cakes",
+   "address": "2921 S 168th St"
+  }
+ ],
+ "partly": [
+  {
+   "name": "Krispy Kreme",
+   "address": "South 72nd Street",
+   "note": "only the donuts"
+  },
+  {
+   "name": "Krispy Kreme",
+   "address": "2420 West Broadway, Council Bluffs",
+   "note": "only the donuts"
+  }
+ ],
+ "notCertified": [
+  {
+   "name": "Trader Joe's",
+   "address": "10305 Pacific Street"
+  },
+  {
+   "name": "Baker's",
+   "address": "12025 W Center Rd"
+  },
+  {
+   "name": "HyVee",
+   "address": "132nd & Dodge"
+  },
+  {
+   "name": "Family Fare",
+   "address": "14444 W Center Road"
+  }
+ ],
+ "note": "The page names shops that only sell some kosher food beside the certified ones. Affordable Kosher Meats and the KC Kosher Coop are sellers with no place."
+}

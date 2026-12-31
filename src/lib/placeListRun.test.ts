@@ -238,6 +238,11 @@ describe('a list given in Add’s box, read again at night', () => {
     expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notFound: ['Nowhere Doughnuts'], notToGo: ['Made-up Bottling Co'] })
   })
 
+  it('names a chain’s branch the reading left out, by its address, when another branch is kept', async () => {
+    const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: [{ name: 'Total Mart', address: '700 Oak Ave' }], namedNotToGo: ['Total Mart'], notToGoRows: [{ name: 'Total Mart', address: '9 Elm St' }] }, {}, [g('p1', 'Total Mart')]) })
+    expect((out as { check: { list: { notToGo?: string[] } } }).check.list.notToGo).toEqual(['Total Mart, 9 Elm St'])
+  })
+
   it('with the night’s reads spent it waits, unread, for a night with room', async () => {
     const out = await runPlaceListWatch(watch, { aiReads: 0 }, { reach: reach({ places: [{ name: 'Made-up Grill' }] }) })
     expect(out).toEqual({ ok: true, filed: 0, skipped: true })

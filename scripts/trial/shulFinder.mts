@@ -2,7 +2,12 @@
 // has tuned for, from its name alone (docs/design.md, "Order to build in").
 // A measure, not the finder: nothing here is part of the site.
 //
-//   npx tsx scripts/trial/shulFinder.mts <trial-name> "<City, State>" <timezone> [model]
+//   npx tsx scripts/trial/shulFinder.mts <trial-name> "<City, State>" <timezone> [model] [--key=providence]
+//
+// With --key, each net is marked against exam/finding/<key>.json: the
+// city's own published list of its shuls, written down before the finder
+// was run on it (Dec 31). Every net is a lead there, not only the search:
+// Portland (Dec 30) had the search as the weakest net.
 //
 // The design's three parts for shuls, each with what already exists:
 // 1. Leads: a web search for the city's shuls. Asked the way the site
@@ -22,13 +27,14 @@
 // person's details. Reads the web only; anything aimed at a database is
 // refused.
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 if (existsSync('.env.local')) process.loadEnvFile('.env.local')
 const googleKey = process.env.GOOGLE_MAPS_SERVER_KEY
 const apiKey = process.env.OPENAI_API_KEY
-const [name, city, timezone, model] = process.argv.slice(2)
+const keyName = process.argv.find((a) => a.startsWith('--key='))?.split('=')[1]
+const [name, city, timezone, model] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 if (!name || !city || !timezone || !googleKey || !apiKey) {
   console.error('Usage: npx tsx scripts/trial/shulFinder.mts <trial-name> "<City, State>" <timezone>; needs GOOGLE_MAPS_SERVER_KEY and OPENAI_API_KEY.')
   process.exit(1)
@@ -41,7 +47,8 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch
 
 const { choosePlace, sharesName, streetNumber } = await import('../../src/lib/placeMatch')
-const { samePlace } = await import('../../src/lib/placeIdentity')
+const { samePlace, hostOf } = await import('../../src/lib/placeIdentity')
+const { joinFound } = await import('../../src/lib/joinFound')
 type GooglePlace = import('../../src/lib/placeMatch').GooglePlace
 type Accept = import('../../src/lib/placeMatch').Accept
 const { WATCH_FETCH_HEADERS } = await import('../../src/lib/websiteWatch')
@@ -238,16 +245,27 @@ for (const [label, read] of nets) {
 // about 150 yards and sharing a word of its own name.
 const same = (a: Shul, b: Shul) => {
   if (a.placeId && b.placeId) return a.placeId === b.placeId
-  if (samePlace({ name: a.name, address: a.address, website: a.website }, { name: b.name, address: b.address, website: b.website })) return true
   const d = a.lat !== null && a.lng !== null && b.lat !== null && b.lng !== null ? miles(a.lat, a.lng, b.lat, b.lng) : null
+  // Miles apart on the map is two places, whatever they're called: the open
+  // map's "Temple Beth-El" of Providence, which has no address there, was
+  // taken for Fall River's (Dec 31).
+  if (d !== null && d > 1) return false
+  if (samePlace({ name: a.name, address: a.address, website: a.website }, { name: b.name, address: b.address, website: b.website })) return true
   return d !== null && d <= 0.09 && sharesName(a.name, b.name)
 }
-const places: Shul[][] = []
-for (const s of all) {
-  const at = places.find((p) => p.some((q) => same(q, s)))
-  if (at) at.push(s)
-  else places.push([s])
-}
+// (joinFound.ts does the joining; `same` marks a run against a city's list.)
+//
+// A search's lead that Google hasn't got gives a street and no point, and
+// Chabad's directory a point and no street: with nothing in common, one
+// shul was two, and neither had a second opinion (Barrington, Dec 31). So
+// the street is asked for its point.
+await Promise.all(
+  all.filter((s) => s.lat === null && streetNumber(s.address)).map(async (s) => {
+    const loc = (await textSearch(s.address, centre).catch(() => []))[0]?.geometry?.location
+    if (loc) Object.assign(s, loc)
+  }),
+)
+const places = joinFound(all)
 const has = (p: Shul[], src: string) => p.some((s) => s.source === src)
 const isLead = (p: Shul[]) => has(p, 'Search 1') || has(p, 'Search 2')
 /** A second opinion: Google's place for it, or a directory that speaks for its members. */
@@ -260,15 +278,71 @@ const line = (p: Shul[]) => {
   return `${first.name} (${first.address || 'no address'}) · in: ${labels.filter((l) => has(p, l)).join(', ')}${sites.length ? ` · ${sites[0]}` : ''}`
 }
 
-// ── What goes on to the gate: a lead, a second opinion, a website ──────────
+// ── What goes on to the gate: with a second opinion, and a website ─────────
+// Google's place for it or a directory's word; and with no key, a search's
+// lead too, as the design first had it. With a key, any net's.
+/** Two names that begin with the same three words. */
+const oneName = (a: string, b: string) => {
+  const [x, y] = [a, b].map((n) => (n.toLowerCase().match(/[a-z0-9]+/g) ?? []).slice(0, 3).join(' '))
+  return x === y
+}
 const shuls: { shul: string; website: string; timezone: string }[] = []
 const noSite: string[] = []
-for (const p of places.filter((q) => isLead(q) && second(q))) {
-  const id = p.map((s) => s.placeId).find(Boolean)
-  const site = (id ? await websiteOf(id).catch(() => '') : '') || p.map((s) => s.website).find(Boolean) || ''
+const siteOf = new Map<Shul[], string>()
+await Promise.all(
+  places.filter((q) => (keyName || isLead(q)) && second(q)).map(async (p) => {
+    const id = p.map((s) => s.placeId).find(Boolean)
+    const site = (id ? await websiteOf(id).catch(() => '') : '') || p.map((s) => s.website).find(Boolean) || ''
+    if (site) siteOf.set(p, site)
+  }),
+)
+for (const p of places.filter((q) => (keyName || isLead(q)) && second(q))) {
+  const site = siteOf.get(p)
   const first = p.find((s) => s.placeId) ?? p[0]
+  // One shul in two buildings (Temple Emanu-El's sanctuary and its chapel,
+  // each a place of Google's own): one website and one name is one draft.
+  // The three Chabads on chabadri.org have names of their own, and stay.
+  const twin = site ? shuls.find((x) => hostOf(x.website) === hostOf(site) && oneName(x.shul, first.name)) : undefined
+  if (twin) { console.log(`one shul, two buildings: ${twin.shul} and ${first.name}`); continue }
   if (site) shuls.push({ shul: first.name, website: site, timezone })
   else noSite.push(line(p))
+}
+
+// ── Marked against the city's own list ─────────────────────────────────────
+type KeyShul = { name: string; address: string; website?: string }
+const marks: string[] = []
+let marked: Record<string, unknown> | undefined
+if (keyName) {
+  const key = JSON.parse(readFileSync(`exam/finding/${keyName}.json`, 'utf8')) as { shuls: KeyShul[] }
+  const hits = new Map<KeyShul, Shul[][]>()
+  const counted: KeyShul[] = []
+  for (const k of key.shuls) {
+    // Where the list says it is, for the distance and for a directory's
+    // bare map point.
+    const loc = k.address ? (await textSearch(k.address, centre))[0]?.geometry?.location : undefined
+    if (loc && miles(loc.lat, loc.lng, centre.lat, centre.lng) > MILES) {
+      marks.push(`beyond ${MILES} miles, not counted: ${k.name} (${k.address})`)
+      continue
+    }
+    counted.push(k)
+    const me: Shul = { source: 'key', name: k.name, address: k.address, lat: loc?.lat ?? null, lng: loc?.lng ?? null, website: k.website ? `https://${k.website}` : undefined }
+    hits.set(k, places.filter((p) => p.some((q) => same(q, me)) || (siteOf.has(p) && !!me.website && samePlace({ name: p[0].name, address: '', website: siteOf.get(p) }, { name: me.name, address: '', website: me.website }))))
+  }
+  const by = (f: (p: Shul[]) => boolean) => counted.filter((k) => hits.get(k)!.some(f)).length
+  const dirs = (p: Shul[]) => ['OU', 'Young Israel', 'Chabad'].some((l) => has(p, l))
+  marked = {
+    onTheKey: counted.length,
+    'Search 1': by((p) => has(p, 'Search 1')),
+    'Search 2': by((p) => has(p, 'Search 2')),
+    ...Object.fromEntries(nets.map(([l]) => [l, by((p) => has(p, l))])),
+    'Google or a directory': by((p) => has(p, 'Google') || dirs(p)),
+    'and the open map': by((p) => has(p, 'Google') || dirs(p) || has(p, 'OpenStreetMap')),
+    'every net': by(() => true),
+    'to the gate (a second opinion and a website)': by((p) => siteOf.has(p)),
+  }
+  for (const k of counted) marks.push(`${hits.get(k)!.length ? 'found' : 'MISSED'}: ${k.name} (${k.address || k.website})${hits.get(k)!.map((p) => `\n     ${line(p)}`).join('')}`)
+  const onKey = new Set([...hits.values()].flat())
+  for (const p of places) if (!onKey.has(p)) marks.push(`not on the key: ${line(p)}${siteOf.has(p) ? ` · ${siteOf.get(p)}` : ''}`)
 }
 
 const root = path.resolve('trials', name)
@@ -287,6 +361,7 @@ const summary = {
   nets: counts,
   places: places.length,
   leads: { places: places.filter(isLead).length, inBothSearches: both, withSecondOpinion: places.filter((p) => isLead(p) && second(p)).length, leadOnly: places.filter((p) => isLead(p) && !second(p)).length },
+  ...(marked ? { marked } : {}),
   toTheGate: { withWebsite: shuls.length, noWebsite: noSite.length },
   noSearchFound: Object.fromEntries(Object.entries(groups).slice(2).map(([k, v]) => [k, v.length])),
   failed,
@@ -298,5 +373,6 @@ writeFileSync(path.join(root, 'leads.json'), JSON.stringify({ runs: leadRuns, li
 writeFileSync(path.join(root, 'groups.json'), JSON.stringify({ ...groups, 'On to the gate, no website': noSite }, null, 1))
 writeFileSync(path.join(root, 'shuls.json'), JSON.stringify(shuls, null, 1))
 writeFileSync(path.join(root, 'summary.json'), JSON.stringify(summary, null, 1))
+if (keyName) writeFileSync(path.join(root, 'marks.txt'), marks.join('\n'))
 console.log(JSON.stringify(summary, null, 1))
 process.exit(0)

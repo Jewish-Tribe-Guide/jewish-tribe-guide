@@ -1,0 +1,53 @@
+{
+ "city": "Austin, Texas",
+ "source": "https://shalomaustin.org/community-resources/",
+ "written": "2026-12-31, before the finder was run on it",
+ "note": "Lists its member congregations; no Chabad house. A San Antonio shul on the page is left out.",
+ "shuls": [
+  {
+   "name": "Congregation Agudas Achim",
+   "address": "",
+   "website": "caa-austin.org"
+  },
+  {
+   "name": "Congregation Beth El",
+   "address": "",
+   "website": "bethelaustin.org"
+  },
+  {
+   "name": "Congregation Beth Israel",
+   "address": "",
+   "website": "bethisrael.org"
+  },
+  {
+   "name": "Congregation Havurah Shalom Sun City",
+   "address": "",
+   "website": "chstx.org"
+  },
+  {
+   "name": "Congregation Kol Halev",
+   "address": "",
+   "website": "kolhalev.org"
+  },
+  {
+   "name": "Congregation Tiferet Israel",
+   "address": "",
+   "website": "tiferetaustin.org"
+  },
+  {
+   "name": "Congregation Shalom Rav",
+   "address": "",
+   "website": "shalomravaustin.com"
+  },
+  {
+   "name": "Congregation Shir Ami",
+   "address": "",
+   "website": "shir-ami.com"
+  },
+  {
+   "name": "Temple Beth Shalom",
+   "address": "",
+   "website": "bethshalomaustin.org"
+  }
+ ]
+}

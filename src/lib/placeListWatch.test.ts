@@ -69,6 +69,17 @@ describe('how the guide stands with a list', () => {
     expect(s.gone[0].left).toEqual(['Other Vaad'])
   })
 
+  // A page that is a guide too (listGuide.ts): it names the place, and not as its owner's.
+  it('a place its page doesn’t say the owner certifies is neither confirmed, nor gone, nor given the certifier', () => {
+    const unsaid = [{ name: 'Made-up Grill', unsaid: true }]
+    const s = listStanding('Made-up Vaad', unsaid, [place('a', 'Made-up Grill', ['Made-up Vaad'])], [eats])
+    expect([s.agree, s.gone]).toEqual([[], []])
+    expect(listAdds('Made-up Vaad', unsaid, [place('b', 'Made-up Grill', [])], [eats])).toEqual([])
+    const waiting = [{ id: 'w', payload: { name: 'Made-up Grill', category: 'eats', details: {}, draft: { sources: {}, look: [] } } }]
+    expect(waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', unsaid, waiting as never, [eats])).toEqual([])
+    expect(waitingNamedOnList('Made-up Vaad', 'https://vaad.example/list', [{ name: 'Made-up Grill' }], waiting as never, [eats])).toHaveLength(1)
+  })
+
   it('leaves alone a place with another certifier, one not live, and one whose name is too short to tell', () => {
     const rows = [place('a', 'Made-up Deli', ['Other Vaad']), place('b', 'Made-up Sushi', ['Made-up Vaad'], { status: 'archived' }), place('c', 'Made', ['Made-up Vaad'])]
     const s = listStanding('Made-up Vaad', list, rows, [eats])

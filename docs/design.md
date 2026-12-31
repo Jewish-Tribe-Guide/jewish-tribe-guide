@@ -358,13 +358,32 @@ re-read job reads pages that haven't changed (it doesn't).
 ### The plan, kind by kind
 
 **Shuls.**
-1. *Leads:* a web search for the city's shuls, done once when the city
-   is set up. It was the strongest net tried.
-2. *A second opinion:* Google's place, or a directory that speaks for
-   its members.
+1. *Leads:* Google's "synagogue" places around the city, and the
+   directories that speak for their members (the OU's, Young Israel's,
+   Chabad's), asked once when the city is set up.
+2. *Told apart* by the one answer to "which place is this?".
 3. *The gate:* the shul's own site gives davening times (agreed for
    shuls Dec 22). Then it is a draft.
 A shul that is only a lead, with no site of its own, waits unseen.
+
+**A real shul that posts no times is still a draft, its times blank**
+(Dec 31, the owner: "Yes, include it"), when a directory that speaks for
+its members or its own site shows it is a shul. This changes the gate
+agreed Dec 22: Providence's Beth Sholom posts none that were found, and
+anyone there would notice it missing.
+
+**The web search is left out for now (Dec 31; the owner left it to Claude:
+"you can decide what's best practice").** It was
+first here because of Dec 28's measure, which was two agents working seven
+minutes each. The search the site can do takes ten seconds and was the
+weakest net in Portland, then in Austin, Omaha and Providence: of 38 shuls
+on those cities' own lists Google and the directories had 35, the search
+22, none of them new. Keeping it would do little harm, since the gate stops
+most of what it gets wrong; it is left out because it would have to be built
+and has found nothing needed yet. What would bring a search back: a real shul with
+times on its own site that the others missed, or a new city's draft that
+looks thin; then the slow, deep kind, not this one. What dropping it costs
+is small minyanim with no building, which people add.
 
 **Where to eat and shop.**
 1. *The city's certifiers,* found two ways: from a register of
@@ -378,12 +397,32 @@ A shul that is only a lead, with no site of its own, waits unseen.
 3. *The tail:* a rabbi who certifies one bakery is in no register.
    Those come from people.
 
+**Measured Dec 31 on Omaha, Austin and Providence.** The way in is the
+city's own shuls: a link that says kosher on an Orthodox shul's site led to
+the city's kosher page in all three. Asking Google for kosher places gave
+ordinary delis; asking it for certifiers found both of Providence's. Two
+things it showed:
+- **Two certifiers can disagree.** Lighthouse lists about a dozen
+  restaurants in Rhode Island; Rhode Island Kosher's page says none is
+  reliably certified. So a list is always offered and a person chooses,
+  never added by itself.
+- **A community's page is not a certifier's list.** It names certified
+  places beside shops that only sell some kosher food. The list reader was
+  built for certifiers' lists and drafts both. Not fixed yet: until a shop
+  a page says is not certified, or only carries kosher items, is left out,
+  these pages are not ready to be read into drafts.
+
 **Mikvahs.** The weakest. One national lead (mikvah.org) and no
 authority, and shuls mostly don't link to theirs.
 1. *Leads:* mikvah.org for the area, and each shul's own site searched
    for a mikvah page, as the trial did.
 2. *The gate:* the mikvah's own site, or the site of the shul it is in,
    says it is one. Half have no site listed; those wait for a person.
+
+**Measured Dec 31:** mikvah.org had three of the four on the three cities'
+own pages, and two more real ones near Providence. It had Omaha's street
+number wrong, where the shul's own page had it right: mikvah.org is a lead,
+and the shul's page is the source.
 
 **Hospitals.** Refuah, as today. Nothing new.
 
@@ -398,7 +437,7 @@ ready." A shelf, kept by the site owner and never shown to a
 community's admin: the register of certifiers and each one's list,
 the directories of shuls, mikvah.org. A new city takes what falls
 inside its area. What can't be gathered ahead is what is asked around
-a point or by a city's name: Google's places, and the web search.
+a point: Google's places.
 
 From a directory only a place's name, address, website and movement are
 kept, never a person's details. The OU's data holds those beside each
@@ -421,6 +460,11 @@ to eat and mikvahs, with few an admin would turn down. On Philly's
 shuls the search found all 14; "most" and "few" for a new city are for
 the first real try to set, not guessed here.
 
+**Set Dec 31, with the owner:** the draft is a good starting point, not a
+count of everything. It is done when the established places are there, what
+is there is right, an admin has little to do, and people add the rest. A
+wrong fact counts against it more than a missing place.
+
 ### What it is not
 
 - **Not adding places on its own.** Everything found is a draft in To
@@ -434,8 +478,8 @@ the first real try to set, not guessed here.
 ### Order to build in
 
 Each part measured before it is built, as the readers were.
-1. The shul finder: search, second opinion, gate. Tried on a city not
-   yet seen, with a key made by hand.
+1. The shul finder: Google's places, the directories, the gate. Tried on
+   cities not yet seen, against each city's own published list.
 2. The register of certifiers, gathered and kept; a new city handed
    the ones that cover it.
 3. The shelf for the rest (directories, mikvah.org).

@@ -1,6 +1,7 @@
 import { listPlacesAbout, looksLikeList } from './listHandRules'
 import { listFoodTypes } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
+import { markUnsaid } from './listGuide'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { sameSpot, streetNumber } from './placeMatch'
 
@@ -39,6 +40,13 @@ export type ListedPlace = {
   not_kosher_quote?: string
   still_certified?: boolean | null
   own_people_only?: boolean | null
+  /** A shop the page says isn't certified, or only sells some kosher food,
+   *  with the page's own words for it. A community's page of where to buy
+   *  kosher names those beside the certified places (Omaha's, Rhode
+   *  Island's and Austin's, Dec 31: a supermarket called "a NON-Certified
+   *  store" was drafted under the certifier's name). */
+  only_carries?: boolean | null
+  only_carries_quote?: string
   /** The institution whose own dining hall or café this is, in the page's
    *  words: who can buy a meal there, the list doesn't say and the reader
    *  can't tell, so the draft asks the admin (the owner, Dec 26: "I would
@@ -48,6 +56,10 @@ export type ListedPlace = {
    *  not a place to go (a maker, a supplier, an institution's own kitchen)
    *  and one for a place. Can't tell, so the draft asks (mergeListReads). */
   toGoUnsure?: boolean
+  /** Set here, never read off the row: the page is a guide as well as its
+   *  owner's list, and doesn't say its owner certifies this one
+   *  (listGuide.ts). It is given no certifier, and the admin is asked. */
+  unsaid?: boolean
 }
 
 // A listing's own choices, as Philly's food page has them (Dec 21).
@@ -67,12 +79,14 @@ List every place in this part, exactly as the page gives it. For each:
 - agency: the agency the page says supervises it, only if this page names an agency per place, else ""
 - store_type: one of ${STORE_TYPES.map((t) => `"${t}"`).join(', ')}, only if the page's words for the place plainly say it; a grocery, a supermarket, a factory or a product is none of these, so ""
 - food_types: each of ${FOOD_TYPES.map((t) => `"${t}"`).join(', ')} the page says the place is: meat (fleishig, glatt), dairy (milchig) or pareve. A place can be more than one: a place with two parts has both ("Deli – Glatt Kosher / Bakery – Pareve" is Meat and Parve), and a grocery the page calls meat, dairy and pareve is all three. Only what the place is: not what one thing it sells is ("baked goods are parve") or what can be asked for ("Cholov Yisroel on request"); [] if the page doesn't say
-- all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location); true only if it says everything is; else null
+- all_kosher: false if the page says something there isn't under the supervision (the bar, drinks, some dishes, one location), or lists only a department of a store, by its own words or by its heading (stores under "Store Bakeries": only their bakeries are listed); true only if it says everything is; else null
 - not_kosher: what the page says isn't under the supervision, in few words, or ""
-- not_kosher_quote: the page's own words that say so, copied exactly as the page writes them, one sentence or phrase and no more, or ""
+- not_kosher_quote: the page's own words that say so (for a department, the words or the heading that name it: "Store Bakeries"), copied exactly as the page writes them, one sentence or phrase and no more, or ""
 - still_certified: false if the page says the place is no longer certified, closed, or its certification was withdrawn; else null
 - host: when the place is a dining hall, café, eatery or food counter that belongs to an institution and serves it (a university's or college's, a Hillel's, a school's, a community centre's, a museum's, a hospital's), the institution, in the page's own words ("University of Pennsylvania", "Temple Hillel"); "" for a business of its own, also one in a mall or a rented space, and "" when the page says it is open to the public
 - own_people_only: true if the page's words (its name, kind, notes, or the heading it sits under) show it is not somewhere a member of the public goes to eat or to shop. Two sorts. (1) It makes, packs or supplies: a factory, a manufacturer, a bottler, a maker of a product ("Tofu bearing a symbol", "products with symbol only"), a wholesaler, a distributor or a supplier to other businesses. (2) It feeds the people of an institution: a shul's, school's, camp's or retreat centre's kitchen, a nursing home's, home for the aged's or hospital's, a meal or food program, a hotel listed for its kosher events or catering programme and not for a restaurant of its own. false if it's a place anyone can buy food from: a restaurant, takeout, bakery, ice cream or doughnut shop, store, supermarket, grocery, butcher, fish store, caterer, a café or dining hall on a campus, at a Hillel or in a shul that sells meals to visitors. A word in its name ("Factory", "Kitchen", "Products") or a list's label ("Cafe", "Restaurant") is not enough to say true: a pretzel shop called a "Pretzel Factory" and a bistro called a "Factory" sell to anyone. A kitchen in a shul, school, camp or other institution ("Kosher Kitchen @ Congregation …") is true unless the page says it sells meals to visitors; a dining hall or café is not a kitchen; null if the words don't tell
+- only_carries: true only if the page's own words for the place say it is an ordinary store where nothing is certified but the packaged goods it stocks: it calls the store not certified ("a NON-certified store that carries many certified items"), or all it says is that kosher goods are sold there ("carries fresh Empire chicken", "has a small kosher section", "kosher meat and wine selection" of a general supermarket). false if anything is baked, cooked or prepared kosher there, or if the place or a department of it is certified (a kosher bakery, deli or sushi counter inside a supermarket, however many groceries it also stocks; a kosher grocery); null if the page doesn't say which, as for a store a certifier lists with no such words
+- only_carries_quote: when only_carries is true, the page's own words that say so, copied exactly as the page writes them, one phrase, or ""
 
 Two branches of one chain are two places. A heading, a menu item, a product, a person or a rabbi is not a place. Never add a place the text doesn't name, and never fill a field from what you know: only from these words.
 
@@ -112,11 +126,16 @@ async function readPiece(who: string, url: string, text: string, n: number, of: 
 /** Letters and digits only, for finding a name in the page's words. */
 const bare = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '')
 
+/** Whether the page says a place is a shop that only sells some kosher
+ *  food: the reader's answer, kept only with words the page has. */
+const onlyCarries = (p: ListedPlace, words: string) => p.only_carries === true && bare(p.only_carries_quote ?? '').length >= 6 && words.includes(bare(p.only_carries_quote ?? ''))
+
 export type ListRead = {
   places: ListedPlace[]
   /** Whether every piece was read and the count agrees with the page's own. */
   whole: boolean
-  /** Left out by rule: no longer certified, or serving only its own people. */
+  /** Left out by rule: no longer certified, serving only its own people, or
+   *  a shop that only sells some kosher food. */
   leftOut: number
   /** Their names: what the reading took for not a place to go, or no
    *  longer certified. For the exam, and for saying what was left out. */
@@ -128,6 +147,9 @@ export type ListRead = {
   /** Every row either reading gave, as it came, before anything is joined
    *  or left out: what rule 1 is asked of (listRules.ts). */
   rows?: { name: string; address?: string }[]
+  /** The same, each with its address: two branches of a chain are two
+   *  places, and one left out while the other is kept is still said. */
+  notToGoRows?: { name: string; address?: string }[]
   /** Those the list says are no longer certified. */
   lapsed?: string[]
   /** Names the reading gave that the page's words don't have: dropped. */
@@ -157,14 +179,14 @@ export async function readPlaceList(who: string, url: string, text: string, opts
     }
   }
   const all = joinPieces(byPart)
-  const dropped = all.filter((p) => p.still_certified === false || ownPeopleOnly(p))
-  const kept = all.filter((p) => !dropped.includes(p))
   const words = bare(text)
+  const dropped = all.filter((p) => p.still_certified === false || ownPeopleOnly(p) || onlyCarries(p, words))
+  const kept = all.filter((p) => !dropped.includes(p))
   // A host is the page's own words, or it isn't given.
-  const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
+  const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, unsaid: _nor, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
   const rows = byPart.flat().filter((p) => words.includes(bare(p.name))).map((p) => ({ name: p.name, ...(p.address?.trim() ? { address: p.address } : {}) }))
   const lapsed = dropped.filter((p) => p.still_certified === false && words.includes(bare(p.name))).map((p) => p.name)
-  return { rows, ...(lapsed.length ? { lapsed } : {}), places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
+  return { rows, ...(lapsed.length ? { lapsed } : {}), places, whole: readWhole({ piecesFailed: failed, places: all.length, rows: byPart.reduce((n, part) => n + part.length, 0), statedCount: stated }).whole, leftOut: dropped.length, leftOutNames: dropped.map((p) => p.name), notToGoRows: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => ({ name: p.name, ...(p.address?.trim() ? { address: p.address } : {}) })), namedNotToGo: dropped.filter((p) => p.still_certified !== false && words.includes(bare(p.name))).map((p) => p.name), notOnPage: kept.length - places.length }
 }
 
 /** Two readings of one list as one: every place either gave, and for a
@@ -196,21 +218,25 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
   // kept, and said to be in doubt (Washington, Dec 26: a camp and a
   // produce distributor were drafted as any restaurant on the nights one
   // reading of two kept them).
-  const outOnce = new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])].map(key))
-  for (const p of out) if (outOnce.has(key(p.name))) p.toGoUnsure = true
+  const outOnce = [...(a.notToGoRows ?? []), ...(b.notToGoRows ?? [])]
+  for (const p of out) if (outOnce.some((r) => key(r.name) === key(p.name) && !twoSpots(r, p))) p.toGoUnsure = true
+  // Those no reading kept, at their own address (St. Louis, Dec 31: one
+  // Schnucks was left out and three kept, and nothing said so).
+  const notToGoRows = outOnce.filter((r, i) => !out.some((p) => key(p.name) === key(r.name) && !twoSpots(r, p)) && outOnce.findIndex((q) => key(q.name) === key(r.name) && !twoSpots(q, r)) === i)
   // Left out only when both readings left it out: one that either kept is a place.
   const leftOutNames = (a.leftOutNames ?? []).filter((n) => (b.leftOutNames ?? []).some((m) => key(m) === key(n)) && !out.some((p) => key(p.name) === key(n)))
   // Named by the list, whichever reading left it out: either is enough to know it is there.
   const namedNotToGo = [...new Set([...(a.namedNotToGo ?? []), ...(b.namedNotToGo ?? [])])]
   const lapsed = [...new Set([...(a.lapsed ?? []), ...(b.lapsed ?? [])])].filter((n) => !out.some((p) => key(p.name) === key(n)))
   const rows = [...(a.rows ?? []), ...(b.rows ?? [])]
-  return { ...a, ...(rows.length ? { rows } : {}), lapsed: lapsed.length ? lapsed : undefined, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
+  return { ...a, ...(rows.length ? { rows } : {}), lapsed: lapsed.length ? lapsed : undefined, places: out, whole: a.whole || b.whole, leftOut: Math.min(a.leftOut, b.leftOut), leftOutNames, namedNotToGo, notToGoRows, notOnPage: Math.min(a.notOnPage, b.notOnPage) }
 }
 
-/** A list read twice and made one (mergeListReads). */
+/** A list read twice and made one (mergeListReads), then asked whether its
+ *  page is its owner's word for each place on it (listGuide.ts). */
 export async function readPlaceListTwice(who: string, url: string, text: string, opts: Opts): Promise<ListRead> {
   const [a, b] = await Promise.all([readPlaceList(who, url, text, opts), readPlaceList(who, url, text, opts)])
-  return mergeListReads(a, b)
+  return markUnsaid(mergeListReads(a, b), who, url, text, opts)
 }
 
 export { listPlacesAbout, looksLikeList }

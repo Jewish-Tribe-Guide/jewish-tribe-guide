@@ -1,0 +1,32 @@
+{
+ "city": "Omaha, Nebraska",
+ "source": "https://www.jewishomaha.org/new-to-omaha/",
+ "written": "2026-12-31, before the finder was run on it",
+ "shuls": [
+  {
+   "name": "Beth Israel Synagogue",
+   "address": "12604 Pacific Street, Omaha, NE 68154",
+   "website": "www.orthodoxomaha.org"
+  },
+  {
+   "name": "Beth El Synagogue",
+   "address": "14506 California Street, Omaha, NE 68154",
+   "website": "www.bethel-omaha.org"
+  },
+  {
+   "name": "Temple Israel Synagogue",
+   "address": "13111 Sterling Ridge Drive, Omaha, NE 68144",
+   "website": "www.templeisraelomaha.com"
+  },
+  {
+   "name": "B'nai Israel Synagogue",
+   "address": "618 Mynster St, Council Bluffs, IA 51503",
+   "website": "www.cblhs.org"
+  },
+  {
+   "name": "Chabad Lubavitch of Nebraska",
+   "address": "1866 South 120th Street, Omaha, NE 68144",
+   "website": "www.ochabad.com"
+  }
+ ]
+}

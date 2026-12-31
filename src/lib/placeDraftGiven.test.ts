@@ -95,6 +95,8 @@ describe('a place found for a name given', () => {
 
   it('the place itself is, however it spells or pads its name', () => {
     expect(nameCarries('Madeup Grill', 'Madeup Grill Elmtown', at('9 Main St, Elmtown, NY 11000, USA'))).toBe(true)
+    // What a list adds in brackets isn't the name (Providence's list, Dec 31).
+    expect(nameCarries('MADEUP Bakers', 'Madeup Bakers (formerly Oldname Bakery)', at('63 Commercial Way, Elmtown, RI, USA'))).toBe(true)
     expect(nameCarries('Grove Lane Mikva', 'Grove Lane Mikvah Elmtown', at('1 Grove Ave, Elmtown, NY'))).toBe(true)
     expect(nameCarries('Agudath Israel of the Made-up Towns', 'Agudas Israel of Made-up Towns', at('8 Elm Blvd, Elmtown, NY'))).toBe(true)
     expect(nameCarries('Congregation Beth Madeup', 'Bais Madeup', at('8 Elm Blvd, Elmtown, NY'))).toBe(true)

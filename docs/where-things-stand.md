@@ -33,9 +33,103 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Closed Dec 31.** A typed name is still matched by its words; the admin seeing what was found is the check | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
 | 2. Day 1 on shuls, food and mikvahs | Set-aside lists pass the three rules with no wrong fact (`docs/design.md`, changed Dec 31; the owner: "ok add those to the design and build it"); shuls and mikvahs get the times and hours their sites post | **Closed Dec 31,** on Claude's own marks | Lists: third set-aside run, Dec 31 (two London certifiers and Montreal, 68 places, on code committed before the answers were run): nothing lost, no wrong place, nothing wrong. Shuls: fourteen never read before, Dec 31: 139 lines, none wrong ("Shul times, the same treatment", below). Mikvahs: the two set-aside exams, Dec 31: 57 of 63 and 62 of 69 right lines read, 1 of 14 known wrong still read. That one, every lost line and every unjudged one is a note in the site's own words, picked differently; no opening hour was lost or wrong. Every mark is Claude's; no person has checked them. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Closed Dec 31.** The site owner's screen of it moved to step 5 | Counted on live after the Dec 31 night (07:07 UTC, read only, `scripts/facts-count.mts --since=2026-12-30T17:09:00Z`): 172 facts given or confirmed since part 2 reached live, all 172 say who, none "nobody". The six kinds a watch reads: phone 148 of 148, hours 116 of 119, website 134 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12. Facts with any date went from 886 to 855 of 1,437 that night: a check now dates only the fields it read (`factWitness.ts`), so an address or a website that had borrowed its box's date lost it. Addresses (70 of 151), descriptions, tags and photos are still mostly undated, as step 3 left them: nothing reads those. |
-| 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
+| 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; measured on three new cities Dec 31 | See "Design step 4, three new cities" and "the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. Has step 3's screen to draw: the site owner looks up any fact and sees who said it and when. The admin's version (stickers on each row, drawn Dec 28, canvas "Who said so, on a place") is not planned. |
 | 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
+
+**Design step 4, three new cities (Dec 31).** Austin, Omaha and Providence,
+never read before, each from its name alone, against its own community's
+pages written down first (`exam/finding/`). Test scripts only
+(`scripts/trial/shulFinder.mts`, `kosherFinder.mts`, `mikvahFinder.mts`).
+
+| | Found | What came of it |
+| --- | --- | --- |
+| Shuls | 35 of 38 by Google and the directories (hand-checked) | 31 of 41 websites gave times; of the first run's 203 lines four were wrong (a family program as Shacharis, an online minyan run from New York, two morning services labelled Mussaf) |
+| Food | The city's kosher page, in all three, through an Orthodox shul's site | Certified places drafted, but so were shops that only sell some kosher food |
+| Mikvahs | mikvah.org 3 of 4, and two more | One wrong street number on mikvah.org |
+
+Open from it:
+1. **Fixed Dec 31: a shop a page says is not certified got the certifier.**
+   The list reader is now asked of each place whether the page says it only
+   stocks some kosher goods (`only_carries`, `placeListRead.ts`), and leaves
+   it out only when the page has those words. The admin is told the names;
+   a chain's branch left out while another is kept is told by its address.
+   A store with a kosher bakery or deli stays. (Correction: of the eight on
+   Rhode Island Kosher's page only one was called uncertified; the other
+   seven are "Store Bakeries", now read as the bakery only.) Run twice on
+   the final wording: Omaha 4 of 4 left out both times; Austin 0 and 1 of 1;
+   South Austin 2 and 3 of 4 (some of the misses are one name written two
+   ways, some a shop kept by one reading, which is drafted with the
+   question); no certified place left out. Twelve certifiers' lists to
+   drafts, twice: 0 wrong places, 0 conditions dropped; the one marked lost
+   (Falafelim) is drafted and mismarked, the same on the old code. **Seen,
+   not fixed, older than this:** Center City Soft Pretzel is taken for a
+   maker with no shop by about one reading in three, old code and new.
+2. **Fixed Dec 31: a name split by a page's own styling is read whole**
+   (`MID_WORD`, `menuReader.ts`): "Garde" + "n Grille", "H" + "anukkah".
+   Joined only where one side is a single letter and the next is a small
+   one; joining as a browser does would have made "Mincha4:30". On 742
+   saved pages it changes 13 and gets two words wrong, in text no reader
+   uses. The exam pages it changes were read before and after: the same.
+   Still split: "Barre tt's Garden" (two letters each side).
+3. **An established shul with no times posted is left off.** The gate asks
+   for davening times; Providence's Beth Sholom (Orthodox) posts none on the
+   pages read, and Touro's site didn't open. **Decided Dec 31 (the owner: "Yes,
+   include it"):** it is a draft with its times blank when a directory or
+   its own site shows it is a shul. Not built: the finder isn't in the site.
+4. **Reading many shuls at once makes sites fail to open** (six of seven
+   failures, all fine when read three at a time). The set-up run must pace.
+
+**The whole Providence draft, put together for the owner (Dec 31):** 27
+shuls (17 with times), 13 places for food, 3 mikvahs. What it shows:
+5. **Fixed Dec 31: a place was given the page owner's name as its certifier
+   when the page doesn't say who certifies it** (`listGuide.ts`). Rhode
+   Island Kosher's page recommends Life's A Bagel, Zayde's Market and
+   Crescent Ridge and names no certifier. After a list is read, its page is
+   now asked whether it is its owner's own list or a guide to the area too.
+   It is a guide only by words copied from the page, and only when two
+   readings agree; then a place it doesn't say its owner certifies is
+   drafted with no certifier and the admin is asked, and the nightly watch
+   neither confirms it, gives it the certifier, nor calls it gone. Asking
+   for the words that say "we certify these" was tried first and dropped:
+   St. Louis's own list never says it. Measured on 24 saved lists (the
+   set-aside ones not run): no certifier's own list lost its certifier in
+   any run; Cape Town's page is caught too (two ice cream counters it says
+   are not under supervision). Providence run twice: right both times.
+   Seen, not fixed: the Stop & Shop that page calls not certified is
+   sometimes drafted, with that question on it, in place of its certified
+   bakery; two of Lighthouse's packaged foods (Anchor Toffee, Popette of
+   Pendulum) were drafted as places in one run.
+6. **Fixed Dec 31: certified places nearby not matched on Google.** NAVAD
+   Bakers (the list adds "(formerly Buns Bakery)") and Wildflour (the list
+   adds "Vegan") are drafted now: words in brackets aren't the name, and
+   "vegan" is left off as "kosher" is. Over 1,036 saved pairs of names it
+   makes five new matches, all right; the 12 lists of the whole-path exam
+   have no wrong place. "Root on Broadway" is not a miss: Google's only
+   Root is on Broadway in Newport.
+   Greenline Apothecary in Providence has closed for good, so it is rightly
+   left out.
+7. **Fixed Dec 31: Chabad of Barrington's records are joined**
+   (`joinFound.ts`). The search gave a street, Chabad's directory a point
+   on the map; the street is now asked for its point. A bare point joins
+   the nearest place, and two different street addresses are never joined
+   by nearness, which also parts Portland's Kesser Israel and Ahavath
+   Achim, wrongly one shul until now. Replayed on 11 saved runs of four
+   cities: every change right. A fresh Providence run: 21 of the 24 shuls
+   on the key go on (20 before); the three missed are Fall River and
+   Newport.
+   **Barrington is still not a full draft.** Its street comes only from the
+   web search, which the design leaves out for now; from Chabad's directory
+   alone it is a name, a town and a map point, with no website to read.
+   With the search, the website it gave was chabad.org's page for
+   Providence, not Barrington's own, and chabadri.org doesn't open.
+8. **Too many questions on food:** 32 on 13 places, about 24 not worth
+   asking ("Ave" against "Avenue", "Baked fresh daily" as a condition, "Is
+   this the place?" on a name that matches, Food Type blank on 12).
+   **Left for now (the owner, Dec 31: "I'm fine with it for now but maybe
+   that will change"). Open to raise again.**
+9. **Sites that don't open for the reader:** Beth Sholom, Touro,
+   chabadri.org (three Chabads). They are drafted with times blank.
 
 **Three newsletters still show as quiet (looked into Dec 31): left over
 from item 122, not a new fault.** Resend was not delivering from Dec 10 to
@@ -43,7 +137,7 @@ from item 122, not a new fault.** Resend was not delivering from Dec 10 to
 Dec 30. The Shtiebel's, Mekor Habracha's and BZBI's last ones came on a
 Thursday or Friday (Dec 3, 4 and 10), so their next are due Dec 31 or Jan
 1. All three shuls' times were checked against their own websites on the
-Dec 31 night. **If any of the three is still quiet on Jan 2,** look for its
+Dec 31 night. **BZBI's came Dec 31. If either of the other two is still quiet on Jan 2,** look for its
 email in Resend: an email whose read fails isn't read again.
 
 **The gate for starting step 4, as the design words it** ("a clean second
@@ -68,6 +162,24 @@ tables, read only):
 - **KCL's.** Moved Dec 29. Read at 15:15 UTC: 206 names, 4 of the guide's
   places confirmed, one row left out (a school's kitchen), nothing filed.
   Dec 30's night: unchanged, no error, nothing filed.
+- **Dec 31's night, all three (read from live, Dec 31).** The run finished
+  in under two minutes: 64 of 64 checked, 3 not working at the time. Each list was read
+  again from scratch, the first time without anyone pressing a button:
+  Keystone-K's 45 rows, 37 confirmed; Mekor's 76, 25 confirmed; KCL's 206,
+  4 confirmed. No differences, no cards. Nothing in it reopens step 2 or 3.
+  PR 570 (shul times) was merged after the run, so its first night is Jan 1.
+- **Also from that night.** BZBI's newsletter arrived Dec 31, 13:03 UTC, was
+  read, and filed a card. **The card has one wrong line:** the email says
+  the New Year's Day minyan is at 9:00 on Zoom, and the card has that and
+  the usual 7:45 too. A one-day change should replace the usual time that
+  day. Seen, not fixed (the owner
+  took the 7:45 off when approving). **Mikveh Israel disagrees with itself** about
+  Friday, Jan 1: its homepage says 4:25, its calendar 4:30. The site shows
+  4:25 and nothing tells an admin the two differ. Seen, not fixed.
+  The look-again job's one try, the Elkins Park eruv's website, failed;
+  its link was a dead page (404 since Dec 24 at least); the owner changed it
+  to the shul's homepage the same day. No page says that eruv's status; the
+  shul announces it by email, and its sender is still unknown.
 - **Philly's desk through it:** seven cards since Dec 28, six from shul
   pages and one from Keystone-K's list. Two were wrong and turned down
   (Mekor Habracha's summer times, on Dec 28's morning run); none filed
@@ -78,8 +190,8 @@ more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
 "are these all patches or do you think these are the right things to
 do?", then "would be really nice if you could ask these questions
 instead of me", and of the bar, "Whatever bar you think makes sense".
-**Next:** step 4, finding. PRs 568 and 569 are merged; PR 570 (shul times)
-is open.
+**Next:** step 4, finding. PRs 568, 569 and 570 (shul times) are
+merged.
 
 **Shul times, the same treatment (Dec 31, on `claude/time-rules`; the
 owner: "Yes, do it").** A Baltimore shul's sheet showed 4:15 and 4:40 AM

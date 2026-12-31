@@ -1,0 +1,87 @@
+{
+ "from": "https://www.lighthousekosher.org/who-s-in",
+ "who": "Lighthouse Kosher, whose office is in Providence, read by Claude Dec 31, 2026, before the finder was run",
+ "list": true,
+ "certified": [
+  {
+   "name": "Ahimsa"
+  },
+  {
+   "name": "Al-Andalus"
+  },
+  {
+   "name": "Avant Garden"
+  },
+  {
+   "name": "Basil & Bunny"
+  },
+  {
+   "name": "Celebrated Bakery"
+  },
+  {
+   "name": "Clover"
+  },
+  {
+   "name": "Garden Grille"
+  },
+  {
+   "name": "Greenline Apothecary"
+  },
+  {
+   "name": "The Hummus Shop"
+  },
+  {
+   "name": "In the Pink"
+  },
+  {
+   "name": "Ladybird"
+  },
+  {
+   "name": "Like No Udder"
+  },
+  {
+   "name": "Navad Bakers"
+  },
+  {
+   "name": "Pianta Vegan Restaurant"
+  },
+  {
+   "name": "Plant City"
+  },
+  {
+   "name": "Plant City X"
+  },
+  {
+   "name": "RAS Plant Based"
+  },
+  {
+   "name": "Root on Broadway"
+  },
+  {
+   "name": "Seed + Mill"
+  },
+  {
+   "name": "Sen Saigon"
+  },
+  {
+   "name": "Soda Club"
+  },
+  {
+   "name": "Spicy Moon"
+  },
+  {
+   "name": "Sprout & Lentil"
+  },
+  {
+   "name": "Veggie Fun"
+  },
+  {
+   "name": "Wildflour Vegan Bakery & Cafe"
+  },
+  {
+   "name": "Zhu Pan-Asian Vegan Restaurant"
+  }
+ ],
+ "notCertified": [],
+ "note": "Names only, no towns: some are in New York and Boston, so only the ones Google places in the area count."
+}
