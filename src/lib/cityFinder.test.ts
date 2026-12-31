@@ -59,6 +59,29 @@ describe('draftShul: what makes a lead a draft', () => {
   })
 })
 
+// Baron Hirsch, Memphis's largest: its site took longer than one place gets
+// beside two others, and it was filed with nothing read (Dec 31).
+describe('a shul whose site is slow', () => {
+  const slow = async (tries: number, ms: number) => {
+    vi.useFakeTimers()
+    m.fillDraft.mockImplementation(async (_f: unknown, _w: unknown, r: { open: () => Promise<unknown> }) => ((await r.open()) === null ? { name: 'x', category: 'shul', details: {}, draft: { given: 'x', sources: {}, look: [] } } : new Promise(() => {})))
+    const filed: unknown[] = []
+    const w = where()
+    const reach = { place: async () => google, open: async () => ({ url: 'https://bethtest.example/', body: '<p>Shabbat services</p>' }) } as never
+    const done = draftShul({ name: 'Beth Test', address: '1 Main St', website: 'https://bethtest.example/', placeId: 'g1', vouched: 'OU', tries }, w, category, reach, async (d) => filed.push(d))
+    await vi.advanceTimersByTimeAsync(ms)
+    const ended = await done
+    vi.useRealTimers()
+    return { ended, filed: filed.length, waiting: w.waiting.length }
+  }
+  it('is left for another turn the first time, and not taken for its own twin then', async () => {
+    expect(await slow(1, 120_000)).toEqual({ ended: null, filed: 0, waiting: 0 })
+  })
+  it('has longer the second time, then is filed with what Google has', async () => {
+    expect(await slow(2, 240_000)).toMatchObject({ ended: 'drafted', filed: 1 })
+  })
+})
+
 describe('saysHere: whether a list is about this city', () => {
   const city = { state: 'TN', stateName: 'Tennessee' }
   it('names the city, its state, or an address in it', () => {

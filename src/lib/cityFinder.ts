@@ -46,6 +46,10 @@ export const STRETCH_MS = 290_000
  *  long, so the last one started ends inside it. */
 const START_UNTIL_MS = 150_000
 const ONE_MS = 110_000
+/** One cut off is given a second turn, at a stretch's start with few others
+ *  beside it, and this long. */
+const AGAIN_MS = 220_000
+const AGAIN_UNTIL_MS = 60_000
 /** A list takes most of a stretch, so it is started only near its beginning. */
 const LIST_START_UNTIL_MS = 25_000
 /** Sites read at once: more, and they start to turn us away (Dec 31). */
@@ -75,17 +79,20 @@ const file = (slug: string, draft: DraftSubmission, mark: SetupMark) => submitLi
 const websiteOf = async (placeId: string) => (await fetchPlaceSync(placeId))?.website ?? null
 
 /** Several done at once, each saved as it ends, none started late. */
-async function eachOf<T extends { ended?: Ended; tries?: number }>(all: T[], started: number, save: () => Promise<void>, one: (x: T) => Promise<Ended>): Promise<void> {
-  const queue = toDo(all)
+async function eachOf<T extends { ended?: Ended; tries?: number }>(all: T[], started: number, save: () => Promise<void>, one: (x: T) => Promise<Ended | null>): Promise<void> {
+  // Those having their second turn first: it is long, so only one started at
+  // the beginning ends inside the stretch.
+  const queue = toDo(all).sort((a, b) => (b.tries ?? 0) - (a.tries ?? 0))
   await Promise.all(
     Array.from({ length: AT_ONCE }, async () => {
       for (let x = queue.shift(); x; x = queue.shift()) {
-        if (Date.now() - started > START_UNTIL_MS) return
+        // A second turn is a long one, so it waits for the next stretch.
+        if (Date.now() - started > (x.tries ? AGAIN_UNTIL_MS : START_UNTIL_MS)) continue
         // Saved before it's tried: what a call is cut off on is counted.
         x.tries = (x.tries ?? 0) + 1
         await save()
         try {
-          x.ended = await one(x)
+          x.ended = (await one(x)) ?? undefined
         } catch (err) {
           reportServerError('[city-finder] one place failed:', err)
           if (x.tries >= MAX_TRIES) x.ended = 'failed'
@@ -96,12 +103,11 @@ async function eachOf<T extends { ended?: Ended; tries?: number }>(all: T[], sta
   )
 }
 
-/** A draft filled in the time one place gets, else with Google's facts alone. */
-async function fill(found: FoundPlace, where: Where, reach: DraftReach): Promise<DraftSubmission> {
+/** A draft filled in the time one place gets; null when that ran out. */
+async function fill(found: FoundPlace, where: Where, reach: DraftReach, ms = ONE_MS): Promise<DraftSubmission | null> {
   let timer: ReturnType<typeof setTimeout> | undefined
-  const late = new Promise<null>((done) => (timer = setTimeout(() => done(null), ONE_MS)))
-  const filled = await Promise.race([fillDraft(found, { community: where.community }, reach), late]).finally(() => clearTimeout(timer))
-  return filled ?? (await fillDraftUnread(found, where.community, reach))
+  const late = new Promise<null>((done) => (timer = setTimeout(() => done(null), ms)))
+  return Promise.race([fillDraft(found, { community: where.community }, reach), late]).finally(() => clearTimeout(timer))
 }
 
 // ── 2. A shul ──────────────────────────────────────────────────────────────
@@ -112,7 +118,7 @@ async function fill(found: FoundPlace, where: Where, reach: DraftReach): Promise
  *  largest congregation in Indianapolis turns readers away). */
 const asking = (d: DraftSubmission, why: string): DraftSubmission => ({ ...d, draft: { ...d.draft, look: [{ key: 'website', label: 'Website', why, kind: 'doubt' }, ...d.draft.look.filter((l) => l.key !== 'website')] } })
 
-export async function draftShul(s: FoundShul, where: Where, category: CategoryConfig, reach: DraftReach, filing: (d: DraftSubmission, ask?: boolean) => Promise<unknown>): Promise<Ended> {
+export async function draftShul(s: FoundShul, where: Where, category: CategoryConfig, reach: DraftReach, filing: (d: DraftSubmission, ask?: boolean) => Promise<unknown>): Promise<Ended | null> {
   const place = s.placeId ? await reach.place(s.placeId) : null
   if (place?.businessStatus === 'CLOSED_PERMANENTLY') return 'not-found'
   const website = place?.website ?? s.website
@@ -136,7 +142,8 @@ export async function draftShul(s: FoundShul, where: Where, category: CategoryCo
     found = got.found.place ? got.found : { ...got.found, name: s.name, address: got.found.address || s.address }
   }
   // Beside others being read now, filed before this one is.
-  where.waiting.push({ id: `now:${s.name}`, name: found.name, address: found.address, website: found.website, placeId: s.placeId ?? null })
+  const now: KnownPlace = { id: `now:${s.name}`, name: found.name, address: found.address, website: found.website, placeId: s.placeId ?? null }
+  where.waiting.push(now)
   // Its site never opened and no directory speaks for it (Google's word
   // alone), or it has none.
   const why = !found.website ? 'No website found for it' : !home && !s.vouched ? 'Its website didn’t open, so nothing on it was read' : null
@@ -144,7 +151,13 @@ export async function draftShul(s: FoundShul, where: Where, category: CategoryCo
     await filing(asking(await fillDraftUnread(found, where.community, reach), why), true)
     return 'drafted'
   }
-  const draft = await fill(found, where, reach)
+  const again = (s.tries ?? 0) < MAX_TRIES
+  const read = await fill(found, where, reach, again ? ONE_MS : AGAIN_MS)
+  if (!read && again) {
+    where.waiting.splice(where.waiting.indexOf(now), 1)
+    return null
+  }
+  const draft = read ?? (await fillDraftUnread(found, where.community, reach))
   // The gate (Dec 22, changed Dec 31): its own site gives davening times,
   // or it posts none and a directory or its own site shows it is a shul.
   const times = draftFieldsOf(category).minyanim
@@ -228,7 +241,8 @@ async function draftMikvah(m: FoundMikvah, where: Where, category: CategoryConfi
   if (!website) return 'no-site'
   const base: FoundPlace = got.ok ? got.found : { given: m.name, how: 'name', kind: 'mikvah', category, name: m.name, address: m.address, phone: '', website, place: null, home: null }
   where.waiting.push({ id: `now:${m.name}`, name: base.name, address: base.address, website, placeId: base.place?.placeId ?? null })
-  await filing(await fill({ ...base, website, home: base.website === website ? base.home : null }, where, reach))
+  const found = { ...base, website, home: base.website === website ? base.home : null }
+  await filing((await fill(found, where, reach)) ?? (await fillDraftUnread(found, where.community, reach)))
   return 'drafted'
 }
 
