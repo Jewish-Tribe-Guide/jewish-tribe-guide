@@ -417,6 +417,11 @@ describe('searchPlaces', () => {
     expect(fetchSpy.mock.calls[0][0]).toContain('query=Chalavita')
   })
 
+  it('says where Google puts a place, when it does', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: 'OK', results: [{ place_id: 'p', name: 'Oak Cafe', formatted_address: '1 Elm St', geometry: { location: { lat: 40, lng: -75 } } }] }) }))
+    expect(await searchPlaces('Oak Cafe')).toEqual([{ placeId: 'p', name: 'Oak Cafe', address: '1 Elm St', at: { lat: 40, lng: -75 } }])
+  })
+
   it('nothing found is an empty list; Google refusing is null, so the page says it didn’t answer', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: 'ZERO_RESULTS' }) }))
     expect(await searchPlaces('Nowhere')).toEqual([])

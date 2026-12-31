@@ -70,7 +70,7 @@ const marks: Marks = JSON.parse(readFileSync(marksFile, 'utf8'))
 const { readPlaceListTwice } = await import('../../src/lib/placeListRead')
 const { listCaveat, listCaveatToAsk } = await import('../../src/lib/kosherListFood')
 const only = process.argv[2]
-const total = { part: 0, said: 0, wrongly: 0, others: 0 }
+const total = { part: 0, said: 0, wrongly: 0, others: 0, front: 0 }
 await Promise.all(readdirSync(dir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort().map(async (file) => {
   const c = JSON.parse(readFileSync(path.join(dir, file), 'utf8')) as Case
   if (only && !c.id.includes(only)) return
@@ -81,6 +81,9 @@ await Promise.all(readdirSync(dir).filter((f) => f.endsWith('.json') && !f.start
   // What a draft would be given: the page's own words, or nothing.
   const listed = read.places.map((p) => p.name)
   const caveat = (p: (typeof read.places)[number]) => listCaveat(p, c.text, listed) || listCaveatToAsk(p, c.text, listed)
+  // Or what a draft says on its front from the reader's note of the status.
+  const front = m.part.filter((n) => read.places.some((p) => near(p.name, [n]) && (caveat(p) || p.notes?.trim())))
+  total.front += front.length
   const given = read.places.filter((p) => caveat(p))
   const flagged = read.places.filter((p) => p.all_kosher === false)
   const said = m.part.filter((n) => given.some((p) => near(p.name, [n])))
@@ -96,5 +99,5 @@ await Promise.all(readdirSync(dir).filter((f) => f.endsWith('.json') && !f.start
   }
   for (const p of given) console.log(`   ${near(p.name, m.part) ? 'right' : near(p.name, m.unsure) ? 'unsure' : 'WRONG'}: ${p.name} → ${listCaveat(p, c.text, listed) ? 'written' : 'asked'} “${caveat(p)}”`)
 }))
-console.log(`\nlists, what isn’t certified (marks: ${marks.by}): ${total.said} of ${total.part} part-certified rows given the page’s words; ${total.wrongly} of ${total.others} other rows given some by mistake`)
+console.log(`\nlists, what isn’t certified (marks: ${marks.by}): ${total.said} of ${total.part} part-certified rows given the page’s words, ${total.front} with those or the reader’s note on the draft’s front; ${total.wrongly} of ${total.others} other rows given some by mistake`)
 process.exit(0)

@@ -375,7 +375,7 @@ describe('Places', () => {
 
     // Dec 26, the user: "Yes, show it".
     it('one list names the rows of it that got no draft, and why; a list with none says nothing', async () => {
-      const vaad = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Made-up Vaad', status: 'Read Dec 23', bad: false, page: '', watch: { id: 'w9', active: true, url: 'https://vaad.example/list', notFound: ['Nowhere Doughnuts', 'Elm Sourdough'], notToGo: ['Made-up Bottling Co'] } }], fixes: [], lastAt: null }
+      const vaad = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Made-up Vaad', status: 'Read Dec 23', bad: false, page: '', watch: { id: 'w9', active: true, url: 'https://vaad.example/list', notFound: ['Nowhere Doughnuts', 'Elm Sourdough'], notToGo: ['Made-up Bottling Co'], notLooked: Array.from({ length: 20 }, (_, i) => `Shop ${i + 1}`) } }], fixes: [], lastAt: null }
       window.history.replaceState(null, '', '/philly/admin/places?lists=Made-up%20Vaad')
       vi.mocked(fetchJson).mockImplementation(async (url) => {
         const u = String(url)
@@ -390,6 +390,8 @@ describe('Places', () => {
       const head = await screen.findByTestId('one-list')
       expect(within(head).getByTestId('list-not-found')).toHaveTextContent('Not found: Nowhere Doughnuts, Elm Sourdough')
       expect(within(head).getByTestId('list-not-to-go')).toHaveTextContent('Left out, not somewhere to go: Made-up Bottling Co')
+      // A long list of names: its first dozen, and how many more.
+      expect(within(head).getByTestId('list-not-looked')).toHaveTextContent(/^Only a name on the list, not added: Shop 1, .*Shop 12 and 8 more$/)
     })
 
     it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {

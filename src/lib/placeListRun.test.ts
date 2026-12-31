@@ -161,6 +161,37 @@ describe('a list given in Add’s box, read again at night', () => {
       expect(out).toMatchObject({ ok: true, filed: 1 })
     })
 
+    // Nashville, Dec 31: fifteen places on a list of names, none drafted, and nobody told.
+    it('given by an admin, its names are looked for in the community’s area, each asked about; the rest are said by name', async () => {
+      const google = [g('p1', 'Oak Cafe'), g('p2', 'Ash Bakery'), g('p3', 'Elm Street Bagels'), { ...g('p4', 'Pine Corner'), types: ['finance', 'establishment'] }]
+      const places = [...names, { name: 'Pine Corner', city: '' }, { name: 'Ash Bakery', city: '' }, { name: 'Nowhere Doughnuts', city: '' }]
+      const r = reach({ places }, { rows }, google)
+      const at: Record<string, { lat: number; lng: number }> = { 'Oak Cafe': { lat: community.mapCenter.lat + 0.1, lng: community.mapCenter.lng }, 'Ash Bakery': { lat: community.mapCenter.lat + 1, lng: community.mapCenter.lng } }
+      const findSite = vi.fn(async () => 'https://doughnuts.example/')
+      const drafting = r.drafting!
+      const out = await runPlaceListWatch(watch, undefined, { full: true, reach: { ...r, drafting: (x) => ({ ...drafting(x), findSite, search: async (q: string) => google.filter((p) => q.includes(p.name!)).map((p) => ({ placeId: p.placeId, name: p.name!, address: p.address ?? '', at: at[p.name!] })) }) } })
+      // The cafe is near; the bakery of that name is a state away; the bagel shop is in the guide already; Pine Corner is a bank.
+      expect(filedNew.map((d) => d.name)).toEqual(['Oak Cafe'])
+      expect(filedNew[0].draft.look).toContainEqual(expect.objectContaining({ key: 'place', why: 'Its list gives only a name, “Oak Cafe”. Is this the place?' }))
+      expect(findSite).not.toHaveBeenCalledWith('Nowhere Doughnuts', expect.anything())
+      expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notFound: expect.arrayContaining(['Ash Bakery', 'Nowhere Doughnuts', 'Pine Corner']) })
+    })
+
+    it('a name two readings wrote two ways is one row: found is found, and one not found is said once', async () => {
+      const places = [{ name: 'Oak Cafe', city: '' }, { name: 'Oak Cafe (Pine Ave only)', city: '' }, { name: 'Nowhere Doughnuts', city: '' }, { name: 'Nowhere Doughnuts (all products)', city: '' }]
+      const r = reach({ places }, {}, [])
+      const drafting = r.drafting!
+      const out = await runPlaceListWatch(watch, undefined, { full: true, reach: { ...r, drafting: (x) => ({ ...drafting(x), search: async (q: string) => (q.startsWith('Oak Cafe ') && !q.includes('Pine') ? [{ placeId: 'p1', name: 'Oak Cafe', address: '1 Elm St' }] : []), place: async () => g('p1', 'Oak Cafe') }) } })
+      expect(filedNew.map((d) => d.name)).toEqual(['Oak Cafe'])
+      expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notFound: ['Nowhere Doughnuts'] })
+    })
+
+    it('at night its names aren’t looked for, and the list says which they are; it isn’t read again for them', async () => {
+      const out = await runPlaceListWatch(watch, undefined, { reach: reach({ places: names }, { rows }) })
+      expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notLooked: ['Oak Cafe'] })
+      expect((out as { pageHash?: string }).pageHash).toBeTruthy()
+    })
+
     it('a file that can’t be read is said, and nothing is filed', async () => {
       const r = reach({ places: names }, { rows })
       const out = await runPlaceListWatch(watch, undefined, { reach: { ...r, listBehind: async () => ({ error: 'The list’s file answered 404' }) } })

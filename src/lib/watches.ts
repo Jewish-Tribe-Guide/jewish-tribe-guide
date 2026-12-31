@@ -81,7 +81,7 @@ export type WatchCheck = {
   /** `notFound`, `notToGo`: rows of the list no draft was made for, by
    *  name: not found on Maps or the web, or taken for not somewhere to go
    *  (a maker, a hotel's events programme). Shown under the list in Places. */
-  list?: { listed: number; matching: number; differences: number; filed: number; notFound?: string[]; notToGo?: string[] }
+  list?: { listed: number; matching: number; differences: number; filed: number; notFound?: string[]; notToGo?: string[]; /** On a list of bare names: those no one has looked for on Google. */ notLooked?: string[] }
   /** A shul's page: the parts of its times it gave (timesParts.ts), for
    *  Shul times' Reads to name it by. */
   parts?: PartGiven[]

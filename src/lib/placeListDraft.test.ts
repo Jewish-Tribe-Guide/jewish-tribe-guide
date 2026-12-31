@@ -134,6 +134,15 @@ describe('a list given: each place on it, drafted', () => {
     })
   })
 
+  // Louisville, Dec 31: a caterer under supervision only on request was drafted as certified, the words behind a row to open.
+  it('what a list says of a place’s status is on the draft’s front; a place it says nothing of has no such line', async () => {
+    const filed: DraftSubmission[] = []
+    await draftList(list, base, reach([g('1', 'Made-up Caterers'), g('2', 'Made-up Grill')], [{ name: 'Made-up Caterers', address: '1 Elm St', notes: 'Must request supervision' }, { name: 'Made-up Grill', address: '2 Elm St', notes: '' }]), { ...forever, file: async (d) => void filed.push(d) })
+    const cert = (name: string) => filed.find((d) => d.name === name)!.draft.look.filter((x) => x.key === 'kosherCert').map((x) => x.why)
+    expect(cert('Made-up Caterers')).toEqual(['Its list adds: Must request supervision'])
+    expect(cert('Made-up Grill')).toEqual([])
+  })
+
   // Cincinnati, Dec 31: a bistro's two kitchens are two rows, and the draft said Meat; a place whose renewal is on hold said nothing of it.
   it('a place under two rows is what both say, and its certifier comes with the list’s own entry', async () => {
     const filed: DraftSubmission[] = []
@@ -160,7 +169,7 @@ describe('a list given: each place on it, drafted', () => {
   // Washington, Dec 26: a summer camp both readings kept, drafted as any restaurant.
   it('a place on Maps that Google calls neither a food place nor a shop is drafted with that question; a caterer isn’t', async () => {
     const filed: DraftSubmission[] = []
-    await draftList(list, base, reach([g('1', 'Made-up Camp', { types: ['establishment', 'point_of_interest'] }), g('2', 'Made-up Caterers', { types: ['establishment', 'food'] })], [{ name: 'Made-up Camp' }, { name: 'Made-up Caterers' }]), { ...forever, file: async (d) => void filed.push(d) })
+    await draftList(list, base, reach([g('1', 'Made-up Camp', { types: ['establishment', 'point_of_interest'] }), g('2', 'Made-up Caterers', { types: ['establishment', 'food'] })], [{ name: 'Made-up Camp', address: '1 Elm St' }, { name: 'Made-up Caterers', address: '2 Elm St' }]), { ...forever, file: async (d) => void filed.push(d) })
     const of = (name: string) => filed.find((d) => d.name === name)!.draft.look
     expect(of('Made-up Camp')[0]).toEqual({ key: 'kind', label: 'A place to go?', why: 'Google Maps doesn’t call it a place that sells food, or a shop', kind: 'doubt' })
     expect(of('Made-up Caterers').some((l) => l.key === 'kind')).toBe(false)

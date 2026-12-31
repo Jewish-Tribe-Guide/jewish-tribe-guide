@@ -27,7 +27,7 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, sameListPlace, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -274,13 +274,18 @@ export async function runPlaceListWatch(
   const refused = guide.refused ?? []
   // Nor one an admin has turned down as new, whoever suggested it.
   // Nor one the list names only under a certifier with a list of its own here.
-  // A list of bare names (no address, town or phone on any row) can only
-  // confirm: a name alone isn't taken for a place the guide lacks, nor for
-  // one that doesn't say the certifier (kclWatch.ts's rule, for any list).
+  // A list of bare names (no address, town or phone on any row) isn't
+  // looked for on its own at night, nor does it mark a guide place that
+  // doesn't say the certifier (kclWatch.ts's rule, for any list). When an
+  // admin gives it, its names are looked for inside the community's own
+  // area, each drafted with "Is this the place?" (findGiven, nameAlone).
+  // Until Dec 31 it drafted nothing then either, and nobody was told
+  // (Nashville's list: 15 places). What isn't drafted is said by name.
   const bare = bareNames(read.places)
-  const lacking = bare ? [] : read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
+  const unlisted = read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
+  const lacking = bare && !full ? [] : unlisted
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
-  let count: { drafted: number; notReached: number; notFoundNames?: string[] } = { drafted: 0, notReached: 0 }
+  let count: { drafted: number; notReached: number; notFoundNames?: string[]; notReachedNames?: string[] } = { drafted: 0, notReached: 0 }
   let unasked = false
   if (tonight.length) {
     // No Google to find them on: left, and said (below).
@@ -299,7 +304,9 @@ export async function runPlaceListWatch(
       }
     }
   }
-  const notReached = count.notReached + (lacking.length - tonight.length)
+  // Names no one looked for: not left for another night, which won't look either.
+  const notLooked = !bare ? [] : !full || unasked ? unlisted.map((p) => p.name) : (count.notReachedNames ?? [])
+  const notReached = bare ? 0 : count.notReached + (lacking.length - tonight.length)
 
   // ── Places that say its certifier and aren't on it ─────────────────────
   // Only from a list read whole, every name of it found in the page's own
@@ -383,7 +390,11 @@ export async function runPlaceListWatch(
   // What the list names and no draft was made for, by name: a list of 44
   // gave 31 drafts and nothing said which rows were missing (Washington,
   // Dec 26). One the guide has is not missing.
-  const notFound = count.notFoundNames ?? []
+  // Two readings can write one row's name two ways ("PopUp Bagels", "PopUp
+  // Bagels (11th Ave location only)"): one found is found (Nashville).
+  const missed = new Set(count.notFoundNames ?? [])
+  const met = tonight.filter((p) => !missed.has(p.name) && !(count.notReachedNames ?? []).includes(p.name))
+  const notFound = read.places.filter((p) => missed.has(p.name) && !met.some((m) => sameListPlace(p, m))).filter((p, i, all) => all.findIndex((q) => sameListPlace(p, q)) === i).map((p) => p.name)
   // One the other reading kept is among the list's places, and drafted
   // with the question: not left out.
   const kept = new Set(read.places.map((p) => p.name.trim().toLowerCase()))
@@ -394,7 +405,7 @@ export async function runPlaceListWatch(
   // Kosher box in Places, and Add (Dec 30; until then only the three
   // readers written by hand kept theirs).
   const listRead: KeptRead = { updated: null, entries: read.places.map(keptPlace) }
-  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}) }, from: 'page' as const, ...(note ? { note } : {}), listRead }
+  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}), ...(notLooked.length ? { notLooked } : {}) }, from: 'page' as const, ...(note ? { note } : {}), listRead }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.
