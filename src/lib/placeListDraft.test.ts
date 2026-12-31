@@ -134,6 +134,20 @@ describe('a list given: each place on it, drafted', () => {
     })
   })
 
+  // Cincinnati, Dec 31: a bistro's two kitchens are two rows, and the draft said Meat; a place whose renewal is on hold said nothing of it.
+  it('a place under two rows is what both say, and its certifier comes with the list’s own entry', async () => {
+    const filed: DraftSubmission[] = []
+    const page = { url: list.url, body: '<p>Made-up Bistro · Meat Kitchen</p><p>1 Elm St</p><p>Glatt.</p><p>Made-up Bistro · Dairy Kitchen</p><p>1 Elm St</p><p>Made-up Coffee</p><p>Renewal on hold.</p>' }
+    const multi = { ...food, detailFields: food.detailFields.map((f) => (f.key === 't' ? { ...f, multiSelect: true } : f)) } as unknown as CategoryConfig
+    const rows = [{ name: 'Made-up Bistro · Meat Kitchen', address: '1 Elm St', food_types: ['Meat'] }, { name: 'Made-up Bistro · Dairy Kitchen', address: '1 Elm St', food_types: ['Dairy'] }, { name: 'Made-up Coffee' }]
+    const google = [g('1', 'Made-up Bistro'), g('2', 'Made-up Coffee')]
+    const search = vi.fn(async (q: string) => google.filter((x) => q.includes((x.name ?? '').split(' ')[1])).map((x) => ({ placeId: x.placeId, name: x.name ?? '', address: x.address ?? '' })))
+    await draftList({ ...list, page }, { ...base, categories: [shuls, multi] }, reach(google, rows, { search } as never), { ...forever, file: async (d) => void filed.push(d) })
+    expect(filed.map((d) => d.name).sort()).toEqual(['Made-up Bistro', 'Made-up Coffee'])
+    expect(filed.find((d) => d.name === 'Made-up Bistro')!.details.t).toEqual(['Meat', 'Dairy'])
+    expect(filed.find((d) => d.name === 'Made-up Coffee')!.draft.sources.kosherCert).toEqual({ from: 'list', quote: 'Renewal on hold.', url: list.url })
+  })
+
   // Columbus, Dec 31: caterers certified only on request, by a heading over all of them.
   it('what a list says over several places isn’t dropped: the admin is told, in the list’s words', async () => {
     const filed: DraftSubmission[] = []

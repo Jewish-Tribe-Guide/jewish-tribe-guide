@@ -32,7 +32,9 @@ const initials = (name: string) =>
 /** A field's value as a row says it, or "Blank". */
 export function lookValue(look: Look, category: CategoryConfig, values: { address: string; phone: string; details: Record<string, unknown> }, draft: PlaceDraft): string {
   if (look.key === 'kind') return draft.notAShul ? `“${draft.notAShul}”` : ''
-  if (look.key === 'place') return 'Not found'
+  // Google's place for it, when Google gave one and it's in doubt (a list
+  // that gave only a name): where it is, never "Not found" (Dec 31).
+  if (look.key === 'place') return (draft.sources.address?.from === 'google' && values.address) || 'Not found'
   if (look.key === 'address' || look.key === 'phone') return values[look.key] || 'Blank'
   const v = values.details[look.key]
   if (typeof v !== 'string' || !v.trim()) return 'Blank'

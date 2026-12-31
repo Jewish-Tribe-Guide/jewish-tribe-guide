@@ -151,6 +151,19 @@ export function listCaveatToAsk(place: { name: string; all_kosher?: boolean | nu
   return quote && squash(pageText).includes(squash(quote)) ? quote : ''
 }
 
+/** The list's own entry for a place, copied from its page: the lines under
+ *  its name to the next place's, or the rest of its line. For the admin,
+ *  beside the certifier: whatever a list says there ("Renewal on hold. The
+ *  linked LOC expired December 31, 2024", Cincinnati's, Dec 31) is one tap
+ *  away, whether or not a question of ours asked for it. '' when the page
+ *  has nothing under the name. */
+export function listEntry(name: string, pageText: string, names: readonly string[] = []): string {
+  const block = underItsName(name, pageText, names)[0] ?? ''
+  const said = block.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter((l) => l.length > 1).join(' · ')
+  return said.length > ENTRY_LONG ? `${said.slice(0, ENTRY_LONG).replace(/\s+\S*$/, '')}…` : said
+}
+const ENTRY_LONG = 400
+
 /** The reader's quote, when those words are on the page with the place's
  *  name, before the next place the list names; else ''. */
 function withItsName(name: string, said: string | undefined, pageText: string, names: readonly string[]): string {

@@ -2,12 +2,13 @@ import { listedShop } from './listHandRules'
 import type { CategoryConfig } from './categories'
 import type { Community } from './communityStore'
 import { htmlToText } from './menuReader'
-import { listCaveat, listCaveatToAsk } from './kosherListFood'
+import { listCaveat, listCaveatToAsk, listEntry } from './kosherListFood'
 import { agencyNamed } from './kosherAgencies'
 import { draftFieldsOf, hechsherPage, isShopByGoogle } from './placeDraft'
 import { agencyChoice } from './placeDraftGiven'
 import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type KnownPlace } from './placeDraftRun'
 import { samePlace } from './placeIdentity'
+import { sameSpot } from './placeMatch'
 import type { ListRead, ListedPlace } from './placeListRead'
 import { namesCertifiers } from './placeListWatch'
 
@@ -75,6 +76,10 @@ export async function draftList(
   // was filed under Food for its bakery.
   const listed = read.places.map((p) => p.name)
   const queue = [...read.places].sort((a, b) => Number(listedShop(b)) - Number(listedShop(a)))
+  // One place under two rows at one address, a meat kitchen and a dairy one
+  // (Cincinnati, Dec 31), is one draft, and is what both rows say: until
+  // then the second row's word was lost, and it was drafted as Meat.
+  const kinds = (p: ListedPlace) => [...new Set(read.places.filter((q) => q === p || (!!p.address && !!q.address && sameSpot(p.address, q.address) && samePlace(p, q))).flatMap((q) => q.food_types ?? []))]
   const one = async (p: ListedPlace) => {
     if (now() > opts.stopAfter) return void count.notReached++
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
@@ -104,7 +109,7 @@ export async function draftList(
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(p.food_types?.length ? { foodTypes: p.food_types } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
+      fromList: { who: p.agency?.trim() || (named ? '' : list.who), url: list.url, ...(kinds(p).length ? { foodTypes: kinds(p) } : {}), ...(listEntry(p.name, pageText, listed) ? { entry: listEntry(p.name, pageText, listed) } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec

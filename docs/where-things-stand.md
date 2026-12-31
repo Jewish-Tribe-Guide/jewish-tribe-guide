@@ -15,7 +15,7 @@ was built the way it was; this file is what's open.
 
 ## Which design step we are on (checked Dec 30, 2026; corrected that night)
 
-**Step 1 is done. Steps 2 and 3 are not, by their own finish lines.
+**Steps 1, 2 and 3 are each nearly done and none is closed.
 Step 4 has had one measure and waits until they are closed.**
 
 The first version of this table called step 2 "proven" and step 3 "done"
@@ -30,8 +30,8 @@ Dec 23) stays as it is. Each row now says how it was checked.
 
 | Step | Its finish line | Done? | How it was checked, Dec 30 |
 | --- | --- | --- | --- |
-| 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done** | Read in the code: the Add box (`placeDraftRun.ts`), a list's draft (`placeListDraft.ts`) and a list's nightly read (`placeListWatch.ts`) all ask `samePlace` in `placeIdentity.ts`; its first rule is Google's own identity, and Google's nightly check goes by the identity kept on the place and matches nothing itself. Its ten tests pass, the spelling and street-number mismatches among them. Not rerun: the Dec 25 comparison on Keystone-K's list. |
-| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done** | Three fresh cities run Dec 31 on dev, each after the fix for the one before. **Pittsburgh:** a brewery drafted as certified; fixed. **Kansas City:** a supermarket drafted as a Kosher Store; fixed. **Columbus:** two faults of the site's own logic, not fixed: a place taken for another by its name alone (a kosher food truck's certifier put on the restaurant that owns it), and five caterers certified only on request drafted as certified. Details below. **Closes with:** those two fixed, each measured first (the matching exam; the list exam), then a fresh city with none. |
+| 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Done for lists since Dec 31; not for a name an admin types** | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
+| 2. Day 1 on shuls, food and mikvahs | A fresh city passes. **The bar, set Dec 31 (the owner: "Whatever bar you think makes sense"): no fault in the site's own logic; a page the AI misread is judged by the exam's score, not by the city** (`docs/design.md`, step 2) | **Not done; one known fault left** | Five fresh cities on Dec 31, on dev. What Pittsburgh, Kansas City, Columbus and Cincinnati found is fixed, each with a test that fails on the old code. **Nashville**, the last: its list is names only, so none of its 15 places was drafted, and the admin is told nothing. **Closes with:** that one settled (below, "The pass through the draft"), then a fresh city with none. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Not done; waits for one night** | The count on live, read only (`scripts/facts-count.mts`): 1,437 facts, 886 with a date (62%), 695 with a date and a known source (48%). The six kinds a watch reads are at or near all (phone 148 of 148, hours 119 of 119, website 140 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12). The count now picks out what was given since a moment (`--since`, built Dec 31): at 00:11 UTC on Dec 31, **0 facts** had been given or confirmed since part 2 reached live (PR 564 merged Dec 30, 17:09 UTC), because no night had run. **Closes with:** `npx tsx scripts/facts-count.mts --since=2026-12-30T17:09:00Z` after the 06:00 and 07:00 UTC runs of Dec 31: done if every fact it lists says who, none "nobody". Part 3, the owner's screen, was set aside by the owner on Dec 28 and is not part of closing. |
 | 4. Finding | A new city's first draft made from its name alone, most of its places, few to turn down | Not done; one measure | See "Design step 4, the shul finder's first measure" below. Nothing built into the site. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. |
@@ -69,9 +69,50 @@ more on step 4); Dec 31, "Yes, fix them" of what Kansas City found, then
 "are these all patches or do you think these are the right things to
 do?", then "would be really nice if you could ask these questions
 instead of me", and of the bar, "Whatever bar you think makes sense".
-**Next:** step 3's count after the night of Dec 31; for step 2, the two
-faults Columbus found, then another fresh city. Nothing else is started
+**Next:** step 3's count after the night of Dec 31; for step 2, the list
+of bare names, then one fresh city. Nothing else is started
 in between, and step 4 stays where it is.
+
+**The pass through the draft (Dec 31; the owner: "great let's do it").**
+Every fact the draft code states (`placeDraftRun.ts`, `placeListDraft.ts`),
+asked one thing: did the source say it, or is the site guessing? What
+Google, a place's own site and the quote-checked readers give was in
+order. Found and fixed, each with a test seen to fail on the old code:
+1. *Google's place taken for a list's row on words of its name* (Columbus:
+   a kosher food truck drafted as the restaurant that owns it, which sells
+   ham). Asked of `samePlace` now; on the matching exam it keeps 92 of 97
+   right matches, and the other five read "not found".
+2. *Nothing said when the list gave only a name, or another phone than
+   Google's.* The draft asks "Is this the place?".
+3. *What a list says over several places was dropped* by the check built
+   earlier that night. Words on the page that can't be tied to one place
+   go to the admin as a question.
+4. *A place under two rows kept only the first's word* (Cincinnati: a meat
+   kitchen and a dairy one, drafted as Meat). Both now.
+5. *The list's own entry never reached the admin* ("Renewal on hold. The
+   linked LOC expired December 31, 2024"). It is beside the certifier when
+   that row is opened. It is not a question on the draft's front, so a
+   lapsed certificate can still be approved by someone who doesn't open it.
+6. *The admin's screen said "Google Maps: Not found"* over a place that was
+   found and only in doubt. Seen in a browser, fixed.
+**Tried and taken out:** widening the reader's "is all of it certified?" to
+cover "only at times". It pinned a page's general disclaimer to some 200
+places. As it stands the reader flags 16 and 11 of 16 part-certified rows
+on two runs (`listsCaveat.mts`): the exam's to judge.
+**Open, the one known fault: a list of bare names drafts nothing and says
+nothing** (Nashville, 15 places; its record says "agrees"). The rule
+(`bareNames`, `placeListRun.ts`) is there because KCL's 206 names are
+nearly all in New Jersey. It is also all or nothing: one row with a town
+switched it off for Columbus's other 25. Claude's view: when an admin
+gives such a list, draft the names Google has inside the community's own
+area, each asked about, and name the rest on the list's screen. Not built.
+**A correction:** an entry below says the Add box and the nightly run treat
+a list in two ways. They don't; both are one path.
+**Cincinnati** (hidden `cincinnati-rehearsal`, and `cincinnati-two` after
+fixes 4 and 5): 21 rows, 17 drafts, 3 left out as makers, 3 not found and
+named; no place taken for another; Kroger's kosher deli asks about the
+store. Zichron Eliezer's seven usual lines match its davening page.
+Sha'arei Torah's and Golf Manor's weren't checked against their sites.
 
 **A draft no longer says a certified shop is a "Kosher Store" (BUILT Dec
 31, a change to what was built Dec 24 to 26).** A page of shops shows a
@@ -118,10 +159,9 @@ buckeyekosher.org. The answer key is Claude's reading of the list.
   at another address. So the certifier was put on a restaurant that
   isn't kosher. The name rule that let it through (`nameCarries`, most
   of a name's words and the word it begins with) was itself added on Dec
-  26 for the same kind of miss in Memphis. **And the nightly list run
-  would not have drafted it:** it holds that a list of bare names only
-  confirms (`bareNames`, `placeListRun.ts`), and the Add box's path for a
-  list (`placeListDraft.ts`) has no such rule. Two paths, one thing.
+  26 for the same kind of miss in Memphis. **Fixed the same night** ("The pass through the draft", above). (This
+  entry first said the Add box and the nightly run treat a list in two
+  ways; they are one path.)
 - **A fault of the site's logic: five caterers drafted as certified**
   that the list heads "occasionally under Vaad Supervision by customer's
   request", certified only when a table card or label says so (Alibabka,
