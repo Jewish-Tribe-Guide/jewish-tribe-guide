@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Minyan } from './davening'
-import type { SpecialSchedule } from './schedules'
+import { withSchedules, type SpecialSchedule } from './schedules'
 import { editWeek, isNoMinyan, weekAfter, weekDiffers, weekPostFor, weekRowsFor, weekTitle, withNoMinyan, withWeekTimes } from './thisWeekEdit'
 
 // The Little Shul (the user, Oct 23): Edit listing adds this week's
@@ -183,5 +183,37 @@ describe('no minyan this week', () => {
     expect(got).toHaveLength(1)
     expect(got[0]).toMatchObject({ id: 'new', whole: true, minyanim: [{ id: 'k', on: ['2026-10-31'] }] })
     expect(isNoMinyan(got[0])).toBe(false)
+  })
+})
+
+// Baron Hirsch of Memphis (Jan 1): its weekdays and its Shabbos are two
+// posts, each with the Friday. The page takes Friday's Shacharis from the
+// first and its evening from the second; Edit gave the whole day to the
+// second, so Friday morning wasn't listed, and a change would have lost it.
+describe('a weekdays post and a Shabbos post, both with the Friday', () => {
+  const W = { from: '2026-12-27', to: '2027-01-02' }
+  const post = (id: string, part: 'weekdays' | 'shabbos', from: string, to: string, minyanim: SpecialSchedule['minyanim']): SpecialSchedule => ({ id, name: id, from, to, mode: 'replace', kind: 'week', parts: [part], whole: true, postedBy: 'website', minyanim })
+  const both = [
+    post('wk', 'weekdays', '2026-12-31', '2027-01-01', [{ id: 'thu', tefillah: 'shacharis', on: ['2026-12-31'], time: '6:25am' }, { id: 'fri', tefillah: 'shacharis', on: ['2027-01-01'], time: '7:00am' }]),
+    post('sh', 'shabbos', '2027-01-01', '2027-01-02', [{ id: 'sat', tefillah: 'shacharis', on: ['2027-01-02'], time: '9:00am' }]),
+  ]
+  const times = (schedules: readonly SpecialSchedule[]) => weekRowsFor(schedules, W).map((m) => `${m.days.join()} ${m.time}`).sort()
+  const onPage = (schedules: readonly SpecialSchedule[]) =>
+    withSchedules([], schedules, [{ date: '2026-12-31', weekday: 'thu' }, { date: '2027-01-01', weekday: 'fri' }, { date: '2027-01-02', weekday: 'sat' }] as never).minyanim.map((m) => m.time).sort()
+
+  it('lists Friday morning', () => {
+    expect(times(both)).toEqual(['fri 7:00am', 'sat 9:00am', 'thu 6:25am'])
+  })
+
+  it('keeps every other time, in Edit and on the page, when one is changed', () => {
+    const rows = weekRowsFor(both, W).map((m) => (m.id === 'sat' ? { ...m, time: '9:15am' } : m))
+    const after = withWeekTimes(both, both, W, rows, OPTS)
+    expect(times(after)).toEqual(['fri 7:00am', 'sat 9:15am', 'thu 6:25am'])
+    expect(onPage(after)).toEqual(['6:25am', '7:00am', '9:15am'])
+  })
+
+  it('a Friday morning added to a week with only Shabbos shows on the page', () => {
+    const after = withWeekTimes([both[1]], [both[1]], W, [...weekRowsFor([both[1]], W), { id: 'new', tefillah: 'shacharis', days: ['fri'], time: '7:10am' }], OPTS)
+    expect(onPage(after)).toEqual(['7:10am', '9:00am'])
   })
 })

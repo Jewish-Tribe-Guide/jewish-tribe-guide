@@ -288,6 +288,18 @@ const FRIDAY_HALVES: readonly { part: WeekPart; has: (m: Pick<Minyan, 'tefillah'
   { part: 'shabbos', has: (m) => fridayIsShabbos(m) },
 ]
 
+/** The part of the week a Friday time is in; null on any other day, whose
+ *  times are all one post's. */
+export const fridayPart = (date: string, m: Pick<Minyan, 'tefillah' | 'time' | 'anchor'>): WeekPart | null =>
+  weekdayOfDate(date) === 'fri' ? (fridayIsShabbos(m) ? 'shabbos' : 'weekdays') : null
+
+/** Of the week posts, the one a time on that date is taken from: on a
+ *  Friday, only one speaking for its half (withSchedules' rule). */
+export function weekPostOf(posts: readonly SpecialSchedule[], date: string, m: Pick<Minyan, 'tefillah' | 'time' | 'anchor'>): SpecialSchedule | undefined {
+  const part = fridayPart(date, m)
+  return firstCovering(posts.filter((s) => s.from <= date && date <= s.to && (!part || !s.parts || s.parts.includes(part))))
+}
+
 /**
  * A shul's minyanim with its schedules applied for the given dates: the
  * regular rows (skipping the dates a schedule replaces them on) and each

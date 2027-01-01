@@ -125,3 +125,47 @@ test('Add’s box: what was sent says it’s being read, and still does after a 
   await page.reload()
   await expect(page.getByTestId('sent-row')).toHaveAttribute('data-state', 'reading')
 })
+
+// Baron Hirsch of Memphis (Jan 1), its times as they were found: only dated
+// ones, which the opened place left out, saying "Not found".
+test('a found shul with only dated times shows them, this week’s and next week’s', async ({ page }) => {
+  const shul = `E2E Dated Shul ${run}`
+  const m = (tefillah: string, time: string, ...on: string[]) => ({ id: randomUUID(), tefillah, time, on })
+  const week = (from: string, to: string, part: string, minyanim: object[]) => ({ id: randomUUID(), kind: 'week', mode: 'replace', name: 'Times', from, to, parts: [part], whole: true, postedBy: 'website', postedAt: '2026-12-31T20:32:01.388Z', minyanim })
+  const details = {
+    website,
+    minyanim: [],
+    minyanim_schedules: [
+      week('2026-12-31', '2027-01-01', 'weekdays', [m('shacharis', '6:25am', '2026-12-31'), m('mincha_maariv', '4:40pm', '2026-12-31'), m('shacharis', '7:00am', '2027-01-01')]),
+      week('2027-01-01', '2027-01-02', 'shabbos', [m('shacharis', '9:00am', '2027-01-02'), m('mincha', '4:35pm', '2027-01-02')]),
+      week('2027-01-03', '2027-01-06', 'weekdays', [m('shacharis', '8:00am', '2027-01-03'), m('mincha_maariv', '4:50pm', '2027-01-03', '2027-01-04')]),
+    ],
+  }
+  const { data, error } = await db()
+    .from('submission')
+    .insert({
+      community_id: TEST_COMMUNITY, operation: 'create', target_type: 'listing', target_id: null, note: null, status: 'pending', submitted_by: null,
+      payload: { category: 'synagogue', name: shul, anchorId: 'community', distance: null, address: '2 Test St, Philadelphia, PA', phone: '', details, geo: { lat: 39.95, lng: -75.16 }, source: { readBy: 'ai', from: 'a website you gave' }, draft: { given: website, sources: {}, look: [{ key: 'minyanim', label: 'Davening Times', why: 'Its site posts each week’s times and no usual schedule', kind: 'blank' }] } },
+    })
+    .select('id')
+    .single()
+  if (error || !data) throw new Error(`Could not file the draft: ${error?.message}`)
+  try {
+    await page.clock.setFixedTime(new Date('2027-01-01T12:00:00-05:00'))
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openAdmin(page, `/${TEST_COMMUNITY}/admin?open=${data.id}`)
+    const thisWeek = page.getByTestId('editor-row-minyans:this_week')
+    await expect(thisWeek).toContainText('6:25')
+    await expect(page.getByTestId('editor-row-minyans:next_week')).toContainText('4:50')
+    await expect(page.getByTestId(/^editor-row-minyans/).filter({ hasText: 'Not found' })).toHaveCount(0)
+    await page.screenshot({ path: 'test-results/dated-open.png' })
+    await thisWeek.click()
+    await expect(page.getByText('9:00').first()).toBeVisible()
+    // Friday morning is the weekdays', beside the Shabbos times.
+    await expect(page.getByText('7:00').first()).toBeVisible()
+    await expect(page.getByText('New', { exact: true })).toHaveCount(0)
+    await page.screenshot({ path: 'test-results/dated-week.png', fullPage: true })
+  } finally {
+    await db().from('submission').delete().eq('id', data.id)
+  }
+})
