@@ -83,6 +83,22 @@ Sholom itself, the shul it is in. From the owner trying it:
   20 seconds. Choose your categories says "6 categories on", not their
   names and "are ready", which read as the search being done. Grey words,
   no green ones.
+- **A found shul's dated times show when it's opened (built Jan 1):** Baron
+  Hirsch of Memphis had a week of times saved and its opened place showed
+  only the usual times, "Not found" (the owner: "This makes me think that
+  the reader didn't find davening times"). "This week's schedule" and
+  "Next week's schedule" are there now, for any new place in To do or
+  set-up, and the usual times of a shul with dated ones are under "Not on
+  the listing yet". Usual times stay as fields (the owner asked, Jan 1;
+  "I hear that"): every one of Philly's 14 shuls has them, and for 6 they
+  are all there is.
+- **Editing a week kept in two parts could lose its Friday morning (fixed
+  Jan 1).** Found on Baron Hirsch's times, and true of any shul whose
+  weekdays and Shabbos are read as two posts with the Friday in both: Edit
+  didn't list Friday's Shacharis, and changing anything else in that week
+  took it off. Visitors' pages were right until someone edited. Edit uses
+  the page's own rule now (`weekPostOf`). Whether an edit already lost one
+  on a live shul wasn't looked for; a week's times are gone after the week.
 - **A found logo is the place's photo (built Jan 1):** copied into the
   guide's storage as the place is filed (`draftPhoto.ts`), whole on a white
   square, for the admin to change or take off in its first row. Tried on
