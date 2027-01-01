@@ -348,6 +348,10 @@ export default function ListingEditor({
   const ownDraft = useListingDraft(category, itemProp)
   const draft = draftProp ?? ownDraft
   const { hasAddress, hasPhone, details, setDetail } = draft
+  // What a time is marked New or Changed against: the listing, or, for a
+  // place not on the guide yet, what it came with.
+  const [cameWith] = useState(details)
+  const before: Record<string, unknown> = itemProp ?? cameWith
   // A preset goes in once, as if typed (as BoxEditor's).
   const [presetDone, setPresetDone] = useState(false)
   const [patched, setPatched] = useState<Record<string, unknown> | undefined>(undefined)
@@ -406,8 +410,10 @@ export default function ListingEditor({
 
   const values: EditorValues = { name: draft.name, address: hasAddress ? draft.address : '', phone: hasPhone ? draft.phone : '', details }
   // A shul's "This week's schedule" row (thisWeekEdit.ts), and for an admin
-  // next week's too. One box's own Edit has them only if it's that box.
-  const thisWeek = useEditWeek((!creating || !!rowSource) && category.detailFields.some((f) => f.type === 'minyanim') && (!onlyRows || onlyRows.some((id) => id === 'minyans:this_week' || id === 'minyans:next_week')))
+  // next week's too, a place not on the guide yet included: a found shul's
+  // dated times are often all it has. One box's own Edit has them only if
+  // it's that box.
+  const thisWeek = useEditWeek((!creating || !!rowSource || !!adminSave) && category.detailFields.some((f) => f.type === 'minyanim') && (!onlyRows || onlyRows.some((id) => id === 'minyans:this_week' || id === 'minyans:next_week')))
   const rows = editorRows(category, details, { week: thisWeek?.week, nextWeek: adminSave ? thisWeek?.next : null, laterWeeks: laterWeeksIn(onlyRows), splitContact, allSections })
   // Once, on the first render that has its row.
   const [startTaken, setStartTaken] = useState(false)
@@ -563,7 +569,7 @@ export default function ListingEditor({
     return Array.from({ length: n }, () => crypto.randomUUID())
   })
   const withIds = (list: Minyan[]) => list.map((m, i) => (m.id || !ids[i] ? m : { ...m, id: ids[i] }))
-  const storedMinyanim = (key: string) => withIds(isMinyanim(item[key]) ? (item[key] as Minyan[]) : [])
+  const storedMinyanim = (key: string) => withIds(isMinyanim(before[key]) ? (before[key] as Minyan[]) : [])
   const draftMinyanim = (key: string) => withIds(isMinyanim(details[key]) ? (details[key] as Minyan[]) : [])
 
   // Only an edit counts: an empty Add has nothing of anyone's to lose.
@@ -968,7 +974,7 @@ export default function ListingEditor({
       const post = weekPostFor(readSchedules(details[sk]), week)
       return (
         <MinyanBoxEditor
-          original={weekRowsFor(readSchedules(item[sk]), week)}
+          original={weekRowsFor(readSchedules(before[sk]), week)}
           initial={weekRowsFor(readSchedules(details[sk]), week)}
           box="this_week"
           boxTitle={r.title}

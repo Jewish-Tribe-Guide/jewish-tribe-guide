@@ -452,7 +452,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       // rehearsal, Dec 25: Anshei Chesed, four dated parts read).
       const weeks = f.minyanim ? details[schedulesKey(f.minyanim.key)] : null
       const dated = Array.isArray(weeks) && weeks.length > 0
-      if (f.minyanim) tried.push({ key: f.minyanim.key, label: f.minyanim.label, blankWhy: site(state === 'failed' ? 'Its pages couldn’t be read' : dated ? 'Its site posts this week’s times, read below, and no usual schedule' : 'No times found on its site') })
+      if (f.minyanim) tried.push({ key: f.minyanim.key, label: f.minyanim.label, blankWhy: site(state === 'failed' ? 'Its pages couldn’t be read' : dated ? 'Its site posts each week’s times and no usual schedule' : 'No times found on its site') })
       if (home && f.denomination) {
         const more = await others(SHUL_ABOUT_LINKS)
         const got = await reach

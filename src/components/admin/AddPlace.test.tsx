@@ -176,6 +176,8 @@ describe('Add a place', () => {
     await user.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(screen.queryByTestId('source-field')).toBeNull())
     await user.click(screen.getByRole('button', { name: 'Done' }))
+    // The row shuts once its Done has finished; a busy machine was slower.
+    await waitFor(() => expect(screen.queryByTestId('editor-open-minyans:weekday')).toBeNull())
     await user.click(screen.getByTestId('editor-add-minyans:weekday'))
     expect(screen.getAllByTestId('row-source').map((p) => p.textContent)).toEqual(['Checked nightly from ohev.org/davening'])
     expect(screen.queryByTestId('source-field')).toBeNull()
