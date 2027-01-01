@@ -149,6 +149,11 @@ type Props = {
    *  field's source gave (an eruv's Up, its map), for an admin (board H5).
    *  Undefined keeps the usual line. */
   rowValue?: (row: EditorRow) => ReactNode | undefined
+  /** A drafted place's own (TodoNewPlace): what a closed row asks or
+   *  couldn't find, which keeps it in its place though empty. */
+  rowCheck?: (row: EditorRow, empty: boolean) => { ask?: string; missing?: string } | null
+  /** In a row, opened, over its fields; `close` closes it. */
+  rowNote?: (row: EditorRow, close: () => void) => ReactNode
   /** In a row, opened, above Done: where it's read from. `changed`: the
    *  draft has changed it. */
   rowSource?: (row: EditorRow, changed: boolean) => ReactNode
@@ -325,6 +330,8 @@ export default function ListingEditor({
   adminInput,
   rowSource,
   rowValue,
+  rowCheck,
+  rowNote,
   splitContact,
   allSections,
   patch,
@@ -709,6 +716,7 @@ export default function ListingEditor({
       onRemove={r.id === stays ? () => removeRow(r) : removable(r) && !rowIsEmpty(r, values) ? () => clearRow(r) : undefined}
       removeLabel={`Remove ${rowTitle(r)}`}
       source={rowSource ? { line: rowSource(r, changed.has(r.id)) } : undefined}>
+      {rowNote?.(r, closeRow)}
       {rowBody(r)}
     </EditorOpenCard>
   )
@@ -743,8 +751,9 @@ export default function ListingEditor({
     if (rowHas(r, 'phone')) draft.setPhone('')
     closeRow()
   }
-  const filled = rows.filter((r) => r.id !== stays && (!rowIsEmpty(r, values) || needed(r)))
-  const empty = rows.filter((r) => r.id === stays || (rowIsEmpty(r, values) && !needed(r) && !waiting(r)))
+  const checkOf = (r: EditorRow) => rowCheck?.(r, rowIsEmpty(r, values)) ?? null
+  const filled = rows.filter((r) => r.id !== stays && (!rowIsEmpty(r, values) || needed(r) || !!checkOf(r)))
+  const empty = rows.filter((r) => r.id === stays || (rowIsEmpty(r, values) && !needed(r) && !waiting(r) && !checkOf(r)))
   const listScreen = (
     <div className="space-y-4" data-testid="editor-list">
       {creating && fromGoogle && !adminSubmit && <p className="-mt-1 text-[0.875rem] text-muted">Filled in from Google</p>}
@@ -765,6 +774,7 @@ export default function ListingEditor({
                 testId={`editor-row-${r.id}`}
                 opens={opensInPlace(r) ? 'here' : 'screen'}
                 changed={isChanged}
+                check={checkOf(r)}
                 leading={
                   r.kind === 'name' && (
                     <CategoryIcon
@@ -1031,6 +1041,7 @@ export default function ListingEditor({
   const rowScreen = row && !inPlace ? (
     <div className="space-y-4" data-testid={`editor-open-${row.id}`}>
       <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+        {!child && rowNote?.(row, closeRow)}
         {rowBody(row)}
         {/* Where it's kept from, small, under a thin line in the same box
             (board L2, Nov 25); the sticker beside it, as the screen's

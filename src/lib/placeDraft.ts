@@ -44,7 +44,8 @@ export type PlaceDraft = {
    *  approval they become the place's sources, read every night
    *  (hoursJobRun.ts, keepPagesRead). */
   pages?: { url: string; job: 'hours' | 'times'; hash?: string; readings?: Record<string, unknown> }[]
-  /** A logo found on its site: offered, never taken on its own. */
+  /** The logo found on its site, where it was: its copy is the place's
+   *  photo (draftPhoto.ts), the admin's to change or take off. */
   logo?: string
   /** Its own words, when it calls itself Messianic (saysMessianic.ts): not
    *  filed as a shul without a person's say. */
@@ -174,13 +175,6 @@ export function draftLook(tried: readonly { key: string; label: string; blankWhy
   const blanks = tried.filter((t) => !has(details[t.key]) && !doubted.has(t.key)).map((t) => ({ key: t.key, label: t.label, why: t.blankWhy, kind: 'blank' as const }))
   const fine = Object.keys(details).filter((k) => has(details[k]) && !doubted.has(k)).length
   return { look: [...doubts, ...blanks], fine }
-}
-
-/** The line over a draft (boards E1 and E2). */
-export function draftHeadline(look: readonly DraftLook[], fine: number): { text: string; sub: string; clear: boolean } {
-  const facts = `${fine} ${fine === 1 ? 'fact' : 'facts'}`
-  if (look.length === 0) return { text: 'Nothing to look at', sub: `${facts} · from its site and Google`, clear: true }
-  return { text: `${look.length} to look at`, sub: fine > 0 ? `The other ${fine} ${fine === 1 ? 'is' : 'are'} from its site and Google` : 'Nothing else was found', clear: false }
 }
 
 /** A page's readings as a draft carries them: the reader's answers by

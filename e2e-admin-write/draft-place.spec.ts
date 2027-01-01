@@ -39,7 +39,7 @@ test.beforeAll(async () => {
         details: { website },
         geo: { lat: 39.95, lng: -75.16 },
         source: { readBy: 'ai', from: 'a website you gave', note: `You gave: ${website}` },
-        draft: { given: website, sources: { address: { from: 'google' }, website: { from: 'sender' } }, look: [{ key: 'denomination', label: 'Denomination', why: 'Its site doesn’t say', kind: 'blank' }] },
+        draft: { given: website, sources: { address: { from: 'google' }, website: { from: 'sender' } }, look: [{ key: 'place', label: 'Google Maps', why: 'Is this the right “E2E Shul”?', kind: 'doubt' }, { key: 'denomination', label: 'Denomination', why: 'Its site doesn’t say', kind: 'blank' }] },
       },
       note: null,
       status: 'pending',
@@ -56,27 +56,35 @@ test.afterAll(async () => {
   if (submissionId) await db().from('submission').delete().eq('id', submissionId)
 })
 
-test('a drafted place: what to look at first, a blank filled from its row, and Add puts it on the guide', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 })
+test('a drafted place is one listing: what to check in its row, a blank “Not found” and filled there, and Add puts it on the guide', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
   await openAdmin(page, `/${TEST_COMMUNITY}/admin?open=${submissionId}`)
-  const head = page.getByTestId('draft-headline')
-  await expect(head).toContainText('1 to look at')
-  await expect(head).toContainText('The other 2 are from its site and Google')
-  const look = page.getByTestId('draft-look')
-  await expect(look).toHaveCount(1)
-  await expect(look).toContainText('Denomination')
-  await expect(look).toContainText('Its site doesn’t say')
-  // The rest is folded until asked for.
-  const listing = page.getByTestId('draft-listing')
-  await expect(listing).toBeHidden()
+  const count = page.getByText(/1 to check/).filter({ visible: true })
+  await expect(count).toBeVisible()
+  const address = page.getByTestId('editor-row-contact:address')
+  await expect(address).toContainText('Is this the right “E2E Shul”?')
+  const denomination = page.getByRole('button', { name: /^Denomination / })
+  await expect(denomination).toContainText('Not found')
+  await page.screenshot({ path: 'test-results/found-open.png', fullPage: true })
 
-  // Its row opens in the listing, to fill.
-  await look.getByRole('button').click()
-  await expect(listing).toBeVisible()
-  await listing.getByRole('combobox').selectOption('Conservative')
-  await listing.getByRole('button', { name: 'Done', exact: true }).click()
-  await expect(head).toContainText('Nothing to look at')
-  await expect(look).toHaveCount(0)
+  await address.click()
+  await page.screenshot({ path: 'test-results/found-row.png' })
+  // The open row is an entry in the history: Back closes it, still asking.
+  await expect(page).toHaveURL(/step=/)
+  await page.goBack()
+  await expect(page).not.toHaveURL(/step=/)
+  await expect(address).toContainText('Is this the right')
+  await address.click()
+  await page.getByRole('button', { name: 'Yes, this is it' }).click()
+  await expect(count).toHaveCount(0)
+
+  await denomination.click()
+  await expect(page.getByTestId('draft-note')).toContainText('Its site doesn’t say')
+  const open = page.getByTestId(/^editor-open-/)
+  await open.getByRole('combobox').selectOption('Conservative')
+  await open.getByRole('button', { name: 'Done', exact: true }).click()
+  await expect(denomination).toContainText('Conservative')
+  await page.screenshot({ path: 'test-results/found-checked.png', fullPage: true })
 
   await page.getByRole('group', { name: 'Decide' }).getByRole('button', { name: 'Add to the guide' }).click()
   await expect

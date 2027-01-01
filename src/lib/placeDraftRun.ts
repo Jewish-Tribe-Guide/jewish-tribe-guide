@@ -481,7 +481,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
       if (found.fromList) {
         const choice = agencyChoice(found.fromList.who, f.hechsher.options ?? [])
         if (choice) set(f.hechsher, choice, { from: 'list', ...(found.fromList.entry ? { quote: found.fromList.entry } : {}), url: found.fromList.url })
-        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: found.fromList.who ? `On ${found.fromList.who}’s list, which isn’t one of this page’s choices` : 'Its list doesn’t say who certifies it', kind: 'doubt' })
+        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: found.fromList.who ? `Who certifies it? It’s on ${found.fromList.who}${found.fromList.who.endsWith('s') ? '’' : '’s'} list` : 'Who certifies it? Its list doesn’t say', kind: 'doubt' })
         const ask = found.fromList.notCertifiedAsk
         // Whatever else the list says of its status, on the draft's front:
         // a caterer certified only on request (Louisville) and a roaster
@@ -578,7 +578,10 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     if (!given.length && f.namedHours.length) blanks.push({ key: f.namedHours[0].key, label: 'Hours', why: site(state === 'failed' ? 'Its pages couldn’t be read' : rewritten ? 'Its hours are on a screen of its site that only opens from inside it. Not read' : 'No hours found on its site'), kind: 'blank' })
   }
 
-  const logo = home ? findLogo(home.body, home.url, found.name)?.url : undefined
+  // It goes on the place as its photo (draftPhoto.ts), so only one the page
+  // itself calls its logo: a share picture is as often the building.
+  const mark = home ? findLogo(home.body, home.url, found.name) : null
+  const logo = mark?.sure ? mark.url : undefined
   const facts = Object.fromEntries([['address', found.address], ['phone', phone], ...Object.entries(details).filter(([k]) => fieldKeys.has(k) && field(k)?.type !== 'boolean')])
   const { look } = draftLook(tried, facts, doubts)
   return {

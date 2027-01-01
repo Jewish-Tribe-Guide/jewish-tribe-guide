@@ -34,6 +34,7 @@ import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { confirmFromSource } from '@/lib/sourceConfirm'
+import { withPhoto } from '@/lib/draftPhoto'
 import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { listWatches } from '@/lib/watchStore'
@@ -190,7 +191,7 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
     guide: readGuide,
     reportLost: (community, url, rows) => reportServerError('[lists] rows of a list nothing accounts for:', new Error(`${community}, ${url}: ${rows.slice(0, 20).join('; ')}`)),
     drafting: (guide) => draftReach(apiKey!, guide.community),
-    fileNew: async (community, draft) => void (await submitListingCreate(community, draft)),
+    fileNew: async (community, draft) => void (await submitListingCreate(community, await withPhoto(community, draft))),
     fileGone: async (community, gone, payload, note, by) => void (await submitListingUpdate(community, gone.listing.id, payload, note, by)),
     confirm: (community, ids, who) => confirmFromSource(community, ids, who, [KOSHER_SECTION]),
     amend: replacePendingSuggestion,

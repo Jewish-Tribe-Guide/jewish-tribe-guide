@@ -54,6 +54,7 @@ export function EditorRowCard({
   title,
   summary,
   changed = false,
+  check,
   tags,
   leading,
   aside,
@@ -64,6 +65,8 @@ export function EditorRowCard({
   title: ReactNode
   summary?: ReactNode
   changed?: boolean
+  /** What a drafted place asks of an admin here, and what wasn't found. */
+  check?: { ask?: string; missing?: string } | null
   /** Changed, Needed: after the text. */
   tags?: ReactNode
   /** The listing's picture, on its name row. */
@@ -81,12 +84,15 @@ export function EditorRowCard({
       onClick={onOpen}
       data-testid={testId}
       data-opens={opens}
-      className={`flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-left ${changed ? MARK_CARD.Changed : 'border-slate-200 bg-white'}`}
+      className={`flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 text-left ${changed ? MARK_CARD.Changed : check?.ask ? 'border-amber-400 bg-white' : 'border-slate-200 bg-white'}`}
+      data-ask={check?.ask ? true : undefined}
     >
       {leading}
       <span className="min-w-0 flex-1">
         <span className="block text-[1rem] font-extrabold text-slate-900">{title}</span>
         {summary && <span className="mt-0.5 line-clamp-2 block text-[0.875rem] leading-snug text-muted">{summary}</span>}
+        {check?.missing && <span className="mt-0.5 block text-[0.875rem] leading-snug text-slate-500">{check.missing}</span>}
+        {check?.ask && <span className="mt-0.5 block text-[0.875rem] font-semibold leading-snug text-amber-800">{check.ask}</span>}
       </span>
       {tags}
       {aside}
