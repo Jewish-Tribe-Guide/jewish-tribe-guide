@@ -6,7 +6,7 @@ const m = vi.hoisted(() => ({
 }))
 vi.mock('next/server', async (orig) => ({ ...(await orig<typeof import('next/server')>()), after: (f: () => unknown) => void m.after.push(f) }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.user }))
-vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: (r: Request) => new URL(r.url).searchParams.get('community'), resolveCommunity: async () => ({ slug: 'new' }) }))
+vi.mock('@/lib/communityStore', () => ({ communitySlugFromRequest: (r: Request) => new URL(r.url).searchParams.get('community'), resolveCommunity: async () => ({ slug: 'new', region: 'Memphis' }) }))
 vi.mock('@/lib/submissionStore', () => ({ listPendingSubmissions: m.pending, approveSubmission: m.approve, withdrawSubmissions: m.withdraw }))
 vi.mock('@/lib/citySetupStore', () => ({ readCitySetup: m.city }))
 vi.mock('@/lib/cityFinderStart', () => ({ startFinding: m.start }))
@@ -31,7 +31,7 @@ beforeEach(() => {
   m.after.length = 0
   m.user.mockResolvedValue({ email: 'a@x.co' })
   m.pending.mockResolvedValue([found('b'), found('a'), sent])
-  m.city.mockResolvedValue({ finding: { step: 'shuls' }, finishedAt: '2026-12-31', busyUntil: null })
+  m.city.mockResolvedValue({ finding: { step: 'done', shuls: [], noSite: [], lists: [], mikvahs: [], failed: [] }, finishedAt: '2026-12-31', busyUntil: null })
   m.approve.mockImplementation(async (id: string) => ({ id, operation: 'create', target_id: `r-${id}`, payload: {} }))
   m.withdraw.mockImplementation(async (_c: string, ids: string[]) => ids)
   m.watches.mockResolvedValue({ watches: [{ id: 'w1', url: LIST, resourceId: null }, { id: 'w2', url: 'https://other.example', resourceId: null }] })
@@ -41,17 +41,17 @@ describe('GET', () => {
   it('only what was found, by name', async () => {
     const r = await (await get()).json()
     expect(r.rows.map((x: { id: string }) => x.id)).toEqual(['a', 'b'])
-    expect(r.finding).toBe(false)
+    expect(r).toMatchObject({ finding: false, looked: true, city: 'Memphis' })
   })
   it('one that isn’t a found place can’t be opened here', async () => {
     expect((await get('&id=sent')).status).toBe(404)
     expect((await get('&id=a')).status).toBe(200)
   })
   it('takes up a finder that was cut off, and not one at work', async () => {
-    m.city.mockResolvedValue({ finding: {}, finishedAt: null, busyUntil: new Date(Date.now() + 60_000).toISOString() })
+    m.city.mockResolvedValue({ finding: { step: 'shuls', shuls: [], noSite: [], lists: [], mikvahs: [], failed: [] }, finishedAt: null, busyUntil: new Date(Date.now() + 60_000).toISOString() })
     await get()
     expect(m.after).toHaveLength(0)
-    m.city.mockResolvedValue({ finding: {}, finishedAt: null, busyUntil: new Date(Date.now() - 60_000).toISOString() })
+    m.city.mockResolvedValue({ finding: { step: 'shuls', shuls: [], noSite: [], lists: [], mikvahs: [], failed: [] }, finishedAt: null, busyUntil: new Date(Date.now() - 60_000).toISOString() })
     await get()
     await m.after[0]()
     expect(m.start).toHaveBeenCalledWith('http://x', 'new')

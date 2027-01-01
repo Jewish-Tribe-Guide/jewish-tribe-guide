@@ -9,7 +9,7 @@ import type { SetupState } from './setup'
 // this community has saved. Uncached: it's an admin read, and a step done a
 // moment ago should show as done when To do opens.
 
-export async function getSetupState({ slug: community }: { slug: string }): Promise<SetupState> {
+export async function getSetupState({ slug: community, region }: { slug: string; region?: string }): Promise<SetupState> {
   const db = getAdminClient()
   const [settings, admins, categories, places, found, city] = await Promise.all([
     // The row itself, not getSiteSettings: its logo falls back to none.
@@ -32,6 +32,7 @@ export async function getSetupState({ slug: community }: { slug: string }): Prom
     chosen: !!city?.categoriesChosenAt,
     found: ((found.data ?? []) as unknown as { category: string }[]).filter((f) => ids.has(f.category)).length,
     finding: !!city?.finding && !city.finishedAt,
-    names: on.map((c) => c.pluralLabel || c.label),
+    looked: !!city?.finding && !!city.finishedAt,
+    ...(region ? { city: region } : {}),
   }
 }

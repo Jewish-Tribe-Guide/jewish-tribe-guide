@@ -4,7 +4,7 @@ import { adminRead, adminWrite, unchanged } from '@/lib/adminRoute'
 import { keepSourcesRead, syncApprovedListing } from '@/lib/afterApproval'
 import { listCategoriesUncached } from '@/lib/categoryStore'
 import { startFinding } from '@/lib/cityFinderStart'
-import { foundGroups, foundRow, isFoundForSetup, setupMarkOf } from '@/lib/citySetup'
+import { finderRows, foundRow, isFoundForSetup, setupMarkOf } from '@/lib/citySetup'
 import { readCitySetup } from '@/lib/citySetupStore'
 import { dropCertifier } from '@/lib/placeListAdd'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
@@ -47,7 +47,7 @@ export const GET = adminRead(async (request: Request, { community }) => {
       .sort((a, b) => a.name.localeCompare(b.name))
     const finding = !!city?.finding && !city.finishedAt
     if (finding && (!city!.busyUntil || Date.parse(city!.busyUntil) < Date.now())) after(() => startFinding(url.origin, community.slug))
-    return Response.json({ ok: true, rows, groups: foundGroups(rows, categories), finding })
+    return Response.json({ ok: true, rows, groups: finderRows(rows, categories, city?.finding ?? null, !!city?.finishedAt), finding, looked: !!city?.finding && !finding, city: community.region })
   } catch (err) {
     reportServerError('[admin/setup/found] GET failed:', err)
     return Response.json({ ok: false, errors: ['Could not load what was found.'] }, { status: 502 })

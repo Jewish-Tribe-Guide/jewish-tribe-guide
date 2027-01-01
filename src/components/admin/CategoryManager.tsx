@@ -64,6 +64,7 @@ export default function CategoryManager({
   onOpenEditor,
   onCloseEditor,
   prefetch,
+  setup = false,
 }: {
   token: string
   editingId: string | null
@@ -72,6 +73,9 @@ export default function CategoryManager({
   /** Loads a screen's address ahead of a click: a row's page, or (null)
    *  the list. */
   prefetch?: (id: string | null) => void
+  /** Opened from set-up's Choose your categories, which is where Back and
+   *  Save go. */
+  setup?: boolean
 }) {
   // A page's own address without the prefix (/categories/restaurant) opens
   // it too; it used to fall through to the list.
@@ -248,9 +252,10 @@ export default function CategoryManager({
     return <NewPageEditor key={from} token={token} from={from} categories={categories} onSaved={async (id) => {
       // Made: open it, saying so.
       await load()
+      if (setup) return onCloseEditor()
       savedHandOff = id
       onOpenEditor(`${CAT_PREFIX}${id}`)
-    }} onCancel={() => onOpenEditor(`${CAT_PREFIX}new`)} />
+    }} onCancel={() => (setup ? onCloseEditor() : onOpenEditor(`${CAT_PREFIX}new`))} backLabel={setup ? 'Choose your categories' : undefined} />
   }
 
   // A page with fields: a page of places.
@@ -359,12 +364,14 @@ function NewPageEditor({
   categories,
   onSaved,
   onCancel,
+  backLabel = 'What kind of places?',
 }: {
   token: string
   from: string
   categories: CategoryConfig[] | null
   onSaved: (id: string) => void
   onCancel: () => void
+  backLabel?: string
 }) {
   const community = useCommunitySlug()
   const { pages, error } = useReadyMade(token, community)
@@ -374,7 +381,7 @@ function NewPageEditor({
     if (error) return <p className="m-0 bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">{error}</p>
     return <p className="text-sm text-muted">{pages ? 'No ready-made page here.' : 'Loading…'}</p>
   }
-  return <CategoryEditor token={token} initial={null} seed={source && pageToCopy(source)} siblings={categories} onSaved={onSaved} onCancel={onCancel} backLabel="What kind of places?" />
+  return <CategoryEditor token={token} initial={null} seed={source && pageToCopy(source)} siblings={categories} onSaved={onSaved} onCancel={onCancel} backLabel={backLabel} />
 }
 
 /** A page's "On the site" switch (Candle Lighting, an Eruv with no row

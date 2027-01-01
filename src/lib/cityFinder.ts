@@ -57,7 +57,8 @@ const AT_ONCE = 3
 /** Certifiers' lists kept, at most. */
 const MOST_LISTS = 5
 
-type Where = { community: Community; categories: CategoryConfig[]; listed: KnownPlace[]; waiting: KnownPlace[] }
+type Known = KnownPlace & { category?: string }
+type Where = { community: Community; categories: CategoryConfig[]; listed: Known[]; waiting: Known[] }
 
 async function whereNow(slug: string): Promise<Where> {
   const [community, categories, rows, pending] = await Promise.all([readCommunity(slug), listCategoriesUncached(slug), listResourcesForAdmin(slug), listPendingSubmissions(slug)])
@@ -65,12 +66,12 @@ async function whereNow(slug: string): Promise<Where> {
   return {
     community,
     categories,
-    listed: rows.map((r) => knownPlace(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone })),
+    listed: rows.map((r) => ({ ...knownPlace(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone }), category: r.category })),
     waiting: pending
       .filter((s) => s.operation === 'create' && s.target_type === 'listing')
       .map((s) => {
         const p = s.payload as { name?: string; category?: string; address?: string; phone?: string; details?: Record<string, unknown> }
-        return knownPlace(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''), { address: p.address, phone: p.phone })
+        return { ...knownPlace(s.id, p.name ?? '', p.details, byId.get(p.category ?? ''), { address: p.address, phone: p.phone }), category: p.category }
       }),
   }
 }
@@ -232,15 +233,21 @@ export function joinMikvahs(org: readonly FoundMikvah[], pages: readonly { url: 
   return all
 }
 
-async function draftMikvah(m: FoundMikvah, where: Where, category: CategoryConfig, reach: DraftReach, filing: (d: DraftSubmission) => Promise<unknown>): Promise<Ended> {
-  const got = await findGiven(`${m.name}, ${m.address}`, { community: where.community, categories: where.categories, listed: where.listed, waiting: where.waiting, page: category.id, onePlace: true, row: { name: m.name, address: m.address } }, reach)
+/** Many a mikvah is inside a shul, with its address and its website: only
+ *  another mikvah is taken for it, and Google's shul there isn't it (Dec 31:
+ *  Beth Sholom of Memphis's was found, taken for Beth Sholom, and never
+ *  shown). */
+export async function draftMikvah(m: FoundMikvah, where: Where, category: CategoryConfig, reach: DraftReach, filing: (d: DraftSubmission) => Promise<unknown>): Promise<Ended> {
+  const mikvahs = (all: Known[]) => all.filter((k) => k.category === category.id)
+  const asked = await findGiven(`${m.name}, ${m.address}`, { community: where.community, categories: where.categories, listed: mikvahs(where.listed), waiting: mikvahs(where.waiting), page: category.id, onePlace: true, row: { name: m.name, address: m.address } }, reach)
+  const got: typeof asked = asked.ok && !/mikv/i.test(asked.found.name) ? { ok: false, why: 'not-found' } : asked
   if (!got.ok && got.why !== 'not-found') return got.why === 'listed' || got.why === 'waiting' ? 'listed' : 'not-found'
   // Its own site, or the site of the shul it is in, says it is one; one with
   // neither waits for a person.
   const website = (got.ok ? got.found.website : null) ?? m.website
   if (!website) return 'no-site'
   const base: FoundPlace = got.ok ? got.found : { given: m.name, how: 'name', kind: 'mikvah', category, name: m.name, address: m.address, phone: '', website, place: null, home: null }
-  where.waiting.push({ id: `now:${m.name}`, name: base.name, address: base.address, website, placeId: base.place?.placeId ?? null })
+  where.waiting.push({ id: `now:${m.name}`, name: base.name, address: base.address, website, placeId: base.place?.placeId ?? null, category: category.id })
   const found = { ...base, website, home: base.website === website ? base.home : null }
   await filing((await fill(found, where, reach)) ?? (await fillDraftUnread(found, where.community, reach)))
   return 'drafted'
@@ -326,7 +333,7 @@ export async function findStretch(slug: string, started: number, changed: () => 
         delete reach.findSite
         try {
           if (!finding.mikvahs.length) {
-            const org = await mikvahOrgNear(city).catch((err) => (finding.failed.push(`mikvah.org: ${err instanceof Error ? err.message : err}`), []))
+            const org = await mikvahOrgNear(city, (url) => reach.open(url)).catch((err) => (finding.failed.push(`mikvah.org: ${err instanceof Error ? err.message : err}`), []))
             const said = finding.shuls.flatMap((s) => (s.mikvah ?? []).map((url) => ({ url, shul: s.name })))
             const pages = await Promise.all(
               [...new Map(said.map((x) => [x.url, x])).values()].slice(0, 12).map(async (x) => {

@@ -33,7 +33,7 @@ Dec 23) stays as it is. Each row now says how it was checked.
 | 1. Places, once | The Add box, lists and Google all match through one answer, and the Dec 24 to 25 mismatches can't happen | **Closed Dec 31.** A typed name is still matched by its words; the admin seeing what was found is the check | The first check (Dec 30) called this done and was wrong: which place the guide has was asked the one way (`samePlace`), but which of Google's places a name means was not. On the matching exam's 178 judged rows the Add box's own way took a place on 28 where waiting for a person was right. Now a list's row takes Google's place only when `samePlace` says it is that place. A name typed by an admin still goes by its words alone (`nameCarries`); they see the name and address it found at once. |
 | 2. Day 1 on shuls, food and mikvahs | Set-aside lists pass the three rules with no wrong fact (`docs/design.md`, changed Dec 31; the owner: "ok add those to the design and build it"); shuls and mikvahs get the times and hours their sites post | **Closed Dec 31,** on Claude's own marks | Lists: third set-aside run, Dec 31 (two London certifiers and Montreal, 68 places, on code committed before the answers were run): nothing lost, no wrong place, nothing wrong. Shuls: fourteen never read before, Dec 31: 139 lines, none wrong ("Shul times, the same treatment", below). Mikvahs: the two set-aside exams, Dec 31: 57 of 63 and 62 of 69 right lines read, 1 of 14 known wrong still read. That one, every lost line and every unjudged one is a note in the site's own words, picked differently; no opening hour was lost or wrong. Every mark is Claude's; no person has checked them. |
 | 3. Every fact carries who said so, and when | The count, run again, shows every fact written or confirmed after the build with a witness and a date, and the six kinds a watch reads at or near all | **Closed Dec 31.** The site owner's screen of it moved to step 5 | Counted on live after the Dec 31 night (07:07 UTC, read only, `scripts/facts-count.mts --since=2026-12-30T17:09:00Z`): 172 facts given or confirmed since part 2 reached live, all 172 say who, none "nobody". The six kinds a watch reads: phone 148 of 148, hours 116 of 119, website 134 of 144, hechsher 72 of 72, davening times 14 of 14, hospital contacts 12 of 12. Facts with any date went from 886 to 855 of 1,437 that night: a check now dates only the fields it read (`factWitness.ts`), so an address or a website that had borrowed its box's date lost it. Addresses (70 of 151), descriptions, tags and photos are still mostly undated, as step 3 left them: nothing reads those. |
-| 4. Finding | A new city's first draft made from its name alone: the established places there, what is there right, little for an admin to do, people add the rest | **Built, not merged or on live;** the owner's to close | Run whole on two cities never tuned for, Indianapolis and Memphis, Dec 31, on a local copy. See "Setting up a city" below. |
+| 4. Finding | A new city's first draft made from its name alone: the established places there, what is there right, little for an admin to do, people add the rest | **Built and merged Dec 31 (PR 572);** migration 139 on dev and live; the owner's to close after Memphis on live ("Setting up a city", below) | Run whole on two cities never tuned for, Indianapolis and Memphis, Dec 31, on a local copy. See "Setting up a city" below. |
 | 5. Trust earned | The desk holds only exceptions | Not started | Nothing built. Has step 3's screen to draw: the site owner looks up any fact and sees who said it and when. The admin's version (stickers on each row, drawn Dec 28, canvas "Who said so, on a place") is not planned. |
 | 6. The other readers | Each behind the same five parts, its exam first | Not started | Events has an exam (Dec 25). Menus are off for Philly on live. |
 
@@ -66,12 +66,35 @@ shul whose website won't open, and one a directory vouches for with no
 website, is shown with a question (Claude's decision, Dec 31; dropped
 silently before). A shul whose site is slow gets a second, longer turn.
 
-**Open, for the owner:** when a kosher page never says who certifies its
-places (Memphis's is a shul's page), every one of them has that question
-and starts unticked: seven ticks, and the hechsher blank on each. Asking
-once for the whole list, "Who certifies these?", would settle it. Not
-drawn, not built. A certifier's own list doesn't have this: its name
-becomes a choice by itself.
+**The first run on live: Memphis, made by the owner, hidden, Dec 31.** Done
+in four minutes: 6 shuls (Baron Hirsch, Beth Sholom and Temple Israel with
+times; Chabad's site didn't open there), 8 food rows, one grocery, 2 hospitals,
+**no mikvah**. Two causes, both fixed on `claude/setup-own-category`:
+mikvah.org answered live's plain request 403 and wasn't then opened as the
+reader opens other pages (whether that works from live is unproven until
+it has run there); and Beth Sholom's mikvah was found and taken for Beth
+Sholom itself, the shul it is in. From the owner trying it:
+- **Built (the owner: "build Make your own category"):** that line under
+  Choose your categories opens Site's own screen; Back and Create return.
+- **Built (drawn first; the owner: "rest of the drawing looks great"):** Add
+  places opens with a box that says it is finding places, or has finished
+  and how many; each kind says Finished, Looking now, Next or None found.
+  To do's row says the same and turns while it works, and asks again every
+  20 seconds. Choose your categories says "6 categories on", not their
+  names and "are ready", which read as the search being done. Grey words,
+  no green ones.
+- **A found logo looks added and isn't** ("it could find some pictures but
+  didn't really add it as the photo"): the opened place shows it, the
+  listing doesn't get it. It needs copying into the guide's own storage.
+  Not built.
+
+**Left as it is (the owner, Dec 31, shown a sketch: "I think I'm ok with
+how it is now I think"):** when a kosher page never says who certifies its
+places (Memphis's is a shul's page), each has that question and starts
+unticked, and the admin opens each to choose the certifier. Ticked and added
+without opening, a place goes on with no certifier. The idea not built: one
+box over the list, "Who certifies the 3 ticked?". A certifier's own list
+doesn't have this: its name becomes a choice by itself.
 
 Seen, not fixed:
 - Times posted only as a picture or a PDF aren't read (B'nai Torah of
@@ -3681,6 +3704,7 @@ Roling's Bakery as 7878 Montgomery, ours 7848.
 
 ## Your ideas to come back to (gathered Dec 16)
 
+- **An opened found place as the ordinary listing (Dec 31, the owner, "not a full thought so don't need to follow this"):** "'Look at these' vs 'the other 3' is that a little confusing? Should it just be the regular listing and what it couldn't find is in 'not found' like needed or something?" An idea, not a decision. Claude's view: yes, one listing with each blank saying "Not found" and each doubt marked where it sits, in place of two lists; it would change boards E1 to E5 (Dec 24, "Fold them").
 - **The owner on the preview, Dec 30, after the three steps, and what was done.** (1) "first clicks of categories seem to not slide in. I think". **Real, older than that day's work, and not fixed: the cause is not found.** With the server slowed, a first tap on a home tile showed its category with no slide in 3 of 15 tries on the branch and 2 of 15 on main (`f7fc1ffa`), so it came in with the slide itself (PR 562), not with the shared layout; Claude first said the layout caused it, which was wrong. Then 0 of 20 on the same build, watched passively. When it happens the browser's transition runs with the move's name and nothing in it slides. Claude's guess, not shown: the screen arrives in a later piece of the server's answer than the one the move is drawn on, which a cold preview would do more. Not to be patched round; to be caught first. (2) "when they slide they don't go straight across, like it goes up and then down a tiny bit". **FIXED for a category.** Measured frame by frame: a category's own fade-in (see-through to solid, lifting 6px, 180ms) played inside the slide. One rule stops a page's fade-in while a slide named forward runs (the browser's own `:active-view-transition-type`). `e2e/slide.spec.ts` reads the page's opacity and lift through the slide: red 2 of 2 before (opacity 0), green after. A place sliding in was already steady (measured). The "down" part was not seen in the measurement. (3) The Map's sheet: "the move down feel a bit harsh I think compared to google maps". **Set aside by the owner the same day** ("let's not look at the map's sheet's move down right now ... I want to focus on real bugs"). Not looked at. (4) The Map's address had the long id (`?place=fb212e9e-…`; "instead of the name of the place like we have in category landing page. Is that on purpose?"). **BUILT:** `?place=bar-bomb-n-fb212e`, said as the place's own address says it (`src/lib/mapPlace.ts`); a link by the long id still opens its place and the address then reads the new way; an eruv's `?place=eruv:…` is unchanged. The editor's step said the long id until later the same day (below).
 - **The slide on Back is the site's own, and stays for now (the owner, Dec 30).** The owner asked what best practice is ("I just want best practice. I don't need to reinvent anything that hasn't already been done"; "I don't want to ask this question and keep getting different answers"). Claude's answer, which doesn't change unless the browser or React come to name a Back: going in slides by the browser's own feature; Back does not slide, and Next's guide says so; the slide on the site's own ‹ (`backReveal.ts`, about 60 lines, and the home's since September) is hand-made, the one thing in the page motion that is. Claude recommended taking it out. **The owner, knowing that: "let's keep it for now."** Not to be taken out, or widened, without the owner. A place rising in the Map's sheet is two keyframes of ours, also kept. Why this needed saying: it was built on Dec 29 and widened on Dec 30 before anyone checked what the platform gives for Back.
 - **The browser tests ran out of one visitor's allowance between them (found and FIXED Dec 30).** `e2e/search-lands.spec.ts` "a zman: the times page, with the time asked for picked out" failed in two of seven whole-suite runs with the page reading "Zmanim are unavailable right now". Claude first wrote that the times service hadn't answered; the test's own recording says otherwise: the site's rate limit answered **429**. Every test's browser comes from the one machine with no address of its own, so some six hundred tests shared one visitor's 120 zmanim requests a minute. Not something a visitor meets: each has their own. The tests' server now counts nothing (`RATE_LIMIT=off`, set in `playwright.config.ts`; ignored on the live site, whatever is set there; `rateLimit.test.ts`). Not changed: a visitor who is refused sees "unavailable" until they reload, with no retry.

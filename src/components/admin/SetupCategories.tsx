@@ -6,11 +6,13 @@ import { adminBase } from '@/lib/adminNav'
 import { useCommunitySlug } from '@/lib/communityContext'
 import type { PageChoice } from '@/lib/communityPages'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
-import { ADMIN_CARD, AdminBack, AdminSwitch } from './AdminUI'
+import { ADMIN_CARD, AdminBack, AdminSwitch, MakeOwnLink } from './AdminUI'
 import { useAdminApi } from './useAdminApi'
 
 // Choose your categories (board W2): each ready-made category on or off,
-// saved as it's switched, and Done, which ticks the step.
+// saved as it's switched, and Done, which ticks the step. One it hasn't got
+// is made on Site's own screen for it, under set-up's address (the owner,
+// Dec 31).
 
 export const SETUP_BUTTON =
   'w-full min-h-12 inline-flex items-center justify-center rounded-full bg-primary px-6 text-[0.9375rem] font-bold text-white cursor-pointer disabled:opacity-60 disabled:cursor-default'
@@ -76,6 +78,7 @@ export default function SetupCategories({ token }: { token: string }) {
               </li>
             ))}
           </ul>
+          <MakeOwnLink onClick={() => router.push(`${base}/setup/categories/new`)}>Make your own category</MakeOwnLink>
           <button type="button" onClick={() => void done()} disabled={saving > 0} className={SETUP_BUTTON}>
             Done
           </button>

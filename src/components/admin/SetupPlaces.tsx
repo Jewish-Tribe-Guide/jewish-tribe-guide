@@ -17,7 +17,7 @@ import { useAdminApi } from './useAdminApi'
 // community, a row for each category; one opened, its places ticked; one of
 // those opened, as To do opens a new place. Kept out of To do itself.
 
-type Found = { rows: FoundRow[]; groups: FoundGroup[]; finding: boolean }
+type Found = { rows: FoundRow[]; groups: FoundGroup[]; finding: boolean; /** It has looked, and finished. */ looked: boolean; city: string }
 
 /** While the site is still looking, what it has is asked for again. */
 const AGAIN_MS = 20_000
@@ -30,7 +30,7 @@ function useFound(token: string) {
     () =>
       api.get<Found>('/api/admin/setup/found').then(
         (r) => {
-          setFound({ rows: r.rows, groups: r.groups, finding: r.finding })
+          setFound({ rows: r.rows, groups: r.groups, finding: r.finding, looked: r.looked, city: r.city })
           setError(null)
         },
         (e) => setError(e instanceof Error ? e.message : 'Could not load what was found.'),
@@ -58,6 +58,31 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 
 const LOOKING = 'Still looking. More may be added here.'
 
+/** Whether the site is still looking, or has finished, before anything else
+ *  (the owner, Dec 31: neither was clear). */
+function Progress({ found }: { found: Found }) {
+  if (!found.finding && !found.looked) return null
+  const n = found.rows.length
+  const line = found.finding ? 'Usually under 15 minutes. You can leave and come back.' : n ? `${n} ${n === 1 ? 'place' : 'places'} found. Open each kind to add them.` : ''
+  return (
+    <div role="status" className={`flex items-start gap-3 px-4 py-3 ${ADMIN_CARD}`}>
+      {found.finding ? (
+        <span aria-hidden="true" className="mt-0.5 size-5 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-primary motion-reduce:animate-none" />
+      ) : (
+        <span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-green-700">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="white" strokeWidth="2.4">
+            <path d="M3.5 8.5l3 3 6-7" />
+          </svg>
+        </span>
+      )}
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-[0.9375rem] font-semibold text-slate-900">{`${found.finding ? 'Finding places' : 'Finished looking'}${found.city ? ` in ${found.city}` : ''}`}</span>
+        {line && <span className="text-[0.8125rem] text-slate-600">{line}</span>}
+      </span>
+    </div>
+  )
+}
+
 export default function SetupPlaces({ token }: { token: string }) {
   const base = adminBase(useCommunitySlug())
   const { found, error } = useFound(token)
@@ -69,16 +94,23 @@ export default function SetupPlaces({ token }: { token: string }) {
         !error && <p className="text-sm text-muted">Loading…</p>
       ) : (
         <>
+          <Progress found={found} />
           {found.groups.length > 0 ? (
             <Group title="Found for you">
-              {found.groups.map((g) => (
+              {found.groups.map((g) =>
+                g.count === 0 ? (
+                  <div key={g.category} className="flex min-h-[56px] flex-col justify-center gap-0.5 border-b border-slate-100 px-4 py-2.5 last:border-b-0">
+                    <span className="text-[0.9375rem] font-semibold text-slate-600">{g.label}</span>
+                    <span className="text-[0.8125rem] text-slate-600">{g.line}</span>
+                  </div>
+                ) : (
                 <AdminRow key={g.category} href={`${base}/setup/places/${encodeURIComponent(g.category)}`} name={g.label} line={g.line} aside={<b className="text-[0.9375rem] text-slate-900">{g.count}</b>} />
-              ))}
+                ),
+              )}
             </Group>
           ) : (
-            !found.finding && <AdminEmpty>Nothing left to add.</AdminEmpty>
+            <AdminEmpty>Nothing left to add.</AdminEmpty>
           )}
-          {found.finding && <p role="status" className="m-0 mx-1 text-sm text-slate-600">{found.groups.length ? LOOKING : 'Looking for places…'}</p>}
           <Group title="Not here?">
             <AdminRow
               href={`${base}/places?add=&setup=1`}

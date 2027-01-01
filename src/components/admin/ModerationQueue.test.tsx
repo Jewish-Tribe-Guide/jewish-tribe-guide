@@ -634,7 +634,7 @@ describe('ModerationQueue — an address picked from Google', () => {
 describe('ModerationQueue — Set up your guide', () => {
   const SETUP = { logo: true, admins: 2, categories: 0, places: 0 }
 
-  function renderWithSetup(setup: typeof SETUP, items: EnrichedSubmission[] = []) {
+  function renderWithSetup(setup: typeof SETUP & { finding?: boolean; looked?: boolean; found?: number; city?: string }, items: EnrichedSubmission[] = []) {
     vi.mocked(fetch).mockImplementation(async (url, init) => (init?.method === 'PATCH' ? new Response(JSON.stringify({ ok: true }), { status: 200 }) : ({ ...fakeResponse(200), url: String(url) } as Response)))
     vi.mocked(parseOkJson).mockImplementation(async (res) => (String((res as Response).url).includes('/api/admin/setup') ? { setup } : { submissions: items }))
     return renderWithProviders(<ModerationQueue session={session()} />, {
@@ -656,6 +656,20 @@ describe('ModerationQueue — Set up your guide', () => {
     expect(rows.map((r) => r.getAttribute('href')!.replace(/^.*\/admin/, ''))).toEqual(['/setup/categories', '/setup/places', '/home', '/team'])
     expect(screen.getByText('Nothing else to do.')).toBeInTheDocument()
     expect(screen.queryByText('Nothing to do')).toBeNull()
+  })
+
+  it('while places are being found it asks again, and says when it has finished', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      const setup = { ...SETUP, city: 'Memphis', finding: true, looked: false, found: 6 }
+      renderWithSetup(setup)
+      expect(await screen.findByText('Finding places in Memphis · 6 so far')).toBeInTheDocument()
+      Object.assign(setup, { finding: false, looked: true, found: 16 })
+      await vi.advanceTimersByTimeAsync(20_000)
+      expect(await screen.findByText('Finished looking · 16 found, ready to add')).toBeInTheDocument()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   // The Searches page opens from Reports, Feedback from the nav.
