@@ -26,6 +26,12 @@ function text(v: unknown): string {
   }
 }
 
+/** Waits for what was reported to be sent. For work that runs after the
+ *  answer (`after`), which the platform may freeze the moment it ends. */
+export async function sendReports(): Promise<void> {
+  await Sentry.flush(2_000).catch(() => {})
+}
+
 /** console.error, and the same to Sentry. `message` is the place and what
  *  failed ("[submissions] insert failed:"); the rest is what was caught. */
 export function reportServerError(message: string, ...caught: unknown[]): void {

@@ -11,7 +11,7 @@ import { NO_UPCOMING, timesRanOut } from '@/lib/watchPlaces'
 import type { Watch } from '@/lib/watches'
 import { whyNoLoad } from '@/lib/whyNoLoad'
 import type { Change, ReadStep, Stop } from './openedPlaceBoxes'
-import { eruvSiteWatches, troubleSince } from './todoWaiting'
+import { EMAIL_NOT_READ, eruvSiteWatches, stuckEmails, troubleSince } from './todoWaiting'
 import type { Jobs } from './useWatchJobs'
 import { day, shortUrl } from './watchText'
 
@@ -36,6 +36,7 @@ export type BrokenKind =
   | 'refuah-missing'
   | 'link'
   | 'email'
+  | 'email-read'
 
 /** A broken check's kind, from its line (placeTroubles' words, P2Words). */
 export function brokenKind(label: string): BrokenKind | null {
@@ -51,6 +52,7 @@ export function brokenKind(label: string): BrokenKind | null {
   if (label === 'Not found on Refuah') return 'refuah-missing'
   if (label === 'Link doesn’t open') return 'link'
   if (label.startsWith('Their email came')) return 'email'
+  if (label === EMAIL_NOT_READ) return 'email-read'
   return null
 }
 
@@ -294,6 +296,23 @@ export function brokenView(id: string, label: string, jobs: Jobs, now: number): 
       field: l ? { key: l.key } : 'none',
       source: { name: l ? shortUrl(l.url) : 'Its link', rest: '', failed: `doesn’t open${since(started)}`, url: l?.url ?? null, why: whyNoLoad(l?.error) },
       answers: l ? [{ label: 'Check it again', act: { kind: 'check-link', key: l.key } }] : [],
+    }
+  }
+
+  // An email that came and couldn't be read.
+  if (kind === 'email-read') {
+    const w = (shul?.newsletters ?? []).find((n) => n.active && stuckEmails(n).length > 0)
+    const address = w?.url.replace(/^mailto:/, '') ?? ''
+    return {
+      kind,
+      field: 'minyanim',
+      source: { name: address || 'Its email', rest: '', failed: w ? `came ${day(stuckEmails(w).at(-1)!.at)}, couldn’t be read` : 'couldn’t be read', url: null, why: null },
+      answers: w
+        ? [
+            { label: 'Read it again', act: { kind: 'read', steps: [{ job: 'email', address }] } },
+            { label: 'Stop reading it', act: { kind: 'stop', stops: [{ kind: 'watch', watchId: w.id, what: address }] } },
+          ]
+        : [],
     }
   }
 

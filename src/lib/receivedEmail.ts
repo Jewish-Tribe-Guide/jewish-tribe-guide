@@ -131,7 +131,7 @@ export async function latestReceivedFrom(
         if (from !== want && !(await isFromList(resend, e.id, want))) continue
         const { data: full, error: notGot } = await resend.emails.receiving.get(e.id)
         if (notGot || !full) return 'failed'
-        return toNewsletterEmail(await withOriginalHeaders(full), await attachmentOf(resend, e.id, full.attachments))
+        return { ...toNewsletterEmail(await withOriginalHeaders(full), await attachmentOf(resend, e.id, full.attachments)), receivedId: e.id }
       }
       if (!data.has_more || !data.data.length) return null
       after = data.data[data.data.length - 1].id
@@ -156,7 +156,7 @@ export async function receivedEmailById(resend: Resend, id: string): Promise<New
   try {
     const { data, error } = await resend.emails.receiving.get(id)
     if (error || !data) return null
-    return toNewsletterEmail(await withOriginalHeaders(data), await attachmentOf(resend, id, data.attachments))
+    return { ...toNewsletterEmail(await withOriginalHeaders(data), await attachmentOf(resend, id, data.attachments)), receivedId: id }
   } catch (err) {
     reportServerError('[receivedEmail] couldn’t open a received email:', err)
     return null

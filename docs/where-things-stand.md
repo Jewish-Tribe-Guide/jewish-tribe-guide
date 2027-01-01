@@ -5,7 +5,7 @@ change of Claude account (artifacts and Claude's own notes stay with the old
 account). Update it in the same commit as the work that changes it. How
 the user likes to work is in `docs/how-we-work.md`.
 
-Last updated: Dec 31, 2026.
+Last updated: Jan 1, 2027.
 
 Finished work moved out on Nov 21: every "Done …" section is in
 `docs/history.md`, in the order it was here. On Nov 22 the long sections
@@ -6804,6 +6804,19 @@ Later ideas from the same day, not now:
     reads each email once (a page is read until two readings agree). Its
     cards on live since Oct 19: 20 approved, 16 turned down; the reasons
     weren't gone through.
+    **Jan 1: two more were lost, with the webhook on.** Mekor Habracha's
+    and the Shtiebel's emails of Dec 31 reached the guide (Resend's log:
+    `"status":"reading"`), neither was read, and the check said "No
+    newsletter from them since Dec 4". BZBI's, Kol Tzedek's and Society
+    Hill's that week were read. **What stopped the two reads is not
+    known:** the AI reads of five older emails of theirs took 4 to 26
+    seconds here with no failure; their own two emails, attachments and
+    the save weren't tried. **Built Jan 1** (`claude/email-read-retry`):
+    an email is kept as not read until it is, retried hourly in a job of
+    its own, and the error says the step it stopped on (`docs/watches.md`).
+    **Yours:** Read now on both shuls for the two already lost, which
+    have no mark to retry by. If a read stops again, the watch's error
+    names where: that is the cause still to fix.
 112. **A newsletter whose dates don't match its days** (found Dec 3,
     the Shtiebel's "Shabbat VaYeishev 5787" email, To do #1427). The
     cause was ours, fixed Dec 4: we read an email's plain-text copy, and

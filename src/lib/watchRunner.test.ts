@@ -58,6 +58,14 @@ describe('runWatch: a newsletter', () => {
     expect(await runWatch({ ...sender, pageChangedAt: '2026-11-13T00:00:00Z', lastFiled: 2 }, undefined, now)).toEqual({ ok: true, filed: 2 })
   })
 
+  // Jan 1: Mekor's email of Dec 31 had come and its read had stopped
+  // partway; the check said "No newsletter from them since Dec 4".
+  it('says an email came and wasn’t read, not that none came', async () => {
+    const unreadEmails = [{ messageId: 'a', receivedId: 'em', subject: 'Shabbos', at: '2026-11-18T00:00:00Z', tries: 2, triedAt: '2026-11-18T01:00:00Z', error: 'Took too long reading its words' }]
+    const lastCheck = { at: 'x', what: 'times' as const, from: null, result: 'nothing' as const, read: [], differences: [], queue: null, unreadEmails }
+    expect(await runWatch({ ...sender, pageChangedAt: '2026-10-15T00:00:00Z', lastCheck }, undefined, now)).toEqual({ ok: false, error: 'An email came Nov 18 but wasn’t read: Took too long reading its words' })
+  })
+
   it('fails once it has gone a month without one, so the admin is told', async () => {
     expect(await runWatch({ ...sender, pageChangedAt: '2026-10-15T00:00:00Z' }, undefined, now)).toEqual({ ok: false, error: 'No newsletter from them since Oct 15' })
     expect(await runWatch({ ...sender, pageChangedAt: null }, undefined, now)).toEqual({ ok: false, error: 'No newsletter from them since it was linked, Oct 1' })

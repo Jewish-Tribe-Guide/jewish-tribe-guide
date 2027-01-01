@@ -73,6 +73,8 @@ export type ReadStep =
   | { job: 'watch'; watchId: string }
   | { job: 'eruv'; id: string }
   | { job: 'eruv-site'; id: string }
+  /** A newsletter's latest email. */
+  | { job: 'email'; address: string }
 
 /** What Add a source takes: a page, or for a shul a newsletter's email too. */
 export type AddSource = { job: 'hours' | 'times' | 'dishes' | 'eruv'; email: boolean; label: string }

@@ -11,6 +11,7 @@ data back is in `docs/backups.md`.
 | The whole site is down | UptimeRobot, every 5 minutes, on `/philly` | Email to the Jewish Tribe Guide Gmail |
 | A nightly job fails or doesn't run | The nightly email (09:45 UTC) lists every job's run | The nightly email |
 | Resend stops handing the guide its email (its webhook switched off), or a newsletter misses two weeks | Each newsletter's nightly check fails and says which (`receivingSwitchedOff`, `quietError`; Dec 28, after 18 days unseen) | The nightly email |
+| A newsletter came and couldn't be read | Retried hourly, 4 tries (`/api/cron/retry-emails`, Jan 1); its nightly check says it came and why it wasn't read; each failure goes to Sentry (`[inbound/email]`, `[retry-emails]`). If the retry job itself stops, the nightly check still names the email | The nightly email; To do once the tries are spent |
 | A new community's finder is cut off (`/api/cron/find-places`) | The nightly watches run takes it up again; one place failing goes to Sentry (`[city-finder]`) | `npm run sentry:check` |
 | Friday's hourly Shabbos re-read fails | Sentry (`[shabbos-times]`); it isn't in the nightly email's job list | `npm run sentry:check` |
 | The nightly email itself doesn't run | Sentry cron monitor `job-nightly-email` | Email from Sentry |

@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   keepNewSender: vi.fn(),
   sendForwardedEmail: vi.fn(),
   reportServerError: vi.fn(),
+  sendReports: vi.fn(),
   after: vi.fn(),
 }))
 vi.mock('next/server', () => ({ after: m.after }))
@@ -30,7 +31,7 @@ vi.mock('@/lib/communityStore', () => ({ listCommunities: m.listCommunities }))
 vi.mock('@/lib/eruvEmailRun', () => ({ receiveEruvEmail: m.receiveEruvEmail }))
 vi.mock('@/lib/newsletterRun', () => ({ receiveNewsletter: m.receiveNewsletter, keepNewSender: m.keepNewSender }))
 vi.mock('@/lib/email', () => ({ sendForwardedEmail: m.sendForwardedEmail }))
-vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError }))
+vi.mock('@/lib/serverError', () => ({ reportServerError: m.reportServerError, sendReports: m.sendReports }))
 
 const { POST } = await import('./route')
 
@@ -271,13 +272,16 @@ describe('POST /api/inbound/email', () => {
       // The read is kept going past the answer, not dropped: what the
       // platform waits on ends only when the read does.
       expect(m.after).toHaveBeenCalledTimes(1)
-      const kept = (m.after.mock.calls[0][0] as () => Promise<Response>)()
+      const kept = (m.after.mock.calls[0][0] as () => Promise<void>)()
       let done = false
       void kept.then(() => (done = true))
       await vi.advanceTimersByTimeAsync(60_000)
       expect(done).toBe(false)
       finish({ status: 'read', filed: 2 })
-      expect(await (await kept).json()).toMatchObject({ status: 'read', filed: 2 })
+      await kept
+      expect(done).toBe(true)
+      // And for its errors to reach Sentry (Jan 1).
+      expect(m.sendReports).toHaveBeenCalledOnce()
       expect(m.reportServerError).not.toHaveBeenCalled()
       expect(m.sendForwardedEmail).not.toHaveBeenCalled()
     })

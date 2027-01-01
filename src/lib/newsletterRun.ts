@@ -33,6 +33,7 @@ import { listEruvimForAdmin, updateEruv } from '@/lib/eruvStore'
 import { receiveEruvEmail, type EruvEmailResult } from '@/lib/eruvEmailRun'
 import { afterRun, type Watch, type WatchCheck } from '@/lib/watches'
 import type { ResourceSubmission, SubmissionRow } from '@/types'
+import { changedUnread, doneReading, EMAIL_READ_LIMIT_MS, startedReading, type UnreadEmail } from '@/lib/unreadEmail'
 import {
   isEventsOnlyNewsletter,
   isIgnoredSender,
@@ -131,7 +132,9 @@ async function keepAttachment(a: NonNullable<NewsletterEmail['attachment']>): Pr
  * the same one sent again files nothing.
  *
  * A reader that fails (the AI down) throws, with nothing filed, and the
- * watch records the failure.
+ * watch records the failure. The email is kept on the watch as not read
+ * from before its read starts (unreadEmail.ts), so one cut off partway,
+ * with nobody left to record it, is known too and read again.
  *
  * `tellAdmins` emails the admins each suggestion as it's filed, as a
  * person's suggestion is (Dec 3): a newsletter arrives on its own, so it
@@ -174,27 +177,66 @@ export async function receiveNewsletter(
   const hash = emailHash(email.messageId)
   if (watch.pageHash === hash) return { status: 'already' }
 
+  await saveUnread(community, watch, (list) => startedReading(list, email, now))
+  const progress: Progress = { step: 'opening the guide’s listings', stopped: false, filed: 0, filing: () => saveUnread(community, watch, (list) => changedUnread(list, email.messageId, { filing: true })) }
   try {
-    const rows = await readAndFile(community, watch, email, {
-      apiKey,
-      communityName,
-      where,
-    })
+    const rows = await withinLimit(progress, readAndFile(community, watch, email, { apiKey, communityName, where }, progress))
     const filed = rows.length
     const { update } = afterRun(watch, { ok: true, filed }, now)
-    await updateWatch(community, watch.id, {
+    // An older email, read again after a newer one was, leaves the newer as
+    // the last that came.
+    const older = !!email.date && !!watch.pageChangedAt && Date.parse(email.date) < Date.parse(watch.pageChangedAt)
+    await saveUnread(community, watch, (list) => doneReading(list, email), {
       ...update,
-      pageHash: hash,
-      pageChangedAt: email.date ?? now,
+      ...(older ? {} : { pageHash: hash, pageChangedAt: email.date ?? now }),
     })
     if (tellAdmins) for (const row of rows) await sendSubmissionNotification(row).catch((err) => reportServerError('[newsletter] admin notification failed:', err))
     return { status: 'read', filed }
   } catch (err) {
-    const error = `Couldn’t read “${email.subject.slice(0, 80)}”: ${err instanceof Error ? err.message : String(err)}`
-    const { update } = afterRun(watch, { ok: false, error }, now)
-    await updateWatch(community, watch.id, update).catch(() => {})
+    const why = err instanceof Error ? err.message : String(err)
+    const { update } = afterRun(watch, { ok: false, error: `Couldn’t read “${email.subject.slice(0, 80)}”: ${why}` }, now)
+    // Nothing filed and the read over: it can be read again from the start.
+    const again = !progress.filed && !progress.stopped ? { filing: undefined } : {}
+    await saveUnread(community, watch, (list) => changedUnread(list, email.messageId, { error: why, ...again }), update).catch((e) => reportServerError('[newsletter] couldn’t record a failed read:', e))
     throw err
   }
+}
+
+/** Where a read is, for saying what stopped it. */
+type Progress = {
+  step: string
+  /** Out of time: it must file nothing from here on. */
+  stopped: boolean
+  filed: number
+  /** Called just before the first suggestion is filed. */
+  filing: () => Promise<void>
+}
+
+/** The read, or an error naming the step it was on when its time ran out. */
+async function withinLimit<T>(progress: Progress, read: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      progress.stopped = true
+      reject(new Error(`Took too long ${progress.step}`))
+    }, EMAIL_READ_LIMIT_MS)
+  })
+  try {
+    return await Promise.race([read, late])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** Changes the watch's unread emails, with `patch`, from the watch as it is
+ *  now: another of its emails may have come since this one's read began. */
+export async function saveUnread(community: string, watch: Watch, change: (list: UnreadEmail[] | undefined) => UnreadEmail[], patch: Partial<Watch> = {}): Promise<void> {
+  const before = ((await getWatchByUrl(community, watch.url)) ?? watch).lastCheck
+  const unread = change(before?.unreadEmails)
+  const rest: WatchCheck = { ...(before ?? { at: new Date().toISOString(), what: 'times', from: null, result: 'nothing', read: [], differences: [], queue: null }) }
+  delete rest.unreadEmails
+  const lastCheck = unread.length ? { ...rest, unreadEmails: unread } : before && (rest.email || rest.answered) ? rest : null
+  await updateWatch(community, watch.id, { ...patch, lastCheck })
 }
 
 /** What a waiting sender's watch keeps: its latest email, for the card. */
@@ -287,6 +329,7 @@ async function readAndFile(
   watch: Watch,
   email: NewsletterEmail,
   { apiKey, communityName, where }: { apiKey: string; communityName: string; where: CommunityPlace },
+  progress: Progress,
 ): Promise<SubmissionRow[]> {
   const [listings, categories] = await Promise.all([listApprovedResources(community, { withHidden: true }), listCategories(community)])
   const live = categories.filter((c) => c.active !== false)
@@ -309,6 +352,7 @@ async function readAndFile(
   // A minyan it says is at another shul the guide already has (Mekor's
   // "Mincha at … Mikveh Israel") is that shul's, not this one's.
   const guide = async () => listings
+  progress.step = 'reading its words'
   const [fromText, fromFile, others] = await Promise.all([
     shul && key && text.length >= 10 ? readShulText(shul, key, { text }, apiKey, { where, sentAt, others: guide }) : null,
     shul && key && fileSource ? readShulText(shul, key, fileSource, apiKey, { where, sentAt, others: guide }) : null,
@@ -321,6 +365,8 @@ async function readAndFile(
         })
       : null,
   ])
+
+  progress.step = 'working out what it changes'
 
   const from = `${shul?.name ?? (watch.label || senderAddress(email.from) || 'This sender')}’s newsletter`
   const when = email.date ? ` (${new Date(email.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })})` : ''
@@ -421,12 +467,19 @@ async function readAndFile(
   const creates = eventsCtx ? eventFilings(events, eventsCtx).flatMap((f) => ('filed' in f ? [f.filed] : [])) : []
 
   const rows: SubmissionRow[] = []
+  // Out of time already, and said so: it will be read again.
+  if (progress.stopped) throw new Error('Out of time')
+  if (creates.length || filings.length) {
+    progress.step = 'filing what it found'
+    await progress.filing()
+  }
   for (const c of creates) {
     rows.push(await submitListingCreate(
       community,
       Object.assign({}, c.submission, { source: sourceFor(''), submittedBy: { name: NEWSLETTER_WATCH_NAME } }),
       [heading, 'A new event.', c.note].join('\n\n'),
     ))
+    progress.filed++
   }
   for (const f of filings) {
     rows.push(await submitListingUpdate(
@@ -438,6 +491,7 @@ async function readAndFile(
       [heading, f.lines.join('\n')].join('\n\n'),
       { name: NEWSLETTER_WATCH_NAME },
     ))
+    progress.filed++
   }
   return rows
 }

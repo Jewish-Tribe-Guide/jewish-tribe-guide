@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { makeCategory, makeListing } from '@/test/providerFixtures'
 import { NEWSLETTER_EVENTS_ONLY_CREATOR, NEWSLETTER_IGNORED_CREATOR, NEWSLETTER_NO_EVENTS_CREATOR, NEWSLETTER_WATCH_CREATOR, NEWSLETTER_WATCH_NAME } from './newsletter'
 import type { Watch } from './watches'
+import { EMAIL_READ_LIMIT_MS } from './unreadEmail'
 
 // A shul's newsletter, received: who it's from, what it changes, and what
 // the watch remembers of it. The AI reader, the calendar and the other
@@ -391,9 +392,77 @@ describe('receiveNewsletter: what it changes', () => {
     m.readMessage.mockRejectedValue(new Error('Message reader: 500'))
     await expect(receiveNewsletter('philly', email, opts)).rejects.toThrow('Message reader: 500')
     expect(m.submitListingUpdate).not.toHaveBeenCalled()
-    const patch = m.updateWatch.mock.calls[0][2]
+    const patch = m.updateWatch.mock.calls.at(-1)![2]
     expect(patch).toMatchObject({ failingSince: opts.now, lastError: expect.stringContaining('This Shabbos at Mekor') })
     expect(patch.pageHash).toBeUndefined()
+  })
+})
+
+// Jan 1: Mekor Habracha's and the Shtiebel's emails both came on Dec 31,
+// both reads stopped partway, and nothing on the watch said one had come.
+describe('an email is kept as not read until it is', () => {
+  let row: Watch
+  const unread = () => row.lastCheck?.unreadEmails ?? []
+  beforeEach(() => {
+    row = { ...watch }
+    m.getWatchByUrl.mockImplementation(async () => row)
+    m.updateWatch.mockImplementation(async (_c: string, _id: string, patch: Partial<Watch>) => void (row = { ...row, ...patch }))
+  })
+  const came = { ...email, receivedId: 'em_9' }
+
+  it('is on the watch before the read starts, so a read cut off leaves it there', async () => {
+    let during: unknown
+    m.readRegular.mockImplementation(async () => ((during = unread()), shabbos))
+    await receiveNewsletter('philly', came, opts)
+    expect(during).toEqual([expect.objectContaining({ messageId: 'gmail-123', receivedId: 'em_9', at: email.date, tries: 1, error: null })])
+    expect(unread()).toEqual([])
+    expect(row.pageHash).toBe(emailHash('gmail-123'))
+  })
+
+  it('keeps why a read failed, and can be read again', async () => {
+    m.readMessage.mockRejectedValueOnce(new Error('Message reader: 500'))
+    await expect(receiveNewsletter('philly', came, opts)).rejects.toThrow()
+    expect(unread()).toMatchObject([{ error: 'Message reader: 500', tries: 1 }])
+    expect(await receiveNewsletter('philly', came, opts)).toEqual({ status: 'read', filed: 1 })
+    expect(unread()).toEqual([])
+    expect(row.lastError).toBeNull()
+  })
+
+  it('stops a read that never ends, says what it was doing, and files nothing if it ends later', async () => {
+    vi.useFakeTimers()
+    let finish: (r: typeof shabbos) => void = () => {}
+    m.readRegular.mockReturnValue(new Promise((done) => (finish = done)))
+    const failed = expect(receiveNewsletter('philly', came, opts)).rejects.toThrow('Took too long reading its words')
+    await vi.advanceTimersByTimeAsync(EMAIL_READ_LIMIT_MS)
+    await failed
+    finish(shabbos)
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(m.submitListingUpdate).not.toHaveBeenCalled()
+    expect(unread()).toMatchObject([{ error: 'Took too long reading its words' }])
+  })
+
+  it('is marked before anything is filed, so it isn’t filed twice by a retry', async () => {
+    let during: unknown
+    m.submitListingUpdate.mockImplementation(async () => ((during = unread()[0].filing), { id: 'sub' }))
+    await receiveNewsletter('philly', came, opts)
+    expect(during).toBe(true)
+  })
+
+  it('an older one read late leaves the newer as the last that came', async () => {
+    row = { ...row, pageHash: 'newer', pageChangedAt: '2026-10-12T00:00:00.000Z' }
+    await receiveNewsletter('philly', came, opts)
+    expect(row).toMatchObject({ pageHash: 'newer', pageChangedAt: '2026-10-12T00:00:00.000Z' })
+    expect(unread()).toEqual([])
+  })
+
+  it('keeps another of its emails that came while this one was read', async () => {
+    const other = { messageId: 'b', receivedId: 'em_b', subject: 'B', at: '2026-10-11T13:30:00.000Z', tries: 1, triedAt: NOW, error: null }
+    m.readRegular.mockImplementation(async () => {
+      row = { ...row, lastCheck: { ...row.lastCheck!, unreadEmails: [...unread(), other] } }
+      return shabbos
+    })
+    await receiveNewsletter('philly', came, opts)
+    expect(unread()).toEqual([other])
   })
 })
 

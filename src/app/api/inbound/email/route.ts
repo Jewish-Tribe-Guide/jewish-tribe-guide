@@ -1,6 +1,6 @@
 import { Resend } from 'resend'
 import { after } from 'next/server'
-import { reportServerError } from '@/lib/serverError'
+import { reportServerError, sendReports } from '@/lib/serverError'
 import { listCommunities } from '@/lib/communityStore'
 import { receiveEruvEmail } from '@/lib/eruvEmailRun'
 import { keepNewSender, receiveNewsletter } from '@/lib/newsletterRun'
@@ -39,9 +39,10 @@ import { attachmentOf, withOriginalHeaders } from '@/lib/receivedEmail'
 // which nothing here noticed for two weeks. So an email that isn't done
 // with inside ANSWER_WITHIN_MS is answered 200 "reading" and finished
 // afterwards (`after`), inside the route's own limit. Resend doesn't send
-// that one again, so if its read then fails, nothing reads it: the
-// sender's next email is the next read (the nightly run read it for a
-// day, Dec 28, and was held to its limit by those reads; tracker 122).
+// that one again, so a newsletter is kept as not read until its read is
+// done (unreadEmail.ts), and /api/cron/retry-emails reads again one whose
+// read failed or was cut off (Jan 1; the nightly run did it for a day,
+// Dec 28, and was held to its limit by those reads; tracker 122).
 
 export const maxDuration = 300
 
@@ -87,7 +88,10 @@ export async function POST(request: Request) {
     reportServerError('[inbound/email] failed:', err)
     return Response.json({ ok: false, error: 'Couldn’t take it in.' }, { status: 500 })
   })
-  after(() => taking)
+  after(async () => {
+    await taking
+    await sendReports()
+  })
   let waited: ReturnType<typeof setTimeout> | undefined
   const answer = await Promise.race([taking, new Promise<null>((done) => (waited = setTimeout(() => done(null), ANSWER_WITHIN_MS)))])
   clearTimeout(waited)

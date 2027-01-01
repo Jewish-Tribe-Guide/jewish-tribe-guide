@@ -12,6 +12,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { SenderEmail } from './newsletter'
+import type { UnreadEmail } from './unreadEmail'
 import type { PartGiven } from './timesParts'
 import type { SourceRead } from './shulTimes'
 import type { Readings } from './readingMemo'
@@ -124,6 +125,9 @@ export type WatchCheck = {
   /** A newsletter sender waiting to be told whose it is: its latest email,
    *  for its To do card (newsletter.ts, board N1). */
   email?: SenderEmail
+  /** A linked newsletter's emails that came and aren't read yet
+   *  (unreadEmail.ts). */
+  unreadEmails?: UnreadEmail[]
 }
 
 export type ListRead = { updated: string | null; entries: unknown[] }

@@ -74,6 +74,14 @@ describe('notBeingRead (Todo10, EmailTodo12)', () => {
     expect(notBeingRead(jobs({ times: { places: [shul({ newsletters: [letter('2026-10-20T00:00:00Z')] })] } as never }), NOW)).toEqual([])
   })
 
+  // Jan 1: one that came and couldn't be read isn't one that never came.
+  it('says an email couldn’t be read once it won’t be tried again, and isn’t quiet while it will', () => {
+    const at = '2026-10-25T00:00:00Z'
+    const withUnread = (tries: number) => shul({ newsletters: [{ ...letter('2026-10-01T00:00:00Z'), lastCheck: { unreadEmails: [{ messageId: 'a', receivedId: 'em', subject: 's', at, tries, triedAt: at, error: 'x' }] } }] })
+    expect(notBeingRead(jobs({ times: { places: [withUnread(4)] } as never }), NOW)).toEqual([{ id: 's', name: 'Bnai Abraham', line: 'Their email couldn’t be read', since: [at] }])
+    expect(notBeingRead(jobs({ times: { places: [withUnread(1)] } as never }), NOW)).toEqual([])
+  })
+
   it('a job turned off isn’t reported', () => {
     expect(notBeingRead(jobs({ runs: { kinds: [], off: ['newsletters'] } as never, times: { places: [shul()] } as never }), NOW)).toEqual([])
   })
