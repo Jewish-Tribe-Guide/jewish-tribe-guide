@@ -13,6 +13,7 @@ import { useSayWhy } from './useSayWhy'
 import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
 import { checkLine, lookId, rowChecks, RowNote } from './DraftLook'
 import { readDraft } from '@/lib/placeDraft'
+import { readSchedules, schedulesKey } from '@/lib/schedules'
 import { editorRows, type EditorValues } from '@/lib/editorRows'
 import { alreadyListedLine, alreadyListedOf, alsoWaitingOf, eventPageLine, eventSubline } from '@/lib/eventsTodo'
 
@@ -114,6 +115,7 @@ export default function TodoNewPlace({
 // As the editor first held it, so only the admin's own change answers one.
   const [startValues] = useState(values)
   const checks = drafted ? rowChecks(drafted, rows, startValues, values, settled) : null
+  const datedTimes = category.detailFields.some((f) => f.type === 'minyanim' && readSchedules(draft.details[schedulesKey(f.key)]).some((p) => p.kind === 'week'))
   const toCheck = checks ? [...checks.values()].filter((c) => c.asks.length).length : 0
 
   const sending = busy || edit.sending
@@ -178,7 +180,9 @@ export default function TodoNewPlace({
         reopen={reopen}
         hosted={{ onControl }}
         splitContact
-        rowCheck={checks ? (r, empty) => checkLine(checks.get(r.id), r, empty) : undefined}
+        // A shul whose site posts each week's times has times: its usual
+        // ones are not on it yet, not missing.
+        rowCheck={checks ? (r, empty) => (empty && r.kind === 'minyans' && datedTimes ? null : checkLine(checks.get(r.id), r, empty)) : undefined}
         rowNote={
           drafted
             ? (r, close) => (

@@ -1,6 +1,6 @@
 import type { Minyan } from './davening'
 import { DAY_KEYS } from './hours'
-import { dateText, datesOf, firstCovering, weekPostRows, withWeekRows, type SpecialSchedule } from './schedules'
+import { dateText, datesOf, fridayPart, weekPostOf, weekPostRows, withWeekRows, type SpecialSchedule } from './schedules'
 
 // ── This week's schedule, added in Edit listing (agreed Oct 23) ─────────────
 // Drawing SwWk3BLEYTtVu2k3w2UJ5s v3. Any shul's Edit listing has a "This
@@ -66,7 +66,7 @@ function weekPostsFor(schedules: readonly SpecialSchedule[], w: EditWeek): Speci
 
 /**
  * The rows the row's list shows: every time the box shows in the week, from
- * whichever post gives it that day (firstCovering, as the box does). Two
+ * whichever post gives it that day (weekPostOf, as the box does). Two
  * posts can cover one week: Mekor's "Times for Nov 8 – Nov 13" from a person
  * and "Times for Nov 14" off their website, whose Shabbos 9:15 the Edit
  * never listed (the user, Nov 10: "I couldn't find that minyan time").
@@ -75,10 +75,9 @@ export function weekRowsFor(schedules: readonly SpecialSchedule[], w: EditWeek):
   const posts = weekPostsFor(schedules, w)
   if (posts.length <= 1) return posts[0] ? weekPostRows(posts[0], w) : []
   const dates = datesOf(w)
-  const winner = new Map(dates.map((d) => [d, firstCovering(posts.filter((s) => s.from <= d && s.to >= d))]))
   const dateOf = (on: string) => (/^\d{4}-/.test(on) ? on : dates[DAY_KEYS.indexOf(on as (typeof DAY_KEYS)[number])])
   return posts.flatMap((post) =>
-    weekPostRows({ ...post, minyanim: post.minyanim.map((m) => ({ ...m, on: m.on.filter((on) => winner.get(dateOf(on)) === post) })) }, w),
+    weekPostRows({ ...post, minyanim: post.minyanim.map((m) => ({ ...m, on: m.on.filter((on) => weekPostOf(posts, dateOf(on), m) === post) })) }, w),
   )
 }
 
@@ -106,7 +105,7 @@ export function withWeekTimes(
   if (post && sameRows(weekRowsFor(schedules, w), rows)) return [...schedules]
   // The week's times all go in the one post; another post covering the week
   // gives its days in it up, and goes when it has nothing left.
-  if (post) return withWeekRows(withoutWeek(schedules, post, w), post.id, rows, w)
+  if (post) return speakingFor(withWeekRows(withoutWeek(schedules, post, w), post.id, rows, w), post.id, weekPostsFor(schedules, w))
   if (rows.length === 0) return [...schedules]
   return withWeekRows([...schedules, newWeek(w, id, now)], id, rows, w)
 }
@@ -119,6 +118,20 @@ export function withNoMinyan(schedules: readonly SpecialSchedule[], w: EditWeek,
   // One running past the week keeps its other dates; this week goes on its own.
   if (post.from < w.from || post.to > w.to) return [...withWeekRows(schedules, post.id, [], w), { ...newWeek(w, id, now), whole: true }]
   return schedules.map((s) => (s.id === post.id ? { ...s, minyanim: [], whole: true as const } : s))
+}
+
+/** The post that took the week's times in speaks for the parts they were
+ *  in, its own and the others': a Friday morning in a post for Shabbos
+ *  alone isn't shown. It's whole only if each of them was. */
+function speakingFor(schedules: readonly SpecialSchedule[], id: string, from: readonly SpecialSchedule[]): SpecialSchedule[] {
+  return schedules.map((s) => {
+    if (s.id !== id || !s.parts) return s
+    const { parts: _parts, whole, ...rest } = s
+    void _parts
+    const friday = s.minyanim.flatMap((m) => m.on.flatMap((d) => (/^\d{4}-/.test(d) ? (fridayPart(d, m) ?? []) : [])))
+    const parts = from.every((p) => p.parts) ? [...new Set([...from.flatMap((p) => p.parts!), ...friday])] : null
+    return { ...rest, ...(whole && from.every((p) => p.whole) ? { whole } : {}), ...(parts ? { parts } : {}) }
+  })
 }
 
 /** The other week posts covering the week, with nothing in it left. */
