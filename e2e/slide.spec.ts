@@ -95,6 +95,8 @@ for (const from of ['a tile', 'a Right now row'] as const) {
 
 test('a computer’s pages don’t slide', { tag: '@desktop' }, async ({ page }) => {
   await watch(page)
+  // On a Friday the home has no such row (Jan 1, a Friday: this failed in CI).
+  await onDay(page, 'tuesday')
   const community = await defaultCommunity(page)
   await page.goto(`/${community}`)
   await ready(page)
