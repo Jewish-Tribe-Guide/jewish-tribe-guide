@@ -52,7 +52,7 @@ describe('a list given: each place on it, drafted', () => {
     await draftList(list, base, r, { ...forever, file: async (d) => void filed.push(d) })
     const [bakery, grill] = ['Made-up Bakery', 'Made-up Grill'].map((n) => filed.find((d) => d.name === n)!)
     expect(bakery.details.kosherCert).toBeUndefined()
-    expect(bakery.draft.look).toContainEqual(expect.objectContaining({ key: 'kosherCert', kind: 'doubt', why: 'Its list doesn’t say who certifies it' }))
+    expect(bakery.draft.look).toContainEqual(expect.objectContaining({ key: 'kosherCert', kind: 'doubt', why: 'Who certifies it? Its list doesn’t say' }))
     expect(bakery.source.from).toBe('A list you gave')
     expect(grill.details.kosherCert).toBe('Made-up Vaad')
   })
@@ -78,7 +78,7 @@ describe('a list given: each place on it, drafted', () => {
     const filed: DraftSubmission[] = []
     await draftList({ ...list, who: 'Another Vaad' }, base, reach([g('1', 'Made-up Bakery')], [{ name: 'Made-up Bakery' }]), { ...forever, file: async (d) => void filed.push(d) })
     expect(filed[0].details.kosherCert).toBeUndefined()
-    expect(filed[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'On Another Vaad’s list, which isn’t one of this page’s choices', kind: 'doubt' })
+    expect(filed[0].draft.look).toContainEqual({ key: 'kosherCert', label: 'Kosher Certification', why: 'Who certifies it? It’s on Another Vaad’s list', kind: 'doubt' })
   })
 
   // Washington, Dec 26: a charity's bakery and its café, each on Maps at its own address, share a website.
@@ -139,7 +139,7 @@ describe('a list given: each place on it, drafted', () => {
     expect(count.notFoundNames).toEqual(['Smoked on Oak BBQ'])
     const asks = Object.fromEntries(filed.map((d) => [d.name, d.draft.look.filter((l) => l.key === 'place').map((l) => l.why)]))
     expect(asks).toEqual({
-      'Made-up Grill': ['Its list gives only a name, “Made-up Grill”. Is this the place?'],
+      'Made-up Grill': ['Is this the right “Made-up Grill”?'],
       'Made-up Deli': [],
       'Made-up Cafe': ['Its list gives another phone, 215-555-0199. Is this the place?'],
       'Made-up Pizza': [],

@@ -36,6 +36,11 @@ describe('findLogo', () => {
     expect(findLogo('<script type="application/ld+json">{not json</script>', page)).toBeNull()
   })
 
+  // A Memphis shul's home-screen icon was a stock photo of a book, and would have gone on as its photo (Jan 1).
+  it('a stock photo is nobody’s logo', () => {
+    expect(findLogo('<link rel="apple-touch-icon" href="/2022/05/cropped-pexels-someone-4034447-180x180.jpg">', page)).toBeNull()
+  })
+
   it('else the home-screen icon, the largest; a share picture only last, and unsure unless it is named a logo', () => {
     expect(findLogo('<link rel="apple-touch-icon" sizes="76x76" href="/i76.png"><link rel="apple-touch-icon" sizes="180x180" href="/i180.png">', page)).toEqual({ url: 'https://www.shul.example/i180.png', how: 'touch-icon', sure: true })
     expect(findLogo('<meta property="og:image" content="https://www.shul.example/building.jpg">', page)).toEqual({ url: 'https://www.shul.example/building.jpg', how: 'share-picture', sure: false })

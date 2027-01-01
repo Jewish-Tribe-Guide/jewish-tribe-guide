@@ -8,11 +8,10 @@ import type { PlaceDraft } from '@/lib/placeDraft'
 import { renderWithProviders } from '@/test/renderWithProviders'
 import { mockRouter } from '@/test/nextNavigationMock'
 import TodoNewPlace from './TodoNewPlace'
-import { fineNow, lookNow, lookValue } from './DraftLook'
 
-// A place the site drafted itself, on To do (boards E1, E2, E4): whether
-// there's anything to look at comes first, each thing with why; the rest
-// is folded until asked for. Made-up places only.
+// A place the site drafted itself, opened: one listing, each thing to check
+// in the row it is about, a blank "Not found" in its place (the owner, Dec
+// 31; two lists over a folded listing before). Made-up places only.
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -60,69 +59,84 @@ const filed = (draft: PlaceDraft | undefined, details: Record<string, unknown> =
 const show = (s: EnrichedSubmission) =>
   renderWithProviders(<TodoNewPlace submission={s} category={shuls} name="Made-up Shul" position={{ at: 0, total: 1, back: () => {} }} switches={null} token="t" onModerate={() => {}} onUpdated={() => {}} onEditing={() => {}} />)
 
-describe('a drafted place on To do', () => {
-  it('with nothing to look at: says so, and shows the listing', () => {
+const text = (id: string) => screen.getByTestId(id).textContent
+const sub = () => (screen.queryAllByText(/to check/)[0] ?? null)
+
+describe('a drafted place, opened', () => {
+  it('with nothing to check: the listing, and nothing over it', () => {
     show(filed(clear, { nusach: 'Ashkenaz' }))
-    const head = screen.getByTestId('draft-headline')
-    expect(head.textContent).toBe('Nothing to look at5 facts · from its site and Google')
-    expect(head.dataset.clear).toBe('true')
-    expect(screen.queryByTestId('draft-look')).toBeNull()
-    expect(screen.queryByTestId('draft-rest')).toBeNull()
-    expect(screen.getByTestId('draft-listing').className).not.toContain('hidden')
+    expect(screen.getByTestId('editor-list')).toBeVisible()
+    expect(sub()).toBeNull()
+    expect(screen.queryByText('Not found')).toBeNull()
+    expect(document.querySelector('[data-ask]')).toBeNull()
+  })
+
+  it('what to check is in its own row, a blank is “Not found” in its place, and only the first is counted', () => {
+    show(filed(toLook))
+    expect(sub()!.textContent).toContain('New place · Synagogue · 1 to check')
+    const asks = [...document.querySelectorAll('[data-ask]')]
+    expect(asks.map((r) => r.textContent)).toEqual(['DenominationOrthodoxOne reading of two saw it'])
+    expect(text('editor-row-field:nusach')).toBe('NusachNot found')
+    expect(screen.queryByText('Look at these')).toBeNull()
+    // The whole listing, not folded.
+    expect(screen.getByText('12 Elm St, Made-up City, PA')).toBeVisible()
+  })
+
+  it('opened: why, the words it was read from, and “It’s right” answers it', async () => {
+    show(filed(toLook))
+    await userEvent.click(screen.getByTestId('editor-row-field:denomination'))
+    const note = screen.getByTestId('draft-note')
+    expect(note.textContent).toContain('One reading of two saw it')
+    expect(note.textContent).toContain('“a warm Orthodox shul”')
+    expect(within(note).getByRole('link', { name: 'See it on the page' }).getAttribute('href')).toBe('https://madeupshul.example/about')
+    await userEvent.click(within(note).getByRole('button', { name: 'It’s right' }))
+    expect(screen.queryByTestId('draft-note')).toBeNull()
+    expect(sub()).toBeNull()
+    expect(text('editor-row-field:denomination')).toBe('DenominationOrthodox')
+  })
+
+  it('changing what it asks about answers it too, and a blank filled is found', async () => {
+    show(filed(toLook))
+    await userEvent.click(screen.getByTestId('editor-row-field:denomination'))
+    await userEvent.click(within(screen.getByTestId('editor-open-field:denomination')).getByRole('button', { name: 'Conservative' }))
+    expect(sub()).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    await userEvent.click(screen.getByTestId('editor-row-field:nusach'))
+    expect(screen.getByTestId('draft-note').textContent).toBe('Its site doesn’t say')
+    await userEvent.click(within(screen.getByTestId('editor-open-field:nusach')).getByRole('button', { name: 'Sefard' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Done' }))
+    expect(text('editor-row-field:nusach')).toBe('NusachSefard')
+  })
+
+  it('whether it’s the right place is asked by its address; whether it belongs, by its name', async () => {
+    show(filed({ ...clear, look: [{ key: 'place', label: 'Google Maps', why: 'Is this the right “Made-up”?', kind: 'doubt' }, { key: 'kind', label: 'Not a shul?', why: 'It calls itself Messianic', kind: 'doubt' }] }, { nusach: 'Ashkenaz' }))
+    expect(sub()!.textContent).toContain('2 to check')
+    const [name, address] = [...document.querySelectorAll<HTMLElement>('[data-ask]')]
+    expect(name.textContent).toContain('Not a shul? It calls itself Messianic')
+    expect(address.textContent).toContain('Is this the right “Made-up”?')
+    await userEvent.click(address)
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, this is it' }))
+    expect(sub()!.textContent).toContain('1 to check')
+  })
+
+  it('a doubt about something blank has no “It’s right”: there is nothing there to be right', async () => {
+    show(filed({ ...clear, look: [{ key: 'nusach', label: 'Nusach', why: 'Its site says Other', kind: 'doubt' }] }))
+    await userEvent.click(screen.getByTestId('editor-row-field:nusach'))
+    expect(within(screen.getByTestId('draft-note')).queryByRole('button')).toBeNull()
   })
 
   // Add's "Anything we should know?" (board M2, Dec 24).
   it('shows what was written when it was added, and nothing when nothing was', () => {
     show(filed({ ...clear, said: 'They moved in June' }, { nusach: 'Ashkenaz' }))
-    expect(screen.getByTestId('draft-said').textContent).toBe('Said when it was addedThey moved in June')
+    expect(text('draft-added-said')).toBe('Said when it was addedThey moved in June')
     cleanup()
     show(filed(clear, { nusach: 'Ashkenaz' }))
-    expect(screen.queryByTestId('draft-said')).toBeNull()
+    expect(screen.queryByTestId('draft-added-said')).toBeNull()
   })
 
-  it('with things to look at: each with why, a doubt before a blank, and the rest folded', async () => {
-    show(filed(toLook))
-    expect(screen.getByTestId('draft-headline').textContent).toBe('2 to look atThe other 3 are from its site and Google')
-    const rows = screen.getAllByTestId('draft-look')
-    expect(rows.map((r) => r.textContent)).toEqual(['DenominationOrthodoxOne reading of two saw it', 'NusachBlankIts site doesn’t say'])
-    expect(screen.getByTestId('draft-listing').className).toContain('hidden')
-    await userEvent.click(screen.getByTestId('draft-rest'))
-    expect(screen.getByTestId('draft-listing').className).not.toContain('hidden')
-    expect(screen.queryByTestId('draft-rest')).toBeNull()
-  })
-
-  it('a row opens its field to fix, with the words it was read from over it', async () => {
-    show(filed(toLook))
-    await userEvent.click(within(screen.getAllByTestId('draft-look')[0]).getByRole('button'))
-    const said = await screen.findByTestId('draft-said')
-    expect(said.textContent).toContain('“a warm Orthodox shul”')
-    expect(within(said).getByRole('link', { name: 'See it on the page' }).getAttribute('href')).toBe('https://madeupshul.example/about')
-    // The listing unfolds with that row open in it.
-    const listing = screen.getByTestId('draft-listing')
-    expect(listing.className).not.toContain('hidden')
-    expect(within(listing).getByRole('button', { name: 'Done' })).toBeTruthy()
-  })
-
-  it('a place that came another way looks as it did', () => {
+  it('a place that came another way looks as it did: its blanks under “Not on the listing yet”', () => {
     show(filed(undefined))
-    expect(screen.queryByTestId('draft-headline')).toBeNull()
-    expect(screen.queryByTestId('draft-listing')).toBeNull()
+    expect(screen.queryByText('Not found')).toBeNull()
+    expect(screen.getByTestId('editor-add-field:nusach')).toBeInTheDocument()
   })
-
-  it('a blank the admin has filled is no longer to look at, and counts with the rest', () => {
-    const now = lookNow(toLook, (k) => k === 'nusach')
-    expect(now.map((l) => l.key)).toEqual(['denomination'])
-    expect(fineNow(toLook, now)).toBe(4)
-    // A doubt stays until the admin decides: filling it isn't what it asks.
-    expect(lookNow(toLook, () => true).map((l) => l.key)).toEqual(['denomination'])
-  })
-})
-
-// Dec 31: a place Google gave, asked about because its list gave only a name, read "Google Maps: Not found".
-it('a place Google gave and the draft asks about is shown by its address; one it hasn’t got is “Not found”', () => {
-  const look = { key: 'place', label: 'Google Maps', why: 'Is this the place?', kind: 'doubt' as const }
-  const values = { address: '1 Elm St', phone: '', details: {} }
-  const said = (from: 'google' | 'list') => lookValue(look, { detailFields: [] } as never, values, { given: '', look: [look], sources: { address: { from } } })
-  expect(said('google')).toBe('1 Elm St')
-  expect(said('list')).toBe('Not found')
 })

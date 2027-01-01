@@ -35,8 +35,9 @@ const absolute = (src: string, base: string): string | null => {
   }
 }
 /** A picture of something else that a page may still name "logo": a
- *  partner's, a payment badge, a social network's. */
-const NOT_ITS_OWN = /facebook|instagram|twitter|youtube|whatsapp|paypal|visa|mastercard|amex|stripe|zelle|venmo|google|apple-?pay|sponsor|partner|shulcloud|wix|squarespace|godaddy|chabad\.org\/images|powered/i
+ *  partner's, a payment badge, a social network's, or a stock photo (a
+ *  Memphis shul's home-screen icon is one, of a book). */
+const NOT_ITS_OWN = /facebook|instagram|twitter|youtube|whatsapp|paypal|visa|mastercard|amex|stripe|zelle|venmo|google|apple-?pay|sponsor|partner|shulcloud|wix|squarespace|godaddy|chabad\.org\/images|powered|pexels|unsplash|shutterstock|istock|adobe-?stock/i
 
 /** The first usable address in an img's src, lazy-load attributes or srcset.
  *  A srcset's pictures are parted by a comma and a space: Wix's addresses

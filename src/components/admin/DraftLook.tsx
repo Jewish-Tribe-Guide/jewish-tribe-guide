@@ -1,150 +1,103 @@
 'use client'
 
-import type { CategoryConfig } from '@/lib/categories'
-import { draftHeadline, type DraftLook as Look, type DraftSource, type PlaceDraft } from '@/lib/placeDraft'
+import type { DraftLook as Look, DraftSource, PlaceDraft } from '@/lib/placeDraft'
+import { rowHas, rowIsEmpty, type EditorRow, type EditorValues } from '@/lib/editorRows'
 
-// A drafted place on To do (boards E1, E2 and E4, Dec 24): whether there's
-// anything to look at, said first; what to look at, each with why, a tap
-// from its row in the editor; the rest folded under "The other N" (the
-// user: "Fold them"). The place itself is the site's own editor, beneath
-// (TodoNewPlace). The reading is placeDraftRun.ts.
+// A drafted place, opened (To do, and set-up's Add places), is one listing
+// (the owner, Dec 31: "'Look at these' vs 'the other 3' is that a little
+// confusing? Should it just be the regular listing and what it couldn't
+// find is in 'not found'"): each thing to check is said in the row it is
+// about, and each blank is "Not found" where it would be. It was two lists
+// over a folded listing from Dec 24 (boards E1 to E5). The rows are the
+// site's own editor (TodoNewPlace); the reading is placeDraftRun.ts.
 
-/** What's still to look at: a blank the admin has since filled is done. */
-export function lookNow(draft: PlaceDraft, has: (key: string) => boolean): Look[] {
-  return draft.look.filter((l) => l.kind !== 'blank' || !has(l.key))
+export type RowCheck = { asks: Look[]; blanks: Look[] }
+
+const valueOf = (key: string, v: EditorValues) => (key === 'address' || key === 'place' ? v.address : key === 'phone' ? v.phone : v.details[key])
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '')
+const has = (v: unknown) => (typeof v === 'string' ? !!v.trim() : Array.isArray(v) ? v.length > 0 : !!v)
+export const lookId = (l: Look) => `${l.key}:${l.why}`
+
+/** What each row has to say: a doubt until it's answered (its value changed,
+ *  or said to be right), a blank until it's filled. One about the place
+ *  itself, or with no row of its own, is said by its name. */
+export function rowChecks(draft: PlaceDraft, rows: readonly EditorRow[], start: EditorValues, now: EditorValues, settled: ReadonlySet<string>): Map<string, RowCheck> {
+  const out = new Map<string, RowCheck>()
+  const add = (id: string, what: keyof RowCheck, l: Look) => {
+    const c = out.get(id) ?? { asks: [], blanks: [] }
+    c[what].push(l)
+    out.set(id, c)
+  }
+  for (const l of draft.look) {
+    const mine = rows.filter((r) => r.fields.some((f) => f.key === l.key) || ((l.key === 'address' || l.key === 'place') && rowHas(r, 'address')) || (l.key === 'phone' && rowHas(r, 'phone')))
+    const home = mine[0]?.id ?? rows.find((r) => r.kind === 'name')?.id
+    if (!home) continue
+    if (l.kind === 'blank') {
+      if (has(valueOf(l.key, now))) continue
+      // No times: each of the usual boxes, not the first alone.
+      const boxes = mine.filter((r) => r.kind === 'minyans' && !r.week && rowIsEmpty(r, now))
+      for (const id of boxes.length ? boxes.map((r) => r.id) : [home]) add(id, 'blanks', l)
+    } else if (!settled.has(lookId(l)) && (l.key === 'kind' || same(valueOf(l.key, start), valueOf(l.key, now)))) add(home, 'asks', l)
+  }
+  return out
 }
 
-/** The facts that need no look: the ones with a source that aren't being
- *  looked at, and each blank since filled. */
-export function fineNow(draft: PlaceDraft, now: readonly Look[]): number {
-  const looked = new Set(draft.look.map((l) => l.key))
-  return Object.keys(draft.sources).filter((k) => !looked.has(k)).length + (draft.look.length - now.length)
+/** A doubt in its row: its own words, and what it's about where the row
+ *  doesn't say. */
+export function askWords(l: Look, rowTitle: string): string {
+  if (l.key === 'kind' || (l.key === 'place' && !l.why.endsWith('?'))) return `${l.label}${l.label.endsWith('?') ? '' : ':'} ${l.why}`
+  if (l.key === 'place' || l.label.toLowerCase().includes(rowTitle.trim().toLowerCase())) return l.why
+  return `${l.label}: ${l.why}`
 }
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter((w) => /^[A-Za-z]/.test(w) && !/^(?:the|of|and|congregation)$/i.test(w))
-    .slice(0, 2)
-    .map((w) => w[0].toUpperCase())
-    .join('')
-
-/** A field's value as a row says it, or "Blank". */
-export function lookValue(look: Look, category: CategoryConfig, values: { address: string; phone: string; details: Record<string, unknown> }, draft: PlaceDraft): string {
-  if (look.key === 'kind') return draft.notAShul ? `“${draft.notAShul}”` : ''
-  // Google's place for it, when Google gave one and it's in doubt (a list
-  // that gave only a name): where it is, never "Not found" (Dec 31).
-  if (look.key === 'place') return (draft.sources.address?.from === 'google' && values.address) || 'Not found'
-  if (look.key === 'address' || look.key === 'phone') return values[look.key] || 'Blank'
-  const v = values.details[look.key]
-  if (typeof v !== 'string' || !v.trim()) return 'Blank'
-  const field = category.detailFields.find((f) => f.key === look.key)
-  return field?.options?.find((o) => o.value === v)?.label ?? v
+/** A closed row's line under what it holds, and its colour. */
+export function checkLine(c: RowCheck | undefined, row: EditorRow, empty: boolean): { ask?: string; missing?: string } | null {
+  if (!c) return null
+  return {
+    ...(c.asks.length ? { ask: c.asks.map((l) => askWords(l, row.title)).join('. ') } : {}),
+    // A row with something in it says which part of it is missing.
+    ...(c.blanks.length ? { missing: empty ? 'Not found' : `${c.blanks.map((l) => l.label).join(', ')} not found` } : {}),
+  }
 }
 
-export default function DraftLook({
-  draft,
-  name,
-  category,
-  values,
-  open,
-  onOpenRest,
-  onLook,
-}: {
-  draft: PlaceDraft
-  name: string
-  category: CategoryConfig
-  values: { address: string; phone: string; details: Record<string, unknown> }
-  /** Whether "The other N" is unfolded. */
-  open: boolean
-  onOpenRest: () => void
-  /** Opens a row to fix it; null for a row that isn't a field. */
-  onLook: (look: Look) => (() => void) | null
-}) {
-  const has = (key: string) => (key === 'address' || key === 'phone' ? !!values[key].trim() : typeof values.details[key] === 'string' ? !!(values.details[key] as string).trim() : Array.isArray(values.details[key]) ? (values.details[key] as unknown[]).length > 0 : !!values.details[key])
-  const now = lookNow(draft, has)
-  const fine = fineNow(draft, now)
-  const head = draftHeadline(now, fine)
+/** Over an open row's fields: why it asks, or why it's blank; the words its
+ *  fact was read from, and the page; and, for a doubt about something that
+ *  is there, the answer that it's right. */
+export function RowNote({ check, row, source, values, onRight }: { check: RowCheck | undefined; row: EditorRow; source: DraftSource | undefined; values: EditorValues; onRight: (looks: Look[]) => void }) {
+  const asks = check?.asks ?? []
+  const sure = asks.filter((l) => l.key === 'kind' || has(valueOf(l.key, values)))
+  if (!asks.length && !check?.blanks.length && !source?.quote) return null
   return (
-    <>
-      <div data-testid="draft-headline" data-clear={head.clear || undefined} className={`rounded-[14px] border px-4 py-3 ${head.clear ? 'border-green-300 bg-green-50' : 'border-amber-300 bg-amber-50'}`}>
-        <p className={`m-0 text-[1.0625rem] font-bold ${head.clear ? 'text-green-900' : 'text-amber-900'}`}>{head.text}</p>
-        <p className="m-0 text-[0.84375rem] text-slate-700">{head.sub}</p>
-      </div>
-      <div className="flex items-center gap-3 px-1">
-        {draft.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element -- the place's own logo, on its own site, shown for the admin to see what was found
-          <img src={draft.logo} alt="" data-testid="draft-logo" className="size-[54px] shrink-0 rounded-xl border border-slate-200 bg-white object-contain p-1" />
-        ) : (
-          <span aria-hidden="true" className="inline-flex size-[54px] shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[1.0625rem] font-bold text-slate-500">
-            {initials(name)}
-          </span>
-        )}
-        <div className="min-w-0">
-          <p className="m-0 truncate text-[1.0625rem] font-bold text-slate-900">{name}</p>
-          <p className="m-0 truncate text-[0.84375rem] text-slate-500">{[category.label, values.address.split(',').slice(1, 2)[0]?.trim()].filter(Boolean).join(' · ')}</p>
+    <div className="space-y-3" data-testid="draft-note">
+      {asks.length > 0 && (
+        <div className="flex flex-col items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3">
+          {asks.map((l) => (
+            <p key={lookId(l)} className="m-0 text-[0.9375rem] text-slate-900">
+              {askWords(l, row.title)}
+            </p>
+          ))}
+          {sure.length > 0 && (
+            <button type="button" onClick={() => onRight(sure)} className="min-h-11 cursor-pointer rounded-full border border-slate-300 bg-white px-4 text-[0.9375rem] font-bold text-ink">
+              {sure.some((l) => l.key === 'place') ? 'Yes, this is it' : sure.every((l) => l.key === 'kind') ? 'It belongs here' : 'It’s right'}
+            </button>
+          )}
         </div>
-      </div>
-      {draft.said && (
-        <p data-testid="draft-said" className="m-0 rounded-[14px] border border-slate-200 bg-white px-4 py-3 text-[0.9375rem] text-slate-900">
-          <span className="block text-[0.84375rem] text-slate-500">Said when it was added</span>
-          {draft.said}
+      )}
+      {check?.blanks.map((l) => (
+        <p key={lookId(l)} className="m-0 text-[0.84375rem] text-slate-600">
+          {l.label.toLowerCase() === row.title.toLowerCase() ? l.why : `${l.label}: ${l.why}`}
         </p>
-      )}
-      {now.length > 0 && (
-        <section aria-label="Look at these" className="flex flex-col gap-1.5">
-          <h2 className="m-0 px-1 text-[0.84375rem] font-medium text-slate-500">Look at these</h2>
-          <ul className="m-0 list-none divide-y divide-slate-200 rounded-[14px] border border-slate-200 bg-white p-0">
-            {now.map((l) => {
-              const go = onLook(l)
-              const body = (
-                <>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[0.84375rem] text-slate-500">{l.label}</span>
-                    <span className="block truncate text-[1.0625rem] text-slate-900">{lookValue(l, category, values, draft)}</span>
-                    <span className="block text-[0.84375rem] font-semibold text-amber-800">{l.why}</span>
-                  </span>
-                  {go && <Chevron />}
-                </>
-              )
-              return (
-                <li key={`${l.key}:${l.why}`} data-testid="draft-look" data-key={l.key}>
-                  {go ? (
-                    <button type="button" onClick={go} className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left">
-                      {body}
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-3 px-4 py-3">{body}</div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      )}
-      {draft.look.length > 0 && !open && (
-        <button type="button" data-testid="draft-rest" aria-expanded={false} onClick={onOpenRest} className="flex w-full cursor-pointer items-center gap-3 rounded-[14px] border border-slate-200 bg-white px-4 py-3 text-left text-[1.0625rem] font-bold text-slate-900">
-          <span className="flex-1">{fine > 0 ? `The other ${fine}` : 'The whole listing'}</span>
-          <Chevron />
-        </button>
-      )}
-    </>
+      ))}
+      {source && <DraftSaid source={source} />}
+    </div>
   )
 }
 
-function Chevron() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-slate-400">
-      <path d="M6 3l5 5-5 5" />
-    </svg>
-  )
-}
-
-/** Over an open row: the words its fact was read from, and the page (E4). */
-export function DraftSaid({ source }: { source: DraftSource }) {
+/** The words a fact was read from, and the page (E4). */
+function DraftSaid({ source }: { source: DraftSource }) {
   if (!source.quote) return null
   return (
-    <div data-testid="draft-said" className="rounded-[14px] border border-slate-200 bg-slate-50 px-4 py-3">
+    <div data-testid="draft-said" className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3">
       <p className="m-0 text-[0.84375rem] text-slate-500">{source.from === 'list' ? 'Its site says, and its certifier’s list names it' : 'Its page says'}</p>
       <p className="m-0 text-[0.9375rem] text-slate-900">“{source.quote}”</p>
       {source.url && (

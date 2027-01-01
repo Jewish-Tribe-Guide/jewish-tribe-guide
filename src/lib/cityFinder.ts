@@ -12,6 +12,7 @@ import { htmlToText } from './menuReader'
 import { draftFieldsOf, kindOfPage } from './placeDraft'
 import { pageGivesAddress } from './placeDraftGiven'
 import { fillDraftUnread, knownPlace } from './placeDraftParts'
+import { withPhoto } from './draftPhoto'
 import { draftReach, fillDraft, findGiven, type DraftReach, type DraftSubmission, type FoundPlace, type KnownPlace } from './placeDraftRun'
 import { samePlace } from './placeIdentity'
 import { keepPlaceList } from './placeListAdd'
@@ -76,7 +77,7 @@ async function whereNow(slug: string): Promise<Where> {
   }
 }
 
-const file = (slug: string, draft: DraftSubmission, mark: SetupMark) => submitListingCreate(slug, { ...draft, setup: mark } as DraftSubmission)
+const file = async (slug: string, draft: DraftSubmission, mark: SetupMark) => submitListingCreate(slug, { ...(await withPhoto(slug, draft)), setup: mark } as DraftSubmission)
 const websiteOf = async (placeId: string) => (await fetchPlaceSync(placeId))?.website ?? null
 
 /** Several done at once, each saved as it ends, none started late. */

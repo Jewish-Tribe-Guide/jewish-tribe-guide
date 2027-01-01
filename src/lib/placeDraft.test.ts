@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { draftCategory, draftFieldsOf, draftHeadline, draftLook, hechsherPage, isShopPage, kindOfPage, readDraft } from './placeDraft'
+import { draftCategory, draftFieldsOf, draftLook, hechsherPage, isShopPage, kindOfPage, readDraft } from './placeDraft'
 import type { CategoryConfig } from './categories'
 
 const page = (id: string, detailFields: Record<string, unknown>[]) => ({ id, label: id, pluralLabel: id, active: true, detailFields }) as unknown as CategoryConfig
@@ -42,11 +42,6 @@ describe('a draft listing', () => {
     expect(got.fine).toBe(2)
   })
 
-  it('says at the top whether there is anything to look at', () => {
-    expect(draftHeadline([], 9)).toEqual({ text: 'Nothing to look at', sub: '9 facts · from its site and Google', clear: true })
-    expect(draftHeadline([{ key: 'nusach', label: 'Nusach', why: 'Not on its site', kind: 'blank' }], 1)).toEqual({ text: '1 to look at', sub: 'The other 1 is from its site and Google', clear: false })
-    expect(draftHeadline([{ key: 'a', label: 'A', why: 'x', kind: 'blank' }, { key: 'b', label: 'B', why: 'y', kind: 'doubt' }], 0).sub).toBe('Nothing else was found')
-  })
 
   it('reads a draft back off a submission, and nothing off a place that came another way', () => {
     const draft = { given: 'shul.example', sources: { address: { from: 'google' } }, look: [{ key: 'nusach', label: 'Nusach', why: 'Not on its site', kind: 'blank' }, { bad: true }], logo: 'https://shul.example/logo.png' }

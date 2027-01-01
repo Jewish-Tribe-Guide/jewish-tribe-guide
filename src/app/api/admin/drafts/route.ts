@@ -4,6 +4,7 @@ import { listCategoriesUncached } from '@/lib/categoryStore'
 import { isFoundForSetup } from '@/lib/citySetup'
 import { canAskGoogle } from '@/lib/googlePlaces'
 import { draftFieldsOf, readDraft } from '@/lib/placeDraft'
+import { withPhoto } from '@/lib/draftPhoto'
 import { draftReach, fillDraft, findGiven, lookAtGiven } from '@/lib/placeDraftRun'
 import { fillDraftUnread as unread, knownPlace as known, withSaid } from '@/lib/placeDraftParts'
 import { enforceRateLimit } from '@/lib/rateLimit'
@@ -157,7 +158,7 @@ export const POST = adminRead(async (request: Request, { community }) => {
       try {
         const timedOut = new Promise<null>((done) => setTimeout(() => done(null), READ_MS))
         const filled = (await Promise.race([fillDraft(found, { community, shortExamples }, reach).catch((err) => (reportServerError('[admin/drafts] reading failed:', err), null)), timedOut])) ?? (await unread(found, community, reach))
-        await submitListingCreate(community.slug, withSaid(filled, note))
+        await submitListingCreate(community.slug, await withPhoto(community.slug, withSaid(filled, note)))
       } catch (err) {
         reportServerError('[admin/drafts] could not file the draft:', err)
       } finally {

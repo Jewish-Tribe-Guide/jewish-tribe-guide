@@ -11,9 +11,9 @@ import { useEditorSteps, useStepsInAddress } from './useStepsInAddress'
 import { useAdminApi } from './useAdminApi'
 import { useSayWhy } from './useSayWhy'
 import SuggestionLinksRead, { withLinks } from './SuggestionLinksRead'
-import DraftLook, { DraftSaid } from './DraftLook'
-import { readDraft, type DraftLook as Look } from '@/lib/placeDraft'
-import { editorRows, rowHas } from '@/lib/editorRows'
+import { checkLine, lookId, rowChecks, RowNote } from './DraftLook'
+import { readDraft } from '@/lib/placeDraft'
+import { editorRows, type EditorValues } from '@/lib/editorRows'
 import { alreadyListedLine, alreadyListedOf, alsoWaitingOf, eventPageLine, eventSubline } from '@/lib/eventsTodo'
 
 // A new place on To do (board L3NewPlace): the listing as it would go in,
@@ -105,29 +105,16 @@ export default function TodoNewPlace({
   useStepsInAddress('step', path, ask, { owner: s.id.slice(0, 8) })
   const inStep = !!step?.title
 
-  // A place the site drafted itself (placeDraftRun.ts): what to look at
-  // first, each a tap from its row here, and the rest folded (boards E1-E5).
+  // A place the site drafted itself (placeDraftRun.ts): what to check and
+  // what wasn't found, said in its own rows (DraftLook.tsx).
   const drafted = useMemo(() => readDraft((sent as { draft?: unknown }).draft), [sent])
   const rows = useMemo(() => (drafted ? editorRows(category, draft.details, { splitContact: true }) : []), [drafted, category, draft.details])
-  const rowOf = (key: string) => rows.find((r) => r.fields.some((f) => f.key === key)) ?? (key === 'address' || key === 'phone' || key === 'place' ? rows.find((r) => rowHas(r, key === 'place' ? 'address' : key)) : undefined)
-  const [rest, setRest] = useState(false)
-  // The thing being looked at: its row is open, in the listing or as a
-  // step of its own, with the words it was read from over it (E4).
-  const [looking, setLooking] = useState<string | null>(null)
-  const listing = useRef<HTMLDivElement | null>(null)
-  const onLook = (l: Look) => {
-    const row = rowOf(l.key)
-    if (!row) return null
-    return () => {
-      setRest(true)
-      setLooking(l.key)
-      ask([row.id])
-      requestAnimationFrame(() => listing.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }))
-    }
-  }
-  const folded = !!drafted && drafted.look.length > 0 && !rest && !inStep
-  const openRow = inStep ? rows.find((r) => r.id === step?.path?.[0]) : undefined
-  const said = !drafted ? undefined : openRow ? openRow.fields.map((f) => drafted.sources[f.key]).find((x) => x?.quote) : looking && !inStep ? drafted.sources[looking] : undefined
+  const [settled, setSettled] = useState<ReadonlySet<string>>(new Set())
+  const values: EditorValues = { name: draft.name, address: draft.address, phone: draft.phone, details: draft.details }
+// As the editor first held it, so only the admin's own change answers one.
+  const [startValues] = useState(values)
+  const checks = drafted ? rowChecks(drafted, rows, startValues, values, settled) : null
+  const toCheck = checks ? [...checks.values()].filter((c) => c.asks.length).length : 0
 
   const sending = busy || edit.sending
   const buttons: PlaceButton[] = [
@@ -146,7 +133,7 @@ export default function TodoNewPlace({
   return (
     <PlaceFrame
       name={name}
-      subline={placeSubline(eventSubline(s, category) ?? `New place · ${s.categoryLabel ?? category.label}`, null)}
+      subline={placeSubline(`${eventSubline(s, category) ?? `New place · ${s.categoryLabel ?? category.label}`}${toCheck ? ` · ${toCheck} to check` : ''}`, null)}
       position={position}
       onBack={inStep ? step!.back : undefined}
       switches={inStep ? null : switches}
@@ -176,11 +163,12 @@ export default function TodoNewPlace({
           </div>
         </div>
       )}
-      {drafted && !inStep && (
-        <DraftLook draft={drafted} name={draft.name || name} category={category} values={{ address: draft.address, phone: draft.phone, details: draft.details }} open={rest} onOpenRest={() => setRest(true)} onLook={onLook} />
+      {drafted?.said && !inStep && (
+        <p data-testid="draft-added-said" className="m-0 rounded-[14px] border border-slate-200 bg-white px-4 py-3 text-[0.9375rem] text-slate-900">
+          <span className="block text-[0.84375rem] text-slate-500">Said when it was added</span>
+          {drafted.said}
+        </p>
       )}
-      {said && <DraftSaid source={said} />}
-      <div ref={listing} className={folded ? 'hidden' : 'flex flex-col gap-3 scroll-mt-4'} data-testid={drafted ? 'draft-listing' : undefined}>
       <ListingEditor
         key={s.id}
         category={category}
@@ -190,6 +178,23 @@ export default function TodoNewPlace({
         reopen={reopen}
         hosted={{ onControl }}
         splitContact
+        rowCheck={checks ? (r, empty) => checkLine(checks.get(r.id), r, empty) : undefined}
+        rowNote={
+          drafted
+            ? (r, close) => (
+                <RowNote
+                  check={checks?.get(r.id)}
+                  row={r}
+                  source={[...r.fields.map((f) => f.key), ...(r.part ? [r.part] : [])].map((k) => drafted.sources[k]).find((x) => x?.quote)}
+                  values={values}
+                  onRight={(looks) => {
+                    setSettled((was) => new Set([...was, ...looks.map(lookId)]))
+                    close()
+                  }}
+                />
+              )
+            : undefined
+        }
         adminSave={{
           label: 'Add to the guide',
           // As it was sent unless something was changed in it.
@@ -204,7 +209,6 @@ export default function TodoNewPlace({
           onSaved: () => onUpdated(s.id),
         }}
       />
-      </div>
       {pageLine && !inStep && (
         <p className="m-0 text-[0.9375rem] text-slate-600" data-testid="event-page-line">
           {pageLine}

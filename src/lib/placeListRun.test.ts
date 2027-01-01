@@ -172,7 +172,7 @@ describe('a list given in Add’s box, read again at night', () => {
       const out = await runPlaceListWatch(watch, undefined, { full: true, reach: { ...r, drafting: (x) => ({ ...drafting(x), findSite, search: async (q: string) => google.filter((p) => q.includes(p.name!)).map((p) => ({ placeId: p.placeId, name: p.name!, address: p.address ?? '', at: at[p.name!] })) }) } })
       // The cafe is near; the bakery of that name is a state away; the bagel shop is in the guide already; Pine Corner is a bank.
       expect(filedNew.map((d) => d.name)).toEqual(['Oak Cafe'])
-      expect(filedNew[0].draft.look).toContainEqual(expect.objectContaining({ key: 'place', why: 'Its list gives only a name, “Oak Cafe”. Is this the place?' }))
+      expect(filedNew[0].draft.look).toContainEqual(expect.objectContaining({ key: 'place', why: 'Is this the right “Oak Cafe”?' }))
       expect(findSite).not.toHaveBeenCalledWith('Nowhere Doughnuts', expect.anything())
       expect((out as { check: { list: unknown } }).check.list).toMatchObject({ notFound: expect.arrayContaining(['Ash Bakery', 'Nowhere Doughnuts', 'Pine Corner']) })
     })

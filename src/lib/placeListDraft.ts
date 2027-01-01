@@ -34,7 +34,7 @@ function nameAlone(p: ListedPlace, googlePhone: string | null): { nameAlone?: st
   if (p.address?.trim()) return {}
   const digits = (x: string | null | undefined) => (x ?? '').replace(/\D/g, '').slice(-10)
   if (digits(p.phone).length === 10 && digits(p.phone) === digits(googlePhone)) return {}
-  return { nameAlone: p.phone?.trim() ? `Its list gives another phone, ${p.phone.trim()}. Is this the place?` : `Its list gives only a name, “${p.name.trim()}”. Is this the place?` }
+  return { nameAlone: p.phone?.trim() ? `Its list gives another phone, ${p.phone.trim()}. Is this the place?` : `Is this the right “${p.name.trim()}”?` }
 }
 
 /** Places off one list drafted at a time: each asks Google and may draw
