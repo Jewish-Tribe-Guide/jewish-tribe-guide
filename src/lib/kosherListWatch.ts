@@ -1,5 +1,5 @@
 import type { Watch } from './watches'
-import { isPlaceListWatch } from './placeListWatch'
+import { isDirectoryWatch, isPlaceListWatch } from './placeListWatch'
 
 /** A row still marked for Keystone-K's own reader, by the kind migration
  *  070 gave it. That reader is gone (Dec 30): the row is said to be not
@@ -12,5 +12,5 @@ export function isKosherListWatch(w: Pick<Watch, 'kind'>): boolean {
 
 /** Any list of places the nightly job reads, for sorting the watches. */
 export function isListWatch(w: Pick<Watch, 'kind'> & { createdBy?: string | null }): boolean {
-  return isKosherListWatch(w) || isPlaceListWatch({ createdBy: w.createdBy ?? null })
+  return isKosherListWatch(w) || isPlaceListWatch({ createdBy: w.createdBy ?? null }) || isDirectoryWatch({ createdBy: w.createdBy ?? null })
 }

@@ -2,7 +2,8 @@ import type { CategoryConfig } from './categories'
 import { listCategoriesUncached, updateCategory } from './categoryStore'
 import { withCertifier } from './placeListDraft'
 import { NO_PLACES_READ, type ListRunReach } from './placeListRun'
-import { PLACE_LIST_CREATOR } from './placeListWatch'
+import type { ListOf } from './listOf'
+import { DIRECTORY_CREATOR, PLACE_LIST_CREATOR } from './placeListWatch'
 import { runAndRecord } from './watchRunner'
 import { addWatch, removeWatch } from './watchStore'
 import type { Watch, WatchOutcome } from './watches'
@@ -16,13 +17,13 @@ export type KeptList = { watch: Watch; outcome: WatchOutcome }
 
 export async function keepPlaceList(
   community: string,
-  list: { url: string; who: string; /** Whose list it is was said: `who` may be made a choice. */ certifier: boolean; /** Read now, and not kept to be read again. */ once?: boolean },
+  list: { url: string; who: string; /** Whose list it is was said: `who` may be made a choice. */ certifier: boolean; /** What it is of (listOf.ts). */ of: ListOf; /** Read now, and not kept to be read again. */ once?: boolean },
   { categories, changed, finder }: { categories: readonly CategoryConfig[]; changed: () => Promise<void>; finder?: Pick<ListRunReach, 'fileNew'> },
 ): Promise<KeptList | null> {
-  const more = list.certifier ? withCertifier(categories, list.who) : []
+  const more = list.of === 'kosher' && list.certifier ? withCertifier(categories, list.who) : []
   for (const page of more) await updateCategory(community, page.category.id, { fields: page.category.detailFields })
   if (more.length) await changed()
-  const watch = await addWatch(community, { kind: 'website', url: list.url, resourceId: null, label: list.who, createdBy: PLACE_LIST_CREATOR })
+  const watch = await addWatch(community, { kind: 'website', url: list.url, resourceId: null, label: list.who, createdBy: list.of === 'kosher' ? PLACE_LIST_CREATOR : DIRECTORY_CREATOR })
   if (!watch) return null
   const { outcome } = await runAndRecord(watch, undefined, undefined, { full: true, finder })
   // Taken for a list, and not one place could be read from it (a directory

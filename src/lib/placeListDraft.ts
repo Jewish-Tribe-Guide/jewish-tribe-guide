@@ -10,6 +10,7 @@ import { fillDraft, findGiven, type DraftReach, type DraftSubmission, type Known
 import { heldToRules, sameRow, type Row } from './listRules'
 import { samePlace, wholeName } from './placeIdentity'
 import { sameSpot } from './placeMatch'
+import type { ListOf } from './listOf'
 import type { ListRead, ListedPlace } from './placeListRead'
 import { namesCertifiers } from './placeListWatch'
 
@@ -26,7 +27,7 @@ import { namesCertifiers } from './placeListWatch'
 // read in full (their own sites too); once `quickAfter` has passed the
 // rest are filed with what Google and the list give, their sites unread.
 
-export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; /** Those there was no time to look for, by name, when any. */ notReachedNames?: string[]; /** Rows Google has as one place with another row's: "The Grove (with Pizza Stop)". */ together?: string[]; /** Rows this run put somewhere: drafted, in the guide, waiting, or named above. */ met?: Row[]; notReached: number; whole: boolean }
+export type ListDraftCount = { read: number; drafted: number; listed: number; waiting: number; notFound: number; /** Their names, as the list gives them. */ notFoundNames: string[]; /** There, and past where the guide reaches, by name. */ tooFarNames?: string[]; /** Those there was no time to look for, by name, when any. */ notReachedNames?: string[]; /** Rows Google has as one place with another row's: "The Grove (with Pizza Stop)". */ together?: string[]; /** Rows this run put somewhere: drafted, in the guide, waiting, or named above. */ met?: Row[]; notReached: number; whole: boolean }
 
 /** A place taken from Google on a list's name for it alone: the row gives
  *  no street, and no phone that is Google's. Said, for the admin to look. */
@@ -42,27 +43,29 @@ function nameAlone(p: ListedPlace, googlePhone: string | null): { nameAlone?: st
 const AT_ONCE = 3
 
 export async function draftList(
-  list: { who: string; url: string; page: { url: string; body: string } },
+  list: { who: string; url: string; /** What it is of (listOf.ts): a certifier's unless said. */ of?: ListOf; page: { url: string; body: string } },
   where: { community: Pick<Community, 'region' | 'mapCenterLabel' | 'name' | 'timezone' | 'mapCenter'>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; shortExamples?: string },
   reach: DraftReach & { readList: (who: string, url: string, text: string) => Promise<ListRead> },
   opts: { file: (draft: DraftSubmission) => Promise<void>; now?: () => number; quickAfter: number; stopAfter: number },
 ): Promise<ListDraftCount> {
   const now = opts.now ?? Date.now
+  const places = list.of === 'places'
   const read = await reach.readList(list.who, list.url, htmlToText(list.page.body))
   // A list that names a certifier for its places: a row with none read is given none.
-  const named = namesCertifiers(read.places)
+  const named = !places && namesCertifiers(read.places)
   // One body named on most of its rows is the list's own, under a name or a
   // symbol of its own ("K-COR", the Council of Orthodox Rabbis of Greater
   // Detroit's); one on a row or two may be another's, and is asked about.
   const agencies = read.places.map((p) => wholeName(p.agency ?? '')).filter(Boolean)
-  const itself = !named && agencies.length * 2 > read.places.length
+  const itself = !places && !named && agencies.length * 2 > read.places.length
   const count: ListDraftCount = { read: read.places.length, drafted: 0, listed: 0, waiting: 0, notFound: 0, notFoundNames: [], notReached: 0, whole: read.whole }
   // A list of places a certifier names goes on a page with a hechsher: a
   // bakery or a grocery on it is still one of its places. Where the page
   // of shops has one too, what the list's own word calls a shop goes
   // there (the rehearsal, Dec 24: Gourmet Glatt and KolSave were filed
   // under Food).
-  const pageFor = (p: ListedPlace) => hechsherPage(where.categories, listedShop(p))?.id ?? null
+  // On a list of places, each row's page was asked for (readListPages).
+  const pageFor = (p: ListedPlace) => (places ? (p.page ?? null) : hechsherPage(where.categories, listedShop(p))?.id ?? null)
   // The list's own address and phone for a row, only as its page writes
   // them: a street the reading gave that the page doesn't have is no witness.
   const pageText = htmlToText(list.page.body)
@@ -113,8 +116,12 @@ export async function draftList(
       return void count.notReached++
     }
     const given = [p.name, p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ')
-    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, listUrl: list.url, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
+    const got = await findGiven(given, { community: where.community, categories: where.categories, listed: where.listed, waiting: [...where.waiting, ...filed], page: pageFor(p), onePlace: true, nearOnly: places, rowAt: p.address?.trim() ? [p.address, p.city, p.state].map((x) => x?.trim()).filter(Boolean).join(', ') : null, row: { name: p.name, address: p.address ?? null, phone: p.phone ?? null }, listUrl: list.url, nameOnly: !p.address?.trim() && !p.city?.trim() && !p.phone?.trim() }, reach).catch(() => null)
     if (!got || !got.ok) {
+      if (got?.why === 'too-far') {
+        count.tooFarNames = [...(count.tooFarNames ?? []), p.name]
+        return ended(p)
+      }
       if (got?.why !== 'listed' && got?.why !== 'waiting') return missed(p)
       const twin = filed.find((k) => k.id === got.id)
       if (twin) return joined(p, twin, got.placeId ?? null)
@@ -131,13 +138,13 @@ export async function draftList(
     // night in which row comes first and what it is called (the third
     // Washington run still filed two supermarkets by their bakery rows).
     const types = got.found.place?.types ?? []
-    const shops = got.found.place && (types.includes('supermarket') || (unsaid && isShopByGoogle(types))) ? hechsherPage(where.categories, true) : null
+    const shops = got.found.place && (!places || got.found.kind === 'food') && (types.includes('supermarket') || (unsaid && isShopByGoogle(types))) ? hechsherPage(where.categories, true) : null
     const found = {
       ...got.found,
       ...(shops && shops.id !== got.found.category.id ? { category: shops } : {}),
       // Not on Maps: named as the list names it, not by its name and address run together.
       ...(got.found.place ? {} : { name: p.name.trim() }),
-      fromList: { who: itself && !p.unsaid ? list.who : p.agency?.trim() || (named || p.unsaid ? '' : list.who), url: list.url, ...(kinds(p).length ? { foodTypes: kinds(p) } : {}), ...(listEntry(p.name, pageText, listed, p.address) ? { entry: listEntry(p.name, pageText, listed, p.address) } : {}), ...(p.notes?.trim() ? { status: p.notes.trim() } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
+      fromList: { who: itself && !p.unsaid ? list.who : p.agency?.trim() || (places || named || p.unsaid ? '' : list.who), url: list.url, ...(places ? { list: list.who } : {}), ...(kinds(p).length ? { foodTypes: kinds(p) } : {}), ...(listEntry(p.name, pageText, listed, p.address) ? { entry: listEntry(p.name, pageText, listed, p.address) } : {}), ...(p.notes?.trim() ? { status: p.notes.trim() } : {}), ...(p.host?.trim() ? { host: p.host.trim() } : {}), ...(p.toGoUnsure ? { toGoUnsure: true } : {}), ...(listCaveat(p, pageText, listed) ? { notCertified: listCaveat(p, pageText, listed) } : {}), ...(listCaveatToAsk(p, pageText, listed) ? { notCertifiedAsk: listCaveatToAsk(p, pageText, listed) } : {}), ...(got.found.place ? nameAlone(p, got.found.place.phone) : {}), ...said(p) },
     }
     // Found while another of the same place was being found: one draft.
     // Which place it is, asked the one way (placeIdentity.ts). Until Dec
@@ -151,7 +158,9 @@ export async function draftList(
     // Past the quick mark its own site isn't read: the reach opens nothing.
     const quick = now() > opts.quickAfter
     const draft = await fillDraft(quick ? { ...found, home: null, website: found.website } : found, { community: where.community, shortExamples: where.shortExamples }, quick ? { ...reach, open: async () => null } : reach)
-    const held = heldToRules(p, draft, found.category, list.url)
+    const kept = heldToRules(p, draft, found.category, list.url)
+    // A page with no address has none to keep (a phone is dropped the same way).
+    const held = found.category.hasAddress === false ? { ...kept, address: '' } : kept
     await opts.file(quick ? unreadSaid(held) : held)
     count.drafted++
     ended(p)

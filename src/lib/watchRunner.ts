@@ -15,7 +15,7 @@ import { isEruvWebsiteWatch } from './eruvWebsite'
 import { runEruvWebsiteWatch } from './eruvWebsiteRun'
 import { isEventsSourceWatch } from './eventsSource'
 import { runEventsSource } from './eventsRun'
-import { isPlaceListWatch } from './placeListWatch'
+import { isDirectoryWatch, isPlaceListWatch } from './placeListWatch'
 import { isKosherListWatch } from './kosherListWatch'
 import { runPlaceListWatch, type ListRunReach } from './placeListRun'
 
@@ -65,6 +65,8 @@ export async function runWatch(
     // admin gave in Add's box, or one moved off the reader written for
     // it.
     if (isPlaceListWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null }, budget, { full, ...(finder ? { reach: finder, unhurried: true } : {}) })
+    // A list of places that isn't a certifier's: the same reader and run.
+    if (isDirectoryWatch({ createdBy: watch.createdBy ?? null })) return await runPlaceListWatch({ communityId: watch.communityId, url: watch.url, label: watch.label ?? null, pageHash: watch.pageHash ?? null, lastCheck: watch.lastCheck ?? null }, budget, { full, of: 'places' })
     if (isKosherListWatch(watch)) return { ok: false, error: LIST_NOT_MOVED }
     // A hospital's page on Refuah builds itself in the browser, so it's read
     // from the data it's built from, and compared with the hospital's

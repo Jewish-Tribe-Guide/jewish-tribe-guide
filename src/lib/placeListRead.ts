@@ -2,6 +2,7 @@ import { listPlacesAbout, looksLikeList } from './listHandRules'
 import { listFoodTypes } from './kosherListFood'
 import { joinPieces, listPieces, ownPeopleOnly, pieceIntro, readWhole } from './listPieces'
 import { markUnsaid } from './listGuide'
+import type { ListOf } from './listOf'
 import { DEFAULT_READER_MODEL } from './readQuestion'
 import { sameSpot, streetNumber } from './placeMatch'
 
@@ -56,6 +57,9 @@ export type ListedPlace = {
    *  not a place to go (a maker, a supplier, an institution's own kitchen)
    *  and one for a place. Can't tell, so the draft asks (mergeListReads). */
   toGoUnsure?: boolean
+  /** Set here, never read off the row: the guide's page it is for, on a
+   *  list of places (listOf.ts). */
+  page?: string
   /** Set here, never read off the row: the page is a guide as well as its
    *  owner's list, and doesn't say its owner certifies this one
    *  (listGuide.ts). It is given no certifier, and the admin is asked. */
@@ -66,7 +70,17 @@ export type ListedPlace = {
 const STORE_TYPES = ['Restaurant', 'Bakery', 'Ice Cream & Treats', 'Catering', 'Scheduled Deliveries', 'Food Truck']
 const FOOD_TYPES = ['Meat', 'Dairy', 'Parve']
 
-export const LIST_PROMPT = `You are reading part of a kosher certification agency's own web page or PDF: its list of the places it certifies (restaurants, bakeries, caterers, stores, takeout, food trucks, factories, and so on).
+const KOSHER_LIST = `You are reading part of a kosher certification agency's own web page or PDF: its list of the places it certifies (restaurants, bakeries, caterers, stores, takeout, food trucks, factories, and so on).`
+/** Any other list (listOf.ts). Told it was a certifier's, the reader
+ *  answered that a page of 25 cemeteries names no place, three times in
+ *  four (Jan 2). */
+const PLACES_LIST = `You are reading part of a web page or PDF that lists places: a community's directory, or a list of one kind of place (shuls, mikvahs, schools, cemeteries, shops, agencies, and so on). It is not a kosher certifier's list: whatever is asked below about kosher status applies only to a place that sells food, and is blank for any other.`
+
+/** What the reader is asked of a list: the same of every list, but for
+ *  what it is told the list is. */
+export const listPrompt = (of: ListOf) => LIST_PROMPT.replace(KOSHER_LIST, () => (of === 'kosher' ? KOSHER_LIST : PLACES_LIST))
+
+export const LIST_PROMPT = `${KOSHER_LIST}
 
 List every place in this part, exactly as the page gives it. For each:
 - name: the place's name as the page spells it
@@ -97,9 +111,9 @@ Also give stated_count if the page says how many places it lists ("Showing 76 of
 Answer as JSON: {"places":[...],"stated_count":null,"updated":null,"heading_at_end":""}`
 
 type Reading = { places: ListedPlace[]; stated_count?: number | null; heading_at_end?: string | null }
-type Opts = { apiKey: string; model?: string; fetchImpl?: typeof fetch }
+type Opts = { apiKey: string; model?: string; fetchImpl?: typeof fetch; /** What the list is of; a certifier's unless said. */ of?: ListOf }
 
-async function readPiece(who: string, url: string, text: string, n: number, of: number, intro: string, { apiKey, model = DEFAULT_READER_MODEL, fetchImpl = fetch }: Opts): Promise<Reading> {
+async function readPiece(who: string, url: string, text: string, n: number, of: number, intro: string, { apiKey, model = DEFAULT_READER_MODEL, fetchImpl = fetch, of: what = 'kosher' }: Opts): Promise<Reading> {
   const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
@@ -107,7 +121,7 @@ async function readPiece(who: string, url: string, text: string, n: number, of: 
       model,
       response_format: { type: 'json_object' },
       messages: [
-        { role: 'system', content: LIST_PROMPT },
+        { role: 'system', content: listPrompt(what) },
         { role: 'user', content: `${who}'s list, ${url}. Part ${n} of ${of}:\n\n${intro ? `${intro}\n` : ''}${text}` },
       ],
     }),
@@ -180,7 +194,10 @@ export async function readPlaceList(who: string, url: string, text: string, opts
   }
   const all = joinPieces(byPart)
   const words = bare(text)
-  const dropped = all.filter((p) => p.still_certified === false || ownPeopleOnly(p) || onlyCarries(p, words))
+  // What makes a place not one to go to eat or shop leaves a certifier's
+  // list only: a school or a nursing home is what another list is of.
+  const kosher = (opts.of ?? 'kosher') === 'kosher'
+  const dropped = all.filter((p) => p.still_certified === false || (kosher && (ownPeopleOnly(p) || onlyCarries(p, words))))
   const kept = all.filter((p) => !dropped.includes(p))
   // A host is the page's own words, or it isn't given.
   const places = kept.filter((p) => words.includes(bare(p.name))).map(({ toGoUnsure: _never, unsaid: _nor, ...p }) => p).map((p) => (p.host?.trim() && !words.includes(bare(p.host)) ? { ...p, host: '' } : p))
@@ -236,7 +253,9 @@ export function mergeListReads(a: ListRead, b: ListRead): ListRead {
  *  page is its owner's word for each place on it (listGuide.ts). */
 export async function readPlaceListTwice(who: string, url: string, text: string, opts: Opts): Promise<ListRead> {
   const [a, b] = await Promise.all([readPlaceList(who, url, text, opts), readPlaceList(who, url, text, opts)])
-  return markUnsaid(mergeListReads(a, b), who, url, text, opts)
+  const both = mergeListReads(a, b)
+  // Whose word it is that a place is kosher is asked of a certifier's list.
+  return (opts.of ?? 'kosher') === 'kosher' ? markUnsaid(both, who, url, text, opts) : both
 }
 
 export { listPlacesAbout, looksLikeList }

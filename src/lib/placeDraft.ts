@@ -135,8 +135,10 @@ const WORSHIP = new Set(['place_of_worship', 'church'])
 const SAYS_SHUL = /\b(?:shul|synagogue|congregation|cong\.|chabad|lubavitch|temple|beth|beit|bais|beis|bnai|b[’']nai|kehill?ah?|kehill?as|minyan|shtiebel|young israel|kollel|khal|k[’']hal|aish|ohr|ohel|anshe[iy]?|adath?|agudath?|agudas|mekor|shaare[iy]?|tiferes|tifereth?)\b/i
 
 /** What a place is, from the place itself (Google's kinds, its name),
- *  never from the page it's put on. */
-export type DraftKind = 'shul' | 'food' | 'mikvah'
+ *  never from the page it's put on. `other`: a place on a page with no
+ *  reader of its own (a school, a cemetery): what Google and its website
+ *  give, and nothing more. */
+export type DraftKind = 'shul' | 'food' | 'mikvah' | 'other'
 
 /** What a place is and the page it belongs on: a synagogue on the page
  *  with minyan times, a food place on the page with a hechsher, a mikvah

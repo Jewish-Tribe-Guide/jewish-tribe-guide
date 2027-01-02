@@ -208,6 +208,11 @@ describe('/api/admin/watches', () => {
       expect(m.addWatch.mock.calls[0][1]).toMatchObject({ url: 'https://vaad.example/list', resourceId: null, label: 'Made-up Vaad', createdBy: 'place list' })
     })
 
+    it('one that wasn’t a certifier’s comes back as what it was', async () => {
+      expect((await POST(req('POST', { action: 'add', purpose: 'kosher', of: 'places', url: 'fed.example/shuls', label: 'Elm Federation' }))).status).toBe(200)
+      expect(m.addWatch.mock.calls[0][1]).toMatchObject({ label: 'Elm Federation', createdBy: 'directory list' })
+    })
+
     // Dec 30: Keystone-K's list once went to a reader written for it.
     it('a list that once had a reader of its own is kept for the one list reader too, named for whose it is', async () => {
       expect((await POST(req('POST', { action: 'add', purpose: 'kosher', url: 'keystone-k.org/establishments' }))).status).toBe(200)

@@ -137,8 +137,16 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
 
   // Dec 24: until now such a list was read once here and never again:
   // nothing was saved, so it wasn't under Lists and no night read it.
+  it('a list that isn’t a certifier’s is kept as one, and its owner made no choice', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'places', name: 'Made-up Kosher Federation', home: { url: 'https://fed.example/shuls', body: '' } })
+    expect(await (await send({ given: 'fed.example/shuls' })).json()).toMatchObject({ state: 'list', name: 'Made-up Kosher Federation' })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.withCertifier).not.toHaveBeenCalled()
+    expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ label: 'Made-up Kosher Federation', createdBy: 'directory list' }))
+  })
+
   it('a list of places is kept, and read after the answer by the reader every night uses', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Made-up Vaad', home })
     expect(await (await send({ given: 'vaad.example/list' })).json()).toEqual({ ok: true, state: 'list', name: 'Made-up Vaad', given: 'https://vaad.example/list' })
     expect(m.addWatch).not.toHaveBeenCalled()
     for (const fn of m.afterCallbacks.splice(0)) await fn()
@@ -153,7 +161,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   // Houston, Dec 31: a list's heading, "Kosher in Houston", became the certifier of fourteen places.
   // Add's "Tell me when this list changes", off (Jan 2).
   it('a list given once is read the same way, then not kept', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Made-up Vaad', home })
     await send({ given: 'vaad.example/list', once: true })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.runAndRecord).toHaveBeenCalledWith({ id: 'w-new' }, undefined, undefined, { full: true })
@@ -162,7 +170,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   })
 
   it('a list that doesn’t say whose it is adds no certifier to the page’s choices', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Kosher in Elmtown', unsaid: true, home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Kosher in Elmtown', unsaid: true, home })
     expect(await (await send({ given: 'vaad.example/list' })).json()).toMatchObject({ state: 'list', name: 'Kosher in Elmtown' })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.addWatch).toHaveBeenCalled()
@@ -172,7 +180,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   // A city never read, Dec 26: a directory of certifiers was taken for a
   // list, kept, and read no places, that night and every night after.
   it('a page taken for a list that gives no place at all isn’t kept, and the choice added for it is taken back', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Made-up Vaad', home })
     const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
     m.withCertifier.mockReturnValue([{ category: withIt, added: 'Made-up Vaad' }])
     m.runAndRecord.mockResolvedValue({ outcome: { ok: false, error: 'Read no places from this list; its page may have changed. Nothing filed.' } })
@@ -187,7 +195,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   })
 
   it('a list that fails some other way, or reads its places, is kept', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Made-up Vaad', home })
     m.runAndRecord.mockResolvedValue({ outcome: { ok: false, error: 'Couldn’t open this list' } })
     await send({ given: 'vaad.example/list' })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
@@ -195,7 +203,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   })
 
   it('the same list given again says it’s already added, and nothing is read', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Made-up Vaad', home })
     m.listWatches.mockResolvedValue({ available: true, watches: [{ id: 'w1', active: true, url: 'https://www.vaad.example/list/', createdBy: 'place list' }] })
     expect(await (await send({ given: 'vaad.example/list' })).json()).toEqual({ ok: true, state: 'have-list' })
     expect(m.afterCallbacks).toHaveLength(0)
@@ -203,7 +211,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   })
 
   it('a certifier that isn’t one of the page’s choices is added before the list is read, and the page’s cache thrown away', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Made-up Vaad', home })
     const withIt = { id: 'restaurant', detailFields: [{ key: 'kosherCert', options: [{ value: 'Made-up Vaad', label: 'Made-up Vaad' }] }] }
     m.withCertifier.mockReturnValue([{ category: withIt, added: 'Made-up Vaad' }])
     await send({ given: 'vaad.example/list' })
@@ -216,7 +224,7 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   // Dec 30: Keystone-K's, Mekor Habracha's and KCL's lists once went to
   // readers written for each. Every list goes to the one reader now.
   it('a list that once had a reader of its own is kept for the one list reader, like any other', async () => {
-    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Keystone-K', home: { url: 'https://keystone-k.org/establishments/', body: '' } })
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', of: 'kosher', name: 'Keystone-K', home: { url: 'https://keystone-k.org/establishments/', body: '' } })
     expect(await (await send({ given: 'keystone-k.org/establishments' })).json()).toMatchObject({ ok: true, state: 'list', name: 'Keystone-K' })
     for (const fn of m.afterCallbacks.splice(0)) await fn()
     expect(m.addWatch).toHaveBeenCalledWith('philly', expect.objectContaining({ kind: 'website', resourceId: null, label: 'Keystone-K', createdBy: 'place list' }))

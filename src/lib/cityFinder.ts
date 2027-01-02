@@ -198,14 +198,15 @@ async function readList(l: FoundList, finding: Finding, slug: string, changed: (
   const reach = draftReach(process.env.OPENAI_API_KEY!, where.community)
   try {
     const got = await findGiven(l.url, { community: where.community, categories: where.categories, listed: where.listed, waiting: where.waiting }, reach)
-    if (got.ok || got.why !== 'list') return 'not-a-list'
+    // A certifier's list is what is looked for here.
+    if (got.ok || got.why !== 'list' || got.of !== 'kosher') return 'not-a-list'
     if (!saysHere(htmlToText(got.home.body), city, where.community.region)) return 'elsewhere'
     if (finding.lists.some((o) => o !== l && o.url === got.home.url && o.who)) return 'listed'
     const known = agencyNamed(`${got.name} ${got.home.url}`)?.agency
     l.url = got.home.url
     l.who = known ?? got.name
     await saveFinding(slug, finding)
-    const read = await keepPlaceList(slug, { url: l.url, who: l.who, certifier: !!known || !got.unsaid }, { categories: where.categories, changed, finder: finder(l.who) })
+    const read = await keepPlaceList(slug, { url: l.url, who: l.who, certifier: !!known || !got.unsaid, of: 'kosher' }, { categories: where.categories, changed, finder: finder(l.who) })
     if (!read) return 'not-a-list'
     return read.outcome.ok && !read.outcome.pageHash && !!read.outcome.filed ? 'more' : 'drafted'
   } finally {

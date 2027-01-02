@@ -29,6 +29,12 @@ import type { Watch } from './watches'
 
 export const PLACE_LIST_CREATOR = 'place list'
 
+/** A list of places that isn't a kosher certifier's (listOf.ts, Jan 2): a
+ *  federation's shuls, a page of mikvahs. Marked apart so nothing that asks
+ *  a certifier's list about a place ever asks this one. */
+export const DIRECTORY_CREATOR = 'directory list'
+export const isDirectoryWatch = (w: Pick<Watch, 'createdBy'>) => w.createdBy === DIRECTORY_CREATOR
+
 export const isPlaceListWatch = (w: Pick<Watch, 'createdBy'>) => w.createdBy === PLACE_LIST_CREATOR
 
 /** submitted_by.name on the cards its watch files: every watch signs
@@ -428,3 +434,28 @@ export function waitingNamedOnList(who: string, url: string, places: readonly Li
   }
   return out
 }
+
+// ── A place that has left a list of places (Jan 2) ────────────────────────
+// A certifier's list takes its certificate with it: the guide's place says
+// who certifies it, and that is what is compared (listStanding). Nothing on
+// a shul says which directory it is in, so what is compared is the list as
+// it was last read, kept on its watch (WatchCheck.list.named).
+
+export type NamedRow = { name: string; address?: string; phone?: string }
+
+/** The rows kept: this reading's, and any earlier one not sure to be gone. */
+export function keptRows(now: readonly NamedRow[], before: readonly NamedRow[], gone: readonly NamedRow[]): NamedRow[] {
+  const row = (r: NamedRow): NamedRow => ({ name: r.name.trim(), ...(r.address?.trim() ? { address: r.address.trim() } : {}), ...(r.phone?.trim() ? { phone: r.phone.trim() } : {}) })
+  return [...now, ...before.filter((b) => !gone.includes(b) && !now.some((n) => samePlace(n, b)))].map(row)
+}
+
+/** The earlier rows the page no longer has. By the page's own words, and
+ *  not only by a reading, which can pass over a line: a name still on the
+ *  page hasn't left it. */
+export function rowsGone(now: readonly NamedRow[], before: readonly NamedRow[], pageWords: string): NamedRow[] {
+  const words = wholeName(pageWords)
+  return before.filter((b) => !now.some((n) => samePlace(n, b)) && !words.includes(wholeName(b.name)))
+}
+
+/** What a card for a place off a list says. */
+export const leftListNote = (who: string, url: string) => `It was on ${who}’s list, and isn’t now: ${url}\nIt may have closed, moved or changed its name.`

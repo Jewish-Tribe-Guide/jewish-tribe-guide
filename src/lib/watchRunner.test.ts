@@ -200,6 +200,14 @@ describe('runWatch: a list an admin gave in Add’s box', () => {
     expect(m.readWebsite).not.toHaveBeenCalled()
   })
 
+  it('one that isn’t a certifier’s is read by the same reader, told so', async () => {
+    given.run.mockResolvedValue({ ok: true, filed: 0 })
+    const lastCheck = { list: { named: [{ name: 'Beth Elm' }] } } as never
+    await runWatch({ ...list, createdBy: 'directory list', lastCheck }, undefined, now)
+    expect(given.run.mock.calls[0][0]).toMatchObject({ url: list.url, lastCheck })
+    expect(given.run.mock.calls[0][2]).toEqual({ full: false, of: 'places' })
+  })
+
   it('is read in full when it has just been given', async () => {
     given.run.mockResolvedValue({ ok: true, filed: 0 })
     await runWatch(list, undefined, now, { full: true })
