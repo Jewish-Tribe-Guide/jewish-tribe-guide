@@ -60,7 +60,6 @@ test('a shul’s newsletter is offered on To do, and stays answered', async ({ p
     await row.click()
     await page.getByRole('tab', { name: 'Newsletter hasn’t come' }).click()
     await expect(page.getByText('and nothing has come.')).toBeVisible()
-    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
     await page.getByRole('button', { name: 'Done' }).click()
     await expect(page.getByText('and nothing has come.')).toHaveCount(0)
     await openAdmin(page, `/${TEST_COMMUNITY}/admin`)
