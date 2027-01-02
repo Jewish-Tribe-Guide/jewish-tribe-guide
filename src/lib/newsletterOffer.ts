@@ -33,15 +33,40 @@ export function needNewsletter<P extends Place>(places: readonly P[], categories
   })
 }
 
-export type NewsletterOffer = { id: string; name: string; category: string; form: string; at: string }
+/** `signedUp`: an admin said they had, and nothing has come since. */
+export type NewsletterOffer = { id: string; name: string; category: string; form: string; at: string; signedUp?: string }
 
 export const isFoundNewsletter = (f: unknown): f is FoundNewsletter => !!f && typeof f === 'object' && 'form' in f
 
-/** Those found and not answered, for To do. */
-export function newsletterOffers(needing: readonly { id: string; name: string; category: string }[], rows: readonly LookRow[]): NewsletterOffer[] {
+/** How long after signing up to say nothing came: long enough for a weekly
+ *  one to have been sent twice. */
+export const NEWSLETTER_LATE_DAYS = 14
+
+/** Those found and not answered, for To do, and those an admin signed up
+ *  for that never came (Jan 2, the owner). `needing` has already left out a
+ *  place whose email comes. Not said while it may have come: a sender at
+ *  the place's own website an admin skipped or keeps for events, or one
+ *  since then that names no place (Mailchimp's), which To do asks about. */
+export function newsletterOffers(
+  needing: readonly { id: string; name: string; category: string }[],
+  rows: readonly LookRow[],
+  { now, watches, places }: { now: string; watches: readonly Watch[]; places: readonly { id: string; website?: string | null }[] },
+): NewsletterOffer[] {
   const found = new Map(rows.filter((r) => r.kind === 'newsletter' && !r.stoppedAt).map((r) => [r.targetId, r.found]))
+  const unlinked = watches
+    .filter((w) => w.url.startsWith('mailto:') && !w.resourceId)
+    .map((w) => {
+      const address = w.url.replace(/^mailto:/, '')
+      const email = w.lastCheck?.email
+      return { place: guessPlace([address, senderAddress(email?.from ?? '') ?? address], places)?.id, since: email ? Date.parse(email.since) : null }
+    })
+  const mayHaveCome = (id: string, signedUp: number) => unlinked.some((s) => (s.place ? s.place === id : s.since !== null && s.since >= signedUp))
   return needing.flatMap((p) => {
     const f = found.get(p.id)
-    return isFoundNewsletter(f) && !f.signedUp ? [{ id: p.id, name: p.name, category: p.category, form: f.form, at: f.at }] : []
+    if (!isFoundNewsletter(f)) return []
+    const offer = { id: p.id, name: p.name, category: p.category, form: f.form, at: f.at }
+    if (!f.signedUp) return [offer]
+    const since = Date.parse(f.signedUp)
+    return Date.parse(now) - since >= NEWSLETTER_LATE_DAYS * 86_400_000 && !mayHaveCome(p.id, since) ? [{ ...offer, signedUp: f.signedUp }] : []
   })
 }

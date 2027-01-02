@@ -51,6 +51,21 @@ test('a shul’s newsletter is offered on To do, and stays answered', async ({ p
     await expect(row).not.toContainText('Has a newsletter')
     const { data } = await db.from('look_again').select('found').match(look).single()
     expect(data!.found).toMatchObject({ form: 'https://eepurl.com/made-up', signedUp: expect.any(String) })
+
+    // Two weeks on and nothing came: said again, and Done waits again.
+    const long = new Date(Date.now() - 15 * 86_400_000).toISOString()
+    expect((await db.from('look_again').update({ found: { ...data!.found, signedUp: long } }).match(look)).error).toBeNull()
+    await openAdmin(page, `/${TEST_COMMUNITY}/admin`)
+    await expect(row).toContainText('Newsletter hasn’t come')
+    await row.click()
+    await page.getByRole('tab', { name: 'Newsletter hasn’t come' }).click()
+    await expect(page.getByText('and nothing has come.')).toBeVisible()
+    if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT })
+    await page.getByRole('button', { name: 'Done' }).click()
+    await expect(page.getByText('and nothing has come.')).toHaveCount(0)
+    await openAdmin(page, `/${TEST_COMMUNITY}/admin`)
+    await expect(row).toBeVisible()
+    await expect(row).not.toContainText('Newsletter hasn’t come')
   } finally {
     await db.from('look_again').delete().match(look)
     await db.from('resource').delete().eq('id', shul!.id)

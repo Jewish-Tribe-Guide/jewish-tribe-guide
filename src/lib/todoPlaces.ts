@@ -31,7 +31,7 @@ export type TodoThing =
    *  (boards N1–N3), with the places its picker offers. */
   | { kind: 'sender'; id: string; label: string; filter: 'new'; sender: SenderCard; places: SenderPlace[] }
   /** A newsletter on its website, to sign up for (page E, board 3). */
-  | { kind: 'newsletter'; id: string; label: string; filter: 'new'; offer: NewsletterOffer; email: string }
+  | { kind: 'newsletter'; id: string; label: string; filter: 'new' | 'broken'; offer: NewsletterOffer; email: string }
 
 export type TodoPlace = {
   /** The place's id, or the suggestion's or the response's for a row of its own. */
@@ -159,8 +159,9 @@ export function todoPlaces(
   // On its place's own row, with whatever else waits there.
   for (const offer of data.signUpWith ? (data.offers ?? []) : []) {
     const p = at(offer.id, offer.name, offer.id, offer.category)
-    p.things.push({ kind: 'newsletter', id: `newsletter:${offer.id}`, label: 'Has a newsletter', filter: 'new', offer, email: data.signUpWith! })
-    dated(p, offer.at)
+    const came = offer.signedUp ? ({ label: 'Newsletter hasn’t come', filter: 'broken' } as const) : ({ label: 'Has a newsletter', filter: 'new' } as const)
+    p.things.push({ kind: 'newsletter', id: `newsletter:${offer.id}`, ...came, offer, email: data.signUpWith! })
+    dated(p, offer.signedUp ?? offer.at)
   }
   // Changes come before broken checks.
   for (const p of places.values()) p.things.sort((a, b) => ORDER.indexOf(a.filter) - ORDER.indexOf(b.filter))
@@ -210,7 +211,7 @@ export function shownThing<T extends { id: string }>(order: readonly { id: strin
 
 /** The row's grey line: what's waiting, in order. */
 export function placeLine(p: TodoPlace): string {
-  if (p.things.length === 1 && p.things[0].kind === 'newsletter') return 'Has a newsletter · could give its weekly times'
+  if (p.things.length === 1 && p.things[0].kind === 'newsletter' && !p.things[0].offer.signedUp) return 'Has a newsletter · could give its weekly times'
   // "Google stopped answering Oct 17": the row's corner says when.
   return p.things.map((t) => (t.kind === 'broken' ? t.label.replace(/ [A-Z][a-z]{2} \d{1,2}$/, '') : t.label)).join(' · ')
 }

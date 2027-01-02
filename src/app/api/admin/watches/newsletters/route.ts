@@ -17,7 +17,8 @@ import { communityInboundAddress } from '@/lib/inboundEmail'
 // `senders`: each new newsletter waiting for an admin to say whose it is,
 // To do's card for it (boards N1–N3, newsletterSenders.ts), and with them
 // `places`, the listings its picker offers.
-// `offers`: places with a newsletter to sign up for (newsletterOffer.ts), and
+// `offers`: places with a newsletter to sign up for, or signed up for
+// and never come (newsletterOffer.ts), and
 // `signUpWith`, the community's address to do it with.
 //
 // Adding a newsletter, linking a sender to its shul or skipping one is
@@ -42,7 +43,8 @@ export const GET = adminRead(async (_request: Request, { community }) => {
     // The places to pick from, by name, only when a card needs them.
     const pick = senders.length ? { places: places.map(({ id, name, category }) => ({ id, name, category })).sort((a, b) => a.name.localeCompare(b.name)) } : {}
     const signUpWith = communityInboundAddress(community.slug)
-    const offers = signUpWith ? newsletterOffers(needNewsletter(listings as never[], categories, watches, new Date().toISOString().slice(0, 10)), looks.rows) : []
+    const now = new Date().toISOString()
+    const offers = signUpWith ? newsletterOffers(needNewsletter(listings as never[], categories, watches, now.slice(0, 10)), looks.rows, { now, watches, places }) : []
     return Response.json(
       { ok: true, newsletters: newsletterLines(watches, info), senders, ...pick, offers, signUpWith },
       { headers: { 'Cache-Control': 'no-store' } },

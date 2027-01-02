@@ -13,14 +13,14 @@ afterEach(() => {
 })
 
 const offer = { id: 's1', name: 'Congregation Example', category: 'shul', form: 'https://eepurl.com/x', at: '2027-01-01T09:00:00Z' }
-function show(status = 200) {
+function show(status = 200, over: { signedUp?: string } = {}) {
   const sent: unknown[] = []
   vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
     sent.push([String(url).split('?')[0], JSON.parse(String(init?.body))])
     return new Response(JSON.stringify(status === 200 ? { ok: true } : { ok: false, errors: ['Could not save that.'] }), { status })
   }))
   const user = userEvent.setup()
-  renderWithProviders(<TodoNewsletter thing={{ kind: 'newsletter', id: 'newsletter:s1', label: 'Has a newsletter', filter: 'new', offer, email: 'philly@guide.example' }} category={undefined} position={{ at: 0, total: 1, back: () => {} }} switches={null} token="tok" />)
+  renderWithProviders(<TodoNewsletter thing={{ kind: 'newsletter', id: 'newsletter:s1', label: 'Has a newsletter', filter: 'new', offer: { ...offer, ...over }, email: 'philly@guide.example' }} category={undefined} position={{ at: 0, total: 1, back: () => {} }} switches={null} token="tok" />)
   return { sent, user }
 }
 
@@ -37,6 +37,15 @@ describe('a newsletter to sign up for', () => {
     const { sent, user } = show()
     await user.click(screen.getByRole('button', { name }))
     await waitFor(() => expect(sent).toEqual([['/api/admin/watches/look-again', { action, kind: 'newsletter', id: 's1' }]]))
+  })
+  it('one that never came says since when, where to look first, and waits again or stops', async () => {
+    const { sent, user } = show(200, { signedUp: '2027-01-02T15:00:00Z' })
+    expect(screen.getByText('You signed up Jan 2, and nothing has come.')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Look for an email asking you to confirm', 'No email? Copy this address', 'Sign up again with it'])
+    expect(screen.queryByRole('button', { name: 'I signed up' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Stop asking' })).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(sent).toEqual([['/api/admin/watches/look-again', { action: 'use', kind: 'newsletter', id: 's1' }]]))
   })
   it('says so when it couldn’t be saved, and can be tried again', async () => {
     const { user } = show(502)
