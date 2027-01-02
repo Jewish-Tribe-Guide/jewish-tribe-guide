@@ -17,7 +17,7 @@ const down = (id: string, url: string, lastError = 'HTTP 403') => ({ id, url, ac
 // draws, acting on the place right there.
 describe('a broken check on To do (R3Site, R2Menu, R2Google)', () => {
   it('knows every line placeTroubles and notBeingRead write', () => {
-    for (const l of ['Website didn’t load', 'Menu didn’t load', 'Menu can’t be read', 'Google not found', 'Google stopped answering Oct 17', 'Times can’t be read', 'No upcoming dates', 'Hours can’t be read', 'Refuah didn’t load', 'Not found on Refuah', 'Link doesn’t open', 'Their email came 4 weeks ago'])
+    for (const l of ['Website didn’t load', 'Menu didn’t load', 'Menu can’t be read', 'Google not found', 'Google stopped answering Oct 17', 'Times can’t be read', 'No upcoming dates', 'Hours can’t be read', 'Refuah didn’t load', 'Not found on Refuah', 'Link doesn’t open', 'Their email came 4 weeks ago', 'Their email couldn’t be read'])
       expect(brokenKind(l), l).not.toBeNull()
   })
 
@@ -133,6 +133,13 @@ describe('a broken check on To do (R3Site, R2Menu, R2Google)', () => {
     expect(v.field).toEqual({ key: 'certificate' })
     expect(v.source.why).toBe('The page isn’t there any more')
     expect(v.answers).toEqual([{ label: 'Check it again', act: { kind: 'check-link', key: 'certificate' } }])
+  })
+
+  it('an email that couldn’t be read: when it came, and Read it again', () => {
+    const letter = { id: 'w', url: 'mailto:info@shul.org', active: true, createdAt: '2026-10-01T00:00:00Z', pageChangedAt: null, lastCheck: { unreadEmails: [{ messageId: 'a', receivedId: 'em', subject: 's', at: '2026-10-25T12:00:00Z', tries: 4, triedAt: 'x', error: 'x' }] } }
+    const v = brokenView('s', 'Their email couldn’t be read', jobs({ times: { places: [{ id: 's', pages: [], off: false, newsletters: [letter] }] } as never }), NOW)!
+    expect(v.source).toMatchObject({ name: 'info@shul.org', failed: 'came Oct 25, couldn’t be read' })
+    expect(v.answers[0]).toEqual({ label: 'Read it again', act: { kind: 'read', steps: [{ job: 'email', address: 'info@shul.org' }] } })
   })
 
   it('an email gone quiet: Give another address or Stop reading it', () => {

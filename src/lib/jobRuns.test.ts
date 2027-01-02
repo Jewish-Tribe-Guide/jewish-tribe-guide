@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SHABBOS_REREAD_CRON } from './shabbosReread'
+import { EMAIL_RETRY_CRON } from './unreadEmail'
 import { checkLinksOutcome, jobAlert, jobHealth, LATE_AFTER_MS, lookAgainOutcome, needsLook, NIGHTLY_JOBS, nextRunAt, nightlyEmailOutcome, readMenusOutcome, syncHoursOutcome, walkRoutesOutcome, watchesOutcome, type JobRun } from './jobRuns'
 
 const NOW = Date.parse('2026-10-24T12:00:00Z')
@@ -239,7 +240,8 @@ describe('nextRunAt: when a job runs next, from its schedule', () => {
   it('each job’s schedule is the one vercel.json runs it on', async () => {
     const { crons } = (await import('../../vercel.json')).default as { crons: { path: string; schedule: string }[] }
     // Friday afternoon's hourly Shabbos re-read isn't a nightly job (shabbosReread.ts).
-    const others = { '/api/cron/shabbos-times': SHABBOS_REREAD_CRON }
+    // Nor is the hourly retry of emails not read (unreadEmail.ts).
+    const others = { '/api/cron/shabbos-times': SHABBOS_REREAD_CRON, '/api/cron/retry-emails': EMAIL_RETRY_CRON }
     expect({ ...Object.fromEntries(NIGHTLY_JOBS.map((j) => [`/api/cron/${j.id}`, j.cron])), ...others }).toEqual(Object.fromEntries(crons.map((c) => [c.path, c.schedule])))
   })
 

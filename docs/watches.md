@@ -126,10 +126,17 @@ What every job has in common:
   webhook at Resend is switched off" while it is
   (`receivingSwitchedOff`). The check reads no email itself: for a day
   (Dec 28) it read each sender's latest when the guide hadn't, the five
-  reads held the night's run to its limit, and none finished. So an
-  email whose read fails after its answer is not read again until a
-  missed email has a job of its own. A newsletter warns after 15
+  reads held the night's run to its limit, and none finished. A newsletter warns after 15
   days without one, not 30.
+- **An email that came is kept until it's read** (Jan 1,
+  `unreadEmail.ts`). Before its read starts it goes on its sender's watch
+  (`lastCheck.unreadEmails`), and comes off when it's read. A read is
+  stopped at 4 minutes, with the step it was on. `/api/cron/retry-emails`
+  (hourly, `emailRetryRun.ts`) reads again what's still there, one at a
+  time, up to 4 tries; one that had begun to file its suggestions isn't
+  retried, since they could be filed twice. The night's check says "An
+  email came Dec 31 but wasn’t read: …", and To do says "Their email
+  couldn’t be read", with Read it again, once the tries are spent.
 - **A community's admin has no Watches tab** (Dec 24). The pages below
   still open by address. A certifier's list or an events calendar is
   added and removed in Places, under Lists.

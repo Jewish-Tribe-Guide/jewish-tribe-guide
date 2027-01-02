@@ -31,6 +31,10 @@
     {
       "path": "/api/cron/shabbos-times",
       "schedule": "0 * * * 5,6"
+    },
+    {
+      "path": "/api/cron/retry-emails",
+      "schedule": "20 * * * *"
     }
   ]
 }

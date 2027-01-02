@@ -9,6 +9,7 @@ import { updateWatch } from './watchStore'
 import { stopsAfterNothing } from './hoursJob'
 import { afterRun, MENU_WATCH_CREATOR, withoutListRead, type Watch, type WatchOutcome } from './watches'
 import { isNewsletterWatch, quietError } from './newsletter'
+import { unreadError } from './unreadEmail'
 import { receivingSwitchedOff } from './receivedEmail'
 import { isEruvWebsiteWatch } from './eruvWebsite'
 import { runEruvWebsiteWatch } from './eruvWebsiteRun'
@@ -56,7 +57,8 @@ export async function runWatch(
     if (isNewsletterWatch({ createdBy: watch.createdBy ?? null, url: watch.url })) {
       // Unless Resend has stopped handing it over (Dec 28).
       if (await newsletters.switchedOff()) return { ok: false, error: RECEIVING_OFF }
-      const error = quietError(watch.pageChangedAt ?? null, watch.createdAt ?? new Date(now).toISOString(), now)
+      // One that came and wasn't read first: it isn't quiet (Jan 1).
+      const error = unreadError(watch.lastCheck?.unreadEmails, now) ?? quietError(watch.pageChangedAt ?? null, watch.createdAt ?? new Date(now).toISOString(), now)
       return error ? { ok: false, error } : { ok: true, filed: watch.lastFiled ?? 0 }
     }
     // A list on the general list reader, however it got there: one an

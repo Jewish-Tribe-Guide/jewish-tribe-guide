@@ -21,6 +21,7 @@ export function sourceActions(placeId: string, post: Post) {
   // one request each, as its job page reads them.
   async function readStep(s: ReadStep) {
     if (s.job === 'dishes') return post('/api/admin/main-dishes', { action: 'read', resourceId: s.resourceId })
+    if (s.job === 'email') return post(`/api/admin/listings/${placeId}/found`, { action: 'email', address: s.address })
     if (s.job === 'refuah' || s.job === 'watch') return post('/api/admin/watches', { action: 'check', id: s.watchId })
     if (s.job === 'eruv') return post('/api/admin/watches/eruv', { id: s.id, action: 'check' })
     // Its website, given its watch first when the daily run hasn't yet.
@@ -46,7 +47,7 @@ export function sourceActions(placeId: string, post: Post) {
       const reply = await post<{ watch?: { lastError?: string | null } | null }>('/api/admin/watches', { action: 'check', id: s.watchId })
       return { failed: !reply.watch || !!reply.watch.lastError }
     }
-    if (s.job === 'eruv' || s.job === 'eruv-site') return readStep(s).then(() => ({ failed: false }))
+    if (s.job === 'eruv' || s.job === 'eruv-site' || s.job === 'email') return readStep(s).then(() => ({ failed: false }))
     const found = await post<PageReply>(hoursApi(s.job), { action: 'check', resourceId: s.resourceId })
     const ids = found.read ?? []
     let read = 0

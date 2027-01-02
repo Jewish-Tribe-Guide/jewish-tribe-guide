@@ -3,6 +3,7 @@ import { didntLoad } from '@/lib/watchJobs'
 import { websiteWatchOf } from '@/lib/eruvJob'
 import type { Watch } from '@/lib/watches'
 import { linkBroken } from '@/lib/linkCheck'
+import { isStuck } from '@/lib/unreadEmail'
 import { ownGroups, waitingGroups, type Decide } from './waitingGroups'
 import { jobsSettled, troublesOf, type Jobs } from './useWatchJobs'
 import { kindsOf } from './WatchKinds'
@@ -20,6 +21,10 @@ export type TodoWaiting = { id: string; name: string; kind: string; line: string
 export type TodoNotRead = { id: string; name: string; line: string; since?: (string | null)[] }
 /** P2Words: "Their email came 3 weeks ago", from when it last came. */
 export const emailCame = (at: string, now: number) => `Their email came ${Math.floor((now - Date.parse(at)) / WEEK)} weeks ago`
+/** One came and couldn't be read, and won't be tried again on its own
+ *  (unreadEmail.ts, Jan 1): never said as none having come. */
+export const EMAIL_NOT_READ = 'Their email couldn’t be read'
+export const stuckEmails = (w: Pick<Watch, 'lastCheck'>) => (w.lastCheck?.unreadEmails ?? []).filter(isStuck)
 const WEEK = 7 * 24 * 60 * 60 * 1000
 
 const earliest = (dates: readonly (string | null | undefined)[]) => dates.filter((d): d is string => !!d).sort()[0] ?? null
@@ -92,8 +97,11 @@ export function notBeingRead(jobs: Jobs, now: number): TodoNotRead[] {
   if (!jobs.runs?.off?.includes('newsletters')) {
     for (const p of jobs.times?.places ?? []) {
       const live = p.newsletters?.filter((w) => w.active) ?? []
-      if (!out.has(p.id) && live.length > 0 && live.every((w) => quiet(w.pageChangedAt ?? w.createdAt))) {
-        const last = live.map((w) => w.pageChangedAt ?? w.createdAt).sort().at(-1)!
+      const stuck = live.flatMap((w) => stuckEmails(w).map((u) => u.at)).sort()
+      const came = (w: (typeof live)[number]) => [w.pageChangedAt ?? w.createdAt, ...(w.lastCheck?.unreadEmails ?? []).map((u) => u.at)].filter((d): d is string => !!d).sort().at(-1)!
+      if (!out.has(p.id) && stuck.length) out.set(p.id, { id: p.id, name: p.name, line: EMAIL_NOT_READ, since: [stuck[0]] })
+      if (!out.has(p.id) && live.length > 0 && live.every((w) => quiet(came(w)))) {
+        const last = live.map(came).sort().at(-1)!
         out.set(p.id, { id: p.id, name: p.name, line: emailCame(last, now), since: [last] })
       }
     }
