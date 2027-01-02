@@ -26,6 +26,7 @@ import PlaceListing from './PlaceListing'
 import { coverageOf, useWatchJobsAndReload } from './useWatchJobs'
 import { moveBackTo, moveTo } from './useScreenHistory'
 import { useAdminApi } from './useAdminApi'
+import { knownPlaceAmong } from '@/lib/placeIdentity'
 import { saysCertifier } from '@/lib/placeListWatch'
 import { listKey, ListsScreen, OneListHead, type ReadList } from './PlacesLists'
 import type { EventsSourceLine } from '@/app/api/admin/watches/events/route'
@@ -322,7 +323,9 @@ export default function PlacesList({ token }: { token: string }) {
     const c = coverage?.get(id)
     return c ? placeWatches(c).sources : []
   }
-  const onList = (name: string) => {
+  // On a list of places: those named on it, as it was last read.
+  const onList = (name: string, rows?: ReadList['named']) => {
+    if (rows) return places.filter((p) => p.status === 'approved' && knownPlaceAmong(p.listing, rows))
     const named = places.filter((p) => p.status === 'approved' && watchSources(p.id).some((k) => k.startsWith('list:') && listKey(k.slice(5)) === listKey(name)))
     // One with no reader of its own (placeListWatch.ts): the places that
     // say its certifier.
@@ -330,12 +333,13 @@ export default function PlacesList({ token }: { token: string }) {
   }
   const readLists: ReadList[] = (jobs.runs?.kinds.find((k) => k.id === 'kosher')?.tracked ?? []).flatMap((t) => {
     if (!t.watch?.active) return []
-    const its = onList(t.name)
+    const { named } = t.watch
+    const its = onList(t.name, named)
     // The page most of its places are on: a list is of one kind of place.
     const pages = new Map<string, number>()
     for (const p of its) pages.set(p.category, (pages.get(p.category) ?? 0) + 1)
     const page = [...pages].sort((a, b) => b[1] - a[1])[0]?.[0]
-    return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: categoriesById.get(page)?.pluralLabel } : {}), notFound: t.watch.notFound, notToGo: t.watch.notToGo, notLooked: t.watch.notLooked, lapsed: t.watch.lapsed, together: t.watch.together, lost: t.watch.lost }]
+    return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: pages.size > 1 && named ? 'Several categories' : categoriesById.get(page)?.pluralLabel } : {}), ...(named ? { named } : {}), noPage: t.watch.noPage, tooFar: t.watch.tooFar, notFound: t.watch.notFound, notToGo: t.watch.notToGo, notLooked: t.watch.notLooked, lapsed: t.watch.lapsed, together: t.watch.together, lost: t.watch.lost }]
   })
   const eventsPage = data.categories.some((c) => whenFieldOf(c))
   for (const c of eventsPage ? calendars : []) readLists.push({ id: c.id, name: c.label, url: c.url, status: c.lastError ?? '', bad: !!c.lastError, places: 0, events: true })
@@ -351,7 +355,7 @@ export default function PlacesList({ token }: { token: string }) {
   }
   if (lists !== null && !oneList) return <ListsScreen lists={readLists} onOpen={openList} onAdd={openAdd} settings={`${adminBase(community)}/settings`} />
 
-  const rows = oneList?.events ? [] : oneList ? onList(oneList.name).sort((a, b) => a.name.localeCompare(b.name)) : placesFor(choice)
+  const rows = oneList?.events ? [] : oneList ? onList(oneList.name, oneList.named).sort((a, b) => a.name.localeCompare(b.name)) : placesFor(choice)
   function chooseCategory(v: string) {
     setAll(false)
     setCategory(v)

@@ -9,6 +9,8 @@
 // Run nightly by /api/cron/watches with the other watches, and once in
 // full when the list is given (api/admin/drafts).
 
+import { listPageChoices, readListPages, type ListOf } from './listOf'
+import { pageTitle } from './placeDraftGiven'
 import { sameRow, unaccounted, type Row } from './listRules'
 import { reportServerError } from './serverError'
 import type { CategoryConfig } from '@/lib/categories'
@@ -29,13 +31,13 @@ import { knownPlace } from '@/lib/placeDraftParts'
 import { draftReach, type DraftReach, type DraftSubmission, type KnownPlace } from '@/lib/placeDraftRun'
 import { draftList } from '@/lib/placeListDraft'
 import { readPlaceListTwice, type ListRead } from '@/lib/placeListRead'
-import { LIST_NEW_PER_NIGHT, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
+import { LIST_NEW_PER_NIGHT, keptPlace, knownByName, listGoneFiled, listGoneNote, listStanding, listWatchName, partHash, tooManyGone, waitingNamedOnList, type ListGone, listAdds, listAddNote, withListLinks, stillLinked, refusedChange, refusedNew, keptRows, rowsGone, leftListNote, type Refused, isPlaceListWatch, anothersToSay, } from '@/lib/placeListWatch'
 import { readAll } from '@/lib/readAll'
 import { pageRenderer } from '@/lib/renderPage'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { confirmFromSource } from '@/lib/sourceConfirm'
 import { withPhoto } from '@/lib/draftPhoto'
-import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingUpdate } from '@/lib/submissionStore'
+import { listPendingSubmissions, replacePendingSuggestion, submitListingCreate, submitListingDelete, submitListingUpdate } from '@/lib/submissionStore'
 import { getAdminClient } from '@/lib/supabase/admin'
 import { listWatches } from '@/lib/watchStore'
 import { listCheck, listDifference, type ListRead as KeptRead, type Watch, type WatchOutcome } from '@/lib/watches'
@@ -84,7 +86,11 @@ export type ListRunReach = {
    *  leads to, or the file ("See Complete Listing", KCL's PDF). Null: the
    *  page is the list, or nothing says otherwise. */
   listBehind?: (page: Page) => Promise<{ text: string; url: string } | { error: string } | null>
-  readList: (who: string, url: string, text: string) => Promise<ListRead>
+  readList: (who: string, url: string, text: string, of: ListOf) => Promise<ListRead>
+  /** On a list of places: which of the guide's pages each is for. */
+  listPages: NonNullable<DraftReach['listPages']>
+  /** A guide place that has left a list of places: proposed for removal. */
+  fileOff: (community: string, id: string, note: string, extra: Record<string, unknown>, by: { name: string }) => Promise<void>
   guide: (community: string, url: string) => Promise<ListGuide>
   drafting: (guide: ListGuide) => DraftReach
   fileNew: (community: string, draft: DraftSubmission) => Promise<void>
@@ -174,7 +180,9 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
       }
     },
     // Twice, as one (mergeListReads): only on a night the list's words changed.
-    readList: (who, url, text) => readPlaceListTwice(who, url, text, { apiKey: apiKey! }),
+    readList: (who, url, text, of) => readPlaceListTwice(who, url, text, { apiKey: apiKey!, of }),
+    listPages: (title, places, pages) => readListPages(title, places, pages, { apiKey: apiKey! }),
+    fileOff: async (community, id, note, extra, by) => void (await submitListingDelete(community, id, note, by, extra)),
     // Asked of the reader, checked (pageIsList.ts): the page a link leads
     // to, or the file.
     async listBehind(page) {
@@ -199,7 +207,7 @@ function realReach(apiKey: string | undefined, budget: MenuReadBudget | undefine
 }
 
 export async function runPlaceListWatch(
-  watch: Pick<Watch, 'communityId' | 'url'> & Partial<Pick<Watch, 'label' | 'pageHash'>>,
+  watch: Pick<Watch, 'communityId' | 'url'> & Partial<Pick<Watch, 'label' | 'pageHash' | 'lastCheck'>>,
   budget?: MenuReadBudget,
   {
     full = false,
@@ -207,6 +215,7 @@ export async function runPlaceListWatch(
     apiKey = process.env.OPENAI_API_KEY,
     reach: given,
     unhurried = false,
+    of = 'kosher',
   }: {
     /** The list just given, or Check now: read by the AI whether or not
      *  the page changed, and its new places' own sites read too. */
@@ -218,6 +227,11 @@ export async function runPlaceListWatch(
      *  time for left to the next run: a new city's finder, which runs again
      *  until none is left (cityFinder.ts). */
     unhurried?: boolean
+    /** What the list is of (listOf.ts). A list of places is read, matched
+     *  and drafted as a certifier's is; what differs is that each place goes
+     *  on the page it is for, and that nothing is said of any place's
+     *  certifier. */
+    of?: ListOf
   } = {},
 ): Promise<WatchOutcome> {
   const reach = { ...realReach(apiKey, budget, full), ...given }
@@ -251,11 +265,12 @@ export async function runPlaceListWatch(
   const behind = looksLikeList(pageText) || !reach.listBehind ? null : await reach.listBehind(page).catch(() => null)
   if (behind && 'error' in behind) return { ok: false, error: behind.error }
   const text = behind?.text ?? pageText
-  const reading = await reach.readList(who, url, text)
+  const reading = await reach.readList(who, url, text, of)
   // The list's own page for each place, from the page's links.
   const read = { ...reading, places: withListLinks(reading.places, page.body, page.url ?? url) }
   if (read.places.length === 0) return { ok: false, error: NO_PLACES_READ }
 
+  const places = of === 'places'
   const guide = await reach.guide(community, url)
   const byId = new Map(guide.categories.map((c) => [c.id, c]))
   const listed: KnownPlace[] = guide.rows.map((r) => knownPlace(r.id, r.name, r.details as Record<string, unknown>, byId.get(r.category), { address: r.address, phone: r.phone }))
@@ -272,7 +287,7 @@ export async function runPlaceListWatch(
   // its Meat, Dairy or Parve of them too (waitingNamedOnList). Only from
   // a list read whole, as with what it says has left.
   let amended = 0
-  if (read.whole && read.notOnPage === 0) {
+  if (!places && read.whole && read.notOnPage === 0) {
     for (const w of waitingNamedOnList(who, url, read.places, guide.pending, guide.categories)) {
       if (await reach.amend(community, w.id, w.payload as unknown as ResourceSubmission, w.note ?? null).catch(() => false)) amended++
     }
@@ -293,10 +308,14 @@ export async function runPlaceListWatch(
   // Until Dec 31 it drafted nothing then either, and nobody was told
   // (Nashville's list: 15 places). What isn't drafted is said by name.
   const bare = bareNames(read.places)
-  const unlisted = read.places.filter((p) => !anothersToSay(p, guide.ownLists ?? []) && !knownByName(p, names) && !refusedNew(p, refused))
-  const lacking = bare && !full ? [] : unlisted
+  const unlisted = read.places.filter((p) => (places || !anothersToSay(p, guide.ownLists ?? [])) && !knownByName(p, names) && !refusedNew(p, refused))
+  const wanted = bare && !full ? [] : unlisted
+  // Each on the page it is for; one that is for none is said by name.
+  const onto = places ? await reach.listPages(pageTitle(page.body) || who, wanted, listPageChoices(guide.categories)) : []
+  const lacking = places ? wanted.flatMap((p, i) => (onto[i] ? [{ ...p, page: onto[i]! }] : [])) : wanted
+  const noPage = places ? wanted.filter((_, i) => !onto[i]) : []
   const tonight = full ? lacking : lacking.slice(0, LIST_NEW_PER_NIGHT)
-  let count: { drafted: number; notReached: number; notFoundNames?: string[]; notReachedNames?: string[]; together?: string[]; met?: Row[] } = { drafted: 0, notReached: 0 }
+  let count: { drafted: number; notReached: number; notFoundNames?: string[]; notReachedNames?: string[]; tooFarNames?: string[]; together?: string[]; met?: Row[] } = { drafted: 0, notReached: 0 }
   let unasked = false
   if (tonight.length) {
     // No Google to find them on: left, and said (below).
@@ -305,7 +324,7 @@ export async function runPlaceListWatch(
       const drafting = reach.drafting(guide)
       try {
         count = await draftList(
-          { who, url, page },
+          { who, url, page, of },
           { community: guide.community, categories: guide.categories, listed, waiting },
           { ...drafting, readList: async () => ({ ...read, places: tonight }) },
           { now, quickAfter: unhurried ? Infinity : full ? started + FULL_QUICK_MS : 0, stopAfter: started + (full ? FULL_STOP_MS : NIGHT_STOP_MS), file: (d) => reach.fileNew(community, d) },
@@ -328,12 +347,12 @@ export async function runPlaceListWatch(
   // the guide has (the list exam, Dec 26): a place the list still names
   // hasn't left it, whatever the reader makes of it.
   const named = [...read.places, ...(read.namedNotToGo ?? []).map((name) => ({ name }))]
-  const standing = listStanding(who, named, guide.rows, guide.categories)
+  const standing = places ? { says: [], agree: [], gone: [] } : listStanding(who, named, guide.rows, guide.categories)
   const sure = read.whole && read.notOnPage === 0
   const held = sure && tooManyGone(standing.says.length, standing.gone.length)
   // One whose own page on the list is still linked from it hasn't left.
   const linked = stillLinked(guide.rows, page.body, page.url ?? url)
-  const gone = sure && !held ? standing.gone.filter((g) => !linked.has(g.listing.id) && !refusedChange(g.listing, g.details, refused, true)) : []
+  const gone: ListGone<ResourceRow>[] = sure && !held ? standing.gone.filter((g) => !linked.has(g.listing.id) && !refusedChange(g.listing, g.details, refused, true)) : []
   const before = new Set(guide.earlier.map((e) => listGoneFiled(e.payload)?.key).filter(Boolean))
   const by = { name: listWatchName(who) }
   let goneFiled = 0
@@ -359,7 +378,7 @@ export async function runPlaceListWatch(
   // ── Places the list names that don't say its certifier ─────────────────
   // Every name of the list found in the page's own words, as above; it
   // needn't be whole: a place named is named.
-  const adds = read.notOnPage === 0 && !bare ? listAdds(who, read.places, guide.rows, guide.categories, guide.ownLists ?? []).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
+  const adds = !places && read.notOnPage === 0 && !bare ? listAdds(who, read.places, guide.rows, guide.categories, guide.ownLists ?? []).filter((x) => !refusedChange(x.listing, x.details, refused)) : []
   let addsFiled = 0
   for (const a of adds) {
     if (before.has(a.key)) continue
@@ -380,16 +399,36 @@ export async function runPlaceListWatch(
     addsFiled++
   }
 
+  // ── A guide place that has left a list of places ───────────────────────
+  // Compared with the list as it was last read, since a shul doesn't say
+  // which directory it is in (placeListWatch.ts, rowsGone). Half the list
+  // gone at once is the page changed, and nothing is said.
+  const asPlace = (r: ResourceRow) => ({ name: r.name, address: r.address, phone: r.phone, details: r.details as Record<string, unknown> })
+  const onList = places ? guide.rows.filter((r) => r.status === 'approved' && knownByName(asPlace(r), read.places)) : []
+  const earlierRows = (places && watch.lastCheck?.list?.named) || []
+  const rowsOff = places && sure ? rowsGone(read.places, earlierRows, text) : []
+  const offHeld = tooManyGone(earlierRows.length, rowsOff.length)
+  const off = offHeld ? [] : guide.rows.filter((r) => r.status === 'approved' && !linked.has(r.id) && knownByName(asPlace(r), rowsOff) && !onList.includes(r) && !refused.some((x) => x.operation === 'delete' && x.targetId === r.id))
+  let offFiled = 0
+  for (const r of off) {
+    const key = `off:${r.id}`
+    if (before.has(key)) continue
+    const note = leftListNote(who, url)
+    await reach.fileOff(community, r.id, note, { source: { readBy: 'ai', from: `${who}’s list`, named: who, note }, listGone: { list: url, key } }, by)
+    offFiled++
+  }
+
   await reach.confirm(community, [...new Set([...standing.agree, ...standing.says.filter((l) => linked.has(l.id)).map((l) => l.id)])], who)
 
-  const filed = count.drafted + goneFiled + addsFiled
+  const filed = count.drafted + goneFiled + addsFiled + offFiled
   const differences = [
     ...gone.map((f) => listDifference(f.listing.name, `Says ${f.cert}, no longer on the list`, before.has(f.key) ? 'before' : 'now')),
+    ...off.map((r) => listDifference(r.name, 'No longer on the list', before.has(`off:${r.id}`) ? 'before' : 'now')),
     ...adds.map((x) => listDifference(x.listing.name, x.only === 'type' ? (x.was?.length ? `The list says ${x.type}, the guide says ${x.was.join(', ')}` : `The list says ${x.type}, and the guide doesn’t say`) : `On the list, and doesn’t say ${x.cert}`, before.has(x.key) ? 'before' : 'now')),
     ...(count.drafted ? [`${count.drafted} new ${count.drafted === 1 ? 'place' : 'places'} on the list, sent to To do`] : []),
     ...(amended ? [`${amended} waiting in To do ${amended === 1 ? 'is' : 'are'} on the list: its certifier put on ${amended === 1 ? 'it' : 'them'}`] : []),
   ]
-  const note = held
+  const note = held || offHeld
     ? 'Most of its places looked gone at once, so the page may have changed: none is said to have left.'
     : !sure
       ? 'Not the whole list could be read, so no place is said to have left it.'
@@ -402,7 +441,7 @@ export async function runPlaceListWatch(
   // reason, waiting its turn, or ended somewhere above. Asked of the rows as
   // they were read, not of what the steps between made of them.
   const accounted: Row[] = [
-    ...read.places.filter((p) => !lacking.includes(p)),
+    ...read.places.filter((p) => !lacking.some((l) => l.name === p.name && l.address === p.address)),
     ...lacking.slice(tonight.length),
     ...(unasked ? tonight : (count.met ?? [])),
     ...[...(read.leftOutNames ?? []), ...(read.namedNotToGo ?? []), ...(read.lapsed ?? [])].map((name) => ({ name })),
@@ -425,13 +464,13 @@ export async function runPlaceListWatch(
   // since the name alone is among the places (St. Louis, Dec 31).
   const branches = (read.notToGoRows ?? []).filter((r) => r.address && kept.has(r.name.trim().toLowerCase()) && !read.places.some((p) => sameRow(p, r))).map((r) => `${r.name}, ${r.address}`)
   const notToGo = [...leftOut, ...branches]
-  const counted = listCheck({ entries: read.places.length, matching: standing.agree.length, findings: gone.length + adds.length + count.drafted, filed, differences })
+  const counted = listCheck({ entries: read.places.length, matching: places ? onList.length : standing.agree.length, findings: gone.length + off.length + adds.length + count.drafted, filed, differences })
   // The places it read, kept on the watch (WatchCheck.listRead) for what
   // asks whether a place is on this list between readings: a place's
   // Kosher box in Places, and Add (Dec 30; until then only the three
   // readers written by hand kept theirs).
   const listRead: KeptRead = { updated: null, entries: read.places.map(keptPlace) }
-  const check = { ...counted, list: { ...counted.list!, ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}), ...(notLooked.length ? { notLooked } : {}), ...(read.lapsed?.length ? { lapsed: read.lapsed } : {}), ...(count.together?.length ? { together: count.together } : {}), ...(lost.length ? { lost } : {}) }, from: 'page' as const, ...(note ? { note } : {}), listRead }
+  const check = { ...counted, list: { ...counted.list!, ...(places ? { named: keptRows(read.places, earlierRows, offHeld ? [] : rowsOff) } : {}), ...(noPage.length ? { noPage: noPage.map((p) => p.name) } : {}), ...(count.tooFarNames?.length ? { tooFar: count.tooFarNames } : {}), ...(notFound.length ? { notFound } : {}), ...(notToGo.length ? { notToGo } : {}), ...(notLooked.length ? { notLooked } : {}), ...(read.lapsed?.length ? { lapsed: read.lapsed } : {}), ...(count.together?.length ? { together: count.together } : {}), ...(lost.length ? { lost } : {}) }, from: 'page' as const, ...(note ? { note } : {}), ...(places ? {} : { listRead }) }
   // New places left for another night: no fingerprint, so it's read again.
   if (notReached) return { ok: true, filed, check }
   // Not whole: read once more, then left until its words change.

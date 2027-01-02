@@ -129,7 +129,9 @@ export const POST = adminRead(async (request: Request, { community }) => {
       // A list of places: kept, and read now by the reader every
       // list gets (placeListRun.ts). Each place the guide lacks is drafted,
       // and the list is read again each night its words change.
-      const known = agencyNamed(`${got.name} ${url}`)?.agency
+      // One that isn't a certifier's (a federation's shuls, a page of
+      // mikvahs) is read the same way, and gives no place a certifier.
+      const known = got.of === 'kosher' ? agencyNamed(`${got.name} ${url}`)?.agency : undefined
       const who = known ?? got.name
       // Whose list it is, not said on it: its heading is no certifier's name
       // ("Kosher in Houston" became one, on fourteen places, Dec 31). No
@@ -139,7 +141,7 @@ export const POST = adminRead(async (request: Request, { community }) => {
         try {
           // Its certifier becomes one of the page's choices: the one thing
           // this route changes that a visitor can see (placeListAdd.ts).
-          await keepPlaceList(community.slug, { url, who, certifier, once: body?.once === true }, { categories, changed: () => revalidatePublicContent({ communities: [community.slug] }) })
+          await keepPlaceList(community.slug, { url, who, certifier, of: got.of, once: body?.once === true }, { categories, changed: () => revalidatePublicContent({ communities: [community.slug] }) })
         } catch (err) {
           reportServerError('[admin/drafts] could not read the list:', err)
         }

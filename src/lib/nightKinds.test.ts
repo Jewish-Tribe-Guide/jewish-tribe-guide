@@ -544,6 +544,12 @@ describe('Links', () => {
   })
 })
 
+it('a list of places that isn’t a certifier’s is with the lists, and carries its rows', () => {
+  const list = { listed: 3, matching: 1, differences: 0, filed: 0, named: [{ name: 'Beth Elm' }], noPage: ['Elm Office'], tooFar: ['Beth Far'] }
+  const w = watch({ id: 'd1', createdBy: 'directory list', label: 'Elm Federation', url: 'https://fed.example/shuls', lastCheck: { at: new Date(NOW).toISOString(), what: 'list', from: 'page', result: 'agrees', read: [], differences: [], queue: null, list } as never })
+  expect(nightKinds('philly', {}, [w], [], NOW).find((k) => k.id === 'kosher')!.tracked[0].watch).toMatchObject({ named: list.named, noPage: list.noPage, tooFar: list.tooFar })
+})
+
 // Dec 26: a list of 44 gave 31 drafts and nothing said which rows were missing.
 describe('a list’s rows that got no draft', () => {
   it('go with the list to its screen in Places; a list with none carries none', () => {

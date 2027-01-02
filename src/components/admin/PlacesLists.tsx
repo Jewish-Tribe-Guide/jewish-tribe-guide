@@ -26,7 +26,7 @@ import type { AdminApi } from '@/lib/adminApi'
  *  which are places"); until then a calendar was added on the Events
  *  job's page under Watches (EventSources). An event doesn't keep which
  *  calendar it came from, so a calendar has no count and no rows. */
-export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[]; /** Only a name on the list, and not looked for. */ notLooked?: readonly string[]; /** No longer certified, by the list. */ lapsed?: readonly string[]; /** Rows Google has as one place with another. */ together?: readonly string[]; /** On the list, and lost by the site. */ lost?: readonly string[] }
+export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[]; /** Only a name on the list, and not looked for. */ notLooked?: readonly string[]; /** No longer certified, by the list. */ lapsed?: readonly string[]; /** Rows Google has as one place with another. */ together?: readonly string[]; /** On the list, and lost by the site. */ lost?: readonly string[]; /** A list of places that isn't a certifier's: its rows. */ named?: readonly { name: string; address?: string; phone?: string }[]; /** For none of the guide's categories. */ noPage?: readonly string[]; /** Past where the guide reaches. */ tooFar?: readonly string[] }
 
 /** Names in a line, a long list's first dozen and how many more. */
 const named = (names: readonly string[]) => (names.length > 14 ? `${names.slice(0, 12).join(', ')} and ${names.length - 12} more` : names.join(', '))
@@ -90,7 +90,7 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
   const remove = () => run(() => api.post('/api/admin/watches', { action: 'remove', id: list.id }, 'Could not remove it.'), 'Could not remove it.', true)
   const undo = () =>
     run(
-      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher', label: list.name }, 'Could not put it back.')),
+      () => (list.events ? api.post('/api/admin/watches/events', { action: 'add', url: list.url, label: list.name }, 'Could not put it back.') : api.post('/api/admin/watches', { action: 'add', url: list.url, purpose: 'kosher', ...(list.named ? { of: 'places' } : {}), label: list.name }, 'Could not put it back.')),
       'Could not put it back.',
       false,
     )
@@ -124,6 +124,16 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
       {!!list.notFound?.length && (
         <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-not-found">
           Not found: {named(list.notFound)}
+        </p>
+      )}
+      {!!list.noPage?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-no-page">
+          Not in any of your categories: {named(list.noPage)}
+        </p>
+      )}
+      {!!list.tooFar?.length && (
+        <p className="m-0 text-[0.8125rem] text-slate-500" data-testid="list-too-far">
+          Too far away: {named(list.tooFar)}
         </p>
       )}
       {!!list.notToGo?.length && (

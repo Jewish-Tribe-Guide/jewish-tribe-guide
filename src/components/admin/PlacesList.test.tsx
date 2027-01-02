@@ -210,7 +210,7 @@ describe('Places', () => {
     const eats = [place('Alpha'), place('Bravo'), place('Charlie')]
     const kinds = (bad = false) => [{ id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Keystone-K', status: bad ? 'Not loading since Dec 20' : 'Read Dec 23', bad, page: '', watch: { id: 'w1', active: true, url: 'https://keystone.example/list' } }, { name: 'An old list', status: 'Stopped', bad: false, page: '', watch: { id: 'w0', active: false, url: 'https://old.example/' } }], fixes: [], lastAt: null }]
     const eventsPage = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when', renderAs: 'row' }] } as never)
-    function renderFood(address = '', bad = false, calendars: unknown[] | null = null) {
+    function renderFood(address = '', bad = false, calendars: unknown[] | null = null, lists: unknown[] | null = null) {
       window.history.replaceState(null, '', `/philly/admin/lists${address}`)
       vi.mocked(fetchJson).mockImplementation(async (url, init) => {
         const u = String(url)
@@ -221,9 +221,9 @@ describe('Places', () => {
         if (u.includes('watches/events')) return { ok: true, sources: calendars ?? [] }
         if (u.includes('watches/kosher')) return { ok: true, lists: [], places: [{ id: eats[0].listing.id, on: [{ list: 'keystone', who: 'Keystone-K' }] }, { id: eats[1].listing.id, on: [{ list: 'keystone', who: 'Keystone-K' }] }] }
         if (u.includes('watches/eruv')) return { ok: true, available: true, eruvim: [] }
-        if (u.includes('watches/runs')) return { ok: true, available: true, kinds: kinds(bad), off: [] }
+        if (u.includes('watches/runs')) return { ok: true, available: true, kinds: lists ?? kinds(bad), off: [] }
         if (u.includes('api/admin/drafts')) return { ok: true, drafts: [] }
-        return { ok: true, available: true, kinds: kinds(bad), off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
+        return { ok: true, available: true, kinds: lists ?? kinds(bad), off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
       })
       renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
     }
@@ -277,6 +277,21 @@ describe('Places', () => {
       expect(within(head).getByTestId('list-not-to-go')).toHaveTextContent('Left out, not somewhere to go: Made-up Bottling Co')
       // A long list of names: its first dozen, and how many more.
       expect(within(head).getByTestId('list-not-looked')).toHaveTextContent(/^Only a name on the list, not added: Shop 1, .*Shop 12 and 8 more$/)
+    })
+
+    it('a list that isn’t a certifier’s shows the places named on it, and who isn’t added; Undo puts it back as one', async () => {
+      const fed = { id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Elm Federation', status: 'Read Jan 2', bad: false, page: '', watch: { id: 'd1', active: true, url: 'https://fed.example/shuls', named: [{ name: 'Charlie' }, { name: 'Elm Office' }], noPage: ['Elm Office'], tooFar: ['Beth Far'] } }], fixes: [], lastAt: null }
+      const user = userEvent.setup()
+      renderFood('?lists=Elm%20Federation', false, null, [fed])
+      const head = await screen.findByTestId('one-list')
+      expect(await screen.findByRole('button', { name: 'Open Charlie' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Open Alpha' })).toBeNull()
+      expect(within(head).getByTestId('list-no-page')).toHaveTextContent('Not in any of your categories: Elm Office')
+      expect(within(head).getByTestId('list-too-far')).toHaveTextContent('Too far away: Beth Far')
+      await user.click(within(head).getByRole('button', { name: 'Remove' }))
+      await user.click(await within(head).findByRole('button', { name: 'Undo' }))
+      const posted = vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))
+      expect(posted[1]).toEqual({ action: 'add', url: 'https://fed.example/shuls', purpose: 'kosher', of: 'places', label: 'Elm Federation' })
     })
 
     it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {

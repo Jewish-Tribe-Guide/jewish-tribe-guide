@@ -102,7 +102,7 @@ describe('a list given in Add’s box, read again at night', () => {
   it('its words changed: read, one of the night’s reads spent, and the new fingerprint kept', async () => {
     const budget = { aiReads: 5 }
     const out = await runPlaceListWatch(watch, budget, { reach: reach({ places: [{ name: 'Made-up Grill' }] }, { rows: [row('1', 'Made-up Grill', ['Made-up Vaad'])] }) })
-    expect(readList).toHaveBeenCalledWith('Made-up Vaad', URL_, htmlToText(BODY))
+    expect(readList).toHaveBeenCalledWith('Made-up Vaad', URL_, htmlToText(BODY), 'kosher')
     expect(budget.aiReads).toBe(4)
     expect(out).toMatchObject({ ok: true, filed: 0, pageHash: HASH })
   })
@@ -147,7 +147,7 @@ describe('a list given in Add’s box, read again at night', () => {
     it('is read from what the page links to, not from the page', async () => {
       const r = reach({ places: names }, { rows })
       const out = await runPlaceListWatch(watch, undefined, { reach: { ...r, listBehind: async () => ({ text: 'Made-up Grill\nElm Street Bagels\nOak Cafe', url: 'https://vaad.example/files/list-2027.pdf' }) } })
-      expect(readList).toHaveBeenCalledWith('Made-up Vaad', URL_, 'Made-up Grill\nElm Street Bagels\nOak Cafe')
+      expect(readList).toHaveBeenCalledWith('Made-up Vaad', URL_, 'Made-up Grill\nElm Street Bagels\nOak Cafe', 'kosher')
       expect(out).toMatchObject({ ok: true })
     })
 
@@ -359,5 +359,79 @@ describe('a list given in Add’s box, read again at night', () => {
     const out = await runPlaceListWatch(watch, undefined, { reach: { ...reach({ places: [] }), open: async () => null } })
     expect(out).toEqual({ ok: false, error: 'Couldn’t open this list' })
     expect(readList).not.toHaveBeenCalled()
+  })
+})
+
+describe('a list of places that isn’t a certifier’s', () => {
+  const shuls = { id: 'shuls', label: 'Shul', pluralLabel: 'Shuls', kind: 'listing', active: true, detailFields: [{ key: 'site', type: 'url', label: 'Website' }] } as unknown as CategoryConfig
+  const office = { name: 'Elm Council Office', address: '9 Elm St' }
+  const off = vi.fn(async (..._a: unknown[]) => {})
+  const run = (places: ListRead['places'], { guide = {}, google = [], named, read = {}, body }: { guide?: Partial<ListGuide>; google?: (PlaceSync & { placeId: string })[]; named?: { name: string; address?: string }[]; read?: Partial<ListRead>; body?: string } = {}) =>
+    runPlaceListWatch(
+      { ...watch, label: 'Elm Federation', lastCheck: named ? ({ list: { listed: 1, matching: 0, differences: 0, filed: 0, named } } as never) : null },
+      undefined,
+      {
+        full: true,
+        of: 'places',
+        reach: {
+          ...reach({ places, ...read }, { categories: [{ ...eats, kind: 'listing' } as CategoryConfig, shuls], ...guide }, google),
+          ...(body ? { open: async () => ({ url: URL_, body }) } : {}),
+          listPages: async (_t, ps) => ps.map((p) => (p.name.includes('Office') ? null : 'shuls')),
+          fileOff: off as never,
+        },
+      },
+    )
+  beforeEach(() => off.mockClear())
+
+  it('puts each place on the page it is for, gives none a certifier, and names what is for no page', async () => {
+    const out = await run([{ name: 'Beth Elm', address: '1 Oak Ave' }, office], { google: [{ ...g('1', 'Beth Elm'), types: ['synagogue'] }] })
+    expect(readList.mock.calls[0][3]).toBe('places')
+    expect(filedNew.map((d) => [d.category, d.name, d.details.supervision, d.source.from])).toEqual([['shuls', 'Beth Elm', undefined, 'Elm Federation’s list, which you gave']])
+    const list = out.ok ? out.check!.list! : null
+    expect(list).toMatchObject({ noPage: ['Elm Council Office'], named: [{ name: 'Beth Elm', address: '1 Oak Ave' }, office] })
+    expect(list!.lost).toBeUndefined()
+  })
+
+  it('says nothing of a guide place’s certifier, on it or not', async () => {
+    await run([{ name: 'Made-up Grill', address: '1 Elm St' }], { guide: { rows: [row('1', 'Made-up Grill', []), row('2', 'Made-up Bakery', ['Elm Federation'])] } })
+    expect([filedNew, filedGone, confirmed]).toEqual([[], [], []])
+  })
+
+  const beth = row('5', 'Beth Elm', [], { category: 'shuls' })
+  const was = [{ name: 'Beth Elm', address: '5 Elm St' }, { name: 'Shaarei Oak', address: '6 Elm St' }]
+  const still = [{ name: 'Shaarei Oak', address: '6 Elm St' }]
+  it('proposes removing a guide place that was on it and isn’t now, once', async () => {
+    const out = await run(still, { guide: { rows: [beth] }, named: was, body: '<p>Shaarei Oak, 6 Elm St</p>' })
+    expect(off).toHaveBeenCalledTimes(1)
+    expect(off.mock.calls[0][1]).toBe('5')
+    expect(out.ok && out.check!.list!.named).toEqual(still)
+    await run(still, { guide: { rows: [beth], earlier: [{ id: 's', status: 'rejected', payload: off.mock.calls[0][3] as Record<string, unknown> }] }, named: was, body: '<p>Shaarei Oak, 6 Elm St</p>' })
+    expect(off).toHaveBeenCalledTimes(1)
+  })
+  it('not when the reading passed over a name still on the page, or read only part', async () => {
+    const out = await run(still, { guide: { rows: [beth] }, named: was, body: '<p>Beth Elm. Shaarei Oak, 6 Elm St</p>' })
+    await run(still, { guide: { rows: [beth] }, named: was, body: '<p>Shaarei Oak</p>', read: { whole: false } })
+    expect(off).not.toHaveBeenCalled()
+    // Kept as on the list, so the night it does leave is still told.
+    expect(out.ok && out.check!.list!.named).toHaveLength(2)
+  })
+  it('not when most of the list went at once: the page changed', async () => {
+    const rows = ['1', '2', '3', '4', '5'].map((n) => ({ name: `Shul ${n}x`, address: `${n} Elm St` }))
+    await run([rows[0]], { guide: { rows: [row('5', 'Shul 5x', [], { category: 'shuls' })] }, named: rows, body: '<p>Shul 1x</p>' })
+    expect(off).not.toHaveBeenCalled()
+  })
+  it('leaves out, by name, a place past where the guide reaches', async () => {
+    const far = { at: { lat: 42, lng: -80 } }
+    const out = await runPlaceListWatch({ ...watch, label: 'Elm Federation' }, undefined, {
+      full: true,
+      of: 'places',
+      reach: {
+        ...reach({ places: [{ name: 'Beth Far', address: '1 Oak Ave' }, { name: 'Off The Map', address: '2 Oak Ave' }] }, { categories: [shuls] }),
+        listPages: async (_t, ps) => ps.map(() => 'shuls'),
+        drafting: () => ({ search: async (q: string) => (q.startsWith('Beth Far') ? [{ placeId: '1', name: 'Beth Far', address: '1 Oak Ave', ...far }] : q.startsWith('2 Oak') ? [{ placeId: '2', name: '2 Oak Ave', address: '', ...far }] : []), place: async () => null, open: async () => null, follow: async (u: string) => u, findSite: async () => null }) as unknown as DraftReach,
+      },
+    })
+    expect(out.ok && out.check!.list!.tooFar?.toSorted()).toEqual(['Beth Far', 'Off The Map'])
+    expect(filedNew).toEqual([])
   })
 })

@@ -245,6 +245,13 @@ describe('what a thing given would be taken for, before it’s sent', () => {
       expect(r.search).not.toHaveBeenCalled()
     })
 
+    it('says what the list is of; one it can’t tell is not taken for a certifier’s, or for another', async () => {
+      const r = (listOf: () => Promise<'kosher' | 'places' | null>) => reach({ pages: site, pageIs: vi.fn(async () => ({ kind: 'list' as const })), listOf })
+      expect(await findGiven('council.example/places', where, r(async () => 'places'))).toMatchObject({ why: 'list', of: 'places' })
+      expect(await findGiven('council.example/places', where, r(async () => 'kosher'))).toMatchObject({ why: 'list', of: 'kosher' })
+      await expect(findGiven('council.example/places', where, r(async () => null))).rejects.toThrow(/what this list is of/)
+    })
+
     it('a page that links to its list: the linked page is the list, and what is kept and read each night', async () => {
       const pageIs = vi.fn(async (text: string, _links: readonly { url: string; says: string }[]) => (text.includes('Where to eat') ? { kind: 'list' as const } : { kind: 'links' as const, url: 'https://council.example/places', file: false }))
       const r = reach({ pages: site, pageIs })
@@ -305,6 +312,19 @@ describe('what a thing given would be taken for, before it’s sent', () => {
 })
 
 describe('filling the draft', () => {
+  // Jan 2: being in a federation's directory certifies nothing.
+  it('a restaurant off a list of places isn’t said to be certified by whose list it is', async () => {
+    const eat = { ...found({}), kind: 'food' as const, category: food, name: 'Made-up Grill' }
+    const fill = (fromList: FoundPlace['fromList']) => fillDraft({ ...eat, fromList }, { community }, reach())
+    const url = 'https://fed.example/list'
+    expect((await fill({ who: 'Keystone-K', url })).details.kosherCert).toBe('Keystone-K')
+    const directory = await fill({ who: '', url, list: 'Keystone-K' })
+    expect(directory.details.kosherCert).toBeUndefined()
+    expect(directory.source.from).toBe('Keystone-K’s list, which you gave')
+    // One whose row does name its certifier is given that one.
+    expect((await fill({ who: 'Keystone-K', url, list: 'Elm Federation' })).details.kosherCert).toBe('Keystone-K')
+  })
+
   it('keeps the pages its times were read from on the draft; a draft read from none has none', async () => {
     const page = [{ url: 'https://madeupshul.example/davening', job: 'times' as const }]
     const d = await fillDraft(found({}), { community }, reach({ pages: { 'https://madeupshul.example/': `<title>Made-up Shul</title>${words}` }, readPages: vi.fn(async () => ({ state: 'done' as const, details: { minyanim: [{ id: 'm1' }] }, pages: page })) }))

@@ -16,7 +16,7 @@ import { enforceRateLimit } from '@/lib/rateLimit'
 import { jobPageFor } from '@/lib/watchFindings'
 import { jobsOff } from '@/lib/jobOff'
 import { agencyNamed } from '@/lib/kosherAgencies'
-import { PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
+import { DIRECTORY_CREATOR, PLACE_LIST_CREATOR } from '@/lib/placeListWatch'
 
 // GET  /api/admin/watches — the "Watches" tab: every page this community's
 //      guide reads on its own (watch, migration 070), and the listings a
@@ -178,8 +178,10 @@ export const POST = adminRead(async (request: Request, { community, admin }) => 
       // A list of places: read by the one list reader, as one given in
       // Add's box is (placeListWatch.ts). Named for whose it is.
       if (purpose === 'kosher') {
-        label ??= agencyNamed(url)?.agency ?? null
-        createdBy = PLACE_LIST_CREATOR
+        // `of`: one put back that wasn't a certifier's (Lists' Undo).
+        const directory = body?.of === 'places'
+        label ??= directory ? null : (agencyNamed(url)?.agency ?? null)
+        createdBy = directory ? DIRECTORY_CREATOR : PLACE_LIST_CREATOR
       }
       if (isGuidePage(url)) return Response.json({ ok: false, errors: [GUIDE_PAGE_ERROR] }, { status: 400 })
       const added = await addWatch(community.slug, { kind: 'website', url, resourceId, label, createdBy })

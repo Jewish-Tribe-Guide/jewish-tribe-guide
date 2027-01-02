@@ -13,6 +13,8 @@ import { readMovementAgreed, type MovementAsk, type MovementRead } from './movem
 import { sellsFoodByGoogle, draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
 import { pageTitle, addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
 import { listPlacesAbout, looksLikeList } from './placeListRead'
+import { readListOf, readListPages, type ListOf } from './listOf'
+import type { ListedPlace } from './placeListRead'
 import { pageLinks, readListOwner, readPageIs, type PageIs, type PageLink } from './pageIsList'
 import { hostOf, samePlace, type PlaceKeys } from './placeIdentity'
 import { schedulesKey } from './schedules'
@@ -56,6 +58,11 @@ export type DraftReach = {
   pageIs?: (text: string, links: readonly PageLink[]) => Promise<PageIs>
   /** Whose list a page is, in its own words, or null (pageIsList.ts). */
   listOwner?: (text: string) => Promise<string | null>
+  /** What a list is of: kosher food, or places (listOf.ts). Without it, a
+   *  certifier's, as every list was taken for before Jan 2. */
+  listOf?: (words: string) => Promise<ListOf | null>
+  /** Which of the guide's pages each place of a list of places is for. */
+  listPages?: (title: string, places: readonly ListedPlace[], pages: readonly CategoryConfig[]) => Promise<(string | null)[]>
   /** A short link's long one. */
   follow: (url: string) => Promise<string>
   /** The place's own website, from a web search for its name (webFind.ts):
@@ -86,7 +93,7 @@ export type FoundPlace = {
   /** The list it was read off, when it came from one: whose list, where,
    *  and what the list's own words say it is. A certifier's list naming a
    *  place is the certifier saying so. */
-  fromList?: { who: string; url: string; /** Each of Meat, Dairy and Parve its list says it is. */ foodTypes?: string[]; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string; /** What the list says isn't certified there, in its page's own words (listCaveat). */ notCertified?: string; /** The same, where it isn't sure the words are this place's (listCaveatToAsk). */ notCertifiedAsk?: string; /** Google's place was taken on the list's name for it alone: what to ask. */ nameAlone?: string; /** The list's own entry for it, copied from its page (listEntry). */ entry?: string; /** What the list says of its kosher status, as the reader put it in few words. */ status?: string }
+  fromList?: { /** Its certifier by the list, or '' when the list names none. */ who: string; url: string; /** A list of places and not a certifier's (listOf.ts): whose it is. Being on it says nothing of a place's kashrus. */ list?: string; /** Each of Meat, Dairy and Parve its list says it is. */ foodTypes?: string[]; /** The institution whose own dining hall or café the list shows this to be. */ host?: string; /** Two readings of the list disagreed on whether it's somewhere to go. */ toGoUnsure?: boolean; /** The list's own address and phone for it, as its page writes them. */ address?: string; phone?: string; /** What the list says isn't certified there, in its page's own words (listCaveat). */ notCertified?: string; /** The same, where it isn't sure the words are this place's (listCaveatToAsk). */ notCertifiedAsk?: string; /** Google's place was taken on the list's name for it alone: what to ask. */ nameAlone?: string; /** The list's own entry for it, copied from its page (listEntry). */ entry?: string; /** What the list says of its kosher status, as the reader put it in few words. */ status?: string }
 }
 
 /** A place the guide has, or one waiting in To do. */
@@ -100,11 +107,13 @@ export type FindAnswer =
   | { ok: false; why: 'listed' | 'waiting'; name: string; id: string; /** Google's place it was found to be. */ placeId?: string }
   /** What it is couldn't be told: the admin says which page. */
   | { ok: false; why: 'which-page'; name: string }
+  /** Off a list of places: it's there, past where the guide reaches. */
+  | { ok: false; why: 'too-far'; name: string }
   /** Not one place: a calendar of events, or a list of places (its page,
    *  opened, for its reader). The one box takes all three (the user, Dec
    *  24: "isn't it all just adding one link?"). */
   | { ok: false; why: 'calendar'; url: string }
-  | { ok: false; why: 'list'; name: string; home: Page; /** The page was read and doesn't say whose list it is: the name is only its heading, never a certifier's. */ unsaid?: true }
+  | { ok: false; why: 'list'; name: string; home: Page; /** A list of kosher food or of places (listOf.ts). */ of: ListOf; /** The page was read and doesn't say whose list it is: the name is only its heading, never a certifier's. */ unsaid?: true }
 
 const near = (c: Pick<Community, 'region' | 'mapCenterLabel'>) => c.mapCenterLabel ?? c.region
 
@@ -126,6 +135,16 @@ async function listOn(home: Page, reach: Pick<DraftReach, 'open' | 'pageIs'>): P
   const words = htmlToText(linked.body)
   if (looksLikeList(words)) return { page: linked }
   return (await reach.pageIs(words, []).catch((): PageIs => ({ kind: 'place' }))).kind === 'list' ? { page: linked } : null
+}
+
+/** What a list is of, asked twice at most: unanswered, nothing is added,
+ *  since a certifier's list taken for another loses every certificate on
+ *  it, and another taken for a certifier's makes up one for each. */
+async function whatOf(words: string, reach: Pick<DraftReach, 'listOf'>): Promise<ListOf> {
+  if (!reach.listOf) return 'kosher'
+  const is = (await reach.listOf(words).catch(() => null)) ?? (await reach.listOf(words))
+  if (!is) throw new Error('Couldn’t tell what this list is of')
+  return is
 }
 
 /** The address to keep for a page: where it ended up, unless that is the
@@ -165,7 +184,7 @@ export async function lookAtGiven(raw: string, open: DraftReach['open'], pageIs?
  *  after "which page". */
 export async function findGiven(
   raw: string,
-  where: { community: Pick<Community, 'region' | 'mapCenterLabel'> & Partial<Pick<Community, 'mapCenter'>>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; page?: string | null; /** A place off a list: its page is never taken for a list or a calendar itself. */ onePlace?: boolean; /** What its list says of it, to tell whether Google's place is that one. */ row?: PlaceKeys; /** Its list gives it nothing but a name: no street, town or phone. */ nameOnly?: boolean; /** The list's own address: never the place's own site. */ listUrl?: string },
+  where: { community: Pick<Community, 'region' | 'mapCenterLabel'> & Partial<Pick<Community, 'mapCenter'>>; categories: readonly CategoryConfig[]; listed: readonly KnownPlace[]; waiting: readonly KnownPlace[]; page?: string | null; /** A place off a list: its page is never taken for a list or a calendar itself. */ onePlace?: boolean; /** What its list says of it, to tell whether Google's place is that one. */ row?: PlaceKeys; /** Its list gives it nothing but a name: no street, town or phone. */ nameOnly?: boolean; /** Only a place within the guide's reach: a list can be a whole state's. */ nearOnly?: boolean; /** The address its list gives, whole, to tell how far a place not on Maps is. */ rowAt?: string | null; /** The list's own address: never the place's own site. */ listUrl?: string },
   reach: DraftReach,
 ): Promise<FindAnswer> {
   const given = readGiven(raw)
@@ -201,7 +220,7 @@ export async function findGiven(
       const all = (p: Page) => `${pageTitle(p.body)}\n${htmlToText(p.body)}`
       const words = kept === home ? all(home) : `${all(home)}\n${all(kept)}`
       const owner = reach.listOwner ? await reach.listOwner(words).catch(() => null) : null
-      return { ok: false, why: 'list', name: owner ?? name, home: kept, ...(reach.listOwner && !owner ? { unsaid: true as const } : {}) }
+      return { ok: false, why: 'list', name: owner ?? name, home: kept, of: await whatOf(words, reach), ...(reach.listOwner && !owner ? { unsaid: true as const } : {}) }
     }
     // Google's place for it: one whose own website is this one, or goes
     // to it, or one of its name that this site says is at its address
@@ -234,13 +253,15 @@ export async function findGiven(
     // another state's (KCL's 206, given to Philly).
     const nameOnly = !!where.nameOnly
     const centre = where.community.mapCenter
-    const found = nameOnly && centre ? answered.filter((c) => !c.at || haversineMiles(centre, c.at) <= SUGGEST_MILES) : answered
+    const reaches = (c: FoundOnGoogle) => !centre || !c.at || haversineMiles(centre, c.at) <= SUGGEST_MILES
+    const found = nameOnly || where.nearOnly ? answered.filter(reaches) : answered
     // The first of Google's that carries the name's own words. Sharing one
     // word was enough until Dec 24, and "Agudas Achim Lawrence Mikvah"
     // was taken for a neighbour, "The Far Rockaway - Lawrence Community
     // Mikvah", whose hours were then filled in. Google's guess at anything
     // else is not what was asked for.
     const hit = found.find((c) => nameCarries(c.name, said, { address: c.address, region })) ?? found.find((c) => carriesAt(c.name, c.address, said, { region }))
+    if (!hit && where.nearOnly && answered.some((c) => !reaches(c) && nameCarries(c.name, said, { address: c.address, region }))) return { ok: false, why: 'too-far', name: said }
     place = hit ? await reach.place(hit.placeId) : null
     // Off a list: Google's place is taken only when it is the place the
     // list says, asked the one way (placeIdentity.ts). Words of a name
@@ -253,7 +274,13 @@ export async function findGiven(
     // Known by its name alone, Google's kind for it is the only other
     // witness: a daycare or an investment firm of that name isn't it (three
     // of four of KCL's names found near Philly, Dec 31).
-    if (place && nameOnly && place.types?.length && !sellsFoodByGoogle(place.types)) place = null
+    const onto = where.categories.find((c) => c.id === where.page)
+    if (place && nameOnly && (!onto || kindOfPage(onto) === 'food') && place.types?.length && !sellsFoodByGoogle(place.types)) place = null
+    // Not on Maps: how far it is, by where its list says it is.
+    if (!place && where.nearOnly && where.rowAt) {
+      const at = (await reach.search(where.rowAt))?.[0]
+      if (at && !reaches(at)) return { ok: false, why: 'too-far', name: said }
+    }
     website = place?.website ?? null
     // The way a person finds it (the user, Dec 24): search the web for its
     // own site, then Google Maps for the place itself. For a place Maps
@@ -312,8 +339,7 @@ export async function findGiven(
   if (queued) return { ok: false, why: 'waiting', name: queued.name, id: queued.id, ...(place?.placeId ? { placeId: place.placeId } : {}) }
 
   const picked = where.page ? where.categories.find((c) => c.id === where.page) : null
-  const pickedKind = picked ? kindOfPage(picked) : null
-  const page = picked && pickedKind ? { kind: pickedKind, category: picked } : draftCategory({ name, types: place?.types ?? [] }, where.categories)
+  const page = picked ? { kind: kindOfPage(picked) ?? ('other' as const), category: picked } : draftCategory({ name, types: place?.types ?? [] }, where.categories)
   if (!page) return { ok: false, why: 'which-page', name }
   return {
     ok: true,
@@ -475,31 +501,34 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
   if (kind === 'food') {
     const more = home ? await others(FOOD_ABOUT_LINKS) : []
     const pages = home ? [home, ...more] : []
+    // Its certifier's own list, or one that names a certifier for it.
+    const certified = found.fromList && (!found.fromList.list || found.fromList.who) ? found.fromList : undefined
     if (f.hechsher) {
       tried.push({ key: f.hechsher.key, label: f.hechsher.label, blankWhy: site('Its site names no certifier') })
-      const said = found.fromList ? undefined : pages.map((p) => ({ p, said: supervisionSaid(htmlToText(p.body)) })).find((x) => x.said)
-      if (found.fromList) {
-        const choice = agencyChoice(found.fromList.who, f.hechsher.options ?? [])
-        if (choice) set(f.hechsher, choice, { from: 'list', ...(found.fromList.entry ? { quote: found.fromList.entry } : {}), url: found.fromList.url })
-        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: found.fromList.who ? `Who certifies it? It’s on ${found.fromList.who}${found.fromList.who.endsWith('s') ? '’' : '’s'} list` : 'Who certifies it? Its list doesn’t say', kind: 'doubt' })
-        const ask = found.fromList.notCertifiedAsk
+      const said = certified ? undefined : pages.map((p) => ({ p, said: supervisionSaid(htmlToText(p.body)) })).find((x) => x.said)
+      if (certified) {
+        const choice = agencyChoice(certified.who, f.hechsher.options ?? [])
+        if (choice) set(f.hechsher, choice, { from: 'list', ...(certified.entry ? { quote: certified.entry } : {}), url: certified.url })
+        else if (certified.list) doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `Its list says ${certified.who}, which isn’t one of this page’s choices`, kind: 'doubt' })
+        else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: certified.who ? `Who certifies it? It’s on ${certified.who}${certified.who.endsWith('s') ? '’' : '’s'} list` : 'Who certifies it? Its list doesn’t say', kind: 'doubt' })
+        const ask = certified.notCertifiedAsk
         // Whatever else the list says of its status, on the draft's front:
         // a caterer certified only on request (Louisville) and a roaster
         // whose certificate had lapsed (Cincinnati, both Dec 31) were
         // drafted as certified, with those words behind a row to open. The
         // reader's yes or no on it wavers (11 to 16 of 16 rows); its note rarely does (15 or 16).
-        const status = found.fromList.status
-        if (status && !ask && !found.fromList.notCertified) doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `Its list adds: ${status}`, kind: 'doubt' })
+        const status = certified.status
+        if (status && !ask && !certified.notCertified) doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `Its list adds: ${status}`, kind: 'doubt' })
         if (ask) doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `Its list says: “${ask}”`, kind: 'doubt' })
         // The list certifies part of the place: its own words go in the
         // page's "what isn't kosher" box, and where the page has none, to
         // the admin. A certifier named without them says more than it does.
-        const not = found.fromList.notCertified
+        const not = certified.notCertified
         if (not) {
           const [flag, note] = [field(f.hechsher.caveat?.flagField), field(f.hechsher.caveat?.noteField)]
           if (choice && flag && note) {
-            set(flag, true, { from: 'list', quote: not, url: found.fromList.url })
-            set(note, not, { from: 'list', quote: not, url: found.fromList.url })
+            set(flag, true, { from: 'list', quote: not, url: certified.url })
+            set(note, not, { from: 'list', quote: not, url: certified.url })
           } else doubts.push({ key: f.hechsher.key, label: f.hechsher.label, why: `Its list says: “${not}”`, kind: 'doubt' })
         }
       }
@@ -592,7 +621,7 @@ export async function fillDraft(found: FoundPlace, where: { community: Pick<Comm
     address: found.address,
     phone: hasPhone ? phone : '',
     details,
-    source: found.fromList ? { readBy: 'ai', from: found.fromList.who ? `${found.fromList.who}’s list, which you gave` : 'A list you gave', note: `You gave: ${found.fromList.url}` } : { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
+    source: found.fromList ? { readBy: 'ai', from: (found.fromList.list || found.fromList.who) ? `${found.fromList.list || found.fromList.who}’s list, which you gave` : 'A list you gave', note: `You gave: ${found.fromList.url}` } : { readBy: 'ai', from: HOW[found.how], note: `You gave: ${found.given}` },
     // A place off a list is filed under the list, so the box can say how
     // many of its places have arrived.
     draft: { given: found.fromList?.url ?? found.given, sources, look: [...look, ...blanks], ...(pagesRead.length ? { pages: pagesRead } : {}), ...(logo ? { logo } : {}), ...(notAShul ? { notAShul } : {}) },
@@ -622,6 +651,8 @@ export function draftReach(apiKey: string, community: Pick<Community, 'name' | '
     findSite: (name, where) => findOwnSite(name, where, { apiKey }),
     pageIs: (text, links) => readPageIs(text, links, { apiKey }),
     listOwner: (text) => readListOwner(text, { apiKey }),
+    listOf: (words) => readListOf(words, { apiKey }),
+    listPages: (title, places, pages) => readListPages(title, places, pages, { apiKey }),
     readPages: (category, draft) => readPageNow(category, draft, null, { apiKey, communityName: community.name, where: community }),
     movement: (ask) => readMovementAgreed(ask, { apiKey }),
     short: (ask) => readShort(ask, { apiKey }),
