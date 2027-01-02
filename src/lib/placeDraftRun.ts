@@ -8,7 +8,7 @@ import { websiteKeyOf } from './googleJob'
 import { hoursSections } from './hoursSections'
 import { agencyNamed, listLinksOn } from './kosherAgencies'
 import { findLogo } from './logoFinder'
-import { fetchPublic, htmlToText } from './menuReader'
+import { fetchPublic, htmlToText, type Trouble } from './menuReader'
 import { readMovementAgreed, type MovementAsk, type MovementRead } from './movementRead'
 import { sellsFoodByGoogle, draftCategory, draftFieldsOf, draftLook, kindOfPage, type DraftKind, type DraftLook, type DraftSource, type PlaceDraft } from './placeDraft'
 import { pageTitle, addressOnPage, agencyChoice, FOOD_ABOUT_LINKS, isCalendarAddress, linkedPages, listNames, mapsName, nameCarries, outLinks, ownWords, pageGivesAddress, readGiven, sameSite, SHUL_ABOUT_LINKS, siteName, carriesAt } from './placeDraftGiven'
@@ -639,9 +639,12 @@ export function draftReach(apiKey: string, community: Pick<Community, 'name' | '
       return p ? { ...p, placeId } : null
     },
     async open(url) {
-      const plain = await fetchPublic(url, { headers: WATCH_FETCH_HEADERS }).catch(() => null)
+      const why: Partial<Record<'asked' | 'drawn', Trouble>> = {}
+      const plain = await fetchPublic(url, { headers: WATCH_FETCH_HEADERS, trouble: (t) => (why.asked = t) }).catch(() => null)
       if (plain?.type === 'html' && htmlToText(plain.body).length > 400) return { url: plain.url, body: plain.body }
-      const drawn = render ? await render(url).catch(() => null) : null
+      const drawn = render ? await render(url, (t) => (why.drawn = t)).catch(() => null) : null
+      // The admin is told only that it wouldn't open: the log says why.
+      if (!drawn && !plain) console.warn('[placeDraft] would not open', url, JSON.stringify(why))
       return drawn ? { url: drawn.url, body: drawn.body } : plain?.type === 'html' ? { url: plain.url, body: plain.body } : null
     },
     async follow(url) {
