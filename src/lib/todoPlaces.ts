@@ -7,6 +7,7 @@ import { eventThing } from './eventsTodo'
 import { changeWhat, isNewPlace, submissionName, type TodoResponse, type TodoUnmatched } from './todo'
 import type { TodoNotRead, TodoWaiting } from '@/components/admin/todoWaiting'
 import type { SenderCard, SenderPlace } from './newsletterSenders'
+import type { NewsletterOffer } from './newsletterOffer'
 
 // To do as one row per place (the "one tap per place" boards, approved
 // Nov 2): everything waiting at a place under its name, the oldest of it
@@ -29,6 +30,8 @@ export type TodoThing =
   /** A newsletter from a sender the guide neither watches nor ignores
    *  (boards N1–N3), with the places its picker offers. */
   | { kind: 'sender'; id: string; label: string; filter: 'new'; sender: SenderCard; places: SenderPlace[] }
+  /** A newsletter on its website, to sign up for (page E, board 3). */
+  | { kind: 'newsletter'; id: string; label: string; filter: 'new'; offer: NewsletterOffer; email: string }
 
 export type TodoPlace = {
   /** The place's id, or the suggestion's or the response's for a row of its own. */
@@ -85,6 +88,8 @@ export function todoPlaces(
     notRead?: TodoNotRead[]
     senders?: SenderCard[]
     senderPlaces?: SenderPlace[]
+    offers?: NewsletterOffer[]
+    signUpWith?: string | null
     /** The guide's places and eruvs, for the category of what a job found. */
     jobs?: { places?: readonly { id: string; category: string }[] | null; eruvim?: { eruvim?: readonly { id: string; category: string }[] } | null }
   },
@@ -151,6 +156,12 @@ export function todoPlaces(
     p.things.push({ kind: 'sender', id: `sender:${sender.watchId}`, label: 'New newsletter', filter: 'new', sender, places: data.senderPlaces ?? [] })
     dated(p, sender.email.at)
   }
+  // On its place's own row, with whatever else waits there.
+  for (const offer of data.signUpWith ? (data.offers ?? []) : []) {
+    const p = at(offer.id, offer.name, offer.id, offer.category)
+    p.things.push({ kind: 'newsletter', id: `newsletter:${offer.id}`, label: 'Has a newsletter', filter: 'new', offer, email: data.signUpWith! })
+    dated(p, offer.at)
+  }
   // Changes come before broken checks.
   for (const p of places.values()) p.things.sort((a, b) => ORDER.indexOf(a.filter) - ORDER.indexOf(b.filter))
   return [...places.values()]
@@ -199,6 +210,7 @@ export function shownThing<T extends { id: string }>(order: readonly { id: strin
 
 /** The row's grey line: what's waiting, in order. */
 export function placeLine(p: TodoPlace): string {
+  if (p.things.length === 1 && p.things[0].kind === 'newsletter') return 'Has a newsletter · could give its weekly times'
   // "Google stopped answering Oct 17": the row's corner says when.
   return p.things.map((t) => (t.kind === 'broken' ? t.label.replace(/ [A-Z][a-z]{2} \d{1,2}$/, '') : t.label)).join(' · ')
 }

@@ -7,6 +7,7 @@ import { adminApi, onAdminWrite, type AdminApi } from './adminApi'
 import { unmatchedPlaces, type TodoResponse, type TodoUnmatched } from './todo'
 import { todoPlaceCount } from './todoPlaces'
 import { setupLeft, type SetupState } from './setup'
+import type { NewsletterOffer } from './newsletterOffer'
 import type { SenderCard, SenderPlace } from './newsletterSenders'
 import { loadDishes, loadJobs, MENU_READING_POLL_MS, type Jobs } from '@/components/admin/useWatchJobs'
 import { menusReading, READING_GIVES_UP_MS } from './watchJobs'
@@ -34,6 +35,9 @@ export type TodoData = {
    *  and the places a card's picker offers. */
   senders?: SenderCard[]
   senderPlaces?: SenderPlace[]
+  /** Places with a newsletter to sign up for, and the address to do it with. */
+  offers?: NewsletterOffer[]
+  signUpWith?: string | null
   /** What the setup checklist ticks off; null if it couldn't be read, so
    *  no checklist shows rather than a wrong one. */
   setup: SetupState | null
@@ -70,7 +74,7 @@ async function load(key: string, token: string, community: string, email: string
     get<{ responses: TodoResponse[] }>(api, '/api/admin/responses?new=1', 'Failed to load the responses.'),
     get<{ setup: SetupState }>(api, '/api/admin/setup', 'Failed to load the setup.'),
     get<{ places: Parameters<typeof unmatchedPlaces>[0] }>(api, '/api/admin/watches/google', 'Failed to load Google’s places.'),
-    get<{ senders?: SenderCard[]; places?: SenderPlace[] }>(api, '/api/admin/watches/newsletters', 'Failed to load the newsletters.'),
+    get<{ senders?: SenderCard[]; places?: SenderPlace[]; offers?: NewsletterOffer[]; signUpWith?: string | null }>(api, '/api/admin/watches/newsletters', 'Failed to load the newsletters.'),
   ])
   if (state.key !== key) return
   if (subs.status === 'rejected') {
@@ -93,6 +97,8 @@ async function load(key: string, token: string, community: string, email: string
       setup: setup.status === 'fulfilled' ? setup.value.setup : null,
       senders: newsletters.status === 'fulfilled' ? (newsletters.value.senders ?? []) : state.data?.senders,
       senderPlaces: newsletters.status === 'fulfilled' ? (newsletters.value.places ?? []) : state.data?.senderPlaces,
+      offers: newsletters.status === 'fulfilled' ? (newsletters.value.offers ?? []) : state.data?.offers,
+      signUpWith: newsletters.status === 'fulfilled' ? newsletters.value.signUpWith : state.data?.signUpWith,
       // Kept until the jobs answer again, so the count doesn't dip meanwhile.
       waiting: state.data?.waiting,
       notRead: state.data?.notRead,

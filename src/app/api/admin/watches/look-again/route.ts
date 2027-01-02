@@ -6,7 +6,8 @@ import { listEruvimForAdmin, saveStatusRead, updateEruv } from '@/lib/eruvStore'
 import { readEruvPage } from '@/lib/eruvReader'
 import { GoogleJobError, notThisPlace, pickGooglePlace } from '@/lib/googleJobRun'
 import { loadLookAgain, tryLook } from '@/lib/lookAgainRun'
-import { answerFound, saveStopped } from '@/lib/lookAgainStore'
+import { answerFound, saveSignedUp, saveStopped } from '@/lib/lookAgainStore'
+import { isFoundNewsletter } from '@/lib/newsletterOffer'
 import { isFoundPage, type LookKind } from '@/lib/lookAgain'
 
 // GET /api/admin/watches/look-again — Look again's page (lookAgain.ts): all
@@ -20,11 +21,13 @@ import { isFoundPage, type LookKind } from '@/lib/lookAgain'
 //     'use'     Use this page / Use this place: what it found becomes the
 //               eruv's status page (read at once) or the listing's Google
 //               match (compared at once, as Find it on Google's pick is).
+//               A newsletter's: the admin signed up, so it isn't offered again.
 //     'not'     Not this page / Not this place: never offered again.
+//               A newsletter's: not looked for again at all.
 
 export const maxDuration = 300
 
-const KINDS: readonly LookKind[] = ['eruv', 'menu', 'google']
+const KINDS: readonly LookKind[] = ['eruv', 'menu', 'google', 'newsletter']
 const ACTIONS = ['try', 'stop', 'resume', 'use', 'not'] as const
 type Action = (typeof ACTIONS)[number]
 
@@ -66,6 +69,15 @@ export const POST = adminWrite(async (request: Request, { community }) => {
     }
     const found = item.found
     if (!found) return bad('It found nothing to answer.')
+    if (isFoundNewsletter(found)) {
+      const at = new Date().toISOString()
+      if (action === 'use') await saveSignedUp(slug, id, found, at)
+      else {
+        await answerFound(slug, kind, id, found.form)
+        await saveStopped(slug, kind, id, at)
+      }
+      return unchanged(Response.json({ ok: true }))
+    }
     if (action === 'not') {
       if (isFoundPage(found)) await answerFound(slug, kind, id, found.url)
       else {

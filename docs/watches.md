@@ -211,6 +211,11 @@ food and mikvahs from the templates:
   newsletter, and saying whose it is when its address isn't at the
   place's own website (since Dec 24 one that is links itself; else, since
   Dec 7, a new sender waits in To do for its place, or events only); a page the automatic search didn't find.
+- **A newsletter is found, and a person signs up** (since Jan 2). A place
+  with a minyanim field and a website, where nothing gives its week, has its
+  site looked at for a sign-up form in Look again's night
+  (`newsletterSignUp.ts`, `newsletterOffer.ts`). To do offers it. It can't
+  say a place has none: some show no form.
 - **Kosher lists: works once the admin gives the list** (since Dec 24).
   The Add box takes a page for a list when it gives 8 or more street
   addresses, or names 12 or more places a line each with Meat, Dairy or

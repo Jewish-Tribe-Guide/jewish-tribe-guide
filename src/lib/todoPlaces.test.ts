@@ -21,6 +21,17 @@ const timesChange = sub({
 })
 
 describe('todoPlaces', () => {
+  it('a newsletter to sign up for is on its place’s row, and says what it gives', () => {
+    const offer = { id: 's1', name: 'Congregation Example', category: 'synagogue', form: 'https://f.example', at: '2027-01-01T09:00:00Z' }
+    const data = { submissions: [], responses: [], unmatched: [], offers: [offer], signUpWith: 'p@guide.example' }
+    const [p, ...more] = todoPlaces(data, cats)
+    expect(more).toEqual([])
+    expect([p.name, p.category, p.at, placeLine(p)]).toEqual(['Congregation Example', 'synagogue', offer.at, 'Has a newsletter · could give its weekly times'])
+    const both = todoPlaces({ ...data, waiting: [{ id: 's1', name: 'Congregation Example', kind: 'Shuls', line: 'Usual weekday times', at: null }] }, cats)
+    expect(both.map(placeLine)).toEqual(['Usual weekday times · Has a newsletter'])
+    expect(todoPlaces({ ...data, signUpWith: null }, cats)).toEqual([])
+  })
+
   it('a new newsletter is a row of its own under its sender, dated by its latest email, in New', () => {
     const email = { subject: 'This week', from: 'Office <office@mekor.org>', at: '2026-12-07T10:00:00Z', receivedId: 'r1', count: 2, since: '2026-12-03T10:00:00Z' }
     const sender = { watchId: 'w1', label: 'Office', address: 'office@mekor.org', email, guess: null }

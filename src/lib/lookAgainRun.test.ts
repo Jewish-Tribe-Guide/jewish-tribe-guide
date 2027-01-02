@@ -8,8 +8,11 @@ vi.mock('./menuReadingStore', () => ({ listMenuReadings: vi.fn() }))
 vi.mock('./menuPlaceRead', () => ({ readMenuAgain: vi.fn() }))
 vi.mock('./googleJobRun', () => ({ findOnGoogle: vi.fn(), loadGoogleJob: vi.fn() }))
 vi.mock('./watchStore', () => ({ listWatches: vi.fn() }))
-vi.mock('./resourceStore', async (real) => ({ ...(await real<object>()), listResourcesForAdmin: vi.fn() }))
+vi.mock('./resourceStore', async (real) => ({ ...(await real<object>()), listResourcesForAdmin: vi.fn(), getResourceRowById: vi.fn() }))
 vi.mock('./lookAgainStore', () => ({ listLookRows: vi.fn(), getNotThese: vi.fn(async () => []), saveTry: vi.fn(async () => {}) }))
+vi.mock('./newsletterSignUp', () => ({ findSignUp: vi.fn() }))
+vi.mock('./inboundEmail', () => ({ communityInboundAddress: vi.fn(() => 'philly@guide.example') }))
+vi.mock('./renderPage', () => ({ pageRenderer: () => ({ render: null, close: async () => {} }) }))
 
 import { listEruvimForAdmin } from './eruvStore'
 import { findEruvStatusPages } from './eruvFind'
@@ -19,7 +22,10 @@ import { listCategoriesUncached } from './categoryStore'
 import { listMenuReadings } from './menuReadingStore'
 import { loadGoogleJob } from './googleJobRun'
 import { listWatches } from './watchStore'
-import { listResourcesForAdmin } from './resourceStore'
+import { getResourceRowById, listResourcesForAdmin } from './resourceStore'
+import { findSignUp } from './newsletterSignUp'
+import { communityInboundAddress } from './inboundEmail'
+import { NEWSLETTERS_PER_NIGHT } from './lookAgain'
 import { loadLookAgain, lookAgainNight, tryLook } from './lookAgainRun'
 
 afterEach(() => vi.clearAllMocks())
@@ -100,5 +106,35 @@ describe('loadLookAgain, left out', () => {
       { id: '2', name: 'Menorah lighting', category: 'events', status: 'approved' },
     ] as never)
     expect((await loadLookAgain('philly')).leftOut).toEqual(['Young Professionals'])
+  })
+})
+
+// Page E, board 3 (Jan 2): newsletters are looked for in the same night.
+describe('lookAgainNight, newsletters', () => {
+  const many = NEWSLETTERS_PER_NIGHT + 3
+  const shuls = Array.from({ length: many }, (_, i) => ({ id: `s${i}`, name: `Shul ${i}`, category: 'shul', status: 'approved', details: { website: `https://s${i}.example/` } }))
+  const ready = () => {
+    vi.mocked(getAdminClient).mockReturnValue({ from: () => ({ select: async () => ({ data: [{ slug: 'philly' }], error: null }) }) } as never)
+    vi.mocked(listLookRows).mockResolvedValue({ rows: [], available: true } as never)
+    vi.mocked(listEruvimForAdmin).mockResolvedValue({ eruvim: [] } as never)
+    vi.mocked(listMenuReadings).mockResolvedValue({ readings: [] } as never)
+    vi.mocked(loadGoogleJob).mockResolvedValue([] as never)
+    vi.mocked(listWatches).mockResolvedValue({ watches: [], available: true } as never)
+    vi.mocked(listCategoriesUncached).mockResolvedValue([{ id: 'shul', detailFields: [{ key: 'minyanim', type: 'minyanim' }, { key: 'website', type: 'text' }] }] as never)
+    vi.mocked(listResourcesForAdmin).mockResolvedValue(shuls as never)
+    vi.mocked(getResourceRowById).mockImplementation(async (_c: string, id: string) => shuls.find((s) => s.id === id) as never)
+  }
+  it('looks at its own number a night, keeps what it found, and counts one that didn’t open as failed', async () => {
+    ready()
+    vi.mocked(findSignUp).mockImplementation(async (site) => (site.includes('//s0.') ? { url: 'https://f.example' } : site.includes('//s1.') ? { error: 'its website didn’t open' } : null))
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const run = await lookAgainNight(undefined)
+    expect(run).toEqual({ communities: [{ community: 'philly', tried: NEWSLETTERS_PER_NIGHT, found: 1, failed: 1, left: 3 }] })
+    expect(saveTry).toHaveBeenCalledWith('philly', 'newsletter', 's0', expect.any(String), { form: 'https://f.example', at: expect.any(String) })
+  })
+  it('looks for none where there’s no address to sign up with', async () => {
+    ready()
+    vi.mocked(communityInboundAddress).mockReturnValueOnce(null)
+    expect((await loadLookAgain('philly')).items).toEqual([])
   })
 })

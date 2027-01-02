@@ -6,6 +6,7 @@ import { adminBase } from '@/lib/adminNav'
 import { useCommunitySlug } from '@/lib/communityContext'
 import type { AdminApi } from '@/lib/adminApi'
 import { NIGHTLY_JOBS, nextRunAt } from '@/lib/jobRuns'
+import { isFoundNewsletter } from '@/lib/newsletterOffer'
 import { filterLooks, isFoundPage, lookView, LOOK_GROUPS, type LookKind, type LookShown } from '@/lib/lookAgain'
 import { placePath } from '@/lib/placeLink'
 import { ADMIN_SEARCH, AdminBack, AdminEmpty, AdminMenu, Chevron, MoreToggle } from './AdminUI'
@@ -59,7 +60,7 @@ function Opened({ item, api, base, reload }: { item: LookShown; api: AdminApi; b
   return (
     <div className="flex flex-col gap-2.5 px-4 pb-3.5 pl-10 sm:pl-4" data-testid="look-opened">
       {f ? (
-        fact(`Found, ${day(f.at)}`, isFoundPage(f) ? shortUrl(f.url) : [f.name, f.address].filter(Boolean).join(', '))
+        fact(`Found, ${day(f.at)}`, isFoundPage(f) ? shortUrl(f.url) : isFoundNewsletter(f) ? shortUrl(f.form) : [f.name, f.address].filter(Boolean).join(', '))
       ) : item.stopped ? (
         fact('Stopped trying', day(item.stopped))
       ) : (
@@ -89,7 +90,7 @@ function Opened({ item, api, base, reload }: { item: LookShown; api: AdminApi; b
       {said && <p className="m-0 text-[0.84375rem] text-slate-700" role="status">{said}</p>}
       {error && <p className="m-0 text-[0.84375rem] text-red-700">{error}</p>}
       <div className="flex flex-wrap gap-x-5 gap-y-1">
-        {f && (
+        {f && !(isFoundNewsletter(f) && f.signedUp) && (
           <Link href={base} className="text-sm font-semibold text-primary hover:underline">
             Answer it in To do
           </Link>
