@@ -18,7 +18,7 @@ export type FoundPage = { url: string; status: 'up' | 'down'; words: string | nu
 export type FoundPlace = { placeId: string; name: string; address: string; at: string }
 /** Where to sign up for a place's newsletter. `signedUp`: when an admin said
  *  they had; kept, so it isn't offered again while its first email is on
- *  its way. */
+ *  its way, and To do can say when none came (newsletterOffer.ts). */
 export type FoundNewsletter = { form: string; at: string; signedUp?: string }
 export type Found = FoundPage | FoundPlace | FoundNewsletter
 

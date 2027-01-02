@@ -36,10 +36,39 @@ describe('needNewsletter', () => {
 describe('newsletterOffers', () => {
   const row = (over: Partial<LookRow>): LookRow => ({ kind: 'newsletter', targetId: 'a', triedAt: null, found: { form: 'https://f.example', at: '2027-01-02T09:00:00Z' }, notThese: [], stoppedAt: null, ...over })
   const a = { id: 'a', name: 'Shul A', category: 'davening' }
+  const ask = (needing: (typeof a)[], rows: LookRow[], now = '2027-01-10T09:00:00Z', watches: Watch[] = []) => newsletterOffers(needing, rows, { now, watches, places: [{ id: 'a', website: 'https://a.example' }, { id: 'b', website: 'https://b.example' }] })
   it('offers what was found, until it’s answered either way', () => {
-    expect(newsletterOffers([a], [row({})])).toEqual([{ ...a, form: 'https://f.example', at: '2027-01-02T09:00:00Z' }])
-    expect(newsletterOffers([a], [row({ found: { form: 'https://f.example', at: '', signedUp: '2027-01-02' } })])).toEqual([])
-    expect(newsletterOffers([a], [row({ found: null, stoppedAt: '2027-01-02' })])).toEqual([])
-    expect(newsletterOffers([], [row({})])).toEqual([])
+    expect(ask([a], [row({})])).toEqual([{ ...a, form: 'https://f.example', at: '2027-01-02T09:00:00Z' }])
+    expect(ask([a], [row({ found: { form: 'https://f.example', at: '', signedUp: '2027-01-02' } })])).toEqual([])
+    expect(ask([a], [row({ found: null, stoppedAt: '2027-01-02' })])).toEqual([])
+    expect(ask([], [row({})])).toEqual([])
+  })
+
+  // Jan 2, the owner: a reminder when one signed up for never arrives.
+  describe('signed up for and never come', () => {
+    const signed = [row({ found: { form: 'https://f.example', at: '2027-01-02T09:00:00Z', signedUp: '2027-01-02T10:00:00Z' } })]
+    const LATE = '2027-01-16T10:00:00Z'
+    const late = (watches: Watch[] = []) => ask([a], signed, LATE, watches).map((o) => o.signedUp)
+    const sender = (url: string, since: string | null, over: Partial<Watch> = {}) =>
+      watch({ url: `mailto:${url}`, createdBy: SENDER, active: false, lastCheck: since ? ({ email: { subject: '', from: url, at: since, receivedId: null, count: 1, since } } as never) : null, ...over })
+    it('is said two weeks after, not before', () => {
+      expect(ask([a], signed, '2027-01-16T09:59:00Z')).toEqual([])
+      expect(late()).toEqual(['2027-01-02T10:00:00Z'])
+    })
+    it('not once its email comes: the place no longer needs one', () => {
+      expect(ask([], signed, LATE)).toEqual([])
+    })
+    it('not while it may have come from an address that names no place', () => {
+      expect(late([sender('x@mail.mailchimpapp.com', '2027-01-09T09:00:00Z')])).toEqual([])
+      // One that was waiting before they signed up isn't it, nor is another place's.
+      expect(late([sender('x@mail.mailchimpapp.com', '2026-12-20T09:00:00Z'), sender('o@b.example', '2027-01-09T09:00:00Z')])).toHaveLength(1)
+    })
+    it('not when its own sender was skipped', () => {
+      expect(late([sender('office@a.example', null, { createdBy: 'shul newsletters: not a shul' })])).toEqual([])
+    })
+    it('waits again from when they say it’s done, and never after Stop asking', () => {
+      expect(ask([a], [row({ found: { form: 'https://f.example', at: '', signedUp: '2027-01-16T09:00:00Z' } })], '2027-01-20T09:00:00Z')).toEqual([])
+      expect(ask([a], [{ ...signed[0], stoppedAt: LATE }], '2027-02-20T09:00:00Z')).toEqual([])
+    })
   })
 })

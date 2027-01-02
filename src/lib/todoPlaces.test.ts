@@ -32,6 +32,12 @@ describe('todoPlaces', () => {
     expect(todoPlaces({ ...data, signUpWith: null }, cats)).toEqual([])
   })
 
+  it('one signed up for that never came is a broken check, dated by the sign-up', () => {
+    const offer = { id: 's1', name: 'Congregation Example', category: 'synagogue', form: 'https://f.example', at: '2027-01-01T09:00:00Z', signedUp: '2027-01-02T09:00:00Z' }
+    const [p] = todoPlaces({ submissions: [], responses: [], unmatched: [], offers: [offer], signUpWith: 'p@guide.example' }, cats)
+    expect([p.at, placeLine(p), p.things[0].filter]).toEqual([offer.signedUp, 'Newsletter hasn’t come', 'broken'])
+  })
+
   it('a new newsletter is a row of its own under its sender, dated by its latest email, in New', () => {
     const email = { subject: 'This week', from: 'Office <office@mekor.org>', at: '2026-12-07T10:00:00Z', receivedId: 'r1', count: 2, since: '2026-12-03T10:00:00Z' }
     const sender = { watchId: 'w1', label: 'Office', address: 'office@mekor.org', email, guess: null }

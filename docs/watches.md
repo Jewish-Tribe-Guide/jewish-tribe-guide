@@ -216,7 +216,8 @@ food and mikvahs from the templates:
   with a minyanim field and a website, where nothing gives its week, has its
   site looked at for a sign-up form in Look again's night
   (`newsletterSignUp.ts`, `newsletterOffer.ts`). To do offers it. It can't
-  say a place has none: some show no form.
+  say a place has none: some show no form. One signed up for that
+  hasn't come in two weeks is said in To do (Jan 2, `newsletterOffers`).
 - **Kosher lists: works once the admin gives the list** (since Dec 24).
   The Add box takes a page for a list when it gives 8 or more street
   addresses, or names 12 or more places a line each with Meat, Dairy or
