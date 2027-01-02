@@ -41,6 +41,7 @@ import { readContact, readContacts, contactLine, sectionKey, sectionName, type C
 /** submitted_by.name on every suggestion the watch makes. */
 export const REFUAH_WATCH_NAME = 'Refuah (automated)'
 export const REFUAH_NAME = 'Refuah'
+export const REFUAH_SITE = 'https://refuah.com/'
 
 /** The data service Refuah's own pages read from. */
 export const REFUAH_DATA_URL = 'https://veracious-panther-907.convex.cloud/api/query'

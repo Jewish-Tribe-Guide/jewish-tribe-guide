@@ -39,6 +39,9 @@ test('the computer preview shows the whole page, and opens full size on a click'
   const shown = page.getByRole('button', { name: 'Open the preview' })
   const frame = page.frameLocator('iframe[title="Preview"]')
   await expect(frame.locator('body')).toBeVisible()
+  // Drawn, not only opened: the empty frame is 292px too, and holds still
+  // while the page loads, which read as settled (1 run in 4, Jan 2).
+  await expect(frame.locator('[data-spot~="card-rightNow"]').first()).toBeAttached()
 
   // The frame is as tall as the page in it, so nothing is cut off: its own
   // window has nothing left to scroll. One screen of 1,100 is 292px here.
