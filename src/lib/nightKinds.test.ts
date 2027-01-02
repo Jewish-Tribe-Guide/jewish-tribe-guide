@@ -481,8 +481,8 @@ describe('Newsletters', () => {
       placePage: at,
     })
     expect(lines).toEqual([
-      { watchId: 'd', email: 'd@shul.org', shul: null, status: 'Not linked to a shul', bad: true, page: '' },
-      { watchId: 'a', email: 'a@shul.org', shul: 'Beth Am', status: 'Last in Oct 24', bad: false, page: at('shul-a') },
+      { watchId: 'd', email: 'd@shul.org', shul: null, status: 'Not linked to a shul', bad: true, page: '', last: null },
+      { watchId: 'a', email: 'a@shul.org', shul: 'Beth Am', status: 'Last in Oct 24', bad: false, page: at('shul-a'), last: 'Oct 24' },
     ])
   })
 

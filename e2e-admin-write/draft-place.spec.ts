@@ -108,20 +108,16 @@ test('Add’s box: what was sent says it’s being read, and still does after a 
     }
     return route.fulfill({ json: { ok: true, drafts: [] } })
   })
-  // Boards N2 and M2 (Dec 24): the two ways, then the guide's form.
   await openAdmin(page, `/${TEST_COMMUNITY}/admin/places?add=`)
-  await page.getByRole('button', { name: /^Have the guide add it/ }).click()
-  await expect.poll(() => new URL(page.url()).search).toBe('?add=&how=guide')
-  const box = page.getByRole('textbox', { name: 'What is it?' })
+  const box = page.getByRole('textbox', { name: 'A name, or a link to a place or a list' })
   await box.fill('madeup.example')
   // What it's taken for, before it's sent.
-  await expect(page.getByTestId('add-look')).toHaveText('A place · A Made-up Place')
-  await page.getByRole('textbox', { name: 'Anything we should know?' }).fill('They moved in June')
+  await expect(page.getByTestId('add-look')).toHaveText('A placeA Made-up Place')
   await page.getByRole('button', { name: 'Add it' }).click()
   const row = page.getByTestId('sent-row')
   await expect(row).toHaveAttribute('data-state', 'reading')
   await expect(row).toContainText('A Made-up Place')
-  expect(sent).toEqual({ given: 'madeup.example', note: 'They moved in June' })
+  expect(sent).toEqual({ given: 'madeup.example' })
   await page.reload()
   await expect(page.getByTestId('sent-row')).toHaveAttribute('data-state', 'reading')
 })

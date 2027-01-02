@@ -65,7 +65,7 @@ export function setupSteps(s: SetupState, base: string): SetupStep[] {
       done: s.places > 0 && !s.found && !s.finding,
       busy: !!s.finding,
     },
-    { key: 'logo', name: 'Your logo', line: 'At the top of every page', href: `${base}/home`, done: s.logo },
+    { key: 'logo', name: 'Your logo', line: 'At the top of every page', href: `${base}/name`, done: s.logo },
     { key: 'admins', name: 'A second admin', line: 'Someone to share the deciding', href: `${base}/team`, done: s.admins >= 2 },
   ]
 }

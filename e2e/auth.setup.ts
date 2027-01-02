@@ -66,12 +66,12 @@ setup('authenticate as admin', async ({ page, baseURL }) => {
     type: 'magiclink',
   })
   // /philly/admin, not bare /admin — /admin is the standalone superadmin
-  // console now (src/app/admin/page.tsx), a different page with no
-  // "Signed in as" moderation-queue text to wait for.
+  // console now (src/app/admin/page.tsx), a different page with none
+  // of its frame to wait for.
   await page.goto(`${baseURL}/philly/admin#${hash.toString()}`)
   // The real, authenticated shell — not just the URL settling on
   // /philly/admin, which could also be the still-loading or logged-out state.
-  await page.getByText(`Signed in as ${email}`).waitFor()
+  await page.locator('[data-admin-frame]').waitFor()
 
   await page.context().storageState({ path: authFile })
 })

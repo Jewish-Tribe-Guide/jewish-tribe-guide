@@ -3,7 +3,7 @@ import { createCategory, listCategoriesUncached, updateCategory } from './catego
 import { getDefaultCommunity } from './communityStore'
 import { createHomeSection, listHomeSectionsUncached, updateHomeSection } from './homeSectionStore'
 import { parseListingParts } from './listingParts'
-import { pageToCopy } from './readyMade'
+import { includesLine, pageToCopy } from './readyMade'
 
 // Choose your categories (Dec 31, board W2): the ready-made categories a
 // community can have, each on or off. They are the default community's, so
@@ -12,7 +12,7 @@ import { pageToCopy } from './readyMade'
 // pages, with a tile on the home where the default has it; turned off, it
 // is hidden and keeps its places. Server-only.
 
-export type PageChoice = { id: string; label: string; icon: string; on: boolean }
+export type PageChoice = { id: string; label: string; icon: string; on: boolean; /** This community has it already, on or off. */ own: boolean; /** What each place in it shows (readyMade's includesLine). */ line: string }
 
 /** The category as another community starts it: the certifiers a page
  *  offers and its outside link are that city's own (starterPack.ts). */
@@ -29,7 +29,8 @@ const same = (a: Pick<CategoryConfig, 'id' | 'pluralLabel'>, b: Pick<CategoryCon
 export function pageChoices(own: readonly CategoryConfig[], ready: readonly CategoryConfig[]): PageChoice[] {
   const mine = pagesOf(own)
   const more = pagesOf(ready).filter((r) => r.active !== false && !mine.some((c) => same(c, r)))
-  return [...mine.map((c) => ({ id: c.id, label: c.pluralLabel || c.label, icon: c.icon, on: c.active !== false })), ...more.map((c) => ({ id: c.id, label: c.pluralLabel || c.label, icon: c.icon, on: false }))].sort(
+  const choice = (c: CategoryConfig, own: boolean): PageChoice => ({ id: c.id, label: c.pluralLabel || c.label, icon: c.icon, on: own && c.active !== false, own, line: includesLine(c) })
+  return [...mine.map((c) => choice(c, true)), ...more.map((c) => choice(c, false))].sort(
     (a, b) => Number(b.on) - Number(a.on) || a.label.localeCompare(b.label),
   )
 }

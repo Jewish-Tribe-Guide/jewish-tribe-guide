@@ -5,7 +5,8 @@ import { shortDay } from '@/lib/todo'
 import type { TodoData } from '@/lib/useTodo'
 import { placeLine, shownPlaces, todoPlaces, type TodoFilter, type TodoPlace, type TodoSort } from '@/lib/todoPlaces'
 import { setupLeft } from '@/lib/setup'
-import { ADMIN_CARD, ADMIN_SEARCH, AdminEmpty, AdminMenu, AdminRow } from './AdminUI'
+import { AdminEmpty, AdminMenu, SearchBox } from './AdminUI'
+import { AdminList, ListRow } from './AdminList'
 import SetupChecklist from './SetupChecklist'
 
 // To do's one list, a row per place (the "one tap per place" boards,
@@ -30,6 +31,11 @@ const SORTS: { value: TodoSort; label: string }[] = [
 
 /** `category`: a category's id, or '' for all of them. */
 export type TodoView = { query: string; filters: TodoFilter[]; category: string; sort: TodoSort }
+
+/** More waiting than this, and the search and the filters show over the
+ *  list; with fewer, the list is its own answer (page E, board 2, has
+ *  none). One already narrowing it always shows, so it can be undone. */
+export const TOOLS_FROM = 10
 
 /** Where To do starts: everything, newest first (the user, Nov 4), so a
  *  place read again, dated today, comes up top. */
@@ -78,20 +84,9 @@ export default function TodoList({
         )
       ) : (
         <>
-          <label className={ADMIN_SEARCH}>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
-              <circle cx="7" cy="7" r="4.5" />
-              <path d="M10.5 10.5L14 14" />
-            </svg>
-            <input
-              type="search"
-              value={view.query}
-              onChange={(e) => onView({ ...view, query: e.target.value })}
-              placeholder="Find a place by name"
-              aria-label="Find a place by name"
-              className="min-w-0 flex-1 border-0 bg-transparent outline-none"
-            />
-          </label>
+          {(places.length > TOOLS_FROM || view.query || view.filters.length > 0 || view.category) && (
+          <>
+          <SearchBox value={view.query} onChange={(query) => onView({ ...view, query })} label="Find a place by name" />
           <div className="flex gap-2">
             <AdminMenu
               name="Show"
@@ -109,31 +104,30 @@ export default function TodoList({
             />
             <AdminMenu name="Sort" value={view.sort} showValue options={SORTS} onChange={(sort) => onView({ ...view, sort })} />
           </div>
+          </>
+          )}
 
           {shown.length === 0 ? (
             <AdminEmpty>None here.</AdminEmpty>
           ) : (
             // Beside an open place, the rows run edge to edge down the
             // column, the open one barred in blue (N6Desk).
-            <div
-              className={`${ADMIN_CARD} overflow-hidden divide-y divide-slate-200 ${openKey ? 'md:-mx-4 md:rounded-none md:border-x-0 md:border-b-0 md:shadow-none' : ''}`}
-              data-testid="todo-places"
-            >
-              {shown.map((p) => (
-                <div key={p.key} data-place={p.key} aria-current={p.key === openKey || undefined} className={p.key === openKey ? 'bg-blue-50 shadow-[inset_3px_0_0_var(--color-primary)]' : undefined}>
-                  <AdminRow
-                    onClick={() => onOpen(p)}
-                    label={`Open ${p.name}`}
-                    name={
-                      <span className="flex items-baseline gap-2">
-                        <span className="min-w-0 flex-1">{p.name}</span>
-                        {p.at && <span className="flex-none text-[0.78125rem] font-normal text-slate-500">{shortDay(p.at)}</span>}
-                      </span>
-                    }
-                    line={placeLine(p)}
-                  />
-                </div>
-              ))}
+            <div className={openKey ? 'md:[&_section>div]:-mx-4 md:[&_section>div]:rounded-none md:[&_section>div]:border-x-0 md:[&_section>div]:border-b-0' : ''}>
+              <AdminList label="Waiting" testId="todo-places">
+                {shown.map((p) => (
+                  <div key={p.key} data-place={p.key} aria-current={p.key === openKey || undefined}>
+                    <ListRow
+                      onClick={() => onOpen(p)}
+                      // Feedback's rows are all the site's: what each says tells them apart.
+                      label={p.things[0]?.kind === 'feedback' ? `Open ${p.name}, ${placeLine(p)}` : `Open ${p.name}`}
+                      name={p.name}
+                      line={placeLine(p)}
+                      aside={p.at ? shortDay(p.at) : undefined}
+                      current={p.key === openKey}
+                    />
+                  </div>
+                ))}
+              </AdminList>
             </div>
           )}
         </>

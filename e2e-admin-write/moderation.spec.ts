@@ -157,12 +157,8 @@ test.describe('signing out', () => {
       token_type,
       type: 'magiclink',
     })
-    // The Categories tab specifically (not the console's front page, the moderation
-    // queue, which had its own Sign out button before this control moved
-    // into AdminAuthGate) — every other admin tab had no sign-out control at
-    // all.
-    await page.goto(`${baseURL}/${TEST_COMMUNITY}/admin/categories#${hash.toString()}`)
-    await expect(page.getByText(/^Signed in as /)).toBeVisible()
+    // Signing out is at the foot of Settings (Jan 2).
+    await page.goto(`${baseURL}/${TEST_COMMUNITY}/admin/settings#${hash.toString()}`)
 
     await page.getByRole('button', { name: 'Sign out' }).click()
 
@@ -170,7 +166,7 @@ test.describe('signing out', () => {
     // not the queue. A session that merely lingered client-side (signOut()
     // fired but didn't actually clear it) would still show the queue here.
     await expect(page.getByLabel(/admin email/i)).toBeVisible()
-    await expect(page.getByText(/^Signed in as /)).not.toBeVisible()
+    await expect(page.locator('[data-admin-frame]')).toHaveCount(0)
   })
 })
 

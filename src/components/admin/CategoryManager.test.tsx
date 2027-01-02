@@ -215,7 +215,7 @@ describe('CategoryManager', () => {
       { community: 'dc', category: makeCategory({ id: 'school', pluralLabel: 'Schools', detailFields: [{ key: 'd', label: 'Denomination', type: 'select' }] }) },
       { community: 'dc', category: makeCategory({ id: 'synagogue', pluralLabel: 'Synagogues', detailFields: [{ key: 'n', label: 'Nusach', type: 'select' }] }) },
     ]
-    const pickerRows = () => screen.getAllByRole('button').filter((b) => b.querySelector('svg') && !/Category pages|Make your own/.test(b.textContent ?? '')).map((b) => b.textContent)
+    const pickerRows = () => screen.getAllByRole('button').filter((b) => b.querySelector('svg') && b.textContent && !/Category pages|Make your own/.test(b.textContent ?? '')).map((b) => b.textContent)
 
     it('lists the ready-made pages, saying which is already a page', async () => {
       show([shul], { editingId: 'cat:new', everywhere })
@@ -228,7 +228,7 @@ describe('CategoryManager', () => {
       const user = userEvent.setup()
       show([shul], { editingId: 'cat:new', everywhere })
       await screen.findByText('Schools')
-      await user.type(screen.getByRole('searchbox', { name: 'Search pages or fields' }), 'nusach')
+      await user.type(screen.getByLabelText('Search pages or fields'), 'nusach')
       expect(pickerRows()).toEqual(['SynagoguesNusachAlready a page'])
     })
 

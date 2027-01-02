@@ -9,6 +9,8 @@ import type { FoundGroup, FoundRow } from '@/lib/citySetup'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { ADMIN_CARD, AdminBack, AdminEmpty, AdminRow, useFullPane } from './AdminUI'
+import { PlusIcon } from '@/components/icons'
+import { AdminList, ListRow } from './AdminList'
 import { SETUP_BUTTON, SetupError } from './SetupCategories'
 import TodoNewPlace from './TodoNewPlace'
 import { useAdminApi } from './useAdminApi'
@@ -96,34 +98,17 @@ export default function SetupPlaces({ token }: { token: string }) {
         <>
           <Progress found={found} />
           {found.groups.length > 0 ? (
-            <Group title="Found for you">
-              {found.groups.map((g) =>
-                g.count === 0 ? (
-                  <div key={g.category} className="flex min-h-[56px] flex-col justify-center gap-0.5 border-b border-slate-100 px-4 py-2.5 last:border-b-0">
-                    <span className="text-[0.9375rem] font-semibold text-slate-600">{g.label}</span>
-                    <span className="text-[0.8125rem] text-slate-600">{g.line}</span>
-                  </div>
-                ) : (
-                <AdminRow key={g.category} href={`${base}/setup/places/${encodeURIComponent(g.category)}`} name={g.label} line={g.line} aside={<b className="text-[0.9375rem] text-slate-900">{g.count}</b>} />
-                ),
-              )}
-            </Group>
+            <AdminList title="Found for you">
+              {found.groups.map((g) => (
+                <ListRow key={g.category} href={g.count ? `${base}/setup/places/${encodeURIComponent(g.category)}` : undefined} name={g.label} line={g.line} aside={g.count || undefined} />
+              ))}
+            </AdminList>
           ) : (
             <AdminEmpty>Nothing left to add.</AdminEmpty>
           )}
-          <Group title="Not here?">
-            <AdminRow
-              href={`${base}/places?add=&setup=1`}
-              name={
-                <span className="flex items-center gap-3 text-primary">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                  Add a place
-                </span>
-              }
-            />
-          </Group>
+          <AdminList title="Not here?">
+            <ListRow href={`${base}/places?add=&setup=1`} lead={<PlusIcon className="size-6 shrink-0 text-primary" />} name={<span className="text-primary">Add a place</span>} />
+          </AdminList>
         </>
       )}
     </div>

@@ -90,45 +90,30 @@ test('the old Archived tab opens Places on Archived', async ({ page }) => {
 })
 
 // The user, Nov 2: a menu opened off the screen, and the page could then
-// be moved sideways. jsdom has no layout, so this runs in a real browser:
-// on the narrowest computer window that has the menus, each opens on the
-// screen; on a phone they're in the Filters sheet (board l06). Two menus
-// and a Not checked pill since Dec 24, when Watch and Source went.
-test('on the narrowest computer window, each Places menu opens on the screen', async ({ page }) => {
-  const width = 1024
-  await page.setViewportSize({ width, height: 800 })
-  await page.goto(`/${TEST_COMMUNITY}/admin/places`)
-  // The pill fits on the row with them, and there's no Watch or Source.
-  const pill = page.getByRole('button', { name: 'Not checked' })
-  await expect(pill).toBeEnabled({ timeout: 30_000 })
-  const at = (await pill.boundingBox())!
-  expect(at.x + at.width, 'Not checked ends off the screen').toBeLessThanOrEqual(width)
-  await expect(page.getByRole('button', { name: /^(Watch|Source):/ })).toHaveCount(0)
-  for (const name of ['On the site', 'Category']) {
-    const button = page.getByRole('button', { name: new RegExp(`^${name}:`) })
-    await expect(button).toBeEnabled({ timeout: 30_000 })
-    await button.click()
-    const box = (await page.getByRole('menu', { name }).boundingBox())!
-    expect(box.x, `${name} starts off the screen`).toBeGreaterThanOrEqual(0)
-    expect(box.x + box.width, `${name} ends off the screen`).toBeLessThanOrEqual(width)
-    await page.keyboard.press('Escape')
-  }
-})
-
-for (const width of [390, 320]) {
-  test(`on a ${width}px phone, Filters and Add share a row and the sheet fits`, async ({ page }) => {
+// be moved sideways. jsdom has no layout, so this runs in a real browser.
+// The same two menus at every width since Jan 2 (page E), with Add at the
+// row's end on a computer and floating over the tabs on a phone.
+for (const width of [1024, 390, 320]) {
+  test(`at ${width}px, each Places menu opens on the screen, and Add is clear of them`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     await page.goto(`/${TEST_COMMUNITY}/admin/places`)
     const add = page.getByRole('button', { name: 'Add a place' })
     await expect(add).toBeVisible({ timeout: 30_000 })
-    const filters = page.getByRole('button', { name: /^Filters/ })
-    expect((await filters.boundingBox())!.y).toBe((await add.boundingBox())!.y)
-    await filters.click()
-    const sheet = page.getByRole('dialog', { name: 'Filters' })
-    for (const name of ['On the site', 'Category', 'Checked']) await expect(sheet.getByRole('combobox', { name })).toBeVisible()
-    await expect(sheet.getByRole('combobox')).toHaveCount(3)
-    const box = (await sheet.boundingBox())!
-    expect(box.x + box.width, 'the sheet ends off the screen').toBeLessThanOrEqual(width)
+    for (const name of ['On the site', 'Category']) {
+      const button = page.getByRole('button', { name: new RegExp(`^${name}:`) })
+      await expect(button).toBeEnabled({ timeout: 30_000 })
+      await button.click()
+      const box = (await page.getByRole('menu', { name }).boundingBox())!
+      expect(box.x, `${name} starts off the screen`).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width, `${name} ends off the screen`).toBeLessThanOrEqual(width)
+      await page.keyboard.press('Escape')
+    }
+    const at = (await add.boundingBox())!
+    expect(at.x + at.width).toBeLessThanOrEqual(width)
+    if (width < 768) {
+      const tabs = (await page.getByRole('navigation', { name: 'Admin areas' }).boundingBox())!
+      expect(at.y + at.height, 'Add is over the tabs').toBeLessThanOrEqual(tabs.y)
+    }
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     // Below zero on CI's browser, which keeps a scrollbar's width.
     expect(sideways, 'the page moves sideways').toBeLessThanOrEqual(0)

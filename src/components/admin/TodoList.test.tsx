@@ -8,7 +8,7 @@ import { renderWithProviders } from '@/test/renderWithProviders'
 import type { TodoData } from '@/lib/useTodo'
 import type { TodoPlace } from '@/lib/todoPlaces'
 import type { CategoryConfig } from '@/lib/categories'
-import TodoList, { TODO_START } from './TodoList'
+import TodoList, { TODO_START, TOOLS_FROM } from './TodoList'
 
 vi.mock('next/navigation', () => ({
   useRouter: () => mockRouter,
@@ -24,7 +24,10 @@ function Host({ data, onOpen, categoriesById = new Map() }: { data: TodoData; on
 }
 const show = (data: TodoData, onOpen: (p: TodoPlace) => void = () => {}, categoriesById?: Map<string, CategoryConfig>) =>
   renderWithProviders(<Host data={data} onOpen={onOpen} categoriesById={categoriesById} />, { community: { slug: 'philly' } })
-const rowNames = () => screen.getAllByRole('button', { name: /^Open / }).map((b) => b.getAttribute('aria-label'))
+// Enough waiting for the search and the filters to show; rowNames leaves
+// these out.
+const more = Array.from({ length: TOOLS_FROM }, (_, i) => ({ id: `more-${i}`, name: `More ${i}`, kind: 'Zmanim', line: 'Closed, says Google' }))
+const rowNames = () => screen.getAllByRole('button', { name: /^Open / }).map((b) => b.getAttribute('aria-label')).filter((n) => !n?.startsWith('Open More '))
 
 afterEach(cleanup)
 
@@ -43,7 +46,7 @@ describe('To do, a row per place', () => {
       },
       onOpen,
     )
-    expect(rowNames()).toEqual(['Open Feedback', 'Open Rita’s'])
+    expect(rowNames()).toEqual(['Open The site, Feedback · “this website is cool”', 'Open Rita’s'])
     expect(screen.getByRole('button', { name: 'Open Rita’s' })).toHaveTextContent('Closed, says Google · Website didn’t load')
     expect(screen.queryByRole('region', { name: /Not being read|Changes/ })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Open Rita’s' }))
@@ -54,13 +57,13 @@ describe('To do, a row per place', () => {
     const user = userEvent.setup()
     show({
       ...empty,
-      waiting: [{ id: 'r', name: 'Rita’s', kind: 'Food', line: 'Closed, says Google' }],
+      waiting: [{ id: 'r', name: 'Rita’s', kind: 'Food', line: 'Closed, says Google' }, ...more],
       notRead: [{ id: 'b', name: 'Bnai Abraham', line: 'Their email came 3 weeks ago' }],
       unmatched: [{ id: 'n', name: 'New Deli', category: 'food' }],
     })
-    await user.type(screen.getByRole('searchbox', { name: 'Find a place by name' }), 'deli')
+    await user.type(screen.getByLabelText('Find a place by name'), 'deli')
     expect(rowNames()).toEqual(['Open New Deli'])
-    await user.clear(screen.getByRole('searchbox', { name: 'Find a place by name' }))
+    await user.clear(screen.getByLabelText('Find a place by name'))
     await user.click(screen.getByRole('button', { name: /^Show/ }))
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Broken checks/ }))
     expect(rowNames()).toEqual(['Open Bnai Abraham', 'Open New Deli'])
@@ -72,7 +75,7 @@ describe('To do, a row per place', () => {
   // K1Sort, H2Open: the menus name what's chosen, and the filter ticks.
   it('names what the menus have chosen, and ticks each filter picked', async () => {
     const user = userEvent.setup()
-    show({ ...empty, notRead: [{ id: 'z', name: 'Zeke’s', line: 'Website didn’t load' }] })
+    show({ ...empty, waiting: more, notRead: [{ id: 'z', name: 'Zeke’s', line: 'Website didn’t load' }] })
     expect(screen.getByRole('button', { name: /^Show/ })).toHaveTextContent('All')
     expect(screen.getByRole('button', { name: /^Sort/ })).toHaveTextContent('Newest first')
     // Where it starts isn't lit as a choice (the user, Nov 4: Newest first
@@ -81,9 +84,9 @@ describe('To do, a row per place', () => {
     expect(screen.getByRole('button', { name: /^Sort/ })).not.toHaveClass('bg-blue-50')
     expect(screen.getByRole('button', { name: /^Show/ })).not.toHaveClass('bg-blue-50')
     await user.click(screen.getByRole('button', { name: /^Show/ }))
-    expect(screen.getByRole('menuitemcheckbox', { name: 'All (1)' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('menuitemcheckbox', { name: `All (${TOOLS_FROM + 1})` })).toHaveAttribute('aria-checked', 'true')
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Broken checks/ }))
-    expect(screen.getByRole('menuitemcheckbox', { name: 'All (1)' })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('menuitemcheckbox', { name: `All (${TOOLS_FROM + 1})` })).toHaveAttribute('aria-checked', 'false')
     expect(screen.getByRole('button', { name: /^Show/ })).toHaveTextContent('Broken checks')
   })
 
@@ -95,6 +98,7 @@ describe('To do, a row per place', () => {
     show(
       {
         ...empty,
+        waiting: more,
         unmatched: [
           { id: 'n', name: 'New Deli', category: 'food' },
           { id: 'b', name: 'Bnai Abraham', category: 'synagogue' },
@@ -116,7 +120,7 @@ describe('To do, a row per place', () => {
     const user = userEvent.setup()
     const cat = (id: string, pluralLabel: string) => [id, { id, pluralLabel } as unknown as CategoryConfig] as const
     show(
-      { ...empty, unmatched: [{ id: 'n', name: 'New Deli', category: 'food' }, { id: 'b', name: 'Bnai Abraham', category: 'synagogue' }, { id: 'm', name: 'Mike’s Chicken', category: 'food' }] },
+      { ...empty, waiting: more, unmatched: [{ id: 'n', name: 'New Deli', category: 'food' }, { id: 'b', name: 'Bnai Abraham', category: 'synagogue' }, { id: 'm', name: 'Mike’s Chicken', category: 'food' }] },
       undefined,
       new Map([cat('food', 'Food'), cat('synagogue', 'Synagogues')]),
     )
@@ -125,9 +129,23 @@ describe('To do, a row per place', () => {
     expect(screen.getAllByRole('menuitemradio').map((o) => o.textContent)).toEqual(['All categories', 'Synagogues (1)'])
   })
 
+  // Page E, board 2 (Jan 2): a short list has nothing over it.
+  it('shows the search and the filters only with more than ten waiting, or one in use', () => {
+    const tools = () => [screen.queryByLabelText('Find a place by name'), screen.queryByRole('button', { name: /^Show/ })].map(Boolean)
+    show({ ...empty, waiting: more })
+    expect(tools()).toEqual([false, false])
+    cleanup()
+    show({ ...empty, waiting: more, notRead: [{ id: 'z', name: 'Zeke’s', line: 'Website didn’t load' }] })
+    expect(tools()).toEqual([true, true])
+    cleanup()
+    // Opened by a link already narrowed: it can be undone.
+    renderWithProviders(<TodoList data={{ ...empty, waiting: more.slice(0, 2) }} categoriesById={new Map()} view={{ ...TODO_START, filters: ['broken'] as never }} onView={() => {}} onOpen={() => {}} />, { community: { slug: 'philly' } })
+    expect(tools()).toEqual([true, true])
+  })
+
   it('sorts by name', async () => {
     const user = userEvent.setup()
-    show({ ...empty, notRead: [{ id: 'z', name: 'Zeke’s', line: 'Website didn’t load' }, { id: 'a', name: 'Abe’s', line: 'Website didn’t load' }] })
+    show({ ...empty, waiting: more, notRead: [{ id: 'z', name: 'Zeke’s', line: 'Website didn’t load' }, { id: 'a', name: 'Abe’s', line: 'Website didn’t load' }] })
     await user.click(screen.getByRole('button', { name: /^Sort/ }))
     await user.click(screen.getByRole('menuitemradio', { name: 'Name' }))
     expect(rowNames()).toEqual(['Open Abe’s', 'Open Zeke’s'])

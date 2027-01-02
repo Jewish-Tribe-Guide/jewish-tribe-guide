@@ -5,11 +5,11 @@ import StaysCurrent, { STAYS_CURRENT } from './StaysCurrent'
 
 afterEach(() => cleanup())
 
-describe('Settings: how the guide stays current', () => {
+describe('Settings: how it works', () => {
   it('is three short points, and nothing to switch', () => {
     render(<StaysCurrent />)
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('How the guide stays current')
-    expect(screen.getByTestId('stays-current').querySelectorAll('li')).toHaveLength(3)
+    for (const s of STAYS_CURRENT) expect(screen.getByTestId('stays-current')).toHaveTextContent(`${s.title}${s.text}`)
+    expect(STAYS_CURRENT).toHaveLength(3)
     expect(screen.queryByRole('switch')).toBeNull()
     expect(screen.queryByRole('button')).toBeNull()
   })

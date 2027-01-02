@@ -129,9 +129,11 @@ test.describe('mobile', { tag: '@mobile' }, () => {
 
     const links = page.getByRole('navigation', { name: 'About the guide' }).getByRole('link')
     await expect(links.first()).toBeVisible()
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     const bar = page.getByRole('navigation', { name: 'Primary' })
     await expect(async () => {
+      // Each try: the page grows as its last parts load, and one scroll
+      // before that left the links 113px under the bar (3 runs in 15).
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
       const barTop = (await bar.boundingBox())!.y
       for (const link of await links.all()) {
         const name = await link.textContent()

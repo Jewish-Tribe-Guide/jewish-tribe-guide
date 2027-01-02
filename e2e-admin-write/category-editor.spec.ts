@@ -49,7 +49,7 @@ test('creating a category through the real editor makes it live, and deleting it
   // treatment as the "Title" input in form-editor.spec.ts.
   const visible = (l: Locator) => l.and(page.locator(':visible'))
 
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages`)
   // Board 1: on a computer the button is level with the heading, at its right.
   const heading = await visible(page.getByRole('heading', { name: 'Category pages', level: 1 })).boundingBox()
   const add = await visible(page.getByRole('button', { name: '+ New category page' })).boundingBox()
@@ -65,7 +65,7 @@ test('creating a category through the real editor makes it live, and deleting it
   // Creating opens the new category's own page, saved (its heading is the
   // name typed, so it shows before the save lands); back to the list.
   await expect(visible(page.getByRole('status'))).toHaveText('Saved.')
-  await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/categories/cat:e2e-admin-write-`))
+  await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/category-pages/cat:e2e-admin-write-`))
 
   // Add a field, from a box of Fields (E1b: every box open, its Add a
   // field at its foot): the ready-made list loads (boards 7 and 11), and a
@@ -120,7 +120,7 @@ test('a page brought back after a save keeps a Delete already asked while the li
   // treatment as the "Title" input in form-editor.spec.ts.
   const visible = (l: Locator) => l.and(page.locator(':visible'))
 
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages`)
   await visible(page.getByRole('button', { name: '+ New category page' })).click()
 
   await visible(page.getByRole('button', { name: 'Make your own page' })).click()
@@ -130,7 +130,7 @@ test('a page brought back after a save keeps a Delete already asked while the li
   // Creating opens the new category's own page, saved (its heading is the
   // name typed, so it shows before the save lands); back to the list.
   await expect(visible(page.getByRole('status'))).toHaveText('Saved.')
-  await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/categories/cat:e2e-admin-write-`))
+  await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/category-pages/cat:e2e-admin-write-`))
 
   // Add a field, from a box of Fields (E1b: every box open, its Add a
   // field at its foot): the ready-made list loads (boards 7 and 11), and a
@@ -192,7 +192,7 @@ test('a category created hidden stays hidden, and Places\' Add a place publishes
 
   const visible = (l: Locator) => l.and(page.locator(':visible'))
 
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages`)
   await visible(page.getByRole('button', { name: '+ New category page' })).click()
 
   await visible(page.getByRole('button', { name: 'Make your own page' })).click()
@@ -236,6 +236,8 @@ test('a category created hidden stays hidden, and Places\' Add a place publishes
   // the list, where Send reads "Add listing".
   await page.goto(`/${TEST_COMMUNITY}/admin/places?category=${created!.id}`)
   await visible(page.getByRole('button', { name: 'Add a place' })).click()
+  await visible(page.getByRole('button', { name: 'Fill it in yourself' })).click()
+  await visible(page.getByRole('button', { name: categoryName })).click()
   await visible(page.getByTestId('editor-row-name')).click()
   await visible(page.getByRole('textbox', { name: 'Name' })).fill(listingName)
   await visible(page.getByRole('button', { name: 'Done' })).click()

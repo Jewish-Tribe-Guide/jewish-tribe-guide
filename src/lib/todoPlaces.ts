@@ -137,8 +137,12 @@ export function todoPlaces(
     if (u.at) dated(p, u.at)
   }
   for (const r of data.responses) {
-    const p = at(`response:${r.id}`, r.title, null)
-    p.things.push({ kind: 'feedback', id: `response:${r.id}`, label: r.line || 'Feedback', filter: 'feedback', response: r })
+    // About the site, in the sender's words: “Can you add gemachs?”. What
+    // came by Tell us has those words for its title.
+    const general = !!r.sent || /^feedback$/i.test(r.title.trim())
+    const said = (r.sent ? r.title : r.line).trim()
+    const p = at(`response:${r.id}`, general ? 'The site' : r.title, null)
+    p.things.push({ kind: 'feedback', id: `response:${r.id}`, label: said ? `Feedback · “${said}”` : 'Feedback', filter: 'feedback', response: r })
     dated(p, r.createdAt)
   }
   // A row of its own, under the sender's name, dated by its latest email.

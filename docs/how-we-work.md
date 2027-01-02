@@ -177,7 +177,7 @@ work is in `docs/where-things-stand.md`.
   "Watches is about the watch; Places is about the place"). A community's
   admin has no Watches tab and no switches: they add places, approve what
   arrives, and arrange the site. A list or a calendar they've added is in
-  Places, under Lists, as "a list added to the site" with Remove. Don't
+  Settings, under Lists, as "a list added to the site" with Remove. Don't
   say "watch", "read last night" or "stop reading" on an admin's screen:
   "it's all places for them". The switches are the site owner's. Anything
   about one place still goes on that place in Places.

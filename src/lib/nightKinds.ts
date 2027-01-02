@@ -305,7 +305,7 @@ function trackedGoogle(places: readonly GoogleLive[]): TrackedSource[] {
 /** One shul newsletter, as the Newsletters page lists it and What's
  *  tracked counts it. `page`: its shul's own screen, under the
  *  Watches tab; '' when it isn't linked to one. */
-export type NewsletterLine = { watchId: string; email: string; shul: string | null; status: string; bad: boolean; page: string }
+export type NewsletterLine = { watchId: string; email: string; shul: string | null; status: string; bad: boolean; page: string; /** The day its latest email came. */ last: string | null }
 
 /** Every sender linked to a shul, or waiting to be; what needs a look
  *  first. One not linked, gone quiet for a month (the run's quietError) or
@@ -319,7 +319,7 @@ export function newsletterLines(watches: readonly Watch[], listings?: ListingInf
     .map((w) => {
       const email = w.url.replace(/^mailto:/, '')
       const shul = (w.resourceId && listings?.nameOf(w.resourceId)) || null
-      const line = { watchId: w.id, email, shul, page: placePage(w.resourceId, listings) }
+      const line = { watchId: w.id, email, shul, page: placePage(w.resourceId, listings), last: w.pageChangedAt ? day(w.pageChangedAt) : null }
       if (!w.resourceId) return { ...line, status: 'Not linked to a shul', bad: true }
       if (w.failingSince && /^No newsletter/.test(w.lastError ?? '')) return { ...line, status: w.pageChangedAt ? `Nothing in since ${day(w.pageChangedAt)}` : 'Nothing in since it was linked', bad: true }
       if (w.failingSince) return { ...line, status: 'Couldn’t read the last one', bad: true }

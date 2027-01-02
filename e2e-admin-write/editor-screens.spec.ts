@@ -35,13 +35,13 @@ test.afterEach(async () => {
 async function makePage(page: Page, visible: (l: Locator) => Locator): Promise<{ name: string; editor: string }> {
   const name = `E2E Screens ${randomUUID().slice(0, 8)}`
   pendingCategoryNames.push(name)
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages`)
   await visible(page.getByRole('button', { name: '+ New category page' })).click()
   await visible(page.getByRole('button', { name: 'Make your own page' })).click()
   await visible(page.getByLabel('Name', { exact: true })).fill(name)
   await visible(page.getByRole('button', { name: 'Create category' })).click()
   await expect(visible(page.getByRole('status'))).toHaveText('Saved.')
-  await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/categories/cat:e2e-screens-[^/?]+$`))
+  await expect(page).toHaveURL(new RegExp(`/${TEST_COMMUNITY}/admin/category-pages/cat:e2e-screens-[^/?]+$`))
   return { name, editor: new URL(page.url()).pathname }
 }
 
@@ -167,6 +167,6 @@ test('Back out of a page with unsaved changes asks; No stays with them, Yes leav
 
   page.once('dialog', (d) => void d.accept())
   await page.goBack()
-  await expect.poll(() => new URL(page.url()).pathname).toBe(`/${TEST_COMMUNITY}/admin/categories`)
+  await expect.poll(() => new URL(page.url()).pathname).toBe(`/${TEST_COMMUNITY}/admin/category-pages`)
   await expect(visible(page.getByRole('button', { name: '+ New category page' }))).toBeVisible()
 })

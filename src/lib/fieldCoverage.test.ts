@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { makeCategory } from '@/test/providerFixtures'
 import type { CategoryConfig } from './categories'
-import { notCheckedLine, placeCoverage, type CoverageIn } from './fieldCoverage'
+import { placeCoverage, type CoverageIn, type PlaceCoverage } from './fieldCoverage'
+
+/** What nothing checks, and why, on one line: "Not checked: menu (no menu online), phone". */
+const notCheckedLine = (c: Pick<PlaceCoverage, 'notWatched' | 'notCheckedWhy'>) =>
+  `Not checked: ${c.notWatched.map((label, i) => (c.notCheckedWhy?.[i] ? `${label} (${c.notCheckedWhy[i]})` : label)).join(', ')}`
 
 const NONE: CoverageIn = { google: [], times: [], hours: [], sites: [], dishes: [], hospitals: [], kosher: [], links: [], off: [] }
 const on = { watch: { active: true } }

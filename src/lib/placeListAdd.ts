@@ -16,7 +16,7 @@ export type KeptList = { watch: Watch; outcome: WatchOutcome }
 
 export async function keepPlaceList(
   community: string,
-  list: { url: string; who: string; /** Whose list it is was said: `who` may be made a choice. */ certifier: boolean },
+  list: { url: string; who: string; /** Whose list it is was said: `who` may be made a choice. */ certifier: boolean; /** Read now, and not kept to be read again. */ once?: boolean },
   { categories, changed, finder }: { categories: readonly CategoryConfig[]; changed: () => Promise<void>; finder?: Pick<ListRunReach, 'fileNew'> },
 ): Promise<KeptList | null> {
   const more = list.certifier ? withCertifier(categories, list.who) : []
@@ -37,6 +37,7 @@ export async function keepPlaceList(
     if (more.length) await changed()
     return null
   }
+  if (list.once) await removeWatch(community, watch.id)
   return { watch, outcome }
 }
 

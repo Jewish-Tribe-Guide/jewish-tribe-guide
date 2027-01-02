@@ -90,13 +90,13 @@ test('found places: not in To do, ticked in Add places, added or refused togethe
   await expect.poll(statuses).toEqual({ A: 'approved', B: 'withdrawn', C: 'withdrawn' })
 })
 
-test('Add a place opens Places’ own box, and its way back is Add places', async ({ page }) => {
+test('Add a place opens Places’ own box, and its way back is set-up', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openAdmin(page, `${base}/setup/places`)
   await page.screenshot({ path: 'test-results/setup-places-phone.png' })
   await page.getByRole('link', { name: 'Add a place' }).click()
   await expect(page).toHaveURL(/\/places\?add=/)
-  await page.getByRole('button', { name: '‹ Add places' }).click()
+  await page.getByRole('button', { name: '‹ Set up' }).click()
   await expect(page).toHaveURL(/\/setup\/places$/)
   await openAdmin(page, `${base}/setup/categories`)
   await expect(page.getByRole('switch').first()).toBeVisible()

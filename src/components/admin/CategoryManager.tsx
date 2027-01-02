@@ -318,10 +318,9 @@ export default function CategoryManager({
   return (
     <div className="flex flex-col gap-4">
       <AdminBack
-        phoneOnly
-        back={{ label: 'Site', href: `${adminBase(community)}/site` }}
+        back={{ label: 'Settings', href: `${adminBase(community)}/settings` }}
         title="Category pages"
-        right={
+        titleAside={
           <button
             type="button"
             onClick={() => onOpenEditor(`${CAT_PREFIX}new`)}

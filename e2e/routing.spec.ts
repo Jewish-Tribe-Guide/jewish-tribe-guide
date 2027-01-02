@@ -364,12 +364,12 @@ test.describe('URLs', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   })
 
-  // The admin's Eruvim tab became part of the Categories tab's Eruv row
+  // The admin's Eruvim tab became part of Category pages' Eruv row
   // (Oct 22): an old link or bookmark lands there, before anything renders.
-  test('the old admin Eruvim tab goes to Categories', async ({ request }) => {
+  test('the old admin Eruvim tab goes to Category pages', async ({ request }) => {
     const res = await request.get('/philly/admin/eruvim', { maxRedirects: 0 })
     expect(res.status()).toBe(307)
-    expect(res.headers()['location']).toBe('/philly/admin/categories')
+    expect(res.headers()['location']).toBe('/philly/admin/category-pages')
   })
 
   // Read questions became part of To do's searches (Oct 29); what's left of

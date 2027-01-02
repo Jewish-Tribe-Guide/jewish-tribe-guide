@@ -36,7 +36,7 @@ test.afterAll(async () => {
 test('a Tell us message read as feedback is on To do, and Done marks it done', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto(`/${TEST_COMMUNITY}/admin`)
-  const row = page.getByRole('button', { name: `Open ${words}` })
+  const row = page.getByRole('button', { name: `Open The site, Feedback · “${words}”` })
   await expect(row).toBeVisible({ timeout: 30_000 })
   await row.click()
   const place = page.getByTestId('todo-place')

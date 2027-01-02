@@ -243,9 +243,8 @@ html {
    Dec 11). The grey above stays only
    where the public layout isn't: every card has its own outline now, so
    the page no longer has to set them off. The header, the page and the
-   listing's sheet all take this colour. The admin's phone pages are white
-   too (Dec 11: catch the admin up with the site); a computer's admin keeps
-   its grey. Each layout carries its own attribute. */
+   listing's sheet all take this colour. The admin's are white too, a
+   phone's since Dec 11 and a computer's since Jan 2 (page E). Each layout carries its own attribute. */
 :root:has([data-public-site]) {
   --color-surface: #fff;
   /* Apple's system greys and black words, as WhatsApp on an iPhone has
@@ -268,10 +267,8 @@ html {
   --color-slate-900: #1c1c1e;
   --color-slate-950: #000000;
 }
-@media (max-width: 639px), (max-height: 639px) {
-  :root:has([data-admin-site]) {
-    --color-surface: #fff;
-  }
+:root:has([data-admin-site]) {
+  --color-surface: #fff;
 }
 
 /* A sheet, in dark mode: raised over the page, so one step lighter than

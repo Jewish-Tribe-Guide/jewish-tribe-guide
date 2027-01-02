@@ -193,7 +193,7 @@ const nextConfig: NextConfig = {
       // job pages became the tab's kinds of place (Oct 25).
       { source: '/:community((?!api\\b).*)/admin/dishes', destination: '/:community/admin/watches', permanent: false },
       // Eruvim became part of the Categories tab's Eruv row (Oct 22).
-      { source: '/:community((?!api\\b).*)/admin/eruvim', destination: '/:community/admin/categories', permanent: false },
+      { source: '/:community((?!api\\b).*)/admin/eruvim', destination: '/:community/admin/category-pages', permanent: false },
       // Read questions joined the missed searches in one list (Oct 29):
       // To do's searches, and the Searches page for the taught words.
       { source: '/:community((?!api\\b).*)/admin/questions', destination: '/:community/admin/searches', permanent: false },
@@ -201,7 +201,6 @@ const nextConfig: NextConfig = {
       { source: '/:community((?!api\\b).*)/admin/archived', destination: '/:community/admin/places?show=archived', permanent: false },
       // Site by screen, not by device (the admin redesign's step 4): the old
       // On a computer tab held the home page's words, On a phone its tabs.
-      // (/admin/site, the old Basics, is Site's list of screens now.)
       { source: '/:community((?!api\\b).*)/admin/desktop', destination: '/:community/admin/home', permanent: false },
       { source: '/:community((?!api\\b).*)/admin/mobile', destination: '/:community/admin/home', permanent: false },
       // The name and logo were Settings' Community tab until Nov 4.
@@ -210,10 +209,16 @@ const nextConfig: NextConfig = {
       // computer or a phone.
       { source: '/:community((?!api\\b).*)/admin/menus', destination: '/:community/admin/home', permanent: false },
       // The guide's Gmail and its script went (Nov 29): the community email is
-      // the site's own address, on Team, and a shul's or eruv's email is a
+      // the site's own address, on Newsletters, and a shul's or eruv's email is a
       // source on that place.
-      { source: '/:community((?!api\\b).*)/admin/team/email', destination: '/:community/admin/team', permanent: false },
-      { source: '/:community((?!api\\b).*)/admin/watches/newsletters', destination: '/:community/admin/places?source=email', permanent: false },
+      { source: '/:community((?!api\\b).*)/admin/team/email', destination: '/:community/admin/newsletters', permanent: false },
+      { source: '/:community((?!api\\b).*)/admin/watches/newsletters', destination: '/:community/admin/newsletters', permanent: false },
+      // The menu became To do, Places, Categories and Settings (Jan 2). Site's
+      // list of screens is rows in Settings; a category's fields are edited
+      // at /category-pages, and /categories is every admin's.
+      { source: '/:community((?!api\\b).*)/admin/site', destination: '/:community/admin/settings', permanent: false },
+      // Lists left Places for Settings, each list still named in the address.
+      { source: '/:community((?!api\\b).*)/admin/places', has: [{ type: 'query', key: 'lists' }], destination: '/:community/admin/lists', permanent: false },
     ];
   },
 };

@@ -26,9 +26,6 @@ async function renderAndWaitForList(adminEmails: string[] = ['jane@example.com']
   mockList(adminEmails, myNotify, myReviewNotify)
   const view = renderWithProviders(<TeamManager token="tok" me="me@example.com" />, { community: { slug: 'ues' } })
   await waitFor(() => expect(screen.queryByText('Loading team…')).toBeNull())
-  // The Community email box's own read, done on mount: the tests below count
-  // only what pressing something sends.
-  await waitFor(() => expect(fetchJson).toHaveBeenCalledWith('/api/admin/community-email?community=ues', expect.anything(), expect.anything()))
   vi.mocked(fetchJson).mockClear()
   return view
 }
@@ -43,8 +40,8 @@ describe('TeamManager', () => {
   it('lists every admin, with You on your own row instead of Remove', async () => {
     await renderAndWaitForList(['Me@Example.com', 'sam@example.com'])
 
-    const rows = screen.getAllByRole('listitem')
-    expect(rows.map((r) => r.textContent)).toEqual(['Me@Example.comYou', 'sam@example.comRemove'])
+    const list = screen.getByRole('region', { name: 'Admins' })
+    expect(list).toHaveTextContent(/^Me@Example.comYousam@example.comRemove$/)
     expect(screen.queryByRole('button', { name: 'Remove Me@Example.com' })).toBeNull()
   })
 
@@ -165,42 +162,5 @@ describe('TeamManager', () => {
       expect(await screen.findByText('Could not update your notification preference.')).toBeInTheDocument()
       expect(screen.getByRole('switch', { name: label })).toHaveAttribute('aria-checked', String(on))
     })
-  })
-})
-
-describe('TeamManager, the community email (Nov 29: just the address)', () => {
-  async function withOwn(own: Record<string, unknown>) {
-    vi.mocked(fetchJson).mockImplementation(async (url) => (String(url).includes('community-email') ? own : {}))
-    mockList(['me@example.com'])
-    renderWithProviders(<TeamManager token="tok" me="me@example.com" />, { community: { slug: 'ues' } })
-  }
-
-  it('above the admins: the address and Copy, nothing else', async () => {
-    await withOwn({ email: 'ues@guide.example' })
-    const box = await screen.findByRole('region', { name: 'Community email' })
-    expect(box).toHaveTextContent('ues@guide.example')
-    expect(screen.getByRole('button', { name: 'Copy' })).toBeInTheDocument()
-    // No page of its own, no lines about what it does, no Gmail.
-    expect(box.querySelectorAll('a')).toHaveLength(0)
-    expect(box).not.toHaveTextContent(/Replies|shuls|Gmail|Set it up|Change/)
-    const regions = screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))
-    expect(regions.indexOf('Community email')).toBeLessThan(regions.indexOf('Admins'))
-  })
-
-  it('Copy copies the address', async () => {
-    // After setup(): user-event puts a clipboard of its own on navigator.
-    const user = userEvent.setup()
-    const writeText = vi.fn().mockResolvedValue(undefined)
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    await withOwn({ email: 'ues@guide.example' })
-    await user.click(await screen.findByRole('button', { name: 'Copy' }))
-    expect(writeText).toHaveBeenCalledWith('ues@guide.example')
-    expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument()
-  })
-
-  it('no address (no receiving domain set): no box', async () => {
-    await withOwn({ email: null })
-    await screen.findByRole('region', { name: 'Admins' })
-    expect(screen.queryByRole('region', { name: 'Community email' })).toBeNull()
   })
 })

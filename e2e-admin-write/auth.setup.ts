@@ -59,9 +59,9 @@ setup('authenticate as the suite’s own test admin', async ({ page, baseURL }) 
   })
   // The community's own console, not bare /admin — /admin is the standalone
   // superadmin console now (src/app/admin/page.tsx), a different page with
-  // no "Signed in as" moderation-queue text to wait for.
+  // none of its frame to wait for.
   await page.goto(`${baseURL}/${TEST_COMMUNITY}/admin#${hash.toString()}`)
-  await page.getByText(`Signed in as ${testAdminEmail}`).waitFor()
+  await page.locator('[data-admin-frame]').waitFor()
 
   await page.context().storageState({ path: authFile })
 })
