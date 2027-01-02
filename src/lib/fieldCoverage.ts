@@ -218,11 +218,3 @@ export function placeCoverage(listing: Listing, category: CategoryConfig, input:
     nameBy: on('google') && google?.fields.find((f) => f.field === 'name')?.by.kind === 'google' ? ['google'] : [],
   }
 }
-
-// ── Places' Watch menu ──────────────────────────────────────────────────────
-// Places narrows by the Watches jobs now (watchList.ts, placeWatches); a
-// place with something unchecked is its Nothing, said as this line.
-
-/** "Not checked: menu (no menu online), phone". */
-export const notCheckedLine = (c: Pick<PlaceCoverage, 'notWatched' | 'notCheckedWhy'>) =>
-  `Not checked: ${c.notWatched.map((label, i) => (c.notCheckedWhy?.[i] ? `${label} (${c.notCheckedWhy[i]})` : label)).join(', ')}`

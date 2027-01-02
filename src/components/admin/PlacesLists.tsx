@@ -1,16 +1,17 @@
 'use client'
 
 import { useState } from 'react'
-import { ADMIN_CARD, AdminBack, AdminEmpty, AdminRow } from './AdminUI'
+import { AdminBack, AdminEmpty } from './AdminUI'
+import { AddButton, AdminList, ListRow } from './AdminList'
 import type { AdminApi } from '@/lib/adminApi'
 
-// Lists, in Places (boards L3 and L4, Dec 24): the lists of places the
-// site keeps reading, where their places are. The user: "A list is a list
+// Lists, in Settings (page E, board 11, Jan 2; in Places from Dec 24): the
+// lists of places the site keeps reading. The user: "A list is a list
 // of places", and a list being read "isn't a setting". Until then a list
 // was added and removed on a Watches job's page (KosherLists); a
 // community's admin has no Watches tab now.
 //
-// Lists: each one's name and how many of the guide's places are on it.
+// Lists: each one's name and the category its places are in.
 // One list: its places, the list itself to
 // open, and Remove, with Undo. Nothing says when it was read or
 // that it's being read (the user, Dec 24: "admins don't think or shouldn't
@@ -34,32 +35,21 @@ const named = (names: readonly string[]) => (names.length > 14 ? `${names.slice(
  *  "Keystone-K" and a place's coverage "Keystone-K’s list". */
 export const listKey = (name: string) => name.toLowerCase().replace(/[’']s\b/g, '').replace(/\b(kosher )?list\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
 
-const plural = (n: number) => `${n} ${n === 1 ? 'place' : 'places'}`
-
-export function ListsRow({ lists, onOpen }: { lists: readonly ReadList[]; onOpen: () => void }) {
-  return (
-    <section aria-label="Lists" className={ADMIN_CARD} data-testid="lists-row">
-      <AdminRow onClick={onOpen} name="Lists" aside={String(lists.length)} />
-    </section>
-  )
-}
-
 /** The lists added, each a row to its own screen. One is added in Add's
  *  box, as a place is (the user, Dec 24: "isn't it all just adding one
- *  link?"); this screen had its own Add a list and Add a calendar for a
- *  few hours that day, until the box took both. */
-export function ListsScreen({ lists, onOpen, onBack }: { lists: readonly ReadList[]; onOpen: (name: string) => void; onBack: () => void }) {
+ *  link?"). */
+export function ListsScreen({ lists, onOpen, onAdd, settings }: { lists: readonly ReadList[]; onOpen: (name: string) => void; onAdd: () => void; /** Settings' address, which opened it. */ settings: string }) {
   return (
     <div className="flex flex-col gap-4" data-testid="lists-screen">
-      <AdminBack back={{ label: 'Places', onClick: onBack }} title="Lists" />
+      <AdminBack back={{ label: 'Settings', href: settings }} title="Lists" titleAside={<AddButton label="Add a list" onClick={onAdd} />} />
       {lists.length === 0 ? (
         <AdminEmpty>No lists yet.</AdminEmpty>
       ) : (
-        <section aria-label="Lists added" className={ADMIN_CARD}>
+        <AdminList label="Lists added">
           {lists.map((l) => (
-            <AdminRow key={l.id} onClick={() => onOpen(l.name)} name={l.name} line={l.bad ? <span className="font-semibold text-amber-800">{l.status}</span> : undefined} aside={l.events ? 'Events' : l.page ? `${l.page} · ${plural(l.places)}` : plural(l.places)} />
+            <ListRow key={l.id} onClick={() => onOpen(l.name)} name={l.name} line={l.bad ? l.status : l.events ? 'Events' : l.page} warn={l.bad} />
           ))}
-        </section>
+        </AdminList>
       )}
     </div>
   )

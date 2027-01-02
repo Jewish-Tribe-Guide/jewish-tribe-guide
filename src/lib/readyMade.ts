@@ -99,6 +99,19 @@ function shownFields(c: CategoryConfig): CategoryField[] {
   return c.detailFields.filter((f) => f.renderAs !== 'hidden' && f.key !== PHOTO_FIELD_KEY && f.type !== 'image')
 }
 
+/** The kinds of field worth naming as what a category shows: an answer of
+ *  its own, not a link, a photo or a paragraph. */
+const WORTH_NAMING: ReadonlySet<FieldType> = new Set(['hours', 'select', 'boolean', 'tags', 'contacts', 'minyanim', 'eruvStatus', 'mapLine', 'when', 'host'])
+
+/** What each place in a category shows, for an admin choosing it: "Hours,
+ *  Food Type and Kosher Certification". One with only the basics names
+ *  those. */
+export function includesLine(c: Pick<CategoryConfig, 'detailFields' | 'hasAddress' | 'hasPhone'>, shown = 4): string {
+  const labels = c.detailFields.filter((f) => f.renderAs !== 'hidden' && WORTH_NAMING.has(f.type)).map((f) => f.label.replace(/[?]$/, ''))
+  const all = labels.length ? labels : [c.hasAddress !== false && 'Address', c.hasPhone !== false && 'Phone', c.detailFields.some((f) => f.type === 'url') && 'Website'].filter((x): x is string => !!x)
+  return listLine(all.slice(0, shown), shown)
+}
+
 /** Every listing page any community has with fields of its own, once each
  *  by its address, with this community's own first (so its own copy is the
  *  one offered). */

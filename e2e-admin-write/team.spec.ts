@@ -35,9 +35,9 @@ async function addAdmin(page: Page, email: string) {
   added.push(email)
   await page.goto(`/${TEST_COMMUNITY}/admin/team`)
   const admins = visible(page, page.getByRole('region', { name: 'Admins' }))
-  await admins.getByRole('textbox', { name: 'Email' }).fill(email)
-  await admins.getByRole('button', { name: 'Add admin' }).click()
-  const row = admins.getByRole('listitem').filter({ hasText: email })
+  await visible(page, page.getByRole('textbox', { name: 'Email' })).fill(email)
+  await visible(page, page.getByRole('button', { name: 'Add admin' })).click()
+  const row = admins.locator('[data-row-in]').filter({ hasText: email })
   await expect(row).toBeVisible({ timeout: 10_000 })
   return { admins, row }
 }

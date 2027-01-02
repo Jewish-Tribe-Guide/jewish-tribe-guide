@@ -149,7 +149,8 @@ export function AdminHead({
    *  On the site switch, board S1: "long names can wrap if they need"). */
   wrapTitle?: boolean
 }) {
-  const linkClass = `inline-flex items-center justify-center w-11 h-11 shrink-0 text-primary cursor-pointer md:mr-auto md:justify-start md:w-auto md:h-auto md:min-h-11 md:-mt-3 md:text-sm md:font-semibold ${
+  // On a phone the site's own round back button (page E, Jan 2).
+  const linkClass = `inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-white text-slate-900 shadow-[0_1px_4px_rgba(15,23,42,0.14),0_0_0_1px_rgba(15,23,42,0.05)] cursor-pointer md:mr-auto md:justify-start md:w-auto md:h-auto md:min-h-11 md:-mt-3 md:rounded-none md:bg-transparent md:text-sm md:font-semibold md:text-primary md:shadow-none ${
     phoneOnly ? 'md:hidden' : ''
   }`
   const inner = (
@@ -161,7 +162,7 @@ export function AdminHead({
   // Holds at the top of a phone as the site's header does (the user,
   // Dec 11), the page's white with no line.
   return (
-    <header className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] md:static md:pt-0 -mx-4 flex items-center gap-1 min-h-14 bg-surface pl-1 pr-4 md:mx-0 md:flex-wrap md:gap-x-3 md:gap-y-0 md:min-h-0 md:bg-transparent md:border-0 md:p-0">
+    <header className="sticky top-0 z-20 pt-[env(safe-area-inset-top)] md:static md:pt-0 -mx-4 flex items-center gap-3 min-h-[70px] bg-surface px-4 md:mx-0 md:flex-wrap md:gap-x-3 md:gap-y-0 md:min-h-0 md:bg-transparent md:border-0 md:p-0">
       {back.href ? (
         <Link href={back.href} className={linkClass}>
           {inner}
@@ -174,7 +175,7 @@ export function AdminHead({
       {/* Under the way back on a computer, or beside what's `right` of it
           when the way back is the phone's alone (board 1). */}
       <div className={`flex flex-1 min-w-0 items-center gap-3 ${phoneOnly ? '' : 'md:order-last md:basis-full'}`}>
-        <h1 className={`flex-1 min-w-0 m-0 ${wrapTitle ? '[overflow-wrap:anywhere] py-2 md:py-0' : 'truncate'} text-lg font-bold text-slate-900 md:whitespace-normal md:text-[1.625rem]`}>{title}</h1>
+        <h1 className={`flex-1 min-w-0 m-0 ${wrapTitle ? '[overflow-wrap:anywhere] py-2 md:py-0' : 'truncate'} text-[1.3125rem] font-bold text-slate-900 md:whitespace-normal md:text-[1.625rem]`}>{title}</h1>
         {titleAside}
       </div>
       {right}
@@ -513,19 +514,44 @@ export function AdminMenu<V extends string>({
   )
 }
 
-/** A search box's look: the category pages' blue-edged box (SearchBox's
- *  look 'box', Dec 11). */
-export const ADMIN_SEARCH = 'flex h-12 items-center gap-2 rounded-xl border-[1.5px] border-primary bg-white px-3 text-[0.9375rem] text-slate-900 shadow-sm focus-within:ring-2 focus-within:ring-primary/30'
+/** A search box's look: the site's own (page E, Jan 2), a grey box with no
+ *  edge, blue while it's typed in. */
+export const ADMIN_SEARCH = 'flex h-12 items-center gap-3 rounded-xl bg-[#f2f2f7] px-3.5 text-[1rem] text-slate-900 focus-within:shadow-[inset_0_0_0_1.5px_var(--color-primary)]'
 
-/** A search box over a list (Category pages' ready-made lists). */
+/** A search box over a list, filtering as it's typed in, with an X to
+ *  clear it. */
 export function SearchBox({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  const input = useRef<HTMLInputElement>(null)
   return (
-    <label className={`${ADMIN_SEARCH} max-w-[760px]`}>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-primary">
+    <label className={ADMIN_SEARCH}>
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true" className="shrink-0 text-slate-700">
         <circle cx="7" cy="7" r="4.5" />
         <path d="M10.5 10.5L14 14" />
       </svg>
-      <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={label} aria-label={label} className="min-w-0 flex-1 border-0 bg-transparent outline-none" />
+      <input
+        ref={input}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={label}
+        aria-label={label}
+        className="min-w-0 flex-1 border-0 bg-transparent outline-none placeholder:text-slate-600 [&::-webkit-search-cancel-button]:hidden"
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear"
+          onClick={() => {
+            onChange('')
+            input.current?.focus()
+          }}
+          className="-mr-2.5 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-slate-600"
+        >
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+            <path d="M3.5 3.5l9 9M12.5 3.5l-9 9" />
+          </svg>
+        </button>
+      )}
     </label>
   )
 }

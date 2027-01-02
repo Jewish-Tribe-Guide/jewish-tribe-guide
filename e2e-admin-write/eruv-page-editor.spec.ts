@@ -16,7 +16,7 @@ import { TEST_COMMUNITY } from '../scripts/testCommunity.mjs'
 const visible = (page: Page, l: Locator) => l.and(page.locator(':visible'))
 
 test('the Eruv page’s editor has a Photo, every page’s boxes and every kind of field', async ({ page }) => {
-  await openAdmin(page, `/${TEST_COMMUNITY}/admin/categories/cat:eruv-information`)
+  await openAdmin(page, `/${TEST_COMMUNITY}/admin/category-pages/cat:eruv-information`)
   await expect(visible(page, page.getByRole('heading', { name: /Eruv/, level: 1 }))).toBeVisible()
   await expect(visible(page, page.getByRole('heading', { name: /Questions/ }))).toBeVisible()
   // The photo is the card's first line, as on every page.
@@ -37,7 +37,7 @@ test('the Eruv page’s editor has a Photo, every page’s boxes and every kind 
 // Board F8 (Nov 30): a page of places is offered Status and Map in its
 // boxes too, with no warning, as any field.
 test('a page of places is offered Status and Map in any box', async ({ page }) => {
-  await openAdmin(page, `/${TEST_COMMUNITY}/admin/categories/cat:synagogue`)
+  await openAdmin(page, `/${TEST_COMMUNITY}/admin/category-pages/cat:synagogue`)
   await visible(page, page.getByRole('button', { name: 'Add a field to Contact' })).click()
   const search = visible(page, page.getByRole('searchbox', { name: 'Search fields' }))
   await search.fill('Status')

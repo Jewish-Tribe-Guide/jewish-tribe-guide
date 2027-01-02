@@ -144,7 +144,7 @@ describe('todoPlaces', () => {
       ['Sweet Lucy’s', 'Off Keystone-K’s list'],
       ['Bakeries', 'New category'],
       ['Mike’s Chicken', 'Google not found'],
-      ['Feedback', 'this website is cool'],
+      ['The site', 'Feedback · “this website is cool”'],
     ])
   })
 
@@ -193,7 +193,7 @@ describe('todoPlaces', () => {
       'Sons of Israel': 'synagogue',
       'Shalom Pizzeria': 'food',
       Bakeries: null,
-      Feedback: null,
+      'The site': null,
       'Mike’s Chicken': 'food',
       'Rita’s': 'food',
       'Center City Eruv': 'eruv',

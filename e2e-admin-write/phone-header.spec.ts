@@ -11,7 +11,7 @@ test.use({ viewport: { width: 390, height: 600 } })
 
 for (const [path, title] of [
   ['places', 'Places'],
-  ['categories', 'Category pages'],
+  ['category-pages', 'Category pages'],
 ] as const) {
   test(`${title}: the heading holds at the top while the page scrolls`, async ({ page }) => {
     await page.goto(`/${TEST_COMMUNITY}/admin/${path}`)
@@ -31,9 +31,9 @@ for (const [path, title] of [
   })
 }
 
-test('To do’s chips sit 8px apart, as the site’s do', async ({ page }) => {
-  await page.goto(`/${TEST_COMMUNITY}/admin`)
-  const all = page.getByRole('button', { name: /^Show:/ })
+test('Places’ chips sit 8px apart, as the site’s do', async ({ page }) => {
+  await page.goto(`/${TEST_COMMUNITY}/admin/places`)
+  const all = page.getByRole('button', { name: /^On the site:/ })
   const category = page.getByRole('button', { name: /^Category:/ })
   await expect(category).toBeVisible()
   const a = (await all.boundingBox())!

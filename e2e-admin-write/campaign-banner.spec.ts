@@ -56,7 +56,7 @@ test('a hidden, not-yet-promoted category can still be linked to a future campai
 
   // Create the category hidden — the state a not-yet-launched seasonal
   // category (Sukkahs, ahead of Sukkot) is meant to sit in.
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages`)
   await visible(page.getByRole('button', { name: '+ New category page' })).click()
   await visible(page.getByRole('button', { name: 'Make your own page' })).click()
   await visible(page.getByLabel('Name', { exact: true })).fill(categoryName)

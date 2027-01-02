@@ -10,7 +10,7 @@ describe('setupSteps', () => {
     expect(setupSteps({ ...NEW, categories: 3, found: 27 }, '/x/admin').map((s) => [s.name, s.line, s.href, s.done])).toEqual([
       ['Choose your categories', '3 categories on', '/x/admin/setup/categories', false],
       ['Add places', '27 found, ready to add', '/x/admin/setup/places', false],
-      ['Your logo', 'At the top of every page', '/x/admin/home', false],
+      ['Your logo', 'At the top of every page', '/x/admin/name', false],
       ['A second admin', 'Someone to share the deciding', '/x/admin/team', false],
     ])
     expect(setupLeft(NEW)).toBe(4)

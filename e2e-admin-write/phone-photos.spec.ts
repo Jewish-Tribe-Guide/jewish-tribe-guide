@@ -44,7 +44,7 @@ test('a category’s banner photo keeps its buttons on the phone’s screen', as
   const body = await (await request.get(`/api/categories?community=${TEST_COMMUNITY}`)).json()
   const category = (body.categories as { id: string; kind?: string }[]).find((c) => (!c.kind || c.kind === 'listing') && !madeByTests(c))
   expect(category, 'no listing category in the test project').toBeTruthy()
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories/${encodeURIComponent(category!.id)}`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages/${encodeURIComponent(category!.id)}`)
   const visible = page.locator(':visible')
   await page.getByRole('button', { name: /^Basics/ }).and(visible).click({ timeout: 30_000 })
   await page.getByRole('button', { name: /^Banner photo/ }).and(visible).click()

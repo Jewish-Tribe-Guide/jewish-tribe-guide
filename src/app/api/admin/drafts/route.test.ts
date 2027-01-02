@@ -88,14 +88,6 @@ describe('POST /api/admin/drafts', () => {
     expect(m.close).toHaveBeenCalledTimes(1)
   })
 
-  it('what the admin wrote beside it is kept with the draft, for To do', async () => {
-    m.findGiven.mockResolvedValue({ ok: true, found })
-    m.fillDraft.mockResolvedValue({ name: 'Made-up Grill', draft: { given: 'Made-up Grill', sources: {}, look: [] } })
-    await send({ given: 'Made-up Grill', note: '  They moved in June ' })
-    for (const fn of m.afterCallbacks.splice(0)) await fn()
-    expect(m.submitListingCreate).toHaveBeenCalledWith('philly', { name: 'Made-up Grill', draft: { given: 'Made-up Grill', sources: {}, look: [], said: 'They moved in June' } })
-  })
-
   it('tells the finder what the guide has and what is waiting, by Google’s place and website; a refused place is neither', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'listed', name: 'Made-up Deli', id: 'l1' })
     m.listPendingSubmissions.mockResolvedValue([
@@ -159,6 +151,16 @@ describe('POST /api/admin/drafts: a list or a calendar', () => {
   })
 
   // Houston, Dec 31: a list's heading, "Kosher in Houston", became the certifier of fourteen places.
+  // Add's "Tell me when this list changes", off (Jan 2).
+  it('a list given once is read the same way, then not kept', async () => {
+    m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Made-up Vaad', home })
+    await send({ given: 'vaad.example/list', once: true })
+    for (const fn of m.afterCallbacks.splice(0)) await fn()
+    expect(m.runAndRecord).toHaveBeenCalledWith({ id: 'w-new' }, undefined, undefined, { full: true })
+    expect(m.removeWatch).toHaveBeenCalledWith('philly', 'w-new')
+    expect(m.removeWatch.mock.invocationCallOrder[0]).toBeGreaterThan(m.runAndRecord.mock.invocationCallOrder[0])
+  })
+
   it('a list that doesn’t say whose it is adds no certifier to the page’s choices', async () => {
     m.findGiven.mockResolvedValue({ ok: false, why: 'list', name: 'Kosher in Elmtown', unsaid: true, home })
     expect(await (await send({ given: 'vaad.example/list' })).json()).toMatchObject({ state: 'list', name: 'Kosher in Elmtown' })

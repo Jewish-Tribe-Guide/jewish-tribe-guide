@@ -166,10 +166,10 @@ export function findWatches(query: string, jobs: readonly WatchJob[], views: rea
   return out
 }
 
-// ── Places' Watch and Source menus (board L1, l05, l06) ─────────────────────
-// A place is narrowed by the jobs that check something on it and where they
-// read it from, the same words Watches uses: Basic information, From Google.
-// Nothing is a place with something no job checks.
+// ── What checks a place ────────────────────────────────────────────────────
+// The jobs that check something on it and where they read it from. Places'
+// own menus by these went in December and its Not checked filter on Jan 2;
+// a list's places (PlacesList) are found by it.
 
 /** The jobs checking something on a place, in Watches' order, and where
  *  they read it from. A website reading a shul's times is Minyan times; one
@@ -200,37 +200,4 @@ export function placeWatches(c: Pick<PlaceCoverage, 'fields' | 'lists'>): { jobs
     }
   }
   return { jobs: WATCH_JOBS.filter((j) => jobs.has(j.id)).map((j) => j.id), sources: [...sources] }
-}
-
-/** "Basic information · Minyan times". */
-export const placeWatchLine = (jobs: readonly NightKindId[]) => jobs.map((id) => WATCH_JOBS.find((j) => j.id === id)?.name ?? id).join(' · ')
-
-/** The Watch menu: every place, a place with something nothing checks, or
- *  a job's. */
-export type PlaceWatchChoice = 'any' | 'nothing' | NightKindId
-export const isPlaceWatchChoice = (v: unknown): v is PlaceWatchChoice => v === 'any' || v === 'nothing' || WATCH_JOBS.some((j) => j.id === v)
-
-/** The Source menu: every place, or one read from this. */
-export type PlaceSourceChoice = 'any' | WatchSourceKey
-const SOURCE_LABELS: Record<string, string> = { google: 'Google', website: 'Website', email: 'Email', refuah: 'Refuah' }
-export const isPlaceSourceChoice = (v: unknown): v is PlaceSourceChoice => typeof v === 'string' && (v === 'any' || v in SOURCE_LABELS || (v.startsWith('list:') && v.length > 5))
-/** "Google", "KCL’s list". */
-export const sourceLabel = (key: WatchSourceKey) => (key.startsWith('list:') ? key.slice(5) : SOURCE_LABELS[key])
-
-/** The Source menu's choices, in the drawn order: Google, Website,
- *  Email, each kosher list, Refuah. */
-export function sourceChoices(keys: Iterable<WatchSourceKey>): WatchSourceKey[] {
-  const all = [...new Set(keys)]
-  const rank = (k: WatchSourceKey) => (k.startsWith('list:') ? 3 : ['google', 'website', 'email', '', 'refuah'].indexOf(k))
-  return all.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-}
-
-/** What a place shows the menus: its jobs and sources, and whether
- *  something on it goes unchecked. */
-export type PlaceWatched = { jobs: readonly NightKindId[]; sources: readonly WatchSourceKey[]; unchecked: boolean }
-
-export function fitsPlaceWatch(w: PlaceWatched | undefined, watch: PlaceWatchChoice, source: PlaceSourceChoice): boolean {
-  if (watch !== 'any' && (!w || (watch === 'nothing' ? !w.unchecked : !w.jobs.includes(watch)))) return false
-  if (source !== 'any' && (!w || !w.sources.includes(source))) return false
-  return true
 }

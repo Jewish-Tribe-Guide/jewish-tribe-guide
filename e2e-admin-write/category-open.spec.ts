@@ -80,7 +80,7 @@ test('a category page opens from the list without asking the server', async ({ p
   // (PR 389's CI, Nov 16), and admin-write's own pages come and go.
   const target = rows!.find((r) => !madeByTests(r))!
   expect(target, 'a category no test made').toBeTruthy()
-  const path = `/${TEST_COMMUNITY}/admin/categories/cat:${target.id}`
+  const path = `/${TEST_COMMUNITY}/admin/category-pages/cat:${target.id}`
 
   // Its address, loaded behind the list. Without that there's nothing to
   // wait for, and the click below is what fails.
@@ -94,7 +94,7 @@ test('a category page opens from the list without asking the server', async ({ p
   // route in microtasks after the last byte is read, so one task after
   // that, it's there.
   await page.addInitScript(watchPrefetchesOf, path)
-  await page.goto(`/${TEST_COMMUNITY}/admin/categories`)
+  await page.goto(`/${TEST_COMMUNITY}/admin/category-pages`)
   const row = visible(page.getByRole('button', { name: new RegExp(escape(target.plural_label)) })).first()
   await expect(row).toBeVisible({ timeout: 30_000 })
   // Polled with evaluate: the site's CSP refuses waitForFunction's string

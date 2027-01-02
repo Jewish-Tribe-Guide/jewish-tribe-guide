@@ -121,7 +121,7 @@ async function walk(page: Page, screens: Screen[]) {
 
   // Another tab, then Back to it: after a reload, entries written behind the
   // router's back changed the address here and drew nothing.
-  await page.locator('nav a:visible', { hasText: /^Reports/ }).first().click()
+  await page.locator('nav a:visible', { hasText: /^Settings/ }).first().click()
   await expect.poll(() => address(page)).not.toContain('/admin?')
   await expect.poll(() => address(page)).not.toContain('place=')
   await page.goBack()
@@ -261,20 +261,20 @@ test('Add a place: Find, the form, a row with its source field', async ({ page }
   await expect(find).toBeVisible()
 })
 
-// Add's steps (board U2, Nov 26; boards N2 and M4, Dec 24): the two ways,
-// by hand's pages, then finding it, each an entry, so Back steps through
+// Add's steps (board U2, Nov 26; page E, Jan 2): the box, by hand's
+// categories, then finding it, each an entry, so Back steps through
 // them and Forward and a reload land on each. Writes nothing.
-test('Add a place: the two ways, by hand’s pages, then Find, Back through all three', async ({ page }) => {
+test('Add a place: the box, by hand’s categories, then Find, Back through all three', async ({ page }) => {
   await page.goto(`/${TEST_COMMUNITY}/admin/places`)
   const list = page.getByRole('region', { name: 'Places' })
-  const ways = page.getByRole('button', { name: /^Have the guide add it/ })
-  const what = page.getByRole('heading', { name: 'Which page is it for?' })
+  const box = page.getByRole('textbox', { name: 'A name, or a link to a place or a list' })
+  const what = page.getByRole('heading', { name: 'Which category is it for?' })
   const find = page.getByLabel(/^Find the /)
   const at = (query: string) => expect.poll(() => new URL(page.url()).search).toBe(query)
   await expect(list).toBeVisible()
 
   await page.getByRole('button', { name: 'Add a place' }).click()
-  await expect(ways).toBeVisible()
+  await expect(box).toBeVisible()
   await at('?add=')
   await page.getByRole('button', { name: /^Fill it in yourself/ }).click()
   await expect(what).toBeVisible()
@@ -288,12 +288,12 @@ test('Add a place: the two ways, by hand’s pages, then Find, Back through all 
   await expect(what).toBeVisible()
   await at('?add=&how=hand')
   await page.goBack()
-  await expect(ways).toBeVisible()
+  await expect(box).toBeVisible()
   await at('?add=')
   await page.goBack()
   await expect(list).toBeVisible()
   await page.goForward()
-  await expect(ways).toBeVisible()
+  await expect(box).toBeVisible()
   await page.goForward()
   await expect(what).toBeVisible()
   await page.goForward()
@@ -305,18 +305,10 @@ test('Add a place: the two ways, by hand’s pages, then Find, Back through all 
   await expect(what).toBeVisible()
   await page.reload()
   await expect(what).toBeVisible()
-  // By hand's own Back is the two ways; theirs is the list.
-  await page.getByRole('button', { name: /Add to the guide/ }).click()
-  await expect(ways).toBeVisible()
+  // By hand's own Back is the box; the box's is the list.
+  await page.getByRole('button', { name: /Add places/ }).click()
+  await expect(box).toBeVisible()
   await at('?add=')
-  // The guide's form is an entry of its own too.
-  await ways.click()
-  await expect(page.getByRole('textbox', { name: 'What is it?' })).toBeVisible()
-  await at('?add=&how=guide')
-  await page.reload()
-  await expect(page.getByRole('textbox', { name: 'What is it?' })).toBeVisible()
-  await page.goBack()
-  await expect(ways).toBeVisible()
   await page.getByRole('button', { name: '‹ Places' }).click()
   await expect(list).toBeVisible()
   await at('')

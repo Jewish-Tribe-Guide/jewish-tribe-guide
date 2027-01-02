@@ -57,6 +57,9 @@ function submission(overrides: Partial<EnrichedSubmission> = {}): EnrichedSubmis
   }
 }
 
+// Ten more waiting, for the search and the filters to show (TOOLS_FROM).
+const tenMore = Array.from({ length: 10 }, (_, i) => submission({ id: `more-${i}`, payload: { category: 'grocery', name: `More ${i}`, address: '9 Main St', details: {} } }))
+
 // A suggestion's row on To do: a button named "Open <name>".
 function row(name: string) {
   return screen.getByRole('button', { name: `Open ${name}` })
@@ -132,13 +135,12 @@ describe('ModerationQueue — the list', () => {
       submission({ id: 'new', created_at: '2026-11-03T12:00:00Z', payload: { category: 'grocery', name: 'New Grocer', address: '2 Main St', details: {} } }),
     ])
     await findRow('New Grocer')
-    expect(screen.getByRole('button', { name: /^Sort/ })).toHaveTextContent('Newest first')
     expect(screen.getAllByRole('button', { name: /^Open / }).map((b) => b.getAttribute('aria-label'))).toEqual(['Open New Grocer', 'Open Old Grocer'])
   })
 
   it('says a new place is one', async () => {
     renderQueue([submission()])
-    expect(await findRow('Acme Grocery')).toHaveTextContent(/^Acme Grocery\w{3} \d+New place$/)
+    expect(await findRow('Acme Grocery')).toHaveTextContent(/^Acme GroceryNew place\w{3} \d+$/)
   })
 
   it('says what each change is to, in a row of its own place', async () => {
@@ -147,9 +149,9 @@ describe('ModerationQueue — the list', () => {
       submission({ id: 'del', operation: 'delete', target_id: 'l2', note: 'Permanently closed', payload: {}, current: { ...grocerRow, id: 'l2', name: 'Old Shop' } as never }),
       submission({ id: 'cat', target_type: 'category', payload: { label: 'Kosher Bakeries', firstListing: { name: 'Sweet Treats', address: '2 Oak St', phone: '' } }, categoryLabel: undefined }),
     ])
-    expect(await findRow('Acme Grocery')).toHaveTextContent(/Address$/)
-    expect(row('Old Shop')).toHaveTextContent(/Closed, says a visitor$/)
-    expect(row('Kosher Bakeries')).toHaveTextContent(/New category$/)
+    expect(await findRow('Acme Grocery')).toHaveTextContent(/Address\w{3} \d+$/)
+    expect(row('Old Shop')).toHaveTextContent(/Closed, says a visitor\w{3} \d+$/)
+    expect(row('Kosher Bakeries')).toHaveTextContent(/New category\w{3} \d+$/)
     expect(screen.queryByRole('region', { name: /New places|Changes/ })).toBeNull()
   })
 
@@ -158,7 +160,7 @@ describe('ModerationQueue — the list', () => {
       submission({ id: 'a', operation: 'update', target_id: 'l1', payload: { name: 'Acme Grocery', address: 'New Address', details: {} }, current: grocerRow as never }),
       submission({ id: 'b', operation: 'delete', target_id: 'l1', payload: {}, current: grocerRow as never }),
     ])
-    expect(await findRow('Acme Grocery')).toHaveTextContent(/Address · Closed, says a visitor$/)
+    expect(await findRow('Acme Grocery')).toHaveTextContent(/Address · Closed, says a visitor\w{3} \d+$/)
     expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1)
   })
 
@@ -645,15 +647,15 @@ describe('ModerationQueue — Set up your guide', () => {
   it('lists the four, ticks the ones saved, and says nothing else is waiting', async () => {
     renderWithSetup(SETUP)
     const box = await screen.findByRole('region', { name: 'Set up your guide' })
-    expect(within(box).getByText('2 of 4 done')).toBeInTheDocument()
+    expect(screen.getByText('2 of 4 done')).toBeInTheDocument()
     const rows = within(box).getAllByRole('link')
-    expect(rows.map((r) => [r.textContent, r.getAttribute('data-done')])).toEqual([
-      ['Choose your categoriesWhat your guide lists', 'false'],
-      ['Add placesAdd the first ones', 'false'],
-      ['Your logoDone', 'true'],
-      ['A second adminDone', 'true'],
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Choose your categoriesWhat your guide lists',
+      'Add placesAdd the first ones',
+      'Your logoDone',
+      'A second adminDone',
     ])
-    expect(rows.map((r) => r.getAttribute('href')!.replace(/^.*\/admin/, ''))).toEqual(['/setup/categories', '/setup/places', '/home', '/team'])
+    expect(rows.map((r) => r.getAttribute('href')!.replace(/^.*\/admin/, ''))).toEqual(['/setup/categories', '/setup/places', '/name', '/team'])
     expect(screen.getByText('Nothing else to do.')).toBeInTheDocument()
     expect(screen.queryByText('Nothing to do')).toBeNull()
   })
@@ -735,7 +737,7 @@ describe('ModerationQueue — a place opened', () => {
     const user = userEvent.setup()
     vi.mocked(fetchJson).mockResolvedValue({ ok: true })
     renderRouted({ submissions: [edit], google: [notOnGoogle] })
-    expect(await findRow('Mekor Habracha')).toHaveTextContent(/Usual Shabbos times · Google not found$/)
+    expect(await findRow('Mekor Habracha')).toHaveTextContent(/Usual Shabbos times · Google not found(\w{3} \d+)?$/)
     await user.click(row('Mekor Habracha'))
     expect(tabs()).toEqual(['Usual Shabbos times', 'Google not found'])
     expect(screen.getByRole('tab', { name: 'Usual Shabbos times' })).toHaveAttribute('aria-selected', 'true')
@@ -778,7 +780,7 @@ describe('ModerationQueue — a place opened', () => {
 
   it('opens on what the filter picked', async () => {
     const user = userEvent.setup()
-    renderRouted({ submissions: [edit], google: [notOnGoogle] })
+    renderRouted({ submissions: [edit, ...tenMore], google: [notOnGoogle] })
     await findRow('Mekor Habracha')
     await user.click(screen.getByRole('button', { name: /^Show/ }))
     await user.click(screen.getByRole('menuitemcheckbox', { name: /Broken checks/ }))
@@ -834,7 +836,7 @@ describe('ModerationQueue — a place opened', () => {
     const user = userEvent.setup()
     vi.mocked(fetchJson).mockResolvedValue({ ok: true })
     renderRouted({ responses: [{ id: 'f', title: 'Feedback', line: 'Hours wrong', text: ['Hours wrong', 'at Primo'], email: 'sam@example.com', createdAt: '2026-11-01T12:00:00Z' }] })
-    await user.click(await findRow('Feedback'))
+    await user.click(await findRow('The site, Feedback · “Hours wrong”'))
     const opened = screen.getByTestId('todo-place')
     // L5Feedback: what they wrote, the first line quoted, who and when under it.
     expect(within(opened).getByText('“Hours wrong”')).toBeInTheDocument()
@@ -852,7 +854,7 @@ describe('ModerationQueue — a place opened', () => {
   it('feedback with no email has only Done, and names who sent it', async () => {
     const user = userEvent.setup()
     renderRouted({ responses: [{ id: 'f', title: 'Feedback', line: 'Lovely site', text: ['Lovely site'], name: 'Sam Cohen', createdAt: '2026-11-01T12:00:00Z' }] })
-    await user.click(await findRow('Feedback'))
+    await user.click(await findRow('The site, Feedback · “Lovely site”'))
     const decide = within(screen.getByTestId('todo-place')).getByRole('group', { name: 'Decide' })
     expect(within(decide).getAllByRole('button').map((b) => b.textContent)).toEqual(['Done'])
     expect(within(decide).queryByRole('link')).toBeNull()
@@ -906,7 +908,7 @@ describe('ModerationQueue — To do tapped in the nav', () => {
   // starts the list over.
   it('on the list, starts it over: filters, search and sort', async () => {
     const user = userEvent.setup()
-    renderQueue([submission(), submission({ id: 'sub-2', payload: { category: 'grocery', name: 'Giant', address: '2 Main St', details: {} } })])
+    renderQueue([submission(), submission({ id: 'sub-2', payload: { category: 'grocery', name: 'Giant', address: '2 Main St', details: {} } }), ...tenMore])
     await user.click(await findRow('Acme Grocery'))
     await user.click(screen.getByRole('button', { name: /^Show/ }))
     await user.click(screen.getByRole('menuitemcheckbox', { name: /New places/ }))

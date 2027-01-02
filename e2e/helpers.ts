@@ -464,11 +464,11 @@ export async function apiCallsForThisDocument(page: Page): Promise<string[]> {
   )
 }
 
-/** Opens an admin page and waits until it has said who's signed in and
- *  loaded what it shows, so the test's own checks start on the page rather
+/** Opens an admin page and waits until its frame is there, which is only
+ *  for someone signed in, and it has loaded what it shows, so the test's own checks start on the page rather
  *  than on its loading line. */
 export async function openAdmin(page: Page, path: string): Promise<void> {
   await page.goto(path)
-  await expect(page.getByText(/^Signed in as /).first()).toBeAttached()
+  await expect(page.locator('[data-admin-frame]').or(page.getByText(/^Signed in as /)).first()).toBeAttached()
   await expect(page.getByText(/^Loading/)).toHaveCount(0)
 }

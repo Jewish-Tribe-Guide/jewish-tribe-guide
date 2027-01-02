@@ -8,7 +8,8 @@ import { useAdminApi } from './useAdminApi'
 import { useNow } from '@/lib/useNow'
 import type { CategoryConfig } from '@/lib/categories'
 import { activeCampaignBanner, type CampaignBanner } from '@/lib/campaignBanner'
-import { AdminBack, AdminBox, AdminField, AdminRow, adminInputClass } from './AdminUI'
+import { AdminBack, AdminBox, AdminField, adminInputClass } from './AdminUI'
+import { AdminList, ListRow } from './AdminList'
 import SaveBar, { LEAVE_QUESTION, useLeaveGuard } from './SaveBar'
 import { AddListButton } from './DragList'
 
@@ -135,29 +136,31 @@ export default function CampaignBannerManager({
 
   const live = now === null ? null : activeCampaignBanner(banners, now, timezone)
   return (
-    <AdminBox title="Campaigns">
-      <p className="m-0 px-4 pt-3 text-[0.8125rem] text-slate-600">A banner on the home page between two dates, leading to one category, like a Sukkah map.</p>
+    <div className="flex max-w-[720px] flex-col gap-4">
+      <p className="m-0 text-[0.9375rem] text-slate-600">A banner on the home page between two dates, leading to one category, like a Sukkah map.</p>
       {banners.length === 0 ? (
-        <p className="m-0 px-4 py-4 text-[0.9375rem] text-slate-600">{listingCategories.length === 0 ? 'Make a category first.' : 'No campaigns yet.'}</p>
+        <p className="m-0 text-[0.9375rem] text-slate-900">{listingCategories.length === 0 ? 'Make a category first.' : 'No campaigns yet.'}</p>
       ) : (
-        [...banners]
+        <AdminList label="Campaigns">
+        {[...banners]
           .sort((a, b) => b.startDate.localeCompare(a.startDate))
           .map((b) => (
-            <AdminRow
+            <ListRow
               key={b.id}
               onClick={() => onOpen(b.id)}
               name={b.title}
               line={`${categoryLabel(b.categoryId)} · ${dateRange(b.startDate, b.endDate)}`}
               aside={live?.id === b.id && <span className="rounded-full border border-green-200 bg-green-50 px-2 py-px text-xs font-semibold text-green-800">On now</span>}
             />
-          ))
+          ))}
+        </AdminList>
       )}
-      <div className="px-4 pb-4 pt-2">
+      <div>
         <AddListButton onClick={() => onOpen('new')} disabled={listingCategories.length === 0}>
           Add a campaign
         </AddListButton>
       </div>
-    </AdminBox>
+    </div>
   )
 }
 

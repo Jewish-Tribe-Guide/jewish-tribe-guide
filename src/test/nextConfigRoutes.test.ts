@@ -51,7 +51,8 @@ function isAdminPage(path: string, dir = join(process.cwd(), 'src/app/admin/[com
 }
 
 // Every redirect out of a community's admin console, as the path it leaves.
-const adminRedirectSources = [...config.slice(config.indexOf('async redirects()')).matchAll(/source:\s*'[^']*\/admin\/([^':]+)'/g)].map((m) => m[1])
+// One that only fires with something in the query (`has`) hides no page.
+const adminRedirectSources = [...config.slice(config.indexOf('async redirects()')).matchAll(/source:\s*'[^']*\/admin\/([^':]+)',(?!\s*has:)/g)].map((m) => m[1])
 
 describe('next.config.ts redirects and rewrites', () => {
   // /admin/site was the old Basics tab, sent to the home page; when it
@@ -70,10 +71,10 @@ describe('next.config.ts redirects and rewrites', () => {
   })
 
   // Nov 29: the community email page and the Newsletters page went with the
-  // guide's Gmail. An old link lands on Team, and on Places' email sources.
+  // guide's Gmail. Since Jan 2 both are Settings' Newsletters.
   it('the Gmail pages’ old addresses land somewhere that has what they had', () => {
-    expect(config).toContain("source: '/:community((?!api\\\\b).*)/admin/team/email', destination: '/:community/admin/team'")
-    expect(config).toContain("source: '/:community((?!api\\\\b).*)/admin/watches/newsletters', destination: '/:community/admin/places?source=email'")
+    expect(config).toContain("source: '/:community((?!api\\\\b).*)/admin/team/email', destination: '/:community/admin/newsletters'")
+    expect(config).toContain("source: '/:community((?!api\\\\b).*)/admin/watches/newsletters', destination: '/:community/admin/newsletters'")
     expect(isAdminPage('team/email')).toBe(false)
     expect(isAdminPage('watches/newsletters')).toBe(false)
   })

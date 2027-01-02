@@ -139,13 +139,13 @@ What every job has in common:
   couldn’t be read", with Read it again, once the tries are spent.
 - **A community's admin has no Watches tab** (Dec 24). The pages below
   still open by address. A certifier's list or an events calendar is
-  added and removed in Places, under Lists.
+  added and removed in Settings, under Lists.
 - **Each job has one switch, and it is the site owner's** (Dec 24): on
   the owner's console (`/admin`), under each community's Watches. A
   community's admin sees "Off" and has no switch; a late or failed run
   is not said on their screens (the owner hears by the nightly email).
   Off means it reads nothing, and its places
-  show as Not checked in Places.
+  say so only when one is opened (Places' Not checked filter went Jan 2).
 
 ## When the admins hear
 
@@ -173,8 +173,9 @@ cached community read anywhere the runner reaches.
 
 This is the biggest gap, and it's quiet.
 
-Places' "Not checked" (`src/lib/fieldCoverage.ts`) only knows about a
-fixed set of things that go out of date: **minyan times, hours, phone,
+Coverage (`src/lib/fieldCoverage.ts`; Places had a "Not checked" filter by
+it until Jan 2, and nothing lists those places now) only knows about a fixed set
+of things that go out of date: **minyan times, hours, phone,
 website, email, hechsher, menu, hospital contacts.** Anything else on a
 listing is neither watched nor counted as unwatched:
 
@@ -215,7 +216,7 @@ food and mikvahs from the templates:
   addresses, or names 12 or more places a line each with Meat, Dairy or
   Parve beside the name (`looksLikeList`; a list of names and towns
   with neither is still taken for one place).
-  A certifier's list given in the Add box is kept (Places, under Lists)
+  A certifier's list given in the Add box is kept (Settings, under Lists)
   and read by the AI the day it's given and on any night its words
   change (`placeListRun.ts`): a place that joined it arrives in To do as
   a draft, and a place in the guide that says its certifier and is no
@@ -274,7 +275,7 @@ weeks).
 
 Recommendations only; none is built, and none is on the tracker yet.
 
-1. **Say what nothing keeps current.** Places' "Not checked" should
+1. **Say what nothing keeps current.** Coverage should
    cover every field a person typed, not a fixed list, with a way to mark
    a field "rarely changes" (a mechitza). Moves the trust line: the admin
    sees every fact without a source.

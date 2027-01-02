@@ -6,7 +6,7 @@ import { canAskGoogle } from '@/lib/googlePlaces'
 import { draftFieldsOf, readDraft } from '@/lib/placeDraft'
 import { withPhoto } from '@/lib/draftPhoto'
 import { draftReach, fillDraft, findGiven, lookAtGiven } from '@/lib/placeDraftRun'
-import { fillDraftUnread as unread, knownPlace as known, withSaid } from '@/lib/placeDraftParts'
+import { fillDraftUnread as unread, knownPlace as known } from '@/lib/placeDraftParts'
 import { enforceRateLimit } from '@/lib/rateLimit'
 import { listResourcesForAdmin } from '@/lib/resourceStore'
 import { reportServerError } from '@/lib/serverError'
@@ -41,7 +41,9 @@ import { normalizeWatchUrl } from '@/lib/watches'
 // - any other list of places is kept too, and read now by the AI
 //   (placeListRun.ts): each place the guide lacks is drafted
 //   (placeListDraft.ts), and it is read again each night its words change.
-// All three show in Places, under Lists.
+// All three show in Settings, under Lists, but a list sent with `once`:
+// the admin turned off "Tell me when this list changes", so it is read now
+// and not kept.
 //
 // GET: the drafts waiting in To do, for the Add box's "Sent today".
 //
@@ -60,11 +62,9 @@ const LIMIT = { limit: 30, windowSec: 600 }
 const LOOK_LIMIT = { limit: 120, windowSec: 600 }
 
 export const POST = adminRead(async (request: Request, { community }) => {
-  const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown; look?: unknown; note?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { given?: unknown; page?: unknown; look?: unknown; once?: unknown } | null
   const given = typeof body?.given === 'string' ? body.given.trim().slice(0, 500) : ''
   if (!given) return Response.json({ ok: false, errors: ['Nothing was given.'] }, { status: 400 })
-  // What the admin wrote beside it: kept with each draft, for To do.
-  const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 500) : ''
   const apiKey = process.env.OPENAI_API_KEY
   if (!apiKey || !canAskGoogle()) return Response.json({ ok: false, errors: ['The readers aren’t set up here.'] }, { status: 503 })
   // A look before sending (the green line): files nothing, asks Google
@@ -139,7 +139,7 @@ export const POST = adminRead(async (request: Request, { community }) => {
         try {
           // Its certifier becomes one of the page's choices: the one thing
           // this route changes that a visitor can see (placeListAdd.ts).
-          await keepPlaceList(community.slug, { url, who, certifier }, { categories, changed: () => revalidatePublicContent({ communities: [community.slug] }) })
+          await keepPlaceList(community.slug, { url, who, certifier, once: body?.once === true }, { categories, changed: () => revalidatePublicContent({ communities: [community.slug] }) })
         } catch (err) {
           reportServerError('[admin/drafts] could not read the list:', err)
         }
@@ -158,7 +158,7 @@ export const POST = adminRead(async (request: Request, { community }) => {
       try {
         const timedOut = new Promise<null>((done) => setTimeout(() => done(null), READ_MS))
         const filled = (await Promise.race([fillDraft(found, { community, shortExamples }, reach).catch((err) => (reportServerError('[admin/drafts] reading failed:', err), null)), timedOut])) ?? (await unread(found, community, reach))
-        await submitListingCreate(community.slug, await withPhoto(community.slug, withSaid(filled, note)))
+        await submitListingCreate(community.slug, await withPhoto(community.slug, filled))
       } catch (err) {
         reportServerError('[admin/drafts] could not file the draft:', err)
       } finally {

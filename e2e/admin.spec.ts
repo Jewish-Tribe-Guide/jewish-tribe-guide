@@ -36,7 +36,7 @@ test.describe('admin console', () => {
     // /admin no longer redirects here.
     await openAdmin(page, '/philly/admin')
 
-    await expect(page.getByText(/^Signed in as /)).toBeVisible()
+    await expect(page.locator('[data-admin-frame]')).toBeVisible()
     // The magic-link login form's own submit button — its absence is the
     // signal we're past MagicLinkLogin, not stuck on it.
     await expect(page.getByRole('button', { name: 'Send magic link' })).not.toBeVisible()
@@ -55,7 +55,7 @@ test.describe('admin console', () => {
     await expect(empty.or(waiting).first()).toBeVisible()
   })
 
-  test('the Categories tab lists the real configured categories', async ({ page, request }) => {
+  test('Categories lists the real configured categories', async ({ page, request }) => {
     const res = await request.get('/api/categories')
     const body = await res.json()
     const listingCategory = (body.categories as { id: string; kind: string; pluralLabel: string }[]).find((c) => c.kind === 'listing' && !madeByTests(c))
@@ -63,10 +63,13 @@ test.describe('admin console', () => {
 
     await openAdmin(page, '/philly/admin/categories')
 
-    // .first(): a row also shows its own raw id in small print (e.g.
-    // "childcare" under "Childcare"), which Playwright's default
-    // case-insensitive text match treats as a second hit for the same query.
-    await expect(page.getByText(listingCategory!.pluralLabel).first()).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: listingCategory!.pluralLabel }).first()).toBeVisible()
+    // Opened: what it's for, and whether it's on the site.
+    await page.getByRole('main').getByRole('link', { name: listingCategory!.pluralLabel, exact: true }).first().click()
+    await expect(page).toHaveURL(new RegExp(`/philly/admin/categories/cat:${listingCategory!.id}$`))
+    await expect(page.getByRole('switch')).toBeVisible()
+    await page.goBack()
+    await expect(page.getByRole('link', { name: 'Add a category' })).toBeVisible()
   })
 
   test('opening a category’s editor shows its own real saved name, without saving anything', async ({ page, request }) => {
@@ -75,7 +78,7 @@ test.describe('admin console', () => {
     const listingCategory = (body.categories as { id: string; kind: string; pluralLabel: string }[]).find((c) => c.kind === 'listing' && !madeByTests(c))
     needs(listingCategory, 'no listing-kind category configured')
 
-    await openAdmin(page, '/philly/admin/categories')
+    await openAdmin(page, '/philly/admin/category-pages')
     // One row per page, the whole row a button that opens it (board 1).
     await page.getByRole('button', { name: listingCategory!.pluralLabel }).first().click()
 
@@ -85,7 +88,7 @@ test.describe('admin console', () => {
     // Read-only: navigate back out via the editor's own back link rather
     // than Save, leaving nothing changed.
     await page.getByRole('button', { name: '‹ Category pages' }).click()
-    await expect(page).toHaveURL(/\/philly\/admin\/categories$/)
+    await expect(page).toHaveURL(/\/philly\/admin\/category-pages$/)
   })
 
   // Site's Home page is the home page and the header over it, on one
@@ -119,12 +122,22 @@ test.describe('admin console', () => {
     }
   })
 
-  // Site itself is a page now, its screens as rows (board 21), no longer a
-  // redirect to Home page.
-  test('Site opens its list of screens', async ({ page }) => {
-    await openAdmin(page, '/philly/admin/site')
-    await expect(page).toHaveURL(/\/philly\/admin\/site$/)
-    await expect(page.getByRole('main').getByRole('link', { name: 'View the site' })).toBeVisible()
+  // Page E (Jan 2): Site's screens are in Settings.
+  test('Settings opens each of its pages, with the way back', async ({ page }) => {
+    await page.goto('/philly/admin/site')
+    await expect(page).toHaveURL(/\/philly\/admin\/settings$/)
+    for (const [row, title] of [['Name and logo', 'Name and logo'], ['Admins', 'Admins'], ['Campaigns', 'Campaigns'], ['Lists', 'Lists'], ['Newsletters', 'Newsletters'], ['How it works', 'How it works']]) {
+      await page.getByRole('main').getByRole('link', { name: new RegExp(row) }).first().click()
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
+      await page.getByRole('link', { name: '‹ Settings' }).filter({ visible: true }).first().click()
+      await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible()
+    }
+  })
+
+  test('an old link to one of Places’ lists opens it in Lists', async ({ request }) => {
+    const res = await request.get('/philly/admin/places?lists=KCL', { maxRedirects: 0 })
+    expect(res.status()).toBe(307)
+    expect(res.headers()['location']).toBe('/philly/admin/lists?lists=KCL')
   })
 
   test('Reports loads real numbers, not stuck loading', async ({ page }) => {

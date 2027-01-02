@@ -19,22 +19,18 @@ describe('a phone’s public pages are white', () => {
     expect(layout).toMatch(/className="contents"\s+data-public-site/)
   })
 
-  it('the admin’s phone pages are white too, a computer’s grey (the user, Dec 11)', () => {
+  it('the admin’s pages are white too, on a computer as well since page E (Jan 2)', () => {
     const admin = readFileSync('src/app/admin/[community]/layout.tsx', 'utf-8')
     expect(admin).toMatch(/className="contents"\s+data-admin-site/)
     expect(admin).not.toContain('data-public-site')
-    expect(css).toMatch(/@media \(max-width: 639px\), \(max-height: 639px\) \{\s*:root:has\(\[data-admin-site\]\) \{\s*--color-surface: #fff;/)
     const top = css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
-    expect(top).not.toMatch(/:root:has\(\[data-admin-site\]\)/)
+    expect(top).toMatch(/:root:has\(\[data-admin-site\]\) \{\s*--color-surface: #fff;/)
   })
 
   it('the admin’s chips are the list’s chips, its boxes the listing’s cards (Dec 11)', async () => {
     const ui = readFileSync('src/components/admin/AdminUI.tsx', 'utf-8')
-    const filters = readFileSync('src/components/admin/PlacesFilters.tsx', 'utf-8')
-    for (const src of [ui, filters]) {
-      expect(src).toMatch(/headingButton\(/)
-      expect(src).not.toMatch(/h-11[^']*rounded-\[10px\] border/)
-    }
+    expect(ui).toMatch(/headingButton\(/)
+    expect(ui).not.toMatch(/h-11[^']*rounded-\[10px\] border/)
     expect(ui).toMatch(/export const ADMIN_CARD = /)
     const { ADMIN_CARD } = await import('@/components/admin/AdminUI')
     expect(ADMIN_CARD.split(' ')).toEqual(expect.arrayContaining(['rounded-2xl', 'border', 'border-slate-200', 'bg-white', 'shadow-[0_1px_3px_rgba(15,23,42,0.06)]', 'desktop:shadow-none']))

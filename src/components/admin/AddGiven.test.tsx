@@ -51,7 +51,7 @@ afterEach(() => {
 
 const show = () => renderWithProviders(<AddGiven token="t" categories={categories} />)
 const type = async (text: string) => {
-  await userEvent.type(screen.getByRole('textbox', { name: 'What is it?' }), text)
+  await userEvent.type(screen.getByRole('textbox', { name: 'A name, or a link to a place or a list' }), text)
   await userEvent.click(screen.getByRole('button', { name: 'Add it' }))
 }
 // What was sent to be added: a look before sending is not one.
@@ -69,36 +69,54 @@ describe('the guide’s form', () => {
     expect(posts()[0]).toMatchObject({ body: { given: 'madeupshul.example' } })
     expect(posts()[0].url).toContain('/api/admin/drafts')
     // The box is empty again, for the next one.
-    expect(screen.getByRole('textbox', { name: 'What is it?' })).toHaveProperty('value', '')
+    expect(screen.getByRole('textbox', { name: 'A name, or a link to a place or a list' })).toHaveProperty('value', '')
   })
 
   // Board M2: what it's taken for is said before it's sent.
   it('a name or a Maps link is a place, said at once with nothing asked', async () => {
     show()
-    await userEvent.type(screen.getByRole('textbox', { name: 'What is it?' }), 'Made-up Grill')
-    expect(screen.getByTestId('add-look').textContent).toBe('A place · We’ll look for it on Google Maps')
+    await userEvent.type(screen.getByRole('textbox', { name: 'A name, or a link to a place or a list' }), 'Made-up Grill')
+    expect(screen.getByTestId('add-look').textContent).toBe('A placeWe’ll look for it on Google Maps')
     expect(peeks()).toEqual([])
   })
 
   it('a website is opened once the typing stops, and a list says about how many places', async () => {
     looks = [{ kind: 'list', name: 'Made-up Vaad', about: 40 }]
     show()
-    await userEvent.type(screen.getByRole('textbox', { name: 'What is it?' }), 'vaad.example/list')
+    await userEvent.type(screen.getByRole('textbox', { name: 'A name, or a link to a place or a list' }), 'vaad.example/list')
     expect(screen.queryByTestId('add-look')).toBeNull()
-    await waitFor(() => expect(screen.getByTestId('add-look').textContent).toBe('A list of places · Made-up Vaad · about 40 places'), { timeout: 3000 })
+    await waitFor(() => expect(screen.getByTestId('add-look').textContent).toBe('A list of about 40 placesMade-up Vaad'), { timeout: 3000 })
     // Once for the whole address, not once a letter.
     expect(peeks().map((c) => c.body)).toEqual([{ given: 'vaad.example/list', look: true }])
     expect(posts()).toEqual([])
   })
 
-  it('what was written beside it goes with it, and the form is empty after', async () => {
-    answers = [{ state: 'reading', name: 'Made-up Shul' }]
+  // Page E, board 6 (Jan 2): the switch is there for a list alone, on, and
+  // off reads it this once.
+  it('a list has Tell me when this list changes, on; off reads it once and keeps nothing', async () => {
+    looks = [{ kind: 'list', name: 'Made-up Vaad', about: 40 }, { kind: 'list', name: 'Made-up Council', about: 12 }]
     show()
-    await userEvent.type(screen.getByRole('textbox', { name: 'Anything we should know?' }), 'They moved in June')
-    await type('Made-up Shul')
-    await waitFor(() => expect(posts()[0]?.body).toEqual({ given: 'Made-up Shul', note: 'They moved in June' }))
-    expect(screen.getByRole('textbox', { name: 'Anything we should know?' })).toHaveProperty('value', '')
-    expect(screen.queryByTestId('add-look')).toBeNull()
+    const box = screen.getByRole('textbox', { name: 'A name, or a link to a place or a list' })
+    const tell = () => screen.queryByRole('switch', { name: 'Tell me when this list changes' })
+    await userEvent.type(box, 'Made-up Grill')
+    expect(tell()).toBeNull()
+    await userEvent.clear(box)
+    await userEvent.type(box, 'vaad.example/list')
+    await waitFor(() => expect(tell()).toHaveAttribute('aria-checked', 'true'), { timeout: 3000 })
+    await userEvent.click(screen.getByRole('button', { name: 'Add it' }))
+    await waitFor(() => expect(posts()[0]?.body).toEqual({ given: 'vaad.example/list' }))
+    await userEvent.type(box, 'council.example/list')
+    await waitFor(() => expect(tell()).not.toBeNull(), { timeout: 3000 })
+    await userEvent.click(tell()!)
+    await userEvent.click(screen.getByRole('button', { name: 'Add it' }))
+    await waitFor(() => expect(posts()[1]?.body).toEqual({ given: 'council.example/list', once: true }))
+  })
+
+  it('Fill it in yourself is under the box where the screen has it', async () => {
+    const onFillIn = vi.fn()
+    renderWithProviders(<AddGiven token="t" categories={categories} onFillIn={onFillIn} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Fill it in yourself' }))
+    expect(onFillIn).toHaveBeenCalledTimes(1)
   })
 
   it('says why a place wasn’t drafted, and links one the guide has', async () => {
@@ -142,9 +160,9 @@ describe('the guide’s form', () => {
 
 describe('what a thing given is taken for', () => {
   it('says the kind and what is known of it', () => {
-    expect(lookLine({ kind: 'calendar' })).toEqual({ kind: 'A calendar', what: 'Its events will be in To do' })
-    expect(lookLine({ kind: 'place', by: 'website', name: 'Made-up Shul' })).toEqual({ kind: 'A place', what: 'Made-up Shul' })
-    expect(lookLine({ kind: 'place', by: 'maps' }).what).toBe('From its Google Maps link')
+    expect(lookLine({ kind: 'calendar' })).toEqual({ name: 'A calendar', line: 'Its events will be in To do' })
+    expect(lookLine({ kind: 'place', by: 'website', name: 'Made-up Shul' })).toEqual({ name: 'A place', line: 'Made-up Shul' })
+    expect(lookLine({ kind: 'place', by: 'maps' }).line).toBe('From its Google Maps link')
     expect(lookLine({ kind: 'wont-open' })).toMatchObject({ warn: true })
   })
 
@@ -207,7 +225,7 @@ describe('what an ending says', () => {
 
 describe('the look line for a list', () => {
   it('says about how many when its addresses were counted, and only its name when the reader told it', () => {
-    expect(lookLine({ kind: 'list', name: 'Made-up Vaad', about: 30 })).toEqual({ kind: 'A list of places', what: 'Made-up Vaad · about 30 places' })
-    expect(lookLine({ kind: 'list', name: 'Made-up Council', about: 0 })).toEqual({ kind: 'A list of places', what: 'Made-up Council' })
+    expect(lookLine({ kind: 'list', name: 'Made-up Vaad', about: 30 })).toEqual({ name: 'A list of about 30 places', line: 'Made-up Vaad' })
+    expect(lookLine({ kind: 'list', name: 'Made-up Council', about: 0 })).toEqual({ name: 'A list of places', line: 'Made-up Council' })
   })
 })

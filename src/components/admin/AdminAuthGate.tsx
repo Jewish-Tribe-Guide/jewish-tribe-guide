@@ -366,7 +366,7 @@ export default function AdminAuthGate({
   // superadmin console at /admin keeps the plain shell.
   if (community) {
     return (
-      <AdminFrame isSuperAdmin={isSuperAdmin} email={session.user.email} token={session.access_token} onSignOut={signOut}>
+      <AdminFrame token={session.access_token}>
         {content}
       </AdminFrame>
     )

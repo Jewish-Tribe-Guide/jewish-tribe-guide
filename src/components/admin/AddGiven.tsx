@@ -1,14 +1,14 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import type { CategoryConfig } from '@/lib/categories'
 import { useCommunitySlug } from '@/lib/communityContext'
 import { kindOfPage } from '@/lib/placeDraft'
 import { isCalendarAddress, readGiven, splitGiven } from '@/lib/placeDraftGiven'
 import type { GivenLook } from '@/lib/placeDraftRun'
 import { useAdminApi } from './useAdminApi'
-import { ADMIN_CARD, ADMIN_SEARCH, adminInputClass } from './AdminUI'
+import { ADMIN_SEARCH, AdminSwitch } from './AdminUI'
+import { ADMIN_PRIMARY, AdminList, DoneTick, ListRow } from './AdminList'
 
 // The guide adds it (boards M2 and M3, Dec 24, after N2's choice): a
 // place (its website, a Maps link or its name), a list of places or a
@@ -81,13 +81,14 @@ export function withDrafts(sent: readonly Sent[], drafts: readonly DraftRow[], n
   return [...out.filter((s): s is Sent => !!s), ...earlier].sort((a, b) => b.at - a.at)
 }
 
-/** What the green line says for a look, and whether it's a warning. */
-export function lookLine(look: GivenLook): { kind: string; what: string; warn?: boolean } {
-  if (look.kind === 'calendar') return { kind: 'A calendar', what: 'Its events will be in To do' }
-  // A list told by the reader and not by a count of its addresses has no count to give.
-  if (look.kind === 'list') return { kind: 'A list of places', what: look.about > 1 ? `${look.name} · about ${look.about} places` : look.name }
-  if (look.kind === 'wont-open') return { kind: 'That website wouldn’t open', what: '', warn: true }
-  return { kind: 'A place', what: look.by === 'name' ? 'We’ll look for it on Google Maps' : look.by === 'maps' ? 'From its Google Maps link' : (look.name ?? '') }
+/** What's said of a look, and whether it's a warning. */
+export function lookLine(look: GivenLook): { name: string; line?: string; warn?: boolean } {
+  if (look.kind === 'calendar') return { name: 'A calendar', line: 'Its events will be in To do' }
+  // A list told by the reader and not by a count of its addresses has no
+  // count to give, and a count of addresses is only about right.
+  if (look.kind === 'list') return { name: look.about > 1 ? `A list of about ${look.about} places` : 'A list of places', line: look.name || undefined }
+  if (look.kind === 'wont-open') return { name: 'That website wouldn’t open', warn: true }
+  return { name: 'A place', line: look.by === 'name' ? 'We’ll look for it on Google Maps' : look.by === 'maps' ? 'From its Google Maps link' : look.name || undefined }
 }
 
 /** What can be said of a thing typed without opening anything: a name or
@@ -101,12 +102,14 @@ export function lookWithoutOpening(text: string): GivenLook | null {
 }
 
 const LOOK_AFTER_MS = 600
+const GIVE = 'A name, or a link to a place or a list'
 
-export default function AddGiven({ token, categories }: { token: string; categories: readonly CategoryConfig[] }) {
+export default function AddGiven({ token, categories, onFillIn }: { token: string; categories: readonly CategoryConfig[]; /** Fill it in yourself, under the box. */ onFillIn?: () => void }) {
   const api = useAdminApi(token)
   const community = useCommunitySlug()
   const [text, setText] = useState('')
-  const [note, setNote] = useState('')
+  // A list given: whether it's read again each night, or only now.
+  const [follow, setFollow] = useState(true)
   // What a website typed was opened and taken for; a name, a Maps link
   // and a calendar are said without asking (lookWithoutOpening).
   const [opened, setOpened] = useState<{ of: string; look: GivenLook | null } | null>(null)
@@ -169,9 +172,9 @@ export default function AddGiven({ token, categories }: { token: string; categor
   }, [one, api])
 
   const set = (at: number, next: Partial<Sent>) => setSent((list) => list.map((s) => (s.at === at ? { ...s, ...next } : s)))
-  async function sendOne(given: string, at: number, page?: string, said?: string) {
+  async function sendOne(given: string, at: number, { page, once }: { page?: string; once?: boolean } = {}) {
     try {
-      const got = await api.post<{ state: Sent['state']; name?: string; id?: string; given?: string; turnedOn?: string }>('/api/admin/drafts', { given, ...(page ? { page } : {}), ...(said ? { note: said } : {}) })
+      const got = await api.post<{ state: Sent['state']; name?: string; id?: string; given?: string; turnedOn?: string }>('/api/admin/drafts', { given, ...(page ? { page } : {}), ...(once ? { once } : {}) })
       set(at, { state: got.state, name: got.name, id: got.id, ...(got.given ? { key: got.given } : {}), ...(got.turnedOn ? { turnedOn: got.turnedOn } : {}) })
     } catch {
       set(at, { state: 'failed' })
@@ -180,104 +183,75 @@ export default function AddGiven({ token, categories }: { token: string; categor
   async function send() {
     const lines = splitGiven(text)
     if (!lines.length) return
-    const said = note.trim()
+    const once = look?.kind === 'list' && !follow
     setText('')
-    setNote('')
+    setFollow(true)
     setOpened(null)
     const start = Date.now()
     const rows = lines.map((given, i): Sent => ({ given, state: 'finding', at: start + i }))
     setSent((list) => [...rows.slice().reverse(), ...list])
     // One at a time: each asks Google and may draw a page.
-    for (const r of rows) await sendOne(r.given, r.at, undefined, said)
+    for (const r of rows) await sendOne(r.given, r.at, { once })
   }
   function pick(s: Sent, page: string) {
     set(s.at, { state: 'finding' })
-    void sendOne(s.given, s.at, page)
+    void sendOne(s.given, s.at, { page })
   }
 
   const pages = categories.filter((c) => kindOfPage(c))
   return (
     <section aria-label="Have the guide add it" className="flex flex-col gap-6">
       <form
-        className="flex flex-col gap-6"
+        className="flex flex-col gap-4 md:grid md:grid-cols-[1fr_auto] md:gap-3"
         onSubmit={(e) => {
           e.preventDefault()
           void send()
         }}
       >
-        <div className="flex flex-col gap-3">
-          <Numbered n={1} htmlFor="add-given">
-            What is it?
-          </Numbered>
-          <label className={ADMIN_SEARCH}>
-            <input id="add-given" value={text} onChange={(e) => setText(e.target.value)} placeholder="A website, a Google Maps link, or a name" autoComplete="off" autoCapitalize="off" className="min-w-0 flex-1 border-0 bg-transparent outline-none" />
-          </label>
-          {look && <LookLine look={look} />}
-          {looking && (
-            <p data-testid="add-looking" className="m-0 flex items-center gap-2.5 px-1 text-[0.875rem] text-slate-600">
-              <span aria-hidden="true" className="size-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-primary motion-reduce:animate-none" />
-              Opening it
-            </p>
-          )}
-        </div>
-        <div className="flex flex-col gap-3">
-          <Numbered n={2} htmlFor="add-note">
-            Anything we should know?
-          </Numbered>
-          <textarea id="add-note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={500} placeholder="Optional. It’s kept with the draft in To do" className={`${adminInputClass} resize-none`} />
-        </div>
-        {/* A phone: the button across, its line under it (the user, Dec
-            24); a computer: the two side by side (board M2). */}
-        <div data-testid="add-send" className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-4">
-          <button type="submit" disabled={!text.trim()} className="inline-flex h-12 w-full shrink-0 cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-[0.9375rem] font-bold text-white disabled:cursor-default disabled:bg-slate-300 md:w-auto">
-            Add it
-          </button>
-          <p className="m-0 min-w-0 text-center text-[0.875rem] text-slate-600 md:flex-1 md:text-left">It becomes a draft in To do. Nothing goes on the site until you approve it.</p>
-        </div>
+        <label className={ADMIN_SEARCH}>
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder={GIVE} aria-label={GIVE} autoFocus autoComplete="off" autoCapitalize="off" className="min-w-0 flex-1 border-0 bg-transparent outline-none placeholder:text-slate-600" />
+        </label>
+        {(looking || look) && (
+          <div className="md:order-last md:col-span-2">
+            <AdminList label="What it is">
+              {look ? <LookRow look={look} /> : <ListRow name={<span data-testid="add-looking">Reading…</span>} lead={<Spinner />} />}
+              {look?.kind === 'list' && (
+                <ListRow name="Tell me when this list changes" line="A new place on it, or one taken off, comes to To do" right={<AdminSwitch checked={follow} onChange={setFollow} label="Tell me when this list changes" />} />
+              )}
+            </AdminList>
+          </div>
+        )}
+        <button type="submit" disabled={!text.trim()} className={ADMIN_PRIMARY}>
+          Add it
+        </button>
       </form>
+      {onFillIn && (
+        <button type="button" onClick={onFillIn} className="min-h-11 cursor-pointer self-center px-2 text-[0.9375rem] font-semibold text-primary md:-ml-2 md:self-start">
+          Fill it in yourself
+        </button>
+      )}
       {sent.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <h2 className="m-0 px-1 text-[0.8125rem] font-medium text-slate-500">Added today</h2>
-          <ul className={`${ADMIN_CARD} m-0 list-none divide-y divide-slate-200 p-0`}>
-            {sent.map((s) => (
-              <li key={s.at} data-testid="sent-row" data-state={s.state}>
-                <SentRow s={s} now={now} community={community} pages={pages} onPick={(page) => pick(s, page)} />
-              </li>
-            ))}
-          </ul>
-        </div>
+        <AdminList title="Added today">
+          {sent.map((s) => (
+            <div key={s.at} data-testid="sent-row" data-state={s.state}>
+              <SentRow s={s} now={now} community={community} pages={pages} onPick={(page) => pick(s, page)} />
+            </div>
+          ))}
+        </AdminList>
       )}
     </section>
   )
 }
 
-/** A step's number and its question, the label of its box. */
-function Numbered({ n, htmlFor, children }: { n: number; htmlFor: string; children: React.ReactNode }) {
-  return (
-    <label htmlFor={htmlFor} className="flex items-center gap-2.5 text-[1rem] font-bold text-slate-900">
-      <span aria-hidden="true" className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[0.8125rem] font-bold text-white">
-        {n}
-      </span>
-      {children}
-    </label>
-  )
-}
+const Spinner = () => <span aria-hidden="true" className="size-6 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-primary motion-reduce:animate-none" />
 
 /** What the thing typed is taken for, before it's sent. */
-function LookLine({ look }: { look: GivenLook }) {
-  const line = lookLine(look)
+function LookRow({ look }: { look: GivenLook }) {
+  const { name, line, warn } = lookLine(look)
   return (
-    <p data-testid="add-look" data-kind={look.kind} role="status" className={`m-0 flex items-center gap-2.5 rounded-xl px-4 py-3 text-[0.90625rem] ${line.warn ? 'bg-amber-50 text-amber-900' : 'bg-emerald-50 text-emerald-800'}`}>
-      {!line.warn && (
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
-          <path d="M5 12.5l4.5 4.5L19 7.5" />
-        </svg>
-      )}
-      <span className="min-w-0">
-        <span className="font-semibold">{line.kind}</span>
-        {line.what && <span className="font-medium text-emerald-900"> · {line.what}</span>}
-      </span>
-    </p>
+    <div data-testid="add-look" data-kind={look.kind} role="status">
+      <ListRow name={name} line={line} warn={warn} lead={warn ? undefined : <DoneTick />} />
+    </div>
   )
 }
 
@@ -289,47 +263,11 @@ function SentRow({ s, now, community, pages, onPick }: { s: Sent; now: number; c
   const places = (n: number) => `${n} ${n === 1 ? 'place' : 'places'} in To do`
   const line =
     s.state === 'finding' ? 'Finding it' : s.state === 'reading' ? 'Reading' : s.state === 'ready' ? (s.look ? `Ready to check · ${s.look} to look at` : 'Ready to check') : s.state === 'list' ? (s.found ? (listBusy ? `Reading the list · ${places(s.found)}` : places(s.found)) : listBusy ? 'Reading the list' : 'No new places on it') : sentLine(s)
-  const body = (
-    <>
-      {busy ? (
-        <span aria-hidden="true" className="size-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-primary motion-reduce:animate-none" />
-      ) : (
-        <span aria-hidden="true" className={`mx-1 size-2 shrink-0 rounded-full ${ready ? 'bg-primary' : 'bg-amber-700'}`} />
-      )}
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[0.9375rem] font-semibold text-slate-900">{s.name || s.given}</span>
-        <span className={`block text-[0.8125rem] ${ready ? 'font-semibold text-primary' : busy ? 'text-slate-600' : 'font-semibold text-amber-800'}`}>{line}</span>
-      </span>
-    </>
-  )
-  const row = 'flex min-h-14 items-center gap-3 px-4 py-2.5'
-  if (s.state === 'list' && s.found) {
-    return (
-      <Link href={`/${community}/admin`} className={`${row} hover:bg-slate-50`}>
-        {body}
-      </Link>
-    )
-  }
-  if ((s.state === 'ready' || s.state === 'waiting') && s.id) {
-    return (
-      <Link href={`/${community}/admin?open=${s.id}`} className={`${row} hover:bg-slate-50`}>
-        {body}
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" className="shrink-0 text-slate-400">
-          <path d="M6 3l5 5-5 5" />
-        </svg>
-      </Link>
-    )
-  }
-  if (s.state === 'listed' && s.id) {
-    return (
-      <Link href={`/${community}/admin/places?place=${s.id}`} className={`${row} hover:bg-slate-50`}>
-        {body}
-      </Link>
-    )
-  }
+  const href =
+    s.state === 'list' && s.found ? `/${community}/admin` : (s.state === 'ready' || s.state === 'waiting') && s.id ? `/${community}/admin?open=${s.id}` : s.state === 'listed' && s.id ? `/${community}/admin/places?place=${s.id}` : undefined
   return (
-    <div className="flex flex-col">
-      <div className={row}>{body}</div>
+    <>
+      <ListRow href={href} name={s.name || s.given} line={ready ? <span className="text-green-700">{line}</span> : line} warn={!busy && !ready} lead={busy ? <Spinner /> : ready ? <DoneTick /> : undefined} />
       {s.state === 'which-page' && (
         <div className="flex flex-wrap gap-2 px-4 pb-3" role="group" aria-label="Which page is it for?">
           {pages.map((c) => (
@@ -339,6 +277,6 @@ function SentRow({ s, now, community, pages, onPick }: { s: Sent; now: number; c
           ))}
         </div>
       )}
-    </div>
+    </>
   )
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { NightKindView } from './nightKinds'
 import { NIGHT_KINDS } from './nightKinds'
-import { findWatches, fitsPlaceWatch, isPlaceSourceChoice, isPlaceWatchChoice, listedJobs, placeWatches, placeWatchLine, sourceChoices, sourceLabel, WATCH_JOBS, watchAside, watchJobOf, watchSources, watchState } from './watchList'
+import { findWatches, listedJobs, placeWatches, WATCH_JOBS, watchAside, watchJobOf, watchSources, watchState } from './watchList'
 import type { FieldCoverage } from './fieldCoverage'
 
 const view = (over: Partial<NightKindView>): NightKindView => ({ id: 'times', name: '', about: '', when: null, count: '', trouble: null, misses: [], tracked: [], fixes: [], lastAt: null, schedule: '', ...over })
@@ -87,7 +87,6 @@ describe('a place, by the jobs that check it', () => {
   it('a website read for times is Minyan times; for a phone, Basic information', () => {
     const shul = placeWatches({ fields: [f('times', ['website', 'newsletter'], true), f('phone', ['google']), f('email', ['website'])], lists: [] })
     expect(shul).toEqual({ jobs: ['google', 'times'], sources: ['website', 'email', 'google'] })
-    expect(placeWatchLine(shul.jobs)).toBe('Basic information · Minyan times')
   })
   it('a mikvah’s hours, a menu, a hechsher by its lists, Refuah, links', () => {
     expect(placeWatches({ fields: [f('hours', ['website'], true)], lists: [] }).jobs).toEqual(['hours'])
@@ -95,24 +94,5 @@ describe('a place, by the jobs that check it', () => {
     expect(placeWatches({ fields: [f('menu', ['website']), f('hechsher', ['certifier'], true)], lists: ['KCL’s list'] })).toEqual({ jobs: ['menus', 'kosher'], sources: ['website', 'list:KCL’s list'] })
     expect(placeWatches({ fields: [f('hospital', ['refuah'], true), f('website', ['links'])], lists: [] })).toEqual({ jobs: ['hospitals', 'links'], sources: ['refuah'] })
     expect(placeWatches({ fields: [f('hechsher', [], true)], lists: [] })).toEqual({ jobs: [], sources: [] })
-  })
-  it('the menus: a job, Nothing, a source; both at once', () => {
-    const w = { jobs: ['google', 'kosher'] as const, sources: ['google', 'list:KCL’s list'] as const, unchecked: true }
-    expect(fitsPlaceWatch(w, 'any', 'any')).toBe(true)
-    expect(fitsPlaceWatch(w, 'kosher', 'list:KCL’s list')).toBe(true)
-    expect(fitsPlaceWatch(w, 'times', 'any')).toBe(false)
-    expect(fitsPlaceWatch(w, 'nothing', 'any')).toBe(true)
-    expect(fitsPlaceWatch({ ...w, unchecked: false }, 'nothing', 'any')).toBe(false)
-    expect(fitsPlaceWatch(w, 'any', 'email')).toBe(false)
-    expect(fitsPlaceWatch(undefined, 'any', 'any')).toBe(true)
-    expect(fitsPlaceWatch(undefined, 'nothing', 'any')).toBe(false)
-  })
-  it('what an address may ask for, and the sources in the drawn order', () => {
-    expect([isPlaceWatchChoice('times'), isPlaceWatchChoice('nothing'), isPlaceWatchChoice('nope')]).toEqual([true, true, false])
-    expect([isPlaceSourceChoice('list:KCL’s list'), isPlaceSourceChoice('list:'), isPlaceSourceChoice('refuah'), isPlaceSourceChoice('x')]).toEqual([true, false, true, false])
-    // A shul's emails and an eruv's are one Source, Email.
-    expect(sourceLabel('email')).toBe('Email')
-    expect(isPlaceSourceChoice('newsletter')).toBe(false)
-    expect(sourceChoices(['refuah', 'list:KCL’s list', 'email', 'google', 'website', 'list:Keystone-K’s list'])).toEqual(['google', 'website', 'email', 'list:KCL’s list', 'list:Keystone-K’s list', 'refuah'])
   })
 })

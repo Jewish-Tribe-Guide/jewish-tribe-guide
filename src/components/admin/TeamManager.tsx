@@ -3,19 +3,17 @@
 import { useCallback, useState } from 'react'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { parseOkJson } from '@/lib/fetchJson'
-import { AdminBox, AdminSwitch, adminInputClass } from './AdminUI'
+import { AdminSwitch, adminInputClass } from './AdminUI'
+import { ADMIN_SMALL, AdminList, ListRow } from './AdminList'
 import { useAdminApi } from './useAdminApi'
 
-// Settings' Team tab (the admin redesign's board "Team"): who can sign in to
+// Settings' Admins (Team until Jan 2): who can sign in to
 // THIS community's admin, added and removed here by any of its admins, and
 // the signed-in admin's own two emails. Nobody can remove themselves (see
 // DELETE /api/admin/team), so the team can't be left with no one by
 // mistake; your own row says "You" instead.
 //
-// Above the admins, the community email: the site's own address (tracker
-// 100) and Copy, nothing else (the user, Nov 29: "we just need the email").
-// What its mail does is the site's business, and a shul's or eruv's email
-// is a source on that place (Places, Source › Email).
+// The community's email address is on Newsletters, where it's used (Jan 2).
 //
 // The two switches only ever touch the signed-in admin's OWN preferences
 // (PATCH /api/admin/team always writes admin.email from the verified token,
@@ -23,33 +21,8 @@ import { useAdminApi } from './useAdminApi'
 
 const sameEmail = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
-/** The community email, as GET /api/admin/community-email gives it: null
- *  where no receiving domain is set (a local run), and then no box. */
-export type CommunityEmailLoaded = { email: string | null }
-
-export function CommunityEmailBox({ email }: { email: string }) {
-  const [copied, setCopied] = useState(false)
-  return (
-    <AdminBox title="Community email">
-      <p className="m-0 flex items-center gap-3 px-4 py-3.5 min-h-[52px]">
-        <span className="flex-1 min-w-0 text-[1.0625rem] font-semibold text-slate-900 [overflow-wrap:anywhere]">{email}</span>
-        <button
-          type="button"
-          className="min-h-10 px-1 text-sm font-semibold text-primary hover:underline"
-          onClick={() => {
-            void navigator.clipboard?.writeText(email).then(() => setCopied(true), () => {})
-          }}
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      </p>
-    </AdminBox>
-  )
-}
-
 export default function TeamManager({ token, me }: { token: string; me: string }) {
   const api = useAdminApi(token)
-  const [own, setOwn] = useState<CommunityEmailLoaded | null>(null)
   const [adminEmails, setAdminEmails] = useState<string[] | null>(null)
   const [prefs, setPrefs] = useState<{ notify: boolean; reviewNotify: boolean } | null>(null)
   const [prefError, setPrefError] = useState<string | null>(null)
@@ -76,12 +49,6 @@ export default function TeamManager({ token, me }: { token: string; me: string }
   }, [api])
 
   useLoadOnMount(load)
-
-  // On its own: the team still shows if this can't be read.
-  const loadOwn = useCallback(async () => {
-    setOwn((await api.get<CommunityEmailLoaded>('/api/admin/community-email', '').catch(() => null)) ?? null)
-  }, [api])
-  useLoadOnMount(loadOwn)
 
   // Saved as soon as it's switched, put back if the save fails. The PATCH
   // carries only the one that changed, so it can't clobber the other.
@@ -120,91 +87,76 @@ export default function TeamManager({ token, me }: { token: string; me: string }
   if (error) return <p className="bg-red-50 border border-red-200 rounded-md p-3 text-sm text-red-700">{error}</p>
   if (!adminEmails || !prefs) return <p className="text-sm text-muted">Loading team…</p>
 
-  const row = 'flex items-center gap-3 px-4 py-3 min-h-[52px] border-b border-slate-100'
-
   return (
-    <div className="max-w-[840px] flex flex-col gap-4">
-      {own?.email && <CommunityEmailBox email={own.email} />}
-      <AdminBox title="Admins">
-        <ul className="m-0 p-0 list-none">
+    <div className="flex max-w-[720px] flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        <AdminList label="Admins">
           {adminEmails.map((email) =>
             confirming === email ? (
-              <li key={email} className={`${row} flex-wrap bg-slate-50`}>
-                <span className="flex-1 min-w-0 text-[0.9375rem] font-semibold text-slate-900 break-all">Remove {email}?</span>
-                <button
-                  type="button"
-                  onClick={() => changeTeam('DELETE', email, 'Could not remove that admin.')}
-                  disabled={busy}
-                  className="min-h-10 px-3.5 rounded-lg bg-red-600 text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
-                >
-                  {busy ? 'Removing…' : 'Remove'}
-                </button>
-                <button type="button" onClick={() => setConfirming(null)} className="min-h-10 px-3 text-sm font-semibold text-slate-700 cursor-pointer">
-                  Leave it
-                </button>
-              </li>
+              <ListRow
+                key={email}
+                name={`Remove ${email}?`}
+                right={
+                  <>
+                    <button type="button" onClick={() => setConfirming(null)} className="min-h-11 shrink-0 cursor-pointer px-1 text-[0.9375rem] font-semibold text-slate-700">
+                      Leave it
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => changeTeam('DELETE', email, 'Could not remove that admin.')}
+                      disabled={busy}
+                      className="min-h-11 shrink-0 cursor-pointer rounded-full bg-red-600 px-4 text-[0.9375rem] font-semibold text-white disabled:opacity-60"
+                    >
+                      {busy ? 'Removing…' : 'Remove'}
+                    </button>
+                  </>
+                }
+              />
             ) : (
-              <li key={email} className={row}>
-                <span className="flex-1 min-w-0 text-[0.9375rem] font-semibold text-slate-900 break-all">{email}</span>
-                {sameEmail(email, me) ? (
-                  <span className="text-xs font-semibold text-primary bg-primary/10 border border-primary/20 rounded-full px-2 py-px">You</span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirming(email)}
-                    aria-label={`Remove ${email}`}
-                    className="min-h-10 text-sm font-semibold text-primary cursor-pointer"
-                  >
-                    Remove
-                  </button>
-                )}
-              </li>
+              <ListRow
+                key={email}
+                name={email}
+                aside={sameEmail(email, me) ? 'You' : undefined}
+                right={
+                  sameEmail(email, me) ? undefined : (
+                    <button type="button" onClick={() => setConfirming(email)} aria-label={`Remove ${email}`} className="min-h-11 shrink-0 cursor-pointer text-[0.9375rem] font-semibold text-primary">
+                      Remove
+                    </button>
+                  )
+                }
+              />
             ),
           )}
-        </ul>
+        </AdminList>
         <form
           noValidate
-          className="flex gap-2 p-3 px-4"
+          className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault()
             if (newEmail.trim()) changeTeam('POST', newEmail, 'Could not add that email.')
           }}
         >
-          <input
-            className={`${adminInputClass} flex-1 min-w-0`}
-            value={newEmail}
-            onChange={(e) => setNewEmail(e.target.value)}
-            placeholder="name@example.com"
-            aria-label="Email"
-            type="email"
-          />
-          <button
-            type="submit"
-            disabled={busy || !newEmail.trim()}
-            className="shrink-0 min-h-11 px-4 rounded-lg bg-primary text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
-          >
+          <input className={`${adminInputClass} min-w-0 flex-1`} value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="name@example.com" aria-label="Email" type="email" />
+          <button type="submit" disabled={busy || !newEmail.trim()} className={ADMIN_SMALL}>
             {busy && !confirming ? 'Adding…' : 'Add admin'}
           </button>
         </form>
-        {listError && <p className="m-0 px-4 pb-3 text-[0.8125rem] text-red-700">{listError}</p>}
-      </AdminBox>
+        {listError && <p className="m-0 text-[0.875rem] text-red-700">{listError}</p>}
+      </div>
 
-      <AdminBox title="Emails to you">
-        {(
-          [
-            ['notify', 'Something new to decide'],
-            ['reviewNotify', 'Another admin decided something'],
-          ] as const
-        ).map(([field, label]) => (
-          <div key={field} className="flex items-center gap-3 px-4 py-3 min-h-[52px] border-b border-slate-100 last:border-b-0">
-            <span aria-hidden="true" className="flex-1 text-[0.9375rem] text-slate-900">
-              {label}
-            </span>
-            <AdminSwitch checked={prefs[field]} onChange={(on) => setPreference(field, on)} label={label} />
-          </div>
-        ))}
-        {prefError && <p className="m-0 px-4 pb-3 text-[0.8125rem] text-red-700">{prefError}</p>}
-      </AdminBox>
+      <div className="flex flex-col gap-2">
+        <AdminList title="Emails to you">
+          {(
+            [
+              ['notify', 'Something new to decide'],
+              ['reviewNotify', 'Another admin decided something'],
+            ] as const
+          ).map(([field, label]) => (
+            <ListRow key={field} name={label} right={<AdminSwitch checked={prefs[field]} onChange={(on) => setPreference(field, on)} label={label} />} />
+          ))}
+        </AdminList>
+        {prefError && <p className="m-0 text-[0.875rem] text-red-700">{prefError}</p>}
+      </div>
     </div>
   )
 }
