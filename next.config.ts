@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import { optimizedImagePatterns, storageUrl } from "./src/lib/imageHosts";
 import { buildCsp } from "./src/lib/csp";
+import { BROWSER_ROUTES } from "./src/lib/browserRoutes";
 
 // Security headers applied to every response. These are the "safe" set — they
 // harden against clickjacking, MIME-sniffing, and referrer leakage without
@@ -51,7 +52,7 @@ const nextConfig: NextConfig = {
   // browser is a compressed file it unpacks at run time, found by a path
   // the build's file tracing can't see; and playwright-core loads parts of
   // itself by paths tracing can miss (it traced 87 of its files). So both
-  // are listed whole for the routes that read menus. (Both are already left
+  // are listed whole for every route that may draw a page (browserRoutes.ts). (Both are already left
   // unbundled: they're on Next's own serverExternalPackages list.)
   //
   // The shul watch draws a calendar PDF as a picture to read it a week at a
@@ -60,7 +61,7 @@ const nextConfig: NextConfig = {
   // own that it loads by a name tracing can miss.
   serverExternalPackages: ['@napi-rs/canvas'],
   outputFileTracingIncludes: Object.fromEntries(
-    ['/api/admin/main-dishes', '/api/admin/watches', '/api/cron/watches'].map((route) => [
+    BROWSER_ROUTES.map((route) => [
       route,
       ['./node_modules/@sparticuz/chromium/**', './node_modules/playwright-core/**'],
     ]).concat([
