@@ -3,7 +3,7 @@ import { getAdminClient } from './supabase/admin'
 import { withinOrLate } from './lateWork'
 import { dayNumber, inTurn } from './inTurn'
 import { listCategoriesUncached } from './categoryStore'
-import { approvedIn, listResourcesForAdmin } from './resourceStore'
+import { approvedIn, getResourceRowById, listResourcesForAdmin, normalizeRow } from './resourceStore'
 import { listEruvimForAdmin } from './eruvStore'
 import { findEruvStatusPages } from './eruvFind'
 import { listMenuReadings } from './menuReadingStore'
@@ -13,14 +13,20 @@ import { namesOverlap } from './googlePlaces'
 import { listWatches } from './watchStore'
 import { jobsOff } from './jobOff'
 import { listLookRows, getNotThese, saveTry } from './lookAgainStore'
-import { dueQueue, lookItems, pickFound, pickPage, LOOKS_PER_NIGHT, type FoundPage, type FoundPlace, type LookAgainLoaded, type LookItem, type LookKind, type LookAgainRun } from './lookAgain'
+import { dueQueue, lookItems, pickFound, pickPage, LOOKS_PER_NIGHT, NEWSLETTERS_PER_NIGHT, byTurn, type Found, type LookAgainLoaded, type LookItem, type LookKind, type LookAgainRun } from './lookAgain'
 import type { NightKindId } from './jobRuns'
+import { needNewsletter } from './newsletterOffer'
+import { findSignUp } from './newsletterSignUp'
+import { communityInboundAddress } from './inboundEmail'
+import type { Render } from './menuReader'
+import { pageRenderer } from './renderPage'
+import { fewAtATime } from './fewAtATime'
 
 // Look again, on the server (lookAgain.ts): what it tries, each try, and the
 // night's run (/api/cron/look-again). Server-only.
 
 /** The job each kind is part of: turned off there, it's not tried here. */
-const JOB_OF: Record<LookKind, NightKindId> = { eruv: 'eruvs', menu: 'menus', google: 'google' }
+const JOB_OF: Record<LookKind, NightKindId> = { eruv: 'eruvs', menu: 'menus', google: 'google', newsletter: 'newsletters' }
 
 /** Everything Look again tries for a community, or has stopped trying. */
 export async function loadLookAgain(community: string, now = Date.now()): Promise<LookAgainLoaded> {
@@ -47,6 +53,8 @@ export async function loadLookAgain(community: string, now = Date.now()): Promis
     // A reading for a listing that's gone isn't anyone's to try.
     menus: failed.flatMap((r) => (nameOf.has(r.resourceId) ? [{ id: r.resourceId, name: nameOf.get(r.resourceId)!, reading: r }] : [])),
     google,
+    // Nothing to sign up with where the site receives no email.
+    newsletters: communityInboundAddress(community) ? needNewsletter(live.map(normalizeRow) as never[], categories, watches, new Date(now).toISOString().slice(0, 10)) : [],
     rows,
   }).filter((i) => !off.includes(JOB_OF[i.kind]))
   return { available, items, leftOut }
@@ -62,10 +70,10 @@ export async function tryLook(
   now = Date.now(),
   /** Awaited before the try is saved: the night's own save of it, once
    *  the night gave up waiting (lateWork.ts). */
-  { ready }: { ready?: () => Promise<void> } = {},
+  { ready, render }: { ready?: () => Promise<void>; /** The night's one browser; without it, one of its own. */ render?: Render | null } = {},
 ): Promise<{ found: boolean; read?: boolean }> {
   const at = new Date(now).toISOString()
-  let found: FoundPage | FoundPlace | null = null
+  let found: Found | null = null
   let read: boolean | undefined
   if (item.kind === 'eruv') {
     const eruv = (await listEruvimForAdmin(community)).eruvim.find((e) => isEruv(e, item.id))
@@ -81,6 +89,19 @@ export async function tryLook(
     // Those said to be the wrong place aren't among them (findOnGoogle).
     const place = pickFound(await findOnGoogle(community, item.id), item.name, namesOverlap)
     if (place) found = { ...place, at }
+  } else if (item.kind === 'newsletter') {
+    const row = await getResourceRowById(community, item.id)
+    const website = row && (normalizeRow(row) as { website?: string | null }).website
+    if (website) {
+      const own = render === undefined ? pageRenderer() : null
+      try {
+        const got = await findSignUp(website, own ? own.render : (render ?? null), { notThese: await getNotThese(community, 'newsletter', item.id) })
+        if (got && 'error' in got) throw new Error(got.error)
+        if (got) found = { form: got.url, at }
+      } finally {
+        await own?.close()
+      }
+    }
   } else {
     if (!apiKey) throw new Error('The AI reader isn’t set up here (no OPENAI_API_KEY).')
     read = (await readMenuAgain(community, item.id, apiKey))?.status === 'proposed'
@@ -94,6 +115,8 @@ export async function tryLook(
  *  into the run's five minutes, and one try may take this long. */
 export const LOOKS_FOR_MS = 200_000
 export const LOOK_MS = 80_000
+/** Websites looked at once for a newsletter. */
+const NEWSLETTERS_AT_ONCE = 3
 
 /** Every community's due, a few a night. A try that throws or takes too
  *  long is counted as tried all the same, so it goes to the back. */
@@ -116,8 +139,8 @@ export async function lookAgainNight(
     let tried = 0
     let found = 0
     let failed = 0
-    for (const item of queue.slice(0, perNight)) {
-      if (now() > until) break
+    const attempt = async (item: LookItem, render?: Render | null) => {
+      if (now() > until) return
       tried++
       const nothing = () => saveTry(slug, item.kind, item.id, new Date(now()).toISOString(), null).catch((err) => console.error(`[look-again] couldn’t save ${item.name}’s try:`, err))
       // One that takes too long is saved as found nothing at once; if it
@@ -125,7 +148,7 @@ export async function lookAgainNight(
       const result = await withinOrLate(
         tryMs,
         (ready) =>
-          tryLook(slug, item, apiKey, now(), { ready }).catch((err) => {
+          tryLook(slug, item, apiKey, now(), { ready, render }).catch((err) => {
             console.error(`[look-again] ${item.name} failed:`, err)
             return 'failed' as const
           }),
@@ -139,6 +162,18 @@ export async function lookAgainNight(
         failed++
         await nothing()
       } else if (result.value.found) found++
+    }
+    const [news, rest] = byTurn(queue)
+    for (const item of rest.slice(0, perNight)) await attempt(item)
+    // After the others, in what's left of the time. One browser for them
+    // all, started only if a page needs drawing.
+    if (news.length) {
+      const browser = pageRenderer()
+      try {
+        await fewAtATime(news.slice(0, NEWSLETTERS_PER_NIGHT), NEWSLETTERS_AT_ONCE, (item) => attempt(item, browser.render))
+      } finally {
+        await browser.close()
+      }
     }
     out.push({ community: slug, tried, found, failed, left: queue.length - tried })
   }

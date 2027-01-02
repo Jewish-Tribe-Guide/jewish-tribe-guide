@@ -137,7 +137,7 @@ export function waitingNotQueued(jobs: Jobs, now: number): TodoWaiting[] {
   )
   // What Look again found, at a place nothing else waits at (board Found).
   for (const i of jobs.lookAgain?.items ?? []) {
-    if (!i.found || i.kind === 'menu') continue
+    if (!i.found || i.kind === 'menu' || i.kind === 'newsletter') continue
     const there = out.find((w) => w.id === i.id)
     if (there) there.found = true
     else out.push({ id: i.id, name: i.name, kind: i.kind === 'eruv' ? 'Eruv' : 'Google', line: i.kind === 'eruv' ? 'Status page found' : 'Found on Google', at: i.found.at, found: true })

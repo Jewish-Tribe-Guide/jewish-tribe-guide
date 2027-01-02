@@ -183,6 +183,9 @@ const env = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
   SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
   SUPERADMIN_EMAILS: adminEmails,
+  // The address each community receives email at, so To do offers a
+  // newsletter to sign up for. Nothing is ever sent to it here.
+  INBOUND_EMAIL_DOMAIN: 'guide.test',
   // Its own build output, derived from the port rather than a separate env
   // var — each config already sets a distinct CACHE_E2E_PORT, so this can't
   // collide with whatever the real e2e suite, the other test-project suite,

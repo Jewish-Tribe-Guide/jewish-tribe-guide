@@ -19,6 +19,7 @@ import { FOOD_HOURS_KEY, contactEdit, dishesEdit, foodHoursEdit, googleEdit, hos
 import { CONTACT_SECTION } from '@/lib/contactRead'
 import type { DirectoryResource } from '@/types'
 import { isFoundPage, type LookItem } from '@/lib/lookAgain'
+import { isFoundNewsletter } from '@/lib/newsletterOffer'
 
 // ── A place waiting for you, opened on its own screen (piece 4, Oct 25) ────
 // Drawn on FinalChanges2, FinalNewsletter, FinalClosed, FinalDropped and
@@ -190,7 +191,8 @@ function newLines(f: Finding & { address?: string }, category: CategoryConfig | 
 /** What Look again found (board Found): offered, never set on its own. */
 function foundGroup(i: LookItem): WaitGroup | null {
   const f = i.found
-  if (!f || i.kind === 'menu') return null
+  // A newsletter has its own row (newsletterOffer.ts).
+  if (!f || i.kind === 'menu' || isFoundNewsletter(f)) return null
   const by: WaitFact = { label: 'Found by', value: `Look again · ${day(f.at)}` }
   if (isFoundPage(f)) {
     return {
@@ -395,7 +397,7 @@ export function waitingGroups(id: string, jobs: Jobs, now: number): Waiting {
   }
 
   // What Look again found.
-  const look = jobs.lookAgain?.items.find((i) => i.id === id && i.found)
+  const look = jobs.lookAgain?.items.find((i) => i.id === id && i.found && i.kind !== 'newsletter')
   const found = look ? foundGroup(look) : null
   if (found) changes.push(found)
 

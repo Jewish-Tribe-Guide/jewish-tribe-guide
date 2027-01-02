@@ -1,12 +1,12 @@
 import { getAdminClient } from './supabase/admin'
 import { schemaMissing } from './supabase/schemaMissing'
-import type { FoundPage, FoundPlace, LookKind, LookRow } from './lookAgain'
+import type { Found, FoundNewsletter, LookKind, LookRow } from './lookAgain'
 
 // The look_again table (migration 092): Look again's tries, finds and stops
 // (lookAgain.ts). Uncached: the job and the admin's page. Without the table,
 // nothing is saved and `available` says so.
 
-type Row = { kind: LookKind; target_id: string; tried_at: string | null; found: FoundPage | FoundPlace | null; not_these: unknown; stopped_at: string | null }
+type Row = { kind: LookKind; target_id: string; tried_at: string | null; found: Found | null; not_these: unknown; stopped_at: string | null }
 
 const COLUMNS = 'kind, target_id, tried_at, found, not_these, stopped_at'
 
@@ -46,7 +46,7 @@ async function save(community: string, kind: LookKind, id: string, patch: Partia
 }
 
 /** A try, and what it found, if anything. */
-export const saveTry = (community: string, kind: LookKind, id: string, at: string, found: FoundPage | FoundPlace | null) => save(community, kind, id, { tried_at: at, found })
+export const saveTry = (community: string, kind: LookKind, id: string, at: string, found: Found | null) => save(community, kind, id, { tried_at: at, found })
 
 /** Stop trying, or start again (null). */
 export const saveStopped = (community: string, kind: LookKind, id: string, at: string | null) => save(community, kind, id, { stopped_at: at })
@@ -57,6 +57,9 @@ export async function answerFound(community: string, kind: LookKind, id: string,
   const row = await getRow(community, kind, id)
   await save(community, kind, id, { found: null, ...(turnedDown ? { not_these: [...new Set([...(row?.notThese ?? []), turnedDown])] } : {}) })
 }
+
+/** An admin signed up: the find is kept and says so. */
+export const saveSignedUp = (community: string, id: string, found: FoundNewsletter, at: string) => save(community, 'newsletter', id, { found: { ...found, signedUp: at } })
 
 export async function getNotThese(community: string, kind: LookKind, id: string): Promise<string[]> {
   return (await getRow(community, kind, id))?.notThese ?? []

@@ -9,7 +9,11 @@ const m = vi.hoisted(() => ({
   loadListings: vi.fn(),
   listApprovedResources: vi.fn(),
   listCategories: vi.fn(),
+  listLookRows: vi.fn(),
+  address: vi.fn(),
 }))
+vi.mock('@/lib/lookAgainStore', () => ({ listLookRows: m.listLookRows }))
+vi.mock('@/lib/inboundEmail', () => ({ communityInboundAddress: m.address }))
 vi.mock('@/lib/resourceStore', () => ({ listApprovedResources: m.listApprovedResources }))
 vi.mock('@/lib/categoryStore', () => ({ listCategories: m.listCategories }))
 vi.mock('@/lib/adminAuth', () => ({ getAdminUserForCommunity: m.getAdminUserForCommunity }))
@@ -30,7 +34,9 @@ beforeEach(() => {
   m.listWatches.mockResolvedValue({ watches: [], available: true })
   m.loadListings.mockResolvedValue({ readsOf: () => null, nameOf: () => null, siteGap: () => null, placePage: () => null })
   m.listApprovedResources.mockResolvedValue([{ id: 'mekor', name: 'Mekor Habracha', category: 'synagogue', website: 'https://mekor.org' }])
-  m.listCategories.mockResolvedValue([{ id: 'synagogue', label: 'Shuls' }])
+  m.listCategories.mockResolvedValue([{ id: 'synagogue', label: 'Shuls', detailFields: [{ key: 'minyanim', type: 'minyanim' }] }])
+  m.listLookRows.mockResolvedValue({ rows: [], available: true })
+  m.address.mockReturnValue('riverton@guide.example')
 })
 
 describe('GET /api/admin/watches/newsletters', () => {
@@ -43,8 +49,16 @@ describe('GET /api/admin/watches/newsletters', () => {
   it('answers with the newsletters only', async () => {
     const res = await route.GET(req())
     expect(res.headers.get('cache-control')).toBe('no-store')
-    expect(await res.json()).toEqual({ ok: true, newsletters: [], senders: [] })
+    expect(await res.json()).toEqual({ ok: true, newsletters: [], senders: [], offers: [], signUpWith: 'riverton@guide.example' })
     expect('POST' in route).toBe(false)
+  })
+  // Page E, board 3: one found on a place's site, with the address to use;
+  // nothing to offer where the site receives no email.
+  it('offers a newsletter found, only with an address to sign up with', async () => {
+    m.listLookRows.mockResolvedValue({ rows: [{ kind: 'newsletter', targetId: 'mekor', triedAt: null, found: { form: 'https://f.example', at: 'x' }, notThese: [], stoppedAt: null }], available: true })
+    expect((await (await route.GET(req())).json()).offers).toEqual([{ id: 'mekor', name: 'Mekor Habracha', category: 'synagogue', form: 'https://f.example', at: 'x' }])
+    m.address.mockReturnValue(null)
+    expect((await (await route.GET(req())).json()).offers).toEqual([])
   })
   // To do's card for each new newsletter (board N1, Dec 7), with the place
   // its address's domain names, by its category's label.
