@@ -210,7 +210,7 @@ describe('Places', () => {
     const eats = [place('Alpha'), place('Bravo'), place('Charlie')]
     const kinds = (bad = false) => [{ id: 'kosher', name: 'Kosher certification', tracked: [{ name: 'Keystone-K', status: bad ? 'Not loading since Dec 20' : 'Read Dec 23', bad, page: '', watch: { id: 'w1', active: true, url: 'https://keystone.example/list' } }, { name: 'An old list', status: 'Stopped', bad: false, page: '', watch: { id: 'w0', active: false, url: 'https://old.example/' } }], fixes: [], lastAt: null }]
     const eventsPage = makeCategory({ id: 'events', label: 'Event', pluralLabel: 'Events', detailFields: [{ key: 'when', label: 'When', type: 'when', renderAs: 'row' }] } as never)
-    function renderFood(address = '', bad = false, calendars: unknown[] | null = null, lists: unknown[] | null = null) {
+    function renderFood(address = '', bad = false, calendars: unknown[] | null = null, lists: unknown[] | null = null, then?: () => void) {
       window.history.replaceState(null, '', `/philly/admin/lists${address}`)
       vi.mocked(fetchJson).mockImplementation(async (url, init) => {
         const u = String(url)
@@ -225,6 +225,7 @@ describe('Places', () => {
         if (u.includes('api/admin/drafts')) return { ok: true, drafts: [] }
         return { ok: true, available: true, kinds: lists ?? kinds(bad), off: [], places: [], hospitals: [], links: [], newsletters: [], counts: {} }
       })
+      then?.()
       renderWithProviders(<PlacesList token="tok" />, { community: { slug: 'philly' } })
     }
 
@@ -292,6 +293,44 @@ describe('Places', () => {
       await user.click(await within(head).findByRole('button', { name: 'Undo' }))
       const posted = vi.mocked(fetchJson).mock.calls.filter(([, i]) => i?.method === 'POST').map(([, i]) => JSON.parse(String(i!.body)))
       expect(posted[1]).toEqual({ action: 'add', url: 'https://fed.example/shuls', purpose: 'kosher', of: 'places', label: 'Elm Federation' })
+    })
+
+    // Jan 2, the user: "so we can see all the lists the site reads".
+    describe('Refuah, which comes with the site', () => {
+      const withRefuah = (hospitals: boolean, off: string[] = []) => {
+        const answer = vi.mocked(fetchJson).getMockImplementation()!
+        vi.mocked(fetchJson).mockImplementation(async (url, init) => {
+          const u = String(url)
+          const got = (await answer(url, init, undefined as never)) as Record<string, unknown>
+          const page = makeCategory({ id: 'hospital', label: 'Hospital', pluralLabel: 'Hospitals', detailFields: [{ key: 'help', label: 'Bikur cholim help', type: 'contacts', holds: hospitals ? 'bikurCholim' : 'people' }] as never })
+          if (u.includes('watches/hospitals')) return { ok: true, available: true, refuahError: null, hospitals: [{ id: eats[0].id, name: 'Alpha', watch: { id: 'h1', active: true, url: 'https://refuah.com/hospitals/a' }, findings: [] }, { id: eats[1].id, name: 'Bravo', watch: null, findings: [] }] }
+          if (u.includes('watches/runs')) return { ...got, off }
+          return Array.isArray(got.categories) ? { ...got, categories: [...got.categories, page] } : got
+        })
+      }
+      const start = (address: string, hospitals = true, off: string[] = []) => {
+        renderFood(address, false, null, null, () => withRefuah(hospitals, off))
+      }
+
+      it('is a list with the others; its screen has the hospitals matched to it, its site, and no Remove', async () => {
+        const user = userEvent.setup()
+        start('')
+        await user.click(await screen.findByRole('button', { name: /^Refuah/ }))
+        const head = await screen.findByTestId('one-list')
+        expect(head).toHaveTextContent('Comes with the site')
+        expect(within(head).getByRole('link', { name: 'refuah.com' })).toHaveAttribute('href', 'https://refuah.com/')
+        expect(within(head).getAllByRole('button').map((b) => b.textContent)).toEqual(['‹ Lists'])
+        expect(screen.getByRole('button', { name: 'Open Alpha' })).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'Open Bravo' })).toBeNull()
+      })
+
+      it.each([['no page has a bikur cholim field', false, []], ['its job is off', true, ['hospitals']]])('isn’t listed where %s', async (_why, hospitals, off) => {
+        start('', hospitals as boolean, off as string[])
+        expect(await screen.findByRole('button', { name: /^Keystone-K/ })).toBeInTheDocument()
+        await waitFor(() => expect(vi.mocked(fetchJson).mock.calls.some(([u]) => String(u).includes('watches/hospitals'))).toBe(true))
+        await new Promise((r) => setTimeout(r, 50))
+        expect(screen.queryByRole('button', { name: /^Refuah/ })).toBeNull()
+      })
     })
 
     it('one list is its places, with its own address to open, and one Remove, then Undo', async () => {

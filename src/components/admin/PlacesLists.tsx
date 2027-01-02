@@ -26,7 +26,7 @@ import type { AdminApi } from '@/lib/adminApi'
  *  which are places"); until then a calendar was added on the Events
  *  job's page under Watches (EventSources). An event doesn't keep which
  *  calendar it came from, so a calendar has no count and no rows. */
-export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[]; /** Only a name on the list, and not looked for. */ notLooked?: readonly string[]; /** No longer certified, by the list. */ lapsed?: readonly string[]; /** Rows Google has as one place with another. */ together?: readonly string[]; /** On the list, and lost by the site. */ lost?: readonly string[]; /** A list of places that isn't a certifier's: its rows. */ named?: readonly { name: string; address?: string; phone?: string }[]; /** For none of the guide's categories. */ noPage?: readonly string[]; /** Past where the guide reaches. */ tooFar?: readonly string[] }
+export type ReadList = { id: string; name: string; url: string; status: string; bad: boolean; places: number; page?: string; events?: boolean; /** One the site reads for every community, with the places matched to it: no one added it, so it has no Remove (the user, Jan 2: "so we can see all the lists the site reads"). */ ours?: readonly string[]; /** Rows of the list with no draft: not found, and taken for not somewhere to go. */ notFound?: readonly string[]; notToGo?: readonly string[]; /** Only a name on the list, and not looked for. */ notLooked?: readonly string[]; /** No longer certified, by the list. */ lapsed?: readonly string[]; /** Rows Google has as one place with another. */ together?: readonly string[]; /** On the list, and lost by the site. */ lost?: readonly string[]; /** A list of places that isn't a certifier's: its rows. */ named?: readonly { name: string; address?: string; phone?: string }[]; /** For none of the guide's categories. */ noPage?: readonly string[]; /** Past where the guide reaches. */ tooFar?: readonly string[] }
 
 /** Names in a line, a long list's first dozen and how many more. */
 const named = (names: readonly string[]) => (names.length > 14 ? `${names.slice(0, 12).join(', ')} and ${names.length - 12} more` : names.join(', '))
@@ -105,7 +105,9 @@ export function OneListHead({ list, api, onBack }: { list: ReadList; api: AdminA
             {shortAddress(list.url)}
           </a>
         </p>
-        {removed ? (
+        {list.ours ? (
+          <span className="text-[0.875rem] text-slate-600">Comes with the site</span>
+        ) : removed ? (
           <span className="flex items-center gap-3 text-[0.875rem] text-slate-600" data-testid="list-removed">
             Removed
             <button type="button" disabled={busy} onClick={() => void undo()} className={`${plain} text-primary`}>

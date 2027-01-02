@@ -3,7 +3,7 @@
 import { replaceAddress } from '@/lib/replaceAddress'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { PHOTO_FIELD_KEY, holdsListings, type CategoryConfig } from '@/lib/categories'
+import { PHOTO_FIELD_KEY, hasBikurCholim, holdsListings, type CategoryConfig } from '@/lib/categories'
 import { useLoadOnMount } from '@/lib/useLoadOnMount'
 import { ADMIN_AREA_TAPPED } from '@/lib/adminNav'
 import { adminBase } from '@/lib/adminNav'
@@ -27,6 +27,7 @@ import { coverageOf, useWatchJobsAndReload } from './useWatchJobs'
 import { moveBackTo, moveTo } from './useScreenHistory'
 import { useAdminApi } from './useAdminApi'
 import { knownPlaceAmong } from '@/lib/placeIdentity'
+import { REFUAH_NAME, REFUAH_SITE } from '@/lib/refuahWatch'
 import { saysCertifier } from '@/lib/placeListWatch'
 import { listKey, ListsScreen, OneListHead, type ReadList } from './PlacesLists'
 import type { EventsSourceLine } from '@/app/api/admin/watches/events/route'
@@ -341,6 +342,13 @@ export default function PlacesList({ token }: { token: string }) {
     const page = [...pages].sort((a, b) => b[1] - a[1])[0]?.[0]
     return [{ id: t.watch.id, name: t.name, url: t.watch.url, status: t.status, bad: t.bad, places: its.length, ...(page ? { page: pages.size > 1 && named ? 'Several categories' : categoriesById.get(page)?.pluralLabel } : {}), ...(named ? { named } : {}), noPage: t.watch.noPage, tooFar: t.watch.tooFar, notFound: t.watch.notFound, notToGo: t.watch.notToGo, notLooked: t.watch.notLooked, lapsed: t.watch.lapsed, together: t.watch.together, lost: t.watch.lost }]
   })
+  // Refuah: on a page with a bikur cholim field, its hospitals matched to
+  // one of Refuah's. Not said where that job is off: it isn't read then.
+  const helpPage = jobs.hospitals && jobs.runs && !jobs.runs.off?.includes('hospitals') ? data.categories.find((c) => c.active !== false && hasBikurCholim(c)) : undefined
+  if (helpPage) {
+    const ours = jobs.hospitals!.filter((h) => h.watch?.active).map((h) => h.id)
+    readLists.push({ id: 'refuah', name: REFUAH_NAME, url: REFUAH_SITE, status: '', bad: false, places: ours.length, page: helpPage.pluralLabel, ours })
+  }
   const eventsPage = data.categories.some((c) => whenFieldOf(c))
   for (const c of eventsPage ? calendars : []) readLists.push({ id: c.id, name: c.label, url: c.url, status: c.lastError ?? '', bad: !!c.lastError, places: 0, events: true })
   readLists.sort((a, b) => a.name.localeCompare(b.name))
@@ -355,7 +363,7 @@ export default function PlacesList({ token }: { token: string }) {
   }
   if (lists !== null && !oneList) return <ListsScreen lists={readLists} onOpen={openList} onAdd={openAdd} settings={`${adminBase(community)}/settings`} />
 
-  const rows = oneList?.events ? [] : oneList ? onList(oneList.name, oneList.named).sort((a, b) => a.name.localeCompare(b.name)) : placesFor(choice)
+  const rows = oneList?.events ? [] : oneList ? (oneList.ours ? places.filter((p) => p.status === 'approved' && oneList.ours!.includes(p.id)) : onList(oneList.name, oneList.named)).sort((a, b) => a.name.localeCompare(b.name)) : placesFor(choice)
   function chooseCategory(v: string) {
     setAll(false)
     setCategory(v)
