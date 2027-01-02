@@ -11,8 +11,8 @@ import { madeByTests } from '../e2e/testMadePages'
 
 test('a shul’s newsletter is offered on To do, and stays answered', async ({ page }) => {
   const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
-  const { data: cats } = await db.from('category').select('id, label, fields').eq('community_id', TEST_COMMUNITY)
-  const shuls = (cats ?? []).find((c) => !madeByTests(c.label) && (c.fields as { type: string }[] | null)?.some((f) => f.type === 'minyanim'))
+  const { data: cats } = await db.from('category').select('id, fields').eq('community_id', TEST_COMMUNITY)
+  const shuls = (cats ?? []).find((c) => !madeByTests(c) && (c.fields as { type: string }[] | null)?.some((f) => f.type === 'minyanim'))
   expect(shuls, 'the seed has a category with minyan times').toBeTruthy()
   const name = `Newsletter Shul ${randomUUID().slice(0, 6)}`
   const { data: shul, error } = await db
@@ -35,9 +35,10 @@ test('a shul’s newsletter is offered on To do, and stays answered', async ({ p
     const row = page.getByRole('button', { name: new RegExp(`^Open ${name}`) })
     await expect(async () => {
       await page.reload()
-      await expect(row).toBeVisible({ timeout: 5_000 })
+      // The row alone can come first, for Google's check, which reads the
+      // database; the offer reads the cached list.
+      await expect(row).toContainText('Has a newsletter', { timeout: 5_000 })
     }).toPass({ timeout: 30_000 })
-    await expect(row).toContainText('Has a newsletter')
     // The shul isn't on Google either, so its row stays for that once this is
     // answered.
     await row.click()
